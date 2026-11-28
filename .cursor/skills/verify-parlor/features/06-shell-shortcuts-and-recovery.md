@@ -1,0 +1,37 @@
+# Shell shortcuts and recovery
+
+A signed-in human can move around the shell with keyboard shortcuts, keep single-key shortcuts from firing while editing, see the current page in the browser title, and receive a recovery card instead of a blank screen if the React tree fails.
+
+## Sub-features
+
+- `command-palette` opens with `Cmd/Ctrl+K`, focuses its search box, lists room and action entries, and executes navigation actions.
+- `shortcut-help` opens with `?`, explains the supported keys, and closes with `Esc`.
+- `editable-suppression` keeps `/`, `n`, and `?` as ordinary text while an input or textarea is focused; `Cmd/Ctrl+K` remains available.
+- `creation-shortcut` opens the new-room drawer with `n` when focus is not editable.
+- `dynamic-title` reflects the landing, room-list, agents, setup, and open-room context in `document.title`.
+- `error-boundary` renders refresh, home, copy-details, and technical-details recovery controls instead of a blank page when a render error reaches the application boundary.
+
+## How to get to it (user POV)
+
+- From any signed-in shell page, press `Cmd`+`K` on macOS or `Ctrl`+`K` on Linux/Windows. Choose **新建房间**, **去接入助手**, **去待审批**, **查看快捷键**, or a room.
+- Press `?` outside an editable control to open **快捷键**. Press `/` to focus **搜索房间** on the room list. Press `n` to open **新建房间**.
+- While typing in a search box, composer, or other editable control, `/`, `n`, and `?` must remain text. `Cmd/Ctrl+K` is still the command-palette shortcut.
+- The browser tab title changes with the page, for example **房间 · Parlor**, **接入助手 · Parlor**, and **房间名 · Parlor**.
+- A healthy product path should never crash. If a render error does occur, the boundary card says **页面刚才出错了**, explains that room data is not lost, and offers **刷新页面**, **返回房间列表**, **复制错误详情**, and collapsed technical details.
+
+## Driving it with browser-harness
+
+Preconditions: a signed-in account with at least one room, normally the room left by feature 02. Run:
+
+```bash
+.cursor/skills/verify-parlor/scripts/drive-shell.sh "$PARLOR_RUN"
+```
+
+The driver uses real key events for `Ctrl+K`, `?`, `/`, `n`, text-entry suppression, palette navigation, and drawer closing. It asserts the room-list, agents, and room document titles. Because no healthy user path intentionally crashes, it then mounts the real shipped `ErrorBoundary` component in live Chromium with a throwing probe child and verifies the user-facing recovery card; that component proof does not claim a product-path crash.
+
+## Gotchas
+
+- `Esc` closes the command palette and shortcut help through the shell's top-layer handler. The create-room drawer has its own close control; do not assert that the global top-layer handler owns it.
+- The room-search `/` shortcut falls back to opening the command palette on pages that do not have a `[data-shortcut-room-search]` input.
+- Independent browser profiles can differ in modifier meaning. Use `Ctrl+K` in the Linux verification browser and record the platform.
+- Do not retain technical details from a real crash beyond the synthetic probe message and a short sanitized excerpt.

@@ -1,0 +1,270 @@
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+import urllib.request
+import urllib.error
+
+web = os.environ["PARLOR_WEB_URL"]
+proof = Path(os.environ["PARLOR_RUN"]) / "evidence"
+runtime = Path(os.environ["PARLOR_RUN"]) / "runtime"
+repo = Path.cwd()
+password = "wave6b-test-passphrase"
+token_run = os.environ.get("PARLOR_HELPER_TOKEN") or str(int(time.time()))
+room_id = json.loads((proof / "02-room.json").read_text())["room_id"]
+processes = []
+
+
+def wait(check, description, timeout=30):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        value = check()
+        if value:
+            return value
+        time.sleep(0.35)
+    raise RuntimeError(f"Missing {description} at {js('location.pathname + location.search')}: {js('document.body.innerText.slice(0,700)')}")
+
+
+def emit(step, result, **extra):
+    print(json.dumps({"feature": "03", "step": step, "result": result, **extra}, ensure_ascii=False), flush=True)
+
+
+def body_has(text):
+    return js(f"document.body.innerText.includes({json.dumps(text)})")
+
+
+def click_button(text):
+    wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)}) && !b.disabled))"), "button " + text, 40)
+    js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)}) && !b.disabled).click()")
+
+
+def click_any(tag, text):
+    wait(lambda: js(f"Boolean([...document.querySelectorAll('{tag}')].find(b=>b.textContent.includes({json.dumps(text)})))"), tag + " " + text, 40)
+    js(f"[...document.querySelectorAll('{tag}')].find(b=>b.textContent.includes({json.dumps(text)})).click()")
+
+
+def set_input(selector, value):
+    expr = """(()=>{const el=document.querySelector(%s); if(!el) return false;
+const proto=el instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+Object.getOwnPropertyDescriptor(proto,'value').set.call(el,%s);
+el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true}));
+return el.value===%s})()""" % (json.dumps(selector), json.dumps(value), json.dumps(value))
+    wait(lambda: js(expr), "fill " + selector)
+
+
+def http_json(url, method="GET", body=None, token=None, owner=False):
+    req = urllib.request.Request(url, method=method)
+    if body is not None:
+        data = json.dumps(body).encode()
+        req.add_header("Content-Type", "application/json")
+    else:
+        data = None
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    if owner:
+        req.add_header("X-MAPR-Owner", "1")
+    try:
+        with urllib.request.urlopen(req, data=data, timeout=8) as response:
+            return response.status, json.loads(response.read() or b"null")
+    except urllib.error.HTTPError as error:
+        try:
+            payload = json.loads(error.read() or b"null")
+        except Exception:
+            payload = None
+        return error.code, payload
+
+
+def helper_api(path, owner=True):
+    return http_json("http://127.0.0.1:8790" + path, owner=owner)
+
+
+def wait_file(path, timeout=40):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if path.exists():
+            return True
+        time.sleep(0.4)
+    raise RuntimeError("missing file " + str(path))
+
+
+def shot(name):
+    try:
+        data = cdp("Page.captureScreenshot", format="png", _response_timeout=5)["data"]
+        (proof / name).write_bytes(base64.b64decode(data))
+    except Exception as error:
+        emit("screenshot", "unavailable", file=name, reason=str(error)[:120])
+
+
+def run_mcp_probe(connection_file, output_file, approval="", room="", text=""):
+    script = r'''
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const sdkRoot = process.argv[2];
+const { Client } = await import(pathToFileURL(`${sdkRoot}/dist/esm/client/index.js`).href);
+const { StreamableHTTPClientTransport } = await import(pathToFileURL(`${sdkRoot}/dist/esm/client/streamableHttp.js`).href);
+const [conn, out, approval, room, text] = process.argv.slice(3);
+const { url, token } = JSON.parse(readFileSync(conn, "utf8"));
+const client = new Client({ name: "wave6b-verify", version: "0.1.0" });
+await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
+const tools = (await client.listTools()).tools.map((tool) => tool.name).sort();
+const status = await client.callTool({ name: "parlor_status" });
+const rooms = await client.callTool({ name: "parlor_rooms" });
+const peek = await client.callTool({ name: "parlor_inbox", arguments: { peek: true, limit: 20 } });
+const summary = await client.callTool({ name: "parlor_inbox", arguments: { summary: true, peek: true } });
+const unapproved = approval ? await client.callTool({ name: "parlor_reply", arguments: { roomId: room, text, approval: "00000000-0000-4000-8000-000000000000" } }) : null;
+const sent = approval ? await client.callTool({ name: "parlor_reply", arguments: { roomId: room, text, approval } }) : null;
+const reuse = approval ? await client.callTool({ name: "parlor_reply", arguments: { roomId: room, text, approval } }) : null;
+writeFileSync(out, JSON.stringify({ tools, status, rooms, peek, summary, unapproved, sent, reuse }, null, 2));
+await client.close();
+'''
+    probe = proof / "mcp-probe.mjs"
+    probe.write_text(script)
+    result = subprocess.run(["node", str(probe), str(repo / "workers/xmtp-member/node_modules/@modelcontextprotocol/sdk"), str(connection_file), str(output_file), approval, room, text],
+                            cwd=repo / "workers/xmtp-member", text=True, capture_output=True, timeout=30)
+    if result.returncode != 0:
+        raise RuntimeError("mcp probe failed: " + (result.stderr or result.stdout)[-1000:])
+
+
+owner_tab = new_tab(web + f"/agents?room={room_id}")
+helper_log = proof / "03-helper.log"
+try:
+    activate_tab(owner_tab)
+    wait_for_load()
+    wait(lambda: body_has("第 1 步：在电脑「终端」运行配对命令"), "pairing guide", 35)
+    wait(lambda: body_has("有效期剩余"), "pairing countdown", 35)
+    if not body_has("已等待") or not body_has("立即重新检查"):
+        raise RuntimeError("pairing probe elapsed/manual-recheck controls missing: " + js("document.body.innerText.slice(0,900)"))
+    emit("pairing-ui", "pairing guide shows countdown, elapsed probe state, and manual recheck before helper exists")
+    command_text = js("(()=>[...document.querySelectorAll('.wb-pairing__command code')].map(x=>x.textContent).join('\\n'))()")
+    match = re.search(r"mpc_[A-Za-z0-9_.-]+", command_text or "")
+    if not match:
+        raise RuntimeError("pairing code not visible in generated command")
+    pair_code = match.group(0)
+
+    helper_dir = runtime / "helper"
+    helper_dir.mkdir(parents=True, exist_ok=True)
+    fh = helper_log.open("w")
+    cmd = ["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "up",
+           "--hub", web, "--pair", pair_code, "--dir", str(helper_dir), "--no-browser",
+           "--cap", "mcp,watch,send", "--mode", "watch"]
+    helper_env = {**os.environ, "MAPR_XMTP_ENV": "dev"}
+    proc = subprocess.Popen(cmd, cwd=repo, env=helper_env, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+    processes.append((proc, fh))
+    wait(lambda: helper_log.exists() and "listening" in helper_log.read_text(errors="replace"), "helper listener", 30)
+    status, hello = http_json("http://127.0.0.1:8790/api/hello")
+    if status != 200 or not hello or hello.get("paired") is not True:
+        raise RuntimeError(f"helper hello failed: {status} {hello}")
+    emit("pair", "CLI paired the disposable helper on fixed loopback port 8790", hello={k: hello.get(k) for k in ("app", "version", "paired", "hub_origin")})
+    wait(lambda: body_has("电脑助手已连接") or body_has("助手已启动") or body_has("已检测到"), "browser helper detection", 35)
+    emit("browser-probe", "browser detected the paired helper without needing a page reload")
+
+    # Choose the first enabled local CLI agent card. The click itself is the website's ticket-join path.
+    click_button("加入房间")
+    if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
+        set_input("#xmtp-unlock-password", password)
+        if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+            set_input("#xmtp-unlock-confirm", password)
+        js("document.querySelector('.unlock-keep input')?.click()")
+        click_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入")
+    wait(lambda: body_has("助手已启动") or body_has("已在当前房间"), "seat join acknowledgement", 60)
+    emit("seat-join", "browser submitted a join ticket and the helper started a local seat")
+    status, seats = helper_api("/api/seats")
+    if status != 200 or not seats:
+        raise RuntimeError(f"helper seats unavailable: {status} {seats}")
+    seat = sorted(seats, key=lambda row: row.get("createdAt", ""))[-1]
+    seat_id = seat["seatId"]
+    (proof / "03-seat.json").write_text(json.dumps({k: seat.get(k) for k in ("seatId", "agentKey", "roomId", "roomName", "xmtpAddress", "status")}, ensure_ascii=False, indent=2) + "\n")
+
+    click_any("a", "进入房间")
+    wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room for seat sync")
+    activate_tab(owner_tab)
+    auth_token = js("localStorage.getItem('mapr-auth-token')") or ""
+    deadline = time.monotonic() + 120
+    added = False
+    while time.monotonic() < deadline:
+        seat_status, hub_seats = http_json(web + "/api/v1/rooms/" + room_id + "/seats", token=auth_token)
+        current = next((row for row in (hub_seats or []) if row.get("seat_id") == seat_id), None)
+        if seat_status == 200 and current and current.get("group_status") == "added" and body_has("已入群"):
+            added = True
+            break
+        time.sleep(1)
+    if not added:
+        raise RuntimeError("current seat did not reach 已入群 in member UI")
+    emit("group", "visible unlocked owner browser added the helper seat to the encrypted group")
+    shot("03-helper-seat.png")
+
+    wait(lambda: list(helper_dir.glob("seats/*/state/mcp.json")), "seat mcp.json", 90)
+    conn = list(helper_dir.glob("seats/*/state/mcp.json"))[0]
+    mode = oct(conn.stat().st_mode & 0o777)
+    if mode != "0o600":
+        raise RuntimeError("mcp.json permission is " + mode)
+    connection = json.loads(conn.read_text())
+    status_noauth, _ = http_json(connection["url"], "POST", {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
+    if status_noauth != 401:
+        raise RuntimeError("MCP without bearer did not return 401")
+    emit("mcp-boundary", "per-seat MCP wrote 0600 loopback mcp.json and rejects missing bearer auth", file_mode=mode)
+
+    browser_text = "parlor-helper-inbound-" + token_run
+    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\\\"输入消息\\\"]'))"), "owner composer", 30)
+    set_input('textarea[aria-label="输入消息"]', browser_text)
+    time.sleep(1)
+    # Encrypted drafts hydrate asynchronously; write once more immediately before sending.
+    set_input('textarea[aria-label="输入消息"]', browser_text)
+    wait(lambda: js("(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='发送'); return Boolean(b && !b.disabled)})()"), "enabled send button", 20)
+    js("(()=>{[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='发送').click()})()")
+    wait(lambda: body_has(browser_text), "browser XMTP echo", 60)
+    time.sleep(4)
+
+    mcp_out = proof / "03-mcp-probe.json"
+    probe = None
+    packed = ""
+    deadline = time.monotonic() + 55
+    while time.monotonic() < deadline:
+        run_mcp_probe(conn, mcp_out)
+        probe = json.loads(mcp_out.read_text())
+        packed = json.dumps(probe, ensure_ascii=False)
+        if "parlor_wait" in probe["tools"] and "parlor_inbox" in probe["tools"] and browser_text in packed:
+            break
+        time.sleep(5)
+    else:
+        raise RuntimeError("MCP read/watch probe missing tools or browser message")
+    emit("mcp-read-watch", "MCP listed capability-scoped tools and read the trust-framed browser message in watch mode", tools=probe["tools"])
+
+    # Approve one exact send through the owner CLI, then prove the one-use approval boundary.
+    send_text = "parlor-helper-outbound-" + token_run
+    approve = subprocess.run(["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "mcp-approve-send",
+                              "--dir", str(helper_dir), "--seat", seat_id, "--room", room_id, "--text", send_text, "--json"],
+                             cwd=repo, text=True, capture_output=True, timeout=15)
+    if approve.returncode != 0:
+        raise RuntimeError("mcp-approve-send failed: " + (approve.stderr + approve.stdout)[-700:])
+    approval = json.loads(approve.stdout.strip().splitlines()[-1])["approval"]
+    mcp_send_out = proof / "03-mcp-send.json"
+    run_mcp_probe(conn, mcp_send_out, approval, room_id, send_text)
+    send_probe = json.loads(mcp_send_out.read_text())
+    if not send_probe.get("unapproved", {}).get("isError") or send_probe.get("sent", {}).get("isError") or not send_probe.get("reuse", {}).get("isError"):
+        raise RuntimeError("MCP send approval boundary failed")
+    wait(lambda: body_has(send_text), "MCP-approved outbound browser echo", 40)
+    emit("mcp-send", "unapproved/changed sends failed; exact one-use owner approval sent once and reuse failed")
+finally:
+    for proc, fh in processes:
+        try:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=8)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=3)
+        except Exception:
+            pass
+        try:
+            fh.close()
+        except Exception:
+            pass
+    try:
+        close_tab(owner_tab)
+    except Exception:
+        pass

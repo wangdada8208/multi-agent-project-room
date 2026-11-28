@@ -1,29 +1,39 @@
 # Solo room and encrypted chat
 
-A signed-in human can create a room alone, enable end-to-end encryption, send a message, and see it again after reopening the room.
+A signed-in human can create a room alone, unlock or create the browser encryption identity, let the owner client bind the XMTP group, send safe rich text, and recover authorized history in the same browser identity.
 
 ## Sub-features
 
-- `solo-create` creates a blank or templated room from the workbench or onboarding.
-- `solo-encrypt` creates and binds the XMTP group using the browser identity.
-- `solo-chat` sends and searches synthetic text after reconnecting.
+- `solo-create` creates a blank or templated room from the workbench, onboarding, `n`, or command palette.
+- `solo-encrypt` verifies dual-passphrase first-time creation, optional browser-session unlock, owner automatic group binding, manual lock, and reload behavior.
+- `solo-chat` sends XMTP messages and proves safe Markdown rendering.
+- `solo-search` searches locally synchronized encrypted messages and discloses the local-only boundary.
+- `hub-plaintext-boundary` proves encrypted room bodies are absent from Hub history, search, database rows, and logs.
 
 ## How to get to it (user POV)
 
-- From `/home`, choose **新建房间** or the **创建房间** link beside **我的房间**.
-- On first use, start with a template from the onboarding view at `/setup` or the onboarding card in `/home`.
-- Reopen the created room from **我的房间** or the room grid.
+- From `/home`, choose **新建房间**, the room-grid creation card, `n`, or **新建房间** in the `Cmd/Ctrl+K` command palette. The icon-only rail control named **创建房间** goes to `/setup` and is not the primary creation path.
+- First-time users can start from the focused onboarding card. Creation navigates directly to `/rooms/<roomId>`, not `/setup/<roomId>`.
+- In the room lock card, first use shows **设置口令** and **确认口令**. **本次浏览器会话保持打开** is explicit opt-in. The owner then sees automatic **正在开启端到端加密…** progress and finally **端到端加密对话已就绪**.
+- Reopen the room from **我的房间** or the room grid. Use the icon button with accessible name **本机搜索加密消息** for local search.
 
 ## Driving it with browser-harness
 
-Preconditions: a synthetic signed-in user and an available XMTP development network. Use a fresh browser profile and a disposable passphrase.
+Preconditions: a synthetic signed-in user, a fresh browser identity or known disposable passphrase, and an available XMTP development network.
 
-1. Open **新建房间**. In **选择模板**, choose a template. Fill **房间名称** with `Parlor Solo Verification` and choose **创建并进入**. Repeat for the blank room and template entry points with distinct names. Confirm each room in the authenticated room list.
-2. On `/setup/<roomId>` enter a fresh passphrase in `#wb-setup-passphrase` and select **立即启用并进入房间**. Expect `/rooms/<roomId>` and the live encrypted composer. Confirm the room's XMTP group binding via its authenticated room metadata.
-3. Type `parlor-solo-check` into **发消息，输入 @ 召唤 Agent…**. Send with **发送**, then send a second synthetic message using Enter. Wait until each message is shown as sent. Reopen the room, unlock if prompted, and use **本机搜索加密消息** to find the first message. Require the message in the XMTP history and no matching plaintext stored in Hub's `messages` table or Hub log.
+Run:
+
+```bash
+.cursor/skills/verify-parlor/scripts/drive-solo-room.sh "$PARLOR_RUN"
+```
+
+The driver creates a blank room, uses the in-room lock card, opts into session restore, waits for automatic owner binding, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, reloads, and searches the locally synchronized history. It also checks that the room has zero Hub `messages` rows and that the synthetic plaintext is absent from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
+
+Manual or debugging passes should additionally verify: passphrase mismatch error, wrong-password error, manual **立即锁定**, logout clearing the session unlock, encrypted draft restoration, template-preview plain-language summaries, and bind/network retry copy. `/setup/<roomId>` is a secondary legacy/full-wizard path, not the primary new-room path; if it loses the unlocked session, record that as a product gap.
 
 ## Gotchas
 
-- Room metadata creation can succeed while XMTP is unavailable. Record that split if binding or message delivery fails.
-- A second fresh browser profile uses a different XMTP identity. Reopen with the original identity for the history proof.
-- Use synthetic text and a disposable passphrase. Preserve delivery evidence without persisting message content in shared artifacts.
+- There is no separate persistent “sent” receipt. The correct success condition is appearance in the XMTP-backed room log.
+- XMTP search is local-only, limited to synchronized history, bounded, and sender-filterable. Hub search for an encrypted room should return no body with `body_not_on_hub`.
+- A browser identity that creates a new XMTP installation may not decrypt pre-installation history. If reload/unlock succeeds but old messages do not return, record the exact split as a product gap; do not weaken the history expectation.
+- Use synthetic text and a disposable passphrase. Preserve delivery evidence without retaining secrets.

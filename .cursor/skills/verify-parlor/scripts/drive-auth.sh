@@ -4,6 +4,7 @@ set -euo pipefail
 run=${1:?Usage: drive-auth.sh RUN}
 scripts=.cursor/skills/verify-parlor/scripts
 export PARLOR_RUN="$run"
+"$scripts/stack.py" doctor "$run" > "$run/evidence/doctor-before-01.json"
 "$scripts/stack.py" browser "$run" <<'PY' | tee "$run/evidence/01-auth-trace.jsonl"
 import base64
 import json

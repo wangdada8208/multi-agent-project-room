@@ -9,7 +9,7 @@ Drive the React site as a user. Use the Hub API for read-only confirmation and t
 
 ## Launch
 
-Use a non-root Linux checkout with Python 3.13, Node.js 22, PostgreSQL 17 server and client binaries, Redis, Chromium, `ss`, and `browser-harness` on `PATH`. Use `PARLOR_PG_BIN` for a non-default PostgreSQL binary directory and `PARLOR_CHROMIUM` for a Chromium executable with a different name. Install CJK fonts for legible Chinese screenshots.
+Use a non-root Linux checkout with Python 3.13, Node.js 22.6 or newer, PostgreSQL 17 server and client binaries, Redis, Chromium, `ss`, and `browser-harness` on `PATH`. Use `PARLOR_PG_BIN` for a non-default PostgreSQL binary directory and `PARLOR_CHROMIUM` for a Chromium executable with a different name. Install CJK fonts for legible Chinese screenshots.
 
 From the repository root, install the pinned frontend dependencies and the backend requirements:
 
@@ -18,6 +18,7 @@ python3.13 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r backend/requirements.txt
 npm ci --prefix frontend
+npm ci --prefix workers/xmtp-member
 ```
 
 In the launch terminal, keep the supervisor in the foreground:
@@ -59,7 +60,7 @@ print(page_info())
 PY
 ```
 
-Reuse the tab across calls with `goto_url(...)` or `switch_tab(tab_id)`. Inspect the accessibility tree via `cdp("Accessibility.getFullAXTree")` and select the control by role and label. Use `DOM.scrollIntoViewIfNeeded`, `DOM.getBoxModel`, and `click_at_xy` for pointer input. Focus fields and use `cdp("Input.insertText", text=value)` for text. Close your tab with `close_tab(tab_id)` when finished. Follow the product entry points, including submitted forms and generated links.
+Reuse the tab across calls with `goto_url(...)` or `switch_tab(tab_id)`. Inspect the accessibility tree via `cdp("Accessibility.getFullAXTree")` and select the control by role and label. Use `DOM.scrollIntoViewIfNeeded`, `DOM.getBoxModel`, and `click_at_xy` for pointer input. For React-controlled inputs, use the native input/textarea value setter and dispatch `input`/`change`, or focus and use `cdp("Input.insertText", text=value)` after proving focus. Do not treat a synthetic click's undefined return value as the wait predicate; wait for existence first, click once, then wait for the resulting state. Close your tab with `close_tab(tab_id)` when finished. Follow the product entry points, including submitted forms and generated links.
 
 ## Evidence
 
@@ -87,6 +88,11 @@ Use Ctrl+C in the launch terminal if startup failed before `instance.json` appea
 | Read-only probe | `.cursor/skills/verify-parlor/scripts/stack.py doctor "$PARLOR_RUN"` |
 | Browser wrapper | `.cursor/skills/verify-parlor/scripts/stack.py browser "$PARLOR_RUN" < journey.py` |
 | Auth journey | `.cursor/skills/verify-parlor/scripts/drive-auth.sh "$PARLOR_RUN"` |
+| Solo encrypted-room journey | `.cursor/skills/verify-parlor/scripts/drive-solo-room.sh "$PARLOR_RUN"` |
+| Local helper/MCP journey | `.cursor/skills/verify-parlor/scripts/drive-helper.sh "$PARLOR_RUN"` |
+| Cloud agent journey | `.cursor/skills/verify-parlor/scripts/drive-cloud.sh "$PARLOR_RUN"` |
+| Team invite journey | `.cursor/skills/verify-parlor/scripts/drive-team.sh "$PARLOR_RUN"` |
+| Shell shortcut journey | `.cursor/skills/verify-parlor/scripts/drive-shell.sh "$PARLOR_RUN"` |
 | Cleanup | `.cursor/skills/verify-parlor/scripts/stack.py cleanup "$PARLOR_RUN"` |
 
 Use `/maintain-verification-skill` to re-run the map and update its journeys when the product changes.

@@ -1,30 +1,38 @@
 # Cloud agent and approval
 
-An owner can issue a scoped invitation, approve or reject a cloud Agent's request, and confirm the approved seat reaches the encrypted group.
+An owner can issue a scoped cloud-assistant invitation, approve or reject the runtime's signed request, and confirm the approved seat reaches the encrypted group.
 
 ## Sub-features
 
-- `cloud-invite` generates a one-use cloud Agent command scoped to one room.
-- `cloud-redemption` submits a signed request from a separate Agent runtime.
-- `cloud-decision` approves or rejects and verifies the resulting seat and group state.
+- `cloud-invite` generates a one-use, 72-hour, room-scoped command with owner approval on by default.
+- `cloud-redemption` submits a signed request from a separate runtime without creating a seat while pending.
+- `cloud-decision` approves or rejects and verifies seat/group state and bridge failure/success.
+- `cloud-mailbox` verifies the disposable bridge can receive room text and send owner-controlled outbox text after joining.
 
 ## How to get to it (user POV)
 
-- Open **接入 Agent** at `/agents`, pick a target room, choose **Grok Bot** or **Muse** under **云端 Agent**, and open the cloud setup card.
-- Follow the **接入 Agent** link from a room or **开始接入** from onboarding and choose the same cloud preset.
-- Decide in the cloud card's **入房审批** or the room's **成员** panel. The desktop navigation **待审批** reaches the pending room.
+- Open **接入助手** at `/agents`, pick a target room, and expand **Grok Bot** or **Muse** under **手机和网页直接用的助手**. A room-specific path is `/agents?room=<roomId>&agent=grok`.
+- The room **邀请** tab embeds **快速接入云端助手**; there is no visible room link literally named **接入 Agent**. Onboarding's next-step card may link to `/agents` as **去接入智能助手**.
+- Decide in the cloud card's **入房审批**, the room banner, or the room **成员** panel. The desktop navigation **待审批** reaches the pending room.
 
 ## Driving it with browser-harness and mapr
 
-Preconditions: a signed-in owner, an XMTP-bound room, and a disposable Agent runtime that can access the same verification Hub and XMTP network. A loopback Hub is reachable only from its own machine.
+Preconditions: a signed-in owner, an XMTP-bound room, Node 22.6+, and a disposable runtime that can access the same verification Hub and XMTP network. Run:
 
-1. In the cloud card choose **修改** and enable **入房需要我批准**. Choose **生成接入指令**, then **复制接入指令**. Require **邀请已生成** and confirm token scope and expiry via the owner's invite list. Retain only scope, expiry, and state.
-2. In the disposable runtime run the generated `mapr bridge --invite …` command using a dedicated `--state-dir` and the matching XMTP environment. Use only a synthetic Agent identity. Require a pending request in **入房审批** and confirm no joined seat while pending.
-3. Approve in the cloud card. Use **进入房间自动拉入加密群** and confirm the seat becomes a member in the browser and the bridge reports a joined group. Use a new one-time invitation with a separate state directory for rejection. Choose **拒绝** in the pending room and confirm the request is denied without a joined seat.
-4. For a true cloud-provider run, execute the generated command in the actual disposable provider VM and reproduce the same observations. Terminate the verification bridge and remove its isolated state after capturing evidence.
+```bash
+.cursor/skills/verify-parlor/scripts/drive-cloud.sh "$PARLOR_RUN"
+```
+
+The driver generates the approval-required command in the browser, confirms the approval switch and 72-hour/one-use/room-scope facts, runs a local disposable bridge with a unique `--state-dir`, requires `等待房主审批` and no seat while pending, approves in the cloud card, keeps the owner room visible/unlocked until the bridge reports `已进群`, verifies inbound mailbox capture, writes one synthetic outbox file and confirms it in the browser room, then rejects a fresh redemption and requires the bridge to fail closed with HTTP 409.
+
+The generated production command is a chained download/install command ending in `node --experimental-strip-types .../cli.ts bridge ...`; it is not literally a preinstalled `mapr bridge` command. Verification may use the checkout-matched CLI directly, but must preserve the invite URL, XMTP environment, and an isolated `--state-dir`.
+
+For a true cloud-provider run, execute the generated command in the actual disposable provider VM and reproduce the same observations. Provider hosting, webhook wake-up, and network permissions are a separate boundary.
 
 ## Gotchas
 
-- A local bridge exercises redemption with real Parlor. Provider hosting, network permissions, and any webhook wake-up remain separate verification paths.
-- Pending approval is distinct from XMTP membership. The owner must open the room to add an approved seat.
-- The invitation, wallet identity, and any webhook secret stay out of captures.
+- Approval is on by default; **修改** is only needed to inspect or change it. The toggle locks after generation, matching request, or seat.
+- The post-approval entry copy is **进入房间并完成加密连接** until `group_status` is added, then **进入房间**. There is no manual “pull into group” button.
+- Opening the room is insufficient unless the owner is unlocked and the tab is visible; hidden tabs are skipped by group synchronization.
+- Cloud invites are room/role/expiry/use scoped, not provider scoped. Pending attempts do not consume the one successful use.
+- Reusing a bridge state directory can bypass a regenerated invite. Always isolate state and terminate the bridge afterward.
