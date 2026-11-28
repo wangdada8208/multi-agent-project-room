@@ -20,6 +20,7 @@ const undoSession = useAuthStore.getInitialState();
 let roomTransport: string;
 let roomRole: string;
 let roomStatusCode: number;
+let roomErrorBody: Record<string, unknown>;
 let root: Root;
 let container: HTMLDivElement;
 let client: QueryClient;
@@ -46,6 +47,7 @@ beforeEach(() => {
   roomTransport = "xmtp";
   roomRole = "owner";
   roomStatusCode = 200;
+  roomErrorBody = {};
   useAuthStore.setState({ user: { id: "owner", username: "owner", display_name: "Owner", user_type: "human" } });
   client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   container = document.createElement("div");
@@ -73,7 +75,7 @@ beforeEach(() => {
     const url = new URL(String(input), window.location.origin);
     switch (url.pathname) {
       case "/api/v1/rooms/room":
-        if (roomStatusCode !== 200) return Response.json({}, { status: roomStatusCode });
+        if (roomStatusCode !== 200) return Response.json(roomErrorBody, { status: roomStatusCode });
         return Response.json({ room: { id: "room", name: "Regression room", transport: roomTransport, xmtp_group_id: "group" } });
       case "/api/v1/rooms/room/permissions":
         return Response.json({ members: [{ user_id: "owner", role: roomRole }] });
@@ -140,6 +142,17 @@ describe("room security and state integration", () => {
     expect(container.querySelector(".page-error")?.textContent).toContain(message);
     expect(container.querySelector('.page-error a[href="/home"]')).not.toBeNull();
     expect(calls("/api/v1/rooms/room")).toHaveLength(1);
+  });
+
+  it("shows a plain-language waiting card instead of an access-denied dead end while approval is pending", async () => {
+    roomStatusCode = 403;
+    roomErrorBody = { detail: { code: "pending_approval", message: "已提交加入申请，等待房主批准" } };
+    await renderRoom();
+    const card = container.querySelector(".page-error");
+    expect(card?.textContent).toContain("已提交加入申请，等待房主批准");
+    expect(card?.textContent).toContain("房主批准后会自动允许进入");
+    expect(card?.textContent).not.toContain("你没有这个房间的访问权限");
+    expect([...card?.querySelectorAll("button") ?? []].some((button) => button.textContent === "刷新查看是否已通过")).toBe(true);
   });
 
   it("sends one signed nonce after acceptance, shows one pending card and keeps the in-memory unlock across room exits", async () => {

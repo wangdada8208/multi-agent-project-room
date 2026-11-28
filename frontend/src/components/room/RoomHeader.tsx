@@ -34,7 +34,7 @@ export function RoomHeader({ name, template, encryption, avatars, pending, inspe
         {avatars.length ? <AvatarStack avatars={avatars} max={5} /> : <Users size={17} />}
       </button>
       <IconButton label={encryption ? "本机搜索加密消息" : "搜索消息"} pressed={searchOpen} onClick={onSearch}><Search size={17} /></IconButton>
-      <IconButton className="wb-desktop" label={notifications ? "Agent 回复通知已开启" : "开启 Agent 回复通知"} pressed={notifications} onClick={onNotify}>
+      <IconButton className="wb-desktop" label={notifications ? "助手回复通知已开启" : "开启助手回复通知"} pressed={notifications} onClick={onNotify}>
         {notifications ? <BellRing size={17} /> : <Bell size={17} />}
       </IconButton>
       <Button className="wb-desktop" variant="secondary" size="sm" onClick={onInvite}><UserRoundPlus size={15} />邀请</Button>

@@ -362,13 +362,13 @@ export function OwnerApprovalPanel({
 
       {helperDown && (
         <div className="panel-card" style={{ fontSize: 12.5, color: "#6e6e73" }}>
-          本机助手未运行或不可达——有 Agent 在本机运行时，审批请求才会出现在这里。
+          本机助手未运行或不可达——有助手在本机运行时，审批请求才会出现在这里。
         </div>
       )}
 
       {!helperDown && sections.length === 0 && (
         <div className="panel-card" style={{ fontSize: 12.5, color: "#6e6e73" }}>
-          这台电脑上没有运行中的 Agent，暂无审批请求。
+          这台电脑上没有运行中的助手，暂无审批请求。
         </div>
       )}
 
@@ -396,7 +396,7 @@ export function OwnerApprovalPanel({
             >
               <span>{section.error}。</span>
               <span>
-                如需审批，请在运行该 Agent 的电脑上打开
+                如需审批，请在运行该助手的电脑上打开
                 <HelperLink
                   action={{ approvalPort: section.seat.consolePort }}
                   rel="noreferrer"
@@ -411,7 +411,7 @@ export function OwnerApprovalPanel({
 
           {section.status === "ok" && section.consents.length === 0 && (
             <div className="panel-card" style={{ fontSize: 12.5, color: "#6e6e73" }}>
-              该 Agent 当前没有待审批的审批请求。
+              该助手当前没有待审批的审批请求。
             </div>
           )}
 

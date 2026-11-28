@@ -424,8 +424,11 @@ async def test_accept_on_requires_approval_invite_goes_pending(client, auth_head
     assert resp.json()["status"] == "pending"
     redemption_id = resp.json()["redemption_id"]
 
-    # No membership yet — the approval gate cannot be bypassed via /accept
-    assert (await client.get(f"/api/v1/rooms/{room_id}", headers=joiner)).status_code == 403
+    # No membership yet — the approval gate cannot be bypassed via /accept,
+    # and the 403 carries the machine-readable pending state the UI needs.
+    pending_room = await client.get(f"/api/v1/rooms/{room_id}", headers=joiner)
+    assert pending_room.status_code == 403
+    assert pending_room.json()["detail"]["code"] == "pending_approval"
 
     ok = await client.post(
         f"/api/v1/rooms/{room_id}/redemptions/{redemption_id}/approve",

@@ -44,7 +44,7 @@ function safeActivitySummary(room: Room, activity?: HubActivityFeed | null): { t
   }
   if (room.transport === "xmtp" && !room.xmtp_group_id) {
     return {
-      text: "还没有消息。进入房间后就能接入 Agent。",
+      text: "还没有消息。进入房间后就能接入助手。",
       at: room.created_at,
     };
   }

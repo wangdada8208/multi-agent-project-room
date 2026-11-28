@@ -81,7 +81,7 @@ export function MembersTab({ requests, requestActions, seats, seatActions, permi
         {entries.map((seat) => <SeatRow key={seat.seat_id} seat={seat} actions={seatActions}
           editable={Boolean(permissions.isOwner || seat.owner_user_id === currentUserId)}
           source={seat.owner_user_id === currentUserId ? "由你接入" : members.find((member) => member.user_id === seat.owner_user_id)?.display_name} />)}
-        {entries.length === 0 && <p className="wb-muted">暂无 Agent</p>}
+        {entries.length === 0 && <p className="wb-muted">暂无助手</p>}
       </section>
     ))}
     {(seatActions.removeError || seatActions.pauseError) && <p className="wb-error" role="alert">{seatActions.removeError || seatActions.pauseError}</p>}

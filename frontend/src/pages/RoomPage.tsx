@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, X } from "lucide-react";
@@ -55,7 +55,27 @@ export function RoomPage() {
     },
   });
 
+  useEffect(() => {
+    if (!workspace.pendingApproval) return;
+    const timer = window.setInterval(() => {
+      void workspace.roomQuery.refetch();
+      void workspace.permissionsQuery.refetch();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [workspace.pendingApproval, workspace.roomQuery, workspace.permissionsQuery]);
+
   if (workspace.inviteAccepting) return <div className="loading-center" role="status">正在验证入群邀请并开通房间权限…</div>;
+  if (workspace.pendingApproval) return <div className="page-error card">
+    <h1>已提交加入申请，等待房主批准</h1>
+    <p>房主批准后会自动允许进入。你可以稍后再看，也可以现在刷新。</p>
+    <div className="wb-actions">
+      <button type="button" className="btn btn-primary" onClick={() => {
+        void workspace.roomQuery.refetch();
+        void workspace.permissionsQuery.refetch();
+      }}>刷新查看是否已通过</button>
+      <Link to="/home">回到房间</Link>
+    </div>
+  </div>;
   if (workspace.roomError || (workspace.roomLoaded && !room)) return <div className="page-error card">
     <p>{workspace.inviteAcceptError ?? workspace.roomError?.message ?? "房间不存在或没有访问权限。"}</p>
     <Link to="/home">回到房间</Link>

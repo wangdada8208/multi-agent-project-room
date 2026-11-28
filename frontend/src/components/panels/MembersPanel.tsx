@@ -78,17 +78,17 @@ export function MembersPanel({
 
   return (
     <div className="panel-section" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {/* ── 已接入 Agent ── */}
+      {/* ── 已接入助手 ── */}
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <p className="panel-heading" style={{ color: "#1d1d1f", fontSize: 13, fontWeight: 600 }}>
-            已接入 Agent ({activeSeats.length + legacyAgents.length})
+            已接入助手 ({activeSeats.length + legacyAgents.length})
           </p>
         </div>
 
         {activeSeats.length === 0 && legacyAgents.length === 0 && (
           <div className="panel-card" style={{ fontSize: 13, color: "#6e6e73", lineHeight: 1.5 }}>
-            房间里还没有 Agent。可以接入 Claude Code、Codex、Grok、Muse。
+            房间里还没有助手。可以接入 Claude Code、Codex、Grok、Muse。
           </div>
         )}
 
@@ -224,7 +224,7 @@ export function MembersPanel({
 
         <Link to={agentsTargetUrl} className="btn btn-ghost btn-sm" style={{ marginTop: 4 }}>
           <Plus size={14} strokeWidth={2} />
-          <span>一键接入更多 Agent</span>
+          <span>一键接入更多助手</span>
           <ArrowUpRight size={13} strokeWidth={2} />
         </Link>
       </div>

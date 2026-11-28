@@ -18,7 +18,7 @@ const STATUS_CLASS: Record<string, string> = {
 
 export function TasksPanel({ tasks }: { tasks: RoomTask[] }) {
   if (tasks.length === 0) {
-    return <p className="panel-empty">暂无任务，@Agent 后会出现在这里。</p>;
+    return <p className="panel-empty">暂无任务，@助手后会出现在这里。</p>;
   }
 
   return (

@@ -830,7 +830,7 @@ export function PermissionsPanel({
                 className="trust-badge"
                 style={{ marginLeft: 0, border: "1px solid var(--border-2)" }}
               >
-                {red.kind === "agent" ? "云端 Agent" : "真人"}
+                {red.kind === "agent" ? "云端助手" : "真人"}
               </span>
               <code style={{ fontFamily: "var(--font-mono-compact)", fontSize: 11 }}>
                 {red.kind === "agent" && "displayName" in red && typeof red.displayName === "string"
@@ -1055,7 +1055,7 @@ export function PermissionsPanel({
             )}
           </strong>
           <p style={{ fontSize: 11.5, color: "var(--text-2)", lineHeight: 1.5 }}>
-            这里只是发给各个 Agent 本机助手的建议；本机规则和主人的当场决定才是权威，Hub 不能放大任何人的权限。
+            这里只是发给各个助手的本机助手的建议；本机规则和主人的当场决定才是权威，Hub 不能放大任何人的权限。
             保存会整体覆盖当前建议。
           </p>
           {savedSettings == null && (

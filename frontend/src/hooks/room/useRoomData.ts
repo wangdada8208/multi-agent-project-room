@@ -49,6 +49,7 @@ export function useRoomData(roomId: string, userId: string | undefined, enabled:
   } : null;
   return {
     roomQuery, permissionsQuery, roomSeatsQuery, myRoomRole, roomError,
+    pendingApproval: roomQuery.error instanceof ApiError && roomQuery.error.status === 403 && roomQuery.error.code === "pending_approval",
     isObserver: myRoomRole === "viewer" || myRoomRole === "observer",
   };
 }
