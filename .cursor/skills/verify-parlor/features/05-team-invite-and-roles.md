@@ -1,32 +1,40 @@
 # Team invite and roles
 
-An owner can invite a second human into the encrypted room and choose whether they can participate or observe.
+An owner can invite a second human into the encrypted room and choose whether they can participate or only observe.
 
 ## Sub-features
 
-- `team-invite` issues and revokes a human invitation scoped to an encrypted room.
-- `team-redeem` preserves the invite across login and records the owner's approval.
-- `team-roles` confirms member and observer permissions from both accounts.
+- `team-invite` issues advanced or simple human invitations and revokes unused invitations.
+- `team-redeem` preserves the invite across login, records approval, and completes signed address redemption.
+- `team-roles` confirms member and observer permissions from independent browser contexts.
+- `team-decision` covers approval, rejection, revocation, and XMTP group synchronization.
 
 ## How to get to it (user POV)
 
-- In `/rooms/<roomId>`, select **邀请** in the desktop room header or open the **邀请** tab in the room side panel.
-- In another browser profile, paste the invite link into the address bar, or into **粘贴邀请链接** on `/setup`.
-- Use **打开成员** or the **待审批** navigation link as owner. Use the **权限** section to inspect member roles.
+- In `/rooms/<roomId>`, select **邀请** in the desktop room header or open the **邀请** tab in the side panel.
+- The simplified creation surface is **创建邀请链接**. Roles are **可以一起聊并带自己的助手** and **只能看**. The main action is **生成并复制邀请链接**. Approval is initially enabled when the panel is open.
+- Existing invitations, use count, scopes, direct-address pull, and **吊销** are behind **高级选项**.
+- In another browser profile, paste the invite link into the address bar. The `/setup` invite paste box is mainly for a zero-room account.
+- Use **打开成员**, the top pending banner, or desktop **待审批** as owner. The current approval button is **批准入房**. Member role details are under **成员权限与加密身份**.
 
 ## Driving it with browser-harness
 
-Preconditions: a bound XMTP group, a synthetic owner and a second synthetic human with an independent browser profile and XMTP identity. Run both drivers sequentially and point each at the same verification Hub.
+Preconditions: a bound XMTP group, a synthetic owner, and independent browser contexts for the second and third humans. Run:
 
-In the browser wrapper, create an isolated context with `cdp("Target.createBrowserContext", disposeOnDetach=False)["browserContextId"]`. Create a tab with `cdp("Target.createTarget", url="about:blank", browserContextId=context_id)["targetId"]`. Use `switch_tab(tab_id)` and `goto_url(invite_url)` for the invitee. At the end, use `cdp("Target.disposeBrowserContext", browserContextId=context_id)` to discard that session and its local state.
+```bash
+.cursor/skills/verify-parlor/scripts/drive-team.sh "$PARLOR_RUN"
+```
 
-1. Under **邀请成员进入加密群**, require owner approval, choose the member role, and use **生成加密入群邀请链接**. Copy with **复制邀请链接**. Open the link while signed out in the second profile. Require **登录后将自动回到邀请房间**. Sign in and unlock or create the second local XMTP identity. The room submits the signed join request after unlocking. Repeat with a fresh invite through the onboarding paste path.
-2. In the owner's room, open **待审批的入群申请** and choose **批准**. Wait for the second account to appear in the member list. Switch to the second profile and confirm successful join by sending one synthetic message through the unlocked composer.
-3. Generate a separate **观察者** invitation and redeem using a third disposable human identity. Confirm the owner sees **观察者** and the observing profile can read the synthetic room but cannot use the composer. Use a separate invite to test **拒绝** and an unused invite to test **吊销**. Confirm neither yields membership.
-4. Verify state again after reopening the room in each profile. Record role and grant, decision, and membership metadata without collecting the invite URL or room content. Close each profile after the run.
+The driver creates isolated Chromium browser contexts with `Target.createBrowserContext`, registers invited users through the login-preserving invite path, verifies the pre-approval waiting card, exercises the visible owner approval control, lets the invitee unlock/register encryption after approval, alternates back to the visible unlocked owner room for XMTP synchronization, verifies member sending, verifies observer read-only mode and decryption of post-join room traffic, and exercises rejection/revocation boundaries. Contexts are disposed afterward.
+
+Expected correct flow for an approval-required human invite: after accepting the invite, the invitee sees **已提交加入申请，等待房主批准**, plain-language guidance, and **刷新查看是否已通过** instead of a no-access dead end. The page softly rechecks about every five seconds. After the owner approves, the invitee is allowed into the room, unlocks/creates the local encryption identity, and the signed-address redemption completes. If the room instead shows only **你没有这个房间的访问权限** or no coherent waiting state, record that as a product gap; do not encode it as desired behavior.
+
+Manual additions: verify advanced use count, suggested scopes, direct-address pull semantics, encrypted draft restore in each identity, session-unlock opt-in/manual lock behavior, and safe Markdown rendering across member and observer sessions.
 
 ## Gotchas
 
-- Separate browser tabs in a single profile share authentication and XMTP storage for the same origin.
-- The **只读分享** link is a separate surface from **观察者** membership. Record it separately if exercised.
-- A direct room address carries no invite. Use the actual invite generated for the disposable room.
+- Separate tabs in one browser profile share authentication and browser encryption storage. Use independent browser contexts or profiles.
+- Approval itself does not add an XMTP address. The owner browser must be visible, unlocked, and allowed to run its roughly five-second sync loop.
+- A member who joins an encrypted group later cannot decrypt traffic sent before their join epoch. Verify observer decryption with a message sent after the observer is in the group; expecting pre-join history would contradict the encryption boundary.
+- **只读分享** is a public unauthenticated plaintext-Hub-room feature and is unavailable for XMTP rooms. It is not observer membership.
+- Never retain invite tokens, private keys, passphrases, or private room text in evidence.

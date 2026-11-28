@@ -1,31 +1,33 @@
 # Landing and authentication
 
-A human can enter from the public landing page, create an account, and return to a protected room list after signing in.
+A human can enter from the public landing page, create an account, return to the requested protected page, and keep the session across reload.
 
 ## Sub-features
 
-- `landing-entry` verifies all three **进入房间** links and the navigation **登录** link.
-- `auth-gate` verifies the protected route and return path.
-- `auth-register` creates and signs in a human account with a username.
-- `auth-login` verifies logout, incorrect password, successful login, and reload.
-- `auth-providers` verifies optional email-code and Google entry paths when the providers are configured.
+- `landing-entry` verifies the signed-out **进入房间** and **登录** paths.
+- `landing-signed-in` verifies that a signed-in user returns to `/home` rather than the login form.
+- `auth-gate` verifies protected-route redirect, safe `next` handling, registration, logout, password rejection, login, and reload.
+- `first-run-onboarding` verifies the zero-room focused first screen and its real three-step progress.
+- `auth-providers` verifies optional email-code and Google entry paths when separately configured fixtures exist.
 
 ## How to get to it (user POV)
 
-- At `/`, select **进入房间** in the main navigation, hero, or closing section. Each opens `/login?next=%2Fhome`.
-- Select **登录** in the landing navigation, or open `/login` directly.
-- Open `/home` while signed out. On the login page select **注册账号**. A direct sign-up link also opens `/login?mode=register`.
-- Return to the login page through the signed-in account menu and **退出登录**.
+- Signed out at `/`, select **进入房间** in the main navigation, hero, or closing section. Each opens `/login?next=%2Fhome`; **登录** opens `/login`.
+- Signed in at `/`, those entry controls instead return to `/home` even if the navigation label still says **登录**.
+- Open `/home` or `/setup` while signed out. Login preserves an in-site `next` path, query, and hash; unsafe or login-recursive targets fall back to `/home`.
+- A zero-room signed-in user sees the focused onboarding card: one primary **用模板开第一个房间** action, one invite-link secondary action, and real progress for room/helper/teammate. The ordinary header actions are intentionally not the first focus.
 
 ## Driving it with browser-harness
 
 Preconditions: doctor passes for a new instance, with no existing `parlor_verify` account.
 
-1. Run `.cursor/skills/verify-parlor/scripts/drive-auth.sh "$PARLOR_RUN"` from the repo root. It verifies all **进入房间** links, **登录**, the protected redirect, registration, logout, password rejection, successful login, and session after reload. Expect an accessibility snapshot per main state, HTTP 200 for successful session actions, HTTP 401 for the incorrect password, and `parlor_verify|human|t` in `01-auth-db.txt`. The driver attempts a screenshot after reload.
-2. With an isolated email or Google fixture supplied, open `/login` and use **获取验证码** with a controlled inbox, or **使用 Google 继续** with a dedicated test identity. Complete the provider flow and confirm the signed-in identity and `/home` from a fresh page. Verify registration and subsequent login separately for email.
+1. Run `.cursor/skills/verify-parlor/scripts/drive-auth.sh "$PARLOR_RUN"` from the repo root. It verifies the signed-out landing links, **登录**, protected redirect, registration, logout, password rejection, successful login, and session after reload. Expect accessibility snapshots, HTTP 200 for successful session actions, HTTP 401 for the incorrect password, and `parlor_verify|human|t` in `01-auth-db.txt`.
+2. Inspect the post-registration evidence for the focused onboarding card: one primary template action, invite-link paste input, no MCP client picker, and no cloud-Agent choice. After room/helper/team verification, revisit `/home` or `/setup` and confirm the progress steps reflect real backend state.
+3. With an isolated email or Google fixture supplied, open `/login` and use the controlled inbox or dedicated test identity. Verify registration and later login separately. The standard disposable stack intentionally has both providers disabled; do not claim them covered by the baseline doctor.
+4. Exercise redirect safety with `/login?next=%2Fsetup` and an unsafe scheme-relative target. The former returns to `/setup` after login; the latter falls back to `/home`.
 
 ## Gotchas
 
-- The baseline intentionally disables email and Google. Their user paths require separately configured fixtures.
-- The automated helper registers a fixed synthetic username. Launch a fresh run for a full replay.
-- Preserve HTTP status metadata and the limited SQL projection. Auth response bodies contain access tokens.
+- The login page can contain password, email-code, and Google modes. Provider visibility is dynamic; record the fixture configuration before judging copy.
+- **首次登录会自动为你创建账户** is not a password-login promise. If copy and behavior disagree in a live run, record it as a product gap rather than editing the verification expectation.
+- Auth response bodies contain access tokens. Preserve HTTP statuses and limited SQL projections only.

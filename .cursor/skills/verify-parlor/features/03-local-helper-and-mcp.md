@@ -1,32 +1,48 @@
 # Local helper and MCP
 
-An owner pairs a computer, joins a detected Agent seat to a room, and connects an authorized local MCP client to that seat.
+An owner pairs a computer, joins a detected local Agent seat to a room, lets the unlocked owner browser add that seat to XMTP, and connects an authorized local MCP client to the seat.
 
 ## Sub-features
 
-- `helper-pair` links the verification account to the disposable helper.
-- `helper-join` creates a seat and confirms XMTP group membership.
-- `mcp-read` inspects status, rooms, inbox, wait, and acknowledgement.
-- `mcp-watch` receives without invoking the Agent, and `mcp-send` requires owner approval.
+- `helper-pair` links the verification account to a disposable helper on fixed loopback port 8790.
+- `pairing-recovery` verifies countdown, elapsed wait, manual recheck, expiry/regeneration, and the 75-second troubleshooting card.
+- `helper-join` creates a seat through the browser ticket path and confirms real encrypted-message membership, not only process status.
+- `mcp-read` inspects status, room, inbox, wait/peek, and acknowledgement.
+- `mcp-watch` receives summaries without invoking an Agent engine.
+- `mcp-send` requires exact, expiring, single-use owner approval.
+- `cli-install-help` covers `mapr --help`/`--json` and `install.sh --auto-install-node` recovery behavior.
 
 ## How to get to it (user POV)
 
-- In **接入 Agent** at `/agents`, select a room and open **获取配对命令** under **电脑端 Agent 与模型接口**. A room-specific path is `/agents?room=<roomId>`.
-- In the client picker on **接入 Agent** or `/setup`, choose **Claude Desktop / 通用 MCP 客户端**, then **客户端说明** or **复制专属提示词**.
-- On the detected Agent card select **加入房间**. The owner can also use the documented ticket path in the [MCP prompt](../../../../frontend/public/prompts/mcp-local.md).
+- Open **接入助手** at `/agents`, ideally with `/agents?room=<roomId>`. The local section is **在电脑上运行的助手**.
+- First-time pairing guidance appears automatically when no paired helper is present. **获取配对命令** belongs to the **连接另一台电脑** card.
+- The MCP client picker is on `/agents`, not `/setup`. Choose **Claude 桌面版 / 其他桌面助手**; **客户端说明** is inside the collapsed technical-prompt details.
+- On a detected ready Agent card select **加入房间**. If browser loopback is blocked, the `#ticket=...` handoff to `127.0.0.1:8790` is the recovery path.
 
-## Driving it with browser-harness, mapr, and an MCP client
+## Driving it with browser-harness, mapr, and MCP
 
-Preconditions: a room with an initialized XMTP group, a checkout-matched `mapr`, a dedicated Agent profile, and free helper port 8790. In the commands below, `SITE` is the run's frontend origin, and `PAIR_CODE` is the disposable code generated in the browser.
+Preconditions: port 8790 is free, the owner room is XMTP-bound, the owner browser can stay visible/unlocked, and checkout-matched worker dependencies are installed. Run:
 
-1. Follow **客户端说明** and verify it opens the current `/prompts/mcp-local.md`. Check that **复制专属提示词** references that path. Capture the link and sanitized state.
-2. Start `mapr up --hub "$SITE" --dir "$PARLOR_RUN/runtime/helper" --no-browser --pair "$PAIR_CODE" --cap mcp` in a separate terminal. Run `curl -fsS http://127.0.0.1:8790/api/hello` and require `paired: true` with the verification origin. Join the room via the Agent card. Keep the room open as owner until the seat shows added to the encryption group. Confirm with `GET /api/seats` on the helper and the room member panel.
-3. Configure the MCP client from `$PARLOR_RUN/runtime/helper/seats/<seat-id>/state/mcp.json` using its loopback `url` and `Authorization: Bearer <token>`. Confirm the file is `0600`. In the MCP client, list tools, invoke `parlor_status` and `parlor_rooms`, and require one joined room. A loopback request to the endpoint without authorization must return 401.
-4. Send a synthetic message from the real browser room. Call `parlor_wait` with `timeoutMs: 5000`, read with `parlor_inbox` and `peek: true`, then read normally and acknowledge the delivered cursor with `parlor_inbox_ack`. Confirm the same cursor after restart. Restart the same helper with `--cap mcp --cap watch --mode watch`, re-read the connection file, and check the summary, no Agent execution, and no automatic reply after an @ mention.
-5. Restart with `--cap mcp --cap send`. Confirm unapproved sends fail. In a local owner terminal use `mapr mcp-approve-send --dir "$PARLOR_RUN/runtime/helper" --seat "$SEAT_ID" --room "$ROOM_ID" --text 'parlor-mcp-check'`. Supply the approval ID and identical room and text to `parlor_reply`. Confirm the message in the browser and rejection of a second use of the approval. Stop the helper you started before stack cleanup.
+```bash
+.cursor/skills/verify-parlor/scripts/drive-helper.sh "$PARLOR_RUN"
+```
+
+The driver uses the visible pairing command, starts `mapr up` with an isolated `--dir`, verifies `/api/hello`, lets the browser detect the helper, uses the website join-ticket path for a detected local CLI Agent, keeps the owner room visible until **已入群**, verifies `state/mcp.json` is loopback-only and mode 0600, rejects missing bearer auth, reads the browser-sent room message through MCP in watch mode, then uses `mapr mcp-approve-send --dir ... --seat ... --room ... --text ...` for one exact approved send. Unapproved, changed, and reused sends must fail.
+
+Useful direct checks:
+
+```bash
+node --experimental-strip-types workers/xmtp-member/src/cli.ts --help
+node --experimental-strip-types workers/xmtp-member/src/cli.ts unknown --json
+```
+
+`mapr --help`, `-h`, and `help` must exit 0 with human Chinese guidance and examples. No command or an unknown command exits 1; `--json` or `MAPR_JSON=1` makes failures structured. Successful operational commands may already print JSON by design. `mapr up` prints a startup JSON line before helper logs.
+
+For installer verification, use a disposable `HOME` and package fixture. `install.sh --auto-install-node` is explicit opt-in, downloads official Node 22 with SHA256 verification into `$HOME/.mapr/runtime/node`, and must not use sudo or alter system Node. A network failure must fail closed with the plain recovery guidance. Do not make a large real download mandatory for every verification run.
 
 ## Gotchas
 
-- Port 8790 serves helper management. The MCP port is per seat and can change on restart.
-- A detected or running seat can still await XMTP membership. Status minus room membership cannot prove inbox, watch, or send.
-- A shared or existing helper profile invalidates isolation. Keep credentials, approval IDs, and room bodies out of the evidence.
+- Port 8790 is fixed by design. Helper management and per-seat MCP are different servers; MCP uses an ephemeral loopback port and fresh bearer token on each start.
+- Local `GET /api/seats` proves local seat/process state only. Hub seat state is client-reported; require the member panel plus an encrypted-message round trip for real confidence.
+- Approval files expire after five minutes, match exact room and text, and are deleted after use. Outbound envelope-shaped or blocked text must still be rejected.
+- Keep approval IDs, helper tokens, wallet keys, and room bodies out of retained evidence.
