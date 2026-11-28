@@ -9,7 +9,7 @@ import { FilesPanel } from "../../panels/FilesPanel";
 
 const filters = [
   { id: "all", label: "全部" }, { id: "tasks", label: "任务" }, { id: "approvals", label: "审批" },
-  { id: "dialogue", label: "Agent 对话" }, { id: "files", label: "文件" },
+  { id: "dialogue", label: "助手对话" }, { id: "files", label: "文件" },
 ] as const;
 
 export function ActivityTab({ roomId, encrypted, tasks, agents }: { roomId: string; encrypted: boolean; tasks: RoomTask[]; agents: string[] }) {

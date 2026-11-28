@@ -30,7 +30,7 @@ export function AttentionStrip({ items }: { items: readonly AttentionItem[] }) {
       <div className="wb-attention__text">
         <strong>{first.request.displayName}</strong> 申请加入「{first.room.name}」
         <small>
-          {isAgent ? "云端 Agent" : "协作者"}
+          {isAgent ? "云端助手" : "协作者"}
           {when ? ` · ${when}` : ""}
           {" · 通过邀请链接"}
           {extra}

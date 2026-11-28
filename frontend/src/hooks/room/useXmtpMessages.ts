@@ -57,9 +57,6 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
 
     async function listen(targetGroupId: string, listeningClient: RoomXmtpClient) {
       try {
-        const stream = await listeningClient.conversations.streamAllMessages();
-        stop = () => { void stream.return().catch(() => {}); };
-        if (!active) return;
         await listeningClient.conversations.syncAll();
         const group = await listeningClient.conversations.getConversationById(targetGroupId);
         if (!active) return;
@@ -69,11 +66,28 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
         }
         await group.sync();
         const members = typeof group.members === "function" ? await group.members() : [];
-        const initial = (await group.messages()).map(toEntry).filter((entry) => entry !== null);
+        const readEntries = async () => (await group.messages()).map(toEntry).filter((entry) => entry !== null);
+        const initial = await readEntries();
+        const stream = await listeningClient.conversations.streamAllMessages();
+        stop = () => { void stream.return().catch(() => {}); };
         if (!active) return;
         updateInboxMap(members);
         upsert(targetGroupId, initial);
         dispatch({ type: "ready", groupId: targetGroupId });
+
+        void (async () => {
+          if (initial.length === 0 && typeof listeningClient.sendSyncRequest === "function") {
+            await listeningClient.sendSyncRequest().catch(() => {});
+          }
+          for (let attempt = 0; attempt < 8; attempt += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 900));
+            if (!active) return;
+            await listeningClient.conversations.syncAll();
+            await group.sync();
+            if (!active) return;
+            upsert(targetGroupId, await readEntries());
+          }
+        })().catch(() => {});
 
         let knownAddresses = buildInboxAddressMap(members);
         for await (const message of stream) {

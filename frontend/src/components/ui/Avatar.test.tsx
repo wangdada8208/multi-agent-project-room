@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Avatar } from "./Avatar";
 
 it.each([
-  ["me", "我"], ["human", "人类"], ["cloud", "云端 Agent"], ["local", "电脑端 Agent"],
+  ["me", "我"], ["human", "人类"], ["cloud", "云端助手"], ["local", "电脑端助手"],
 ] as const)("encodes the %s actor with its label, variant and presence", (actor, label) => {
   const rendered = renderToStaticMarkup(<Avatar actor={actor} name="Muse" presence="paused" />);
   expect(rendered).toContain(`aria-label="Muse · ${label} · 已暂停"`);

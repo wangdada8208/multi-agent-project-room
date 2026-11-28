@@ -116,7 +116,7 @@ export function Composer({
     let cancelled = false;
     void loadEncryptedDraft({ roomId, identityAddress })
       .then((draft) => {
-        if (!cancelled && draft) setText(draft);
+        if (!cancelled && draft) setText((previous) => previous ? previous : draft);
       })
       .catch(() => {})
       .finally(() => {
@@ -131,6 +131,7 @@ export function Composer({
   useEffect(() => {
     if (!roomId || !identityAddress || !draftReadyRef.current || !hasDraftSession()) return;
     const timer = window.setTimeout(() => {
+      if (sendInFlight.current) return;
       void saveEncryptedDraft({ roomId, identityAddress, text }).catch(() => {});
     }, 200);
     return () => window.clearTimeout(timer);
@@ -310,7 +311,7 @@ export function Composer({
               submit();
             }
           }}
-          placeholder={disabled ? "等待加密连接就绪…" : "发消息，输入 @ 召唤 Agent…"}
+          placeholder={disabled ? "等待加密连接就绪…" : "发消息，输入 @ 呼叫助手…"}
           disabled={disabled}
         />
         <div className="wb-composer__bar">

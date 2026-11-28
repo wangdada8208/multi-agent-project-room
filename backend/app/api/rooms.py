@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import require_role
+from app.permissions.service import get_room_permission, require_role
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.room import Room
 from app.models.user import User
 from app.models.room_permission import RoomPermission
+from app.models.room_invite import RoomInvite
+from app.models.room_invite_redemption import RoomInviteRedemption
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["rooms"])
 
@@ -208,7 +211,25 @@ async def get_room(
     room = await resolve_room(db, room_id)
     if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="Room not found")
-    await require_role(room.id, current_user, db)
+    permission = await get_room_permission(room.id, current_user, db)
+    if permission is None:
+        now = datetime.now(timezone.utc)
+        pending = (await db.execute(
+            select(RoomInviteRedemption)
+            .join(RoomInvite, RoomInvite.token == RoomInviteRedemption.token)
+            .where(
+                RoomInvite.room_id == room.id,
+                RoomInviteRedemption.redeemer_user_id == current_user.id,
+                RoomInviteRedemption.status == "pending",
+                (RoomInviteRedemption.expires_at.is_(None)) | (RoomInviteRedemption.expires_at > now),
+            )
+        )).scalars().first()
+        if pending is not None:
+            raise HTTPException(status_code=403, detail={
+                "code": "pending_approval",
+                "message": "已提交加入申请，等待房主批准",
+            })
+        raise HTTPException(status_code=403, detail="No access to this room")
     return {"room": room.to_dict()}
 
 

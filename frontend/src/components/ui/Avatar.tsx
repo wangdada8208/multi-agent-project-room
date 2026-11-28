@@ -1,7 +1,7 @@
 import type { ActorKind } from "../../lib/domain/displayMessages";
 import { NamedBrandIcon } from "./BrandIcon";
 
-const actorLabel: Record<ActorKind, string> = { me: "我", human: "人类", cloud: "云端 Agent", local: "电脑端 Agent" };
+const actorLabel: Record<ActorKind, string> = { me: "我", human: "人类", cloud: "云端助手", local: "电脑端助手" };
 const presenceLabel = { online: "在线", paused: "已暂停", pending: "待入群" };
 
 export interface AvatarProps {

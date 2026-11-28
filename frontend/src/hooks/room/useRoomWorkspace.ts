@@ -35,7 +35,7 @@ export function useRoomWorkspace(roomId: string) {
   const inviteAcceptError = invite.kind === "acceptFailed" ? invite.message : null;
   const roomReadyForQueries = Boolean(roomId) && !inviteAccepting;
   const user = useAuthStore((state) => state.user);
-  const { roomQuery, permissionsQuery, roomSeatsQuery, myRoomRole, roomError, isObserver } =
+  const { roomQuery, permissionsQuery, roomSeatsQuery, myRoomRole, roomError, isObserver, pendingApproval } =
     useRoomData(roomId, user?.id, roomReadyForQueries);
   const room = roomQuery.data;
   const isEncrypted = room?.transport === "xmtp";
@@ -228,7 +228,7 @@ export function useRoomWorkspace(roomId: string) {
   const seatActions = useSeatActions(xmtpClient, room?.xmtp_group_id, () => void refetchSeats());
 
   return {
-    room, user, template, isEncrypted, roomError, roomLoaded: roomQuery.isSuccess, isObserver, myRoomRole, permissionsQuery,
+    room, user, template, isEncrypted, roomError, roomLoaded: roomQuery.isSuccess, isObserver, myRoomRole, permissionsQuery, roomQuery, pendingApproval,
     invite, inviteAccepting, inviteAcceptError, retryInvite, session, xmtpClient, setUnlockedKey, lock, reconnect,
     myXmtpAddress, draftKeyMaterial, bindingGroup, handleQuickBindGroup, seats, participants, tasks,
     search, displayMessages, displayMessageById, statusView, candidates, onlineAgentNames, starterChips,
