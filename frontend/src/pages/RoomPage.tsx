@@ -22,6 +22,7 @@ import type { AvatarProps } from "../components/ui/Avatar";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
 import { useRoomWorkspace } from "../hooks/room/useRoomWorkspace";
+import { useSeatWorkStates } from "../hooks/room/useSeatWorkStates";
 import { apiJson } from "../lib/apiError";
 
 const waitingPageStyle: CSSProperties = {
@@ -179,6 +180,7 @@ export function RoomPage() {
   const { room, user, isEncrypted, myXmtpAddress, seats, pending, requests, search, statusView } = workspace;
   const isOwner = workspace.myRoomRole === "owner";
   const [prefill, setPrefill] = useState<{ text: string }>();
+  const workStates = useSeatWorkStates(roomId, workspace.roomLoaded);
   const tabParam = params.get("panel");
   const panel = inspectorTab(tabParam);
   const tab = panel ?? "members";
@@ -326,7 +328,9 @@ export function RoomPage() {
       inspector={<RoomInspector open={showInspector} tab={tab} pending={pending.length} onTab={openInspector} onClose={closeInspector}>
         {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requests}
           seats={seats} localSeats={workspace.localSeats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}
-          online={new Set(workspace.participants.map((participant) => participant.sender_id))} onInvite={() => openInspector("invite")} />}
+          online={new Set(workspace.participants.map((participant) => participant.sender_id))} onInvite={() => openInspector("invite")}
+          seatWorkStates={workStates.bySeatId} updatingWorkSeatId={workStates.updatingSeatId} workStateError={workStates.updateError}
+          onMarkWorkIdle={(seatId) => void workStates.markSeatIdle(seatId)} onPrefill={onPrefill} />}
         {tab === "invite" && <InviteTab permissions={permissions} />}
         {tab === "rules" && <RulesTab permissions={permissions} encryption={encryption} onLeave={() => navigate("/home")}
           onDelete={() => deleteRoom.mutate()} deleting={deleteRoom.isPending} error={deleteRoom.error?.message ?? ""} />}

@@ -92,6 +92,24 @@ describe("summarizeHomeStatus", () => {
     expect(summary.firstAttentionRoomId).toBe("room-1");
   });
 
+  it("folds live blocked and review states into waiting work and shows working assistants plainly", () => {
+    const summary = summarizeHomeStatus({
+      rooms: [room("room-1")],
+      seatsByRoom: new Map([["room-1", [seat({})]]]),
+      activityByRoom: new Map([["room-1", feed([activity("ok-1", "ok")])]]),
+      pendingApprovals: 1,
+      workStateSummary: { working: 2, blocked: 1, needsReview: 2 },
+      nowMs,
+    });
+
+    expect(summary.waitingCount).toBe(4);
+    expect(summary.waitingDetail).toBe("1 条审批 · 1 位卡住 · 2 项待验收");
+    expect(summary.assistantsDetail).toContain("2 位正在干活");
+    expect(summary.workingAssistantCount).toBe(2);
+    expect(summary.blockedAssistantCount).toBe(1);
+    expect(summary.needsReviewCount).toBe(2);
+  });
+
   it("does not count quiet old rooms as active", () => {
     const summary = summarizeHomeStatus({
       rooms: [room("room-1", "2026-11-01T12:00:00Z")],

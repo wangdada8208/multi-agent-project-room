@@ -252,6 +252,16 @@ describe("Q07 homepage onboarding visibility", () => {
       checkpoints: [],
       count: 1,
     });
+    fetcher.mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.endsWith("/api/v1/seat-work-states/summary")) {
+        return Response.json({ working: 2, blocked: 1, needs_review: 2 });
+      }
+      if (url.endsWith("/permissions")) {
+        return Response.json({ members: [{ user_id: "user-1", role: "owner", user_type: "human" }] });
+      }
+      return Response.json({});
+    });
 
     await renderHome();
     await flushQueries();
@@ -259,10 +269,10 @@ describe("Q07 homepage onboarding visibility", () => {
     const strip = container.querySelector('[aria-label="协作状态总览"]');
     expect(strip).not.toBeNull();
     expect(strip?.textContent).toContain("等你处理");
-    expect(strip?.textContent).toContain("1 条审批 · 1 位暂停");
+    expect(strip?.textContent).toContain("1 条审批 · 1 位卡住 · 2 项待验收 · 1 位暂停");
     expect(strip?.textContent).toContain("活跃房间");
     expect(strip?.textContent).toContain("协作助手");
-    expect(strip?.textContent).toContain("1 位在协作 · 1 位已暂停");
+    expect(strip?.textContent).toContain("1 位在协作 · 2 位正在干活 · 1 位已暂停");
     expect(strip?.querySelector('a[href="/approvals"]')).not.toBeNull();
     expect(strip?.querySelector('a[href="/agents"]')).not.toBeNull();
   });

@@ -16,6 +16,8 @@ import { cloudInviteName } from "../lib/domain/cloudInvite";
 import { summarizeHomeStatus } from "../lib/domain/homeStatus";
 import { pendingRequestsFrom } from "../lib/domain/pendingRequests";
 import { listRoomRedemptions, listRoomSeats } from "../lib/localHelper";
+import { fetchSeatWorkStateSummary } from "../lib/seatWorkStates";
+import { seatWorkStateSummaryKey } from "../hooks/room/useSeatWorkStates";
 import { useAuthStore } from "../stores/authStore";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useWorkspaceUiStore } from "../stores/workspaceUiStore";
@@ -81,6 +83,14 @@ export function HomePage() {
     queryFn: fetchRooms,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
+  });
+  const workStateSummaryQuery = useQuery({
+    queryKey: seatWorkStateSummaryKey,
+    queryFn: fetchSeatWorkStateSummary,
+    staleTime: 10_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    retry: false,
   });
   const rooms: Room[] = roomsQuery.data ?? [];
   const onboardingProgress = useOnboardingProgress();
@@ -165,7 +175,8 @@ export function HomePage() {
     seatsByRoom,
     activityByRoom,
     pendingApprovals: attentionItems.length,
-  }), [rooms, seatsByRoom, activityByRoom, attentionItems.length]);
+    workStateSummary: workStateSummaryQuery.data,
+  }), [rooms, seatsByRoom, activityByRoom, attentionItems.length, workStateSummaryQuery.data]);
 
   const filteredRooms = useMemo(() => {
     const q = search.trim().toLowerCase();

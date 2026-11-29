@@ -9,6 +9,9 @@ export interface HomeStatusSummary {
   activeAssistantCount: number;
   pendingAssistantCount: number;
   pausedAssistantCount: number;
+  workingAssistantCount: number;
+  blockedAssistantCount: number;
+  needsReviewCount: number;
   pendingApprovals: number;
   issueEventCount: number;
   waitingCount: number;
@@ -16,6 +19,12 @@ export interface HomeStatusSummary {
   waitingDetail: string;
   activeRoomsDetail: string;
   assistantsDetail: string;
+}
+
+export interface HomeWorkStateSummaryInput {
+  working: number;
+  blocked: number;
+  needsReview: number;
 }
 
 const ISSUE_STATUSES = new Set(["failed", "uncertain"]);
@@ -38,12 +47,14 @@ export function summarizeHomeStatus({
   seatsByRoom,
   activityByRoom,
   pendingApprovals,
+  workStateSummary,
   nowMs = Date.now(),
 }: {
   rooms: readonly Room[];
   seatsByRoom: ReadonlyMap<string, readonly HubSeatView[] | undefined>;
   activityByRoom: ReadonlyMap<string, HubActivityFeed | null | undefined>;
   pendingApprovals: number;
+  workStateSummary?: HomeWorkStateSummaryInput;
   nowMs?: number;
 }): HomeStatusSummary {
   let activeRooms = 0;
@@ -78,15 +89,21 @@ export function summarizeHomeStatus({
     }
   }
 
-  const waitingCount = pendingApprovals + pausedAssistantCount + issueEventCount;
+  const workingAssistantCount = workStateSummary?.working ?? 0;
+  const blockedAssistantCount = workStateSummary?.blocked ?? 0;
+  const needsReviewCount = workStateSummary?.needsReview ?? 0;
+  const waitingCount = pendingApprovals + pausedAssistantCount + issueEventCount + blockedAssistantCount + needsReviewCount;
   const waitingDetail = detail([
     pendingApprovals ? `${pendingApprovals} 条审批` : "",
+    blockedAssistantCount ? `${blockedAssistantCount} 位卡住` : "",
+    needsReviewCount ? `${needsReviewCount} 项待验收` : "",
     pausedAssistantCount ? `${pausedAssistantCount} 位暂停` : "",
     issueEventCount ? `${issueEventCount} 条异常` : "",
   ].filter(Boolean), "现在没有等你处理的事");
 
   const assistantsDetail = detail([
     activeAssistantCount ? `${activeAssistantCount} 位在协作` : "",
+    workingAssistantCount ? `${workingAssistantCount} 位正在干活` : "",
     pendingAssistantCount ? `${pendingAssistantCount} 位等待连接` : "",
     pausedAssistantCount ? `${pausedAssistantCount} 位已暂停` : "",
   ].filter(Boolean), "还没有助手接入");
@@ -98,6 +115,9 @@ export function summarizeHomeStatus({
     activeAssistantCount,
     pendingAssistantCount,
     pausedAssistantCount,
+    workingAssistantCount,
+    blockedAssistantCount,
+    needsReviewCount,
     pendingApprovals,
     issueEventCount,
     waitingCount,
