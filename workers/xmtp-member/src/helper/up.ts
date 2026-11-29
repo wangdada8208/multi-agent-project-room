@@ -6,7 +6,7 @@ import path from "node:path";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
 import { activityEventId, buildSafeActivityEvent, isSignedLedgerCheckpoint, ledgerEntryStatus } from "../activity.ts";
 import { isAllowedOpenAiBaseUrl, openAiCompatibleEngine, webhookEngine } from "../engines/httpEngines.ts";
-import type { EngineConfig } from "../engines/types.ts";
+import type { EngineConfig, ReplyEngine } from "../engines/types.ts";
 import type { HubSafeActivityEvent } from "../hubContracts.generated.ts";
 import { readLedger } from "../ledger.ts";
 import { writeJsonSecure } from "../secureFile.ts";
@@ -577,6 +577,19 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     }
 
     const secretsToScrub: string[] = [];
+    const probe = async (engine: ReplyEngine): Promise<AgentTestResult> => {
+      const reply = await engine.reply({
+        prompt: "连通性测试：请仅回复 OK",
+        signal: AbortSignal.timeout(TEST_PROBE_TIMEOUT_MS),
+      });
+      const latencyMs = Math.max(0, Date.now() - startedAt);
+      const preview = scrubSecrets(reply.trim().replace(/\s+/g, " "), secretsToScrub).slice(0, 100);
+      return {
+        ok: true,
+        latencyMs,
+        detail: preview ? `连接正常，返回：${preview}` : "连接正常（返回空内容）",
+      };
+    };
     try {
       const dummySeat: SeatRecord = {
         seatId: "test-probe",
@@ -600,17 +613,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
           { ...baseCfg, timeoutMs: TEST_PROBE_TIMEOUT_MS },
           fetchImpl
         );
-        const reply = await engine.reply({
-          prompt: "连通性测试：请仅回复 OK",
-          signal: AbortSignal.timeout(TEST_PROBE_TIMEOUT_MS),
-        });
-        const latencyMs = Math.max(0, Date.now() - startedAt);
-        const preview = scrubSecrets(reply.trim().replace(/\s+/g, " "), secretsToScrub).slice(0, 100);
-        return {
-          ok: true,
-          latencyMs,
-          detail: preview ? `连接正常，返回：${preview}` : "连接正常（返回空内容）",
-        };
+        return await probe(engine);
       }
       if (baseCfg.kind === "webhook") {
         secretsToScrub.push(baseCfg.secret);
@@ -618,17 +621,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
           { ...baseCfg, timeoutMs: TEST_PROBE_TIMEOUT_MS },
           fetchImpl
         );
-        const reply = await engine.reply({
-          prompt: "连通性测试：请仅回复 OK",
-          signal: AbortSignal.timeout(TEST_PROBE_TIMEOUT_MS),
-        });
-        const latencyMs = Math.max(0, Date.now() - startedAt);
-        const preview = scrubSecrets(reply.trim().replace(/\s+/g, " "), secretsToScrub).slice(0, 100);
-        return {
-          ok: true,
-          latencyMs,
-          detail: preview ? `连接正常，返回：${preview}` : "连接正常（返回空内容）",
-        };
+        return await probe(engine);
       }
       return {
         ok: false,
