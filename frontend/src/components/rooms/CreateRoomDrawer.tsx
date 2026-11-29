@@ -30,6 +30,34 @@ export interface CreateRoomDrawerProps {
   onCreated?: (room: Room) => void;
 }
 
+function roomNamePlaceholder(template: RoomTemplateInfo | null): string {
+  if (!template) return "给这个讨论起个名字";
+  const normalized = `${template.key} ${template.name}`.toLowerCase();
+  if (normalized.includes("code_review") || normalized.includes("review") || normalized.includes("评审")) {
+    return "本周代码评审";
+  }
+  if (normalized.includes("brainstorm") || normalized.includes("头脑") || normalized.includes("创意")) {
+    return "新功能头脑风暴";
+  }
+  if (normalized.includes("debate") || normalized.includes("辩论")) {
+    return "方案利弊讨论";
+  }
+  if (normalized.includes("dev_team") || normalized.includes("开发") || normalized.includes("架构")) {
+    return "本周开发协作";
+  }
+  return "给这个讨论起个名字";
+}
+
+function TemplatePickerSkeleton() {
+  return (
+    <div className="wb-tpl-skeleton" role="status" aria-label="正在加载协作模板">
+      {Array.from({ length: 4 }, (_, index) => (
+        <span className="wb-tpl-skeleton__card" key={index} />
+      ))}
+    </div>
+  );
+}
+
 export function buildTemplateOverrides(draft: TemplateOverrideDraft) {
   return {
     house_rules: {
@@ -153,10 +181,7 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
           <div className="wb-create-drawer__field">
             <span className="wb-create-drawer__label">选择模板</span>
             {templatesQuery.isLoading ? (
-              <div className="wb-rooms-state">
-                <span className="ui-spinner" aria-hidden="true" />
-                <p>正在加载协作模板…</p>
-              </div>
+              <TemplatePickerSkeleton />
             ) : (
               <TemplatePicker
                 templates={templates}
@@ -190,7 +215,7 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
                 setRoomName(e.target.value);
                 setNameEdited(true);
               }}
-              placeholder="例如：代码评审 · 11月25日"
+              placeholder={roomNamePlaceholder(selectedTemplate)}
               required
             />
           </div>
@@ -220,7 +245,7 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
         <footer className="wb-create-drawer__foot">
           <span className="wb-create-drawer__note">
             <Lock size={14} strokeWidth={2} aria-hidden="true" />
-            <span>创建后自动开启端到端加密</span>
+            <span>创建后，聊天内容只有房间成员能看</span>
           </span>
           <Button variant="ghost" disabled={creating} onClick={onClose}>
             取消
