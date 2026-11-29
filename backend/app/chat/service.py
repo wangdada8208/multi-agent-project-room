@@ -153,8 +153,6 @@ async def list_messages(
     Page 1 returns the newest retained messages, ordered oldest → newest for
     chat display. Older pages walk backward through history.
     """
-    await cleanup_expired_messages()
-
     stmt = (
         select(Message)
         .where(

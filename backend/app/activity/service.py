@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from typing import Iterable, Optional
 
 from fastapi import HTTPException
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -495,6 +495,147 @@ def _split_filter(value: Optional[str]) -> Optional[set[str]]:
         return None
     parts = {v.strip() for v in value.split(",") if v.strip()}
     return parts or None
+
+
+async def batched_activity_summaries(
+    db: AsyncSession,
+    room_transports: dict[str, str],
+    *,
+    limit: int = 5,
+) -> dict[str, list[ActivityItem]]:
+    """Return per-room merged activity tails in three constant SQL queries.
+
+    ``room_transports`` must already be restricted to active rooms the caller
+    may read. The helper is metadata-only by construction: it never selects
+    task queries/results, task-event payloads, approval descriptions or any
+    message body. Approval titles are emitted only for rooms whose transport
+    is not XMTP, matching ``merged_activity_feed`` exactly.
+    """
+    room_ids = list(dict.fromkeys(room_transports))
+    if not room_ids or limit <= 0:
+        return {room_id: [] for room_id in room_ids}
+    limit = min(limit, 200)
+
+    ev_rank = func.row_number().over(
+        partition_by=ActivityEvent.room_id,
+        order_by=(ActivityEvent.created_at.desc(), ActivityEvent.id),
+    ).label("source_rank")
+    ev_inner = select(
+        ActivityEvent.id.label("event_id"),
+        ActivityEvent.room_id.label("room_id"),
+        ActivityEvent.actor_kind.label("actor_kind"),
+        ActivityEvent.actor_id.label("actor_id"),
+        ActivityEvent.kind.label("kind"),
+        ActivityEvent.app.label("app"),
+        ActivityEvent.status.label("status"),
+        ActivityEvent.subject_id.label("subject_id"),
+        ActivityEvent.stream_seq.label("stream_seq"),
+        ActivityEvent.reported_by.label("reported_by"),
+        ActivityEvent.created_at.label("created_at"),
+        ev_rank,
+    ).where(ActivityEvent.room_id.in_(room_ids)).subquery()
+    ev_rows = (await db.execute(
+        select(ev_inner)
+        .where(ev_inner.c.source_rank <= limit)
+        .order_by(ev_inner.c.room_id, ev_inner.c.source_rank)
+    )).mappings().all()
+
+    te_rank = func.row_number().over(
+        partition_by=A2ATask.room_id,
+        order_by=(TaskEvent.created_at.desc(), TaskEvent.id),
+    ).label("source_rank")
+    te_inner = select(
+        TaskEvent.id.label("task_event_id"),
+        A2ATask.room_id.label("room_id"),
+        TaskEvent.event_type.label("event_type"),
+        TaskEvent.event_seq.label("event_seq"),
+        TaskEvent.created_at.label("created_at"),
+        A2ATask.id.label("task_id"),
+        A2ATask.source_agent.label("source_agent"),
+        A2ATask.status.label("task_status"),
+        te_rank,
+    ).join(A2ATask, TaskEvent.task_id == A2ATask.id).where(
+        A2ATask.room_id.in_(room_ids)
+    ).subquery()
+    te_rows = (await db.execute(
+        select(te_inner)
+        .where(te_inner.c.source_rank <= limit)
+        .order_by(te_inner.c.room_id, te_inner.c.source_rank)
+    )).mappings().all()
+
+    plaintext_room_ids = [
+        room_id for room_id, transport in room_transports.items()
+        if transport != "xmtp"
+    ]
+    ap_rank = func.row_number().over(
+        partition_by=Approval.room_id,
+        order_by=(Approval.created_at.desc(), Approval.id),
+    ).label("source_rank")
+    ap_inner = select(
+        Approval.id.label("approval_id"),
+        Approval.room_id.label("room_id"),
+        Approval.requestor_id.label("requestor_id"),
+        Approval.status.label("approval_status"),
+        Approval.decided_by.label("decided_by"),
+        Approval.created_at.label("created_at"),
+        case((Approval.room_id.in_(plaintext_room_ids), Approval.title), else_=None).label("title"),
+        User.user_type.label("user_type"),
+        ap_rank,
+    ).outerjoin(User, Approval.requestor_id == User.id).where(
+        Approval.room_id.in_(room_ids)
+    ).subquery()
+    ap_rows = (await db.execute(
+        select(ap_inner)
+        .where(ap_inner.c.source_rank <= limit)
+        .order_by(ap_inner.c.room_id, ap_inner.c.source_rank)
+    )).mappings().all()
+
+    grouped: dict[str, list[ActivityItem]] = {room_id: [] for room_id in room_ids}
+    for row in ev_rows:
+        grouped[row["room_id"]].append(ActivityItem(
+            id=f"evt:{row['event_id']}",
+            source="activity",
+            actor_kind=row["actor_kind"],
+            actor_id=row["actor_id"],
+            kind=row["kind"],
+            app=row["app"],
+            status=row["status"],
+            subject_id=row["subject_id"],
+            stream_seq=row["stream_seq"],
+            reported_by=row["reported_by"],
+            created_at=_iso(row["created_at"]),
+        ))
+    for row in te_rows:
+        grouped[row["room_id"]].append(ActivityItem(
+            id=f"task_event:{row['task_event_id']}",
+            source="task_event",
+            actor_kind="agent",
+            actor_id=row["source_agent"],
+            kind=row["event_type"],
+            status=row["task_status"],
+            subject_id=row["task_id"],
+            stream_seq=row["event_seq"],
+            created_at=_iso(row["created_at"]),
+        ))
+    for row in ap_rows:
+        plaintext_room = room_transports.get(row["room_id"]) != "xmtp"
+        grouped[row["room_id"]].append(ActivityItem(
+            id=f"approval:{row['approval_id']}",
+            source="approval",
+            actor_kind=row["user_type"] or "agent",
+            actor_id=row["requestor_id"],
+            kind="approval",
+            status=row["approval_status"],
+            subject_id=row["approval_id"],
+            reported_by=row["decided_by"],
+            created_at=_iso(row["created_at"]),
+            title=row["title"] if plaintext_room else None,
+        ))
+
+    for room_id, items in grouped.items():
+        items.sort(key=lambda item: (item.created_at or "", item.id), reverse=True)
+        grouped[room_id] = items[:limit]
+    return grouped
 
 
 async def merged_activity_feed(

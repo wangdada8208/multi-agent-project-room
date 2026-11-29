@@ -213,22 +213,31 @@ async def register_agent(
 
 
 async def list_agents(db: AsyncSession) -> list[dict]:
-    result = await db.execute(
-        select(AgentCardRecord).order_by(
-            AgentCardRecord.is_active.desc(),
-            AgentCardRecord.last_seen_at.desc().nullslast(),
-            AgentCardRecord.created_at.desc(),
-        )
+    """List the newest visible card per case-insensitive agent name.
+
+    The dedupe happens inside one ranked SQL statement instead of reading the
+    full historical registry into Python. Ordering inside each name partition
+    is the previous public ordering, so the surviving row is unchanged.
+    """
+    ordering = (
+        AgentCardRecord.is_active.desc(),
+        AgentCardRecord.last_seen_at.desc().nullslast(),
+        AgentCardRecord.created_at.desc(),
+        AgentCardRecord.id,
     )
-    agents = []
-    seen_names = set()
-    for record in result.scalars().all():
-        key = record.agent_name.lower()
-        if key in seen_names:
-            continue
-        seen_names.add(key)
-        agents.append(_agent_to_dict(record))
-    return agents
+    ranked = select(
+        AgentCardRecord.id.label("id"),
+        func.row_number().over(
+            partition_by=func.lower(AgentCardRecord.agent_name),
+            order_by=ordering,
+        ).label("dedupe_rank"),
+    ).subquery()
+    result = await db.execute(
+        select(AgentCardRecord)
+        .where(AgentCardRecord.id.in_(select(ranked.c.id).where(ranked.c.dedupe_rank == 1)))
+        .order_by(*ordering)
+    )
+    return [_agent_to_dict(record) for record in result.scalars().all()]
 
 
 async def get_agent(db: AsyncSession, agent_id: str) -> dict | None:
