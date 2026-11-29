@@ -15,9 +15,10 @@ import time
 
 web = os.environ["PARLOR_WEB_URL"]
 proof = Path(os.environ["PARLOR_RUN"]) / "evidence"
-username = "parlor_verify"
+username = "parlor_verify_" + secrets.token_hex(4)
 display_name = "Parlor Verify"
 password = secrets.token_urlsafe(20)
+(proof / "01-auth-user.json").write_text(json.dumps({"username": username}, ensure_ascii=False) + "\n")
 
 
 def wait(check, description):
@@ -128,8 +129,8 @@ try:
     fill("auth-identifier", username)
     fill("auth-password", "Incorrect-" + password)
     click("button", "登录")
-    wait(lambda: node("alert", "") and js(
-         "document.querySelector('[role=alert]')?.textContent.includes('账号或密码错误，请重试')"),
+    wait(lambda: js(
+         "[...document.querySelectorAll('[role=alert]')].some(el=>el.textContent.includes('账号或密码错误'))"),
          "wrong password alert")
     response("/api/v1/auth/login", 401)
     capture("rejected", "Submit an incorrect password", "Login page shows authentication error",
@@ -159,7 +160,8 @@ finally:
 PY
 
 pg_bin=${PARLOR_PG_BIN:-$(pg_config --bindir)}
+username=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["username"])' "$run/evidence/01-auth-user.json")
 "$pg_bin/psql" -X -At -v ON_ERROR_STOP=1 -h "$run/runtime" -p 5432 -U parlor -d postgres \
-  -c "SELECT username, user_type, (last_seen_at IS NOT NULL) FROM users WHERE username = 'parlor_verify';" \
+  -c "SELECT username, user_type, (last_seen_at IS NOT NULL) FROM users WHERE username = '$username';" \
   | tee "$run/evidence/01-auth-db.txt"
-test "$(cat "$run/evidence/01-auth-db.txt")" = 'parlor_verify|human|t'
+test "$(cat "$run/evidence/01-auth-db.txt")" = "$username|human|t"

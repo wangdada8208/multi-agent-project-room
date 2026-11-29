@@ -58,6 +58,13 @@ def body_has(text):
     return js(f"document.body.innerText.includes({json.dumps(text)})")
 
 
+def phone_viewport(enabled):
+    if enabled:
+        cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
+    else:
+        cdp("Emulation.clearDeviceMetricsOverride")
+
+
 tab = new_tab(web + "/home")
 try:
     activate_tab(tab)
@@ -96,11 +103,46 @@ try:
     emit("encryption", "first unlock opted into session restore; owner automatic group binding completed")
     shot("02-encryption-ready.png")
 
+    phone_viewport(True)
+    try:
+        wait(lambda: js("innerWidth===390 && document.querySelectorAll('.wb-status__first-actions > *').length===2"), "390px empty-room primary actions", 20)
+        action_metrics = js("""(()=>[...document.querySelectorAll('.wb-status__first-actions > *')].map((el)=>{const r=el.getBoundingClientRect(); return {text:el.textContent.trim(), width:r.width, height:r.height, left:r.left, right:r.right}}))()""")
+        if len(action_metrics) != 2 or any(row["height"] < 44 or row["right"] > 390.5 or row["left"] < -0.5 for row in action_metrics):
+            raise RuntimeError("390px empty-room primary action geometry failed: " + json.dumps(action_metrics))
+        shot("02-mobile-empty-room.png")
+        emit("mobile-empty", "390px empty room kept the two first actions visible with at least 44px touch height", actions=action_metrics)
+    finally:
+        phone_viewport(False)
+
     plain = f"parlor-solo-check-{token}"
     set_input('textarea[aria-label="输入消息"]', plain)
     click_selector('button[aria-label="发送"]')
     wait(lambda: body_has(plain), "plain XMTP echo", 30)
     emit("send", "plain synthetic message appeared in the room log after XMTP echo")
+
+    continuation = plain + "-continued"
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value === ''"), "composer cleared for continuation", 15)
+    set_input('textarea[aria-label="输入消息"]', continuation)
+    click_selector('button[aria-label="发送"]')
+    wait(lambda: body_has(continuation), "continuation XMTP echo", 30)
+    grouping = js("""(()=>{const rows=[...document.querySelectorAll('article.wb-message')]; const mine=rows.filter(x=>x.textContent.includes('parlor-solo-check-')).slice(-2); return {count:mine.length,continued:mine[1]?.classList.contains('wb-message--continued')===true,firstHead:Boolean(mine[0]?.querySelector('.wb-message__content > header')),secondHead:Boolean(mine[1]?.querySelector('.wb-message__content > header')),secondCompactTime:Boolean(mine[1]?.querySelector('.wb-message__cont-time'))}})()""")
+    if grouping["count"] != 2 or not grouping["continued"] or grouping["secondHead"] or not grouping["secondCompactTime"]:
+        raise RuntimeError("consecutive-message grouping failed: " + json.dumps(grouping))
+    emit("grouping", "two same-sender messages within five minutes rendered as one continued group", dom=grouping)
+
+    code_text = "```bash\necho safe-code-" + token + "\n```"
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value === ''"), "composer cleared for code", 15)
+    set_input('textarea[aria-label="输入消息"]', code_text)
+    click_selector('button[aria-label="发送"]')
+    wait(lambda: js("document.body.innerText.includes('echo safe-code-')"), "code block echo", 30)
+    code_state = js("""(()=>({blocks:document.querySelectorAll('.wb-code').length,copyButtons:[...document.querySelectorAll('.wb-code-copy')].length,rawScripts:document.querySelectorAll('.wb-code script').length}))()""")
+    if code_state["blocks"] < 1 or code_state["copyButtons"] < 1 or code_state["rawScripts"]:
+        raise RuntimeError("safe code block render failed: " + json.dumps(code_state))
+    copy_rect = js("(()=>{const el=[...document.querySelectorAll('.wb-code-copy')].at(-1); el.scrollIntoView({block:'center'}); const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}})()")
+    click_at_xy(copy_rect["x"], copy_rect["y"])
+    wait(lambda: js("Boolean([...document.querySelectorAll('.wb-code-copy')].at(-1)?.classList.contains('wb-code-copy--copied'))"), "code copy feedback", 10)
+    emit("codeblock", "fenced code rendered inside a safe code block and its copy control showed copied feedback", dom=code_state)
+    shot("02-codeblock.png")
 
     markdown = f"**bold-{token}** [safe](https://example.com) [bad](javascript:alert(1)) <img src=x onerror=alert(1)>"
     wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value === ''"), "composer cleared after first send", 15)
@@ -129,14 +171,25 @@ try:
     wait(lambda: body_has(plain), "restored XMTP history", 45)
     emit("session-restore", "browser-session unlock and XMTP history both survived reload")
 
-    click_selector('button[aria-label="本机搜索加密消息"]')
-    set_input('input[aria-label="搜索消息"]', plain)
-    click_button("搜索")
-    wait(lambda: body_has("找到 1 条结果") or body_has("找到"), "encrypted search result", 15)
-    if not body_has("仅覆盖本机已同步消息"):
-        raise RuntimeError("local encrypted-search limitation copy missing")
-    emit("search", "local encrypted-message search found the synthetic message and disclosed local-only scope")
-    shot("02-search.png")
+    phone_viewport(True)
+    try:
+        wait(lambda: js("innerWidth===390"), "390px room viewport", 20)
+        click_selector('button[aria-label="本机搜索加密消息"]')
+        wait(lambda: js("getComputedStyle(document.querySelector('.search-bar')).flexDirection==='column'"), "390px two-row search layout", 15)
+        search_layout = js("""(()=>{const rows=[...document.querySelectorAll('.search-bar__primary,.search-bar__controls')].map((el)=>{const r=el.getBoundingClientRect();return {width:r.width,left:r.left,right:r.right}}); return {rows,primaryFirst:document.querySelector('.search-bar').firstElementChild?.className||''}})()""")
+        if len(search_layout["rows"]) != 2 or any(row["right"] > 390.5 or row["left"] < -0.5 for row in search_layout["rows"]):
+            raise RuntimeError("390px search rows overflowed: " + json.dumps(search_layout))
+        set_input('input[aria-label="搜索消息"]', plain)
+        click_button("搜索")
+        wait(lambda: body_has("找到 1 条结果") or body_has("找到"), "encrypted search result", 15)
+        if not body_has("仅覆盖本机已同步消息"):
+            raise RuntimeError("local encrypted-search limitation copy missing")
+        click_selector(".search-result")
+        wait(lambda: js("Boolean(document.querySelector('.wb-search-hit'))"), "search jump highlight", 10)
+        emit("search", "390px two-row local encrypted search found the message, disclosed local-only scope, and jumped with a visible highlight", layout=search_layout)
+        shot("02-mobile-search.png")
+    finally:
+        phone_viewport(False)
 finally:
     try:
         close_tab(tab)

@@ -37,3 +37,13 @@ Manual or debugging passes should additionally verify: passphrase mismatch error
 - XMTP search is local-only, limited to synchronized history, bounded, and sender-filterable. Hub search for an encrypted room should return no body with `body_not_on_hub`.
 - A browser identity that creates a new XMTP installation may not decrypt pre-installation history. If reload/unlock succeeds but old messages do not return, record the exact split as a product gap; do not weaken the history expectation.
 - Use synthetic text and a disposable passphrase. Preserve delivery evidence without retaining secrets.
+
+
+## Wave 12A live regression additions
+
+The live driver now also proves these current-room surfaces in Chromium:
+
+- At 390×844, the empty ready room keeps **接入助手** and **邀请同事** visible inside the viewport; both are at least 44px high. The first action is primary-styled and the second is secondary-styled; “two first actions” must not be documented as two visually primary buttons.
+- Two same-sender messages inside five minutes render as a continuation group: the second article has no repeated visual header and uses compact continuation time.
+- A fenced code block renders inside `.wb-code`, creates no raw script element, and a real pointer click on **复制代码** shows copied feedback. A synthetic DOM click is insufficient because it is not a clipboard user gesture.
+- At 390×844, encrypted search uses two full-width rows, types and finds the local message, discloses **仅覆盖本机已同步消息**, and clicking the result scrolls to it with `.wb-search-hit`.
