@@ -106,6 +106,20 @@ export function RoomPage() {
     content: `${request.displayName} 已加入房间`, sender_type: "system" as const, msg_type: "system" as const,
     actor: "human" as const, sourceSubtitle: "", created_at: request.decided_at || new Date().toISOString(),
   }));
+  const renderedMessages = [...workspace.displayMessages, ...approvedMessages];
+
+  function jumpToMessage(messageId: string) {
+    const messageIndex = renderedMessages.findIndex((message) => message.id === messageId);
+    if (messageIndex < 0) return;
+    const inner = document.querySelector<HTMLElement>(".wb-stream__inner");
+    if (!inner) return;
+    const target = inner.children.item(inner.children.length - renderedMessages.length + messageIndex);
+    if (!(target instanceof HTMLElement)) return;
+    document.querySelectorAll(".wb-search-hit").forEach((node) => node.classList.remove("wb-search-hit"));
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.classList.add("wb-search-hit");
+    window.setTimeout(() => target.classList.remove("wb-search-hit"), 1500);
+  }
 
   return (
     <RoomShell roomId={roomId} pendingCount={pending.length}
@@ -117,8 +131,8 @@ export function RoomPage() {
         onInvite={() => openInspector("invite")} onMembers={() => openInspector("members")}
         onInspector={() => showInspector ? closeInspector() : openInspector("members")} />}
       banner={<PendingRequestBanner isOwner={isOwner} requests={pending} {...requests} onOpen={() => openInspector("members")} />}
-      search={<RoomSearch search={search} encrypted={isEncrypted} />}
-      messages={<MessageList messages={[...workspace.displayMessages, ...approvedMessages]} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
+      search={<RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} />}
+      messages={<MessageList messages={renderedMessages} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
         onPrefill={onPrefill} onReply={isEncrypted && !workspace.isObserver ? (message) => workspace.setReplyTarget({
           id: message.id, senderInboxId: message.xmtpSenderInboxId,
           senderName: message.sender_name || message.sender_id.slice(0, 8),
@@ -134,7 +148,7 @@ export function RoomPage() {
             accepted={workspace.invite.kind === "accepted"} binding={workspace.bindingGroup} canBind={Boolean(workspace.xmtpClient)}
             onUnlock={workspace.setUnlockedKey} onBind={() => void workspace.handleQuickBindGroup()} onReconnect={workspace.reconnect}
             onRetryInvite={workspace.invite.kind === "redeemFailed" && workspace.invite.retryable ? workspace.retryInvite : undefined}
-            starters={workspace.starterChips} onStarter={onPrefill} />}
+            onInvite={() => openInspector("invite")} starters={workspace.starterChips} onStarter={onPrefill} />}
           {!isEncrypted && workspace.messagesQuery.isLoading && <p className="wb-status" role="status">加载消息…</p>}
           {!isEncrypted && workspace.messagesQuery.isError && <p className="wb-status wb-error" role="alert">加载失败，请刷新重试。</p>}
           {!isEncrypted && workspace.messagesQuery.isSuccess && !workspace.displayMessages.length && <p className="wb-status">对话已就绪</p>}
