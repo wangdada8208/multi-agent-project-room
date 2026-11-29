@@ -119,12 +119,61 @@ def generate_invite(role_member=True, approval=True, label="member"):
     checkbox_state = js("Boolean([...document.querySelectorAll('input[type=checkbox]')].find(x=>x.parentElement?.textContent.includes('需要房主批准'))?.checked)")
     if checkbox_state != approval:
         js("[...document.querySelectorAll('input[type=checkbox]')].find(x=>x.parentElement?.textContent.includes('需要房主批准')).click()")
+    recorder_ready = js("""(()=>{
+if(!navigator.clipboard?.writeText) return false;
+const original=navigator.clipboard.writeText.bind(navigator.clipboard);
+window.__parlorInviteCopies=[];
+window.__parlorInviteCopyErrors=[];
+Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:(text)=>{
+ window.__parlorInviteCopies.push(String(text));
+ return original(text).catch(error=>{window.__parlorInviteCopyErrors.push(String(error&&error.message||error)); throw error});
+}});
+return true;
+})()""")
+    if not recorder_ready:
+        raise RuntimeError("secure clipboard API unavailable in the verification browser")
     click_button("生成并复制邀请链接")
-    wait(lambda: body_has("邀请链接已"), "generated invite state")
+    wait(lambda: body_has("专属邀请链接已生成"), "generated compact invite card")
+    compact = js("""(()=>{
+const toggle=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='查看完整链接');
+const card=toggle?.parentElement;
+const visibleFull=[...document.querySelectorAll('code')].some(x=>x.checkVisibility()&&x.textContent.includes('/rooms/')&&x.textContent.includes('invite='));
+const copyButton=card?[...card.querySelectorAll('button')].find(b=>['复制邀请链接','再次复制'].includes(b.textContent.trim())):null;
+return {
+ togglePresent:Boolean(toggle),
+ toggleExpanded:toggle?.getAttribute('aria-expanded')||'',
+ summary:card?.querySelector('small')?.textContent.trim()||'',
+ visibleFull,
+ copyLabel:copyButton?.textContent.trim()||'',
+ hasCopyButton:Boolean(copyButton)
+}})()""")
+    if not compact["togglePresent"] or compact["toggleExpanded"] != "false" or compact["visibleFull"] or "链接尾号" not in compact["summary"] or not compact["hasCopyButton"]:
+        raise RuntimeError("generated invite did not stay compact by default: " + json.dumps(compact, ensure_ascii=False))
+    emit("invite-compact-" + label, "generated invite showed only host and link tail by default, hid the full token behind an explicit expansion, and kept a primary copy action", summary=compact["summary"], copyLabel=compact["copyLabel"])
+
+    copy_rect = js("""(()=>{
+const toggle=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='查看完整链接');
+const card=toggle?.parentElement;
+const el=card?[...card.querySelectorAll('button')].find(b=>['复制邀请链接','再次复制'].includes(b.textContent.trim())):null;
+if(!el) return null;
+el.scrollIntoView({block:'center'});
+const r=el.getBoundingClientRect();
+return {x:r.left+r.width/2,y:r.top+r.height/2};
+})()""")
+    if not copy_rect:
+        raise RuntimeError("generated invite copy button missing")
+    click_at_xy(copy_rect["x"], copy_rect["y"])
+    wait(lambda: js("(window.__parlorInviteCopies||[]).length>=2"), "copy button clipboard invocation", 10)
+    click_button("查看完整链接", exact=True)
+    wait(lambda: js("Boolean([...document.querySelectorAll('code')].find(x=>x.textContent.includes('/rooms/')&&x.textContent.includes('invite=')))"), "expanded full invite link")
     url = js("(()=>{const x=[...document.querySelectorAll('code')].map(x=>x.textContent).find(t=>t.includes('/rooms/')&&t.includes('invite=')); return x||''})()")
-    if not url:
-        raise RuntimeError("generated invite URL not visible")
-    emit("invite-create-" + label, "browser generated plain-language invite", approval=approval, role="member" if role_member else "viewer")
+    copies = js("window.__parlorInviteCopies||[]")
+    copied_labels = js("(()=>{const toggle=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='收起完整链接'); const card=toggle?.parentElement; return card?[...card.querySelectorAll('button')].map(b=>b.textContent.trim()):[]})()")
+    if not url or not copies or copies[-1] != url or "再次复制" not in copied_labels:
+        raise RuntimeError("invite copy did not write the complete expanded link successfully")
+    if not url.startswith(web + "/rooms/" + room_id + "?invite=") or len(url.split("invite=", 1)[1]) < 20:
+        raise RuntimeError("expanded invite link is not a complete usable room invite")
+    emit("invite-copy-" + label, "real pointer copy wrote the complete usable invite link while the default card remained compact", copyInvocations=len(copies), linkTail=url[-4:])
     return url
 
 
@@ -165,22 +214,56 @@ try:
     member_invite = generate_invite(True, True, "member")
     member_user = "wave6b_member_" + token_run[-6:]
     member_tab = register_invited(member_invite, member_user, "Wave6B Member")
-    wait(lambda: body_has("已提交加入申请，等待房主批准"), "member pending-approval waiting card", 20)
-    waiting_text = js("document.body.innerText.slice(0,1000)")
-    if "刷新查看是否已通过" not in waiting_text or "房主批准后会自动允许进入" not in waiting_text:
-        raise RuntimeError("pending-approval waiting card is missing its refresh guidance: " + waiting_text)
+    wait(lambda: body_has("已提交加入申请"), "member pending-approval waiting page", 20)
+    waiting_state = js("""(()=>{
+const brand=document.querySelector('a[aria-label="Parlor 首页"]');
+const homeLinks=[...document.querySelectorAll('a[href="/home"]')].map(a=>a.textContent.trim());
+return {
+ brandVisible:Boolean(brand&&brand.checkVisibility()&&brand.textContent.includes('Parlor')),
+ homeLinks,
+ heading:document.querySelector('#invite-waiting-title')?.textContent.trim()||'',
+ waitingStatus:document.querySelector('[role=status]')?.innerText||'',
+ text:document.body.innerText
+}})()""")
+    waiting_text = waiting_state["text"]
+    required_waiting = ("正在等待房主批准", "房主批准后会自动允许进入", "批准后本页会自动继续", "正在自动检查状态", "每 5 秒检查一次", "你可以安全离开")
+    missing_waiting = [text for text in required_waiting if text not in waiting_text]
+    if waiting_state["heading"] != "已提交加入申请" or not waiting_state["brandVisible"] or "回到我的房间" not in waiting_state["homeLinks"] or missing_waiting:
+        raise RuntimeError("branded waiting page failed: " + json.dumps({"missing": missing_waiting, "state": {key: value for key, value in waiting_state.items() if key != "text"}}, ensure_ascii=False))
     if "你没有这个房间的访问权限" in waiting_text:
         results["product_gap_preapproval_403"] = True
         raise RuntimeError("pending invite still shows the no-access dead end")
-    emit("member-preapproval", "invitee saw the approval-required waiting card with manual refresh and automatic recheck copy")
+    emit("member-preapproval", "invitee saw the branded Parlor waiting page with room guidance, visible automatic status checking, immediate recheck, and safe /home return paths")
     shot("05-member-before-approval.png")
 
     switch_tab(owner_tab)
     activate_tab(owner_tab)
+    goto_url(web + "/approvals")
+    wait(lambda: body_has("待审批"), "owner approvals center", 25)
+    member_display = json.dumps("Wave6B Member")
+    member_username = json.dumps("@" + member_user)
+    wait(lambda: js("Boolean([...document.querySelectorAll('.approval-item')].find(row=>row.innerText.includes(%s)&&row.innerText.includes(%s)))" % (member_display, member_username)), "member identity in approvals center", 30)
+    identity_rows = js("""(()=>[...document.querySelectorAll('.approval-item')].map(row=>({text:row.innerText,approve:Boolean([...row.querySelectorAll('button')].find(b=>b.textContent.trim()==='批准'))})))()""")
+    identity_row = next((row for row in identity_rows if "Wave6B Member" in row["text"] and "@" + member_user in row["text"]), None)
+    if not identity_row or not identity_row["approve"] or "协作者" in identity_row["text"]:
+        raise RuntimeError("owner approvals center did not show the applicant real identity: " + json.dumps(identity_rows, ensure_ascii=False))
+    shot("05-approvals-identity.png")
+    emit("approval-identity", "owner approvals center showed the invitee real display name and @username instead of the generic 协作者 fallback", username=member_user)
+
+    goto_url(web + "/rooms/" + room_id)
+    wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room route for room approval", 20)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlock or ready state before room approval", 45)
+    if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
+        set_input("#xmtp-unlock-password", password)
+        if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+            set_input("#xmtp-unlock-confirm", password)
+        js("document.querySelector('.unlock-keep input')?.click()")
+        click_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入", exact=True)
+    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready before room approval", 60)
     # The owner approval is exercised through the visible room approval control when it appears.
-    click_selector_exists = "Boolean(document.querySelector('button[aria-label=\\\"打开成员\\\"]'))"
+    click_selector_exists = "Boolean(document.querySelector('button[aria-label=\"打开成员\"]'))"
     wait(lambda: js(click_selector_exists), "members button")
-    js("document.querySelector('button[aria-label=\\\"打开成员\\\"]').click()")
+    js("document.querySelector('button[aria-label=\"打开成员\"]').click()")
     wait(lambda: body_has("批准入房"), "owner approval button", 25)
     click_button("批准入房")
     emit("member-approval", "owner approved the pending member request in the room UI")

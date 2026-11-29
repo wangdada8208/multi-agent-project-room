@@ -7,11 +7,11 @@ The launch script supplies seeded room templates and empty accounts and rooms. C
 | Journey | Observable result |
 | --- | --- |
 | [01 Landing and auth](01-landing-and-auth.md) | Landing entry paths, stored account, and authenticated session after reload |
-| [02 Solo room and chat](02-solo-room-and-chat.md) | Encrypted room and a message recovered from XMTP history |
+| [02 Solo room and chat](02-solo-room-and-chat.md) | Encrypted room, honest unlock choices, rich safe Markdown, mobile room-information sheet, and a message recovered from XMTP history |
 | [03 Local helper and MCP](03-local-helper-and-mcp.md) | Paired seat, usable MCP, active/watch switching, six-turn guard visibility, and owner-approved send |
 | [04 Cloud agent and approval](04-cloud-agent-and-approval.md) | Cross-room approvals center, mobile navigation, owner decision, and an XMTP-enabled seat |
-| [05 Team invite and roles](05-team-invite-and-roles.md) | Human invite redemption and role restrictions observed in a second session |
+| [05 Team invite and roles](05-team-invite-and-roles.md) | Compact invite copying, branded approval waiting, real applicant identity, and role restrictions observed in independent sessions |
 | [06 Shell shortcuts and recovery](06-shell-shortcuts-and-recovery.md) | Command palette arrow navigation, keyboard help, editable suppression, plain-language copy, dynamic title, and error recovery |
-| [07 Visual accessibility](07-visual-accessibility.md) | Dark semantic surfaces, zero white islands, and 768px tablet navigation with touch-sized rows |
+| [07 Visual accessibility](07-visual-accessibility.md) | Dark landing contrast at 1440/390px, dark semantic surfaces, zero white islands, and 768px tablet navigation with touch-sized rows |
 
 Record each entry point separately with the action, screen or CLI outcome, and state readback. If a precondition is absent, record the attempted path, error, and missing fixture. A pass through one entry point covers only that entry point. Keep sanitized evidence in the run's `evidence/` directory and follow cleanup even after failures.

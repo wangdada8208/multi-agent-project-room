@@ -66,13 +66,97 @@ def tablet_viewport(enabled):
         cdp("Emulation.clearDeviceMetricsOverride")
 
 
+def landing_viewport(width, height, mobile=False, scale=1):
+    cdp("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=scale, mobile=mobile)
+
+
+LANDING_MEASURE_JS = r"""(() => {
+const rgba = (color) => {
+  const parts = (color.match(/[0-9.]+/g) || []).map(Number);
+  return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts.length > 3 ? parts[3] : 1];
+};
+const channel = (value) => {
+  const scaled = value / 255;
+  return scaled <= 0.04045 ? scaled / 12.92 : Math.pow((scaled + 0.055) / 1.055, 2.4);
+};
+const luminance = (color) => 0.2126 * channel(color[0]) + 0.7152 * channel(color[1]) + 0.0722 * channel(color[2]);
+const composite = (foreground, background) => {
+  const alpha = foreground[3] ?? 1;
+  if (alpha >= 1) return foreground;
+  return [
+    foreground[0] * alpha + background[0] * (1 - alpha),
+    foreground[1] * alpha + background[1] * (1 - alpha),
+    foreground[2] * alpha + background[2] * (1 - alpha),
+    1,
+  ];
+};
+const contrast = (foreground, background) => {
+  const first = luminance(foreground);
+  const second = luminance(background);
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+};
+const landing = document.querySelector('.lp');
+if (!landing) return {missing:true};
+const pageBg = rgba(getComputedStyle(landing).backgroundColor);
+const buttons = [...document.querySelectorAll('.lp-nav__primary, .lp-cta .ui-button--primary, .lp-final .ui-button--primary')]
+  .filter((element) => element.checkVisibility())
+  .map((element) => {
+    const style = getComputedStyle(element);
+    const background = composite(rgba(style.backgroundColor), pageBg);
+    const foreground = composite(rgba(style.color), background);
+    return {
+      kind: element.matches('.lp-cta .ui-button--primary') ? 'hero' : element.matches('.lp-nav__primary') ? 'nav' : 'final',
+      text: element.textContent.replace(/\s+/g, ' ').trim(),
+      ratio: contrast(foreground, background),
+      color: style.color,
+      background: style.backgroundColor,
+    };
+  });
+return {
+  missing:false,
+  theme:document.documentElement.dataset.theme||'',
+  background:getComputedStyle(landing).backgroundColor,
+  pageLuminance:luminance(pageBg),
+  scrollWidth:document.documentElement.scrollWidth,
+  bodyScrollWidth:document.body.scrollWidth,
+  clientWidth:document.documentElement.clientWidth,
+  innerWidth,
+  buttons,
+};
+})()"""
+
+
 dark_canvas = "rgb(15, 15, 14)"
 dark_rail = "rgb(19, 19, 18)"
 dark_surface = "rgb(23, 23, 22)"
 
-tab = new_tab(web + "/home")
+tab = new_tab(web + "/")
 try:
     activate_tab(tab)
+    wait_for_load()
+    js("localStorage.removeItem('mapr-theme')")
+    cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark"}])
+    landing_results = []
+    for width, height, mobile, scale, shot_name in (
+        (1440, 900, False, 1, "07-dark-landing-1440.png"),
+        (390, 844, True, 2, "07-dark-landing-390.png"),
+    ):
+        landing_viewport(width, height, mobile, scale)
+        goto_url(web + "/")
+        wait_for_load()
+        wait(lambda: js("Boolean(document.querySelector('.lp-hero-stage'))"), f"dark landing at {width}px", 20)
+        result = js(LANDING_MEASURE_JS)
+        hero = next((row for row in result.get("buttons", []) if row["kind"] == "hero"), None)
+        low_contrast = [row for row in result.get("buttons", []) if row["ratio"] < 4.5]
+        if result.get("missing") or result["theme"] != "dark" or result["background"] != "rgb(9, 10, 9)" or result["pageLuminance"] >= 0.25 or not hero or low_contrast or result["scrollWidth"] > result["clientWidth"] or result["innerWidth"] != width:
+            raise RuntimeError(f"{width}px dark landing failed: " + json.dumps({"result": result, "hero": hero, "lowContrast": low_contrast}, ensure_ascii=False))
+        shot(shot_name)
+        landing_results.append({"width": width, "background": result["background"], "heroContrast": round(hero["ratio"], 2), "primaryCount": len(result["buttons"]), "scrollWidth": result["scrollWidth"], "clientWidth": result["clientWidth"]})
+        emit("dark-landing", "real Chromium dark landing had a dark canvas, WCAG AA primary CTA contrast, and no horizontal overflow", viewport=width, background=result["background"], heroContrast=hero["ratio"], primaryCount=len(result["buttons"]), scrollWidth=result["scrollWidth"])
+    cdp("Emulation.clearDeviceMetricsOverride")
+    (proof / "07-dark-landing.json").write_text(json.dumps(landing_results, ensure_ascii=False, indent=2) + "\n")
+
+    goto_url(web + "/home")
     wait_for_load()
     wait(lambda: js("Boolean(document.querySelector('.app-rail'))"), "desktop shell", 20)
 
