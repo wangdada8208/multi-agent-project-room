@@ -1,11 +1,8 @@
-import { useQueries, useQuery } from "@tanstack/react-query";
 import { Bot, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Plus, Scale, SlidersHorizontal, User, Workflow } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { fetchRooms } from "../../lib/api";
 import { roomTemplateKey } from "../../lib/roomTemplate";
-import { redemptionsKey } from "../../hooks/room/usePendingRequests";
-import { listRoomRedemptions } from "../../lib/localHelper";
+import { useApprovalCenter } from "../../hooks/useApprovalCenter";
 import { getThemePreference, setThemePreference, type ThemePreference } from "../../lib/theme";
 import { useGlobalShortcuts } from "../../hooks/useGlobalShortcuts";
 import { useAuthStore } from "../../stores/authStore";
@@ -24,17 +21,15 @@ const themes: { value: ThemePreference; label: string }[] = [
 export function AppShell({ children, roomId, pending }: { children: ReactNode; roomId?: string; pending?: number }) {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-  const rooms = useQuery({ queryKey: ["rooms"], queryFn: fetchRooms }).data ?? [];
-  const ownedRooms = rooms.filter((room) => user && room.created_by === user.id && (room.id !== roomId || pending === undefined));
-  const inbox = useQueries({ queries: ownedRooms.map(({ id }) => ({
-    queryKey: [...redemptionsKey(id), "pending"],
-    queryFn: () => listRoomRedemptions(id, "pending"),
-    refetchInterval: 30000, refetchIntervalInBackground: false, retry: false,
-  })) });
-  const byRoom = new Map(ownedRooms.map(({ id }, index) => [id, inbox[index]?.data?.length ?? 0]));
-  if (roomId && pending !== undefined) byRoom.set(roomId, pending);
-  const count = [...byRoom.values()].reduce((total, item) => total + item, 0);
-  const pendingRoom = [...byRoom].find(([, value]) => value > 0)?.[0] ?? roomId;
+  const { rooms, groups: pendingGroups, totalCount: count } = useApprovalCenter({
+    currentRoomId: roomId,
+    currentRoomPendingCount: pending,
+  });
+  const pendingRoomIds = new Set(pendingGroups.map((group) => group.room.id));
+  if (roomId && pending !== undefined) {
+    pendingRoomIds.delete(roomId);
+    if (pending > 0) pendingRoomIds.add(roomId);
+  }
   const [theme, setTheme] = useState(getThemePreference);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -104,10 +99,10 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
         </Link>
         <nav className="app-rail__nav" aria-label="主导航">
           <NavLink to="/home" title="房间"><LayoutGrid size={17} /><span>房间</span></NavLink>
+          <NavLink to="/approvals" title="待审批">
+            <Hand size={17} /><span>待审批</span>{count > 0 && <b className="app-nav-badge" aria-label={`${count} 条待审批`}>{count}</b>}
+          </NavLink>
           <NavLink to="/agents" title="接入助手"><Bot size={17} /><span>接入助手</span></NavLink>
-          <Link to={pendingRoom ? `/rooms/${encodeURIComponent(pendingRoom)}?panel=members` : "/home"} title="待审批">
-            <Hand size={17} /><span>待审批</span>{count > 0 && <b className="workbench-count">{count}</b>}
-          </Link>
         </nav>
         <nav className="app-rail__rooms" aria-label="我的房间">
           <h2>我的房间 <Link to="/setup" aria-label="创建房间" title="创建房间"><Plus size={16} /></Link></h2>
@@ -115,7 +110,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
             const Icon = roomIcons.get(roomTemplateKey(room) ?? "") ?? Folder;
             return <NavLink key={room.id} to={`/rooms/${encodeURIComponent(room.id)}`} title={room.name}>
               <span><Icon size={13} /></span><strong>{room.name}</strong>
-              {Boolean(byRoom.get(room.id)) && <i className="app-rail__pending-dot" aria-label="有待审批申请" />}
+              {pendingRoomIds.has(room.id) && <i className="app-rail__pending-dot" aria-label="有待审批申请" />}
             </NavLink>;
           })}
         </nav>
@@ -125,7 +120,6 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       <CommandPalette
         open={paletteOpen}
         rooms={rooms}
-        pendingRoomId={pendingRoom}
         onClose={() => setPaletteOpen(false)}
         onCreateRoom={openCreateRoom}
         onShowShortcuts={() => {
@@ -136,7 +130,8 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       <ShortcutHelp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} />
       {!roomId && <nav className="app-mobile-tabs" aria-label="主导航">
-        <NavLink to="/home"><LayoutGrid size={20} />房间{count > 0 && <span className="workbench-count">{count}</span>}</NavLink>
+        <NavLink to="/home"><LayoutGrid size={20} />房间</NavLink>
+        <NavLink to="/approvals"><Hand size={20} />待审批{count > 0 && <span className="app-nav-badge" aria-label={`${count} 条待审批`}>{count}</span>}</NavLink>
         <NavLink to="/agents"><Bot size={20} />接入助手</NavLink>
         {account(true)}
       </nav>}

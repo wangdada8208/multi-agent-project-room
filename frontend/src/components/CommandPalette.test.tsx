@@ -53,7 +53,7 @@ describe("CommandPalette", () => {
   function renderPalette() {
     act(() => root.render(
       <MemoryRouter initialEntries={["/home"]}>
-        <CommandPalette open rooms={rooms} pendingRoomId="room-1" onClose={onClose}
+        <CommandPalette open rooms={rooms} onClose={onClose}
           onCreateRoom={onCreateRoom} onShowShortcuts={onShowShortcuts} />
         <LocationProbe />
       </MemoryRouter>,
@@ -102,14 +102,14 @@ describe("CommandPalette", () => {
 
     act(() => root.render(
       <MemoryRouter initialEntries={["/home"]}>
-        <CommandPalette open rooms={rooms} pendingRoomId="room-1" onClose={onClose}
+        <CommandPalette open rooms={rooms} onClose={onClose}
           onCreateRoom={onCreateRoom} onShowShortcuts={onShowShortcuts} />
         <LocationProbe />
       </MemoryRouter>,
     ));
     const approvals = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("去待审批"));
     await act(async () => approvals?.click());
-    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1?panel=members");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
   });
 });
 
