@@ -11,7 +11,7 @@ const labels = {
   notInGroup: ["这台设备还看不到房间里的加密聊天", "请向房主索取邀请链接，或把这台设备的入场地址发给房主。"],
 };
 
-export function RoomStatusCard({ view, address, roomId, accepted, binding, canBind, onUnlock, onBind, onReconnect, onRetryInvite, starters, onStarter }: {
+export function RoomStatusCard({ view, address, roomId, accepted, binding, canBind, onUnlock, onBind, onReconnect, onRetryInvite, onInvite, starters, onStarter }: {
   view: RoomStatusView;
   address: string;
   roomId: string;
@@ -22,6 +22,7 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
   onBind: () => void;
   onReconnect: () => void;
   onRetryInvite?: () => void;
+  onInvite: () => void;
   starters: string[];
   onStarter?: (text: string) => void;
 }) {
@@ -80,8 +81,15 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
     case "ready":
       return <section className="wb-status">
         <ShieldCheck size={24} /><strong>端到端加密对话已就绪</strong>
-        <p>发送第一条消息，或打开「邀请」接入助手。</p>
-        {onStarter && <div className="wb-actions">{starters.map((text) => <Button key={text} variant="secondary" size="sm" onClick={() => onStarter(text)}>{text}</Button>)}</div>}
+        <p>先接入一个助手，或邀请同事一起开始。</p>
+        <div className="wb-actions wb-status__first-actions">
+          <Link className="ui-button ui-button--primary" to={`/agents?room=${encodeURIComponent(roomId)}`}>接入助手</Link>
+          <Button variant="secondary" onClick={onInvite}>邀请同事</Button>
+        </div>
+        {onStarter && starters.length > 0 && <>
+          <p className="wb-muted">也可以直接试一句：</p>
+          <div className="wb-actions">{starters.map((text) => <Button key={text} variant="secondary" size="sm" onClick={() => onStarter(text)}>{text}</Button>)}</div>
+        </>}
       </section>;
   }
 }

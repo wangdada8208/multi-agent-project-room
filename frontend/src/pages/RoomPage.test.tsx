@@ -21,12 +21,18 @@ let roomTransport: string;
 let roomRole: string;
 let roomStatusCode: number;
 let roomErrorBody: Record<string, unknown>;
+let seatRows: Record<string, unknown>[];
 let root: Root;
 let container: HTMLDivElement;
 let client: QueryClient;
 const addressKey = generatePrivateKey();
 const challenge = "Authenticate this test room invite";
 const fetcher = vi.fn<typeof fetch>();
+const scrollIntoView = vi.fn();
+Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+  configurable: true,
+  value: scrollIntoView,
+});
 
 vi.mock("../hooks/useWebSocket", () => ({ useWebSocket: () => ({ sendMessage: vi.fn() }) }));
 vi.mock("../components/XmtpUnlock", () => ({
@@ -40,6 +46,7 @@ vi.mock("../lib/xmtpLocalIdentity", async (getOriginal) => ({
 
 beforeEach(() => {
   vi.useFakeTimers();
+  scrollIntoView.mockClear();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue("iPhone");
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
@@ -48,6 +55,7 @@ beforeEach(() => {
   roomRole = "owner";
   roomStatusCode = 200;
   roomErrorBody = {};
+  seatRows = [];
   useAuthStore.setState({ user: { id: "owner", username: "owner", display_name: "Owner", user_type: "human" } });
   client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   container = document.createElement("div");
@@ -82,7 +90,7 @@ beforeEach(() => {
       case "/api/v1/rooms/room/invites": return Response.json({ invites: [] });
       case "/api/v1/rooms/room/redemptions": return Response.json({ redemptions: [] });
       case "/api/v1/rooms/room/tasks": return Response.json({ tasks: [] });
-      case "/api/v1/rooms/room/seats": return Response.json({ seats: [] });
+      case "/api/v1/rooms/room/seats": return Response.json(seatRows);
       case "/api/v1/invites/sample-invite/accept": return Response.json({ room_id: "room", role: "member" });
       case "/api/v1/invites/nonce": return Response.json({ nonce: "one-time-nonce", message: challenge });
       case "/api/v1/invites/sample-invite/redeem": return Response.json({ status: "pending" });
@@ -180,12 +188,21 @@ describe("room security and state integration", () => {
   });
 
   it("keeps encrypted messages and search text off the Hub, hides files and share, and pauses mobile helper navigation", async () => {
+    const firstSentAt = Date.now() - 25000;
+    const history = [
+      {
+        conversationId: "group", senderInboxId: "remote", id: "message-oldest",
+        content: "<script>local needle</script>", sentAt: new Date(firstSentAt),
+      },
+      ...Array.from({ length: 24 }, (_, index) => ({
+        conversationId: "group", senderInboxId: "remote", id: `message-filler-${index}`,
+        content: `filler ${index}`, sentAt: new Date(firstSentAt + (index + 1) * 1000),
+      })),
+    ];
     sdk.group.mockResolvedValue({
       sync: async () => {},
       members: async () => [],
-      messages: async () => [{
-        conversationId: "group", senderInboxId: "remote", id: "message", content: "<script>local needle</script>", sentAt: new Date(),
-      }],
+      messages: async () => history,
     });
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     await renderRoom();
@@ -207,10 +224,53 @@ describe("room security and state integration", () => {
       input?.dispatchEvent(new Event("input", { bubbles: true }));
     });
     expect(container.querySelector(".search-results")?.textContent).toContain("local needle");
+    const result = container.querySelector<HTMLButtonElement>(".search-result");
+    expect(result?.tagName).toBe("BUTTON");
+    await act(async () => result?.click());
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "center" });
+    expect(container.querySelector(".wb-search-hit")?.textContent).toContain("local needle");
+    await advance(1500);
+    expect(container.querySelector(".wb-search-hit")).toBeNull();
     expect(calls("/api/v1/rooms/room/messages")).toHaveLength(0);
     expect(calls("/api/v1/rooms/room/messages/search")).toHaveLength(0);
     expect(calls("/api/v1/rooms/room/share")).toHaveLength(0);
     expect(fetcher.mock.calls.some(([url]) => String(url).startsWith("http://127.0.0.1"))).toBe(false);
+  });
+
+  it("shows direct first actions in an empty ready room and keeps invite reachable on mobile", async () => {
+    sdk.group.mockResolvedValue({
+      sync: async () => {}, members: async () => [], messages: async () => [], addMembersByIdentifiers: vi.fn(),
+    });
+    await renderRoom();
+    await unlock();
+
+    expect(container.textContent).toContain("端到端加密对话已就绪");
+    expect(container.querySelector('a[href="/agents?room=room"]')?.textContent).toContain("接入助手");
+    expect([...container.querySelectorAll("button")].some((button) => button.textContent === "邀请同事")).toBe(true);
+    const mobileInvite = container.querySelector<HTMLButtonElement>('button[aria-label="邀请成员或助手"]');
+    expect(mobileInvite).not.toBeNull();
+    await act(async () => mobileInvite?.click());
+    expect(container.textContent).toContain("快速接入云端助手");
+  });
+
+  it("offers two starter chips for one online assistant and prefills the composer", async () => {
+    seatRows = [{
+      seat_id: "seat-1", room_id: "room", agent_user_id: "agent-user", agent_display_name: "助手",
+      owner_user_id: "owner", kind: "cloud-agent", trust_tier: "cloud-api", xmtp_address: "",
+      group_status: "added", source: "invite", paused_at: null,
+    }];
+    sdk.group.mockResolvedValue({
+      sync: async () => {}, members: async () => [], messages: async () => [], addMembersByIdentifiers: vi.fn(),
+    });
+    await renderRoom();
+    await unlock();
+    await advance();
+
+    const chips = [...container.querySelectorAll("button")].filter((button) => button.textContent?.startsWith("@助手"));
+    expect(chips.length).toBeGreaterThanOrEqual(2);
+    await act(async () => chips[0]?.click());
+    const composer = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="输入消息"]');
+    expect(composer?.value).toContain("@助手 你好，请先介绍一下你能协助的工作");
   });
 
   it("uses cached permissions during sync polling and seat query updates", async () => {
