@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EncryptionDetails } from "./E2eeBadge";
+import { E2eeBadge, EncryptionDetails } from "./E2eeBadge";
 
 describe("EncryptionDetails", () => {
   afterEach(() => {
@@ -25,6 +25,17 @@ describe("EncryptionDetails", () => {
     expect(lock).toBeDefined();
     await act(async () => lock?.click());
     expect(onLock).toHaveBeenCalledTimes(1);
+    act(() => root.unmount());
+  });
+  it("uses plain assistant wording in the default mobile badge", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => root.render(<E2eeBadge ready humans={1} agents={0} />));
+
+    expect(host.textContent).toContain("0 个助手");
+    expect(host.textContent).not.toContain("Agent");
     act(() => root.unmount());
   });
 });

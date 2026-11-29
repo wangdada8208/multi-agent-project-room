@@ -197,6 +197,21 @@ async def test_agent_register_creates_seat_user_and_membership(client, auth_head
 
 
 @pytest.mark.asyncio
+async def test_agent_register_default_display_name_is_plain_chinese(client, auth_headers, db):
+    room_id = await _create_room(client, auth_headers)
+    token = await _make_invite(client, auth_headers, room_id)
+
+    wallet = new_wallet()
+    resp = await agent_register_signed(client, token, wallet)
+    assert resp.status_code == 200, resp.text
+
+    agent_user = await db.get(User, resp.json()["agent_user_id"])
+    assert agent_user.display_name == "云端助手"
+    assert "Agent" not in agent_user.display_name
+    assert "0x" not in agent_user.display_name
+
+
+@pytest.mark.asyncio
 async def test_requires_approval_pending_then_approve_then_token(client, auth_headers, db):
     room_id = await _create_room(client, auth_headers)
     token = await _make_invite(

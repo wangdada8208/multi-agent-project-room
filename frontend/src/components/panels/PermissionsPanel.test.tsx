@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { planMemberRemoval, PermissionsPanel } from "./PermissionsPanel";
@@ -59,8 +60,12 @@ describe("planMemberRemoval (S2 invariant)", () => {
 describe("PermissionsPanel markup", () => {
   it("renders the member list shell without crashing", () => {
     const html = renderToStaticMarkup(
-      <PermissionsPanel roomId="room-1" isEncrypted={true} isOwner={false} />,
+      <PermissionsPanel roomId="room-1" isEncrypted={true} isOwner={true} />,
     );
     expect(html).toContain("按用户名添加房间成员权限");
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    const text = host.textContent ?? "";
+    expect(text).not.toMatch(/元数据版本|Hub不能放大|scope，如/);
   });
 });

@@ -28,7 +28,7 @@ export interface RoomCardProps {
 function safeActivitySummary(room: Room, activity?: HubActivityFeed | null): { text: string; at: string } {
   const latest = activity?.items?.[0];
   if (latest) {
-    const actor = latest.actor_id || (latest.actor_kind === "agent" ? "Agent" : "成员");
+    const actor = latest.actor_id || (latest.actor_kind === "agent" ? "助手" : "成员");
     if (latest.title) {
       return { text: `${actor} · ${latest.title}`, at: latest.created_at ?? room.created_at };
     }
@@ -178,7 +178,7 @@ export function RoomCard({
         <AvatarStack avatars={avatars} max={5} />
         <span className="wb-room-card__counts">
           <span>{humanCount} 人</span>
-          <span>{agentCount} Agent</span>
+          <span>{agentCount} 助手</span>
         </span>
         <span className="wb-room-card__spacer" />
         <span className="wb-room-card__time">{formatRelativeTime(summary.at)}</span>

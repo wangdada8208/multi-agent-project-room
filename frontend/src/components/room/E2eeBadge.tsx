@@ -39,7 +39,7 @@ export function E2eeBadge({ humans, agents, ...details }: EncryptionDetailsProps
     <button type="button" popoverTarget={id} className="wb-encryption__badge">
       <LockKeyhole size={12} />
       <span className="wb-desktop">{details.ready ? "已端到端加密" : "端到端加密"}</span>
-      <span className="wb-mobile">端到端加密&nbsp; <i>· {humans} 人 · {agents} 个 Agent</i></span>
+      <span className="wb-mobile">端到端加密&nbsp; <i>· {humans} 人 · {agents} 个助手</i></span>
     </button>
     <div popover="auto" id={id} role="region" aria-label="加密说明" className="wb-encryption__popover">
       <EncryptionDetails {...details} />

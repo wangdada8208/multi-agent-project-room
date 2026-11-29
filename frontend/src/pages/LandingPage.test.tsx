@@ -52,7 +52,16 @@ describe("LandingPage", () => {
       const hero = host.querySelector(".lp-hero")!;
       expect(hero.querySelector('a[href="/agents.txt"]')).toBeNull();
       const footer = host.querySelector(".lp-foot")!;
-      expect(footer.querySelector('a[href="/agents.txt"]')).not.toBeNull();
+      const agentsLink = footer.querySelector('a[href="/agents.txt"]');
+      expect(agentsLink).not.toBeNull();
+      expect(agentsLink?.textContent).toContain("给助手的接口说明");
+      expect(host.textContent).not.toContain("mapr up --pair");
+      expect(host.textContent).not.toContain("node mapr bridge");
+      expect(host.textContent).toContain("助手已连接房间");
+      expect(host.textContent).toContain("Grok Bot 已连接云端");
+      const lazyImages = [...host.querySelectorAll<HTMLImageElement>(".lp-feature-art > img")];
+      expect(lazyImages).toHaveLength(2);
+      expect(lazyImages.every((img) => img.getAttribute("loading") === "lazy" && img.getAttribute("decoding") === "async")).toBe(true);
     } finally {
       unmount();
     }

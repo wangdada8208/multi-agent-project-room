@@ -15,14 +15,14 @@ function MiniBar({ title }: { title: string }) {
 function LocalParallelVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--right">
-      <img src={durandPainting} alt="" aria-hidden="true" />
+      <img src={durandPainting} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <div className="lp-feature-art__wash" aria-hidden="true" />
       <div className="lp-mini-window lp-pair-window">
         <MiniBar title="房间配对" />
         <div className="lp-pair-window__body">
           <div className="lp-pair-command">
-            <span>电脑助手</span>
-            <code>mapr up --pair 8K2M-4Q</code>
+            <span>配对结果</span>
+            <code>助手已连接房间</code>
           </div>
           {[
             ["Claude Code", "已检测到 · 在你的电脑上运行"],
@@ -49,12 +49,11 @@ function LocalParallelVisual() {
 function CloudPhoneVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--left">
-      <img src={bierstadtPainting} alt="" aria-hidden="true" />
+      <img src={bierstadtPainting} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <div className="lp-feature-art__wash lp-feature-art__wash--light" aria-hidden="true" />
       <div className="lp-mini-window lp-cloud-window">
         <MiniBar title="云端助手接入指令" />
         <div className="lp-cloud-window__body">
-          <div className="lp-terminal-line"><span>$</span> node mapr bridge --invite room/8k2m</div>
           <div className="lp-terminal-line lp-terminal-line--ok">✓ Grok Bot 已连接云端</div>
           <div className="lp-terminal-line lp-terminal-line--ok">✓ Muse 等待房主批准</div>
           <div className="lp-terminal-actions">

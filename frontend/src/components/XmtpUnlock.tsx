@@ -5,10 +5,26 @@ import {
   LEGACY_STORAGE_KEY,
   rememberUnlockedXmtpKey,
   resetLocalXmtpIdentity,
+  prewarmXmtpModule,
   unlockOrCreateInboxKey,
   xmtpIdentityErrorMessage,
 } from "../lib/xmtpLocalIdentity";
 import { ConfirmInline } from "./ui/ConfirmInline";
+
+type UnlockStage = "loading" | "verifying" | "syncing";
+
+const UNLOCK_STAGES: Array<{ id: UnlockStage; label: string }> = [
+  { id: "loading", label: "正在加载加密组件…" },
+  { id: "verifying", label: "正在验证本机身份…" },
+  { id: "syncing", label: "正在同步私密对话…" },
+];
+
+function nextPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
+    else setTimeout(resolve, 20);
+  });
+}
 
 export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
   const [vaultExists, setVaultExists] = useState(() => hasEncryptedVault());
@@ -19,6 +35,7 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [stage, setStage] = useState<UnlockStage | null>(null);
   const creating = !vaultExists;
   const migrating = creating && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
 
@@ -34,9 +51,15 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
     }
     setPending(true);
     setError("");
+    setStage("loading");
+    void prewarmXmtpModule();
     try {
+      await Promise.resolve();
+      setStage("verifying");
       const key = await unlockOrCreateInboxKey(password);
       rememberUnlockedXmtpKey(key, keepUnlocked);
+      setStage("syncing");
+      await nextPaint();
       setPassword("");
       setConfirmation("");
       onUnlock(key);
@@ -44,6 +67,7 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
       setError(xmtpIdentityErrorMessage(err));
     } finally {
       setPending(false);
+      setStage(null);
     }
   }
 
@@ -91,6 +115,7 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
               minLength={creating ? 10 : undefined}
               required
               disabled={pending}
+              onFocus={() => void prewarmXmtpModule()}
             />
             <button
               type="button"
@@ -133,6 +158,20 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
         </label>
         <p className="unlock-help">只在当前浏览器有效；退出登录或手动上锁会立即清除。</p>
 
+        {pending && stage && (
+          <ol className="unlock-progress" aria-live="polite" style={{ margin: "8px 0", paddingLeft: 20, fontSize: 12, color: "var(--text-2)" }}>
+            {UNLOCK_STAGES.map((item) => {
+              const current = item.id === stage;
+              const done = UNLOCK_STAGES.findIndex((candidate) => candidate.id === item.id) < UNLOCK_STAGES.findIndex((candidate) => candidate.id === stage);
+              return (
+                <li key={item.id} aria-current={current ? "step" : undefined} style={{ color: current ? "var(--text-1)" : undefined, fontWeight: current ? 600 : 400 }}>
+                  {done ? "✓ " : current ? "● " : "○ "}{item.label}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
         {error && (
           <p className="error-text" role="alert">
             {error}
@@ -154,7 +193,7 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
         )}
 
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? (creating ? "正在保存…" : "正在解锁…") : creating ? "保存并进入" : "解锁"}
+          {pending ? (stage ? UNLOCK_STAGES.find((item) => item.id === stage)?.label : creating ? "正在保存…" : "正在解锁…") : creating ? "保存并进入" : "解锁"}
         </button>
       </form>
     </div>
