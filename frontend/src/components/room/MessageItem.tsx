@@ -2,6 +2,7 @@ import { Check, Copy, LockKeyhole, MoreHorizontal, Reply } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
+import { localizeSystemMessageText } from "../../lib/domain/systemMessageText";
 import { detectConflicts } from "../ChatMessage";
 import { Avatar } from "../ui/Avatar";
 import { IconButton } from "../ui/IconButton";
@@ -61,7 +62,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   const createdAt = new Date(message.created_at);
   const time = createdAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
   const fullTime = createdAt.toLocaleString("zh-CN", { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" });
-  if (message.msg_type === "system") return <div className="wb-system"><LockKeyhole size={13} />{message.content} · {time}</div>;
+  if (message.msg_type === "system") return <div className="wb-system"><LockKeyhole size={13} />{localizeSystemMessageText(message.content)} · {time}</div>;
   const name = message.sender_name || message.sender_id.slice(0, 8);
   const conclusion = message.msg_type === "consensus" || message.msg_type === "report"
     || (message.sender_type === "agent" && /^\s*\[CONSENSUS\]/iu.test(message.content));

@@ -4,6 +4,7 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, Plus, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { AttentionStrip, type AttentionItem } from "../components/rooms/AttentionStrip";
+import { HomeStatusStrip } from "../components/rooms/HomeStatusStrip";
 import { RoomCard } from "../components/rooms/RoomCard";
 import { Button } from "../components/ui/Button";
 import { Segmented } from "../components/ui/Segmented";
@@ -12,6 +13,7 @@ import { redemptionsKey } from "../hooks/room/usePendingRequests";
 import { fetchHubActivity } from "../lib/activityApi";
 import { apiFetch, fetchRooms } from "../lib/api";
 import { cloudInviteName } from "../lib/domain/cloudInvite";
+import { summarizeHomeStatus } from "../lib/domain/homeStatus";
 import { pendingRequestsFrom } from "../lib/domain/pendingRequests";
 import { listRoomRedemptions, listRoomSeats } from "../lib/localHelper";
 import { useAuthStore } from "../stores/authStore";
@@ -106,6 +108,7 @@ export function HomePage() {
       queryKey: ["rooms", room.id, "seats"],
       queryFn: () => listRoomSeats(room.id),
       staleTime: 30_000,
+      refetchInterval: 30_000,
       refetchIntervalInBackground: false,
       retry: false,
     })),
@@ -114,8 +117,9 @@ export function HomePage() {
   const activityQueries = useQueries({
     queries: rooms.map((room) => ({
       queryKey: ["rooms", room.id, "activity-summary"],
-      queryFn: () => fetchHubActivity(room.id, { limit: 1 }),
+      queryFn: () => fetchHubActivity(room.id, { limit: 5 }),
       staleTime: 30_000,
+      refetchInterval: 30_000,
       refetchIntervalInBackground: false,
       retry: false,
     })),
@@ -155,6 +159,13 @@ export function HomePage() {
     rooms.forEach((room, idx) => map.set(room.id, activityQueries[idx]?.data));
     return map;
   }, [rooms, activityQueries]);
+
+  const homeStatusSummary = useMemo(() => summarizeHomeStatus({
+    rooms,
+    seatsByRoom,
+    activityByRoom,
+    pendingApprovals: attentionItems.length,
+  }), [rooms, seatsByRoom, activityByRoom, attentionItems.length]);
 
   const filteredRooms = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -236,6 +247,7 @@ export function HomePage() {
           )}
         </header>
 
+        {!roomsQuery.isLoading && !roomsQuery.isError && <HomeStatusStrip summary={homeStatusSummary} />}
         <AttentionStrip items={attentionItems} />
 
         {actionError && (

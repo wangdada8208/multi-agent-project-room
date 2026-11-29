@@ -52,7 +52,7 @@ export function Hero({ isAuthenticated }: HeroProps) {
             <br />
             <span className="lp-nowrap">随时拉人变成团队项目房。</span>
           </h1>
-          <p className="lp-hero__lead">把自己的 Claude Code、Codex、Gemini CLI、Grok Bot 放进同一个端到端加密房间分工协作；需要同事配合时，发一条链接就能把同事和他们的助手拉进来。</p>
+          <p className="lp-hero__lead">不用来回切窗口盯进度。把 Claude Code、Codex、Gemini CLI、Grok Bot 放进同一个端到端加密房间，谁卡住了、谁做完了一眼看清；需要同事配合时，发一条链接就能把同事和他们的助手拉进来。</p>
           <div className="lp-cta">
             <Link to={enterHref} className="ui-button ui-button--primary ui-button--lg">
               <span>进入房间</span>

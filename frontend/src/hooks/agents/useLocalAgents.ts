@@ -72,7 +72,7 @@ export function useLocalAgents({ roomId: effectiveRoomId, ownerXmtpAddress, onJo
 }) {
   const isMobile = isMobileBrowser();
   const sharedPairing = useContext(PairingCodeContext);
-  const { probe, refresh: refreshProbe, updatedAt } = useLocalHelper(!sharedPairing);
+  const { probe, refresh: refreshProbe, updatedAt } = useLocalHelper();
   const standalonePairing = usePairingCode();
   const { pairing, pairingError, ensurePairing } = sharedPairing ?? standalonePairing;
   const [guideNotice, setGuideNotice] = useState("");

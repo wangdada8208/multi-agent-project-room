@@ -13,6 +13,7 @@ import {
   createRoomInvite,
   denyRedemption,
   joinViaTicket,
+  listDetectedAssistants,
   listLocalAgents,
   listLocalSeats,
   listMyHelpers,
@@ -34,6 +35,7 @@ vi.mock("../lib/localHelper", async (importOriginal) => ({
   createRoomInvite: vi.fn(),
   denyRedemption: vi.fn(),
   joinViaTicket: vi.fn(),
+  listDetectedAssistants: vi.fn(),
   listLocalAgents: vi.fn(),
   listLocalSeats: vi.fn(),
   listMyHelpers: vi.fn(),
@@ -125,6 +127,7 @@ beforeEach(() => {
   vi.mocked(listRoomRedemptions).mockResolvedValue([]);
   vi.mocked(listRoomSeats).mockResolvedValue([]);
   vi.mocked(fetchRooms).mockResolvedValue([]);
+  vi.mocked(listDetectedAssistants).mockResolvedValue([]);
   queryClient = new QueryClient();
   container = document.createElement("div");
   document.body.append(container);
@@ -592,6 +595,98 @@ it("explains that a paired desktop helper can join directly", async () => {
   expect(prompt).toContain("本机助手已配对，可直接加入目标房间");
   expect(prompt).not.toContain("<未提供");
   expect(createPairingCode).not.toHaveBeenCalled();
+});
+
+
+describe("AgentsPage detected assistant card", () => {
+  it("shows multiple detected assistants in the main view and starts the join flow from one click", async () => {
+    vi.mocked(probeHelper).mockResolvedValue(runningProbe);
+    vi.mocked(listDetectedAssistants).mockResolvedValue([
+      { key: "claude-code", displayName: "Claude Code", description: "适合修改、审查和解释代码" },
+      { key: "cursor-agent", displayName: "Cursor", description: "适合边看项目边改代码" },
+      { key: "opencode", displayName: "OpenCode", description: "适合在终端里完成开发任务" },
+    ]);
+    await renderAgents();
+    await advanceTime(2);
+
+    const card = container.querySelector(".wb-discovered");
+    expect(card).not.toBeNull();
+    expect(card?.textContent).toContain("已在这台电脑发现以下助手");
+    expect(card?.textContent).toContain("Claude Code");
+    expect(card?.textContent).toContain("Cursor");
+    expect(card?.textContent).toContain("OpenCode");
+    expect(card?.textContent).not.toContain("detected_assistants");
+    expect(catalogDetails().open).toBe(true);
+
+    const rows = [...card?.querySelectorAll(".wb-discovered__row") ?? []];
+    const cursorRow = rows.find((row) => row.textContent?.includes("Cursor"));
+    if (!cursorRow) throw new Error("找不到 Cursor 自动发现入口");
+    await clickButton(cursorRow, "加入房间");
+    await advanceTime(1);
+
+    expect(container.querySelector(".wb-discovered")).not.toBeNull();
+    expect(catalogDetails().open).toBe(true);
+    expect(container.textContent).toContain("给你的私密房间上把锁");
+  });
+
+
+  it("opens pairing guidance instead of the encryption lock when the helper is not paired yet", async () => {
+    vi.mocked(probeHelper).mockResolvedValue({
+      state: "running",
+      hello: { ...runningProbe.hello, paired: false },
+    });
+    vi.mocked(listDetectedAssistants).mockResolvedValue([
+      { key: "codex", displayName: "Codex", description: "适合实现任务、修复问题和解释改动" },
+    ]);
+    await renderAgents();
+    await advanceTime(2);
+
+    const card = container.querySelector(".wb-discovered");
+    expect(card?.textContent).toContain("先完成电脑配对");
+    await clickButton(card ?? container, "先完成配对");
+    await advanceTime(1);
+
+    expect(catalogDetails().open).toBe(true);
+    expect(container.querySelector("#install-pair-section")).not.toBeNull();
+    expect(container.textContent).not.toContain("给你的私密房间上把锁");
+  });
+
+  it("uses the embedded forward-compatible field without an extra detection request", async () => {
+    vi.mocked(probeHelper).mockResolvedValue({
+      state: "running",
+      hello: {
+        ...runningProbe.hello,
+        detected_assistants: [{ key: "devin", detected: true }],
+      },
+    });
+    await renderAgents();
+    await advanceTime(2);
+
+    expect(listDetectedAssistants).not.toHaveBeenCalled();
+    expect(container.querySelector(".wb-discovered")?.textContent).toContain("Devin");
+  });
+
+  it("silently hides the card for zero detections", async () => {
+    vi.mocked(probeHelper).mockResolvedValue(runningProbe);
+    vi.mocked(listDetectedAssistants).mockResolvedValue([]);
+    await renderAgents();
+    await advanceTime(2);
+
+    expect(container.querySelector(".wb-discovered")).toBeNull();
+    expect(container.textContent).not.toContain("Failed to fetch");
+    expect(container.textContent).not.toContain("detected_assistants");
+  });
+
+  it("silently degrades when the legacy helper has no detection response", async () => {
+    vi.mocked(probeHelper).mockResolvedValue(runningProbe);
+    vi.mocked(listDetectedAssistants).mockResolvedValue([]);
+    await renderAgents();
+    await advanceTime(2);
+
+    expect(container.querySelector(".wb-discovered")).toBeNull();
+    expect(container.querySelector(".agent-prompt-setup")).not.toBeNull();
+    expect(container.textContent).toContain("选助手，复制一段话发给它");
+  });
 });
 
 it("keeps browser title and sharing metadata free of the multi-Agent jargon", () => {
