@@ -220,6 +220,46 @@ function errorProps(inputId: string, message?: string) {
   };
 }
 
+function AuthTextField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  autoComplete,
+  error,
+  type,
+  autoFocus,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  autoComplete: string;
+  error?: string;
+  type?: string;
+  autoFocus?: boolean;
+}) {
+  return (
+    <div className="wb-auth-field">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        className="wb-auth-input"
+        type={type}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        autoFocus={autoFocus}
+        {...errorProps(id, error)}
+      />
+      <AuthFieldError inputId={id} message={error} />
+    </div>
+  );
+}
+
 function PasswordInput({
   id,
   label,
@@ -535,6 +575,82 @@ export function LoginPage() {
   const showGoogleSection = googleEnabled && Boolean(googleClientId);
   const hasInviteTarget = nextPath.startsWith("/rooms/");
 
+  const updateEmail = (next: string) => {
+    setEmail(next);
+    clearFieldError("email");
+  };
+  const updateIdentifier = (next: string) => {
+    setIdentifier(next);
+    clearFieldError("identifier");
+  };
+  const updateCode = (next: string) => {
+    setCode(next);
+    clearFieldError("code");
+  };
+  const updatePassword = (next: string) => {
+    setPassword(next);
+    clearFieldError("password");
+  };
+
+  const renderOtpCodeSection = (inputId: string, label: string, showValidityMeta = false) => (
+    <div className="wb-auth-field">
+      <div className="wb-auth-field__head">
+        <label>{label}{showValidityMeta && notice && <span className="wb-auth-field__meta"> · 10 分钟内有效</span>}</label>
+        <button
+          type="button"
+          className="wb-auth-link-btn"
+          disabled={sendingCode || activeCooldown > 0 || !email.trim()}
+          onClick={() => void handleSendCode()}
+        >
+          {sendingCode
+            ? "发送中…"
+            : activeCooldown > 0
+              ? `重新发送（${activeCooldown} 秒）`
+              : "获取验证码"}
+        </button>
+      </div>
+      <OtpCodeInput value={code} onChange={updateCode} disabled={submitting} />
+      <AuthFieldError inputId={inputId} message={fieldErrors.code} />
+    </div>
+  );
+
+  const renderEmailField = (id: string) => (
+    <AuthTextField
+      id={id}
+      label="邮箱"
+      type="email"
+      value={email}
+      onChange={updateEmail}
+      placeholder="you@example.com"
+      autoComplete="email"
+      autoFocus
+      error={fieldErrors.email}
+    />
+  );
+
+  const renderDisplayNameField = (id: string) => (
+    <AuthTextField
+      id={id}
+      label="显示名称（可选）"
+      value={displayName}
+      onChange={setDisplayNameInput}
+      placeholder="群内展示的称呼"
+      autoComplete="name"
+    />
+  );
+
+  const renderNewPasswordField = (id: string) => (
+    <PasswordInput
+      id={id}
+      label="设置密码"
+      value={password}
+      onChange={updatePassword}
+      placeholder="至少 8 位字符"
+      autoComplete="new-password"
+      error={fieldErrors.password}
+    />
+  );
+
   return (
     <div className="wb-auth">
       <header className="wb-auth__top">
@@ -619,85 +735,30 @@ export function LoginPage() {
           >
             {mode === "login" && loginMethod === "email_code" && (
               <>
-                <div className="wb-auth-field">
-                  <label htmlFor="auth-email">邮箱</label>
-                  <input
-                    id="auth-email"
-                    className="wb-auth-input"
-                    type="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      clearFieldError("email");
-                    }}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    autoFocus
-                    {...errorProps("auth-email", fieldErrors.email)}
-                  />
-                  <AuthFieldError inputId="auth-email" message={fieldErrors.email} />
-                </div>
+                {renderEmailField("auth-email")}
 
-                <div className="wb-auth-field">
-                  <div className="wb-auth-field__head">
-                    <label>
-                      验证码
-                      {notice && <span className="wb-auth-field__meta"> · 10 分钟内有效</span>}
-                    </label>
-                    <button
-                      type="button"
-                      className="wb-auth-link-btn"
-                      disabled={sendingCode || activeCooldown > 0 || !email.trim()}
-                      onClick={() => void handleSendCode()}
-                    >
-                      {sendingCode
-                        ? "发送中…"
-                        : activeCooldown > 0
-                          ? `重新发送（${activeCooldown} 秒）`
-                          : "获取验证码"}
-                    </button>
-                  </div>
-                  <OtpCodeInput
-                    value={code}
-                    onChange={(next) => {
-                      setCode(next);
-                      clearFieldError("code");
-                    }}
-                    disabled={submitting}
-                  />
-                  <AuthFieldError inputId="auth-code" message={fieldErrors.code} />
-                </div>
+                {renderOtpCodeSection("auth-code", "验证码", true)}
               </>
             )}
 
             {mode === "login" && loginMethod === "password" && (
               <>
-                <div className="wb-auth-field">
-                  <label htmlFor="auth-identifier">邮箱或用户名</label>
-                  <input
-                    id="auth-identifier"
-                    className="wb-auth-input"
-                    value={identifier}
-                    onChange={(e) => {
-                      setIdentifier(e.target.value);
-                      clearFieldError("identifier");
-                    }}
-                    placeholder="输入邮箱或用户名"
-                    autoComplete="username"
-                    autoFocus
-                    {...errorProps("auth-identifier", fieldErrors.identifier)}
-                  />
-                  <AuthFieldError inputId="auth-identifier" message={fieldErrors.identifier} />
-                </div>
+                <AuthTextField
+                  id="auth-identifier"
+                  label="邮箱或用户名"
+                  value={identifier}
+                  onChange={updateIdentifier}
+                  placeholder="输入邮箱或用户名"
+                  autoComplete="username"
+                  autoFocus
+                  error={fieldErrors.identifier}
+                />
 
                 <PasswordInput
                   id="auth-password"
                   label="密码"
                   value={password}
-                  onChange={(next) => {
-                    setPassword(next);
-                    clearFieldError("password");
-                  }}
+                  onChange={updatePassword}
                   placeholder="输入密码"
                   autoComplete="current-password"
                   error={fieldErrors.password}
@@ -707,123 +768,32 @@ export function LoginPage() {
 
             {mode === "register" && registerMethod === "email" && (
               <>
-                <div className="wb-auth-field">
-                  <label htmlFor="auth-reg-email">邮箱</label>
-                  <input
-                    id="auth-reg-email"
-                    className="wb-auth-input"
-                    type="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      clearFieldError("email");
-                    }}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    autoFocus
-                    {...errorProps("auth-reg-email", fieldErrors.email)}
-                  />
-                  <AuthFieldError inputId="auth-reg-email" message={fieldErrors.email} />
-                </div>
+                {renderEmailField("auth-reg-email")}
 
-                <div className="wb-auth-field">
-                  <div className="wb-auth-field__head">
-                    <label>邮箱验证码</label>
-                    <button
-                      type="button"
-                      className="wb-auth-link-btn"
-                      disabled={sendingCode || activeCooldown > 0 || !email.trim()}
-                      onClick={() => void handleSendCode()}
-                    >
-                      {sendingCode
-                        ? "发送中…"
-                        : activeCooldown > 0
-                          ? `重新发送（${activeCooldown} 秒）`
-                          : "获取验证码"}
-                    </button>
-                  </div>
-                  <OtpCodeInput
-                    value={code}
-                    onChange={(next) => {
-                      setCode(next);
-                      clearFieldError("code");
-                    }}
-                    disabled={submitting}
-                  />
-                  <AuthFieldError inputId="auth-reg-code" message={fieldErrors.code} />
-                </div>
+                {renderOtpCodeSection("auth-reg-code", "邮箱验证码")}
 
-                <div className="wb-auth-field">
-                  <label htmlFor="auth-display-name">显示名称（可选）</label>
-                  <input
-                    id="auth-display-name"
-                    className="wb-auth-input"
-                    value={displayName}
-                    onChange={(e) => setDisplayNameInput(e.target.value)}
-                    placeholder="群内展示的称呼"
-                    autoComplete="name"
-                  />
-                </div>
+                {renderDisplayNameField("auth-display-name")}
 
-                <PasswordInput
-                  id="auth-reg-password"
-                  label="设置密码"
-                  value={password}
-                  onChange={(next) => {
-                    setPassword(next);
-                    clearFieldError("password");
-                  }}
-                  placeholder="至少 8 位字符"
-                  autoComplete="new-password"
-                  error={fieldErrors.password}
-                />
+                {renderNewPasswordField("auth-reg-password")}
               </>
             )}
 
             {mode === "register" && registerMethod === "username" && (
               <>
-                <div className="wb-auth-field">
-                  <label htmlFor="auth-username">用户名</label>
-                  <input
-                    id="auth-username"
-                    className="wb-auth-input"
-                    value={identifier}
-                    onChange={(e) => {
-                      setIdentifier(e.target.value);
-                      clearFieldError("identifier");
-                    }}
-                    placeholder="输入用户名"
-                    autoComplete="username"
-                    autoFocus
-                    {...errorProps("auth-username", fieldErrors.identifier)}
-                  />
-                  <AuthFieldError inputId="auth-username" message={fieldErrors.identifier} />
-                </div>
-
-                <div className="wb-auth-field">
-                  <label htmlFor="auth-user-display-name">显示名称（可选）</label>
-                  <input
-                    id="auth-user-display-name"
-                    className="wb-auth-input"
-                    value={displayName}
-                    onChange={(e) => setDisplayNameInput(e.target.value)}
-                    placeholder="群内展示的称呼"
-                    autoComplete="name"
-                  />
-                </div>
-
-                <PasswordInput
-                  id="auth-user-password"
-                  label="设置密码"
-                  value={password}
-                  onChange={(next) => {
-                    setPassword(next);
-                    clearFieldError("password");
-                  }}
-                  placeholder="至少 8 位字符"
-                  autoComplete="new-password"
-                  error={fieldErrors.password}
+                <AuthTextField
+                  id="auth-username"
+                  label="用户名"
+                  value={identifier}
+                  onChange={updateIdentifier}
+                  placeholder="输入用户名"
+                  autoComplete="username"
+                  autoFocus
+                  error={fieldErrors.identifier}
                 />
+
+                {renderDisplayNameField("auth-user-display-name")}
+
+                {renderNewPasswordField("auth-user-password")}
               </>
             )}
 
