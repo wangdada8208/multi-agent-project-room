@@ -242,7 +242,7 @@
 .wb-presence--paused { background: var(--presence-paused); }
 .wb-presence--pending { background: var(--presence-pending); }
 .wb-tab-content h3:not(.wb-panel-card h3) { color: var(--text-3); }
-.wb-tab-content h3 > span:not(.workbench-count) { min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-full); background: var(--bg-muted); text-align: center; color: var(--text-2); }
+.wb-tab-content h3 > span:not(.workbench-count) { min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-full); background: var(--bg-muted); text-align: center; color: var(--text-1); }
 .wb-composer__bar kbd { border: 1px solid var(--border-2); border-bottom-width: 2px; border-radius: var(--r-xs); padding: 0 4px; font-family: var(--font-sans); color: var(--text-2); line-height: 16px; }
 .wb-composer__bar svg { color: var(--ok); }
 .wb-composer__bar .wb-send svg, .wb-composer__bar .wb-mention-trigger svg { color: inherit; }
@@ -319,6 +319,7 @@
 
 .wb-seat__info > strong { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
 .wb-work-badge { max-width: 100%; white-space: nowrap; font-weight: var(--fw-medium); }
+.wb-work-badge.ui-tag--warn, .wb-work-badge.ui-tag--ok { background: var(--bg-surface); }
 .wb-seat__work-action { display: block; padding-top: 5px; }
 .wb-seat__review { min-height: 30px; padding-inline: 10px; border: 1px solid var(--border-2); }
 .wb-seat__review:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -346,5 +347,12 @@
 .wb-assistant-start__role strong { overflow-wrap: anywhere; font-size: 12.5px; font-weight: var(--fw-medium); }
 .wb-assistant-start__commands button { color: var(--text-2); }
 @media (max-width: 1023px) {
-  .wb-assistant-start__choices button, .wb-assistant-start__commands button, .wb-seat__review { min-height: 44px; }
+  .wb-assistant-start__choices button, .wb-assistant-start__commands button, .wb-seat__review,
+  .wb-request-actions .ui-button {
+    min-height: 44px;
+  }
+  .wb-seat__actions .ui-icon-button { width: 44px; min-height: 44px; }
+  .wb-seat-mode button { min-height: 44px; }
+  .wb-add { min-height: 44px; }
+  .wb-inspector__tabs button { height: 44px; }
 }

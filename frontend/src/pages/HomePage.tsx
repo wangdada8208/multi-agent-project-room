@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bot, Plus, Search } from "lucide-react";
+import { Bot, ChevronDown, Plus, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { AttentionStrip, type AttentionItem } from "../components/rooms/AttentionStrip";
 import { HomeStatusStrip } from "../components/rooms/HomeStatusStrip";
@@ -10,11 +10,12 @@ import { Button } from "../components/ui/Button";
 import { Segmented } from "../components/ui/Segmented";
 import { toast } from "../components/ui/Toast";
 import { redemptionsKey } from "../hooks/room/usePendingRequests";
+import { applicantIdentityFrom } from "../hooks/useApprovalCenter";
 import { fetchHubActivity } from "../lib/activityApi";
 import { apiFetch, fetchRooms } from "../lib/api";
 import { cloudInviteName } from "../lib/domain/cloudInvite";
 import { summarizeHomeStatus } from "../lib/domain/homeStatus";
-import { pendingRequestsFrom } from "../lib/domain/pendingRequests";
+import { pendingRequestsFrom, type PendingRequest } from "../lib/domain/pendingRequests";
 import { listRoomRedemptions, listRoomSeats } from "../lib/localHelper";
 import { fetchSeatWorkStateSummary } from "../lib/seatWorkStates";
 import { seatWorkStateSummaryKey } from "../hooks/room/useSeatWorkStates";
@@ -26,11 +27,18 @@ import {
   isOnboardingDismissed,
   markOnboardingDismissed,
   OnboardingView,
+  onboardingSteps,
   useOnboardingProgress,
 } from "./OnboardingPage";
 import "../components/rooms/Rooms.css";
 
 type RoomFilter = "all" | "mine" | "pending";
+
+function withRealApplicantName(request: PendingRequest): PendingRequest {
+  if (request.kind !== "human") return request;
+  const applicantName = applicantIdentityFrom(request).name;
+  return applicantName ? { ...request, displayName: applicantName } : request;
+}
 
 function RoomsLoadingSkeleton() {
   return (
@@ -141,7 +149,7 @@ export function HomePage() {
       const rows = pendingQueries[idx]?.data ?? [];
       map.set(
         room.id,
-        pendingRequestsFrom(rows, (token) => cloudInviteName(token)),
+        pendingRequestsFrom(rows, (token) => cloudInviteName(token)).map(withRealApplicantName),
       );
     });
     return map;
@@ -227,6 +235,8 @@ export function HomePage() {
   const showOnboarding =
     !roomsQuery.isLoading && !roomsQuery.isError && !onboardingDismissed && !onboardingProgress.allComplete;
   const showFirstTimeOnboarding = showOnboarding && rooms.length === 0;
+  const onboardingDoneCount = onboardingSteps(onboardingProgress).filter((step) => step.done).length;
+  const shouldCollapseOnboarding = totalPending > 0 || homeStatusSummary.waitingCount > 0 || onboardingDoneCount >= 2;
 
   function dismissOnboarding() {
     markOnboardingDismissed();
@@ -304,14 +314,28 @@ export function HomePage() {
 
         {!roomsQuery.isLoading && !roomsQuery.isError && rooms.length > 0 && (
           <>
-            {showOnboarding && (
+            {showOnboarding && (shouldCollapseOnboarding ? (
+              <details className="wb-onb-collapsible">
+                <summary>
+                  <span className="wb-onb-collapsible__title">继续完成新手设置</span>
+                  <span className="wb-onb-collapsible__meta">{onboardingDoneCount}/3 已完成</span>
+                  <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />
+                </summary>
+                <OnboardingView
+                  embedded
+                  progress={onboardingProgress}
+                  onStartTemplate={openCreateRoom}
+                  onDismiss={dismissOnboarding}
+                />
+              </details>
+            ) : (
               <OnboardingView
                 embedded
                 progress={onboardingProgress}
                 onStartTemplate={openCreateRoom}
                 onDismiss={dismissOnboarding}
               />
-            )}
+            ))}
             <div className="wb-rooms-toolbar">
               <label className="wb-rooms-search">
                 <Search size={15} strokeWidth={1.9} className="wb-rooms-search__icon" aria-hidden="true" />
