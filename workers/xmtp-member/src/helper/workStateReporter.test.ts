@@ -145,3 +145,22 @@ test("workStateReporter：未配对时安静丢弃，不发出任何请求", asy
   await reporter.report(TARGET, "working");
   assert.deepEqual(calls, []);
 });
+
+test("workStateReporter：请求超时也安静降级，主调用正常返回", async () => {
+  const calls: string[] = [];
+  const reporter = createWorkStateReporter({
+    credentials: () => ({ hubOrigin: HUB, helperToken: TOKEN }),
+    timeoutMs: 5,
+    fetchImpl: (async (input: any, init: any) => {
+      calls.push(String(init.body));
+      await new Promise((_, reject) => {
+        init.signal.addEventListener("abort", () => reject(new Error("timeout plaintext must stay local")), { once: true });
+      });
+      return new Response(null, { status: 204 });
+    }) as typeof fetch,
+    scheduleTimer: () => () => {},
+  });
+
+  await reporter.report(TARGET, "working");
+  assert.deepEqual(calls, [`{"work_state":"working"}`]);
+});
