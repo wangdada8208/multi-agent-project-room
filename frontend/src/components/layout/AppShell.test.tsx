@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchRooms } from "../../lib/api";
+import { fetchRooms, getHomeSummary, type HomeSummaryResponse } from "../../lib/api";
 import { listRoomRedemptions } from "../../lib/localHelper";
 import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
@@ -36,6 +36,7 @@ function contrast(foreground: string, background: string): number {
 vi.mock("../../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../lib/api")>(),
   fetchRooms: vi.fn(),
+  getHomeSummary: vi.fn(),
 }));
 
 vi.mock("../../lib/localHelper", async (importOriginal) => ({
@@ -50,6 +51,56 @@ const room: Room = {
   created_by: "user-1",
   created_at: "2026-11-28T00:00:00Z",
 };
+
+function homeSummaryPayload(pendingCount = 0): HomeSummaryResponse {
+  const pendingRedemptions = Array.from({ length: pendingCount }, (_, index) => ({
+    id: `join-${index + 1}`,
+    kind: "human",
+    status: "pending",
+    redeemer_user_id: "user-2",
+    redeemer_address: null,
+    agent_user_id: null,
+    seat_id: null,
+    approved_scopes: null,
+    decided_by: null,
+    decided_at: null,
+    deny_reason: null,
+    expires_at: null,
+    created_at: "2026-11-28T12:00:00Z",
+    redeemer_display_name: "林小满",
+    redeemer_username: "joiner_lin",
+  }));
+  return {
+    rooms: [{
+      id: room.id,
+      name: room.name,
+      description: room.description,
+      created_by: room.created_by ?? null,
+      is_active: true,
+      transport: "xmtp",
+      xmtp_group_id: null,
+      settings_version: 0,
+      created_at: room.created_at,
+    }],
+    room_summaries: {
+      [room.id]: {
+        room_id: room.id,
+        role: "owner",
+        human_member_count: 1,
+        seats: [],
+        seat_count: 0,
+        total_seat_count: 0,
+        seat_status_counts: { pending: 0, added: 0, removed: 0 },
+        paused_seat_count: 0,
+        work_state_summary: { working: 0, blocked: 0, needs_review: 0 },
+        pending_redemption_count: pendingRedemptions.length,
+        pending_redemptions: pendingRedemptions,
+        activity_summary: { room_id: room.id, items: [], count: 0 },
+      },
+    },
+    work_state_summary: { working: 0, blocked: 0, needs_review: 0 },
+  };
+}
 
 function LocationProbe() {
   const location = useLocation();
@@ -74,6 +125,7 @@ describe("AppShell approvals navigation", () => {
       isAuthenticated: true,
     });
     vi.mocked(fetchRooms).mockReset().mockResolvedValue([room]);
+    vi.mocked(getHomeSummary).mockReset().mockResolvedValue(homeSummaryPayload());
     vi.mocked(listRoomRedemptions).mockReset().mockResolvedValue([]);
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     host = document.createElement("div");
@@ -153,7 +205,17 @@ describe("AppShell approvals navigation", () => {
     expect(darkAfter?.querySelector(".app-account__theme-check")).not.toBeNull();
   });
 
-  it("shows the same pending count in desktop and mobile badges", async () => {
+  it("shows the same pending count in desktop and mobile badges from home-summary metadata", async () => {
+    vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(1));
+    await renderShell();
+
+    expect([...host.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+  });
+
+  it("falls back to rooms and redemptions when home-summary is absent on an older Hub", async () => {
+    vi.mocked(getHomeSummary).mockResolvedValue(null);
     vi.mocked(listRoomRedemptions).mockResolvedValue([{
       id: "join-1",
       token: "invite-1",
@@ -173,6 +235,8 @@ describe("AppShell approvals navigation", () => {
     await renderShell();
 
     expect([...host.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
+    expect(vi.mocked(fetchRooms)).toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).toHaveBeenCalledWith("room-1", "pending");
   });
 });
 

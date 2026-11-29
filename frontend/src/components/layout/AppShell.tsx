@@ -1,6 +1,6 @@
 import { Bot, Check, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { roomTemplateKey } from "../../lib/roomTemplate";
 import { useApprovalCenter } from "../../hooks/useApprovalCenter";
 import { getThemePreference, setThemePreference, type ThemePreference } from "../../lib/theme";
@@ -23,9 +23,11 @@ const themes = [
 export function AppShell({ children, roomId, pending }: { children: ReactNode; roomId?: string; pending?: number }) {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const location = useLocation();
   const { rooms, groups: pendingGroups, totalCount: count } = useApprovalCenter({
     currentRoomId: roomId,
     currentRoomPendingCount: pending,
+    metadataOnly: location.pathname === "/home",
   });
   const pendingRoomIds = new Set(pendingGroups.map((group) => group.room.id));
   if (roomId && pending !== undefined) {

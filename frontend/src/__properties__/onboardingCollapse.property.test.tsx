@@ -5,11 +5,15 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchHubActivity } from "../lib/activityApi";
-import { fetchRooms } from "../lib/api";
-import { apiJson } from "../lib/apiError";
-import { listRoomRedemptions, listRoomSeats } from "../lib/localHelper";
-import { fetchSeatWorkStateSummary } from "../lib/seatWorkStates";
+import {
+  getHomeSummary,
+  type HomePendingRedemption,
+  type HomeRoomSummary,
+  type HomeSummaryResponse,
+  type HomeSummaryRoom,
+} from "../lib/api";
+import type { SeatView } from "../hubContracts.generated";
+import type { Room } from "../types/chat";
 import { useAuthStore } from "../stores/authStore";
 import { HomePage } from "../pages/HomePage";
 import { PROPERTY_RUNS, propertySeed } from "./propertyTestUtils";
@@ -19,24 +23,7 @@ vi.mock("../components/layout/AppShell", () => ({
 }));
 vi.mock("../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/api")>(),
-  fetchRooms: vi.fn(),
-}));
-vi.mock("../lib/activityApi", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../lib/activityApi")>(),
-  fetchHubActivity: vi.fn(),
-}));
-vi.mock("../lib/localHelper", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../lib/localHelper")>(),
-  listRoomRedemptions: vi.fn(),
-  listRoomSeats: vi.fn(),
-}));
-vi.mock("../lib/seatWorkStates", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../lib/seatWorkStates")>(),
-  fetchSeatWorkStateSummary: vi.fn(),
-}));
-vi.mock("../lib/apiError", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../lib/apiError")>(),
-  apiJson: vi.fn(),
+  getHomeSummary: vi.fn(),
 }));
 
 type Scenario = {
@@ -117,10 +104,9 @@ const scenarioArb: fc.Arbitrary<Scenario> = fc.oneof(
   })),
 );
 
-function pendingRedemption(index: number) {
+function pendingRedemption(index: number): HomePendingRedemption {
   return {
     id: `redemption-${index}`,
-    token: `token-${index}`,
     kind: "human",
     status: "pending",
     redeemer_user_id: `joiner-${index}`,
@@ -138,56 +124,78 @@ function pendingRedemption(index: number) {
   };
 }
 
-function seat() {
+function seat(): SeatView {
   return {
     seat_id: "seat-1",
     room_id: "room-0",
     agent_user_id: "agent-1",
     agent_display_name: "Codex",
     owner_user_id: "user-1",
-    kind: "codex" as const,
-    trust_tier: "local-cli" as const,
+    kind: "codex",
+    trust_tier: "local-cli",
     xmtp_address: "0xabc",
-    group_status: "pending" as const,
-    source: "helper" as const,
+    group_status: "pending",
+    source: "helper",
     paused_at: null,
   };
 }
 
+function summaryRoom(room: Room): HomeSummaryRoom {
+  return {
+    id: room.id,
+    name: room.name,
+    description: room.description || null,
+    created_by: room.created_by ?? null,
+    is_active: true,
+    transport: room.transport ?? "xmtp",
+    xmtp_group_id: room.xmtp_group_id ?? null,
+    settings_version: room.settings_version ?? 0,
+    created_at: room.created_at,
+  };
+}
+
 function configureFetchers(scenario: Scenario) {
-  const rooms = Array.from({ length: scenario.roomCount }, (_, index) => ({
+  const rooms: Room[] = Array.from({ length: scenario.roomCount }, (_, index) => ({
     id: `room-${index}`,
     name: `房间 ${index}`,
     description: "",
     created_by: "user-1",
     created_at: "2026-11-29T00:00:00.000Z",
+    transport: "xmtp",
+    xmtp_group_id: `group-${index}`,
+    settings_version: 0,
   }));
-  vi.mocked(fetchRooms).mockResolvedValue(rooms);
-  vi.mocked(fetchSeatWorkStateSummary).mockResolvedValue({
-    working: scenario.working,
-    blocked: scenario.blocked,
-    needsReview: scenario.needsReview,
+  const summaries: Record<string, HomeRoomSummary> = {};
+  rooms.forEach((room, index) => {
+    const pending = index === 0
+      ? Array.from({ length: scenario.pendingApprovals }, (_, redemptionIndex) => pendingRedemption(redemptionIndex))
+      : [];
+    const seats = scenario.hasAgentSeat && index === 0 ? [seat()] : [];
+    summaries[room.id] = {
+      room_id: room.id,
+      role: "owner",
+      human_member_count: scenario.hasInvitedMember && index === 0 ? 2 : 1,
+      seats,
+      seat_count: seats.length,
+      total_seat_count: seats.length,
+      seat_status_counts: { pending: seats.length, added: 0, removed: 0 },
+      paused_seat_count: 0,
+      work_state_summary: { working: 0, blocked: 0, needs_review: 0 },
+      pending_redemption_count: pending.length,
+      pending_redemptions: pending,
+      activity_summary: { room_id: room.id, items: [], count: 0 },
+    };
   });
-  vi.mocked(fetchHubActivity).mockImplementation(async (roomId) => ({
-    room_id: roomId,
-    items: [],
-    checkpoints: [],
-    count: 0,
-  }));
-  vi.mocked(listRoomSeats).mockImplementation(async (roomId) => (
-    scenario.hasAgentSeat && roomId === "room-0" ? [seat()] : []
-  ));
-  vi.mocked(listRoomRedemptions).mockImplementation(async (roomId) => (
-    roomId === "room-0" ? Array.from({ length: scenario.pendingApprovals }, (_, index) => pendingRedemption(index)) : []
-  ));
-  vi.mocked(apiJson).mockImplementation(async () => ({
-    members: scenario.hasInvitedMember
-      ? [
-        { user_id: "user-1", user_type: "human" },
-        { user_id: "user-2", user_type: "human" },
-      ]
-      : [{ user_id: "user-1", user_type: "human" }],
-  }));
+  const payload: HomeSummaryResponse = {
+    rooms: rooms.map(summaryRoom),
+    room_summaries: summaries,
+    work_state_summary: {
+      working: scenario.working,
+      blocked: scenario.blocked,
+      needs_review: scenario.needsReview,
+    },
+  };
+  vi.mocked(getHomeSummary).mockResolvedValue(payload);
   return rooms;
 }
 
@@ -244,12 +252,7 @@ beforeEach(() => {
     userType: "human",
     isAuthenticated: true,
   });
-  vi.mocked(fetchRooms).mockReset();
-  vi.mocked(fetchHubActivity).mockReset();
-  vi.mocked(listRoomSeats).mockReset();
-  vi.mocked(listRoomRedemptions).mockReset();
-  vi.mocked(fetchSeatWorkStateSummary).mockReset();
-  vi.mocked(apiJson).mockReset();
+  vi.mocked(getHomeSummary).mockReset();
 });
 
 afterEach(() => {
