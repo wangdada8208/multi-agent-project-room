@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../stores/authStore";
 import { LandingPage } from "./LandingPage";
 
+
 describe("LandingPage", () => {
   beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -91,6 +92,32 @@ describe("LandingPage", () => {
         soloTab.click();
       });
       expect(host.textContent).toContain("个人发布冲刺");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("exposes scenario switching as keyboard-operable tabs", () => {
+    const { host, unmount } = mountLanding();
+    try {
+      const tablist = host.querySelector<HTMLElement>('[role="tablist"]')!;
+      expect(tablist).not.toBeNull();
+      const soloTab = host.querySelector<HTMLButtonElement>("#lp-scenario-tab-solo")!;
+      const teamTab = host.querySelector<HTMLButtonElement>("#lp-scenario-tab-team")!;
+      const panel = host.querySelector<HTMLElement>("#lp-scenario-panel")!;
+      expect(soloTab.getAttribute("aria-selected")).toBe("true");
+      expect(teamTab.getAttribute("aria-selected")).toBe("false");
+      expect(panel.getAttribute("aria-labelledby")).toBe("lp-scenario-tab-solo");
+
+      soloTab.focus();
+      act(() => {
+        soloTab.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+      });
+
+      expect(teamTab.getAttribute("aria-selected")).toBe("true");
+      expect(panel.getAttribute("aria-labelledby")).toBe("lp-scenario-tab-team");
+      expect(document.activeElement).toBe(teamTab);
+      expect(host.textContent).toContain("支付回调评审");
     } finally {
       unmount();
     }
