@@ -1,4 +1,5 @@
 import { Hand } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { formatRelativeTime } from "../components/rooms/templateMeta";
@@ -8,9 +9,19 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import {
   useApprovalCenter,
   useApprovalDecision,
+  type ApprovalCenterGroup,
   type ApprovalCenterItem,
 } from "../hooks/useApprovalCenter";
 import "./ApprovalsPage.css";
+
+const DECISION_EXIT_MS = 420;
+
+type DecisionAction = "approve" | "reject";
+
+interface CompletedDecision {
+  item: ApprovalCenterItem;
+  room: ApprovalCenterGroup["room"];
+}
 
 function LoadingSkeleton() {
   return (
@@ -46,16 +57,17 @@ function EmptyState() {
   );
 }
 
-function ApprovalRow({ item, deciding, disabled, onDecide }: {
+function ApprovalRow({ item, decidingAction, disabled, leaving, onDecide }: {
   item: ApprovalCenterItem;
-  deciding: boolean;
+  decidingAction: DecisionAction | null;
   disabled: boolean;
+  leaving: boolean;
   onDecide: (item: ApprovalCenterItem, approved: boolean) => void;
 }) {
   const when = formatRelativeTime(item.createdAt);
   const roomPath = `/rooms/${encodeURIComponent(item.roomId)}?panel=members`;
   return (
-    <article className="approval-item">
+    <article className={leaving ? "approval-item approval-item--leaving" : "approval-item"}>
       <Avatar actor={item.kind === "agent" ? "cloud" : "human"} name={item.displayName} size="sm" />
       <div className="approval-item__copy">
         <strong>{item.displayName}</strong>
@@ -63,8 +75,8 @@ function ApprovalRow({ item, deciding, disabled, onDecide }: {
         <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
       </div>
       <div className="approval-item__actions">
-        <Button variant="secondary" disabled={disabled} onClick={() => onDecide(item, false)}>拒绝</Button>
-        <Button loading={deciding} disabled={disabled} onClick={() => onDecide(item, true)}>批准</Button>
+        <Button variant="secondary" loading={decidingAction === "reject"} disabled={disabled} onClick={() => onDecide(item, false)}>拒绝</Button>
+        <Button loading={decidingAction === "approve"} disabled={disabled} onClick={() => onDecide(item, true)}>批准</Button>
       </div>
     </article>
   );
@@ -74,11 +86,77 @@ export function ApprovalsPage() {
   useDocumentTitle("待审批 · Parlor");
   const center = useApprovalCenter();
   const decision = useApprovalDecision();
+  const [completed, setCompleted] = useState<Record<string, CompletedDecision>>({});
+  const [notice, setNotice] = useState<string | null>(null);
+  const pendingDecisionRef = useRef<string | null>(null);
+  const completionTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const decidingId = decision.isPending && decision.variables ? decision.variables.redemptionId : null;
+  const decidingAction: DecisionAction | null = decision.isPending && decision.variables
+    ? decision.variables.approved ? "approve" : "reject"
+    : null;
+
+  useEffect(() => {
+    const timers = completionTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((timer) => clearTimeout(timer));
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 3200);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const visibleGroups = useMemo<ApprovalCenterGroup[]>(() => {
+    const completions = Object.values(completed);
+    const groupsWithAdditions = center.groups.map((group) => {
+      const additions = completions
+        .filter(({ item }) => item.roomId === group.room.id && !group.items.some((existing) => existing.id === item.id))
+        .map(({ item }) => item);
+      return additions.length ? { ...group, items: [...group.items, ...additions] } : group;
+    });
+    const visibleIds = new Set(groupsWithAdditions.flatMap((group) => group.items.map((item) => item.id)));
+    const extraGroups = new Map<string, ApprovalCenterGroup>();
+    for (const completion of completions) {
+      if (visibleIds.has(completion.item.id)) continue;
+      const room = center.rooms.find(({ id }) => id === completion.item.roomId) ?? completion.room;
+      const group = extraGroups.get(room.id) ?? { room, items: [] };
+      group.items.push(completion.item);
+      extraGroups.set(room.id, group);
+    }
+    return [...groupsWithAdditions, ...extraGroups.values()];
+  }, [center.groups, center.rooms, completed]);
 
   function handleDecide(item: ApprovalCenterItem, approved: boolean) {
-    if (decision.isPending) return;
-    decision.mutate({ roomId: item.roomId, redemptionId: item.id, approved });
+    if (pendingDecisionRef.current || decision.isPending) return;
+    pendingDecisionRef.current = item.id;
+    decision.mutate({ roomId: item.roomId, redemptionId: item.id, approved }, {
+      onSuccess: () => {
+        pendingDecisionRef.current = null;
+        const room = center.rooms.find(({ id }) => id === item.roomId) ?? {
+          id: item.roomId,
+          name: "房间",
+          description: "",
+          created_at: "",
+        };
+        setCompleted((current) => ({ ...current, [item.id]: { item, room } }));
+        if (completionTimersRef.current[item.id]) clearTimeout(completionTimersRef.current[item.id]);
+        completionTimersRef.current[item.id] = setTimeout(() => {
+          setCompleted((current) => {
+            const next = { ...current };
+            delete next[item.id];
+            return next;
+          });
+          delete completionTimersRef.current[item.id];
+        }, DECISION_EXIT_MS);
+        setNotice(approved ? (item.kind === "agent" ? "已批准接入" : "已批准加入") : "已拒绝申请");
+      },
+      onError: () => {
+        pendingDecisionRef.current = null;
+        setNotice(null);
+      },
+    });
   }
 
   return (
@@ -94,6 +172,8 @@ export function ApprovalsPage() {
           )}
         </header>
 
+        {notice && <p className="approvals-notice" role="status">{notice}</p>}
+
         {decision.isError && (
           <p className="approvals-error" role="alert">
             处理审批失败，请重试。若你刚在别处处理过，这条申请可能已不存在。
@@ -106,25 +186,30 @@ export function ApprovalsPage() {
             <p>检查网络连接后再试。</p>
             <Button variant="secondary" onClick={() => void center.reload()}>重新加载</Button>
           </section>
-        ) : center.groups.length === 0 ? <EmptyState /> : (
+        ) : visibleGroups.length === 0 ? <EmptyState /> : (
           <div className="approvals-list">
-            {center.groups.map((group) => (
-              <section className="approvals-room" key={group.room.id} aria-labelledby={`approvals-room-${group.room.id}`}>
-                <header className="approvals-room__head">
-                  <h2 id={`approvals-room-${group.room.id}`}>{group.room.name}</h2>
-                  <span>{group.items.length} 条</span>
-                </header>
-                {group.items.map((item) => (
-                  <ApprovalRow
-                    key={item.id}
-                    item={item}
-                    deciding={decidingId === item.id}
-                    disabled={decision.isPending}
-                    onDecide={handleDecide}
-                  />
-                ))}
-              </section>
-            ))}
+            {visibleGroups.map((group) => {
+              const leavingCount = group.items.filter((item) => completed[item.id]).length;
+              const roomLeaving = leavingCount > 0 && leavingCount === group.items.length;
+              return (
+                <section className={roomLeaving ? "approvals-room approvals-room--leaving" : "approvals-room"} key={group.room.id} aria-labelledby={`approvals-room-${group.room.id}`}>
+                  <header className="approvals-room__head">
+                    <h2 id={`approvals-room-${group.room.id}`}>{group.room.name}</h2>
+                    <span>{group.items.length} 条</span>
+                  </header>
+                  {group.items.map((item) => (
+                    <ApprovalRow
+                      key={item.id}
+                      item={item}
+                      decidingAction={decidingId === item.id ? decidingAction : null}
+                      disabled={decision.isPending || Boolean(completed[item.id])}
+                      leaving={Boolean(completed[item.id])}
+                      onDecide={handleDecide}
+                    />
+                  ))}
+                </section>
+              );
+            })}
           </div>
         )}
       </div>

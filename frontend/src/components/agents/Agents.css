@@ -1,10 +1,17 @@
 .wb-agents-page { max-width: 1080px; margin-inline: auto; padding: 28px 24px 44px; }
 .wb-agents-flow { display: grid; gap: 12px; }
 .wb-agents-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+.wb-agents-head > div { min-width: 0; }
 .wb-agents-head h1 { font: 500 26px/34px var(--font-display); letter-spacing: var(--tracking-display); }
 .wb-agents-head p { margin-top: 4px; color: var(--text-2); }
-.wb-target { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 12px; border-radius: 10px; border: 1px solid var(--border-2); background: var(--bg-surface); font-size: 13.5px; box-shadow: var(--sh-1); white-space: nowrap; flex: none; color: var(--text-2); }
-.wb-target select { border: 0; height: 30px; min-width: 0; max-width: 220px; font-weight: 600; padding-inline: 4px; background: var(--bg-surface); color: var(--text-1); cursor: pointer; text-overflow: ellipsis; }
+.wb-target { display: inline-flex; align-items: center; gap: 8px; max-width: min(100%, 340px); height: 40px; padding: 0 8px 0 12px; border-radius: var(--r-lg); border: 1px solid var(--border-2); background: var(--bg-surface); font-size: 13.5px; box-shadow: var(--sh-1); flex: none; color: var(--text-2); transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard); }
+.wb-target:focus-within { border-color: var(--text-1); box-shadow: var(--focus-ring); }
+.wb-target > svg { flex: none; }
+.wb-target__label { flex: none; white-space: nowrap; }
+.wb-target__select-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
+.wb-target select { width: 100%; border: 0; outline: 0; appearance: none; height: 30px; min-width: 0; max-width: 220px; font-weight: 600; padding: 0 22px 0 4px; background: transparent; color: var(--text-1); cursor: pointer; text-overflow: ellipsis; }
+.wb-target select:disabled { cursor: default; color: var(--text-3); }
+.wb-target__chevron { position: absolute; right: 4px; pointer-events: none; color: var(--text-3); }
 .wb-create-room { display: grid; gap: 8px; padding: 16px; margin-bottom: 12px; border: 1px dashed var(--border-2); border-radius: var(--r-xl); background: var(--bg-surface); }
 .wb-create-room > div { display: flex; gap: 8px; flex-wrap: wrap; }
 .wb-create-room .input { flex: 1; min-width: 190px; }
@@ -116,8 +123,8 @@
   .wb-agents-page { padding: calc(16px + var(--safe-top)) 16px 20px; }
   .wb-agents-head { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 14px; }
   .wb-agents-head h1 { font-size: 26px; line-height: 34px; }
-  .wb-target { width: 100%; }
-  .wb-target select { flex: 1; max-width: none; }
+  .wb-target { width: 100%; max-width: 100%; height: 44px; }
+  .wb-target select { flex: 1; max-width: none; height: 36px; }
   .wb-cloud-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .wb-cloud-card.agents-preset-card { padding: 12px; }
   .wb-connect-head { padding: 10px 12px; }

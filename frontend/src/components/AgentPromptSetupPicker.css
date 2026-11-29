@@ -38,29 +38,45 @@
 }
 
 .agent-prompt-setup__client {
+  position: relative;
   display: grid;
+  align-content: center;
   gap: var(--s-1);
   min-width: 0;
   min-height: 76px;
   padding: var(--s-3);
-  border: 1px solid var(--border-1);
+  border: 1.5px solid var(--border-1);
   border-radius: var(--r-lg);
   background: var(--bg-subtle);
   color: var(--text-1);
   text-align: left;
   cursor: pointer;
-  transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
 
 .agent-prompt-setup__client:hover {
   border-color: var(--border-2);
   background: var(--bg-surface);
+  transform: translateY(-1px);
 }
 
 .agent-prompt-setup__client--active {
   border-color: var(--text-1);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 1px var(--text-1);
+  box-shadow: var(--sh-2);
+}
+
+.agent-prompt-setup__check {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-full);
+  color: var(--bg-surface);
+  background: var(--text-1);
 }
 
 .agent-prompt-setup__client strong {
@@ -68,10 +84,14 @@
   font-size: var(--fs-sm);
   line-height: var(--lh-sm);
   font-weight: var(--fw-semibold);
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
-.agent-prompt-setup__client span {
+.agent-prompt-setup__client--active strong {
+  padding-right: var(--s-5);
+}
+
+.agent-prompt-setup__access {
   color: var(--text-2);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
@@ -93,7 +113,7 @@
   margin-bottom: var(--s-3);
 }
 
-.agent-prompt-setup__detail-head > div {
+.agent-prompt-setup__detail-head > div:first-child {
   display: grid;
   gap: 2px;
   min-width: 0;
@@ -104,9 +124,31 @@
   font-weight: var(--fw-semibold);
 }
 
-.agent-prompt-setup__detail-head > div > span {
+.agent-prompt-setup__detail-head > div:first-child > span {
   color: var(--text-2);
   font-size: var(--fs-caption);
+}
+
+.agent-prompt-setup__copy-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  max-width: 100%;
+}
+
+.agent-prompt-setup__next-step {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  animation: agent-prompt-next-step-in var(--dur-3) var(--ease-standard);
+}
+
+@keyframes agent-prompt-next-step-in {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .agent-prompt-setup__detail-head .copy-btn {
@@ -227,7 +269,8 @@
   }
 
   .agent-prompt-setup__client {
-    min-height: 0;
+    min-height: 56px;
+    padding: 10px var(--s-3);
   }
 
   .agent-prompt-setup__detail {
@@ -239,7 +282,27 @@
     flex-direction: column;
   }
 
+  .agent-prompt-setup__copy-control {
+    justify-content: stretch;
+    width: 100%;
+  }
+
   .agent-prompt-setup__detail-head .copy-btn {
     justify-content: center;
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .agent-prompt-setup__next-step {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-prompt-setup__client,
+  .agent-prompt-setup__next-step {
+    animation: none;
+    transition: none;
   }
 }

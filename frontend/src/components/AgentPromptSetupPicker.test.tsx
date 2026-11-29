@@ -95,7 +95,8 @@ describe("AgentPromptSetupPicker", () => {
     }
   });
 
-  it("copies the tailored prompt and shows success feedback", async () => {
+  it("copies the tailored prompt and keeps the next-step guidance visible for 2.5 seconds", async () => {
+    vi.useFakeTimers();
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(window.navigator, "clipboard", {
       configurable: true,
@@ -112,9 +113,17 @@ describe("AgentPromptSetupPicker", () => {
 
       expect(writeText).toHaveBeenCalledTimes(1);
       expect(writeText.mock.calls[0]?.[0]).toContain("你是主人的 Claude Code Agent");
-      expect(copyPrompt.textContent).toContain("已复制");
+      expect(copyPrompt.textContent).toContain("已复制，发给助手即可");
+      expect(container.textContent).toContain("打开你的助手窗口，直接粘贴发送");
+
+      await act(async () => vi.advanceTimersByTimeAsync(2499));
+      expect(copyPrompt.textContent).toContain("已复制，发给助手即可");
+      await act(async () => vi.advanceTimersByTimeAsync(1));
+      expect(copyPrompt.textContent).toContain("复制专属提示词");
+      expect(container.textContent).not.toContain("打开你的助手窗口，直接粘贴发送");
     } finally {
       unmountPicker();
+      vi.useRealTimers();
     }
   });
 

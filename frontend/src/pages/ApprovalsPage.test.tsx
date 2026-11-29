@@ -134,6 +134,12 @@ describe("ApprovalsPage", () => {
     }
   }
 
+  async function flushDecisionExit() {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 470));
+    });
+  }
+
   async function renderApp(initialPath = "/approvals") {
     await act(async () => {
       await import("./ApprovalsPage");
@@ -198,12 +204,88 @@ describe("ApprovalsPage", () => {
     await act(async () => buttonIn(cardContaining("想加入房间"), "批准").click());
     await flushQueries();
     expect(approveRedemption).toHaveBeenCalledWith("room-a", "join-1");
+    expect(container.textContent).toContain("已批准加入");
+    await flushDecisionExit();
     expect(container.textContent).not.toContain("想加入房间");
     expect([...container.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
 
     await act(async () => buttonIn(cardContaining("申请接入助手"), "拒绝").click());
     await flushQueries();
     expect(denyRedemption).toHaveBeenCalledWith("room-b", "join-2");
+    expect(container.textContent).toContain("已拒绝申请");
+    await flushDecisionExit();
+    expect(container.textContent).toContain("目前没有需要你处理的审批");
+  });
+
+  it("shows approve loading immediately and ignores repeated clicks on the same request", async () => {
+    rowsByRoom.set("room-a", [redemption({ id: "join-slow", token: "invite-slow" })]);
+    let releaseDecision!: () => void;
+    const decisionGate = new Promise<void>((resolve) => {
+      releaseDecision = resolve;
+    });
+    vi.mocked(approveRedemption).mockImplementationOnce(async (roomId, redemptionId) => {
+      await decisionGate;
+      const rows = rowsByRoom.get(roomId) ?? [];
+      const row = rows.find((item) => item.id === redemptionId);
+      rowsByRoom.set(roomId, rows.filter((item) => item.id !== redemptionId));
+      return { ...redemption(), ...row, id: redemptionId, status: "consumed" };
+    });
+    await renderApp();
+
+    const card = cardContaining("想加入房间");
+    const approve = buttonIn(card, "批准");
+    await act(async () => {
+      approve.click();
+      approve.click();
+      approve.click();
+      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(approveRedemption).toHaveBeenCalledTimes(1);
+    expect(buttonIn(card, "批准").disabled).toBe(true);
+    expect(buttonIn(card, "批准").getAttribute("aria-busy")).toBe("true");
+    expect(card.querySelector(".ui-spinner")).not.toBeNull();
+
+    releaseDecision();
+    await flushQueries();
+    expect(container.textContent).toContain("已批准加入");
+    await flushDecisionExit();
+    expect(container.textContent).toContain("目前没有需要你处理的审批");
+  });
+
+  it("shows reject loading and a plain-language rejection result", async () => {
+    rowsByRoom.set("room-a", [redemption({ id: "reject-slow", token: "invite-reject" })]);
+    let releaseDecision!: () => void;
+    const decisionGate = new Promise<void>((resolve) => {
+      releaseDecision = resolve;
+    });
+    vi.mocked(denyRedemption).mockImplementationOnce(async (roomId, redemptionId) => {
+      await decisionGate;
+      const rows = rowsByRoom.get(roomId) ?? [];
+      const row = rows.find((item) => item.id === redemptionId);
+      rowsByRoom.set(roomId, rows.filter((item) => item.id !== redemptionId));
+      return { ...redemption(), ...row, id: redemptionId, status: "denied" };
+    });
+    await renderApp();
+
+    const card = cardContaining("想加入房间");
+    const reject = buttonIn(card, "拒绝");
+    await act(async () => {
+      reject.click();
+      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(denyRedemption).toHaveBeenCalledTimes(1);
+    expect(buttonIn(card, "拒绝").disabled).toBe(true);
+    expect(buttonIn(card, "拒绝").getAttribute("aria-busy")).toBe("true");
+    expect(card.querySelector(".ui-spinner")).not.toBeNull();
+
+    releaseDecision();
+    await flushQueries();
+    expect(container.textContent).toContain("已拒绝申请");
+    await flushDecisionExit();
     expect(container.textContent).toContain("目前没有需要你处理的审批");
   });
 

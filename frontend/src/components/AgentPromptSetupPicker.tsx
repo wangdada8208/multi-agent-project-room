@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { usePairingCode } from "../hooks/agents/useLocalAgents";
 import { helperPackageUrl, PAIRING_EXPIRED, pairingCountdown, powershellInstallCommand, shellInstallCommand } from "../lib/localHelper";
 import { CopyButton } from "./CopyButton";
@@ -160,6 +161,43 @@ export function buildFallbackCommand(context: AgentPromptContext): string {
   return lines.join("\n");
 }
 
+function PromptCopyControl({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setCopied(false);
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, [text]);
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
+
+  return (
+    <div className="agent-prompt-setup__copy-control">
+      <button
+        type="button"
+        className={`copy-btn agent-prompt-setup__prompt-copy${copied ? " copied" : ""}`}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            if (timerRef.current) clearTimeout(timerRef.current);
+            setCopied(true);
+            timerRef.current = setTimeout(() => setCopied(false), 2500);
+          } catch {
+            /* 剪贴板不可用时静默 */
+          }
+        }}
+      >
+        {copied ? <Check size={13} strokeWidth={2.2} /> : <Copy size={13} strokeWidth={1.9} />}
+        <span>{copied ? "已复制，发给助手即可" : "复制专属提示词"}</span>
+      </button>
+      {copied && <p className="agent-prompt-setup__next-step" role="status">打开你的助手窗口，直接粘贴发送</p>}
+    </div>
+  );
+}
+
 export function AgentPromptSetupPicker({
   hubOrigin,
   webOrigin,
@@ -210,8 +248,11 @@ export function AgentPromptSetupPicker({
             key={client.id}
             onClick={() => setSelectedId(client.id)}
           >
+            {client.id === selectedId && (
+              <span className="agent-prompt-setup__check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
+            )}
             <strong>{client.label}</strong>
-            <span>{client.access}</span>
+            <span className="agent-prompt-setup__access">{client.access}</span>
           </button>
         ))}
       </div>
@@ -223,7 +264,7 @@ export function AgentPromptSetupPicker({
             <span>复制这段话发给你的助手，它就会自己连进来</span>
           </div>
           {copyDisabled ? <Button size="sm" disabled>复制专属提示词</Button>
-            : <CopyButton text={prompt} label="复制专属提示词" />}
+            : <PromptCopyControl text={prompt} />}
         </div>
         {mobile && !cloud && <p className="agent-prompt-setup__status">这个助手需要在电脑上运行。你可以先复制这段话，发到电脑上继续。</p>}
         {issued && !expired && <p className="agent-prompt-setup__status" role="timer">{pairingCountdown(issued.remainingSeconds)}</p>}
