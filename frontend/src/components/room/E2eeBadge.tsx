@@ -3,16 +3,25 @@ import { useId } from "react";
 import { CopyButton } from "../CopyButton";
 import { Button } from "../ui/Button";
 
-export interface EncryptionDetailsProps {
-  ready: boolean;
+type EncryptionReadyState =
+  | { ready: true; connecting?: never }
+  | { ready: false; connecting?: boolean };
+
+export type EncryptionDetailsProps = EncryptionReadyState & {
   groupId?: string | null;
   address?: string;
   onLock?: () => void;
+};
+
+function encryptionStatusLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+  if (ready) return "已端到端加密";
+  if (connecting) return "正在连接加密…";
+  return "加密未解锁";
 }
 
-export function EncryptionDetails({ ready, groupId, address, onLock }: EncryptionDetailsProps) {
+export function EncryptionDetails({ ready, connecting, groupId, address, onLock }: EncryptionDetailsProps) {
   return <div className="wb-privacy">
-    <h4><ShieldCheck size={17} />{ready ? "已端到端加密" : "端到端加密"}</h4>
+    <h4><ShieldCheck size={17} />{encryptionStatusLabel({ ready, connecting })}</h4>
     <ul>
       <li><Check size={14} />只有房间成员可以读取对话。</li>
       <li><Check size={14} />服务器只负责房间和成员管理，看不到聊天正文。</li>
@@ -35,11 +44,12 @@ export function EncryptionDetails({ ready, groupId, address, onLock }: Encryptio
 
 export function E2eeBadge({ humans, agents, ...details }: EncryptionDetailsProps & { humans: number; agents: number }) {
   const id = useId();
+  const label = encryptionStatusLabel(details);
   return <div className="wb-encryption">
     <button type="button" popoverTarget={id} className="wb-encryption__badge">
       <LockKeyhole size={12} />
-      <span className="wb-desktop">{details.ready ? "已端到端加密" : "端到端加密"}</span>
-      <span className="wb-mobile">端到端加密&nbsp; <i>· {humans} 人 · {agents} 个助手</i></span>
+      <span className="wb-desktop">{label}</span>
+      <span className="wb-mobile">{label}&nbsp; <i>· {humans} 人 · {agents} 个助手</i></span>
     </button>
     <div popover="auto" id={id} role="region" aria-label="加密说明" className="wb-encryption__popover">
       <EncryptionDetails {...details} />

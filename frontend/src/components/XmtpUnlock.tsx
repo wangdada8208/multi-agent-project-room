@@ -9,9 +9,11 @@ import {
   unlockOrCreateInboxKey,
   xmtpIdentityErrorMessage,
 } from "../lib/xmtpLocalIdentity";
-import { ConfirmInline } from "./ui/ConfirmInline";
+import { Button } from "./ui/Button";
 
 type UnlockStage = "loading" | "verifying" | "syncing";
+
+const RESET_CONFIRMATION_WORD = "重设";
 
 const UNLOCK_STAGES: Array<{ id: UnlockStage; label: string }> = [
   { id: "loading", label: "正在加载加密组件…" },
@@ -33,6 +35,7 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
   const [showPassword, setShowPassword] = useState(false);
   const [keepUnlocked, setKeepUnlocked] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [resetConfirmation, setResetConfirmation] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [stage, setStage] = useState<UnlockStage | null>(null);
@@ -71,10 +74,17 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
     }
   }
 
+  function cancelReset() {
+    setConfirmingReset(false);
+    setResetConfirmation("");
+  }
+
   function handleReset() {
+    if (resetConfirmation.trim() !== RESET_CONFIRMATION_WORD) return;
     resetLocalXmtpIdentity();
     setVaultExists(false);
     setConfirmingReset(false);
+    setResetConfirmation("");
     setPassword("");
     setConfirmation("");
     setError("");
@@ -154,9 +164,9 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
             onChange={(event) => setKeepUnlocked(event.target.checked)}
             disabled={pending}
           />
-          <span>本次浏览器会话保持打开（关闭浏览器后自动上锁）</span>
+          <span>本标签页内保持打开（关闭此标签页后自动上锁）</span>
         </label>
-        <p className="unlock-help">只在当前浏览器有效；退出登录或手动上锁会立即清除。</p>
+        <p className="unlock-help">刷新本页不用重输口令；新开标签页或退出登录需要重新解锁。</p>
 
         {pending && stage && (
           <ol className="unlock-progress" aria-live="polite" style={{ margin: "8px 0", paddingLeft: 20, fontSize: 12, color: "var(--text-2)" }}>
@@ -185,10 +195,34 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
         )}
         {!creating && confirmingReset && (
           <div className="unlock-reset-panel">
-            <ConfirmInline confirmLabel="确认重设" onCancel={() => setConfirmingReset(false)} onConfirm={handleReset}>
-              <strong>重设这把房间锁？</strong>
-              <p>以前的加密聊天将无法再打开，你需要重新加入房间；账号登录不受影响。</p>
-            </ConfirmInline>
+            <div className="ui-confirm">
+              <div>
+                <strong>高危操作：重设这把房间锁？</strong>
+                <p>重设后，这台设备上旧的加密聊天记录无法找回。</p>
+                <p>如果你是房间里唯一成员且没有其他已登录设备，重设后将无法重新进入原有加密对话，需要新建一个房间继续。</p>
+                <label htmlFor="xmtp-reset-confirmation">输入「重设」确认你已明白</label>
+                <input
+                  id="xmtp-reset-confirmation"
+                  className="input"
+                  type="text"
+                  value={resetConfirmation}
+                  onChange={(event) => setResetConfirmation(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter") return;
+                    event.preventDefault();
+                    handleReset();
+                  }}
+                  placeholder="重设"
+                  aria-label="输入重设确认"
+                  autoComplete="off"
+                  disabled={pending}
+                />
+              </div>
+              <div className="ui-confirm__actions">
+                <Button variant="secondary" size="sm" onClick={cancelReset}>取消</Button>
+                <Button variant="danger" size="sm" onClick={handleReset} disabled={resetConfirmation.trim() !== RESET_CONFIRMATION_WORD}>确认重设</Button>
+              </div>
+            </div>
           </div>
         )}
 

@@ -90,6 +90,7 @@ export function RoomPage() {
 
   const members = workspace.permissionsQuery.data?.members ?? [];
   const humans = members.filter((member) => member.user_type !== "agent");
+  const hasOtherMembers = humans.some((member) => member.user_id !== user?.id);
   const agents = seats.filter((seat) => seat.group_status !== "removed");
   const avatars: (AvatarProps & { id: string })[] = [
     ...humans.map((member): AvatarProps & { id: string } => ({
@@ -100,8 +101,11 @@ export function RoomPage() {
       id: seat.seat_id, name: seat.agent_display_name, actor: seat.source === "invite" || seat.kind === "cloud-agent" ? "cloud" : "local", size: "sm",
     })),
   ];
+  const encryptionState = workspace.session.kind === "ready"
+    ? { ready: true as const }
+    : { ready: false as const, connecting: workspace.session.kind === "connecting" };
   const encryption = isEncrypted ? {
-    ready: workspace.session.kind === "ready", groupId: room?.xmtp_group_id, address: myXmtpAddress, onLock: workspace.lock,
+    ...encryptionState, groupId: room?.xmtp_group_id, address: myXmtpAddress, onLock: workspace.lock,
   } : undefined;
   const permissions = {
     roomId, room, isEncrypted, isOwner, myXmtpAddress, xmtpClient: workspace.xmtpClient,
@@ -153,7 +157,7 @@ export function RoomPage() {
             <HelperLink className="ui-button ui-button--secondary ui-button--sm" action="console">打开本机助手查看</HelperLink>
             <IconButton label="关闭提示" size="sm" onClick={workspace.dismissCrash}><X size={14} /></IconButton>
           </div>}
-          {statusView && <RoomStatusCard view={statusView} roomId={roomId} address={myXmtpAddress}
+          {statusView && <RoomStatusCard view={statusView} roomId={roomId} address={myXmtpAddress} isOwner={isOwner} hasOtherMembers={hasOtherMembers}
             accepted={workspace.invite.kind === "accepted"} binding={workspace.bindingGroup} canBind={Boolean(workspace.xmtpClient)}
             onUnlock={workspace.setUnlockedKey} onBind={() => void workspace.handleQuickBindGroup()} onReconnect={workspace.reconnect}
             onRetryInvite={workspace.invite.kind === "redeemFailed" && workspace.invite.retryable ? workspace.retryInvite : undefined}

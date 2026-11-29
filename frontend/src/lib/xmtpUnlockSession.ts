@@ -23,12 +23,12 @@ function readRememberedSessionKey(): string | null {
   return null;
 }
 
-export function rememberUnlockedXmtpKey(privateKey: string, keepInBrowserSession: boolean): void {
+export function rememberUnlockedXmtpKey(privateKey: string, keepInThisTab: boolean): void {
   unlockedPrivateKey = privateKey;
   const storage = sessionStorageOrNull();
   if (!storage) return;
   try {
-    if (keepInBrowserSession) storage.setItem(SESSION_UNLOCK_STORAGE_KEY, privateKey);
+    if (keepInThisTab) storage.setItem(SESSION_UNLOCK_STORAGE_KEY, privateKey);
     else storage.removeItem(SESSION_UNLOCK_STORAGE_KEY);
   } catch {
     // An in-memory unlock still works when browser storage is blocked.
