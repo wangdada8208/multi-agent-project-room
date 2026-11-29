@@ -1,6 +1,6 @@
 import { bytesToHex, hexToBytes } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { Client, IdentifierKind, type Signer } from "@xmtp/browser-sdk";
+import type { Client, IdentifierKind, Signer } from "@xmtp/browser-sdk";
 import { xmtpEnvFromVite } from "./xmtpEnv";
 import { currentUnlockedXmtpKey, lockXmtpIdentity } from "./xmtpUnlockSession";
 
@@ -225,7 +225,7 @@ export function createBrowserSigner(privateKey: string): Signer {
     type: "EOA",
     getIdentifier: () => ({
       identifier: account.address,
-      identifierKind: IdentifierKind.Ethereum,
+      identifierKind: 0 as IdentifierKind,
     }),
     signMessage: async (message: string) => {
       const signature = await account.signMessage({ message });
@@ -241,7 +241,34 @@ export function inboxAddress(privateKey: string): string {
 export async function createLocalXmtpClient(privateKey: string): Promise<Client<any>> {
   const signer = createBrowserSigner(privateKey);
   const env = xmtpEnvFromVite(import.meta.env.VITE_XMTP_ENV as string | undefined);
+  const { Client } = await import("@xmtp/browser-sdk");
   return Client.create(signer, { env } as any);
+}
+
+const XMTP_WASM_URL = new URL(
+  "../../node_modules/@xmtp/wasm-bindings/dist/bindings_wasm_bg.wasm",
+  import.meta.url,
+);
+
+let prewarmPromise: Promise<void> | null = null;
+
+/**
+ * 用户明确表达解锁意图后预热加密模块：并行拉取浏览器 SDK 与 WASM 字节。
+ * 预热失败只返回失败结果，不影响口令校验；真正的 client 初始化仍会按原路径重试。
+ */
+export function prewarmXmtpModule(): Promise<void> {
+  if (prewarmPromise) return prewarmPromise;
+  const sdk = import("@xmtp/browser-sdk").then(() => undefined);
+  const wasm = typeof fetch === "undefined"
+    ? Promise.resolve()
+    : fetch(XMTP_WASM_URL, { cache: "force-cache", credentials: "same-origin" }).then(async (response) => {
+        if (!response.ok) throw new Error(`WASM prewarm failed: ${response.status}`);
+        await response.arrayBuffer();
+      });
+  prewarmPromise = Promise.allSettled([sdk, wasm]).then((results) => {
+    if (results.every((result) => result.status === "rejected")) prewarmPromise = null;
+  });
+  return prewarmPromise;
 }
 
 // ── 已解锁身份的会话内持有（内存优先；显式选择后可限 sessionStorage 恢复） ──────────────

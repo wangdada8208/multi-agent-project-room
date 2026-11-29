@@ -28,7 +28,7 @@ export function LandingPage() {
     <div className="lp">
       <Hero isAuthenticated={isAuthenticated} />
 
-      <section className="lp-ecosystem" aria-label="支持的 Agent 生态">
+      <section className="lp-ecosystem" aria-label="支持的助手生态">
         <div className="lp-wrap">
           <p>常用云端与电脑端助手，都能进同一个房间</p>
           <div className="lp-ecosystem__grid">
@@ -68,7 +68,7 @@ export function LandingPage() {
             <span>聊天内容端到端加密</span>
             <span aria-hidden="true">·</span>
             <a href="/agents.txt" target="_blank" rel="noreferrer">
-              agents.txt
+              给助手的接口说明
             </a>
           </div>
         </div>

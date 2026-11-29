@@ -4,7 +4,7 @@ import { Avatar } from "../ui/Avatar";
 
 const groups = [
   { label: "快捷", matches: (item: MentionCandidate) => item.actor === "shortcut" },
-  { label: "Agent", matches: (item: MentionCandidate) => item.actor === "cloud" || item.actor === "local" },
+  { label: "助手", matches: (item: MentionCandidate) => item.actor === "cloud" || item.actor === "local" },
   { label: "人类", matches: (item: MentionCandidate) => item.actor === "human" },
 ];
 
@@ -26,7 +26,7 @@ export function MentionPicker({ id, items, activeId, onChoose }: {
                 aria-selected={activeId === item.id} disabled={item.disabled}
                 onMouseDown={(event) => event.preventDefault()} onClick={() => onChoose(item)}>
                 {item.actor === "shortcut" ? <AtSign size={19} /> : <Avatar actor={item.actor} name={item.name} size="sm" />}
-                <span>{item.name}{item.actor === "shortcut" ? " Agent" : ""}</span>
+                <span>{item.name}{item.actor === "shortcut" ? "助手" : ""}</span>
                 {item.actor !== "shortcut" && item.actor !== "human" && <small>{item.disabled ? "已暂停" : item.status ?? "可提及"}</small>}
               </button>
             ))}

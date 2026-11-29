@@ -56,7 +56,7 @@ const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
       { actor: "cloud", name: "Grok Bot", state: "云端在线", online: true },
     ],
     cliLines: [
-      "$ mapr agents pair --room release-sprint",
+      "✓ 3 个助手已连接房间",
       "✓ Claude Code 已准备就绪",
       "✓ Codex 已加入你的加密房间",
       "› 1 位主人 · 3 个助手正在分工",
@@ -83,7 +83,7 @@ const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
       { actor: "cloud", name: "Grok Bot", state: "云端在线", online: true },
     ],
     cliLines: [
-      "$ mapr agents pair --room payment-review",
+      "✓ 助手已连接，等待房主批准",
       "✓ Claude Code 已准备就绪",
       "✓ Codex 已申请加入房间",
       "› 等待房主批准 Muse 入房…",
@@ -291,16 +291,16 @@ export function ScenePreview() {
           </div>
         </div>
 
-        <div className="lp-desktop-window lp-cli-window" aria-label="Parlor CLI 终端示意">
+        <div className="lp-desktop-window lp-cli-window" aria-label="Parlor 助手状态示意">
           <div className="lp-macbar lp-macbar--terminal">
             <TrafficLights />
-            <span className="lp-macbar__title">Parlor CLI</span>
+            <span className="lp-macbar__title">Parlor 助手状态</span>
           </div>
           <div className="lp-cli-body">
             {content.cliLines.map((line, index) => (
-              <p key={line} className={index > 0 ? "lp-cli-muted" : undefined}><span>{index === 0 ? "$" : "›"}</span> {line.replace(/^[$›]\s*/u, "")}</p>
+              <p key={line} className={index > 0 ? "lp-cli-muted" : undefined}><span>›</span> {line.replace(/^›\s*/u, "")}</p>
             ))}
-            <div className="lp-cli-input"><span>输入指令，按 Enter 继续</span><i /></div>
+            <div className="lp-cli-input"><span>配对结果会持续同步到房间</span><i /></div>
           </div>
         </div>
       </div>

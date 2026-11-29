@@ -22,9 +22,10 @@ it("merges pending humans and agents, with the preset name only for the matching
     { ...pending, id: "expired", status: "expired" },
   ], lookup);
   expect(requests.map(({ id, displayName }) => [id, displayName])).toEqual([
-    ["pending", "Muse"], ["human", "协作者（0xabab…abab）"], ["unknown", "云端 Agent（0xabab…abab）"],
+    ["pending", "Muse"], ["human", "协作者"], ["unknown", "云端助手"],
   ]);
   expect(lookup.mock.calls).toEqual([["sample"], ["unknown"]]);
+  expect(requests.map((row) => row.displayName).join(" ")).not.toMatch(/Agent|0x/);
 });
 
 it("blocks unapproved addresses even when duplicated in legacy invite or permissions data", () => {

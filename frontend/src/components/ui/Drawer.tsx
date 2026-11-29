@@ -14,16 +14,25 @@ export function Drawer({ open, onClose, title, children, side = "right", classNa
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const startY = useRef<number | null>(null);
+  const restoreFocusTo = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (open && !element.open) {
+      restoreFocusTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (typeof element.showModal === "function") element.showModal();
       else element.setAttribute("open", "");
+      requestAnimationFrame(() => {
+        element.querySelector<HTMLElement>(".ui-drawer__header button")?.focus();
+      });
     }
     if (!open && element.open) {
       if (typeof element.close === "function") element.close();
       else element.removeAttribute("open");
+      const target = restoreFocusTo.current;
+      restoreFocusTo.current = null;
+      if (target?.isConnected) target.focus();
     }
   }, [open]);
 
