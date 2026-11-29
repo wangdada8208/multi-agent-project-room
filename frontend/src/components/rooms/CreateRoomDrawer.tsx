@@ -230,7 +230,7 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
                 className="wb-create-drawer__input"
                 value={roomDesc}
                 onChange={(e) => setRoomDesc(e.target.value)}
-                placeholder="一句话说明本房间的房间目标"
+                placeholder="用一句话说明这个房间要完成什么"
               />
             </div>
           )}

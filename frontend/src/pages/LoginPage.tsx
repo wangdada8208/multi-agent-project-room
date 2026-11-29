@@ -567,11 +567,10 @@ export function LoginPage() {
             {mode === "login" ? "首次登录会自动为你创建账户。" : "端到端加密 · 一个人或多个团队都能用"}
           </p>
 
-          <div className="wb-auth-mode" role="tablist" aria-label="登录或注册">
+          <div className="wb-auth-mode" role="group" aria-label="登录或注册">
             <button
               type="button"
-              role="tab"
-              aria-selected={mode === "login"}
+              aria-pressed={mode === "login"}
               className={mode === "login" ? "wb-auth-mode__btn wb-auth-mode__btn--active" : "wb-auth-mode__btn"}
               onClick={() => switchMode("login")}
             >
@@ -579,8 +578,7 @@ export function LoginPage() {
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={mode === "register"}
+              aria-pressed={mode === "register"}
               className={mode === "register" ? "wb-auth-mode__btn wb-auth-mode__btn--active" : "wb-auth-mode__btn"}
               onClick={() => switchMode("register")}
             >

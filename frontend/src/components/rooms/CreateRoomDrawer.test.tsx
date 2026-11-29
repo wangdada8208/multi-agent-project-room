@@ -308,6 +308,8 @@ describe("CreateRoomDrawer", () => {
         setNativeValue(nameInput, "官网改版");
       });
       const descInput = host.querySelector<HTMLInputElement>("#wb-create-room-desc")!;
+      expect(descInput.placeholder).toBe("用一句话说明这个房间要完成什么");
+      expect(descInput.placeholder).not.toContain("房间的房间");
       await act(async () => {
         setNativeValue(descInput, "自由讨论");
       });
