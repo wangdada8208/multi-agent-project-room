@@ -73,19 +73,45 @@ describe("XmtpUnlock", () => {
     localStorage.clear();
     sessionStorage.clear();
     lockXmtpIdentity();
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it("starts prewarming the encryption module as soon as the unlock card mounts", () => {
-    const prewarm = vi.fn(() => Promise.resolve());
+  it("does not prewarm on mount and warms exactly once when the password field gains focus", async () => {
     act(() => root.unmount());
+    vi.useFakeTimers();
+    const prewarm = vi.fn(() => Promise.resolve());
     root = createRoot(host);
     act(() => {
       root.render(<XmtpUnlock onUnlock={onUnlock} prewarm={prewarm} />);
     });
 
+    expect(prewarm).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(prewarm).not.toHaveBeenCalled();
+
+    const password = inputByLabel(host, "设置口令");
+    await act(async () => {
+      password.focus();
+      await Promise.resolve();
+    });
     expect(prewarm).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      password.blur();
+      password.focus();
+      await Promise.resolve();
+    });
+    expect(prewarm).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(prewarm).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 
   it("blocks mismatched creation passwords, explains the local-only passphrase, and toggles visibility", async () => {

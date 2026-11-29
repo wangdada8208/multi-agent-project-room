@@ -13,12 +13,13 @@ import { useXmtpSession } from "./useXmtpSession";
 
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(),
+  createClientTask: vi.fn(),
   bindGroup: vi.fn(),
 }));
 
 vi.mock("../../lib/xmtpLocalIdentity", async (getOriginal) => ({
   ...await getOriginal<typeof import("../../lib/xmtpLocalIdentity")>(),
-  createLocalXmtpClient: mocks.createClient,
+  createLocalXmtpClientTask: mocks.createClientTask,
 }));
 
 vi.mock("../../lib/api", async (getOriginal) => ({
@@ -62,6 +63,10 @@ describe("useXmtpSession", () => {
     sessionStorage.clear();
     lockXmtpIdentity();
     mocks.createClient.mockReset();
+    mocks.createClientTask.mockReset().mockImplementation((privateKey: string) => ({
+      promise: mocks.createClient(privateKey),
+      cancel: vi.fn(),
+    }));
     mocks.bindGroup.mockReset().mockResolvedValue(undefined);
     host = document.createElement("div");
     document.body.appendChild(host);
@@ -74,6 +79,7 @@ describe("useXmtpSession", () => {
     localStorage.clear();
     sessionStorage.clear();
     lockXmtpIdentity();
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -177,5 +183,64 @@ describe("useXmtpSession", () => {
       message: "暂时无法开启端到端加密，请稍后重试。",
     });
     expect(latest.session.kind === "error" && latest.session.message).not.toContain("network exploded");
+  });
+
+  it("times out a never-settling client creation and retry builds a fresh client", async () => {
+    vi.useFakeTimers();
+    const firstCancel = vi.fn();
+    mocks.createClientTask.mockReset()
+      .mockImplementationOnce(() => ({
+        promise: new Promise(() => {}),
+        cancel: firstCancel,
+      }));
+    rememberUnlockedXmtpKey(key, true);
+
+    await act(async () => root.render(<Probe
+      roomId="room"
+      groupId="group"
+      enabled
+      refreshRoom={vi.fn(async () => undefined)}
+    />));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(latest.session.kind).toBe("connecting");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_999);
+    });
+    expect(latest.session.kind).toBe("connecting");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(firstCancel).toHaveBeenCalledTimes(1);
+    expect(latest.session).toMatchObject({ kind: "error", reason: "connect" });
+    const message = latest.session.kind === "error" ? latest.session.message : "";
+    expect(message).toContain("重试连接");
+    expect(message).not.toMatch(/XMTP|WASM|OPFS|Hub|0x/i);
+
+    const secondClient = clientWithGroup(vi.fn());
+    let resolveSecond!: (client: typeof secondClient) => void;
+    mocks.createClientTask.mockImplementationOnce(() => ({
+      promise: new Promise((resolve) => {
+        resolveSecond = resolve;
+      }),
+      cancel: vi.fn(),
+    }));
+
+    await act(async () => {
+      latest.reconnect();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(mocks.createClientTask).toHaveBeenCalledTimes(2);
+    expect(latest.session.kind).toBe("connecting");
+
+    await act(async () => {
+      resolveSecond(secondClient);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(latest.xmtpClient).toBe(secondClient);
+    expect(latest.session.kind).toBe("connecting");
   });
 });
