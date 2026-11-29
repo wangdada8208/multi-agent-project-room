@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -10,7 +12,7 @@ import type { HubSafeActivityEvent } from "../hubContracts.generated.ts";
 import { appendLedger, buildLedgerEntry, verifyLedger } from "../ledger.ts";
 import { writeJsonSecure } from "../secureFile.ts";
 import { createSeatStore, type SeatStore, type SeatSupervisor } from "./seats.ts";
-import { HelperHttpError } from "./server.ts";
+import { createHelperServer, HelperHttpError, type HelperServerDeps } from "./server.ts";
 import type { HelperConfig, SeatRecord } from "./types.ts";
 import { createHubClient, type HubClient } from "./hubClient.ts";
 import { createHelperRuntime, parseUpArgs, restoreSeats } from "./up.ts";
@@ -39,6 +41,48 @@ async function writePairedConfig(rootDir: string): Promise<void> {
   const cfgPath = path.join(rootDir, "helper.json");
   await writeFile(cfgPath, JSON.stringify(cfg, null, 2), { encoding: "utf8", mode: 0o600 });
   await chmod(cfgPath, 0o600);
+}
+
+
+async function withHelperServer(deps: HelperServerDeps, fn: (port: number) => Promise<void>): Promise<void> {
+  const server = createHelperServer(deps);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    await fn((server.address() as AddressInfo).port);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+function rawJson(
+  port: number,
+  opts: { method?: string; path: string; headers?: Record<string, string> }
+): Promise<{ status: number; body: unknown }> {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        host: "127.0.0.1",
+        port,
+        method: opts.method ?? "GET",
+        path: opts.path,
+        agent: false,
+        headers: opts.headers ?? {},
+      },
+      (res) => {
+        let data = "";
+        res.on("data", (chunk) => (data += chunk));
+        res.on("end", () => {
+          try {
+            resolve({ status: res.statusCode ?? 0, body: JSON.parse(data) });
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+    );
+    req.on("error", reject);
+    req.end();
+  });
 }
 
 const EMPTY_DETECT: DetectDeps = {
@@ -81,6 +125,55 @@ test("parseUpArgs：环境变量兜底；--browser=false 也关浏览器", () =>
 test("parseUpArgs：拒绝非 http(s) 的 hub 地址", () => {
   assert.throws(() => parseUpArgs({ hub: "ftp://x" }, {}, "/h"), /--hub/);
   assert.throws(() => parseUpArgs({ hub: "not-a-url" }, {}, "/h"), /--hub/);
+});
+
+test("GET /api/agents：并发请求单飞、热缓存低于 100ms，显式重扫会诚实更新", async () => {
+  await withTmp(async (rootDir) => {
+    let versionCalls = 0;
+    const slowDetect: DetectDeps = {
+      platform: "linux",
+      findOnPath: async (bin) => (bin === "claude" ? "/fake/bin/claude" : null),
+      readVersion: async () => {
+        versionCalls += 1;
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        return "claude-test-1";
+      },
+      exists: async () => true,
+      hasBwrap: async () => true,
+    };
+    const rt = await createHelperRuntime({
+      hubOrigin: "https://hub.example",
+      rootDir,
+      detectDeps: slowDetect,
+    });
+
+    await withHelperServer(rt.deps, async (port) => {
+      const concurrent = await Promise.all(
+        Array.from({ length: 8 }, () => rawJson(port, { path: "/api/agents" }))
+      );
+      assert.ok(concurrent.every((res) => res.status === 200));
+      assert.equal(versionCalls, 1);
+
+      const warmStarted = performance.now();
+      const warm = await rawJson(port, { path: "/api/agents" });
+      const warmMs = performance.now() - warmStarted;
+      assert.equal(warm.status, 200);
+      assert.ok(warmMs < 100, `warm /api/agents took ${warmMs.toFixed(1)}ms`);
+      assert.equal(versionCalls, 1);
+
+      const rescan = await rawJson(port, {
+        method: "POST",
+        path: "/api/agents/rescan",
+        headers: { "X-MAPR-Owner": "1" },
+      });
+      assert.equal(rescan.status, 200);
+      assert.equal(versionCalls, 2);
+
+      const afterRescan = await rawJson(port, { path: "/api/agents" });
+      assert.equal(afterRescan.status, 200);
+      assert.equal(versionCalls, 2);
+    });
+  });
 });
 
 test("createHelperRuntime：detectedAssistants 使用注入的只读扫描边界", async () => {

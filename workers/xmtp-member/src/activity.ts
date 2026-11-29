@@ -1,6 +1,4 @@
 import { createHash, randomUUID } from "node:crypto";
-import { verifyMessage } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
 import { canonicalStringify } from "./canonical.ts";
 import { isAddress } from "./envelope.ts";
 import {
@@ -53,6 +51,7 @@ export async function signLedgerCheckpoint(
   },
   privateKey: string,
 ): Promise<SignedLedgerCheckpoint> {
+  const { privateKeyToAccount } = await import("viem/accounts");
   const account = privateKeyToAccount(privateKey as `0x${string}`);
   const payload: LedgerCheckpointPayload = {
     version: 1,
@@ -110,6 +109,7 @@ export async function verifyLedgerCheckpoint(
   };
   let valid = false;
   try {
+    const { verifyMessage } = await import("viem");
     valid = await verifyMessage({
       address: checkpoint.signer as `0x${string}`,
       message: ledgerCheckpointMessage(payload),
