@@ -307,6 +307,19 @@
   color: inherit;
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wb-room .wb-chat .wb-message__actions .ui-icon-button {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .wb-message-copy,
+  .wb-code-copy {
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+}
+
 @media (max-width: 767px) {
   .wb-stream-shell .wb-stream {
     padding-top: 10px;
@@ -337,13 +350,14 @@
   }
 
   .wb-room .wb-chat .wb-message__actions .ui-icon-button {
-    width: 34px;
-    min-height: 34px;
+    width: 44px;
+    min-height: 44px;
   }
 
-  .wb-message-copy {
-    min-height: 34px;
-    padding-inline: 8px;
+  .wb-message-copy,
+  .wb-code-copy {
+    min-height: 44px;
+    padding-inline: 10px;
   }
 
   .wb-stream-jump {

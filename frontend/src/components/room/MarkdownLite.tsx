@@ -9,7 +9,17 @@ type InlineNode =
   | { kind: "mention"; name: string }
   | { kind: "strong"; children: InlineNode[] }
   | { kind: "em"; children: InlineNode[] }
-  | { kind: "link"; href: string; children: InlineNode[] };
+  | { kind: "link"; href: string; external: boolean; children: InlineNode[] };
+
+type TableAlign = "left" | "center" | "right";
+
+type BlockNode =
+  | { kind: "paragraph"; text: string }
+  | { kind: "code"; language: string; code: string }
+  | { kind: "list"; ordered: boolean; items: string[] }
+  | { kind: "heading"; level: 1 | 2 | 3; text: string }
+  | { kind: "quote"; children: BlockNode[] }
+  | { kind: "table"; header: string[]; align: TableAlign[]; rows: string[][] };
 
 type ParseResult = {
   nodes: InlineNode[];
@@ -18,14 +28,31 @@ type ParseResult = {
 };
 
 const MAX_INLINE_DEPTH = 8;
+const MAX_QUOTE_DEPTH = 8;
 const ASCII_WORD = /[A-Za-z0-9_]/u;
 const WHITESPACE = /\s/u;
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/u;
+const URL_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:/u;
 
-function safeHttpUrl(raw: string): string | null {
-  if (!/^https?:\/\//iu.test(raw) || WHITESPACE.test(raw)) return null;
+type SafeLink = { href: string; external: boolean };
+
+function safeLinkUrl(raw: string): SafeLink | null {
+  const href = raw.trim();
+  if (!href || WHITESPACE.test(href) || CONTROL_CHARACTER.test(href) || href.includes("\\")) return null;
+  if (/^https?:\/\//iu.test(href)) {
+    try {
+      const url = new URL(href);
+      return (url.protocol === "http:" || url.protocol === "https:") && url.hostname
+        ? { href, external: true }
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  if (URL_SCHEME.test(href) || href.startsWith("//")) return null;
   try {
-    const url = new URL(raw);
-    return (url.protocol === "http:" || url.protocol === "https:") && url.hostname ? raw : null;
+    const url = new URL(href, "https://parlor.local");
+    return url.protocol === "https:" ? { href, external: false } : null;
   } catch {
     return null;
   }
@@ -71,7 +98,8 @@ function readAutolink(chunk: string) {
   const trailingMatch = /^(.*?)([.,;:!?，。；：！？、)\]}'"”’]+)$/u.exec(raw);
   const url = trailingMatch && trailingMatch[1].length > "https://".length ? trailingMatch[1] : raw;
   const trailing = url.length < raw.length ? raw.slice(url.length) : "";
-  return safeHttpUrl(url) ? { href: url, trailing, length: raw.length } : null;
+  const link = safeLinkUrl(url);
+  return link?.external ? { href: link.href, trailing, length: raw.length } : null;
 }
 
 function readMarkdownLink(chunk: string, mentionNames: readonly string[], depth: number) {
@@ -80,13 +108,13 @@ function readMarkdownLink(chunk: string, mentionNames: readonly string[], depth:
   if (labelEnd <= 1 || chunk[labelEnd + 1] !== "(") return null;
   const hrefEnd = chunk.indexOf(")", labelEnd + 2);
   if (hrefEnd <= labelEnd + 2) return null;
-  const href = safeHttpUrl(chunk.slice(labelEnd + 2, hrefEnd).trim());
-  if (!href) return null;
+  const link = safeLinkUrl(chunk.slice(labelEnd + 2, hrefEnd));
+  if (!link) return null;
   const label = chunk.slice(1, labelEnd);
   const children = depth + 1 >= MAX_INLINE_DEPTH
     ? [{ kind: "text", text: label } satisfies InlineNode]
     : parseInline(label, mentionNames, undefined, depth + 1).nodes;
-  return { href, children, length: hrefEnd + 1 };
+  return { href: link.href, external: link.external, children, length: hrefEnd + 1 };
 }
 
 function parseInline(
@@ -123,7 +151,7 @@ function parseInline(
     const markdownLink = readMarkdownLink(chunk, mentionNames, depth);
     if (markdownLink) {
       flush();
-      nodes.push({ kind: "link", href: markdownLink.href, children: markdownLink.children });
+      nodes.push({ kind: "link", href: markdownLink.href, external: markdownLink.external, children: markdownLink.children });
       index += markdownLink.length;
       continue;
     }
@@ -167,6 +195,7 @@ function parseInline(
       nodes.push({
         kind: "link",
         href: autolink.href,
+        external: true,
         children: [{ kind: "text", text: autolink.href }],
       });
       if (autolink.trailing) nodes.push({ kind: "text", text: autolink.trailing });
@@ -197,12 +226,224 @@ function renderInline(nodes: readonly InlineNode[], mentions: ReadonlyMap<string
         return <em key={index}>{renderInline(node.children, mentions)}</em>;
       case "link":
         return (
-          <a key={index} href={node.href} target="_blank" rel="noopener noreferrer">
+          <a key={index} href={node.href} target={node.external ? "_blank" : undefined} rel={node.external ? "noopener noreferrer" : undefined}>
             {renderInline(node.children, mentions)}
           </a>
         );
       default: {
         const exhaustive: never = node;
+        return exhaustive;
+      }
+    }
+  });
+}
+
+const QUOTE_PREFIX = /^[ \t]{0,3}>[ \t]?/u;
+const LIST_ITEM = /^(?:[-*]|\d+\.) /u;
+const ORDERED_LIST_ITEM = /^\d+\. /u;
+const UNORDERED_LIST_ITEM = /^[-*] /u;
+const HEADING = /^(#{1,3}) /u;
+
+function splitTableCells(line: string): string[] {
+  const trimmed = line.trim();
+  const cells: string[] = [];
+  let cell = "";
+  let inCode = false;
+  let escaped = false;
+
+  for (const char of trimmed) {
+    if (escaped) {
+      if (char !== "|" && char !== "\\") cell += "\\";
+      cell += char;
+      escaped = false;
+      continue;
+    }
+    if (char === "\\") {
+      escaped = true;
+      continue;
+    }
+    if (char === "`") {
+      inCode = !inCode;
+      cell += char;
+      continue;
+    }
+    if (char === "|" && !inCode) {
+      cells.push(cell.trim());
+      cell = "";
+      continue;
+    }
+    cell += char;
+  }
+  if (escaped) cell += "\\";
+  cells.push(cell.trim());
+  if (cells[0] === "" && trimmed.startsWith("|")) cells.shift();
+  if (cells[cells.length - 1] === "" && trimmed.endsWith("|")) cells.pop();
+  return cells;
+}
+
+function tableAlignments(line: string): TableAlign[] | null {
+  const cells = splitTableCells(line);
+  if (cells.length === 0) return null;
+  const align: TableAlign[] = [];
+  for (const cell of cells) {
+    if (!/^:?-+:?$/.test(cell)) return null;
+    const centered = cell.startsWith(":") && cell.endsWith(":");
+    align.push(centered ? "center" : cell.endsWith(":") ? "right" : "left");
+  }
+  return align;
+}
+
+function tableStart(lines: readonly string[], index: number): { header: string[]; align: TableAlign[] } | null {
+  const line = lines[index];
+  if (!line?.includes("|") || index + 1 >= lines.length) return null;
+  const header = splitTableCells(line);
+  const align = tableAlignments(lines[index + 1]);
+  return header.length > 0 && align?.length === header.length ? { header, align } : null;
+}
+
+function isBlockStart(lines: readonly string[], index: number, quoteDepth: number): boolean {
+  const line = lines[index];
+  return line.startsWith("```")
+    || LIST_ITEM.test(line)
+    || HEADING.test(line)
+    || (quoteDepth < MAX_QUOTE_DEPTH && QUOTE_PREFIX.test(line))
+    || tableStart(lines, index) !== null;
+}
+
+function parseBlocks(lines: readonly string[], quoteDepth = 0): BlockNode[] {
+  const blocks: BlockNode[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) {
+      index += 1;
+      continue;
+    }
+
+    if (line.startsWith("```")) {
+      index += 1;
+      const body: string[] = [];
+      while (index < lines.length && !lines[index].startsWith("```")) {
+        body.push(lines[index]);
+        index += 1;
+      }
+      if (index < lines.length) index += 1;
+      blocks.push({ kind: "code", language: line.slice(3).trim(), code: body.join("\n") });
+      continue;
+    }
+
+    if (quoteDepth < MAX_QUOTE_DEPTH && QUOTE_PREFIX.test(line)) {
+      const quoted: string[] = [];
+      while (index < lines.length) {
+        const match = QUOTE_PREFIX.exec(lines[index]);
+        if (!match) break;
+        quoted.push(lines[index].slice(match[0].length));
+        index += 1;
+      }
+      blocks.push({ kind: "quote", children: parseBlocks(quoted, quoteDepth + 1) });
+      continue;
+    }
+
+    if (LIST_ITEM.test(line)) {
+      const ordered = ORDERED_LIST_ITEM.test(line);
+      const pattern = ordered ? ORDERED_LIST_ITEM : UNORDERED_LIST_ITEM;
+      const items: string[] = [];
+      while (index < lines.length && pattern.test(lines[index])) {
+        items.push(lines[index].replace(pattern, ""));
+        index += 1;
+      }
+      blocks.push({ kind: "list", ordered, items });
+      continue;
+    }
+
+    const heading = HEADING.exec(line);
+    if (heading) {
+      const level = heading[1].length === 1 ? 1 : heading[1].length === 2 ? 2 : 3;
+      blocks.push({ kind: "heading", level, text: line.replace(HEADING, "") });
+      index += 1;
+      continue;
+    }
+
+    const table = tableStart(lines, index);
+    if (table) {
+      index += 2;
+      const rows: string[][] = [];
+      while (
+        index < lines.length
+        && lines[index].trim()
+        && lines[index].includes("|")
+        && !lines[index].startsWith("```")
+        && !LIST_ITEM.test(lines[index])
+        && !HEADING.test(lines[index])
+        && !QUOTE_PREFIX.test(lines[index])
+      ) {
+        const cells = splitTableCells(lines[index]);
+        rows.push(table.header.map((_, cellIndex) => cells[cellIndex] ?? ""));
+        index += 1;
+      }
+      blocks.push({ kind: "table", header: table.header, align: table.align, rows });
+      continue;
+    }
+
+    const paragraph = [line];
+    index += 1;
+    while (index < lines.length && lines[index].trim() && !isBlockStart(lines, index, quoteDepth)) {
+      paragraph.push(lines[index]);
+      index += 1;
+    }
+    blocks.push({ kind: "paragraph", text: paragraph.join("\n") });
+  }
+
+  return blocks;
+}
+
+function tableAlignClass(align: TableAlign): string | undefined {
+  return align === "left" ? undefined : `wb-table-align-${align}`;
+}
+
+function renderBlocks(
+  blocks: readonly BlockNode[],
+  format: (value: string) => ReactNode[],
+  checklist: boolean,
+): ReactNode[] {
+  return blocks.map((block, index) => {
+    switch (block.kind) {
+      case "paragraph":
+        return <p key={index}>{format(block.text)}</p>;
+      case "code":
+        return <div className="wb-code" key={index}>
+          <header><span className="wb-code__lang">{block.language || "代码"}</span><CodeCopyButton text={block.code} /></header>
+          <pre tabIndex={0}><code>{block.code}</code></pre>
+        </div>;
+      case "list": {
+        const List = block.ordered ? "ol" : "ul";
+        return <List key={index} className={checklist ? "wb-checklist" : undefined}>{block.items.map((item, itemIndex) => <li key={itemIndex}>{checklist && <Check size={14} />}<span>{format(item)}</span></li>)}</List>;
+      }
+      case "heading": {
+        const className = `wb-markdown__heading wb-markdown__heading--${block.level}`;
+        const children = format(block.text);
+        if (block.level === 1) return <h2 key={index} className={className}>{children}</h2>;
+        if (block.level === 2) return <h3 key={index} className={className}>{children}</h3>;
+        return <h4 key={index} className={className}>{children}</h4>;
+      }
+      case "quote":
+        return <blockquote key={index}>{renderBlocks(block.children, format, checklist)}</blockquote>;
+      case "table":
+        return <div className="wb-table-scroll" key={index}>
+          <table>
+            <thead><tr>{block.header.map((cell, cellIndex) => {
+              const align = tableAlignClass(block.align[cellIndex] ?? "left");
+              return <th key={cellIndex} scope="col" className={align}>{format(cell)}</th>;
+            })}</tr></thead>
+            <tbody>{block.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => {
+              const align = tableAlignClass(block.align[cellIndex] ?? "left");
+              return <td key={cellIndex} className={align}>{format(cell)}</td>;
+            })}</tr>)}</tbody>
+          </table>
+        </div>;
+      default: {
+        const exhaustive: never = block;
         return exhaustive;
       }
     }
@@ -244,35 +485,6 @@ export function MarkdownLite({ text, candidates = [], checklist = false }: {
   const mentions = new Map(candidates.map(({ name, actor }) => [name, actor]));
   const mentionNames = [...mentions.keys()].filter(Boolean).sort((left, right) => right.length - left.length);
   const format = (value: string) => renderInline(parseInline(value, mentionNames).nodes, mentions);
-  const output = [];
-  const lines = text.split(/\r?\n/u);
-  let index = 0;
-  while (index < lines.length) {
-    const start = index;
-    const line = lines[index++];
-    if (!line.trim()) continue;
-    if (line.startsWith("```")) {
-      const body = [];
-      while (index < lines.length && !lines[index].startsWith("```")) body.push(lines[index++]);
-      if (index < lines.length) index++;
-      const code = body.join("\n");
-      output.push(<div className="wb-code" key={start}>
-        <header><span className="wb-code__lang">{line.slice(3).trim() || "代码"}</span><CodeCopyButton text={code} /></header>
-        <pre tabIndex={0}><code>{code}</code></pre>
-      </div>);
-    } else if (/^(?:[-*]|\d+\.) /u.test(line)) {
-      const pattern = /^\d+\. /u.test(line) ? /^\d+\. /u : /^[-*] /u;
-      const List = /^\d+\. /u.test(line) ? "ol" : "ul";
-      const items = [line];
-      while (index < lines.length && pattern.test(lines[index])) items.push(lines[index++]);
-      output.push(<List key={start} className={checklist ? "wb-checklist" : undefined}>{items.map((item, offset) => <li key={offset}>{checklist && <Check size={14} />}<span>{format(item.replace(pattern, ""))}</span></li>)}</List>);
-    } else if (/^#{1,3} /u.test(line)) {
-      output.push(<h4 key={start}>{format(line.replace(/^#{1,3} /u, ""))}</h4>);
-    } else {
-      const paragraph = [line];
-      while (index < lines.length && lines[index].trim() && !/^(?:```|#{1,3} |[-*] |\d+\. )/u.test(lines[index])) paragraph.push(lines[index++]);
-      output.push(<p key={start}>{format(paragraph.join("\n"))}</p>);
-    }
-  }
-  return <div className="wb-markdown">{output}</div>;
+  const blocks = parseBlocks(text.split(/\r?\n/u));
+  return <div className="wb-markdown">{renderBlocks(blocks, format, checklist)}</div>;
 }

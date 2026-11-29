@@ -77,6 +77,17 @@ describe("XmtpUnlock", () => {
     vi.unstubAllGlobals();
   });
 
+  it("starts prewarming the encryption module as soon as the unlock card mounts", () => {
+    const prewarm = vi.fn(() => Promise.resolve());
+    act(() => root.unmount());
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} prewarm={prewarm} />);
+    });
+
+    expect(prewarm).toHaveBeenCalledTimes(1);
+  });
+
   it("blocks mismatched creation passwords, explains the local-only passphrase, and toggles visibility", async () => {
     expect(host.textContent).toContain("口令只留在当前浏览器，平台看不到，也不能替你找回");
     const password = inputByLabel(host, "设置口令");
@@ -108,9 +119,12 @@ describe("XmtpUnlock", () => {
     const keepUnlocked = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
     expect(keepUnlocked?.checked).toBe(false);
     expect(host.textContent).toContain("本标签页内保持打开（关闭此标签页后自动上锁）");
-    expect(host.textContent).toContain("刷新本页不用重输口令；新开标签页或退出登录需要重新解锁。");
+    expect(host.textContent).toContain("不勾选：刷新页面或关闭标签页后需要重新输入口令。");
+    expect(host.textContent).not.toContain("已勾选：本标签页内刷新不用重输口令");
     expect(host.textContent).not.toContain("本次浏览器会话保持打开");
     await act(async () => keepUnlocked?.click());
+    expect(host.textContent).toContain("已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。");
+    expect(host.textContent).not.toContain("不勾选：刷新页面或关闭标签页后需要重新输入口令。");
 
     await act(async () => buttonByText(host, "保存并进入").click());
     await act(async () => {
@@ -130,6 +144,8 @@ describe("XmtpUnlock", () => {
     const keepUnlocked = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
     expect(keepUnlocked).not.toBeNull();
     expect(keepUnlocked?.checked).toBe(false);
+    expect(host.textContent).toContain("不勾选：刷新页面或关闭标签页后需要重新输入口令。");
+    expect(host.textContent).not.toContain("已勾选：本标签页内刷新不用重输口令");
     await act(async () => {
       setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
       setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
