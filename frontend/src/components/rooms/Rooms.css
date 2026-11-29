@@ -1206,6 +1206,68 @@
   gap: 8px;
 }
 
+.wb-onb-collapsible {
+  margin: 8px 0 16px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  overflow: hidden;
+}
+
+.wb-onb-collapsible summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+
+.wb-onb-collapsible summary::-webkit-details-marker {
+  display: none;
+}
+
+.wb-onb-collapsible summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.wb-onb-collapsible__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--fw-medium);
+}
+
+.wb-onb-collapsible__meta {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+
+.wb-onb-collapsible summary > svg {
+  flex: none;
+  color: var(--text-2);
+  transition: transform var(--dur-1) var(--ease-standard);
+}
+
+.wb-onb-collapsible[open] summary {
+  border-bottom: 1px solid var(--border-1);
+}
+
+.wb-onb-collapsible[open] summary > svg {
+  transform: rotate(180deg);
+}
+
+.wb-onb-collapsible .wb-onb-next {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .wb-onb-invite {
   margin-top: 16px;
   display: flex;
@@ -1433,7 +1495,7 @@
 /* Cursor neutral rooms */
 .wb-rooms-page,.app-shell__main{background:var(--bg-canvas)}.wb-attention{background:var(--bg-subtle);border:1px solid var(--border-1);border-radius:8px}.wb-attention::before{display:none}
 .wb-room-card{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:8px;box-shadow:none}.wb-room-card:hover{border-color:var(--border-2)}
-.wb-room-card__pending-dot{display:none!important}.ui-tag--warn{background:var(--warn-bg)!important;color:var(--warn)!important;border-color:var(--warn-border)!important}
+.wb-room-card__pending-dot{display:none!important}.ui-tag--warn{background:var(--bg-subtle)!important;color:var(--warn)!important;border-color:var(--warn-border)!important}
 .wb-room-card__lock{color:var(--text-3)!important}
 
 /* ---- Cross-room status overview ---- */
@@ -1475,7 +1537,12 @@
 
 .wb-home-status__metric--attention {
   border-color: var(--warn-border);
-  background: var(--warn-bg);
+  background: var(--bg-surface);
+}
+
+.wb-home-status__metric--attention .wb-home-status__label,
+.wb-home-status__metric--attention .wb-home-status__copy small {
+  color: var(--text-2);
 }
 
 .wb-home-status__icon {
@@ -1572,5 +1639,29 @@
   }
   .wb-home-status__arrow {
     display: none;
+  }
+}
+
+/* Touch-sized room overview controls (390px phones and 768px tablets). */
+@media (max-width: 1023px) {
+  .wb-rooms-head__actions .ui-button,
+  .wb-attention .ui-button,
+  .wb-onb-next .ui-button,
+  .wb-onb-invite .ui-button {
+    min-height: 44px;
+  }
+
+  .wb-room-card__delete {
+    width: 40px;
+    height: 40px;
+  }
+
+  .wb-rooms-toolbar .ui-segmented label span {
+    height: 40px;
+    padding-inline: 14px;
+  }
+
+  .wb-rooms-search__input {
+    height: 40px;
   }
 }

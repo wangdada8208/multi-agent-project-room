@@ -131,6 +131,65 @@ describe("Q07 homepage onboarding visibility", () => {
     expect(container.querySelector('[aria-label="第 2 步：接入一个智能助手，未完成"]')).not.toBeNull();
     expect(container.querySelector('[aria-label="第 3 步：邀请一位同事，未完成"]')).not.toBeNull();
     expect(container.textContent).toContain("去接入智能助手");
+    expect(container.querySelector("details.wb-onb-collapsible")).toBeNull();
+  });
+
+  it("shows the real human applicant name and collapses the guide behind a compact row when approval work exists", async () => {
+    const pendingHuman = {
+      id: "redemption-real-human",
+      token: "invite-token",
+      kind: "human",
+      status: "pending",
+      redeemer_user_id: "user-2",
+      redeemer_address: null,
+      agent_user_id: null,
+      seat_id: null,
+      approved_scopes: null,
+      decided_by: null,
+      decided_at: null,
+      deny_reason: null,
+      expires_at: null,
+      created_at: "2026-11-28T12:00:00Z",
+      redeemer_display_name: "林小满",
+      redeemer_username: "joiner_lin",
+    };
+    vi.mocked(fetchRooms).mockResolvedValue([room]);
+    vi.mocked(listRoomRedemptions).mockResolvedValue([pendingHuman]);
+    await renderHome();
+    await flushQueries();
+
+    const attention = container.querySelector(".wb-attention");
+    expect(attention?.textContent).toContain("林小满");
+    expect(attention?.textContent).not.toContain("协作者 申请加入");
+    const collapsed = container.querySelector<HTMLDetailsElement>("details.wb-onb-collapsible");
+    expect(collapsed).not.toBeNull();
+    expect(collapsed?.open).toBe(false);
+    expect(collapsed?.querySelector("summary")?.textContent).toContain("继续完成新手设置");
+    expect(container.querySelector(".wb-rooms-toolbar")).not.toBeNull();
+  });
+
+  it("collapses the guide after two of three setup steps are complete even without approval work", async () => {
+    vi.mocked(fetchRooms).mockResolvedValue([room]);
+    vi.mocked(listRoomSeats).mockResolvedValue([{
+      seat_id: "seat-1",
+      room_id: "room-1",
+      agent_user_id: "agent-1",
+      agent_display_name: "Codex",
+      owner_user_id: "user-1",
+      kind: "codex",
+      trust_tier: "local-cli",
+      xmtp_address: "0xabc",
+      group_status: "pending",
+      source: "helper",
+      paused_at: null,
+    }]);
+    await renderHome();
+    await flushQueries();
+
+    const collapsed = container.querySelector<HTMLDetailsElement>("details.wb-onb-collapsible");
+    expect(collapsed).not.toBeNull();
+    expect(collapsed?.open).toBe(false);
+    expect(collapsed?.querySelector("summary")?.textContent).toContain("2/3");
   });
 
   it("hides the guide only after room, agent seat, and second human member are all real", async () => {
