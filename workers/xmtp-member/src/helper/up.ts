@@ -34,6 +34,7 @@ import {
   type HelperServerDeps,
 } from "./server.ts";
 import type { HeartbeatRoom, HelperConfig, LocalAgent, ManualAgent, SeatRecord } from "./types.ts";
+import { createWorkStateReporter, type WorkStateReporter } from "./workStateReporter.ts";
 
 /**
  * `mapr up` 的入口：一条命令启动本机助手。
@@ -78,6 +79,7 @@ export interface HelperRuntime {
   store: SeatStore;
   supervisor: SeatSupervisor;
   heartbeat: () => Promise<void>;
+  workStateReporter: WorkStateReporter;
 }
 
 export const DEFAULT_HUB_ORIGIN = "https://hub.wangdada8208.xyz";
@@ -414,6 +416,13 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     return { kind: "webhook", url: manual.url, secret: secret.secret, timeoutMs: ENGINE_TIMEOUT_MS };
   };
 
+  const workStateReporter = createWorkStateReporter({
+    credentials: () => config?.helperToken
+      ? { hubOrigin: config.hubOrigin, helperToken: config.helperToken }
+      : null,
+    fetchImpl,
+  });
+
   const supervisor: SeatSupervisor = options.supervisor ?? createSeatSupervisor({
     store,
     helper: () => {
@@ -426,6 +435,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     rootDir,
     xmtpEnv,
     access: options.access,
+    workStateReporter,
   });
 
   /** 停进程、删 seat.json、删沙箱：三种「移除席位」的路径共用一个收口。 */
@@ -729,12 +739,12 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   let reconciling: Promise<void> | undefined;
   const heartbeat = () => reconciling ??= reconcile().finally(() => { reconciling = undefined; });
 
-  return { deps, store, supervisor, heartbeat };
+  return { deps, store, supervisor, heartbeat, workStateReporter };
 }
 
 export async function runHelper(options: UpOptions): Promise<number> {
   const rootDir = options.rootDir;
-  const { deps, store, supervisor, heartbeat } = await createHelperRuntime({
+  const { deps, store, supervisor, heartbeat, workStateReporter } = await createHelperRuntime({
     hubOrigin: options.hubOrigin,
     pairCode: options.pairCode,
     rootDir,
@@ -801,6 +811,7 @@ export async function runHelper(options: UpOptions): Promise<number> {
       } catch {
         // 关停路径尽力而为，不把一个杀不掉的席位变成整个进程退不掉的理由。
       }
+      workStateReporter.stop();
       await new Promise<void>((r) => server.close(() => r()));
       resolve(code);
     };

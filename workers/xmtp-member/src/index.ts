@@ -74,6 +74,7 @@ import { RoomInbox, routeLiveMessage, type RoomMessage } from "./roomInbox.ts";
 import type { MessageSource } from "./trustFrame.ts";
 import { filterOutbound } from "./outboundFilter.ts";
 import { clearRevokedPairing } from "./pairingCredentials.ts";
+import { completeWithWorkState, emitSeatWorkState, type SeatWorkState } from "./workState.ts";
 
 export interface MemberConfig {
   selfName?: string;
@@ -296,7 +297,7 @@ export async function startMember(): Promise<void> {
   // watch 也要保留响应引擎：它仍不主动接话，但明确点名时需要给出真实回答，不能用占位回复假报处理。
   const engineConfig = engineConfigFromEnv(process.env);
   const complete = engineConfig
-    ? engineToComplete(createReplyEngine(engineConfig), engineConfig.timeoutMs)
+    ? completeWithWorkState(engineToComplete(createReplyEngine(engineConfig), engineConfig.timeoutMs))
     : undefined;
 
   const writeLedger = (entry: LedgerEntry) => appendLedger(ledgerPath, entry);
@@ -423,7 +424,7 @@ export async function startMember(): Promise<void> {
       }),
     canExecuteAction: (action) =>
       connectors.some((c) => c.scopes.includes(action) && typeof c.execute === "function"),
-    autoApprove: (id) => approveConsent(id, actionDeps),
+    autoApprove: (id) => approveWithWorkState(id),
     onMemberRevoked: async (address, conversationId, sender, requestId) => {
       groupMembers.invalidate(conversationId);
       const result = await runRevocationProbe({ address, conversationId, sender, requestId });
@@ -448,6 +449,32 @@ export async function startMember(): Promise<void> {
     appendLedger: writeLedger,
     isRequesterRevoked: (requester, conversationId) => revokedStore.has(requester, conversationId),
     now: () => new Date(),
+  };
+
+  const consentWorkState = (): SeatWorkState | null => {
+    const items = queue.list();
+    if (items.some((item) => item.status === "pending" || item.status === "approved")) return "blocked";
+    if (items.some((item) => item.status === "executing" || item.status === "awaiting_receipt")) return "working";
+    return null;
+  };
+
+  const approveWithWorkState = async (id: string) => {
+    const wasPending = queue.get(id)?.status === "pending";
+    if (wasPending) emitSeatWorkState("working");
+    try {
+      const result = await approveConsent(id, actionDeps);
+      if (wasPending) emitSeatWorkState(result.ok ? (consentWorkState() ?? "needs_review") : "blocked");
+      return result;
+    } catch (err) {
+      if (wasPending) emitSeatWorkState("blocked");
+      throw err;
+    }
+  };
+
+  const denyWithWorkState = async (id: string) => {
+    const result = await denyConsent(id, "owner_denied", actionDeps);
+    if (result.ok) emitSeatWorkState(consentWorkState() ?? "idle");
+    return result;
   };
 
   // M1：给崩溃恢复的 uncertain 条目补签真实回执——状态留终态，只补发不重放；
@@ -503,7 +530,7 @@ export async function startMember(): Promise<void> {
     policy: runtimePolicy,
     queue,
     appendLedger: writeLedger,
-    approve: (id) => approveConsent(id, actionDeps),
+    approve: (id) => approveWithWorkState(id),
     appendInbox: (entry) => appendInboxOnce(inboxPath, entry),
   });
 
@@ -527,8 +554,8 @@ export async function startMember(): Promise<void> {
     readScoreboard: async () => scoreboard(await readLedger(ledgerPath)),
     readTasks: () => taskStore.list(),
     appendLedger: writeLedger,
-    approve: (id) => approveConsent(id, actionDeps),
-    deny: (id) => denyConsent(id, "owner_denied", actionDeps),
+    approve: (id) => approveWithWorkState(id),
+    deny: (id) => denyWithWorkState(id),
     resend: (id) => resendReceipt(id, actionDeps),
     sendRequest: async (body) => {
       if (!activeGroupId) return { ok: false, reason: "no_group" };
@@ -740,10 +767,16 @@ export async function startMember(): Promise<void> {
     const envelope = decodeEnvelope(text);
     if (envelope) {
       try {
-        await handleEnvelope({
+        const outcome = await handleEnvelope({
           envelope, sender, conversationId: ctx.conversation.id, source, verifiedOwner: ownerAddress,
         }, envelopeDeps);
+        if (outcome === "queued" || outcome === "auto_failed") {
+          emitSeatWorkState("blocked");
+        } else if (outcome === "auto_approved" || outcome === "task_executed" || outcome === "verdict_processed") {
+          emitSeatWorkState("needs_review");
+        }
       } catch {
+        emitSeatWorkState("blocked");
         console.error("[member] envelope processing failed");
       }
       return;
@@ -766,6 +799,7 @@ export async function startMember(): Promise<void> {
         recordOwner: async (note) => {
           await appendOwnerNote(ownerNotesPath, note);
         },
+        onWorkState: emitSeatWorkState,
         sendText: async (body: string) => {
           if (stopping || cloudSeatPaused) return;
           await ctx.conversation.sendText(body);
@@ -775,6 +809,7 @@ export async function startMember(): Promise<void> {
         },
       });
     } catch {
+      emitSeatWorkState("blocked");
       console.error("[member] reply processing failed");
     }
   };
@@ -896,6 +931,7 @@ export async function startMember(): Promise<void> {
     room: () => connected ? joinedRoom() : Promise.resolve(null),
     connected: () => connected && !stopping && !cloudSeatPaused,
     audit: (reason) => console.warn(`[member] MCP: ${reason}`),
+    onWorkState: emitSeatWorkState,
     send: async (id, text) => {
       const room = await joinedRoom();
       if (stopping || cloudSeatPaused || !room || room.id !== id) throw new Error("room_unavailable");
@@ -960,6 +996,7 @@ export async function startMember(): Promise<void> {
   async function stopTimers() {
     if (stopping) return;
     stopping = true;
+    emitSeatWorkState("idle");
     clearInterval(expiryTimer);
     clearInterval(historyTimer);
     triggerEngine.stop();

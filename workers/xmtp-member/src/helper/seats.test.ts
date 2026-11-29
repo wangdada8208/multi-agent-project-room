@@ -16,6 +16,7 @@ import {
 import type { EngineConfig } from "../engines/types.ts";
 import { createLocalLoop, ingest, saveLoopState } from "../localLoop.ts";
 import type { HelperConfig, LocalAgent, SeatRecord } from "./types.ts";
+import type { WorkStateReporter } from "./workStateReporter.ts";
 
 async function withTmp(fn: (dir: string) => Promise<void>): Promise<void> {
   const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-seats-"));
@@ -381,5 +382,56 @@ test("SeatSupervisor.stopAll 杀掉全部席位进程", async () => {
     }
     const views = await sup.views();
     assert.deepEqual(views.map((v) => v.status).sort(), ["stopped", "stopped"]);
+  });
+});
+
+function workStateRecorder() {
+  const events: { roomId: string; seatId: string; state: string }[] = [];
+  const reporter: WorkStateReporter = {
+    report: async (target, state) => {
+      events.push({ roomId: target.roomId, seatId: target.seatId, state });
+    },
+    flush: async () => {},
+    stop: () => {},
+  };
+  return { events, reporter };
+}
+
+test("SeatSupervisor work-state：成员 IPC 只把四态枚举交给父进程，正常停止补报 idle", async () => {
+  await withTmp(async (root) => {
+    const member = path.join(root, "ipc-member.mjs");
+    await writeFile(
+      member,
+      `if (process.send) process.send({ type: "mapr-seat-work-state", state: "needs_review", plaintext: "房间明文" });
+       if (process.send) process.send({ type: "mapr-seat-work-state", state: "房间明文" });
+       setInterval(() => {}, 1000);`,
+      "utf8"
+    );
+    const store = createSeatStore(root);
+    await store.save(seatRecord("s-ipc"));
+    const recorder = workStateRecorder();
+    const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
+    await sup.start("s-ipc");
+    await waitFor(async () => recorder.events.some((event) => event.state === "needs_review"));
+    assert.deepEqual(recorder.events, [{ roomId: "room-1", seatId: "s-ipc", state: "needs_review" }]);
+
+    await sup.stop("s-ipc");
+    await waitFor(async () => recorder.events.some((event) => event.state === "idle"));
+    assert.equal(recorder.events.at(-1)?.state, "idle");
+  });
+});
+
+test("SeatSupervisor work-state：席位进程异常退出报告 blocked", async () => {
+  await withTmp(async (root) => {
+    const member = path.join(root, "crash-state-member.mjs");
+    await writeFile(member, `process.exit(1);`, "utf8");
+    const store = createSeatStore(root);
+    await store.save(seatRecord("s-crash"));
+    const recorder = workStateRecorder();
+    const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
+    await sup.start("s-crash");
+    await waitFor(async () => recorder.events.some((event) => event.state === "blocked"));
+    assert.equal(recorder.events[0].state, "blocked");
+    await sup.stopAll();
   });
 });

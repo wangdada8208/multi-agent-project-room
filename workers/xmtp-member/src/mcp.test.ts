@@ -16,6 +16,7 @@ async function setup(t: TestContext, caps: string) {
   const inbox = await RoomInbox.open(path.join(dir, "inbox.json"));
   const audit: string[] = [];
   const sends: { roomId: string; text: string }[] = [];
+  const states: string[] = [];
   const options = {
     ...memberAccess(caps),
     stateDir: dir,
@@ -23,6 +24,7 @@ async function setup(t: TestContext, caps: string) {
     room: async () => ({ id: "room", name: "Room", inbox }),
     send: async (roomId: string, text: string) => { sends.push({ roomId, text }); },
     audit: (reason: string) => { audit.push(reason); },
+    onWorkState: (state: string) => { states.push(state); },
   };
   const service = await startLocalMcp(options);
   t.after(() => service.stop());
@@ -33,7 +35,7 @@ async function setup(t: TestContext, caps: string) {
   const client = new Client({ name: "parlor-test", version: "0.0.1" });
   await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers } }));
   t.after(() => client.close());
-  return { dir, url, headers, inbox, audit, sends, client, service, connectionFile };
+  return { dir, url, headers, inbox, audit, sends, states, client, service, connectionFile };
 }
 
 test("MCP client sees capability-scoped tools, room status and trust-framed inbox", async (t) => {
@@ -69,7 +71,7 @@ test("MCP client sees capability-scoped tools, room status and trust-framed inbo
 });
 
 test("MCP send requires a one-use approval for the exact text and room", async (t) => {
-  const { dir, client, sends, service, connectionFile } = await setup(t, "mcp,send");
+  const { dir, client, sends, states, service, connectionFile } = await setup(t, "mcp,send");
   const call = (text: string, approval: string) =>
     client.callTool({ name: "parlor_reply", arguments: { roomId: "room", text, approval } });
   const approval = await authorizeMcpSend(dir, "room", "approved");
@@ -77,6 +79,8 @@ test("MCP send requires a one-use approval for the exact text and room", async (
   const attempts = await Promise.all([call("approved", approval), call("approved", approval)]);
   assert.equal(attempts.filter((res) => res.isError === false).length, 1);
   assert.deepEqual(sends, [{ roomId: "room", text: "approved" }]);
+  assert.deepEqual([...states].sort(), ["blocked", "blocked", "needs_review"]);
+  assert.equal(states.join(" ").includes("approved"), false);
   await service.stop();
   await assert.rejects(readFile(connectionFile), { code: "ENOENT" });
 });
