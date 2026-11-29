@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
+import { loadGoogleAccessToken } from "./googleCredential.ts";
 import { excerpt } from "./redact.ts";
 import type { Connector, EmailReceiptConstraints, EmailReceiptPayload } from "./types.ts";
 
@@ -24,21 +24,6 @@ export class GmailReceiptConnector implements Connector {
     this.accountId = options.accountId;
   }
 
-  private async loadToken(): Promise<string> {
-    const fileStat = await stat(this.credentialPath);
-    const mode = fileStat.mode & 0o777;
-    if (mode !== 0o600) {
-      throw new Error(
-        `Insecure permissions on credential file: expected 0600, got 0${mode.toString(8)}`
-      );
-    }
-    const raw = JSON.parse(await readFile(this.credentialPath, "utf8"));
-    if (!raw?.access_token) {
-      throw new Error("Missing access_token in credential file");
-    }
-    return raw.access_token;
-  }
-
   async fetch(scope: string, constraints: unknown): Promise<EmailReceiptPayload> {
     if (scope !== "email.receipt") {
       throw new Error(`Unsupported scope: ${scope}`);
@@ -48,7 +33,7 @@ export class GmailReceiptConnector implements Connector {
         !/^\d{4}-\d{2}-\d{2}$/.test(date_from) || !/^\d{4}-\d{2}-\d{2}$/.test(date_to)) {
       throw new Error("Invalid receipt query constraints");
     }
-    const token = await this.loadToken();
+    const token = await loadGoogleAccessToken(this.credentialPath);
 
     const qParts = [query || ""];
     if (date_from) qParts.push(`after:${date_from}`);

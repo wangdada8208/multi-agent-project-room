@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { loadGoogleAccessToken } from "./googleCredential.ts";
 import type { Connector, DateRange, FreeBusyPayload } from "./types.ts";
 
 export interface GoogleCalendarConnectorOptions {
@@ -22,27 +22,12 @@ export class GoogleCalendarConnector implements Connector {
     this.accountId = options.accountId;
   }
 
-  private async loadToken(): Promise<string> {
-    const fileStat = await stat(this.credentialPath);
-    const mode = fileStat.mode & 0o777;
-    if (mode !== 0o600) {
-      throw new Error(
-        `Insecure permissions on credential file: expected 0600, got 0${mode.toString(8)}`
-      );
-    }
-    const raw = JSON.parse(await readFile(this.credentialPath, "utf8"));
-    if (!raw?.access_token) {
-      throw new Error("Missing access_token in credential file");
-    }
-    return raw.access_token;
-  }
-
   async fetch(scope: string, constraints: unknown): Promise<FreeBusyPayload> {
     if (scope !== "calendar.free_busy") {
       throw new Error(`Unsupported scope: ${scope}`);
     }
     const range = constraints as DateRange;
-    const token = await this.loadToken();
+    const token = await loadGoogleAccessToken(this.credentialPath);
 
     const timeMin = `${range.date_from}T00:00:00.000Z`;
     const timeMax = `${range.date_to}T23:59:59.999Z`;
