@@ -60,7 +60,7 @@ return el.value===%s})()""" % (json.dumps(selector), json.dumps(value), json.dum
     wait(lambda: js(expr), "fill " + selector)
 
 
-def http_json(url, method="GET", body=None, token=None, owner=False):
+def http_json(url, method="GET", body=None, token=None, owner=False, origin=None):
     req = urllib.request.Request(url, method=method)
     if body is not None:
         data = json.dumps(body).encode()
@@ -71,6 +71,8 @@ def http_json(url, method="GET", body=None, token=None, owner=False):
         req.add_header("Authorization", "Bearer " + token)
     if owner:
         req.add_header("X-MAPR-Owner", "1")
+    if origin:
+        req.add_header("Origin", origin)
     try:
         with urllib.request.urlopen(req, data=data, timeout=8) as response:
             return response.status, json.loads(response.read() or b"null")
@@ -82,8 +84,8 @@ def http_json(url, method="GET", body=None, token=None, owner=False):
         return error.code, payload
 
 
-def helper_api(path, owner=True):
-    return http_json("http://127.0.0.1:8790" + path, owner=owner)
+def helper_api(path, owner=True, origin=None):
+    return http_json("http://127.0.0.1:8790" + path, owner=owner, origin=origin)
 
 
 def wait_file(path, timeout=40):
@@ -178,6 +180,30 @@ try:
     if status != 200 or not hello or hello.get("paired") is not True:
         raise RuntimeError(f"helper hello failed: {status} {hello}")
     emit("pair", "CLI paired the disposable helper on fixed loopback port 8790", hello={k: hello.get(k) for k in ("app", "version", "paired", "hub_origin")})
+
+    detected_status, detected = helper_api("/api/detected-assistants")
+    rows = (detected or {}).get("detected_assistants") if isinstance(detected, dict) else None
+    shape_problem = None
+    if detected_status != 200 or not isinstance(rows, list) or len(rows) != 6 or not isinstance((detected or {}).get("detected_count"), int):
+        shape_problem = "top-level shape"
+    else:
+        required = {"id", "label", "detected", "commandName", "engine", "summary"}
+        for row in rows:
+            if not isinstance(row, dict) or set(row) != required or not isinstance(row["id"], str) or not isinstance(row["label"], str) or not isinstance(row["detected"], bool) or not isinstance(row["summary"], str) or row["engine"] not in ("claude-code", "codex", "gemini-cli", "cli-agent") or (row["commandName"] is not None and not isinstance(row["commandName"], str)):
+                shape_problem = "row shape"
+                break
+            for value in row.values():
+                if isinstance(value, str) and (value.startswith("/") or ":\\" in value or "/home/" in value or "/Users/" in value):
+                    shape_problem = "absolute path leak"
+                    break
+            if shape_problem:
+                break
+    if shape_problem:
+        raise RuntimeError("detected-assistants shape failed: " + shape_problem + " " + json.dumps(detected, ensure_ascii=False)[:700])
+    cross_status, cross_body = helper_api("/api/detected-assistants", origin="https://evil.example")
+    if cross_status != 403 or (cross_body or {}).get("reason") != "forbidden":
+        raise RuntimeError(f"cross-site detected-assistants was not rejected: {cross_status} {cross_body}")
+    emit("detected-assistants", "loopback detected-assistants endpoint returned the fixed six-product shape, rejected a cross-site Origin with 403, and exposed no absolute paths", detectedCount=detected.get("detected_count"), ids=[row["id"] for row in rows], crossOriginStatus=cross_status)
     wait(lambda: body_has("电脑助手已连接") or body_has("助手已启动") or body_has("已检测到"), "browser helper detection", 35)
     emit("browser-probe", "browser detected the paired helper without needing a page reload")
 
@@ -220,6 +246,34 @@ try:
         raise RuntimeError("current seat did not reach a plain-language joined mode in member UI")
     emit("group", "visible unlocked owner browser added the helper seat to the encrypted group")
     shot("03-helper-seat.png")
+
+    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "composer for mention picker", 30)
+    set_input('textarea[aria-label="输入消息"]', "@")
+    wait(lambda: js("Boolean(document.querySelector('.wb-mentions[role=listbox]'))"), "mention picker", 15)
+    picker = js("""(()=>{
+const box=document.querySelector('.wb-mentions[role="listbox"]');
+const groups=[...document.querySelectorAll('.wb-mentions [role="group"]')].map(group=>({label:group.getAttribute('aria-label'),options:[...group.querySelectorAll('button[role="option"]')].map((button)=>{const rect=button.getBoundingClientRect();return {text:button.textContent.trim(),height:rect.height,disabled:button.disabled,selected:button.getAttribute('aria-selected')==='true'}})}));
+return {visible:Boolean(box),groups,activeDescendant:document.querySelector('textarea[aria-label=\"输入消息\"]')?.getAttribute('aria-activedescendant')||''};
+})()""")
+    assistant_options = [option for group in picker["groups"] if group["label"] == "助手" for option in group["options"]]
+    all_options = [option for group in picker["groups"] for option in group["options"]]
+    if not picker["visible"] or not assistant_options or any(row["height"] < 44 for row in all_options):
+        raise RuntimeError("mention picker geometry or assistant group failed: " + json.dumps(picker, ensure_ascii=False))
+    shot("03-mention-picker.png")
+    initial_descendant = picker["activeDescendant"]
+    # Real keyboard selection must reach the textarea: focus it first, because
+    # set_input only writes the value and the composer dismisses the picker on blur.
+    js("document.querySelector('textarea[aria-label=\"输入消息\"]').focus()")
+    wait(lambda: js("document.activeElement === document.querySelector('textarea[aria-label=\"输入消息\"]')"), "composer focused for keyboard selection", 10)
+    press_key("ArrowDown")
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.getAttribute('aria-activedescendant')") != initial_descendant, "keyboard mention selection moved", 10)
+    press_key("Enter")
+    wait(lambda: not js("Boolean(document.querySelector('.wb-mentions[role=listbox]'))"), "mention picker closed after Enter", 10)
+    chosen_text = js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value || ''")
+    if not chosen_text.startswith("@") or chosen_text.startswith("@全体") or len(chosen_text) < 4:
+        raise RuntimeError("keyboard mention insertion did not choose an assistant candidate: " + chosen_text)
+    emit("mention-picker", "@ assistant picker exposed 44px minimum rows and ArrowDown plus Enter inserted a real assistant mention", optionCount=len(all_options), assistantCount=len(assistant_options), heights=[round(row["height"], 1) for row in all_options])
+    set_input('textarea[aria-label="输入消息"]', "")
 
     conn = helper_dir / "seats" / seat_id / "state" / "mcp.json"
     wait(lambda: conn.exists(), "current seat mcp.json", 90)

@@ -13,5 +13,6 @@ The launch script supplies seeded room templates and empty accounts and rooms. C
 | [05 Team invite and roles](05-team-invite-and-roles.md) | Compact invite copying, branded approval waiting, real applicant identity, and role restrictions observed in independent sessions |
 | [06 Shell shortcuts and recovery](06-shell-shortcuts-and-recovery.md) | Command palette arrow navigation, keyboard help, editable suppression, plain-language copy, dynamic title, and error recovery |
 | [07 Visual accessibility](07-visual-accessibility.md) | Dark landing contrast at 1440/390px, dark semantic surfaces, zero white islands, and 768px tablet navigation with touch-sized rows |
+| [08 Cross-room status and work-state](08-cross-room-status-and-work-state.md) | Three-metric home status strip, plain-Chinese boundary errors, strict four-state seat work-state API, and localized system messages |
 
 Record each entry point separately with the action, screen or CLI outcome, and state readback. If a precondition is absent, record the attempted path, error, and missing fixture. A pass through one entry point covers only that entry point. Keep sanitized evidence in the run's `evidence/` directory and follow cleanup even after failures.

@@ -47,3 +47,7 @@ The observer proof must wait for the encrypted ready state before the member sen
 ## Wave 16A live regression additions
 
 The invite-generation proof now fails if the complete invite URL or token is visible before **查看完整链接** is chosen. It uses a real pointer click on the primary copy control and compares the clipboard API payload with the explicitly expanded complete room invite; retained evidence records only invocation counts and the last four link characters. The waiting-page proof requires the Parlor brand header, automatic checking status, explanation copy, immediate-check action, and `/home` return links. The owner approval proof navigates to `/approvals` and requires the pending human row to contain the registered display name and exact `@username`; a row falling back to **协作者** is a failure even if approval itself still works.
+
+## Wave 16C live regression additions
+
+The invalid-invite boundary copy (`邀请链接不存在或已失效`, HTTP 404, no bare English fallback) is asserted against the live API in feature 08's composite driver, because that driver already owns an authenticated browser session and avoids spending this feature's registration rate-limit budget. The pure whitespace/invisible-character name boundaries for rooms and assistant display names are asserted there for the same reason.
