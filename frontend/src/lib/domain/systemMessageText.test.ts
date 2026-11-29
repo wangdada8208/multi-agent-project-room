@@ -6,6 +6,7 @@ describe("localizeSystemMessageText", () => {
     expect(localizeSystemMessageText("A participant joined the room.")).toBe("有新成员加入了房间");
     expect(localizeSystemMessageText("A participant left the room.")).toBe("有成员离开了房间");
     expect(localizeSystemMessageText("  A participant joined the room.  ")).toBe("有新成员加入了房间");
+    expect(localizeSystemMessageText("Connection error")).toBe("连接出现异常，请稍后重试");
   });
 
   it("leaves unrelated external content unchanged", () => {
