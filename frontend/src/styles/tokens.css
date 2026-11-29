@@ -22,6 +22,13 @@
   --media-scrim: rgba(20, 20, 19, 0.42);
   --media-scrim-soft: rgba(20, 20, 19, 0.18);
   --shimmer-highlight: rgba(255, 255, 255, 0.72);
+  --code-bg: #f5f5f4;
+  --code-border: rgba(0, 0, 0, 0.10);
+  --code-header-bg: #eeeeed;
+  --code-inline-bg: #f5f5f4;
+  --code-inline-border: rgba(0, 0, 0, 0.10);
+  --scroll-thumb: rgba(20, 20, 19, 0.24);
+  --scroll-thumb-hover: rgba(20, 20, 19, 0.36);
 
   /* ---- 语义：文字 ---- */
   --text-1: #171717;   /* 主墨色 */
@@ -114,14 +121,17 @@
   --bg-inverse: #f2f2ee; --bg-overlay: rgba(0, 0, 0, 0.55); --bg-me: #1e1e1c;
   --text-on-media: #ffffff; --media-scrim: rgba(20, 20, 19, 0.42); --media-scrim-soft: rgba(20, 20, 19, 0.18);
   --shimmer-highlight: rgba(255, 255, 250, 0.16);
-  --text-1: #ededea; --text-2: #a9a9a1; --text-3: #8a8a82; --text-inverse: #121211; --text-link: #ec8b5c;
+  --code-bg: #121211; --code-border: rgba(255, 255, 250, 0.14); --code-header-bg: #1a1a18;
+  --code-inline-bg: #20201e; --code-inline-border: rgba(255, 255, 250, 0.13);
+  --scroll-thumb: rgba(255, 255, 250, 0.22); --scroll-thumb-hover: rgba(255, 255, 250, 0.34);
+  --text-1: #ededea; --text-2: #a9a9a1; --text-3: #92928a; --text-inverse: #121211; --text-link: #d8d8d2;
   --border-1: rgba(255, 255, 250, 0.08); --border-2: rgba(255, 255, 250, 0.13); --border-3: rgba(255, 255, 250, 0.22);
   --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 234, 0.38);
   --accent: #ededea; --accent-hover: #ffffff; --accent-fg: #121211;
   --ok: #4cc27f; --ok-bg: rgba(76, 194, 127, 0.12); --ok-border: rgba(76, 194, 127, 0.3);
   --warn: #e0764a; --warn-bg: rgba(217, 95, 40, 0.13); --warn-border: rgba(217, 95, 40, 0.28);
   --danger: #f07171; --danger-bg: rgba(240, 113, 113, 0.12); --danger-border: rgba(240, 113, 113, 0.3);
-  --info: #ec8b5c; --info-bg: rgba(236, 139, 92, 0.12); --info-border: rgba(236, 139, 92, 0.3);
+  --info: #d8d8d2; --info-bg: rgba(255, 255, 250, 0.08); --info-border: rgba(255, 255, 250, 0.18);
   --actor-me-bg: #ededea; --actor-me-fg: #121211;
   --actor-human-bg: #3a3127; --actor-human-fg: #e6cfaf;
   --actor-cloud: #ededea; --actor-cloud-bg: rgba(255, 255, 250, 0.08); --actor-cloud-border: rgba(255, 255, 250, 0.14);
@@ -139,14 +149,17 @@
     --bg-inverse: #f2f2ee; --bg-overlay: rgba(0, 0, 0, 0.55); --bg-me: #1e1e1c;
     --text-on-media: #ffffff; --media-scrim: rgba(20, 20, 19, 0.42); --media-scrim-soft: rgba(20, 20, 19, 0.18);
     --shimmer-highlight: rgba(255, 255, 250, 0.16);
-    --text-1: #ededea; --text-2: #a9a9a1; --text-3: #8a8a82; --text-inverse: #121211; --text-link: #ec8b5c;
+    --code-bg: #121211; --code-border: rgba(255, 255, 250, 0.14); --code-header-bg: #1a1a18;
+    --code-inline-bg: #20201e; --code-inline-border: rgba(255, 255, 250, 0.13);
+    --scroll-thumb: rgba(255, 255, 250, 0.22); --scroll-thumb-hover: rgba(255, 255, 250, 0.34);
+    --text-1: #ededea; --text-2: #a9a9a1; --text-3: #92928a; --text-inverse: #121211; --text-link: #d8d8d2;
     --border-1: rgba(255, 255, 250, 0.08); --border-2: rgba(255, 255, 250, 0.13); --border-3: rgba(255, 255, 250, 0.22);
     --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 234, 0.38);
     --accent: #ededea; --accent-hover: #ffffff; --accent-fg: #121211;
     --ok: #4cc27f; --ok-bg: rgba(76, 194, 127, 0.12); --ok-border: rgba(76, 194, 127, 0.3);
     --warn: #e0764a; --warn-bg: rgba(217, 95, 40, 0.13); --warn-border: rgba(217, 95, 40, 0.28);
     --danger: #f07171; --danger-bg: rgba(240, 113, 113, 0.12); --danger-border: rgba(240, 113, 113, 0.3);
-    --info: #ec8b5c; --info-bg: rgba(236, 139, 92, 0.12); --info-border: rgba(236, 139, 92, 0.3);
+    --info: #d8d8d2; --info-bg: rgba(255, 255, 250, 0.08); --info-border: rgba(255, 255, 250, 0.18);
     --actor-me-bg: #ededea; --actor-me-fg: #121211;
     --actor-human-bg: #3a3127; --actor-human-fg: #e6cfaf;
     --actor-cloud: #ededea; --actor-cloud-bg: rgba(255, 255, 250, 0.08); --actor-cloud-border: rgba(255, 255, 250, 0.14);

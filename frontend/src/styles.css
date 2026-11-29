@@ -293,7 +293,7 @@ a:hover {
 
 .code-block {
   position: relative;
-  background: var(--bg-subtle);
+  background: var(--code-bg);
   color: var(--text-1);
   border-radius: var(--r-lg);
   padding: 12px 14px;
@@ -302,7 +302,7 @@ a:hover {
   line-height: 1.6;
   overflow-x: auto;
   white-space: pre-wrap;
-  border: 1px solid var(--border-1);
+  border: 1px solid var(--code-border);
 }
 
 /* ── Spinner & Loading ── */

@@ -208,14 +208,19 @@
   box-shadow: var(--sh-1);
   cursor: pointer;
   text-align: left;
-  transition: border-color var(--dur-1), box-shadow var(--dur-2);
+  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
   min-width: 0;
   color: var(--text-1);
 }
 
 .wb-room-card:hover {
   border-color: var(--border-2);
-  box-shadow: var(--sh-1);
+  box-shadow: var(--sh-2);
+  transform: translateY(-2px);
+}
+
+.wb-room-card:active {
+  transform: translateY(0) scale(0.995);
 }
 
 .wb-room-card:focus-visible {
@@ -225,12 +230,13 @@
 
 .wb-room-card__top {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px 10px;
 }
 
 .wb-room-card__title-wrap {
-  flex: 1;
+  flex: 1 1 190px;
   min-width: 0;
 }
 
@@ -239,9 +245,11 @@
   line-height: 22px;
   font-weight: var(--fw-semibold);
   letter-spacing: -0.006em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: var(--text-1);
 }
 
@@ -253,16 +261,18 @@
   font-size: 12.5px;
   color: var(--text-3);
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-wrap: wrap;
 }
 
 .wb-room-card__badges {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 4px;
-  flex: none;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin-left: auto;
 }
 
 .wb-room-card__pending-dot {
@@ -1312,8 +1322,9 @@
 
 /* ---- Responsive ---- */
 @media (max-width: 1120px) {
-  .wb-rooms-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .wb-rooms-grid,
+  .wb-rooms-skeleton__grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   }
 }
 

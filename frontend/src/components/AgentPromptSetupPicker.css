@@ -143,7 +143,7 @@
   color: var(--text-2);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
-  animation: agent-prompt-next-step-in var(--dur-3) var(--ease-standard);
+  animation: agent-prompt-next-step-in var(--dur-2) var(--ease-standard);
 }
 
 @keyframes agent-prompt-next-step-in {

@@ -37,7 +37,7 @@
   border-radius: 14px;
   background: var(--warn-bg);
   border: 1px solid var(--warn-border);
-  transition: background var(--dur-3), border-color var(--dur-3);
+  transition: background var(--dur-2) var(--ease-standard), border-color var(--dur-2) var(--ease-standard);
 }
 .wb-pending > svg { color: var(--warn); flex: none; }
 .wb-pending--syncing { background: var(--info-bg); border-color: var(--info-border); min-height: 56px; }
@@ -88,10 +88,10 @@
 .wb-markdown ul { list-style: disc; }
 .wb-markdown ol { list-style: decimal; }
 .wb-markdown :not(pre) > code, .wb-markdown mark { padding: 1px 4px; border-radius: var(--r-xs); }
-.wb-markdown :not(pre) > code { background: var(--bg-subtle); }
+.wb-markdown :not(pre) > code { background: var(--code-inline-bg); border: 1px solid var(--code-inline-border); }
 .wb-markdown mark { background: var(--actor-cloud-bg); color: var(--actor-cloud); }
-.wb-code { margin-top: 8px; overflow: hidden; border: 1px solid var(--border-1); border-radius: var(--r-lg); background: var(--bg-subtle); }
-.wb-code > header { padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border-1); color: var(--text-2); font-size: 12px; }
+.wb-code { margin-top: 8px; overflow: hidden; border: 1px solid var(--code-border); border-radius: var(--r-lg); background: var(--code-bg); }
+.wb-code > header { padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--code-border); background: var(--code-header-bg); color: var(--text-2); font-size: 12px; }
 .wb-code pre { padding: 8px 10px; overflow: auto; font: 12.5px/20px var(--font-mono); }
 .wb-code pre code { padding: 0; }
 .wb-conclusion { display: grid; gap: 8px; margin-top: 6px; padding: 12px; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--bg-canvas); }
@@ -129,7 +129,9 @@
 .wb-search .search-results { background: var(--bg-canvas); }
 .wb-inspector { width: var(--inspector-w); flex: none; border-left: 1px solid var(--border-1); background: var(--bg-canvas); display: flex; flex-direction: column; }
 .wb-inspector__tabs { display: flex; flex: none; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg-muted); margin: 12px 12px 0; }
-.wb-inspector__tabs button { flex: 1; height: 30px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-2); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; cursor: pointer; }
+.wb-inspector__tabs button { flex: 1; height: 30px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-2); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard); }
+.wb-inspector__tabs button:hover { color: var(--text-1); }
+.wb-inspector__tabs button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .wb-inspector__tabs button[aria-pressed="true"] { background: var(--bg-surface); color: var(--text-1); box-shadow: var(--sh-1); }
 .wb-inspector__tabs .workbench-count { min-width: 16px; height: 16px; font-size: 10.5px; }
 .wb-inspector__body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 12px 24px; }
@@ -137,11 +139,11 @@
 .wb-inspector-dialog .ui-drawer__body { display: flex; flex-direction: column; height: 100%; padding: 0; }
 .wb-inspector-dialog .ui-drawer__header { margin: 4px 12px 0; }
 .wb-inspector-dialog .ui-drawer__header h2 { font-size: 15px; }
-.wb-inspector-dialog.ui-drawer--bottom { height: 78%; animation: wb-sheet var(--dur-4) var(--ease-sheet); }
+.wb-inspector-dialog.ui-drawer--bottom { height: 78%; animation: wb-sheet var(--dur-2) var(--ease-sheet); }
 .wb-inspector-dialog.ui-drawer--right { height: 100dvh; }
 .ui-drawer__grab { width: 40px; height: 20px; margin: 0 auto; display: grid; place-items: center; flex: none; touch-action: none; cursor: grab; }
 .ui-drawer__grab::before { content: ""; width: 36px; height: 5px; background: var(--border-3); border-radius: var(--r-full); }
-@keyframes wb-sheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes wb-sheet { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 .wb-tab-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .wb-tab-content h3 { display: flex; align-items: center; gap: 6px; padding: 0 4px 6px; color: var(--text-2); font-size: 12px; font-weight: 600; }
 .wb-seat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-1); }
@@ -241,7 +243,7 @@
   .wb-conclusion > footer small { flex-basis: 100%; }
   .wb-conclusion > footer button { min-height: 38px; flex: 1; }
 }
-.wb-stream, .wb-inspector__body, .app-shell__main { scrollbar-width: thin; scrollbar-color: var(--border-3) transparent; }
+.wb-stream, .wb-inspector__body, .app-shell__main { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 .wb-room .ui-avatar--cloud, .wb-room .ui-avatar--local { border: 1px solid var(--actor-cloud-border); border-radius: 10px; }
 .wb-room .ui-avatar--local { border-color: var(--actor-local-border); }
 .wb-room .ui-avatar__mark { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border-radius: var(--r-full); background: var(--bg-surface); box-shadow: none; }
@@ -266,7 +268,7 @@
 .wb-message{border-radius:8px}.wb-message--me{background:var(--bg-me);border:1px solid var(--border-1)}
 .wb-message:not(.wb-message--me){background:var(--bg-surface)!important;border:0}
 .wb-message:not(.wb-message--me):hover{background:var(--bg-surface)!important}
-.wb-code{background:var(--bg-subtle);border:1px solid var(--border-1);border-radius:8px}
+.wb-code{background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px}
 .wb-composer{border-radius:12px;background:var(--bg-surface);border-color:var(--border-2);box-shadow:none}
 .wb-composer__bar svg{color:var(--text-3)}.wb-composer__bar .wb-send svg{color:var(--accent-fg)}
 .wb-inspector{width:280px;background:var(--bg-canvas);border-left-color:var(--border-1)}
