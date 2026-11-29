@@ -153,6 +153,30 @@ try:
         prefix = "parlor-guard-" + token + "-"
         outbox = cloud_state / "mailbox" / "outbox"
         outbox.mkdir(parents=True, exist_ok=True)
+
+        def send_browser_message(text):
+            set_input('textarea[aria-label="输入消息"]', text)
+            time.sleep(1)
+            set_input('textarea[aria-label="输入消息"]', text)
+            js("document.querySelector('button[aria-label=\\\"发送\\\"]').click()")
+
+        turns_before_probe = loop_state(loop_file).get("turnsSeen", 0)
+        probe_deadline = time.monotonic() + 60
+        probe_index = 0
+        while loop_state(loop_file).get("turnsSeen", 0) <= turns_before_probe and time.monotonic() < probe_deadline:
+            (outbox / f"guard-probe-{probe_index}.txt").write_text(prefix + "probe-" + str(probe_index), encoding="utf-8")
+            probe_index += 1
+            time.sleep(2)
+        if loop_state(loop_file).get("turnsSeen", 0) <= turns_before_probe:
+            raise RuntimeError("restarted helper did not ingest a live cloud probe")
+
+        warmup_reset = prefix + "warmup-reset"
+        turns_before_reset = loop_state(loop_file).get("turnsSeen", 0)
+        send_browser_message(warmup_reset)
+        wait(lambda: body_has(warmup_reset), "warmup human reset message", 40)
+        wait(lambda: loop_state(loop_file).get("turnsSeen", 0) > turns_before_reset and loop_state(loop_file).get("agentChain") == 0,
+             "warmup human reset observed by helper", 45)
+
         for index in range(6):
             (outbox / f"guard-{index}.txt").write_text(prefix + str(index), encoding="utf-8")
         wait(lambda: body_has(prefix + "5"), "sixth consecutive cloud message", 90)
@@ -163,10 +187,7 @@ try:
         shot("03-loop-guard.png")
 
         human_text = "parlor-guard-human-reset-" + token
-        set_input('textarea[aria-label="输入消息"]', human_text)
-        time.sleep(1)
-        set_input('textarea[aria-label="输入消息"]', human_text)
-        js("document.querySelector('button[aria-label=\\\"发送\\\"]').click()")
+        send_browser_message(human_text)
         wait(lambda: body_has(human_text), "human reset message", 40)
         wait(lambda: loop_state(loop_file).get("agentChain") == 0, "loop guard reset state", 45)
         wait(lambda: not body_has("助手已暂时停止主动发言"), "loop guard notice cleared", 35)
