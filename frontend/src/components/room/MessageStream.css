@@ -1,0 +1,369 @@
+.wb-stream-shell {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+}
+
+.wb-stream-shell .wb-stream {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 0 14px;
+  scroll-behavior: smooth;
+}
+
+.wb-stream-shell .wb-stream__inner {
+  max-width: 740px;
+  gap: 3px;
+}
+
+.wb-room .wb-chat .wb-message {
+  border: 1px solid transparent;
+  transition: background-color var(--dur-2) var(--ease-standard), border-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
+}
+
+.wb-room .wb-chat .wb-message--me {
+  border-color: var(--border-1);
+}
+
+.wb-room .wb-chat .wb-message--cloud,
+.wb-room .wb-chat .wb-message--local {
+  border: 1px solid var(--border-1);
+  box-shadow: inset 2px 0 0 var(--border-2);
+}
+
+.wb-room .wb-chat .wb-message--continued {
+  margin-top: -1px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.wb-message__cont-time {
+  display: flex;
+  justify-content: center;
+  padding-top: 5px;
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 16px;
+  opacity: 0;
+  transform: translateX(2px);
+  transition: opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
+}
+
+.wb-message:hover .wb-message__cont-time,
+.wb-message:focus-within .wb-message__cont-time,
+.wb-message--actions-open .wb-message__cont-time {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.wb-room .wb-chat .wb-message__actions {
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition: opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
+}
+
+.wb-room .wb-chat .wb-message:hover .wb-message__actions,
+.wb-room .wb-chat .wb-message:focus-within .wb-message__actions,
+.wb-room .wb-chat .wb-message__actions--open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.wb-message-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
+
+.wb-message-copy:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.wb-message-copy--copied {
+  background: var(--bg-muted);
+  color: var(--text-1);
+}
+
+.wb-message-copy:focus-visible,
+.wb-code-copy:focus-visible,
+.wb-stream-jump:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.wb-stream-jump {
+  position: absolute;
+  right: max(18px, calc((100% - 740px) / 2 + 18px));
+  bottom: 18px;
+  z-index: var(--z-sticky);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-full);
+  background: var(--bg-raised);
+  color: var(--text-1);
+  box-shadow: var(--sh-2);
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  animation: wb-stream-jump-in var(--dur-3) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+}
+
+.wb-stream-jump:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-3);
+}
+
+.wb-stream-jump:active {
+  transform: scale(0.98);
+}
+
+@keyframes wb-stream-jump-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wb-markdown {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.wb-markdown .wb-inline-code {
+  padding: 1px 5px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  font-size: 0.88em;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.wb-code {
+  max-width: 100%;
+  min-width: 0;
+  margin-block: 8px 4px;
+  border-color: var(--border-1);
+  background: var(--bg-subtle);
+}
+
+.wb-room .wb-chat .wb-code > header {
+  min-height: 32px;
+  padding: 2px 6px 2px 12px;
+  color: var(--text-2);
+}
+
+.wb-code__lang {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-code-copy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
+
+.wb-code-copy:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.wb-code-copy--copied {
+  background: var(--bg-muted);
+  color: var(--text-1);
+}
+
+.wb-room .wb-chat .wb-code pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-3) transparent;
+}
+
+.wb-room .wb-chat .wb-code pre code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.wb-composer-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.wb-composer {
+  transition: border-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard), background-color var(--dur-2) var(--ease-standard);
+}
+
+.wb-composer:focus-within {
+  border-color: var(--border-3);
+  box-shadow: var(--sh-1);
+}
+
+.wb-composer .wb-composer__input {
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-3) transparent;
+  caret-color: var(--text-1);
+  transition: height var(--dur-2) var(--ease-standard);
+}
+
+.wb-send {
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), opacity var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+}
+
+.wb-composer .wb-send--empty,
+.wb-composer .wb-send--empty:disabled {
+  background: var(--bg-muted);
+  color: var(--text-3);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.wb-composer .wb-send--ready {
+  background: var(--accent);
+  color: var(--accent-fg);
+  opacity: 1;
+}
+
+.wb-composer .wb-send--ready:not(:disabled):hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.wb-composer .wb-send--ready:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.wb-composer .wb-send--sending,
+.wb-composer .wb-send--sending:disabled {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  opacity: 1;
+  cursor: progress;
+}
+
+.wb-composer .wb-send--empty svg,
+.wb-composer .wb-send--ready svg,
+.wb-composer .wb-send--sending svg {
+  color: inherit;
+}
+
+@media (max-width: 767px) {
+  .wb-stream-shell .wb-stream {
+    padding-top: 10px;
+  }
+
+  .wb-stream-shell .wb-stream__inner {
+    padding-inline: 10px;
+  }
+
+  .wb-room .wb-chat .wb-message {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 9px;
+    padding: 7px 8px;
+  }
+
+  .wb-room .wb-chat .wb-message--continued {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .wb-room .wb-chat .wb-message__actions:not(.wb-message__actions--open) {
+    display: flex;
+  }
+
+  .wb-room .wb-chat .wb-message__actions {
+    top: 2px;
+    right: 4px;
+  }
+
+  .wb-room .wb-chat .wb-message__actions .ui-icon-button {
+    width: 34px;
+    min-height: 34px;
+  }
+
+  .wb-message-copy {
+    min-height: 34px;
+    padding-inline: 8px;
+  }
+
+  .wb-stream-jump {
+    right: 12px;
+    bottom: 12px;
+    min-height: 40px;
+  }
+
+  .wb-room .wb-chat .wb-code pre {
+    padding: 10px;
+    font-size: 12px;
+    line-height: 19px;
+  }
+
+  .wb-composer-wrap {
+    max-width: 100%;
+  }
+
+  .wb-send,
+  .wb-mention-trigger {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+}

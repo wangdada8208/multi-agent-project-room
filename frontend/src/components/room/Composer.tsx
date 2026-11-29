@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUp, AtSign, LockKeyhole, RefreshCw, X } from "lucide-react";
+import { ArrowUp, AtSign, LoaderCircle, LockKeyhole, RefreshCw, X } from "lucide-react";
 import type { SenderType } from "../../types/chat";
 import {
   clearEncryptedDraft,
@@ -142,7 +142,9 @@ export function Composer({
     const el = inputRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+    const nextHeight = Math.min(el.scrollHeight, 160);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > 160 ? "auto" : "hidden";
   }, [text]);
 
   const updateText = (next: string, selection: number) => {
@@ -207,6 +209,8 @@ export function Composer({
       })
       .finally(() => { sendInFlight.current = false; setSending(false); });
   };
+
+  const sendState = sending ? "sending" : text.trim() ? "ready" : "empty";
 
   return (
     <div className="wb-composer-wrap">
@@ -318,14 +322,16 @@ export function Composer({
           <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
           <span>{encrypted && <><LockKeyhole size={12} />端到端加密 · </>}<kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
           <button
-          type="button"
-          className="wb-send"
-          aria-label={sending ? "发送中" : "发送"}
-          onClick={submit}
-          disabled={disabled || sending || !text.trim()}
-        >
-          <ArrowUp size={15} strokeWidth={2.2} />
-        </button>
+            type="button"
+            className={`wb-send wb-send--${sendState}`}
+            data-state={sendState}
+            aria-label={sending ? "发送中" : "发送"}
+            aria-busy={sending || undefined}
+            onClick={submit}
+            disabled={disabled || sending || !text.trim()}
+          >
+            {sending ? <LoaderCircle size={15} strokeWidth={2.2} className="wb-send__spinner wb-spin" /> : <ArrowUp size={15} strokeWidth={2.2} />}
+          </button>
         </div>
       </div>
     </div>

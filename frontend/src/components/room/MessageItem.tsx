@@ -1,28 +1,60 @@
-import { LockKeyhole, MoreHorizontal, Reply } from "lucide-react";
+import { Check, Copy, LockKeyhole, MoreHorizontal, Reply } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { detectConflicts } from "../ChatMessage";
-import { CopyButton } from "../CopyButton";
 import { Avatar } from "../ui/Avatar";
 import { IconButton } from "../ui/IconButton";
 import { Tag } from "../ui/Tag";
 import { ConclusionCard } from "./ConclusionCard";
 import { MarkdownLite } from "./MarkdownLite";
+import "./MessageStream.css";
 
-export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill }: {
+function MessageCopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      window.clearTimeout(timer.current);
+      setCopied(true);
+      timer.current = window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+    }
+  };
+
+  return (
+    <button type="button" className={`wb-message-copy${copied ? " wb-message-copy--copied" : ""}`}
+      aria-label={copied ? "已复制" : "复制消息"} onClick={() => void copy()}>
+      {copied ? <Check size={13} strokeWidth={2.2} /> : <Copy size={13} strokeWidth={1.9} />}
+      <span>{copied ? "已复制" : "复制"}</span>
+    </button>
+  );
+}
+
+function isInteractiveTarget(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest("a,button,input,textarea,select,summary"));
+}
+
+export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, continued = false }: {
   message: DisplayMessage;
   replyTo?: DisplayMessage;
   owner?: boolean;
   candidates?: readonly MentionCandidate[];
   onReply?: (message: DisplayMessage) => void;
   onPrefill?: (text: string) => void;
+  continued?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
   const hold = useRef<number | undefined>(undefined);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const finishHold = () => window.clearTimeout(hold.current);
   useEffect(() => () => window.clearTimeout(hold.current), []);
-  const time = new Date(message.created_at).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+  const createdAt = new Date(message.created_at);
+  const time = createdAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+  const fullTime = createdAt.toLocaleString("zh-CN", { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" });
   if (message.msg_type === "system") return <div className="wb-system"><LockKeyhole size={13} />{message.content} · {time}</div>;
   const name = message.sender_name || message.sender_id.slice(0, 8);
   const conclusion = message.msg_type === "consensus" || message.msg_type === "report"
@@ -30,27 +62,40 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   const conflicts = conclusion ? [] : detectConflicts(message.content);
 
   return (
-    <article className={`wb-message wb-message--${message.actor}`}
+    <article className={`wb-message wb-message--${message.actor}${continued ? " wb-message--continued" : ""}${menu ? " wb-message--actions-open" : ""}`}
       onContextMenu={(event) => { event.preventDefault(); setMenu(true); }}
       onPointerDown={(event) => {
-        if (event.pointerType === "touch") hold.current = window.setTimeout(() => setMenu(true), 500);
-      }} onPointerMove={finishHold} onPointerUp={finishHold} onPointerCancel={finishHold} onPointerLeave={finishHold}>
-      <Avatar actor={message.actor} name={name} />
+        if (event.pointerType !== "touch") return;
+        touchStart.current = { x: event.clientX, y: event.clientY };
+        hold.current = window.setTimeout(() => setMenu(true), 500);
+      }} onPointerMove={finishHold} onPointerUp={(event) => {
+        finishHold();
+        if (event.pointerType !== "touch" || !touchStart.current) return;
+        const moved = Math.hypot(event.clientX - touchStart.current.x, event.clientY - touchStart.current.y);
+        touchStart.current = null;
+        if (moved < 12 && !isInteractiveTarget(event.target)) setMenu(true);
+      }} onPointerCancel={() => { finishHold(); touchStart.current = null; }}
+      onPointerLeave={() => { finishHold(); touchStart.current = null; }}>
+      {continued
+        ? <time className="wb-message__cont-time" dateTime={message.created_at} title={fullTime}>{time}</time>
+        : <Avatar actor={message.actor} name={name} />}
       <div className="wb-message__content">
-        <header>
-          <strong>{name}</strong>
-          {(message.actor === "cloud" || message.actor === "local") && <Tag tone={message.actor}>{message.sourceSubtitle}</Tag>}
-          {message.actor === "me" && owner && <Tag tone="owner">房主</Tag>}
-          <time dateTime={message.created_at}>{time}</time>
-        </header>
+        {continued ? <span className="sr-only">{name}</span> : (
+          <header>
+            <strong>{name}</strong>
+            {(message.actor === "cloud" || message.actor === "local") && <Tag tone={message.actor}>{message.sourceSubtitle}</Tag>}
+            {message.actor === "me" && owner && <Tag tone="owner">房主</Tag>}
+            <time dateTime={message.created_at} title={fullTime}>{time}</time>
+          </header>
+        )}
         {message.replyToId && <div className="wb-quote">↩ 回复 {replyTo ? `${replyTo.sender_name || "一条消息"}：${replyTo.content.replace(/\s+/gu, " ").slice(0, 60)}` : "一条消息"}</div>}
         {conclusion ? <ConclusionCard content={message.content} author={name} candidates={candidates} onPrefill={onPrefill} /> : <MarkdownLite text={message.content} candidates={candidates} />}
         {conflicts.length > 0 && <Tag tone="warn">显式分歧标记</Tag>}
       </div>
       <div className={`wb-message__actions${menu ? " wb-message__actions--open" : ""}`}>
         {onReply && <IconButton label="回复此消息" size="sm" onClick={() => { onReply(message); setMenu(false); }}><Reply size={14} /></IconButton>}
-        <IconButton label={menu ? "关闭消息操作" : "更多消息操作"} pressed={menu} size="sm" onClick={() => setMenu(!menu)}><MoreHorizontal size={15} /></IconButton>
-        {menu && <CopyButton label="复制消息" text={message.content} />}
+        <MessageCopyButton text={message.content} />
+        <IconButton label={menu ? "关闭消息操作" : "保持消息操作打开"} pressed={menu} size="sm" onClick={() => setMenu(!menu)}><MoreHorizontal size={15} /></IconButton>
       </div>
     </article>
   );
