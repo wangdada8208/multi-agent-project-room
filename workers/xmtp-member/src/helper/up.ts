@@ -11,6 +11,12 @@ import type { HubSafeActivityEvent } from "../hubContracts.generated.ts";
 import { readLedger } from "../ledger.ts";
 import { writeJsonSecure } from "../secureFile.ts";
 import { createHubClient, HubError, type HubClient } from "./hubClient.ts";
+import {
+  defaultAssistantDetectDeps,
+  detectAssistants,
+  formatDetectedAssistantsForCli,
+  type AssistantDetectDeps,
+} from "./detectedAssistants.ts";
 import { defaultDetectDeps, detectLocalAgents, type DetectDeps } from "./knownAgents.ts";
 import {
   createSeatStore,
@@ -58,6 +64,7 @@ export interface HelperRuntimeOptions {
   rootDir: string;
   access?: MemberAccess;
   detectDeps?: DetectDeps;
+  assistantDetectDeps?: AssistantDetectDeps;
   fetchImpl?: typeof fetch;
   platform?: NodeJS.Platform;
   checkExecutable?: (filePath: string) => Promise<boolean>;
@@ -624,6 +631,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     hub: () => hub,
     agents,
     rescan: agents,
+    detectedAssistants: () => detectAssistants(options.assistantDetectDeps ?? defaultAssistantDetectDeps()),
     store,
     supervisor,
     removeSeat: removeSeatFully,
@@ -750,6 +758,11 @@ export async function runHelper(options: UpOptions): Promise<number> {
     return 1;
   }
   console.log(`[helper] listening on http://${HELPER_BIND}:${HELPER_PORT}/`);
+  try {
+    console.log(`[helper] ${formatDetectedAssistantsForCli(await deps.detectedAssistants())}`);
+  } catch {
+    console.log("[helper] 助手自动探测暂时不可用");
+  }
 
   // ── 4. 恢复席位（已暂停的跳过，不自动拉起） ──
   await heartbeat();

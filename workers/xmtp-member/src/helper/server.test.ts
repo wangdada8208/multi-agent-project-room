@@ -138,6 +138,24 @@ function fakeDeps(store: SeatStore, supervisor: SeatSupervisor, hub: HubClient |
     hub: () => hub,
     agents: async () => [CLAUDE],
     rescan: async () => [CLAUDE],
+    detectedAssistants: async () => [
+      {
+        id: "claude-code",
+        label: "Claude Code",
+        detected: true,
+        commandName: "claude",
+        engine: "claude-code",
+        summary: "已在这台电脑找到 Claude Code，可以一键加入房间。",
+      },
+      {
+        id: "codex",
+        label: "Codex",
+        detected: false,
+        commandName: null,
+        engine: "codex",
+        summary: "没有在这台电脑找到 Codex。",
+      },
+    ],
     store,
     supervisor,
   };
@@ -393,6 +411,38 @@ test("helper server：owner-write 要 owner 头；hubOrigin 只能走票据", as
         body: { via: "local", room_id: "room-1", agent_key: "claude-code" },
       });
       assert.equal(joinLoop.status, 200);
+    });
+  });
+});
+
+
+test("helper server：GET /api/detected-assistants 是 owner-read，结构固定且不带路径", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    const deps = fakeDeps(store, sup.supervisor, fakeHub());
+    await withServer(deps, async (port) => {
+      const direct = await rawRequest(port, { path: "/api/detected-assistants" });
+      assert.equal(direct.status, 200);
+      assert.equal(direct.body.detected_count, 1);
+      assert.equal(direct.body.detected_assistants.length, 2);
+      assert.equal(direct.body.detected_assistants[0].id, "claude-code");
+      assert.equal(direct.body.detected_assistants[0].engine, "claude-code");
+      assert.equal(direct.body.detected_assistants[1].commandName, null);
+      assert.equal(JSON.stringify(direct.body).includes("/usr/bin"), false);
+
+      const fromHub = await rawRequest(port, {
+        path: "/api/detected-assistants",
+        headers: { Origin: "https://hub.example" },
+      });
+      assert.equal(fromHub.status, 200);
+      assert.equal(fromHub.headers["access-control-allow-origin"], "https://hub.example");
+
+      const evil = await rawRequest(port, {
+        path: "/api/detected-assistants",
+        headers: { Origin: "https://evil.example" },
+      });
+      assert.equal(evil.status, 403);
     });
   });
 });
