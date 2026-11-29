@@ -72,7 +72,7 @@ export function useLocalAgents({ roomId: effectiveRoomId, ownerXmtpAddress, onJo
 }) {
   const isMobile = isMobileBrowser();
   const sharedPairing = useContext(PairingCodeContext);
-  const { probe, refresh: refreshProbe, updatedAt } = useLocalHelper();
+  const { probe, refresh: refreshProbe } = useLocalHelper();
   const standalonePairing = usePairingCode();
   const { pairing, pairingError, ensurePairing } = sharedPairing ?? standalonePairing;
   const [guideNotice, setGuideNotice] = useState("");
@@ -96,7 +96,7 @@ export function useLocalAgents({ roomId: effectiveRoomId, ownerXmtpAddress, onJo
   const [listError, setListError] = useState("");
   const [rescanning, setRescanning] = useState(false);
 
-  // 探测循环：未 running 时每 3 秒重试；running 时每 5 秒刷新列表
+  // helper 进入 running 状态时刷新列表；心跳本身不重复刷新
   const refreshLocal = useCallback(async () => {
     const [agentList, seatList] = await Promise.all([listLocalAgents(), listLocalSeats()]);
     setAgents(agentList);
@@ -112,7 +112,7 @@ export function useLocalAgents({ roomId: effectiveRoomId, ownerXmtpAddress, onJo
       if (active) setListError(formatConnectionError(err, "local-helper", "读取本机助手失败"));
     });
     return () => { active = false; };
-  }, [helperRunning, updatedAt, refreshLocal]);
+  }, [helperRunning, refreshLocal]);
 
   const isHelperReadyAndPaired = !isMobile && probe?.state === "running" && probe.hello.paired;
   const activePairCode = !isHelperReadyAndPaired && pairing && pairing.remainingSeconds > 0 ? pairing.code : undefined;
@@ -163,7 +163,10 @@ export function useLocalAgents({ roomId: effectiveRoomId, ownerXmtpAddress, onJo
   async function handleManualRescan() {
     setRescanning(true);
     try {
-      await refreshProbe?.({ throwOnError: true, cancelRefetch: false });
+      const result = await refreshProbe?.({ throwOnError: true, cancelRefetch: false });
+      if (result?.data?.probe.state === "running") {
+        await refreshLocal();
+      }
     } catch (err) {
       setListError(formatConnectionError(err, "local-helper", "扫描失败"));
     } finally {
