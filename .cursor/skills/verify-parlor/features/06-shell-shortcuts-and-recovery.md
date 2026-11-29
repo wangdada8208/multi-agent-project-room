@@ -35,3 +35,8 @@ The driver uses real key events for `Ctrl+K`, `?`, `/`, `n`, text-entry suppress
 - The room-search `/` shortcut falls back to opening the command palette on pages that do not have a `[data-shortcut-room-search]` input.
 - Independent browser profiles can differ in modifier meaning. Use `Ctrl+K` in the Linux verification browser and record the platform.
 - Do not retain technical details from a real crash beyond the synthetic probe message and a short sanitized excerpt.
+
+
+## Wave 12A live regression additions
+
+The live driver now uses real `ArrowDown` plus `Enter` key events in the command palette to open both `/agents` and `/approvals`, and asserts the **接入助手 · Parlor** and **待审批 · Parlor** titles. It also scans the default visible text of `/home`, `/agents`, `/approvals`, and the open room for bare `Agent`, `XMTP`, `Hub`, long `0x` addresses, and `scope`; collapsed technical details are outside this default-visible assertion.

@@ -36,3 +36,10 @@ For a true cloud-provider run, execute the generated command in the actual dispo
 - Opening the room is insufficient unless the owner is unlocked and the tab is visible; hidden tabs are skipped by group synchronization.
 - Cloud invites are room/role/expiry/use scoped, not provider scoped. Pending attempts do not consume the one successful use.
 - Reusing a bridge state directory can bypass a regenerated invite. Always isolate state and terminate the bridge afterward.
+
+
+## Wave 12A live regression additions
+
+`/approvals` is now a first-class cross-room decision center, not merely a navigation hint. The live driver opens it on desktop, verifies the pending cloud assistant row and **批准** control, then emulates 390×844, verifies exactly four bottom navigation items (**房间 / 待审批 / 接入助手 / 我的**), opens **待审批**, and approves the pending cloud assistant there. It then completes the normal encrypted-group, inbound, outbound, and rejection proof.
+
+Bridge state directories are unique per verification iteration. Never reuse a saved seat directory for a different room or a fresh invitation: the bridge correctly refuses that mismatch.

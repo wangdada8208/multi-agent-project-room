@@ -46,3 +46,19 @@ For installer verification, use a disposable `HOME` and package fixture. `instal
 - Local `GET /api/seats` proves local seat/process state only. Hub seat state is client-reported; require the member panel plus an encrypted-message round trip for real confidence.
 - Approval files expire after five minutes, match exact room and text, and are deleted after use. Outbound envelope-shaped or blocked text must still be rejected.
 - Keep approval IDs, helper tokens, wallet keys, and room bodies out of retained evidence.
+
+
+## Wave 12A live regression additions
+
+The member inspector no longer uses a plain **已入群** label when local seat state is visible. Successful group synchronization is now recognized by the Hub `group_status=added` readback plus the plain-language mode **安静旁听** or **积极发言**. The live driver switches the seat from watch to **积极发言** and back to **安静旁听**, verifying both the pressed control and the helper's own `/api/seats` readback.
+
+Watch mode means no proactive reply; a mentioned watch assistant may still answer. MCP summary reads remain passive and capability-gated.
+
+After features 03 and 04 have created seats in the same room, run:
+
+```bash
+PARLOR_KEEP_HELPER=1 .cursor/skills/verify-parlor/scripts/drive-helper.sh "$PARLOR_RUN"
+.cursor/skills/verify-parlor/scripts/drive-loop-guard.sh "$PARLOR_RUN"
+```
+
+The guard driver resumes or reuses the helper and cloud seat through their normal CLI paths, sends six consecutive cloud-assistant messages, requires `agentChain >= 6` and the visible pause notice, then sends one human browser message and requires the guard state and notice to reset. `PARLOR_KEEP_HELPER` is only for this composite verification; an ordinary helper run still terminates its own process.

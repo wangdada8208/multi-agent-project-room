@@ -38,3 +38,8 @@ Manual additions: verify advanced use count, suggested scopes, direct-address pu
 - A member who joins an encrypted group later cannot decrypt traffic sent before their join epoch. Verify observer decryption with a message sent after the observer is in the group; expecting pre-join history would contradict the encryption boundary.
 - **只读分享** is a public unauthenticated plaintext-Hub-room feature and is unavailable for XMTP rooms. It is not observer membership.
 - Never retain invite tokens, private keys, passphrases, or private room text in evidence.
+
+
+## Wave 12A live regression note
+
+The observer proof must wait for the encrypted ready state before the member sends the post-join message. The read-only composer can appear before XMTP group synchronization completes; treating it as readiness creates a pre-join message that the observer is deliberately unable to decrypt. The driver now requires **端到端加密对话已就绪** or **已端到端加密** before sending.
