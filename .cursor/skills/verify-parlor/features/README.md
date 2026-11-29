@@ -12,5 +12,6 @@ The launch script supplies seeded room templates and empty accounts and rooms. C
 | [04 Cloud agent and approval](04-cloud-agent-and-approval.md) | Cross-room approvals center, mobile navigation, owner decision, and an XMTP-enabled seat |
 | [05 Team invite and roles](05-team-invite-and-roles.md) | Human invite redemption and role restrictions observed in a second session |
 | [06 Shell shortcuts and recovery](06-shell-shortcuts-and-recovery.md) | Command palette arrow navigation, keyboard help, editable suppression, plain-language copy, dynamic title, and error recovery |
+| [07 Visual accessibility](07-visual-accessibility.md) | Dark semantic surfaces, zero white islands, and 768px tablet navigation with touch-sized rows |
 
 Record each entry point separately with the action, screen or CLI outcome, and state readback. If a precondition is absent, record the attempted path, error, and missing fixture. A pass through one entry point covers only that entry point. Keep sanitized evidence in the run's `evidence/` directory and follow cleanup even after failures.

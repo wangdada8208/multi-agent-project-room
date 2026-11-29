@@ -35,4 +35,4 @@ Preconditions: doctor passes for a new instance. The driver creates a unique `pa
 
 ## Wave 12A live regression note
 
-The automated path now scans any visible `role=alert` for the stable **账号或密码错误** meaning rather than depending on the exact sentence. It writes the generated username to `01-auth-user.json` and compares the SQL projection dynamically. This keeps the proof tied to the current login page's inline error surface instead of stale copy.
+The automated path now scans any visible `role=alert` for the current exact copy **账号或密码错误，请检查后重试**. It writes the generated username to `01-auth-user.json` and compares the SQL projection dynamically. This keeps the proof tied to the current login page's inline error surface instead of stale copy.

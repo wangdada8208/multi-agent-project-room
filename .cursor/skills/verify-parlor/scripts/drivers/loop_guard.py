@@ -30,7 +30,7 @@ def emit(step, result, **extra):
 
 
 def body_has(text):
-    return js(f"document.body.innerText.includes({json.dumps(text)})")
+    return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
 def set_input(selector, value):
@@ -80,7 +80,8 @@ def loop_state(path):
         return {}
 
 
-helper_dir = runtime / "helper"
+helper_runtime = json.loads((proof / "03-helper-runtime.json").read_text())
+helper_dir = Path(helper_runtime["helper_dir"])
 current_room = json.loads((proof / "02-room.json").read_text())["room_id"]
 helper_rows = []
 for seat_file in sorted(helper_dir.glob("seats/*/seat.json")):
@@ -135,8 +136,9 @@ try:
             if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
                 set_input("#xmtp-unlock-confirm", password)
             js("document.querySelector('.unlock-keep input')?.click()")
-            wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes('保存并进入')||b.textContent.includes('解锁')))"), "unlock button", 15)
-            js("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('保存并进入')||b.textContent.includes('解锁')).click()")
+            label = "保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁"
+            wait(lambda: js(f"Boolean([...document.querySelectorAll('form button[type=submit]')].find(b=>b.textContent.trim()==={json.dumps(label)}))"), "unlock submit button", 15)
+            js(f"[...document.querySelectorAll('form button[type=submit]')].find(b=>b.textContent.trim()==={json.dumps(label)}).click()")
         wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready", 60)
 
         prefix = "parlor-guard-" + token + "-"

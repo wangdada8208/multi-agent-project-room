@@ -34,7 +34,7 @@ def evalp(expression):
 
 
 def body_has(text):
-    return js(f"document.body.innerText.includes({json.dumps(text)})")
+    return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
 def click_button(text, exact=False):
@@ -136,7 +136,7 @@ def unlock_current_user(name):
         set_input("#xmtp-unlock-confirm", password)
     click_selector = "document.querySelector('.unlock-keep input')?.click()"
     js(click_selector)
-    click_button("保存并进入" if creating else "解锁")
+    click_button("保存并进入" if creating else "解锁", exact=True)
     wait(lambda: not js("Boolean(document.querySelector('#xmtp-unlock-password'))"), name + " unlock submitted", 45)
 
 
@@ -160,7 +160,7 @@ try:
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", password)
         js("document.querySelector('.unlock-keep input')?.click()")
-        click_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入")
+        click_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入", exact=True)
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready", 60)
     member_invite = generate_invite(True, True, "member")
     member_user = "wave6b_member_" + token_run[-6:]

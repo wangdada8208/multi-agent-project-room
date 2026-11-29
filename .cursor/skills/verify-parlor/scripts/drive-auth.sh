@@ -56,6 +56,11 @@ def fill(element_id, value):
     cdp("Input.insertText", text=value)
 
 
+def click_submit():
+    wait(lambda: js("Boolean(document.querySelector('form button[type=submit]'))"), "auth submit button")
+    js("document.querySelector('form button[type=submit]').click()")
+
+
 def at(path):
     wait(lambda: js("location.pathname + location.search") == path, path)
 
@@ -128,16 +133,16 @@ try:
 
     fill("auth-identifier", username)
     fill("auth-password", "Incorrect-" + password)
-    click("button", "登录")
+    click_submit()
     wait(lambda: js(
-         "[...document.querySelectorAll('[role=alert]')].some(el=>el.textContent.includes('账号或密码错误'))"),
+         "[...document.querySelectorAll('[role=alert]')].some(el=>el.textContent.includes('账号或密码错误，请检查后重试'))"),
          "wrong password alert")
     response("/api/v1/auth/login", 401)
     capture("rejected", "Submit an incorrect password", "Login page shows authentication error",
             {"POST /api/v1/auth/login": 401})
 
     fill("auth-password", password)
-    click("button", "登录")
+    click_submit()
     at("/home")
     wait(lambda: node("heading", "房间"), "rooms heading after login")
     response("/api/v1/auth/login", 200)

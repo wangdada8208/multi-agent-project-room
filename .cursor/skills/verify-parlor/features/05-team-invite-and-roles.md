@@ -11,11 +11,11 @@ An owner can invite a second human into the encrypted room and choose whether th
 
 ## How to get to it (user POV)
 
-- In `/rooms/<roomId>`, select **邀请** in the desktop room header or open the **邀请** tab in the side panel.
+- In `/rooms/<roomId>`, select **邀请** in the desktop room header or open the **邀请** tab in the inspector. On a phone, use the icon accessible as **邀请成员或助手**; the inspector becomes a bottom panel.
 - The simplified creation surface is **创建邀请链接**. Roles are **可以一起聊并带自己的助手** and **只能看**. The main action is **生成并复制邀请链接**. Approval is initially enabled when the panel is open.
 - Existing invitations, use count, scopes, direct-address pull, and **吊销** are behind **高级选项**.
 - In another browser profile, paste the invite link into the address bar. The `/setup` invite paste box is mainly for a zero-room account.
-- Use **打开成员**, the top pending banner, or desktop **待审批** as owner. The current approval button is **批准入房**. Member role details are under **成员权限与加密身份**.
+- Use **打开成员**, the top pending banner, or desktop **待审批** as owner. The in-room approval button is **批准入房**; the cross-room approvals center uses the shorter **批准**. Member role details are under **成员权限与加密身份**.
 
 ## Driving it with browser-harness
 
@@ -36,7 +36,7 @@ Manual additions: verify advanced use count, suggested scopes, direct-address pu
 - Separate tabs in one browser profile share authentication and browser encryption storage. Use independent browser contexts or profiles.
 - Approval itself does not add an XMTP address. The owner browser must be visible, unlocked, and allowed to run its roughly five-second sync loop.
 - A member who joins an encrypted group later cannot decrypt traffic sent before their join epoch. Verify observer decryption with a message sent after the observer is in the group; expecting pre-join history would contradict the encryption boundary.
-- **只读分享** is a public unauthenticated plaintext-Hub-room feature and is unavailable for XMTP rooms. It is not observer membership.
+- **只读分享** is a public unauthenticated plaintext-Hub-room feature and is unavailable for XMTP rooms. It is not observer membership. Observer mode is enforced by the product interface; the underlying XMTP group membership itself does not create a protocol-level read-only role.
 - Never retain invite tokens, private keys, passphrases, or private room text in evidence.
 
 

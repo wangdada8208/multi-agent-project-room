@@ -26,7 +26,7 @@ def emit(step, result, **extra):
 
 
 def body_has(text):
-    return js(f"document.body.innerText.includes({json.dumps(text)})")
+    return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
 def selector_exists(selector):

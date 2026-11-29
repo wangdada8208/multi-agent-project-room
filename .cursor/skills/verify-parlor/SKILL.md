@@ -94,6 +94,8 @@ Use Ctrl+C in the launch terminal if startup failed before `instance.json` appea
 | Team invite journey | `.cursor/skills/verify-parlor/scripts/drive-team.sh "$PARLOR_RUN"` |
 | Loop guard composite journey | `.cursor/skills/verify-parlor/scripts/drive-loop-guard.sh "$PARLOR_RUN"` |
 | Shell shortcut journey | `.cursor/skills/verify-parlor/scripts/drive-shell.sh "$PARLOR_RUN"` |
+| Visual accessibility journey | `.cursor/skills/verify-parlor/scripts/drive-visual-accessibility.sh "$PARLOR_RUN"` |
+| Owner lock-reset recovery journey | `.cursor/skills/verify-parlor/scripts/drive-owner-recovery.sh "$PARLOR_RUN"` |
 | Cleanup | `.cursor/skills/verify-parlor/scripts/stack.py cleanup "$PARLOR_RUN"` |
 
 Use `/maintain-verification-skill` to re-run the map and update its journeys when the product changes.
