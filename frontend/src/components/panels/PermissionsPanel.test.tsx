@@ -1,10 +1,65 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { planMemberRemoval, PermissionsPanel } from "./PermissionsPanel";
+import type { RedemptionWithApplicantIdentity } from "../../hooks/useApprovalCenter";
 import { sanitizeScopes, scopeIsForbidden } from "../../lib/api";
+import {
+  createRoomInvite,
+  listRoomInvites,
+  listRoomRedemptions,
+  type RoomInviteView,
+} from "../../lib/localHelper";
+
+vi.mock("../../lib/localHelper", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../../lib/localHelper")>(),
+  createRoomInvite: vi.fn(),
+  listRoomInvites: vi.fn(),
+  listRoomRedemptions: vi.fn(),
+}));
 
 const ADDR = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const INVITE_TOKEN = "wave15d-secret-token-abcdefgh";
+
+function inviteView(): RoomInviteView {
+  return {
+    token: INVITE_TOKEN,
+    room_id: "room-1",
+    created_by: "owner-1",
+    proposed_scopes: [],
+    expires_at: null,
+    used_at: null,
+    redeemed_by_address: null,
+    max_uses: 1,
+    use_count: 0,
+    requires_approval: true,
+    role: "member",
+    revoked_at: null,
+    created_at: "2026-11-28T12:00:00Z",
+  };
+}
+
+function humanRedemption(overrides: Partial<RedemptionWithApplicantIdentity> = {}): RedemptionWithApplicantIdentity {
+  return {
+    id: "redemption-human-1",
+    token: "invite-human-1",
+    kind: "human",
+    status: "pending",
+    redeemer_user_id: "user-2",
+    redeemer_address: null,
+    agent_user_id: null,
+    seat_id: null,
+    approved_scopes: null,
+    decided_by: null,
+    decided_at: null,
+    deny_reason: null,
+    expires_at: null,
+    created_at: "2026-11-28T12:00:00Z",
+    ...overrides,
+  };
+}
 
 describe("scopeIsForbidden / sanitizeScopes", () => {
   it("rejects every hard-forbidden prefix and the data.export_all scope", () => {
@@ -67,5 +122,120 @@ describe("PermissionsPanel markup", () => {
     host.innerHTML = html;
     const text = host.textContent ?? "";
     expect(text).not.toMatch(/元数据版本|Hub不能放大|scope，如/);
+  });
+});
+
+describe("PermissionsPanel invite link card", () => {
+  let host: HTMLDivElement;
+  let root: Root;
+  let writeText: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    vi.mocked(createRoomInvite).mockReset().mockResolvedValue(inviteView());
+    vi.mocked(listRoomInvites).mockReset().mockResolvedValue([]);
+    vi.mocked(listRoomRedemptions).mockReset().mockResolvedValue([]);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  async function flush(times = 4) {
+    for (let index = 0; index < times; index += 1) {
+      await act(async () => {
+        await Promise.resolve();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    }
+  }
+
+  function buttonWithText(text: string): HTMLButtonElement {
+    const button = Array.from(host.querySelectorAll<HTMLButtonElement>("button"))
+      .find((item) => item.textContent?.includes(text));
+    if (!button) throw new Error(`missing button containing ${text}`);
+    return button;
+  }
+
+  function expectedInviteUrl(): string {
+    return `${window.location.origin}/rooms/room-1?invite=${encodeURIComponent(INVITE_TOKEN)}`;
+  }
+
+  async function renderAndGenerateInvite() {
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="invite" isEncrypted={true} isOwner={true} />);
+    });
+    await flush();
+    await act(async () => {
+      buttonWithText("生成并复制邀请链接").click();
+    });
+    await flush(6);
+  }
+
+  it("shows the real applicant name and username in the owner approval queue", async () => {
+    vi.mocked(listRoomRedemptions).mockResolvedValue([humanRedemption({
+      redeemer_display_name: "林小满",
+      redeemer_username: "joiner_lin",
+    })]);
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" isEncrypted={true} isOwner={true} />);
+    });
+    await flush(6);
+
+    expect(host.textContent).toContain("林小满");
+    expect(host.textContent).toContain("@joiner_lin");
+    expect(host.textContent).not.toContain("invite-human-1");
+  });
+
+  it("hides the full token by default and makes the copied feedback primary", async () => {
+    await renderAndGenerateInvite();
+
+    expect(writeText).toHaveBeenCalledWith(expectedInviteUrl());
+    expect(host.textContent).toContain("专属邀请链接已生成");
+    expect(host.textContent).toContain("已复制，可直接发给对方");
+    expect(host.textContent).toContain("链接尾号");
+    expect(host.textContent).not.toContain(INVITE_TOKEN);
+    expect(buttonWithText("查看完整链接").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("writes the complete usable invite link when the copy button is clicked", async () => {
+    await renderAndGenerateInvite();
+    writeText.mockClear();
+
+    await act(async () => {
+      buttonWithText("再次复制").click();
+    });
+    await flush();
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledWith(expectedInviteUrl());
+  });
+
+  it("shows the full link only after the explicit expand control is used", async () => {
+    await renderAndGenerateInvite();
+    expect(host.textContent).not.toContain(INVITE_TOKEN);
+
+    const toggle = buttonWithText("查看完整链接");
+    await act(async () => {
+      toggle.click();
+    });
+    await flush();
+
+    expect(host.textContent).toContain(expectedInviteUrl());
+    expect(host.textContent).toContain(INVITE_TOKEN);
+    expect(buttonWithText("收起完整链接").getAttribute("aria-expanded")).toBe("true");
   });
 });

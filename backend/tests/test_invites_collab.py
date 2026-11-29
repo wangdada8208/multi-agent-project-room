@@ -204,3 +204,39 @@ async def test_helper_seat_updates_agent_display_name_on_rename(client):
     seats = (await client.get(f"/api/v1/rooms/{room_id}/seats", headers=owner_headers)).json()
     assert len(seats) == 1
     assert seats[0]["agent_display_name"] == "Grok Renamed"
+
+
+@pytest.mark.asyncio
+async def test_owner_pending_queue_shows_real_redeemer_identity(client):
+    owner_headers = await _register(client, "identity_owner", "房主")
+    first_headers = await _register(client, "joiner_lin", "林小满")
+    second_headers = await _register(client, "joiner_asha", "Asha Rao")
+    room_id = await _create_xmtp_room(client, owner_headers)
+
+    invite = await client.post(
+        f"/api/v1/rooms/{room_id}/invites",
+        headers=owner_headers,
+        json={"requires_approval": True, "max_uses": 2, "proposed_scopes": []},
+    )
+    assert invite.status_code == 200, invite.text
+    token = invite.json()["invite"]["token"]
+
+    for headers in (first_headers, second_headers):
+        accepted = await client.post(f"/api/v1/invites/{token}/accept", headers=headers)
+        assert accepted.status_code == 200, accepted.text
+        assert accepted.json()["status"] == "pending"
+
+    queue = await client.get(
+        f"/api/v1/rooms/{room_id}/redemptions?status=pending",
+        headers=owner_headers,
+    )
+    assert queue.status_code == 200, queue.text
+    rows = queue.json()["redemptions"]
+    assert len(rows) == 2
+    identities = {row["redeemer_username"]: row for row in rows}
+    assert identities["joiner_lin"]["redeemer_display_name"] == "林小满"
+    assert identities["joiner_asha"]["redeemer_display_name"] == "Asha Rao"
+    for row in rows:
+        assert row["redeemer_username"] in {"joiner_lin", "joiner_asha"}
+        assert "password_hash" not in row
+        assert "access_token" not in row

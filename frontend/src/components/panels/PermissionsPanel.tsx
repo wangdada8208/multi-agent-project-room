@@ -1,5 +1,6 @@
 import type { usePendingRequests } from "../../hooks/room/usePendingRequests";
 import type { RoomPermissionMember as RoomMember, useRoomData } from "../../hooks/room/useRoomData";
+import { applicantIdentityFrom } from "../../hooks/useApprovalCenter";
 import { ApiError } from "../../lib/apiError";
 import { useState, useEffect, useCallback } from "react";
 import { KeyRound, Link2, Shield, UserPlus, X } from "lucide-react";
@@ -67,6 +68,17 @@ type GeneratedInviteLink = {
   url: string;
   copyState: "copied" | "manual";
 };
+
+export function inviteLinkSummary(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const token = parsed.searchParams.get("invite");
+    const tail = (token ?? parsed.pathname).slice(-4);
+    return tail ? `${parsed.host} · 链接尾号 ${tail}` : parsed.host;
+  } catch {
+    return "邀请链接已生成";
+  }
+}
 
 function houseRulesFromDraft(scopes: RuleScopeDraft[], notes: string): HouseRules {
   const scopeMap: Record<string, HouseRuleDecision> = {};
@@ -146,6 +158,7 @@ export function PermissionsPanel({
   const [invScopeChecks, setInvScopeChecks] = useState<string[]>([]);
   const [invCustomScope, setInvCustomScope] = useState("");
   const [generatedInvite, setGeneratedInvite] = useState<GeneratedInviteLink | null>(null);
+  const [showGeneratedInviteUrl, setShowGeneratedInviteUrl] = useState(false);
   const [creatingLink, setCreatingLink] = useState(false);
   const [linkError, setLinkError] = useState("");
   const [invites, setInvites] = useState<RoomInviteView[]>([]);
@@ -379,6 +392,7 @@ export function PermissionsPanel({
     setCreatingLink(true);
     setLinkError("");
     setGeneratedInvite(null);
+    setShowGeneratedInviteUrl(false);
     try {
       const { kept, dropped } = sanitizeScopes([
         ...invScopeChecks,
@@ -410,6 +424,16 @@ export function PermissionsPanel({
       setLinkError(err instanceof Error ? err.message : "生成邀请链接失败");
     } finally {
       setCreatingLink(false);
+    }
+  }
+
+  async function handleCopyGeneratedInvite() {
+    if (!generatedInvite) return;
+    try {
+      await navigator.clipboard.writeText(generatedInvite.url);
+      setGeneratedInvite((current) => current ? { ...current, copyState: "copied" } : current);
+    } catch {
+      setGeneratedInvite((current) => current ? { ...current, copyState: "manual" } : current);
     }
   }
 
@@ -607,29 +631,61 @@ export function PermissionsPanel({
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 6,
-                padding: "9px 10px",
-                borderRadius: 9,
+                gap: 8,
+                padding: "10px",
+                borderRadius: 10,
                 background: "var(--bg-surface)",
-                border: "1px solid var(--border-1)",
+                border: generatedInvite.copyState === "copied" ? "1px solid var(--ok-border)" : "1px solid var(--border-1)",
               }}
             >
-              <span style={{ fontSize: 12, color: generatedInvite.copyState === "copied" ? "var(--ok)" : "var(--text-1)" }}>
-                {generatedInvite.copyState === "copied" ? "邀请链接已复制" : "邀请链接已生成，请复制"}
-              </span>
-              <code
-                style={{
-                  fontSize: 11.5,
-                  color: "var(--text-1)",
-                  wordBreak: "break-all",
-                  lineHeight: 1.45,
-                }}
-              >
-                {generatedInvite.url}
-              </code>
-              <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <CopyButton text={generatedInvite.url} label={generatedInvite.copyState === "copied" ? "再次复制" : "复制邀请链接"} />
+              <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                <strong style={{ fontSize: 12.5, color: "var(--text-1)" }}>专属邀请链接已生成</strong>
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: generatedInvite.copyState === "copied" ? 600 : 500,
+                    color: generatedInvite.copyState === "copied" ? "var(--ok)" : "var(--text-2)",
+                  }}
+                >
+                  {generatedInvite.copyState === "copied" ? "邀请链接已复制，可直接发给对方" : "复制后可直接发给对方"}
+                </span>
+                <small style={{ fontSize: 11.5, color: "var(--text-3)" }}>
+                  {inviteLinkSummary(generatedInvite.url)}
+                </small>
               </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => void handleCopyGeneratedInvite()}
+                style={{ width: "100%", fontSize: 11.5, padding: "5px 10px" }}
+              >
+                {generatedInvite.copyState === "copied" ? "再次复制" : "复制邀请链接"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                aria-expanded={showGeneratedInviteUrl}
+                onClick={() => setShowGeneratedInviteUrl((current) => !current)}
+                style={{ alignSelf: "flex-start", fontSize: 11, padding: "2px 6px" }}
+              >
+                {showGeneratedInviteUrl ? "收起完整链接" : "查看完整链接"}
+              </button>
+              {showGeneratedInviteUrl && (
+                <code
+                  style={{
+                    fontSize: 11.5,
+                    color: "var(--text-1)",
+                    overflowWrap: "anywhere",
+                    lineHeight: 1.45,
+                    padding: "7px 8px",
+                    borderRadius: 7,
+                    background: "var(--bg-canvas)",
+                    border: "1px solid var(--border-1)",
+                  }}
+                >
+                  {generatedInvite.url}
+                </code>
+              )}
             </div>
           )}
 
@@ -814,53 +870,63 @@ export function PermissionsPanel({
           <strong style={{ fontSize: 13, color: "var(--text-1)" }}>
             待审批的入群申请 ({redemptions.length})
           </strong>
-          {redemptions.map((red) => (
-            <div
-              key={red.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: 12,
-                color: "var(--text-1)",
-                flexWrap: "wrap",
-              }}
-            >
-              <span
-                className="trust-badge"
-                style={{ marginLeft: 0, border: "1px solid var(--border-2)" }}
+          {redemptions.map((red) => {
+            const applicant = red.kind === "human" ? applicantIdentityFrom(red) : null;
+            const applicantName = red.kind === "agent" && "displayName" in red && typeof red.displayName === "string"
+              ? red.displayName
+              : red.kind === "agent" ? "云端助手" : applicant?.name ?? "协作者";
+            return (
+              <div
+                key={red.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  fontSize: 12,
+                  color: "var(--text-1)",
+                  flexWrap: "wrap",
+                }}
               >
-                {red.kind === "agent" ? "云端助手" : "真人"}
-              </span>
-              <code style={{ fontFamily: "var(--font-mono-compact)", fontSize: 11 }}>
-                {red.kind === "agent" && "displayName" in red && typeof red.displayName === "string"
-                  ? red.displayName : red.kind === "agent" ? "云端助手" : "协作者"}
-              </code>
-              <span style={{ color: "var(--text-2)", fontSize: 11 }}>
-                {red.created_at ? new Date(red.created_at).toLocaleString() : ""}
-              </span>
-              <div style={{ display: "flex", gap: 6, marginLeft: "auto" }}>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  disabled={redemptionBusyId === red.id}
-                  onClick={() => void handleDecideRedemption(red, "approve")}
-                  style={{ fontSize: 11, padding: "2px 10px" }}
+                <span
+                  className="trust-badge"
+                  style={{ marginLeft: 0, border: "1px solid var(--border-2)" }}
                 >
-                  批准
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  disabled={redemptionBusyId === red.id}
-                  onClick={() => void handleDecideRedemption(red, "deny")}
-                  style={{ fontSize: 11, padding: "2px 10px" }}
-                >
-                  拒绝
-                </button>
+                  {red.kind === "agent" ? "云端助手" : "真人"}
+                </span>
+                <span style={{ fontSize: 12, fontWeight: 600 }}>
+                  {applicantName}
+                </span>
+                {applicant?.username && (
+                  <span style={{ color: "var(--text-2)", fontSize: 11 }}>
+                    @{applicant.username}
+                  </span>
+                )}
+                <span style={{ color: "var(--text-2)", fontSize: 11 }}>
+                  {red.created_at ? new Date(red.created_at).toLocaleString() : ""}
+                </span>
+                <div style={{ display: "flex", gap: 6, marginLeft: "auto" }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={redemptionBusyId === red.id}
+                    onClick={() => void handleDecideRedemption(red, "approve")}
+                    style={{ fontSize: 11, padding: "2px 10px" }}
+                  >
+                    批准
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    disabled={redemptionBusyId === red.id}
+                    onClick={() => void handleDecideRedemption(red, "deny")}
+                    style={{ fontSize: 11, padding: "2px 10px" }}
+                  >
+                    拒绝
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           {redemptionError && <p className="panel-error">{redemptionError}</p>}
         </div>
       )}
