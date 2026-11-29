@@ -3,7 +3,9 @@ import { useState } from "react";
 import type { HubSeatView, SeatViewLocal } from "../../../lib/localHelper";
 import type { PendingRequest } from "../../../lib/domain/pendingRequests";
 import type { useSeatActions } from "../../../hooks/room/useSeatActions";
+import type { SeatWorkState, SeatWorkStateView } from "../../../lib/seatWorkStates";
 import { PermissionsPanel, type PermissionsPanelProps } from "../../panels/PermissionsPanel";
+import { AssistantQuickStart } from "../AssistantQuickStart";
 import { Avatar } from "../../ui/Avatar";
 import { ConfirmInline } from "../../ui/ConfirmInline";
 import { IconButton } from "../../ui/IconButton";
@@ -12,6 +14,11 @@ import { RequestActions, type PendingActions } from "../PendingRequestBanner";
 
 type SeatActions = ReturnType<typeof useSeatActions>;
 const isCloud = (seat: HubSeatView) => seat.source === "invite" || seat.kind === "cloud-agent";
+const WORK_STATE_META: Record<Exclude<SeatWorkState, "idle">, { label: string; tone: "neutral" | "ok" | "warn" }> = {
+  working: { label: "正在干活", tone: "neutral" },
+  blocked: { label: "卡住了等你", tone: "warn" },
+  needs_review: { label: "做完了等你验收", tone: "ok" },
+};
 
 function seatStatus(seat: HubSeatView, localSeat: SeatViewLocal | undefined) {
   const paused = Boolean(seat.paused_at || localSeat?.pausedAt);
@@ -27,12 +34,15 @@ function seatStatus(seat: HubSeatView, localSeat: SeatViewLocal | undefined) {
   return { paused, pending, label: "已入群", hint: "发言状态请在接入这台助手的电脑上查看" };
 }
 
-function SeatRow({ seat, localSeat, actions, editable, source }: {
+function SeatRow({ seat, localSeat, actions, editable, source, workStateView, workStateUpdating, onMarkWorkIdle }: {
   seat: HubSeatView;
   localSeat?: SeatViewLocal;
   actions: SeatActions;
   editable: boolean;
   source?: string;
+  workStateView?: SeatWorkStateView;
+  workStateUpdating?: boolean;
+  onMarkWorkIdle?: (seatId: string) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const status = seatStatus(seat, localSeat);
@@ -40,13 +50,30 @@ function SeatRow({ seat, localSeat, actions, editable, source }: {
   const changingMode = actions.modeChangingId === seat.seat_id;
   const busy = Boolean(actions.removingId || actions.pausingId || actions.modeChangingId);
   const canSwitchMode = editable && !status.paused && Boolean(localSeat);
-  return <article className={`wb-seat${status.paused ? " wb-seat--paused" : ""}`}>
+  const workState = workStateView?.workState;
+  const workMeta = workState && workState !== "idle" ? WORK_STATE_META[workState] : undefined;
+  const canMarkIdle = editable && Boolean(onMarkWorkIdle) && (workState === "blocked" || workState === "needs_review");
+  return <article className={`wb-seat${status.paused ? " wb-seat--paused" : ""}${canMarkIdle ? " wb-seat--has-review" : ""}`}>
     <Avatar actor={isCloud(seat) ? "cloud" : "local"} name={seat.agent_display_name} size="sm" />
     <div className="wb-seat__info">
-      <strong title={seat.agent_display_name}>{seat.agent_display_name}</strong>
+      <strong title={seat.agent_display_name}>
+        {seat.agent_display_name}
+        {workMeta && <Tag tone={workMeta.tone} className="wb-work-badge">{workMeta.label}</Tag>}
+      </strong>
       <small>{status.label} · {status.hint}{source ? ` · ${source}` : ""}</small>
       {localSeat?.loopGuardPaused && <small className="wb-seat__guard">
         连续助手对话已达 {localSeat.consecutiveAgentTurns ?? localSeat.loopGuardLimit ?? 6} 轮，已自动暂停发言
+      </small>}
+      {canMarkIdle && <small className="wb-seat__work-action">
+        <button
+          type="button"
+          className="ui-button ui-button--secondary ui-button--sm wb-seat__review"
+          disabled={workStateUpdating || busy}
+          aria-label={workState === "needs_review" ? `确认 ${seat.agent_display_name} 已完成` : `恢复 ${seat.agent_display_name} 空闲`}
+          onClick={() => onMarkWorkIdle?.(seat.seat_id)}
+        >
+          {workStateUpdating ? "更新中…" : workState === "needs_review" ? "已验收" : "恢复空闲"}
+        </button>
       </small>}
     </div>
     {canSwitchMode && <div className="wb-seat-mode" role="group" aria-label={`${seat.agent_display_name}的发言状态`}>
@@ -71,7 +98,7 @@ function SeatRow({ seat, localSeat, actions, editable, source }: {
   </article>;
 }
 
-export function MembersTab({ requests, requestActions, seats, localSeats = [], seatActions, permissions, currentUserId, online, onInvite }: {
+export function MembersTab({ requests, requestActions, seats, localSeats = [], seatActions, permissions, currentUserId, online, onInvite, seatWorkStates, updatingWorkSeatId, workStateError, onMarkWorkIdle, onPrefill }: {
   requests: readonly PendingRequest[];
   requestActions: PendingActions;
   seats: readonly HubSeatView[];
@@ -81,6 +108,11 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
   currentUserId?: string;
   online: ReadonlySet<string>;
   onInvite: () => void;
+  seatWorkStates?: ReadonlyMap<string, SeatWorkStateView>;
+  updatingWorkSeatId?: string | null;
+  workStateError?: string;
+  onMarkWorkIdle?: (seatId: string) => void;
+  onPrefill?: (text: string) => void;
 }) {
   const members = permissions.permissionsQuery?.data?.members?.filter((member) => member.user_type !== "agent") ?? [];
   const activeSeats = seats.filter((seat) => seat.group_status !== "removed");
@@ -91,6 +123,8 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
       <strong>助手已暂时停止主动发言</strong>
       <span>连续助手对话已达 6 轮。你发任意消息即可恢复。</span>
     </section>}
+    {workStateError && <p className="wb-error" role="alert">{workStateError}</p>}
+    <AssistantQuickStart seats={activeSeats} roomId={permissions.roomId} onCommand={onPrefill} />
     {requests.length > 0 && <section>
       <h3>待审批 <span className="workbench-count">{requests.length}</span></h3>
       {requests.map((request) => <article className="wb-seat wb-seat--pending" key={request.id}>
@@ -122,7 +156,10 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
         <h3><Icon size={13} />{label} <span>{entries.length}</span></h3>
         {entries.map((seat) => <SeatRow key={seat.seat_id} seat={seat} localSeat={localBySeatId.get(seat.seat_id)} actions={seatActions}
           editable={Boolean(permissions.isOwner || seat.owner_user_id === currentUserId)}
-          source={seat.owner_user_id === currentUserId ? "由你接入" : members.find((member) => member.user_id === seat.owner_user_id)?.display_name} />)}
+          source={seat.owner_user_id === currentUserId ? "由你接入" : members.find((member) => member.user_id === seat.owner_user_id)?.display_name}
+          workStateView={seatWorkStates?.get(seat.seat_id)}
+          workStateUpdating={updatingWorkSeatId === seat.seat_id}
+          onMarkWorkIdle={permissions.isOwner ? onMarkWorkIdle : undefined} />)}
         {entries.length === 0 && <p className="wb-muted">暂无助手</p>}
       </section>
     ))}
