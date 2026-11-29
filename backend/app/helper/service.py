@@ -34,6 +34,7 @@ from app.agent.identity import comparison_identity
 from app.permissions.service import require_role
 from app.core.security import create_access_token
 from app.core.timestamps import as_utc
+from app.helper import work_state as work_state_store
 from app.helper.models import AgentSeat, HelperCode, HelperDevice
 from app.helper.schemas import (
     AgentSeatStatus,
@@ -386,6 +387,100 @@ async def list_seat_peers(db: AsyncSession, user: User, room_id: str) -> list[Se
                      source=seat.source,
                      paused_at=as_utc(seat.paused_at).isoformat() if seat.paused_at else None)
             for seat, display_name in rows]
+
+
+async def _seat_in_room(db: AsyncSession, room_id: str, seat_id: str) -> AgentSeat:
+    seat = await db.get(AgentSeat, seat_id)
+    if seat is None or seat.room_id != room_id:
+        raise HTTPException(404, "Seat not found")
+    return seat
+
+
+async def set_seat_work_state_by_user(db: AsyncSession, user: User, room_id: str, seat_id: str,
+                                      state: work_state_store.WorkState) -> None:
+    """Room owner or the seat's human owner may set this ephemeral state."""
+    seat = await _seat_in_room(db, room_id, seat_id)
+    await require_role(room_id, user, db, min_role="member")
+    if not await _can_manage_seat(db, seat, user):
+        raise HTTPException(403, "Requires seat owner or room owner")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    await work_state_store.set_seat_work_state(room_id, seat_id, state)
+
+
+async def set_seat_work_state_by_helper(db: AsyncSession, helper: HelperDevice, room_id: str, seat_id: str,
+                                        state: work_state_store.WorkState) -> None:
+    """Only the helper row bound to this seat may report through a helper token."""
+    seat = await _seat_in_room(db, room_id, seat_id)
+    owner = await db.get(User, helper.owner_user_id, populate_existing=True)
+    if owner is None or not owner.is_active:
+        raise HTTPException(403, "Seat owner unavailable")
+    await require_role(room_id, owner, db, min_role="member")
+    if seat.helper_id != helper.id:
+        raise HTTPException(404, "Seat not found")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    await work_state_store.set_seat_work_state(room_id, seat_id, state)
+
+
+def _seat_work_state_view(seat_id: str, record: work_state_store.SeatWorkStateRecord) -> work_state_store.SeatWorkStateView:
+    updated_at = None
+    if record.updated_at is not None:
+        updated_at = datetime.fromtimestamp(record.updated_at / 1_000_000_000, timezone.utc).isoformat()
+    return work_state_store.SeatWorkStateView(
+        seat_id=seat_id,
+        work_state=record.work_state,
+        updated_at=updated_at,
+    )
+
+
+async def list_seat_work_states(db: AsyncSession, user: User, room_id: str) -> list[work_state_store.SeatWorkStateView]:
+    """Room members (member/owner, not viewers) read every seat's ephemeral state."""
+    await require_role(room_id, user, db, min_role="member")
+    seats = (await db.execute(select(AgentSeat).where(
+        AgentSeat.room_id == room_id,
+    ).order_by(AgentSeat.created_at, AgentSeat.id))).scalars().all()
+    seat_ids = [seat.id for seat in seats]
+    records = await work_state_store.get_room_seat_work_states(room_id, seat_ids)
+    idle = work_state_store.SeatWorkStateRecord("idle", None)
+    return [
+        _seat_work_state_view(seat.id, idle if seat.removed_at is not None else records[seat.id])
+        for seat in seats
+    ]
+
+
+async def seat_work_state_summary(db: AsyncSession, user: User) -> work_state_store.WorkStateSummary:
+    """Cross-room counts over rooms where this user is member/owner (never viewer)."""
+    room_ids = list((await db.execute(
+        select(RoomPermission.room_id)
+        .join(Room, Room.id == RoomPermission.room_id)
+        .where(
+            RoomPermission.user_id == user.id,
+            RoomPermission.role.in_(("owner", "member")),
+            Room.is_active == True,  # noqa: E712
+        )
+        .order_by(RoomPermission.room_id))).scalars().all())
+    if not room_ids:
+        return work_state_store.WorkStateSummary(working=0, blocked=0, needs_review=0)
+
+    seat_rows = (await db.execute(
+        select(AgentSeat.room_id, AgentSeat.id)
+        .where(AgentSeat.room_id.in_(room_ids), AgentSeat.removed_at.is_(None))
+    )).all()
+    seat_ids_by_room: dict[str, list[str]] = defaultdict(list)
+    for seat_room_id, seat_id in seat_rows:
+        seat_ids_by_room[seat_room_id].append(seat_id)
+
+    counts = {"working": 0, "blocked": 0, "needs_review": 0}
+    for seat_room_id in room_ids:
+        seat_ids = seat_ids_by_room.get(seat_room_id, [])
+        if not seat_ids:
+            continue
+        records = await work_state_store.get_room_seat_work_states(seat_room_id, seat_ids)
+        for record in records.values():
+            if record.work_state in counts:
+                counts[record.work_state] += 1
+    return work_state_store.WorkStateSummary(**counts)
 
 
 async def mark_group_added(db: AsyncSession, user: User, room_id: str, seat_id: str) -> None:
