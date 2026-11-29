@@ -162,7 +162,7 @@ def read_path(room_id):
 
 
 @pytest.mark.asyncio
-async def test_four_states_roundtrip_and_idle_deletes_redis_key(client, room_setup, fake_redis):
+async def test_four_states_roundtrip_and_idle_writes_a_tombstone(client, room_setup, fake_redis):
     paired = await paired_helper(client, room_setup.owner)
     grant = await create_local_seat(client, paired, room_setup.room.id)
     path = write_path(room_setup.room.id, grant["seat_id"])
@@ -186,7 +186,9 @@ async def test_four_states_roundtrip_and_idle_deletes_redis_key(client, room_set
     states = (await client.get(read_path(room_setup.room.id), headers=headers(room_setup.member))).json()
     assert states[0]["work_state"] == "idle"
     assert states[0]["updated_at"] is None
-    assert key not in fake_redis.data
+    stored = json.loads(fake_redis.data[key])
+    assert stored["work_state"] == "idle"
+    assert isinstance(stored["updated_at"], int)
 
 
 @pytest.mark.asyncio
@@ -353,17 +355,17 @@ async def test_redis_outage_uses_memory_and_recovers_without_resurrecting_idle(f
     degraded = await work_state.get_room_seat_work_states("room-r", ["seat-r"])
     assert degraded["seat-r"].work_state == "blocked"
 
-    # Deleting while Redis is down must suppress the older Redis value after recovery.
+    # Writing idle while Redis is down must suppress the older Redis value after recovery.
     await work_state.set_seat_work_state("room-r", "seat-r", "idle")
     fake_redis.fail = False
     recovered_idle = await work_state.get_room_seat_work_states("room-r", ["seat-r"])
     assert recovered_idle["seat-r"].work_state == "idle"
-    assert key not in fake_redis.data
+    assert json.loads(fake_redis.data[key])["work_state"] == "idle"
 
     # A write made only to memory during an outage is written back after recovery.
     fake_redis.fail = True
     await work_state.set_seat_work_state("room-r", "seat-r", "needs_review")
-    assert key not in fake_redis.data
+    assert json.loads(fake_redis.data[key])["work_state"] == "idle"
     fake_redis.fail = False
     recovered = await work_state.get_room_seat_work_states("room-r", ["seat-r"])
     assert recovered["seat-r"].work_state == "needs_review"

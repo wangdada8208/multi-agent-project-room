@@ -32,6 +32,23 @@ _STATE_CLOSED = "closed"
 _STATE_OPEN = "open"
 _STATE_HALF_OPEN = "half-open"
 
+# Compare updated_at as a digit string: time_ns exceeds Lua's exact integer range.
+_WRITE_IF_NEWER_LUA = """
+local current = redis.call('GET', KEYS[1])
+if current then
+  local remote_updated_at = string.match(current, '"updated_at":(%d+)')
+  local candidate_updated_at = ARGV[1]
+  if remote_updated_at then
+    if #remote_updated_at > #candidate_updated_at
+      or (#remote_updated_at == #candidate_updated_at and remote_updated_at > candidate_updated_at) then
+      return 0
+    end
+  end
+end
+redis.call('SET', KEYS[1], ARGV[2], 'EX', tonumber(ARGV[3]))
+return 1
+"""
+
 
 class WorkStateUpdate(BaseModel):
     """Write payload. extra='forbid' is part of the zero-plaintext contract."""
@@ -228,11 +245,26 @@ def _decode_key(raw: object) -> str | None:
     return raw if isinstance(raw, str) else None
 
 
-async def _write_entry_to_redis(client: Any, key: str, record: _StoredRecord, now_ns: int) -> None:
-    if record.work_state == "idle":
-        await client.delete(key)
-        return
-    await client.set(key, _serialize(record), ex=_remaining_ttl_seconds(record, now_ns))
+async def _write_entry_to_redis(client: Any, key: str, record: _StoredRecord, now_ns: int) -> bool:
+    serialized = _serialize(record)
+    ttl = _remaining_ttl_seconds(record, now_ns)
+    eval_script = getattr(client, "eval", None)
+    if callable(eval_script):
+        result = await eval_script(
+            _WRITE_IF_NEWER_LUA,
+            1,
+            key,
+            str(record.updated_at),
+            serialized,
+            ttl,
+        )
+        return bool(result)
+
+    remote = _parse_stored(await client.get(key))
+    if remote is not None and _is_live(remote, now_ns) and remote.updated_at > record.updated_at:
+        return False
+    await client.set(key, serialized, ex=ttl)
+    return True
 
 
 async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None:
@@ -254,13 +286,15 @@ async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None
         if remote is not None and _is_live(remote, now_ns) and remote.updated_at > mirrored.updated_at:
             _fallback[key] = replace(remote, dirty=False)
             continue
-        await _write_entry_to_redis(client, key, mirrored, now_ns)
+        written = await _write_entry_to_redis(client, key, mirrored, now_ns)
         current = _mirror_live(key, now_ns)
         if current == mirrored:
-            if mirrored.work_state == "idle":
-                _fallback.pop(key, None)
-            else:
+            if written:
                 _fallback[key] = replace(mirrored, dirty=False)
+                continue
+            remote = _parse_stored(await client.get(key))
+            if remote is not None and _is_live(remote, now_ns):
+                _fallback[key] = replace(remote, dirty=False)
 
 
 def _select_record(
@@ -288,7 +322,7 @@ def _select_record(
 
 
 async def set_seat_work_state(room_id: str, seat_id: str, work_state: WorkState) -> None:
-    """Write one state.  ``idle`` deletes the Redis key and leaves no public trace."""
+    """Write one state; public reads still map every idle tombstone to plain idle."""
     state = _validate_work_state(work_state)
     now_ns = _now_ns()
     key = _key(room_id, seat_id)
@@ -299,16 +333,20 @@ async def set_seat_work_state(room_id: str, seat_id: str, work_state: WorkState)
     if client is None:
         return
     try:
-        await _write_entry_to_redis(client, key, record, now_ns)
+        written = await _write_entry_to_redis(client, key, record, now_ns)
+        if not written:
+            remote = _parse_stored(await client.get(key))
+            if remote is not None and _is_live(remote, now_ns):
+                current = _mirror_live(key, _now_ns())
+                if current == record:
+                    _fallback[key] = replace(remote, dirty=False)
+            return
     except Exception:
         await _trip_breaker_async(client)
         return
     current = _mirror_live(key, _now_ns())
     if current == record:
-        if state == "idle":
-            _fallback.pop(key, None)
-        else:
-            _fallback[key] = replace(record, dirty=False)
+        _fallback[key] = replace(record, dirty=False)
 
 
 async def get_room_seat_work_states(room_id: str, seat_ids: list[str]) -> dict[str, SeatWorkStateRecord]:

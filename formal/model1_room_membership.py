@@ -8,9 +8,10 @@ Grounding (real code, commit 2d1bef3):
   at 1272-1290; revocation cascades pending rows at 477-488.
 - Membership is the Hub access key: backend/app/permissions/service.py:29-38;
   seats and member reads use backend/app/helper/service.py:352-389 and 437-449.
-- Owner survival is only a read-then-write count before role change/removal:
-  backend/app/api/permissions.py:122-131 and 163-185.  There is no conditional
-  UPDATE or database constraint serializing concurrent demotions of two owners.
+- Owner survival locks the parent Room row before the count and role change or
+  removal: backend/app/api/permissions.py:24-33, 135-143 and 177-185.  On
+  PostgreSQL that SELECT ... FOR UPDATE serializes concurrent owner transitions
+  until each transaction commits or rolls back.
 - Frontend honors group-before-Hub removal for a bound XMTP address:
   frontend/src/components/panels/PermissionsPanel.tsx:299-350, but the backend
   DELETE endpoint itself only documents that caller duty at
@@ -113,17 +114,25 @@ def successors(state: State, *, mutate: bool = False) -> Iterable[tuple[str, Sta
             "removed" if seat == "live" else seat, in_group,
         )
 
-    # Concurrent demotions are explicitly non-atomic in the real endpoint:
-    # each transaction first reads COUNT(*) and only later writes its target.
-    # A boolean means "this actor has already read a snapshot count > 1".
+    # In the real endpoint the parent room row lock makes the count+write one
+    # serialized critical section.  Mutation removes that lock and returns to
+    # the old snapshot interleaving: a boolean means "this actor has already
+    # read a snapshot count > 1 but has not committed yet".
     for index, actor in enumerate(OWNERS):
         target = 1 - index
+        if not mutate:
+            if roles[index] == "owner" and roles[target] == "owner" and owner_count(state) > 1:
+                new_roles = list(roles)
+                new_roles[target] = "member"
+                yield f"{actor} demotes the other owner inside the room-row lock", (
+                    invite, redemption, uses, tuple(new_roles), demoting, joiner_role, seat, in_group,
+                )
+            continue
         if roles[index] == "owner" and roles[target] == "owner" and not demoting[index]:
-            read_allows = owner_count(state) > 1 or mutate
-            if read_allows:
+            if owner_count(state) > 1:
                 new_demoting = list(demoting)
                 new_demoting[index] = True
-                yield f"{actor} reads owner count before demoting the other owner", (
+                yield f"mutation: {actor} reads owner count without the room-row lock", (
                     invite, redemption, uses, roles, tuple(new_demoting), joiner_role, seat, in_group,
                 )
         if demoting[index] and roles[target] == "owner":
@@ -131,7 +140,7 @@ def successors(state: State, *, mutate: bool = False) -> Iterable[tuple[str, Sta
             new_roles[target] = "member"
             new_demoting = list(demoting)
             new_demoting[index] = False
-            yield f"{actor} commits the demotion using its earlier snapshot", (
+            yield f"mutation: {actor} commits the demotion using its earlier snapshot", (
                 invite, redemption, uses, tuple(new_roles), tuple(new_demoting), joiner_role, seat, in_group,
             )
 
@@ -170,7 +179,7 @@ def run_checks(*, mutate: bool = False):
         (
             "at least one room owner always remains",
             owner_survival,
-            "counterexample",
+            "counterexample" if mutate else "proved",
         ),
         (
             "a removed member is never left inside the encrypted group",
