@@ -116,6 +116,7 @@ export function AgentKinds() {
             <div className="lp-feature__copy">
               <h2>本地和云端，在一个房间配合</h2>
               <p>电脑端助手在你的电脑上运行，代码、密钥和命令都不离开电脑。</p>
+              <p>不用逐个点开窗口问进度，房间里能看清谁在做、谁等你批准、谁已经完成。</p>
               <p>云端助手在云端运行，手机上也能批准和跟进。</p>
               <a href="/agents.txt" target="_blank" rel="noreferrer">
                 了解加密方式 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />

@@ -137,3 +137,125 @@
   .wb-command { font-size: 11.5px; }
   .wb-local-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---- Detected local assistants ---- */
+.wb-discovered {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-1);
+}
+
+.wb-discovered__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wb-discovered__icon,
+.wb-discovered__product-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--r-md);
+  color: var(--actor-local);
+  background: var(--actor-local-bg);
+}
+
+.wb-discovered__icon {
+  width: 34px;
+  height: 34px;
+}
+
+.wb-discovered__product-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.wb-discovered__head > div {
+  min-width: 0;
+}
+
+.wb-discovered h2 {
+  color: var(--text-1);
+  font-size: 15.5px;
+  line-height: 22px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.wb-discovered__head p {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.wb-discovered__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wb-discovered__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--bg-canvas);
+}
+
+.wb-discovered__copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.wb-discovered__copy strong {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 13.5px;
+  line-height: 19px;
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-discovered__copy small {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-discovered__row .ui-button {
+  flex: none;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .wb-discovered {
+    padding: 12px;
+  }
+  .wb-discovered__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wb-discovered__row {
+    min-height: 56px;
+  }
+  .wb-discovered__row .ui-button {
+    min-height: 44px;
+  }
+}

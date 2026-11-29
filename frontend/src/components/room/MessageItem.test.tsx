@@ -58,6 +58,28 @@ describe("MessageItem", () => {
     }
   });
 
+
+  it("renders legacy English room join events in plain Chinese", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(<MessageItem message={fixture("A participant joined the room.", {
+        sender_id: "system",
+        sender_type: "system",
+        msg_type: "system",
+      })} />));
+      expect(host.textContent).toContain("有新成员加入了房间");
+      expect(host.textContent).not.toContain("A participant joined the room.");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("copies the plain message text and shows copied feedback for 1.5 seconds", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
