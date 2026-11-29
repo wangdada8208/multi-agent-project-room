@@ -468,9 +468,11 @@ export async function startMember(): Promise<void> {
     try {
       const result = await approveConsent(id, actionDeps);
       if (wasPending) {
-        emitSeatWorkState(
-          result.ok && !executionBlocked() ? (consentWorkState() ?? "needs_review") : (consentWorkState() ?? "blocked")
-        );
+        if (result.ok && executionBlocked()) {
+          emitSeatWorkState("blocked");
+        } else {
+          emitSeatWorkState(consentWorkState() ?? (result.ok ? "needs_review" : "blocked"));
+        }
       }
       return result;
     } catch (err) {
