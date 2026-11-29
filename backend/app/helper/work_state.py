@@ -255,11 +255,11 @@ async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None
             _fallback[key] = replace(remote, dirty=False)
             continue
         await _write_entry_to_redis(client, key, mirrored, now_ns)
-        if mirrored.work_state == "idle":
-            _fallback.pop(key, None)
-        else:
-            current = _mirror_live(key, now_ns)
-            if current == mirrored:
+        current = _mirror_live(key, now_ns)
+        if current == mirrored:
+            if mirrored.work_state == "idle":
+                _fallback.pop(key, None)
+            else:
                 _fallback[key] = replace(mirrored, dirty=False)
 
 
