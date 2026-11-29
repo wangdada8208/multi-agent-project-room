@@ -113,6 +113,23 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     envKeys: ["CURSOR_API_KEY"],
   },
   {
+    // devin --print "msg"（官方命令参考：--print/-p 为非交互模式，--model 选模型）。
+    key: "devin",
+    displayName: "Devin",
+    binaries: ["devin"],
+    versionArgs: ["--version"],
+    // 只看文件存在性；新版/旧版配置目录各留一个保守凭证标记，缺失时如实标未知。
+    loginMarkers: [
+      { path: ".config/devin/credentials", minBytes: 8 },
+      { path: ".config/devin/auth.json", minBytes: 8 },
+      { path: ".config/cognition/credentials", minBytes: 8 },
+    ],
+    argvPrefix: ["--print"],
+    promptVia: "argv",
+    modelFlag: "--model",
+    envKeys: ["DEVIN_API_KEY", "DEVIN_MODEL", "DEVIN_PERMISSION_MODE", "WINDSURF_API_KEY"],
+  },
+  {
     // droid exec "msg"（-o text、-m model）
     key: "droid",
     displayName: "Factory Droid",

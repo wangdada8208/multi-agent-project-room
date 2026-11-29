@@ -6,6 +6,7 @@ import { HubError, type HubClient } from "./hubClient.ts";
 import type { SeatStore, SeatSupervisor } from "./seats.ts";
 import type {
   CreateSeatRequest,
+  DetectedAssistant,
   HelperConfig,
   LocalAgent,
   SeatRecord,
@@ -25,6 +26,7 @@ export const HELPER_BIND = "127.0.0.1";
  * | GET  /                      | page          | 本机页面（列出 Agent、选房间、一键加入） |
  * | GET  /api/hello             | public-read   | {app:"mapr-helper", version, paired, hub_origin, owner_display_name} |
  * | GET  /api/agents            | owner-read    | LocalAgent[] |
+ * | GET  /api/detected-assistants | owner-read  | {detected_assistants, detected_count}（无路径） |
  * | GET  /api/rooms             | owner-read    | 代理 Hub 的 listRooms |
  * | GET  /api/seats             | owner-read    | SeatView[] |
  * | POST /api/pair              | owner-write   | {code} → 与 Hub 配对，写 helper.json |
@@ -151,6 +153,8 @@ export interface HelperServerDeps {
   hub: () => HubClient | null;
   agents: () => Promise<LocalAgent[]>;
   rescan: () => Promise<LocalAgent[]>;
+  /** 固定目录的只读探测结果；实现必须不含路径、主目录或环境变量。 */
+  detectedAssistants: () => Promise<DetectedAssistant[]>;
   store: SeatStore;
   supervisor: SeatSupervisor;
   /**
@@ -399,7 +403,10 @@ function decodeSegment(raw: string): string {
 function classify(method: string, pathname: string): RequestClass | "seat-write" | null {
   if (method === "GET" && pathname === "/") return "page";
   if (method === "GET" && pathname === "/api/hello") return "public-read";
-  if (method === "GET" && (pathname === "/api/agents" || pathname === "/api/rooms" || pathname === "/api/seats")) {
+  if (
+    method === "GET" &&
+    (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/rooms" || pathname === "/api/seats")
+  ) {
     return "owner-read";
   }
   if (
@@ -1849,6 +1856,14 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
       }
       if (method === "GET" && url.pathname === "/api/agents") {
         send(200, await deps.agents());
+        return;
+      }
+      if (method === "GET" && url.pathname === "/api/detected-assistants") {
+        const detectedAssistants = await deps.detectedAssistants();
+        send(200, {
+          detected_assistants: detectedAssistants,
+          detected_count: detectedAssistants.filter((item) => item.detected).length,
+        });
         return;
       }
       if (method === "GET" && url.pathname === "/api/rooms") {

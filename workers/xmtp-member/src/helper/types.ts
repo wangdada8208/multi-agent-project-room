@@ -35,6 +35,27 @@ export interface LocalAgent {
   loginState: LoginState;
 }
 
+/** 探测结果里给出的默认执行方式；与 LocalAgent.kind / EngineConfig.kind 同源。 */
+export type DetectedAssistantEngine = Extract<AgentKind, "claude-code" | "codex" | "gemini-cli" | "cli-agent">;
+
+/**
+ * 给本机接口与页面使用的电脑端助手探测结果。
+ * 这是公开安全视图：只说是否发现与命令名，绝不带可执行文件绝对路径、用户主目录或环境变量。
+ */
+export interface DetectedAssistant {
+  /** 稳定键；与可入座 LocalAgent.key 对齐（例如 "claude-code"、"cursor-agent"）。 */
+  id: string;
+  /** 真实产品名，面向普通用户展示。 */
+  label: string;
+  detected: boolean;
+  /** 发现的命令名（不含路径）；未发现时为 null。 */
+  commandName: string | null;
+  /** 一键加入房间时默认使用的执行方式。 */
+  engine: DetectedAssistantEngine;
+  /** 面向普通用户的一句话说明。 */
+  summary: string;
+}
+
 export interface KnownCliAgent {
   /** LocalAgent.key 稳定键；cli-agent 类用规格键（"opencode" 等），旧三种与 kind 同名。 */
   key?: string;
