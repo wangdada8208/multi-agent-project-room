@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Infinity as InfinityIcon, Link2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Infinity as InfinityIcon, Link2 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import {
   fetchAuthProviders,
@@ -183,6 +183,90 @@ function OtpCodeInput({
   );
 }
 
+type AuthField = "identifier" | "email" | "code" | "password";
+type AuthFieldErrors = Partial<Record<AuthField, string>>;
+
+const AUTH_USERNAME_RE = /^[\w.-]{3,64}$/;
+
+function friendlyAuthError(error: unknown, fallback: string): string {
+  const raw = error instanceof Error ? error.message : "";
+  if (!raw.trim()) return fallback;
+  if (/invalid username or password|账号或密码错误/iu.test(raw)) return "账号或密码错误，请检查后重试";
+  if (/inactive account/iu.test(raw)) return "该账号已被停用，请换用其他账号";
+  if (/username already exists|该用户名已被注册/iu.test(raw)) return "这个用户名已被注册，请换一个";
+  if (/failed to fetch|networkerror|load failed|timeout|timed out/iu.test(raw)) return "网络连接异常，请稍后重试";
+  if (/password/iu.test(raw) && /8|at least/iu.test(raw)) return "密码至少需要 8 位字符";
+  if (/[\u4e00-\u9fff]/u.test(raw) && !/\b(?:xmtp|hub|scope|traceback|exception)\b/iu.test(raw)) return raw;
+  return fallback;
+}
+
+function fieldErrorId(inputId: string): string {
+  return `${inputId}-error`;
+}
+
+function AuthFieldError({ inputId, message }: { inputId: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p className="wb-auth-field-error" id={fieldErrorId(inputId)} role="alert">
+      {message}
+    </p>
+  );
+}
+
+function errorProps(inputId: string, message?: string) {
+  return {
+    "aria-invalid": message ? true : undefined,
+    "aria-describedby": message ? fieldErrorId(inputId) : undefined,
+  };
+}
+
+function PasswordInput({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  autoComplete,
+  error,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  autoComplete: string;
+  error?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="wb-auth-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="wb-auth-password">
+        <input
+          id={id}
+          className="wb-auth-input wb-auth-password__input"
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          {...errorProps(id, error)}
+        />
+        <button
+          type="button"
+          className="wb-auth-password__toggle"
+          aria-label={visible ? "隐藏密码" : "显示密码"}
+          aria-pressed={visible}
+          onClick={() => setVisible((current) => !current)}
+        >
+          {visible ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}
+        </button>
+      </div>
+      <AuthFieldError inputId={id} message={error} />
+    </div>
+  );
+}
+
 export function LoginPage() {
   useDocumentTitle("登录 · Parlor");
   const [searchParams] = useSearchParams();
@@ -200,6 +284,7 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
 
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
@@ -231,7 +316,7 @@ export function LoginPage() {
       setSession(payload.user, payload.access_token);
       navigate(nextPath, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Google 登录失败，请重试");
+      setError(friendlyAuthError(err, "Google 登录失败，请重试"));
     } finally {
       setSubmitting(false);
     }
@@ -309,14 +394,84 @@ export function LoginPage() {
   const activePurpose = mode === "register" ? "register" : "login";
   const activeCooldown = cooldowns[activePurpose];
 
+  function clearFieldError(field: AuthField) {
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
+
+  function resetMessages() {
+    setError("");
+    setNotice("");
+    setFieldErrors({});
+  }
+
+  function validateForm(): boolean {
+    const nextErrors: AuthFieldErrors = {};
+    const trimmedEmail = email.trim();
+    const trimmedIdentifier = identifier.trim();
+
+    if (mode === "register" && registerMethod === "username") {
+      if (!trimmedIdentifier) nextErrors.identifier = "请输入用户名";
+      else if (!AUTH_USERNAME_RE.test(trimmedIdentifier)) nextErrors.identifier = "用户名至少 3 个字符，可包含字母、数字、下划线、点或短横线";
+    }
+    if (mode === "login" && loginMethod === "password" && !trimmedIdentifier) {
+      nextErrors.identifier = "请输入邮箱或用户名";
+    }
+
+    const usesEmail = (mode === "login" && loginMethod === "email_code") || (mode === "register" && registerMethod === "email");
+    if (usesEmail) {
+      if (!trimmedEmail) nextErrors.email = "请输入邮箱地址";
+      else if (!trimmedEmail.includes("@")) nextErrors.email = "请输入有效的邮箱地址";
+      if (code.trim().length < OTP_LENGTH) nextErrors.code = "请输入 6 位数字验证码";
+    }
+
+    const usesPassword = mode === "register" || (mode === "login" && loginMethod === "password");
+    if (usesPassword) {
+      if (!password) nextErrors.password = mode === "register" ? "请设置密码" : "请输入密码";
+      else if (mode === "register" && password.length < 8) nextErrors.password = "密码至少需要 8 位字符";
+    }
+
+    setFieldErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  }
+
+  function applyAuthError(err: unknown, fallback: string) {
+    const message = friendlyAuthError(err, fallback);
+    if (message.includes("账号或密码错误")) {
+      setFieldErrors({ password: message });
+      return;
+    }
+    if (message.includes("用户名已被注册") || message.includes("用户名格式")) {
+      setFieldErrors({ identifier: message });
+      return;
+    }
+    if (message.includes("密码")) {
+      setFieldErrors({ password: message });
+      return;
+    }
+    setError(message);
+  }
+
+  function switchMode(nextMode: "login" | "register") {
+    setMode(nextMode);
+    resetMessages();
+    setCode("");
+  }
+
   async function handleSendCode() {
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setError("请先输入有效的邮箱地址");
+      setError("");
+      setFieldErrors((current) => ({ ...current, email: "请先输入有效的邮箱地址" }));
       return;
     }
     setError("");
     setNotice("");
+    clearFieldError("email");
     setSendingCode(true);
     try {
       const res = await sendEmailCode({ email: trimmedEmail, purpose: activePurpose });
@@ -324,7 +479,7 @@ export function LoginPage() {
       setCooldowns((prev) => ({ ...prev, [activePurpose]: waitSeconds }));
       setNotice("验证码已发送至邮箱，10 分钟内有效");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "发送验证码失败，请稍后重试");
+      setError(friendlyAuthError(err, "发送验证码失败，请稍后重试"));
     } finally {
       setSendingCode(false);
     }
@@ -332,13 +487,10 @@ export function LoginPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitting) return;
     setError("");
     setNotice("");
-
-    if (mode === "register" && password.length < 8) {
-      setError("密码长度至少需要 8 位");
-      return;
-    }
+    if (!validateForm()) return;
 
     setSubmitting(true);
     try {
@@ -374,25 +526,11 @@ export function LoginPage() {
       setSession(payload.user, payload.access_token);
       navigate(nextPath, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "认证失败，请重试");
+      applyAuthError(err, "认证失败，请重试");
     } finally {
       setSubmitting(false);
     }
   }
-
-  const isSubmitDisabled = (() => {
-    if (submitting) return true;
-    if (mode === "register") {
-      if (registerMethod === "email") {
-        return !email.trim() || code.trim().length < OTP_LENGTH || !password;
-      }
-      return !identifier.trim() || !password;
-    }
-    if (loginMethod === "email_code") {
-      return !email.trim() || code.trim().length < OTP_LENGTH;
-    }
-    return !identifier.trim() || !password;
-  })();
 
   const showGoogleSection = googleEnabled && Boolean(googleClientId);
   const hasInviteTarget = nextPath.startsWith("/rooms/");
@@ -429,6 +567,27 @@ export function LoginPage() {
             {mode === "login" ? "首次登录会自动为你创建账户。" : "端到端加密 · 一个人或多个团队都能用"}
           </p>
 
+          <div className="wb-auth-mode" role="tablist" aria-label="登录或注册">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "login"}
+              className={mode === "login" ? "wb-auth-mode__btn wb-auth-mode__btn--active" : "wb-auth-mode__btn"}
+              onClick={() => switchMode("login")}
+            >
+              登录
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "register"}
+              className={mode === "register" ? "wb-auth-mode__btn wb-auth-mode__btn--active" : "wb-auth-mode__btn"}
+              onClick={() => switchMode("register")}
+            >
+              注册
+            </button>
+          </div>
+
           {hasInviteTarget && (
             <span className="wb-auth-card__next-pill">
               <Link2 size={12} strokeWidth={2} aria-hidden="true" />
@@ -456,6 +615,7 @@ export function LoginPage() {
           )}
 
           <form
+            key={`${mode}:${mode === "login" ? loginMethod : registerMethod}`}
             className={showGoogleSection ? "wb-auth-form wb-auth-form--after-or" : "wb-auth-form"}
             onSubmit={handleSubmit}
           >
@@ -468,11 +628,16 @@ export function LoginPage() {
                     className="wb-auth-input"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearFieldError("email");
+                    }}
                     placeholder="you@example.com"
                     autoComplete="email"
                     autoFocus
+                    {...errorProps("auth-email", fieldErrors.email)}
                   />
+                  <AuthFieldError inputId="auth-email" message={fieldErrors.email} />
                 </div>
 
                 <div className="wb-auth-field">
@@ -494,7 +659,15 @@ export function LoginPage() {
                           : "获取验证码"}
                     </button>
                   </div>
-                  <OtpCodeInput value={code} onChange={setCode} disabled={submitting} />
+                  <OtpCodeInput
+                    value={code}
+                    onChange={(next) => {
+                      setCode(next);
+                      clearFieldError("code");
+                    }}
+                    disabled={submitting}
+                  />
+                  <AuthFieldError inputId="auth-code" message={fieldErrors.code} />
                 </div>
               </>
             )}
@@ -507,25 +680,30 @@ export function LoginPage() {
                     id="auth-identifier"
                     className="wb-auth-input"
                     value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
+                    onChange={(e) => {
+                      setIdentifier(e.target.value);
+                      clearFieldError("identifier");
+                    }}
                     placeholder="输入邮箱或用户名"
                     autoComplete="username"
                     autoFocus
+                    {...errorProps("auth-identifier", fieldErrors.identifier)}
                   />
+                  <AuthFieldError inputId="auth-identifier" message={fieldErrors.identifier} />
                 </div>
 
-                <div className="wb-auth-field">
-                  <label htmlFor="auth-password">密码</label>
-                  <input
-                    id="auth-password"
-                    className="wb-auth-input"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="输入密码"
-                    autoComplete="current-password"
-                  />
-                </div>
+                <PasswordInput
+                  id="auth-password"
+                  label="密码"
+                  value={password}
+                  onChange={(next) => {
+                    setPassword(next);
+                    clearFieldError("password");
+                  }}
+                  placeholder="输入密码"
+                  autoComplete="current-password"
+                  error={fieldErrors.password}
+                />
               </>
             )}
 
@@ -538,11 +716,16 @@ export function LoginPage() {
                     className="wb-auth-input"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearFieldError("email");
+                    }}
                     placeholder="you@example.com"
                     autoComplete="email"
                     autoFocus
+                    {...errorProps("auth-reg-email", fieldErrors.email)}
                   />
+                  <AuthFieldError inputId="auth-reg-email" message={fieldErrors.email} />
                 </div>
 
                 <div className="wb-auth-field">
@@ -561,7 +744,15 @@ export function LoginPage() {
                           : "获取验证码"}
                     </button>
                   </div>
-                  <OtpCodeInput value={code} onChange={setCode} disabled={submitting} />
+                  <OtpCodeInput
+                    value={code}
+                    onChange={(next) => {
+                      setCode(next);
+                      clearFieldError("code");
+                    }}
+                    disabled={submitting}
+                  />
+                  <AuthFieldError inputId="auth-reg-code" message={fieldErrors.code} />
                 </div>
 
                 <div className="wb-auth-field">
@@ -576,18 +767,18 @@ export function LoginPage() {
                   />
                 </div>
 
-                <div className="wb-auth-field">
-                  <label htmlFor="auth-reg-password">设置密码</label>
-                  <input
-                    id="auth-reg-password"
-                    className="wb-auth-input"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="至少 8 位字符"
-                    autoComplete="new-password"
-                  />
-                </div>
+                <PasswordInput
+                  id="auth-reg-password"
+                  label="设置密码"
+                  value={password}
+                  onChange={(next) => {
+                    setPassword(next);
+                    clearFieldError("password");
+                  }}
+                  placeholder="至少 8 位字符"
+                  autoComplete="new-password"
+                  error={fieldErrors.password}
+                />
               </>
             )}
 
@@ -599,11 +790,16 @@ export function LoginPage() {
                     id="auth-username"
                     className="wb-auth-input"
                     value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
+                    onChange={(e) => {
+                      setIdentifier(e.target.value);
+                      clearFieldError("identifier");
+                    }}
                     placeholder="输入用户名"
                     autoComplete="username"
                     autoFocus
+                    {...errorProps("auth-username", fieldErrors.identifier)}
                   />
+                  <AuthFieldError inputId="auth-username" message={fieldErrors.identifier} />
                 </div>
 
                 <div className="wb-auth-field">
@@ -618,18 +814,18 @@ export function LoginPage() {
                   />
                 </div>
 
-                <div className="wb-auth-field">
-                  <label htmlFor="auth-user-password">设置密码</label>
-                  <input
-                    id="auth-user-password"
-                    className="wb-auth-input"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="至少 8 位字符"
-                    autoComplete="new-password"
-                  />
-                </div>
+                <PasswordInput
+                  id="auth-user-password"
+                  label="设置密码"
+                  value={password}
+                  onChange={(next) => {
+                    setPassword(next);
+                    clearFieldError("password");
+                  }}
+                  placeholder="至少 8 位字符"
+                  autoComplete="new-password"
+                  error={fieldErrors.password}
+                />
               </>
             )}
 
@@ -651,9 +847,11 @@ export function LoginPage() {
               size="lg"
               className="wb-auth-submit"
               loading={submitting}
-              disabled={isSubmitDisabled}
+              disabled={submitting}
             >
-              {mode === "login" ? "登录" : "创建账户并继续"}
+              {submitting
+                ? mode === "login" ? "正在登录…" : "正在创建账户…"
+                : mode === "login" ? "登录" : "创建账户并继续"}
             </Button>
           </form>
 
@@ -664,8 +862,7 @@ export function LoginPage() {
                 className="wb-auth-link-btn"
                 onClick={() => {
                   setLoginMethod((m) => (m === "email_code" ? "password" : "email_code"));
-                  setError("");
-                  setNotice("");
+                  resetMessages();
                 }}
               >
                 {loginMethod === "email_code" ? "改用密码登录" : "改用邮箱验证码登录"}
@@ -676,8 +873,7 @@ export function LoginPage() {
                 className="wb-auth-link-btn"
                 onClick={() => {
                   setRegisterMethod((m) => (m === "email" ? "username" : "email"));
-                  setError("");
-                  setNotice("");
+                  resetMessages();
                 }}
               >
                 {registerMethod === "email" ? "改用用户名注册" : "改用邮箱验证码注册"}
@@ -688,10 +884,7 @@ export function LoginPage() {
               type="button"
               className="wb-auth-link-btn"
               onClick={() => {
-                setMode((m) => (m === "login" ? "register" : "login"));
-                setError("");
-                setNotice("");
-                setCode("");
+                switchMode(mode === "login" ? "register" : "login");
               }}
             >
               {mode === "login" ? "注册账号" : "已有账号？去登录"}

@@ -148,10 +148,10 @@ describe("CreateRoomDrawer", () => {
     const { host, onClose, unmount } = mountDrawer();
     try {
       await flush();
-      expect(host.textContent).toContain("审查者 Reviewer");
+      expect(host.textContent).toContain("审查者");
       expect(host.textContent).toContain("查看日程空闲");
       expect(host.textContent).toContain("不允许");
-      expect(host.textContent).toContain("创建后自动开启端到端加密");
+      expect(host.textContent).toContain("创建后，聊天内容只有房间成员能看");
 
       const nameInput = host.querySelector<HTMLInputElement>("#wb-create-room-name")!;
       expect(nameInput.value).toMatch(/^代码评审 · \d+月\d+日$/);
@@ -237,6 +237,56 @@ describe("CreateRoomDrawer", () => {
         team_config_markdown: "### 自定义评审员\n- 严格检查接口契约",
         default_max_rounds: 4,
       });
+    } finally {
+      unmount();
+    }
+  });
+
+  it("marks the selected template clearly and updates the natural Chinese room-name placeholder", async () => {
+    const { host, unmount } = mountDrawer();
+    try {
+      await flush();
+
+      const options = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+      const first = options.find((option) => option.textContent?.includes("代码评审"));
+      const second = options.find((option) => option.textContent?.includes("头脑风暴"));
+      const nameInput = host.querySelector<HTMLInputElement>("#wb-create-room-name");
+      if (!first || !second || !nameInput) throw new Error("missing template options or room name input");
+
+      expect(first.getAttribute("aria-checked")).toBe("true");
+      expect(first.className).toContain("wb-tpl-opt--selected");
+      expect(first.querySelector(".wb-tpl-opt__check")).not.toBeNull();
+      expect(nameInput.placeholder).toBe("本周代码评审");
+
+      await act(async () => second.click());
+      expect(second.getAttribute("aria-checked")).toBe("true");
+      expect(first.getAttribute("aria-checked")).toBe("false");
+      expect(second.querySelector(".wb-tpl-opt__check")).not.toBeNull();
+      expect(nameInput.placeholder).toBe("新功能头脑风暴");
+      expect(nameInput.value).toMatch(/^头脑风暴 · \d+月\d+日$/);
+      expect(host.textContent).not.toContain("Agent");
+      expect(host.textContent).toContain("助手");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("moves template selection and focus with arrow keys", async () => {
+    const { host, unmount } = mountDrawer();
+    try {
+      await flush();
+      const options = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+      const first = options.find((option) => option.textContent?.includes("代码评审"));
+      const second = options.find((option) => option.textContent?.includes("头脑风暴"));
+      if (!first || !second) throw new Error("missing template options");
+
+      await act(async () => {
+        first.focus();
+        first.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+      });
+
+      expect(second.getAttribute("aria-checked")).toBe("true");
+      expect(document.activeElement).toBe(second);
     } finally {
       unmount();
     }
