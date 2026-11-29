@@ -4,8 +4,16 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchRooms } from "../lib/api";
 import { fetchHubActivity } from "../lib/activityApi";
+import {
+  fetchRooms,
+  getHomeSummary,
+  type HomePendingRedemption,
+  type HomeRoomSummary,
+  type HomeSummaryResponse,
+  type HomeSummaryRoom,
+} from "../lib/api";
+import type { SeatView } from "../hubContracts.generated";
 import { listRoomRedemptions, listRoomSeats } from "../lib/localHelper";
 import { useAuthStore } from "../stores/authStore";
 import type { Room } from "../types/chat";
@@ -14,6 +22,7 @@ import { HomePage } from "./HomePage";
 vi.mock("../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/api")>(),
   fetchRooms: vi.fn(),
+  getHomeSummary: vi.fn(),
 }));
 vi.mock("../lib/activityApi", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/activityApi")>(),
@@ -25,14 +34,109 @@ vi.mock("../lib/localHelper", async (importOriginal) => ({
   listRoomSeats: vi.fn(),
 }));
 
-const room = {
+const room: Room = {
   id: "room-1",
   name: "第一个房间",
   description: "",
   created_by: "user-1",
   created_at: "2026-11-28T00:00:00Z",
   transport: "xmtp",
+  xmtp_group_id: "group-1",
+  settings_version: 0,
 };
+
+function summaryRoom(input: Room): HomeSummaryRoom {
+  return {
+    id: input.id,
+    name: input.name,
+    description: input.description || null,
+    created_by: input.created_by ?? null,
+    is_active: true,
+    transport: input.transport ?? "xmtp",
+    xmtp_group_id: input.xmtp_group_id ?? null,
+    settings_version: input.settings_version ?? 0,
+    created_at: input.created_at,
+  };
+}
+
+function seat(overrides: Partial<SeatView> = {}): SeatView {
+  return {
+    seat_id: "seat-1",
+    room_id: "room-1",
+    agent_user_id: "agent-1",
+    agent_display_name: "Codex",
+    owner_user_id: "user-1",
+    kind: "codex",
+    trust_tier: "local-cli",
+    xmtp_address: "0xabc",
+    group_status: "pending",
+    source: "helper",
+    paused_at: null,
+    ...overrides,
+  };
+}
+
+function pendingRedemption(overrides: Partial<HomePendingRedemption> = {}): HomePendingRedemption {
+  return {
+    id: "redemption-1",
+    kind: "human",
+    status: "pending",
+    redeemer_user_id: "user-2",
+    redeemer_address: null,
+    agent_user_id: null,
+    seat_id: null,
+    approved_scopes: null,
+    decided_by: null,
+    decided_at: null,
+    deny_reason: null,
+    expires_at: null,
+    created_at: "2026-11-28T12:00:00Z",
+    redeemer_display_name: "林小满",
+    redeemer_username: "joiner_lin",
+    ...overrides,
+  };
+}
+
+function roomSummary(roomId: string, overrides: Partial<HomeRoomSummary> = {}): HomeRoomSummary {
+  return {
+    room_id: roomId,
+    role: "owner",
+    human_member_count: 1,
+    seats: [],
+    seat_count: 0,
+    total_seat_count: 0,
+    seat_status_counts: { pending: 0, added: 0, removed: 0 },
+    paused_seat_count: 0,
+    work_state_summary: { working: 0, blocked: 0, needs_review: 0 },
+    pending_redemption_count: 0,
+    pending_redemptions: [],
+    activity_summary: { room_id: roomId, items: [], count: 0 },
+    ...overrides,
+  };
+}
+
+function homeSummaryPayload(
+  rooms: Room[],
+  configure?: (summary: HomeRoomSummary, room: Room) => void,
+): HomeSummaryResponse {
+  const summaries: Record<string, HomeRoomSummary> = {};
+  for (const input of rooms) {
+    const summary = roomSummary(input.id);
+    configure?.(summary, input);
+    summaries[input.id] = summary;
+  }
+  return {
+    rooms: rooms.map(summaryRoom),
+    room_summaries: summaries,
+    work_state_summary: { working: 0, blocked: 0, needs_review: 0 },
+  };
+}
+
+function mockHome(rooms: Room[], configure?: (summary: HomeRoomSummary, room: Room) => void) {
+  const payload = homeSummaryPayload(rooms, configure);
+  vi.mocked(getHomeSummary).mockResolvedValue(payload);
+  return payload;
+}
 
 let container: HTMLDivElement;
 let root: Root;
@@ -52,6 +156,7 @@ beforeEach(() => {
     isAuthenticated: true,
   });
   vi.mocked(fetchRooms).mockReset().mockResolvedValue([]);
+  vi.mocked(getHomeSummary).mockReset().mockResolvedValue(homeSummaryPayload([]));
   vi.mocked(listRoomSeats).mockReset().mockResolvedValue([]);
   vi.mocked(listRoomRedemptions).mockReset().mockResolvedValue([]);
   vi.mocked(fetchHubActivity).mockReset().mockResolvedValue({ room_id: "", items: [], checkpoints: [], count: 0 });
@@ -123,7 +228,7 @@ describe("Q07 homepage onboarding visibility", () => {
   });
 
   it("derives step one from a real room and keeps the later steps incomplete", async () => {
-    vi.mocked(fetchRooms).mockResolvedValue([room]);
+    mockHome([room]);
     await renderHome();
     await flushQueries();
 
@@ -135,26 +240,10 @@ describe("Q07 homepage onboarding visibility", () => {
   });
 
   it("shows the real human applicant name and collapses the guide behind a compact row when approval work exists", async () => {
-    const pendingHuman = {
-      id: "redemption-real-human",
-      token: "invite-token",
-      kind: "human",
-      status: "pending",
-      redeemer_user_id: "user-2",
-      redeemer_address: null,
-      agent_user_id: null,
-      seat_id: null,
-      approved_scopes: null,
-      decided_by: null,
-      decided_at: null,
-      deny_reason: null,
-      expires_at: null,
-      created_at: "2026-11-28T12:00:00Z",
-      redeemer_display_name: "林小满",
-      redeemer_username: "joiner_lin",
-    };
-    vi.mocked(fetchRooms).mockResolvedValue([room]);
-    vi.mocked(listRoomRedemptions).mockResolvedValue([pendingHuman]);
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+    });
     await renderHome();
     await flushQueries();
 
@@ -169,20 +258,12 @@ describe("Q07 homepage onboarding visibility", () => {
   });
 
   it("collapses the guide after two of three setup steps are complete even without approval work", async () => {
-    vi.mocked(fetchRooms).mockResolvedValue([room]);
-    vi.mocked(listRoomSeats).mockResolvedValue([{
-      seat_id: "seat-1",
-      room_id: "room-1",
-      agent_user_id: "agent-1",
-      agent_display_name: "Codex",
-      owner_user_id: "user-1",
-      kind: "codex",
-      trust_tier: "local-cli",
-      xmtp_address: "0xabc",
-      group_status: "pending",
-      source: "helper",
-      paused_at: null,
-    }]);
+    mockHome([room], (summary) => {
+      summary.seats = [seat()];
+      summary.seat_count = 1;
+      summary.total_seat_count = 1;
+      summary.seat_status_counts = { pending: 1, added: 0, removed: 0 };
+    });
     await renderHome();
     await flushQueries();
 
@@ -193,37 +274,50 @@ describe("Q07 homepage onboarding visibility", () => {
   });
 
   it("hides the guide only after room, agent seat, and second human member are all real", async () => {
-    vi.mocked(fetchRooms).mockResolvedValue([room]);
-    vi.mocked(listRoomSeats).mockResolvedValue([{
-      seat_id: "seat-1",
-      room_id: "room-1",
-      agent_user_id: "agent-1",
-      agent_display_name: "Codex",
-      owner_user_id: "user-1",
-      kind: "codex",
-      trust_tier: "local-cli",
-      xmtp_address: "0xabc",
-      group_status: "pending",
-      source: "helper",
-      paused_at: null,
-    }]);
-    fetcher.mockImplementation(async (input) => {
-      const url = typeof input === "string" ? input : input.toString();
-      if (url.endsWith("/permissions")) {
-        return Response.json({
-          members: [
-            { user_id: "user-1", role: "owner", user_type: "human" },
-            { user_id: "user-2", role: "member", user_type: "human" },
-          ],
-        });
-      }
-      return Response.json({});
+    mockHome([room], (summary) => {
+      summary.human_member_count = 2;
+      summary.seats = [seat()];
+      summary.seat_count = 1;
+      summary.total_seat_count = 1;
+      summary.seat_status_counts = { pending: 1, added: 0, removed: 0 };
     });
     await renderHome();
     await flushQueries();
 
     expect(container.textContent).not.toContain("继续完成新手设置");
     expect(container.textContent).not.toContain("用模板开第一个房间");
+    expect(container.textContent).toContain("第一个房间");
+  });
+
+  it("prefers exact human_member_count over role-based legacy inference", async () => {
+    mockHome([room], (summary) => {
+      summary.role = "member";
+      summary.human_member_count = 1;
+      summary.seats = [seat()];
+      summary.seat_count = 1;
+      summary.total_seat_count = 1;
+      summary.seat_status_counts = { pending: 1, added: 0, removed: 0 };
+    });
+    await renderHome();
+    await flushQueries();
+
+    expect(container.querySelector('[aria-label="第 3 步：邀请一位同事，未完成"]')).not.toBeNull();
+  });
+
+  it("uses role-based invited-member inference only when human_member_count is absent", async () => {
+    const payload = mockHome([room], (summary) => {
+      summary.role = "member";
+      summary.seats = [seat()];
+      summary.seat_count = 1;
+      summary.total_seat_count = 1;
+      summary.seat_status_counts = { pending: 1, added: 0, removed: 0 };
+      delete summary.human_member_count;
+    });
+    expect(payload.room_summaries[room.id].human_member_count).toBeUndefined();
+    await renderHome();
+    await flushQueries();
+
+    expect(container.textContent).not.toContain("继续完成新手设置");
     expect(container.textContent).toContain("第一个房间");
   });
 
@@ -242,62 +336,48 @@ describe("Q07 homepage onboarding visibility", () => {
   });
 });
 
+it("keeps the cross-room overview out of the zero-room first-run empty state", async () => {
+  await renderHome();
+  await flushQueries();
 
-  it("keeps the cross-room overview out of the zero-room first-run empty state", async () => {
-    await renderHome();
-    await flushQueries();
+  expect(container.querySelector(".wb-home-status")).toBeNull();
+});
 
-    expect(container.querySelector(".wb-home-status")).toBeNull();
-  });
-
-  it("summarizes waiting work, active rooms and assistants across rooms", async () => {
-    localStorage.setItem("mapr-onboarding-dismissed", "1");
-    vi.mocked(fetchRooms).mockResolvedValue([room]);
-    vi.mocked(listRoomRedemptions).mockResolvedValue([{
+it("summarizes waiting work, active rooms and assistants across rooms", async () => {
+  localStorage.setItem("mapr-onboarding-dismissed", "1");
+  const payload = mockHome([room], (summary) => {
+    summary.pending_redemption_count = 1;
+    summary.pending_redemptions = [pendingRedemption({
       id: "redemption-1",
-      token: "invite-token",
-      kind: "human",
-      status: "pending",
       redeemer_user_id: null,
-      redeemer_address: null,
-      agent_user_id: null,
-      seat_id: null,
-      approved_scopes: null,
-      decided_by: null,
-      decided_at: null,
-      deny_reason: null,
-      expires_at: null,
+      redeemer_display_name: null,
+      redeemer_username: null,
       created_at: null,
-    }]);
-    vi.mocked(listRoomSeats).mockResolvedValue([
-      {
+    })];
+    summary.seats = [
+      seat({
         seat_id: "seat-active",
-        room_id: "room-1",
         agent_user_id: "agent-1",
         agent_display_name: "Codex",
-        owner_user_id: "user-1",
-        kind: "codex",
-        trust_tier: "local-cli",
         xmtp_address: "address-1",
         group_status: "added",
-        source: "helper",
         paused_at: null,
-      },
-      {
+      }),
+      seat({
         seat_id: "seat-paused",
-        room_id: "room-1",
         agent_user_id: "agent-2",
         agent_display_name: "Claude Code",
-        owner_user_id: "user-1",
         kind: "claude-code",
-        trust_tier: "local-cli",
         xmtp_address: "address-2",
         group_status: "added",
-        source: "helper",
         paused_at: "2026-11-28T01:00:00Z",
-      },
-    ]);
-    vi.mocked(fetchHubActivity).mockResolvedValue({
+      }),
+    ];
+    summary.seat_count = 2;
+    summary.total_seat_count = 2;
+    summary.seat_status_counts = { pending: 0, added: 2, removed: 0 };
+    summary.paused_seat_count = 1;
+    summary.activity_summary = {
       room_id: "room-1",
       items: [{
         id: "activity-1",
@@ -308,40 +388,31 @@ describe("Q07 homepage onboarding visibility", () => {
         status: "ok",
         created_at: new Date().toISOString(),
       }],
-      checkpoints: [],
       count: 1,
-    });
-    fetcher.mockImplementation(async (input) => {
-      const url = typeof input === "string" ? input : input.toString();
-      if (url.endsWith("/api/v1/seat-work-states/summary")) {
-        return Response.json({ working: 2, blocked: 1, needs_review: 2 });
-      }
-      if (url.endsWith("/permissions")) {
-        return Response.json({ members: [{ user_id: "user-1", role: "owner", user_type: "human" }] });
-      }
-      return Response.json({});
-    });
-
-    await renderHome();
-    await flushQueries();
-
-    const strip = container.querySelector('[aria-label="协作状态总览"]');
-    expect(strip).not.toBeNull();
-    expect(strip?.textContent).toContain("等你处理");
-    expect(strip?.textContent).toContain("1 条审批 · 1 位卡住 · 2 项待验收 · 1 位暂停");
-    expect(strip?.textContent).toContain("活跃房间");
-    expect(strip?.textContent).toContain("协作助手");
-    expect(strip?.textContent).toContain("1 位在协作 · 2 位正在干活 · 1 位已暂停");
-    expect(strip?.querySelector('a[href="/approvals"]')).not.toBeNull();
-    expect(strip?.querySelector('a[href="/agents"]')).not.toBeNull();
+    };
   });
+  payload.work_state_summary = { working: 2, blocked: 1, needs_review: 2 };
+
+  await renderHome();
+  await flushQueries();
+
+  const strip = container.querySelector('[aria-label="协作状态总览"]');
+  expect(strip).not.toBeNull();
+  expect(strip?.textContent).toContain("等你处理");
+  expect(strip?.textContent).toContain("1 条审批 · 1 位卡住 · 2 项待验收 · 1 位暂停");
+  expect(strip?.textContent).toContain("活跃房间");
+  expect(strip?.textContent).toContain("协作助手");
+  expect(strip?.textContent).toContain("1 位在协作 · 2 位正在干活 · 1 位已暂停");
+  expect(strip?.querySelector('a[href="/approvals"]')).not.toBeNull();
+  expect(strip?.querySelector('a[href="/agents"]')).not.toBeNull();
+});
 
 describe("Wave 10B home search and loading states", () => {
   it("shows soft skeleton cards instead of a plain loading line", async () => {
-    let resolveRooms: (rooms: Room[]) => void = () => {};
-    vi.mocked(fetchRooms).mockImplementation(
-      () => new Promise<Room[]>((resolve) => {
-        resolveRooms = resolve;
+    let resolveHome: (payload: HomeSummaryResponse) => void = () => {};
+    vi.mocked(getHomeSummary).mockImplementation(
+      () => new Promise<HomeSummaryResponse>((resolve) => {
+        resolveHome = resolve;
       }),
     );
 
@@ -351,13 +422,13 @@ describe("Wave 10B home search and loading states", () => {
     expect(container.querySelector(".wb-rooms-skeleton__card")).not.toBeNull();
     expect(container.textContent).not.toContain("正在加载房间…");
 
-    await act(async () => resolveRooms([]));
+    await act(async () => resolveHome(homeSummaryPayload([])));
     await flushQueries(2);
     expect(container.querySelector(".wb-rooms-skeleton")).toBeNull();
   });
 
   it("shows a 44px clear button while searching and clears the query in one click", async () => {
-    vi.mocked(fetchRooms).mockResolvedValue([room]);
+    mockHome([room]);
     await renderHome();
     await flushQueries();
 
@@ -377,7 +448,7 @@ describe("Wave 10B home search and loading states", () => {
   });
 
   it("restores the full room list from the restrained empty-filter card", async () => {
-    vi.mocked(fetchRooms).mockResolvedValue([room]);
+    mockHome([room]);
     await renderHome();
     await flushQueries();
 
@@ -394,5 +465,119 @@ describe("Wave 10B home search and loading states", () => {
     expect(input.value).toBe("");
     expect(container.querySelector(".wb-rooms-grid")).not.toBeNull();
     expect(container.textContent).toContain("第一个房间");
+  });
+});
+
+describe("home-summary migration", () => {
+  it("maps a 404 from the batched endpoint to the legacy fallback signal", async () => {
+    const actualApi = await vi.importActual<typeof import("../lib/api")>("../lib/api");
+    fetcher.mockImplementation(async () => new Response("not found", { status: 404 }));
+
+    await expect(actualApi.getHomeSummary()).resolves.toBeNull();
+  });
+
+  it("deletes a room through the batched home view and refreshes the summary", async () => {
+    vi.mocked(getHomeSummary)
+      .mockResolvedValueOnce(homeSummaryPayload([room]))
+      .mockResolvedValue(homeSummaryPayload([]));
+    await renderHome();
+    await flushQueries();
+    expect(container.textContent).toContain("第一个房间");
+
+    const requestDelete = container.querySelector<HTMLButtonElement>(`button[aria-label="删除房间 ${room.name}"]`);
+    if (!requestDelete) throw new Error("missing room delete button");
+    await act(async () => requestDelete.click());
+    const confirm = [...container.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent?.trim() === "删除房间");
+    if (!confirm) throw new Error("missing delete confirmation button");
+    await act(async () => confirm.click());
+    await flushQueries(6);
+
+    const deleteCalls = fetcher.mock.calls.filter(([input, init]) => {
+      const url = typeof input === "string" ? input : input.toString();
+      return url === `/api/v1/rooms/${room.id}` && init?.method === "DELETE";
+    });
+    expect(deleteCalls).toHaveLength(1);
+    expect(vi.mocked(getHomeSummary)).toHaveBeenCalledTimes(2);
+    expect([...container.querySelectorAll(".wb-room-card__title")].map((node) => node.textContent)).not.toContain("第一个房间");
+  });
+
+  it("uses the legacy per-room reads only when the batched endpoint is absent", async () => {
+    vi.mocked(getHomeSummary).mockResolvedValue(null);
+    vi.mocked(fetchRooms).mockResolvedValue([room]);
+    vi.mocked(listRoomSeats).mockResolvedValue([seat({
+      group_status: "added",
+      xmtp_address: "address-1",
+    })]);
+    await renderHome();
+    await flushQueries();
+
+    expect(container.textContent).toContain("第一个房间");
+    expect(vi.mocked(fetchRooms)).toHaveBeenCalled();
+    expect(vi.mocked(listRoomSeats)).toHaveBeenCalledWith("room-1");
+    expect(vi.mocked(fetchHubActivity)).toHaveBeenCalledWith("room-1", { limit: 5 });
+  });
+
+  it("renders 50 rooms inside AppShell from one home-summary request without fanout", async () => {
+    const rooms = Array.from({ length: 50 }, (_, index) => ({
+      id: `room-${index}`,
+      name: `速度房间 ${index}`,
+      description: `fixture ${index}`,
+      created_by: "user-1",
+      created_at: new Date(Date.UTC(2026, 10, 29, 0, 0, index)).toISOString(),
+      transport: "xmtp",
+      xmtp_group_id: `group-${index}`,
+      settings_version: 0,
+    }));
+    const payload = homeSummaryPayload(rooms, (summary, input) => {
+      if (input.id !== "room-0") return;
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption({ id: "redemption-speed" })];
+      summary.seats = [seat({ room_id: input.id, group_status: "added" })];
+      summary.seat_count = 1;
+      summary.total_seat_count = 1;
+      summary.seat_status_counts = { pending: 0, added: 1, removed: 0 };
+      summary.activity_summary = {
+        room_id: input.id,
+        items: [{
+          id: "activity-speed",
+          source: "activity",
+          actor_kind: "agent",
+          actor_id: "agent-1",
+          kind: "action_finished",
+          status: "ok",
+          created_at: new Date().toISOString(),
+        }],
+        count: 1,
+      };
+    });
+    payload.work_state_summary = { working: 7, blocked: 2, needs_review: 3 };
+    const actualApi = await vi.importActual<typeof import("../lib/api")>("../lib/api");
+    vi.mocked(getHomeSummary).mockImplementation(actualApi.getHomeSummary);
+    fetcher.mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === "/api/v1/home-summary") return Response.json(payload);
+      return new Response("unexpected request", { status: 500 });
+    });
+
+    await renderHome();
+    await flushQueries(6);
+
+    const urls = fetcher.mock.calls.map(([input]) => (
+      typeof input === "string" ? input : input.toString()
+    ));
+    expect(urls).toEqual(["/api/v1/home-summary"]);
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomSeats)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+    expect(vi.mocked(fetchHubActivity)).not.toHaveBeenCalled();
+
+    expect(container.querySelectorAll("article.wb-room-card")).toHaveLength(50);
+    expect(container.textContent).toContain("速度房间 0");
+    expect(container.textContent).toContain("速度房间 49");
+    expect(container.querySelector(".wb-attention")?.textContent).toContain("林小满");
+    expect(container.querySelector('[aria-label="协作状态总览"]')?.textContent)
+      .toContain("1 条审批 · 2 位卡住 · 3 项待验收");
+    expect(container.querySelector("details.wb-onb-collapsible")).not.toBeNull();
   });
 });

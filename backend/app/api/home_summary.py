@@ -81,6 +81,7 @@ class HomeActivitySummary(_StrictOut):
 class HomeRoomSummary(_StrictOut):
     room_id: str
     role: Literal["owner", "member", "viewer"]
+    human_member_count: int = Field(ge=0)
     seats: list[SeatView]
     seat_count: int = Field(ge=0)
     total_seat_count: int = Field(ge=0)
@@ -126,6 +127,20 @@ async def home_summary(
     if not room_ids:
         empty = WorkStateSummary(working=0, blocked=0, needs_review=0)
         return HomeSummaryResponse(rooms=[], room_summaries={}, work_state_summary=empty)
+
+    human_member_rows = (await db.execute(
+        select(RoomPermission.room_id, func.count(RoomPermission.id))
+        .join(User, RoomPermission.user_id == User.id)
+        .where(
+            RoomPermission.room_id.in_(room_ids),
+            User.user_type != "agent",
+        )
+        .group_by(RoomPermission.room_id)
+    )).all()
+    human_member_count_by_room = {
+        room_id: int(member_count)
+        for room_id, member_count in human_member_rows
+    }
 
     seat_rows = (await db.execute(
         select(AgentSeat, func.coalesce(HelperDevice.owner_user_id, User.owner_user_id), User.display_name)
@@ -206,6 +221,7 @@ async def home_summary(
         summaries[room.id] = HomeRoomSummary(
             room_id=room.id,
             role=role_by_room[room.id],
+            human_member_count=human_member_count_by_room.get(room.id, 0),
             seats=seats,
             seat_count=len(live_seats),
             total_seat_count=len(seats),
