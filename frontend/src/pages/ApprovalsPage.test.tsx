@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import type { RedemptionWithApplicantIdentity } from "../hooks/useApprovalCenter";
 import { fetchRooms } from "../lib/api";
 import {
   approveRedemption,
@@ -46,7 +47,7 @@ const rooms: Room[] = [
   },
 ];
 
-function redemption(overrides: Partial<RedemptionView> = {}): RedemptionView {
+function redemption(overrides: Partial<RedemptionWithApplicantIdentity> = {}): RedemptionWithApplicantIdentity {
   return {
     id: "redemption-1",
     token: "invite-1",
@@ -178,6 +179,22 @@ describe("ApprovalsPage", () => {
     await vi.waitFor(() => expect(document.title).toBe("待审批 · Parlor"), { timeout: 1000, interval: 20 });
     expect(container.textContent).toContain("这里集中展示需要你同意的事情");
     expect(container.textContent).toContain("目前没有需要你处理的审批");
+  });
+
+  it("shows the human applicant display name and username instead of a blind fallback", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "join-real-person",
+      token: "invite-real-person",
+      redeemer_display_name: "林小满",
+      redeemer_username: "joiner_lin",
+    })]);
+    await renderApp();
+
+    const card = cardContaining("林小满");
+    expect(card.textContent).toContain("@joiner_lin");
+    expect(card.textContent).toContain("想加入房间");
+    expect(card.textContent).not.toContain("协作者");
+    expect(card.querySelector(".ui-avatar")?.getAttribute("aria-label")).toContain("林小满");
   });
 
   it("groups requests from two rooms and approves or rejects them in place", async () => {

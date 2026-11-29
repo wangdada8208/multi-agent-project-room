@@ -100,6 +100,12 @@
 .approval-item__copy small {
   color: var(--text-2);
   font-size: var(--fs-caption);
+  overflow-wrap: anywhere;
+}
+
+.approval-item__username {
+  color: var(--text-1);
+  font-weight: 550;
 }
 
 .approval-item__room-link {
