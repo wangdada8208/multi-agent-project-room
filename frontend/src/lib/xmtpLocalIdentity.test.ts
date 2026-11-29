@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { recoverMessageAddress } from "viem";
 import {
   clearUnlockedXmtpKey,
   createBrowserSigner,
+  createLocalXmtpClientTask,
   decryptPrivateKey,
   encryptPrivateKey,
   hasUnlockedXmtpKey,
@@ -26,7 +27,21 @@ import {
   DEFAULT_PBKDF2_ITERATIONS,
 } from "./xmtpLocalIdentity";
 
-vi.mock("@xmtp/browser-sdk", () => ({}));
+const xmtpSdkMocks = vi.hoisted(() => ({
+  clientCreate: vi.fn(),
+}));
+
+vi.mock("@xmtp/browser-sdk", () => ({
+  Client: {
+    create: xmtpSdkMocks.clientCreate,
+  },
+}));
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  xmtpSdkMocks.clientCreate.mockReset();
+});
 
 describe("xmtpLocalIdentity", () => {
   it("hub payload contains the address and not the private key", () => {
@@ -92,6 +107,35 @@ describe("xmtpLocalIdentity", () => {
     const sig = await signer.signMessage("test-message");
     expect(sig).toBeInstanceOf(Uint8Array);
     expect(sig.length).toBe(65);
+  });
+});
+
+describe("createLocalXmtpClientTask", () => {
+  it("times out a never-settling creation and terminates the captured worker", async () => {
+    vi.useFakeTimers();
+    const terminate = vi.fn();
+    class FakeWorker {
+      terminate = terminate;
+      constructor(_url: string | URL, _options?: WorkerOptions) {}
+    }
+    vi.stubGlobal("Worker", FakeWorker);
+    xmtpSdkMocks.clientCreate.mockImplementation(() => {
+      new (globalThis as typeof globalThis & { Worker: typeof FakeWorker }).Worker("https://xmtp.test/worker.js", { type: "module" });
+      return new Promise(() => {});
+    });
+
+    const task = createLocalXmtpClientTask(`0x${"ab".repeat(32)}`);
+    const rejection = expect(task.promise).rejects.toThrow("暂时连不上加密网络");
+    for (let index = 0; index < 5; index += 1) {
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    expect(xmtpSdkMocks.clientCreate).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(terminate).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await rejection;
+    expect(terminate).toHaveBeenCalledTimes(1);
   });
 });
 

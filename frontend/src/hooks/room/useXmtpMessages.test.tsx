@@ -44,7 +44,7 @@ describe("useXmtpMessages history catch-up", () => {
         .mockResolvedValueOnce([])
         .mockResolvedValue([message]),
     };
-    const stream = (async function* () {})();
+    const stream = (async function* () { await new Promise(() => {}); })();
     (stream as any).return = vi.fn(async () => {});
     const client = {
       inboxId: "mine",
@@ -71,5 +71,38 @@ describe("useXmtpMessages history catch-up", () => {
     await flush();
     expect(latest.rawXmtpMessages.map((entry) => entry.content)).toEqual(["恢复的历史"]);
     expect(dispatch).toHaveBeenCalledWith({ type: "ready", groupId: "group-1" });
+  });
+
+  it("times out a never-settling group sync and closes the stalled client", async () => {
+    const client = {
+      close: vi.fn(),
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        streamAllMessages: vi.fn(async () => (async function* () {})()),
+        syncAll: vi.fn(() => new Promise(() => {})),
+        getConversationById: vi.fn(async () => null),
+      },
+    };
+    const dispatch = vi.fn();
+    await act(async () => root.render(<Probe client={client} dispatch={dispatch} />));
+    await flush();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_999);
+    });
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "failed" }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(client.close).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({
+      type: "failed",
+      reason: "stream",
+    }));
+    const failure = dispatch.mock.calls.map(([event]) => event).find((event) => event.type === "failed");
+    expect(failure.message).toContain("重试连接");
+    expect(failure.message).not.toMatch(/XMTP|WASM|OPFS|Hub|0x/i);
   });
 });

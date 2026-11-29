@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound, Lock } from "lucide-react";
 import {
   hasEncryptedVault,
@@ -48,15 +48,33 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
   const creating = !vaultExists;
   const migrating = creating && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
 
-  useEffect(() => {
-    let prewarming: Promise<void>;
+  const prewarmStarted = useRef(false);
+  const startPrewarm = useCallback(() => {
+    if (prewarmStarted.current) return;
+    prewarmStarted.current = true;
     try {
-      prewarming = prewarm();
+      void prewarm().catch(() => undefined);
     } catch {
       return;
     }
-    void prewarming.catch(() => undefined);
   }, [prewarm]);
+
+  useEffect(() => {
+    let timeoutId: number | undefined;
+    let idleId: number | undefined;
+    timeoutId = window.setTimeout(() => {
+      timeoutId = undefined;
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(() => startPrewarm(), { timeout: 2500 });
+      } else {
+        startPrewarm();
+      }
+    }, 1200);
+    return () => {
+      if (idleId !== undefined && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, [startPrewarm]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,7 +89,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
     setPending(true);
     setError("");
     setStage("loading");
-    void prewarmXmtpModule();
+    startPrewarm();
     try {
       await Promise.resolve();
       setStage("verifying");
@@ -125,7 +143,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
             ? "这把锁保护房间里的私密聊天。口令只留在当前浏览器，平台看不到，也不能替你找回。"
             : "输入口令后，这台浏览器才能读懂房间里的加密聊天。口令只留在当前浏览器，平台看不到你的聊天内容。"}
       </p>
-      <form onSubmit={(event) => void handleSubmit(event)}>
+      <form onSubmit={(event) => void handleSubmit(event)} onMouseEnter={startPrewarm} onTouchStart={startPrewarm}>
         <div className="unlock-field">
           <label htmlFor="xmtp-unlock-password">{creating ? "设置口令" : "加密口令"}</label>
           <div className="unlock-password-row">
@@ -141,7 +159,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
               minLength={creating ? 10 : undefined}
               required
               disabled={pending}
-              onFocus={() => void prewarmXmtpModule()}
+              onFocus={startPrewarm}
             />
             <button
               type="button"
