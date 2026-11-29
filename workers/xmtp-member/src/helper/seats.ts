@@ -4,7 +4,9 @@ import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
 import { DEFAULT_GUARD_LIMIT, loadLoopState, loopGuardStatus, type LoopGuardStatus } from "../localLoop.ts";
+import { parseSeatWorkStateIpc, type SeatWorkState } from "../workState.ts";
 import type { HelperConfig, LocalAgent, SeatRecord, SeatStatus, SeatView } from "./types.ts";
+import type { WorkStateReporter } from "./workStateReporter.ts";
 
 export const SEAT_PORT_BASE = 8791;
 
@@ -216,6 +218,8 @@ export interface SupervisorDeps {
   access?: MemberAccess;
   /** 测试注入点：自定义退避间隔（毫秒）。默认 2s/4s/8s… 封顶 60s。 */
   restartDelayMs?: (consecutiveFailures: number) => number;
+  /** helper 父进程侧的零明文状态上报器；缺省时席位进程行为完全不变。 */
+  workStateReporter?: WorkStateReporter;
 }
 
 /** 异常退出后存活满这个时长，重启计数清零。 */
@@ -373,6 +377,24 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     return new Error(reason);
   };
 
+  const reportWorkState = (seat: SeatRecord, state: SeatWorkState): void => {
+    try {
+      void deps.workStateReporter
+        ?.report({ roomId: seat.roomId, seatId: seat.seatId }, state)
+        .catch(() => {});
+    } catch {
+      // 状态上报绝不允许影响席位进程管理。
+    }
+  };
+
+  const reportSeatIdWorkState = (seatId: string, state: SeatWorkState): void => {
+    void deps.store.get(seatId)
+      .then((seat) => {
+        if (seat) reportWorkState(seat, state);
+      })
+      .catch(() => {});
+  };
+
   const seatPaths = (seatId: string) => {
     const seatDir = path.join(deps.rootDir, "seats", seatId);
     return {
@@ -394,7 +416,8 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     }
   };
 
-  const onExit = (seatId: string, child: ChildProcess, why: string, errTail: string): void => {
+  const onExit = (seat: SeatRecord, child: ChildProcess, why: string, errTail: string): void => {
+    const seatId = seat.seatId;
     const state = states.get(seatId);
     // 旧进程迟到的退出事件不得覆盖新进程的状态（stop 后立即 start 的场景）。
     if (!state || state.child !== child) return;
@@ -402,8 +425,10 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     clearTimers(state);
     if (state.stopping) {
       state.status = "stopped";
+      reportWorkState(seat, "idle");
       return;
     }
+    reportWorkState(seat, "blocked");
     const uptime = Date.now() - state.startedAt;
     state.failures = uptime >= STABLE_RUN_MS ? 1 : state.failures + 1;
     state.status = "crashed";
@@ -426,6 +451,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       spawnMember(seatId, state).catch((err) => {
         state.status = "crashed";
         state.lastError = `restart failed: ${messageOf(err)}`;
+        reportSeatIdWorkState(seatId, "blocked");
       });
     }, delay);
     state.restartTimer.unref();
@@ -457,10 +483,14 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     const child = spawn(process.execPath, ["--experimental-strip-types", deps.memberEntry], {
       env,
       cwd: paths.seatDir,
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
     });
     state.child = child;
     state.startedAt = Date.now();
+    child.on("message", (message) => {
+      const workState = parseSeatWorkStateIpc(message);
+      if (workState) reportWorkState(seat, workState);
+    });
 
     // 成员进程的日志不含房间正文与密钥，原样透传到 helper 终端便于排查；
     // 同时留一份 stderr 滚动尾部，崩溃时写进 lastError。
@@ -475,7 +505,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     const finish = (why: string) => {
       if (settled) return;
       settled = true;
-      onExit(seatId, child, why, errTail);
+      onExit(seat, child, why, errTail);
     };
     child.on("error", (err) => finish(`spawn error: ${messageOf(err)}`));
     child.on("close", (code, signal) =>
@@ -500,7 +530,12 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       state.failures = 0;
       state.status = "starting";
       state.lastError = null;
-      await spawnMember(seatId, state);
+      try {
+        await spawnMember(seatId, state);
+      } catch (err) {
+        reportSeatIdWorkState(seatId, "blocked");
+        throw err;
+      }
     },
     async stop(seatId) {
       const state = states.get(seatId);
@@ -511,6 +546,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       if (!child) {
         state.status = "stopped";
         state.stopping = false;
+        reportSeatIdWorkState(seatId, "idle");
         return;
       }
       const exited = new Promise<void>((resolve) => {

@@ -120,3 +120,49 @@ test("owner note is recorded and not sent to the room", async () => {
 });
 
 
+
+test("work-state：回复成功发到加密房间后报告 needs_review，事件不含正文", async () => {
+  const states: string[] = [];
+  const inbound = "@Codex 这句房间明文不能上报";
+  const reply = "这句回复明文也不能上报";
+  await onInboundText({
+    state: createLocalLoop({ participants: ["Codex"], selfName: "Codex" }),
+    text: inbound,
+    complete: async () => reply,
+    sendText: async () => {},
+    saveState: async () => {},
+    onWorkState: (state) => states.push(state),
+  });
+  assert.deepEqual(states, ["needs_review"]);
+  assert.equal(states.join(" ").includes(inbound), false);
+  assert.equal(states.join(" ").includes(reply), false);
+});
+
+test("work-state：六轮连环护栏暂停报告 blocked", async () => {
+  const states: string[] = [];
+  const state = { ...createLocalLoop({ participants: ["Codex"], selfName: "Codex" }), agentChain: 5 };
+  await onInboundText({
+    state,
+    text: "@Codex 继续",
+    senderIsAgent: true,
+    guardLimit: 6,
+    sendText: async () => {},
+    saveState: async () => {},
+    onWorkState: (next) => states.push(next),
+  });
+  assert.deepEqual(states, ["blocked"]);
+});
+
+test("work-state：出站过滤拦截报告 blocked", async () => {
+  const states: string[] = [];
+  await onInboundText({
+    state: createLocalLoop({ participants: ["Codex"], selfName: "Codex" }),
+    text: "@Codex 约时间",
+    complete: async () => "周五下午可以",
+    approvedDays: ["wed"],
+    sendText: async () => {},
+    saveState: async () => {},
+    onWorkState: (next) => states.push(next),
+  });
+  assert.deepEqual(states, ["blocked"]);
+});
