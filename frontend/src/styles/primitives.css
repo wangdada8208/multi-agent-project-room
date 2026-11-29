@@ -138,21 +138,11 @@
 .ui-segmented input:checked + span { color: var(--text-1); background: var(--bg-surface); box-shadow: var(--sh-1); }
 .ui-switch input:disabled + span, .ui-segmented input:disabled + span { opacity: 0.55; cursor: default; }
 
-.ui-popover { display: inline-block; }
-.ui-popover__content, .ui-drawer, .ui-toast {
+.ui-drawer, .ui-toast {
   color: var(--text-1);
   background: var(--bg-raised);
   font-family: var(--font-sans);
   box-shadow: var(--sh-pop);
-}
-.ui-popover__content { padding: var(--s-3); border-radius: var(--r-lg); }
-@supports (position-area: bottom) {
-  .ui-popover__content {
-    position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-block, flip-inline;
-    inset: auto;
-    margin: var(--s-2) 0 0;
-  }
 }
 .ui-drawer { position: fixed; margin: 0; padding: 0; border: 0; }
 .ui-drawer::backdrop { background: var(--bg-overlay); }

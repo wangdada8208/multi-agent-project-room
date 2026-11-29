@@ -1,6 +1,5 @@
 import http from "node:http";
 import { createHash, randomBytes } from "node:crypto";
-import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { isLoopbackHostname } from "../localGuard.ts";
 import { HubError, type HubClient } from "./hubClient.ts";
 import type { SeatStore, SeatSupervisor } from "./seats.ts";
@@ -265,6 +264,7 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
   const ticket = via === "ticket" && typeof b.ticket === "string" ? b.ticket.trim() : "";
   if (via === "ticket" && !ticket) httpError(400, "ticket_required");
 
+  const { generatePrivateKey, privateKeyToAccount } = await import("viem/accounts");
   const walletKey = generatePrivateKey();
   const xmtpAddress = privateKeyToAccount(walletKey).address.toLowerCase();
   const xmtpDbEncryptionKey = "0x" + randomBytes(32).toString("hex");
