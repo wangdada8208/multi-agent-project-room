@@ -1,0 +1,430 @@
+{
+  "suite": "parlor-formal-invariants",
+  "mode": "mutation",
+  "runtime_seconds": 0.006,
+  "source_anchors": [
+    {
+      "id": "m1.capacity.conditional-update",
+      "model": "room-membership",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite capacity is a conditional UPDATE",
+      "found": true
+    },
+    {
+      "id": "m1.capacity.rowcount",
+      "model": "room-membership",
+      "path": "backend/app/api/invites.py",
+      "meaning": "capacity success is judged by rowcount",
+      "found": true
+    },
+    {
+      "id": "m1.approval.pending-claim",
+      "model": "room-membership",
+      "path": "backend/app/api/invites.py",
+      "meaning": "approval claims only a pending redemption",
+      "found": true
+    },
+    {
+      "id": "m1.approval.atomic-rollback",
+      "model": "room-membership",
+      "path": "backend/app/api/invites.py",
+      "meaning": "failed approval rolls capacity back in the same transaction",
+      "found": true
+    },
+    {
+      "id": "m1.revoke.pending-cascade",
+      "model": "room-membership",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite revocation cascades pending redemptions",
+      "found": true
+    },
+    {
+      "id": "m1.owner.read-then-write",
+      "model": "room-membership",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "owner survival is a read-then-write count, not a conditional write",
+      "found": true
+    },
+    {
+      "id": "m1.remove.hub-delete",
+      "model": "room-membership",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "backend member removal deletes the Hub row directly",
+      "found": true
+    },
+    {
+      "id": "m1.remove.frontend-group-first",
+      "model": "room-membership",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "the shipped panel attempts XMTP removal before Hub deletion",
+      "found": true
+    },
+    {
+      "id": "m2.lua.atomic-check-reserve",
+      "model": "rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "Redis threshold check and reservation are inside one Lua script",
+      "found": true
+    },
+    {
+      "id": "m2.fallback.private-bucket",
+      "model": "rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback admission uses process-local attempt lists",
+      "found": true
+    },
+    {
+      "id": "m2.fallback.mirror-always",
+      "model": "rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "Redis-served writes also update process memory",
+      "found": true
+    },
+    {
+      "id": "m2.recovery.merge-before-eval",
+      "model": "rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback entries merge into Redis before the shared atomic check",
+      "found": true
+    },
+    {
+      "id": "m2.workstate.server-timestamp",
+      "model": "seat-work-state",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "write order is only the server processing timestamp",
+      "found": true
+    },
+    {
+      "id": "m2.workstate.idle-delete",
+      "model": "seat-work-state",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "idle is represented by deletion, not a tombstone",
+      "found": true
+    },
+    {
+      "id": "m2.workstate.dirty-writeback",
+      "model": "seat-work-state",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "only dirty mirror entries write back and compare existing remote timestamps",
+      "found": true
+    },
+    {
+      "id": "m2.reporter.enum-only",
+      "model": "seat-work-state",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "helper reports exactly one enum field",
+      "found": true
+    },
+    {
+      "id": "m3.route.keyed-remount",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/App.tsx",
+      "meaning": "room switches remount per-room React state",
+      "found": true
+    },
+    {
+      "id": "m3.lock.clears-key-only",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "lock clears key/session but has no history-clearing statement",
+      "found": true
+    },
+    {
+      "id": "m3.client.create-timeout",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "client creation has a timeout cancellation path",
+      "found": true
+    },
+    {
+      "id": "m3.listener.deadline",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "listener startup operations share a deadline",
+      "found": true
+    },
+    {
+      "id": "m3.history.retained",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "decrypted history is React state retained by group",
+      "found": true
+    },
+    {
+      "id": "m3.history.returned-by-group",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "history visibility is keyed only by group id",
+      "found": true
+    },
+    {
+      "id": "m3.display.independent-of-session",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "display derivation does not test locked state",
+      "found": true
+    },
+    {
+      "id": "m3.render.messages-unconditional",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/components/room/MessageList.tsx",
+      "meaning": "MessageList renders every supplied message",
+      "found": true
+    },
+    {
+      "id": "m4.chat.xmtp-guard",
+      "model": "zero-plaintext",
+      "path": "backend/app/chat/service.py",
+      "meaning": "chat persistence rejects XMTP plaintext",
+      "found": true
+    },
+    {
+      "id": "m4.files.xmtp-guard",
+      "model": "zero-plaintext",
+      "path": "backend/app/files/routes.py",
+      "meaning": "file API rejects XMTP bodies",
+      "found": true
+    },
+    {
+      "id": "m4.docs.xmtp-guard",
+      "model": "zero-plaintext",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "document API rejects XMTP bodies",
+      "found": true
+    },
+    {
+      "id": "m4.a2a.xmtp-guard",
+      "model": "zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "A2A plaintext submission rejects XMTP rooms",
+      "found": true
+    },
+    {
+      "id": "m4.approval.xmtp-guard",
+      "model": "zero-plaintext",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval free text rejects XMTP rooms",
+      "found": true
+    },
+    {
+      "id": "m4.activity.strict-schema",
+      "model": "zero-plaintext",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity schemas forbid unexpected body-carrying keys",
+      "found": true
+    },
+    {
+      "id": "m4.activity.no-xmtp-title",
+      "model": "zero-plaintext",
+      "path": "backend/app/activity/service.py",
+      "meaning": "activity reads omit approval titles for XMTP",
+      "found": true
+    },
+    {
+      "id": "m4.checklist.ciphertext-at-rest",
+      "model": "zero-plaintext",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "checklist writes ciphertext to browser storage",
+      "found": true
+    },
+    {
+      "id": "m4.settings.arbitrary-dict",
+      "model": "zero-plaintext",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room settings accept an arbitrary nested dictionary",
+      "found": true
+    },
+    {
+      "id": "m4.settings.stored-verbatim",
+      "model": "zero-plaintext",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "validated settings are stored verbatim",
+      "found": true
+    }
+  ],
+  "missing_source_anchors": [],
+  "checks": [
+    {
+      "model": "room-membership-invite-approval",
+      "invariant": "pending/denied/revoked requester never holds Hub membership or a seat",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 23,
+      "max_depth": 3,
+      "shortest_counterexample": "1. joiner files a pending join request  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False\n2. mutation: approval writes membership without claiming the pending row  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False\nviolation-state: invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False",
+      "counterexample_actions": [
+        "joiner files a pending join request",
+        "mutation: approval writes membership without claiming the pending row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-membership-invite-approval",
+      "invariant": "at least one room owner always remains",
+      "status": "counterexample",
+      "states_explored": 157,
+      "transitions_explored": 350,
+      "max_depth": 5,
+      "shortest_counterexample": "1. ownerA reads owner count before demoting the other owner  →  invite=open, redemption=none, uses=0, owners=owner/owner, demotionSnapshots=True/False, joiner=none, seat=none, inXmtpGroup=False\n2. ownerB reads owner count before demoting the other owner  →  invite=open, redemption=none, uses=0, owners=owner/owner, demotionSnapshots=True/True, joiner=none, seat=none, inXmtpGroup=False\n3. ownerA commits the demotion using its earlier snapshot  →  invite=open, redemption=none, uses=0, owners=owner/member, demotionSnapshots=False/True, joiner=none, seat=none, inXmtpGroup=False\n4. ownerB commits the demotion using its earlier snapshot  →  invite=open, redemption=none, uses=0, owners=member/member, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False\nviolation-state: invite=open, redemption=none, uses=0, owners=member/member, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False",
+      "counterexample_actions": [
+        "ownerA reads owner count before demoting the other owner",
+        "ownerB reads owner count before demoting the other owner",
+        "ownerA commits the demotion using its earlier snapshot",
+        "ownerB commits the demotion using its earlier snapshot"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-membership-invite-approval",
+      "invariant": "a removed member is never left inside the encrypted group",
+      "status": "counterexample",
+      "states_explored": 113,
+      "transitions_explored": 209,
+      "max_depth": 5,
+      "shortest_counterexample": "1. joiner files a pending join request  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False\n2. mutation: approval writes membership without claiming the pending row  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False\n3. client adds admitted joiner to the encrypted XMTP group  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=True\n4. caller invokes backend member removal directly  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True\nviolation-state: invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True",
+      "counterexample_actions": [
+        "joiner files a pending join request",
+        "mutation: approval writes membership without claiming the pending row",
+        "client adds admitted joiner to the encrypted XMTP group",
+        "caller invokes backend member removal directly"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "rate-limiter-redis-shared",
+      "invariant": "two concurrent workers together admit at most five attempts while Redis is authoritative",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 42,
+      "max_depth": 6,
+      "shortest_counterexample": "1. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=1, mirror=1/0, fallback=0/0, admitted=1\n2. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=2, mirror=2/0, fallback=0/0, admitted=2\n3. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=3, mirror=3/0, fallback=0/0, admitted=3\n4. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=4, mirror=4/0, fallback=0/0, admitted=4\n5. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=5, mirror=5/0, fallback=0/0, admitted=5\n6. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=6, mirror=6/0, fallback=0/0, admitted=6\nviolation-state: redis=up, outageDone=False, shared=6, mirror=6/0, fallback=0/0, admitted=6",
+      "counterexample_actions": [
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "rate-limiter-outage-fallback",
+      "invariant": "two workers together admit at most five attempts across outage and recovery",
+      "status": "counterexample",
+      "states_explored": 338,
+      "transitions_explored": 623,
+      "max_depth": 7,
+      "shortest_counterexample": "1. Redis outage opens the circuit breaker  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=0/0, admitted=0\n2. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=1/0, admitted=1\n3. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=2/0, admitted=2\n4. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=3/0, admitted=3\n5. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=4/0, admitted=4\n6. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=5/0, admitted=5\n7. worker2 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=5/1, admitted=6\nviolation-state: redis=down, outageDone=True, shared=0, mirror=0/0, fallback=5/1, admitted=6",
+      "counterexample_actions": [
+        "Redis outage opens the circuit breaker",
+        "worker1 request is admitted by its private fallback bucket",
+        "worker1 request is admitted by its private fallback bucket",
+        "worker1 request is admitted by its private fallback bucket",
+        "worker1 request is admitted by its private fallback bucket",
+        "worker1 request is admitted by its private fallback bucket",
+        "worker2 request is admitted by its private fallback bucket"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "seat-work-state-failover",
+      "invariant": "a newer explicit idle is never resurrected to working after failover writeback",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 7,
+      "max_depth": 5,
+      "shortest_counterexample": "1. worker helper writes working while Redis is down  →  workerDirtyWorking=True, ownerDirtyIdle=False, redis=down, remoteWorking=False, workerSynced=False, ownerSynced=False\n2. owner writes the newer explicit idle while Redis is down  →  workerDirtyWorking=True, ownerDirtyIdle=True, redis=down, remoteWorking=False, workerSynced=False, ownerSynced=False\n3. Redis recovers  →  workerDirtyWorking=True, ownerDirtyIdle=True, redis=up, remoteWorking=False, workerSynced=False, ownerSynced=False\n4. owner process syncs idle by deleting the Redis key  →  workerDirtyWorking=True, ownerDirtyIdle=False, redis=up, remoteWorking=False, workerSynced=False, ownerSynced=True\n5. worker process syncs its dirty working entry after recovery  →  workerDirtyWorking=False, ownerDirtyIdle=False, redis=up, remoteWorking=True, workerSynced=True, ownerSynced=True\nviolation-state: workerDirtyWorking=False, ownerDirtyIdle=False, redis=up, remoteWorking=True, workerSynced=True, ownerSynced=True",
+      "counterexample_actions": [
+        "worker helper writes working while Redis is down",
+        "owner writes the newer explicit idle while Redis is down",
+        "Redis recovers",
+        "owner process syncs idle by deleting the Redis key",
+        "worker process syncs its dirty working entry after recovery"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "xmtp-frontend-session",
+      "invariant": "decrypted history shown in a room originated in that same room",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 32,
+      "max_depth": 5,
+      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None\n2. client creation and group sync succeed  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=None\n3. an encrypted message for the current group is decrypted into history  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA\n4. switch rooms without remounting the room page (mutation)  →  room=roomB, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA\nviolation-state: room=roomB, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA",
+      "counterexample_actions": [
+        "user unlocks the local identity",
+        "client creation and group sync succeed",
+        "an encrypted message for the current group is decrypted into history",
+        "switch rooms without remounting the room page (mutation)"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "xmtp-frontend-session",
+      "invariant": "after immediate lock, decrypted history is no longer visible in the room",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 30,
+      "max_depth": 4,
+      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None\n2. client creation and group sync succeed  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=None\n3. an encrypted message for the current group is decrypted into history  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA\n4. user presses immediate lock  →  room=roomA, keyUnlocked=False, client=False, session=locked, retainedHistoryFrom=roomA\nviolation-state: room=roomA, keyUnlocked=False, client=False, session=locked, retainedHistoryFrom=roomA",
+      "counterexample_actions": [
+        "user unlocks the local identity",
+        "client creation and group sync succeed",
+        "an encrypted message for the current group is decrypted into history",
+        "user presses immediate lock"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "xmtp-frontend-session",
+      "invariant": "no UI path remains continuously connecting forever under rapid room switching",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 87,
+      "max_depth": 0,
+      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None\n2. switch rooms without remounting the room page (mutation)  →  room=roomB, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None\n3. switch rooms without remounting the room page (mutation)  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None\nviolation-state: room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None",
+      "counterexample_actions": [
+        "user unlocks the local identity",
+        "switch rooms without remounting the room page (mutation)",
+        "switch rooms without remounting the room page (mutation)"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "zero-plaintext-dataflow",
+      "invariant": "designated XMTP body surfaces never store plaintext in Hub",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: chat transport guard removed; plaintext message lands in Hub messages  →  {chatPlain=True, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=False, checklistPlain=False, checklistCipher=False, helperPlain=False, helperSafeEnum=False}\nviolation-state: {chatPlain=True, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=False, checklistPlain=False, checklistCipher=False, helperPlain=False, helperSafeEnum=False}",
+      "counterexample_actions": [
+        "mutation: chat transport guard removed; plaintext message lands in Hub messages"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "zero-plaintext-dataflow",
+      "invariant": "no Hub-writable room metadata field can carry plaintext as a covert channel",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 25,
+      "max_depth": 2,
+      "shortest_counterexample": "1. owner writes arbitrary {'content': plaintext} inside settings dict; validation accepts and Hub stores it  →  {chatPlain=False, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=True, checklistPlain=False, checklistCipher=False, helperPlain=False, helperSafeEnum=False}\nviolation-state: {chatPlain=False, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=True, checklistPlain=False, checklistCipher=False, helperPlain=False, helperSafeEnum=False}",
+      "counterexample_actions": [
+        "owner writes arbitrary {'content': plaintext} inside settings dict; validation accepts and Hub stores it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "zero-plaintext-dataflow",
+      "invariant": "checklist browser storage and helper reports contain no plaintext or key material",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 28,
+      "max_depth": 2,
+      "expected": "proved"
+    }
+  ]
+}
