@@ -13,7 +13,7 @@
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
   cursor: pointer;
-  transition: background var(--dur-1) var(--ease-standard);
+  transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
 .ui-button--sm { min-height: 30px; padding-inline: 12px; font-size: var(--fs-sm); }
 .ui-button--lg { min-height: 42px; padding-inline: 20px; }
@@ -25,6 +25,7 @@
 .ui-button--ghost:hover:not(:disabled) { background: var(--bg-hover); }
 .ui-button--danger { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-border); }
 .ui-button--danger:hover:not(:disabled) { background: var(--danger-border); }
+.ui-button:active:not(:disabled) { transform: scale(0.98); }
 .ui-button:disabled { opacity: 0.55; cursor: default; }
 .ui-button:focus-visible, .ui-switch input:focus-visible + span, .ui-segmented input:focus-visible + span {
   outline: none;
@@ -157,6 +158,16 @@
 .ui-drawer::backdrop { background: var(--bg-overlay); }
 .ui-drawer--right { inset: 0 0 0 auto; width: min(100vw, var(--inspector-w)); max-height: 100dvh; }
 .ui-drawer--bottom { inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - var(--safe-top) - var(--kb)); border-radius: var(--r-2xl) var(--r-2xl) 0 0; bottom: var(--kb); }
+.ui-drawer--right[open] { animation: ui-drawer-right-in var(--dur-2) var(--ease-standard); }
+.ui-drawer--bottom[open] { animation: ui-drawer-bottom-in var(--dur-2) var(--ease-sheet); }
+@keyframes ui-drawer-right-in {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes ui-drawer-bottom-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .ui-drawer__body { padding: max(var(--s-4), var(--safe-top)) var(--s-4) max(var(--s-4), var(--safe-bottom)); }
 .ui-drawer__header, .ui-toast { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .ui-drawer__header { margin-block-end: var(--s-3); }

@@ -38,7 +38,7 @@
 .approvals-room {
   padding: 20px 0 8px;
   border-bottom: 1px solid var(--border-1);
-  transition: opacity var(--dur-3) var(--ease-standard), transform var(--dur-3) var(--ease-standard);
+  transition: opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
 }
 
 .approvals-room--leaving {
@@ -76,7 +76,7 @@
   gap: 12px;
   padding: 13px 0;
   border-top: 1px solid var(--border-1);
-  transition: opacity var(--dur-3) var(--ease-standard), transform var(--dur-3) var(--ease-standard);
+  transition: opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
 }
 
 .approval-item--leaving {
@@ -178,7 +178,7 @@
   color: var(--text-1);
   background: var(--ok-bg);
   font-size: var(--fs-sm);
-  animation: approvals-notice-in var(--dur-3) var(--ease-standard);
+  animation: approvals-notice-in var(--dur-2) var(--ease-standard);
 }
 
 @keyframes approvals-notice-in {

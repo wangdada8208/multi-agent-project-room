@@ -128,6 +128,31 @@ describe("AppShell approvals navigation", () => {
     expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
   });
 
+
+  it("offers plain three-state theme choices and applies the selection immediately", async () => {
+    await renderShell();
+
+    const menu = host.querySelector(".app-account__menu");
+    expect(menu).not.toBeNull();
+    const labels = [...(menu?.querySelectorAll("button") ?? [])].map((button) => button.textContent ?? "");
+    expect(labels.some((label) => label.includes("浅色模式"))).toBe(true);
+    expect(labels.some((label) => label.includes("深色模式"))).toBe(true);
+    expect(labels.some((label) => label.includes("跟随系统"))).toBe(true);
+
+    const dark = [...(menu?.querySelectorAll<HTMLButtonElement>("button") ?? [])]
+      .find((button) => button.textContent?.includes("深色模式"));
+    if (!dark) throw new Error("missing dark theme button");
+    expect(dark.getAttribute("aria-pressed")).toBe("false");
+    await act(async () => dark.click());
+
+    expect(localStorage.getItem("mapr-theme")).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    const darkAfter = [...(menu?.querySelectorAll<HTMLButtonElement>("button") ?? [])]
+      .find((button) => button.textContent?.includes("深色模式"));
+    expect(darkAfter?.getAttribute("aria-pressed")).toBe("true");
+    expect(darkAfter?.querySelector(".app-account__theme-check")).not.toBeNull();
+  });
+
   it("shows the same pending count in desktop and mobile badges", async () => {
     vi.mocked(listRoomRedemptions).mockResolvedValue([{
       id: "join-1",
