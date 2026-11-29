@@ -25,7 +25,7 @@ export function RoomInspector({ open, tab, pending, children, onTab, onClose }: 
   if (!open) return null;
 
   const content = <>
-    <nav className="wb-inspector__tabs" aria-label="房间检查器">
+    <nav className="wb-inspector__tabs" aria-label="房间信息">
       {tabs.map(({ id, label }) => (
         <button key={id} type="button" aria-pressed={tab === id} onClick={() => onTab(id)}>
           {label}{id === "members" && pending > 0 && <span className="workbench-count">{pending}</span>}
@@ -35,9 +35,9 @@ export function RoomInspector({ open, tab, pending, children, onTab, onClose }: 
     <div className="wb-inspector__body">{children}</div>
   </>;
 
-  if (width >= 1024) return <aside className="wb-inspector" aria-label="房间检查器">{content}</aside>;
+  if (width >= 1024) return <aside className="wb-inspector" aria-label="房间信息">{content}</aside>;
   const Panel = width < 768 ? Sheet : Drawer;
-  return <Panel open onClose={onClose} title="房间检查器" className="wb-inspector-dialog">
+  return <Panel open onClose={onClose} title="房间信息" className="wb-inspector-dialog">
     {content}
   </Panel>;
 }

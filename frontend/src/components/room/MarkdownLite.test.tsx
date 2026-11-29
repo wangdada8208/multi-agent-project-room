@@ -10,6 +10,63 @@ function render(text: string, candidates: Parameters<typeof MarkdownLite>[0]["ca
 }
 
 describe("MarkdownLite safe rich inline rendering", () => {
+  it("renders GFM tables with header, alignment, inline formatting, and a horizontal scroll container", () => {
+    const html = render("| 项目 | 状态 | 负责人 |\n| --- | :---: | ---: |\n| 表格 | **完成** | @助手 |\n| 引用 | `代码` | 小明 |", [
+      { id: "seat-1", name: "助手", actor: "local", disabled: false },
+    ]);
+
+    expect(html).toContain('<div class="wb-table-scroll">');
+    expect(html).toContain("<table>");
+    expect(html).toContain("<thead>");
+    expect(html).toContain('<th scope="col">项目</th>');
+    expect(html).toContain('<th scope="col" class="wb-table-align-center">状态</th>');
+    expect(html).toContain('<th scope="col" class="wb-table-align-right">负责人</th>');
+    expect(html).toContain("<strong>完成</strong>");
+    expect(html).toContain('<mark data-actor="local">@助手</mark>');
+    expect(html).toContain('<code class="wb-inline-code">代码</code>');
+    expect(html).not.toContain("| 项目 | 状态 | 负责人 |");
+  });
+
+  it("follows GFM delimiter and row-shape rules for compact tables", () => {
+    const html = render("| a | b |\n| - | :-: |\n| `x|y` | z |\n| escaped \\| pipe |");
+
+    expect(html).toContain("<table>");
+    expect(html).toContain('<code class="wb-inline-code">x|y</code>');
+    expect(html).toContain("escaped | pipe");
+    expect(html).toContain('<td class="wb-table-align-center"></td>');
+  });
+
+  it("renders block quotes and compact heading levels without exposing raw markdown markers", () => {
+    const html = render("# 发布计划\n> 请注意 **上线窗口**\n> 需要房主确认\n## 下一步\n正文");
+
+    expect(html).toMatch(/<h2 class="wb-markdown__heading wb-markdown__heading--1">发布计划<\/h2>/);
+    expect(html).toMatch(/<h3 class="wb-markdown__heading wb-markdown__heading--2">下一步<\/h3>/);
+    expect(html).toContain("<blockquote>");
+    expect(html).toContain("请注意 <strong>上线窗口</strong>");
+    expect(html).toContain("需要房主确认");
+    expect(html).not.toContain("&gt; 请注意");
+    expect(html).not.toContain("# 发布计划");
+  });
+
+  it("renders safe relative links without external-link attributes", () => {
+    const html = render("打开 [房间](/rooms/room-1) 或 [相对文档](./docs/setup)。");
+
+    expect(html).toContain('<a href="/rooms/room-1">房间</a>');
+    expect(html).toContain('<a href="./docs/setup">相对文档</a>');
+    expect(html).not.toContain('href="//evil.example"');
+  });
+
+  it("keeps scheme-relative and non-http markdown links as plain text", () => {
+    const html = render("[协议相对](//evil.example) [邮件](mailto:a@example.com) [脚本](javascript:alert(1))");
+
+    expect(html).toContain("[协议相对](//evil.example)");
+    expect(html).toContain("[邮件](mailto:a");
+    expect(html).toContain("[脚本](javascript:alert(1))");
+    expect(html).not.toContain('href="//evil.example"');
+    expect(html).not.toContain('href="mailto:');
+    expect(html).not.toContain('href="javascript:');
+  });
+
   it("renders bold, italic, automatic links, and safe Markdown links as React elements", () => {
     const html = render("请看 **加粗** 和 *斜体*，访问 https://example.com 或 [文档](https://example.com/docs)。");
 

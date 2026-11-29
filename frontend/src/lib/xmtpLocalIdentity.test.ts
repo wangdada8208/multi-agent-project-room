@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { recoverMessageAddress } from "viem";
 import {
   clearUnlockedXmtpKey,
@@ -14,6 +14,7 @@ import {
   unlockOrCreateInboxKey,
   lockXmtpIdentity,
   rememberUnlockedXmtpKey,
+  prewarmXmtpModule,
   resetLocalXmtpIdentity,
   SESSION_UNLOCK_STORAGE_KEY,
   XmtpIdentityError,
@@ -24,6 +25,8 @@ import {
   VAULT_STORAGE_KEY,
   DEFAULT_PBKDF2_ITERATIONS,
 } from "./xmtpLocalIdentity";
+
+vi.mock("@xmtp/browser-sdk", () => ({}));
 
 describe("xmtpLocalIdentity", () => {
   it("hub payload contains the address and not the private key", () => {
@@ -89,6 +92,34 @@ describe("xmtpLocalIdentity", () => {
     const sig = await signer.signMessage("test-message");
     expect(sig).toBeInstanceOf(Uint8Array);
     expect(sig.length).toBe(65);
+  });
+});
+
+describe("prewarmXmtpModule", () => {
+  it("shares in-flight work, retries after a partial failure, and caches success", async () => {
+    let rejectFetch!: (error: Error) => void;
+    const pendingFetch = new Promise<Response>((_resolve, reject) => {
+      rejectFetch = reject;
+    });
+    const fetchMock = vi.fn()
+      .mockImplementationOnce(() => pendingFetch)
+      .mockResolvedValueOnce(new Response("ok", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const first = prewarmXmtpModule();
+      const second = prewarmXmtpModule();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      rejectFetch(new Error("offline"));
+      await Promise.all([first, second]);
+      await prewarmXmtpModule();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+
+      await prewarmXmtpModule();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

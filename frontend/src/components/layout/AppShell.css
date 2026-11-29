@@ -55,7 +55,10 @@
   .app-account--mobile .app-account__menu { left: auto; right: 0; }
 }
 .app-rail__nav > a[aria-current="page"]:not(:focus-visible) { box-shadow: none; }
-.app-rail__rooms h2 a { padding: 0 4px; min-height: 26px; }
+.app-rail__rooms h2 a { display: grid; place-items: center; padding: 0 4px; min-height: 26px; border-radius: var(--r-md); }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .app-rail__rooms h2 a { min-width: 44px; min-height: 44px; margin-block: -9px; padding-inline: 10px; }
+}
 .app-rail__pending-dot { display: none !important; }
 .app-account:not(.app-account--mobile) { border-top: 1px solid var(--border-1); }
 .app-account:not(.app-account--mobile) summary > span:nth-child(2) { display: grid; }

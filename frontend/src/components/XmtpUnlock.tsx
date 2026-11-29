@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound, Lock } from "lucide-react";
 import {
   hasEncryptedVault,
@@ -21,6 +21,9 @@ const UNLOCK_STAGES: Array<{ id: UnlockStage; label: string }> = [
   { id: "syncing", label: "正在同步私密对话…" },
 ];
 
+const KEEP_UNLOCKED_HELP = "已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。";
+const MEMORY_ONLY_HELP = "不勾选：刷新页面或关闭标签页后需要重新输入口令。";
+
 function nextPaint(): Promise<void> {
   return new Promise((resolve) => {
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
@@ -28,7 +31,10 @@ function nextPaint(): Promise<void> {
   });
 }
 
-export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
+export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
+  onUnlock: (key: string) => void;
+  prewarm?: () => Promise<void>;
+}) {
   const [vaultExists, setVaultExists] = useState(() => hasEncryptedVault());
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -41,6 +47,16 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
   const [stage, setStage] = useState<UnlockStage | null>(null);
   const creating = !vaultExists;
   const migrating = creating && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
+
+  useEffect(() => {
+    let prewarming: Promise<void>;
+    try {
+      prewarming = prewarm();
+    } catch {
+      return;
+    }
+    void prewarming.catch(() => undefined);
+  }, [prewarm]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -166,7 +182,7 @@ export function XmtpUnlock({ onUnlock }: { onUnlock: (key: string) => void }) {
           />
           <span>本标签页内保持打开（关闭此标签页后自动上锁）</span>
         </label>
-        <p className="unlock-help">刷新本页不用重输口令；新开标签页或退出登录需要重新解锁。</p>
+        <p className="unlock-help">{keepUnlocked ? KEEP_UNLOCKED_HELP : MEMORY_ONLY_HELP}</p>
 
         {pending && stage && (
           <ol className="unlock-progress" aria-live="polite" style={{ margin: "8px 0", paddingLeft: 20, fontSize: 12, color: "var(--text-2)" }}>

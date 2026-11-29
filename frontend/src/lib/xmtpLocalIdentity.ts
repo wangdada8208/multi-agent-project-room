@@ -266,7 +266,7 @@ export function prewarmXmtpModule(): Promise<void> {
         await response.arrayBuffer();
       });
   prewarmPromise = Promise.allSettled([sdk, wasm]).then((results) => {
-    if (results.every((result) => result.status === "rejected")) prewarmPromise = null;
+    if (results.some((result) => result.status === "rejected")) prewarmPromise = null;
   });
   return prewarmPromise;
 }
