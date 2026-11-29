@@ -1,8 +1,7 @@
-import { Fragment, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, Copy } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { describeEnvelope } from "../../lib/envelopeView";
-import { CopyButton } from "../CopyButton";
 
 type InlineNode =
   | { kind: "text"; text: string }
@@ -189,7 +188,7 @@ function renderInline(nodes: readonly InlineNode[], mentions: ReadonlyMap<string
       case "text":
         return <Fragment key={index}>{node.text}</Fragment>;
       case "code":
-        return <code key={index}>{node.text}</code>;
+        return <code key={index} className="wb-inline-code">{node.text}</code>;
       case "mention":
         return <mark key={index} data-actor={mentions.get(node.name)}>@{node.name}</mark>;
       case "strong":
@@ -208,6 +207,30 @@ function renderInline(nodes: readonly InlineNode[], mentions: ReadonlyMap<string
       }
     }
   });
+}
+
+function CodeCopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      window.clearTimeout(timer.current);
+      setCopied(true);
+      timer.current = window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+    }
+  };
+
+  return (
+    <button type="button" className={`wb-code-copy${copied ? " wb-code-copy--copied" : ""}`}
+      aria-label={copied ? "已复制代码" : "复制代码"} onClick={() => void copy()}>
+      {copied ? <Check size={13} strokeWidth={2.2} /> : <Copy size={13} strokeWidth={1.9} />}
+      <span>{copied ? "已复制" : "复制代码"}</span>
+    </button>
+  );
 }
 
 export function MarkdownLite({ text, candidates = [], checklist = false }: {
@@ -234,8 +257,8 @@ export function MarkdownLite({ text, candidates = [], checklist = false }: {
       if (index < lines.length) index++;
       const code = body.join("\n");
       output.push(<div className="wb-code" key={start}>
-        <header>{line.slice(3).trim() || "代码"}<CopyButton text={code} label="复制" /></header>
-        <pre><code>{code}</code></pre>
+        <header><span className="wb-code__lang">{line.slice(3).trim() || "代码"}</span><CodeCopyButton text={code} /></header>
+        <pre tabIndex={0}><code>{code}</code></pre>
       </div>);
     } else if (/^(?:[-*]|\d+\.) /u.test(line)) {
       const pattern = /^\d+\. /u.test(line) ? /^\d+\. /u : /^[-*] /u;
