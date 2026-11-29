@@ -104,10 +104,21 @@ async function flushAsync(rounds = 4) {
   }
 }
 
+async function flushUntil(check: () => boolean, description: string, timeoutMs = 2000) {
+  const started = Date.now();
+  while (!check()) {
+    if (Date.now() - started >= timeoutMs) throw new Error(`Timed out waiting for ${description}`);
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+  }
+}
+
 describe("Composer input synchronization", () => {
   afterEach(() => {
     localStorage.clear();
     setDraftSessionKeyMaterial(null);
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -157,10 +168,10 @@ describe("Composer input synchronization", () => {
     try {
       act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={() => true}
         roomId={roomId} identityAddress={identityAddress} draftKeyMaterial={material} />));
-      await flushAsync();
       const input = host.querySelector<HTMLTextAreaElement>("textarea");
       const button = host.querySelector<HTMLButtonElement>(".wb-send");
       if (!input || !button) throw new Error("Missing composer controls");
+      await flushUntil(() => input.value === draft, "encrypted draft restoration");
       expect(input.value).toBe(draft);
       expect(button.dataset.state).toBe("ready");
       expect(button.disabled).toBe(false);
@@ -182,16 +193,30 @@ describe("Composer input synchronization", () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
+    const originalDecrypt = crypto.subtle.decrypt.bind(crypto.subtle);
+    let releaseDecrypt: () => void = () => {};
+    let finishDecrypt: () => void = () => {};
+    const decryptionHeld = new Promise<void>((resolve) => { releaseDecrypt = resolve; });
+    const decryptionFinished = new Promise<void>((resolve) => { finishDecrypt = resolve; });
+    const decryptSpy = vi.spyOn(crypto.subtle, "decrypt").mockImplementation(async (algorithm, key, data) => {
+      await decryptionHeld;
+      const plaintext = await originalDecrypt(algorithm, key, data);
+      finishDecrypt();
+      return plaintext;
+    });
     try {
       act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={() => true}
         roomId={roomId} identityAddress={identityAddress} draftKeyMaterial={material} />));
       const input = host.querySelector<HTMLTextAreaElement>("textarea");
       const button = host.querySelector<HTMLButtonElement>(".wb-send");
       if (!input || !button) throw new Error("Missing composer controls");
+      await flushUntil(() => decryptSpy.mock.calls.length > 0, "encrypted draft decryption to start");
       typeText(input, "先发出这条新消息");
       await act(async () => { button.click(); });
       expect(input.value).toBe("");
-      await flushAsync();
+      releaseDecrypt();
+      await act(async () => { await decryptionFinished; });
+      await flushAsync(2);
       expect(input.value).toBe("");
       expect(button.dataset.state).toBe("empty");
     } finally {

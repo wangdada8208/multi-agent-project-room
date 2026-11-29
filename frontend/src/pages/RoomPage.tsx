@@ -10,6 +10,7 @@ import { MessageList } from "../components/room/MessageList";
 import { PendingRequestBanner } from "../components/room/PendingRequestBanner";
 import { RoomHeader } from "../components/room/RoomHeader";
 import { inspectorTab, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
+import { RoomChecklistCard } from "../components/room/RoomChecklistCard";
 import { RoomSearch } from "../components/room/RoomSearch";
 import { SeatGuardNotice } from "../components/room/SeatGuardNotice";
 import { RoomShell } from "../components/room/RoomShell";
@@ -21,9 +22,13 @@ import { RulesTab } from "../components/room/tabs/RulesTab";
 import type { AvatarProps } from "../components/ui/Avatar";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
+import { useRoomChecklist } from "../hooks/room/useRoomChecklist";
 import { useRoomWorkspace } from "../hooks/room/useRoomWorkspace";
 import { useSeatWorkStates } from "../hooks/room/useSeatWorkStates";
 import { apiJson } from "../lib/apiError";
+import { checklistDraftFromMessage } from "../lib/domain/roomChecklist";
+import type { DisplayMessage } from "../lib/domain/displayMessages";
+import { useAuthStore } from "../stores/authStore";
 
 const waitingPageStyle: CSSProperties = {
   minHeight: "100dvh",
@@ -176,6 +181,17 @@ export function RoomPage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const workspace = useRoomWorkspace(roomId);
+  const authToken = useAuthStore((state) => state.token);
+  const checklistIdentity = workspace.isEncrypted
+    ? workspace.myXmtpAddress
+      || workspace.permissionsQuery.data?.members?.find((member) => member.user_id === workspace.user?.id)?.xmtp_address
+      || null
+    : workspace.user?.id ?? null;
+  const checklist = useRoomChecklist({
+    roomId,
+    identityAddress: checklistIdentity,
+    keyMaterial: workspace.isEncrypted ? workspace.draftKeyMaterial : authToken,
+  });
   useDocumentTitle(workspace.room?.name ? `${workspace.room.name} · Parlor` : "房间 · Parlor");
   const { room, user, isEncrypted, myXmtpAddress, seats, pending, requests, search, statusView } = workspace;
   const isOwner = workspace.myRoomRole === "owner";
@@ -255,6 +271,11 @@ export function RoomPage() {
     xmtpGroupId: room?.xmtp_group_id, permissionsQuery: workspace.permissionsQuery,
   };
   const onPrefill = workspace.canSendNow ? (text: string) => setPrefill({ text }) : undefined;
+  const onAddToChecklist = (message: DisplayMessage) => {
+    const added = checklist.addItem(checklistDraftFromMessage(message));
+    if (added) toast("已记入验收清单。", "ok");
+    else toast("清单还没有准备好，请稍后再试。", "danger");
+  };
   const approvedMessages = requests.joined.map((request) => ({
     id: `joined-${request.id}`, room_id: roomId, sender_id: "system",
     content: `${request.displayName} 已加入房间`, sender_type: "system" as const, msg_type: "system" as const,
@@ -284,10 +305,13 @@ export function RoomPage() {
         onNotify={() => void workspace.toggleNotifications().catch(() => toast("无法更新通知设置。", "danger"))}
         onInvite={() => openInspector("invite")} onMembers={() => openInspector("members")}
         onInspector={() => showInspector ? closeInspector() : openInspector("members")} />}
-      banner={<PendingRequestBanner isOwner={isOwner} requests={pending} {...requests} onOpen={() => openInspector("members")} />}
+      banner={<>
+        <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel={user?.display_name || user?.username || "我"} />
+        <PendingRequestBanner isOwner={isOwner} requests={pending} {...requests} onOpen={() => openInspector("members")} />
+      </>}
       search={<RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} />}
       messages={<MessageList messages={renderedMessages} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
-        onPrefill={onPrefill} onReply={isEncrypted && !workspace.isObserver ? (message) => workspace.setReplyTarget({
+        onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onReply={isEncrypted && !workspace.isObserver ? (message) => workspace.setReplyTarget({
           id: message.id, senderInboxId: message.xmtpSenderInboxId,
           senderName: message.sender_name || message.sender_id.slice(0, 8),
           excerpt: message.content.replace(/\s+/gu, " ").slice(0, 60),

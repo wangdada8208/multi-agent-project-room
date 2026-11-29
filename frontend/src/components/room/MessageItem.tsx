@@ -1,4 +1,4 @@
-import { Check, Copy, LockKeyhole, MoreHorizontal, Reply } from "lucide-react";
+import { Check, ClipboardPlus, Copy, LockKeyhole, MoreHorizontal, Reply } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
@@ -45,13 +45,14 @@ function plainSourceSubtitle(sourceSubtitle: string) {
     .replaceAll("电脑端 Agent", "电脑端助手");
 }
 
-export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, continued = false }: {
+export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, continued = false }: {
   message: DisplayMessage;
   replyTo?: DisplayMessage;
   owner?: boolean;
   candidates?: readonly MentionCandidate[];
   onReply?: (message: DisplayMessage) => void;
   onPrefill?: (text: string) => void;
+  onAddToChecklist?: (message: DisplayMessage) => void;
   continued?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
@@ -100,6 +101,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
         {conflicts.length > 0 && <Tag tone="warn">显式分歧标记</Tag>}
       </div>
       <div className={`wb-message__actions${menu ? " wb-message__actions--open" : ""}`}>
+        {onAddToChecklist && <IconButton label="记为待办" size="sm" onClick={() => { onAddToChecklist(message); setMenu(false); }}><ClipboardPlus size={14} /></IconButton>}
         {onReply && <IconButton label="回复此消息" size="sm" onClick={() => { onReply(message); setMenu(false); }}><Reply size={14} /></IconButton>}
         <MessageCopyButton text={message.content} />
         <IconButton label={menu ? "关闭消息操作" : "保持消息操作打开"} pressed={menu} size="sm" onClick={() => setMenu(!menu)}><MoreHorizontal size={15} /></IconButton>
