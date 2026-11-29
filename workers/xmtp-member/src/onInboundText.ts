@@ -4,6 +4,7 @@ import { filterOutbound } from "./outboundFilter.ts";
 import { buildOwnerNote, type OwnerNote, type OwnerNoteAction } from "./ownerNote.ts";
 import { teamConfigPromptBlock } from "./rulesEngine.ts";
 import { trustFrame, type MessageSource } from "./trustFrame.ts";
+import type { SeatWorkState } from "./workState.ts";
 
 export interface OnInboundTextInput {
   state: LocalLoopState;
@@ -22,6 +23,8 @@ export interface OnInboundTextInput {
   approvedDays?: string[];
   sensitiveKeywords?: string[];
   recordOwner?: (note: OwnerNote) => Promise<void>;
+  /** 本地状态事件出口；只接收四态枚举，不接收消息、路径或错误文本。 */
+  onWorkState?: (state: SeatWorkState) => void;
 }
 
 export async function onInboundText(input: OnInboundTextInput): Promise<LocalLoopState> {
@@ -36,6 +39,7 @@ export async function onInboundText(input: OnInboundTextInput): Promise<LocalLoo
 
   if (result.reason === "loop_guard") {
     action = "guard";
+    input.onWorkState?.("blocked");
     if (result.outbound !== null) {
       // 护栏通告原样发出，不送引擎改写。
       await input.sendText(result.outbound);
@@ -66,9 +70,11 @@ export async function onInboundText(input: OnInboundTextInput): Promise<LocalLoo
       if (!filtered.blocked && filtered.text !== null) {
         await input.sendText(filtered.text);
         action = "sent";
+        input.onWorkState?.("needs_review");
       } else {
         action = "blocked";
         blockReason = "unapproved_day";
+        input.onWorkState?.("blocked");
       }
     }
   }

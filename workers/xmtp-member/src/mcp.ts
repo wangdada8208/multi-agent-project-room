@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { MemberAccess } from "./capabilities.ts";
 import type { RoomInbox } from "./roomInbox.ts";
 import { writeJsonSecure } from "./secureFile.ts";
+import type { SeatWorkState } from "./workState.ts";
 
 export const MCP_CONNECTION_FILE = "mcp.json";
 const approvalId = z.uuid();
@@ -48,6 +49,8 @@ type McpOptions = MemberAccess & {
   connected: () => boolean;
   send: (roomId: string, text: string) => Promise<void>;
   audit: (reason: string) => void;
+  /** 本地状态事件出口；只接收四态枚举，不接收待发正文或审批内容。 */
+  onWorkState?: (state: SeatWorkState) => void;
 };
 
 const roomArgs = { roomId: z.string().optional() };
@@ -137,10 +140,12 @@ export async function startLocalMcp(options: McpOptions) {
         inputSchema: { ...sendArgs, approval: approvalId } },
       (args) => withRoom(args.roomId, async (room) => {
         if (!(await consumeApproval(options.stateDir, args.approval, room.id, args.text))) {
+          options.onWorkState?.("blocked");
           throw new Error("approval_required");
         }
         if (signal.aborted) throw new Error("room_unavailable");
         await options.send(room.id, args.text);
+        options.onWorkState?.("needs_review");
         return { sent: true };
       }));
     }
