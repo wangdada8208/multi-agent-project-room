@@ -91,32 +91,51 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
           dispatch({ type: "notInGroup", groupId: targetGroupId });
           return;
         }
-        await withXmtpDeadline(group.sync(), deadline);
-        const members = typeof group.members === "function" ? await withXmtpDeadline(group.members(), deadline) : [];
         const readEntries = async () => (await group.messages()).map(toEntry).filter((entry) => entry !== null);
-        const initial = await withXmtpDeadline(readEntries(), deadline);
-        const stream = await withXmtpDeadline(listeningClient.conversations.streamAllMessages(), deadline);
-        stop = () => { void stream.return().catch(() => {}); };
+        let messageSyncTail: Promise<unknown> = Promise.resolve();
+        const syncMessages = (startupDeadline?: ReturnType<typeof createXmtpDeadline>) => {
+          const run = messageSyncTail.then(async (): Promise<RawXmtpMessage[] | null> => {
+            if (!isCurrent()) return null;
+            const syncDeadline = startupDeadline ?? createXmtpDeadline();
+            await withXmtpDeadline(group.sync(), syncDeadline);
+            if (!isCurrent()) return null;
+            const entries = await withXmtpDeadline(readEntries(), syncDeadline);
+            if (!isCurrent()) return null;
+            upsert(targetGroupId, entries);
+            return entries;
+          });
+          messageSyncTail = run.catch(() => {});
+          return run;
+        };
+        const resyncAfterGap = () => {
+          void syncMessages().catch(() => {});
+        };
+        const stream = await withXmtpDeadline(
+          listeningClient.conversations.streamAllMessages({
+            disableSync: true,
+            onRestart: resyncAfterGap,
+          }),
+          deadline,
+        );
+        const onVisibilityResume = () => {
+          if (document.visibilityState !== "hidden") resyncAfterGap();
+        };
+        document.addEventListener("visibilitychange", onVisibilityResume);
+        stop = () => {
+          document.removeEventListener("visibilitychange", onVisibilityResume);
+          void stream.return().catch(() => {});
+        };
+        if (!isCurrent()) return;
+        const initial = await syncMessages(deadline);
+        if (!isCurrent() || initial === null) return;
+        const members = typeof group.members === "function" ? await withXmtpDeadline(group.members(), deadline) : [];
         if (!isCurrent()) return;
         updateInboxMap(members);
-        upsert(targetGroupId, initial);
         dispatch({ type: "ready", groupId: targetGroupId });
 
-        void (async () => {
-          if (initial.length === 0 && typeof listeningClient.sendSyncRequest === "function") {
-            await listeningClient.sendSyncRequest().catch(() => {});
-          }
-          for (let attempt = 0; attempt < 8; attempt += 1) {
-            await new Promise((resolve) => setTimeout(resolve, 900));
-            if (!isCurrent()) return;
-            await listeningClient.conversations.syncAll();
-            await group.sync();
-            if (!isCurrent()) return;
-            const entries = await readEntries();
-            if (!isCurrent()) return;
-            upsert(targetGroupId, entries);
-          }
-        })().catch(() => {});
+        if (initial.length === 0 && typeof listeningClient.sendSyncRequest === "function") {
+          void listeningClient.sendSyncRequest().catch(() => {});
+        }
 
         let knownAddresses = buildInboxAddressMap(members);
         for await (const message of stream) {

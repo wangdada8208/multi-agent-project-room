@@ -5,6 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useXmtpMessages } from "./useXmtpMessages";
 
 type HookResult = ReturnType<typeof useXmtpMessages>;
+type TestMessage = {
+  id: string;
+  conversationId: string;
+  senderInboxId: string;
+  content: string;
+  sentAt: Date;
+};
+type StreamResolution = { value?: TestMessage; done: boolean };
+
 let latest: HookResult;
 function Probe({ client, dispatch, identityUnlocked = true, plaintextVisible = true }: {
   client: any;
@@ -18,8 +27,40 @@ function Probe({ client, dispatch, identityUnlocked = true, plaintextVisible = t
   return null;
 }
 
+function controlledStream() {
+  const queued: TestMessage[] = [];
+  const waiting: Array<(result: StreamResolution) => void> = [];
+  let closed = false;
+  const stream = {
+    next(): Promise<StreamResolution> {
+      if (closed) return Promise.resolve({ done: true });
+      const value = queued.shift();
+      if (value) return Promise.resolve({ value, done: false });
+      return new Promise((resolve) => waiting.push(resolve));
+    },
+    return: vi.fn(async (): Promise<StreamResolution> => {
+      closed = true;
+      while (waiting.length) waiting.shift()?.({ done: true });
+      return { done: true };
+    }),
+    [Symbol.asyncIterator]() {
+      return this;
+    },
+  };
+  return {
+    stream,
+    push(message: TestMessage) {
+      if (closed) return;
+      const resolve = waiting.shift();
+      if (resolve) resolve({ value: message, done: false });
+      else queued.push(message);
+    },
+  };
+}
+
 async function flush() {
   await act(async () => {
+    await Promise.resolve();
     await Promise.resolve();
   });
 }
@@ -38,28 +79,26 @@ describe("useXmtpMessages history catch-up", () => {
     act(() => root.unmount());
     host.remove();
     vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it("loads history that arrives after the first empty local read", async () => {
+  it("subscribes before one catch-up read, then receives streamed history without another full scan", async () => {
     const message = {
-      id: "m1", conversationId: "group-1", senderInboxId: "inbox", content: "恢复的历史",
+      id: "m1", conversationId: "group-1", senderInboxId: "mine", content: "恢复的历史",
       sentAt: new Date("2026-01-01T00:00:00Z"),
     };
+    const live = controlledStream();
     const group = {
       sync: vi.fn(async () => {}),
       members: vi.fn(async () => []),
-      messages: vi.fn()
-        .mockResolvedValueOnce([])
-        .mockResolvedValue([message]),
+      messages: vi.fn(async () => []),
     };
-    const stream = (async function* () { await new Promise(() => {}); })();
-    (stream as any).return = vi.fn(async () => {});
     const client = {
       inboxId: "mine",
       sendSyncRequest: vi.fn(async () => {}),
       conversations: {
-        streamAllMessages: vi.fn(async () => stream),
+        streamAllMessages: vi.fn(async () => live.stream),
         syncAll: vi.fn(async () => {}),
         getConversationById: vi.fn(async () => group),
       },
@@ -67,19 +106,112 @@ describe("useXmtpMessages history catch-up", () => {
     const dispatch = vi.fn();
     await act(async () => root.render(<Probe client={client} dispatch={dispatch} />));
     await flush();
+
     expect(latest.rawXmtpMessages).toEqual([]);
     expect(client.conversations.syncAll.mock.invocationCallOrder[0]).toBeLessThan(
       client.conversations.streamAllMessages.mock.invocationCallOrder[0],
     );
+    expect(client.conversations.streamAllMessages.mock.invocationCallOrder[0]).toBeLessThan(
+      group.messages.mock.invocationCallOrder[0],
+    );
+    expect(group.messages).toHaveBeenCalledTimes(1);
+    expect(client.conversations.syncAll).toHaveBeenCalledTimes(1);
     expect(client.sendSyncRequest).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith({ type: "ready", groupId: "group-1" });
+
+    await act(async () => live.push(message));
+    await flush();
+    expect(latest.rawXmtpMessages.map((entry) => entry.content)).toEqual(["恢复的历史"]);
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(901);
+      await vi.advanceTimersByTimeAsync(7_200);
       await Promise.resolve();
     });
     await flush();
-    expect(latest.rawXmtpMessages.map((entry) => entry.content)).toEqual(["恢复的历史"]);
-    expect(dispatch).toHaveBeenCalledWith({ type: "ready", groupId: "group-1" });
+    expect(group.messages).toHaveBeenCalledTimes(1);
+    expect(client.conversations.syncAll).toHaveBeenCalledTimes(1);
+    expect(group.sync).toHaveBeenCalledTimes(1);
+    expect(latest.rawXmtpMessages.map((entry) => entry.id)).toEqual(["m1"]);
+  });
+
+  it("deduplicates overlap between the initial catch-up and the live stream", async () => {
+    const overlap = {
+      id: "overlap", conversationId: "group-1", senderInboxId: "mine", content: "重叠消息",
+      sentAt: new Date("2026-01-01T00:00:00Z"),
+    };
+    const fresh = {
+      id: "fresh", conversationId: "group-1", senderInboxId: "mine", content: "新消息",
+      sentAt: new Date("2026-01-01T00:00:01Z"),
+    };
+    const live = controlledStream();
+    const group = {
+      sync: vi.fn(async () => {}),
+      members: vi.fn(async () => []),
+      messages: vi.fn(async () => [overlap]),
+    };
+    const client = {
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        streamAllMessages: vi.fn(async () => live.stream),
+        syncAll: vi.fn(async () => {}),
+        getConversationById: vi.fn(async () => group),
+      },
+    };
+    await act(async () => root.render(<Probe client={client} dispatch={vi.fn()} />));
+    await flush();
+    expect(latest.rawXmtpMessages.map((entry) => entry.id)).toEqual(["overlap"]);
+
+    await act(async () => {
+      live.push(overlap);
+      live.push(fresh);
+    });
+    await flush();
+
+    expect(latest.rawXmtpMessages.map((entry) => entry.id)).toEqual(["overlap", "fresh"]);
+    expect(group.messages).toHaveBeenCalledTimes(1);
+    expect(client.conversations.syncAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("resyncs once for a stream restart or visibility resume instead of polling while healthy", async () => {
+    const live = controlledStream();
+    const group = {
+      sync: vi.fn(async () => {}),
+      members: vi.fn(async () => []),
+      messages: vi.fn(async () => []),
+    };
+    const client = {
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        streamAllMessages: vi.fn(async (_options?: { disableSync?: boolean; onRestart?: () => void }) => live.stream),
+        syncAll: vi.fn(async () => {}),
+        getConversationById: vi.fn(async () => group),
+      },
+    };
+    await act(async () => root.render(<Probe client={client} dispatch={vi.fn()} />));
+    await flush();
+    expect(group.messages).toHaveBeenCalledTimes(1);
+
+    const streamOptions = client.conversations.streamAllMessages.mock.calls[0]?.[0];
+    if (!streamOptions) throw new Error("missing stream options");
+    expect(streamOptions).toMatchObject({ disableSync: true });
+    await act(async () => {
+      streamOptions.onRestart?.();
+    });
+    await flush();
+    expect(group.messages).toHaveBeenCalledTimes(2);
+    expect(group.sync).toHaveBeenCalledTimes(2);
+    expect(client.conversations.syncAll).toHaveBeenCalledTimes(1);
+
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await flush();
+    expect(group.messages).toHaveBeenCalledTimes(3);
+    expect(group.sync).toHaveBeenCalledTimes(3);
+    expect(client.conversations.syncAll).toHaveBeenCalledTimes(1);
   });
 
   it("clears decrypted history on lock and does not restore it before a fresh sync", async () => {
@@ -92,13 +224,12 @@ describe("useXmtpMessages history catch-up", () => {
       members: vi.fn(async () => []),
       messages: vi.fn(async () => [secret]),
     };
-    const stream = (async function* () { await new Promise(() => {}); })();
-    (stream as any).return = vi.fn(async () => {});
+    const firstLive = controlledStream();
     const firstClient = {
       inboxId: "mine",
       sendSyncRequest: vi.fn(async () => {}),
       conversations: {
-        streamAllMessages: vi.fn(async () => stream),
+        streamAllMessages: vi.fn(async () => firstLive.stream),
         syncAll: vi.fn(async () => {}),
         getConversationById: vi.fn(async () => firstGroup),
       },
@@ -116,13 +247,12 @@ describe("useXmtpMessages history catch-up", () => {
       members: vi.fn(async () => []),
       messages: vi.fn(async () => []),
     };
-    const emptyStream = (async function* () { await new Promise(() => {}); })();
-    (emptyStream as any).return = vi.fn(async () => {});
+    const emptyLive = controlledStream();
     const freshClient = {
       inboxId: "mine",
       sendSyncRequest: vi.fn(async () => {}),
       conversations: {
-        streamAllMessages: vi.fn(async () => emptyStream),
+        streamAllMessages: vi.fn(async () => emptyLive.stream),
         syncAll: vi.fn(async () => {}),
         getConversationById: vi.fn(async () => emptyGroup),
       },
@@ -144,18 +274,14 @@ describe("useXmtpMessages history catch-up", () => {
     const group = {
       sync: vi.fn(async () => {}),
       members: vi.fn(async () => []),
-      messages: vi.fn()
-        .mockResolvedValueOnce([])
-        .mockImplementationOnce(() => lateRead)
-        .mockResolvedValue([]),
+      messages: vi.fn(() => lateRead),
     };
-    const stream = (async function* () { await new Promise(() => {}); })();
-    (stream as any).return = vi.fn(async () => {});
+    const live = controlledStream();
     const client = {
       inboxId: "mine",
       sendSyncRequest: vi.fn(async () => {}),
       conversations: {
-        streamAllMessages: vi.fn(async () => stream),
+        streamAllMessages: vi.fn(async () => live.stream),
         syncAll: vi.fn(async () => {}),
         getConversationById: vi.fn(async () => group),
       },
@@ -163,13 +289,8 @@ describe("useXmtpMessages history catch-up", () => {
     const dispatch = vi.fn();
     await act(async () => root.render(<Probe client={client} dispatch={dispatch} />));
     await flush();
+    expect(group.messages).toHaveBeenCalledTimes(1);
     expect(latest.rawXmtpMessages).toEqual([]);
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(901);
-      await Promise.resolve();
-    });
-    expect(group.messages).toHaveBeenCalledTimes(2);
 
     await act(async () => root.render(<Probe client={null} dispatch={dispatch} identityUnlocked={false} plaintextVisible={false} />));
     await act(async () => {
@@ -183,13 +304,12 @@ describe("useXmtpMessages history catch-up", () => {
       members: vi.fn(async () => []),
       messages: vi.fn(async () => []),
     };
-    const emptyStream = (async function* () { await new Promise(() => {}); })();
-    (emptyStream as any).return = vi.fn(async () => {});
+    const emptyLive = controlledStream();
     const freshClient = {
       inboxId: "mine",
       sendSyncRequest: vi.fn(async () => {}),
       conversations: {
-        streamAllMessages: vi.fn(async () => emptyStream),
+        streamAllMessages: vi.fn(async () => emptyLive.stream),
         syncAll: vi.fn(async () => {}),
         getConversationById: vi.fn(async () => emptyGroup),
       },
