@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HubSeatView, SeatViewLocal } from "../../../lib/localHelper";
+import type { SeatWorkStateView } from "../../../lib/seatWorkStates";
 import { MembersTab } from "./MembersTab";
 
 vi.mock("../../panels/PermissionsPanel", () => ({
@@ -77,10 +78,13 @@ describe("MembersTab assistant response modes and loop guard", () => {
     vi.unstubAllGlobals();
   });
 
-  function render({ seats, locals, actions = makeActions() }: {
+  function render({ seats, locals, actions = makeActions(), seatWorkStates, onMarkWorkIdle, onPrefill }: {
     seats: HubSeatView[];
     locals: SeatViewLocal[];
     actions?: ReturnType<typeof makeActions>;
+    seatWorkStates?: ReadonlyMap<string, SeatWorkStateView>;
+    onMarkWorkIdle?: (seatId: string) => void;
+    onPrefill?: (text: string) => void;
   }) {
     act(() => root.render(<MemoryRouter><MembersTab
       requests={[]}
@@ -92,6 +96,11 @@ describe("MembersTab assistant response modes and loop guard", () => {
       currentUserId="me"
       online={new Set()}
       onInvite={vi.fn()}
+      seatWorkStates={seatWorkStates}
+      updatingWorkSeatId={null}
+      workStateError=""
+      onMarkWorkIdle={onMarkWorkIdle}
+      onPrefill={onPrefill}
     /></MemoryRouter>));
     return actions;
   }
@@ -147,4 +156,43 @@ describe("MembersTab assistant response modes and loop guard", () => {
     /></MemoryRouter>));
     expect(host.textContent).not.toContain("助手已暂时停止主动发言");
   });
+  it("shows the three non-idle work states as plain badges and marks review complete in one click", async () => {
+    const onMarkWorkIdle = vi.fn();
+    const seats = [
+      hubSeat("s-working", "小干"),
+      hubSeat("s-blocked", "小卡"),
+      hubSeat("s-review", "小验"),
+    ];
+    render({
+      seats,
+      locals: [],
+      onMarkWorkIdle,
+      seatWorkStates: new Map([
+        ["s-working", { seatId: "s-working", workState: "working", updatedAt: null }],
+        ["s-blocked", { seatId: "s-blocked", workState: "blocked", updatedAt: null }],
+        ["s-review", { seatId: "s-review", workState: "needs_review", updatedAt: null }],
+      ]),
+    });
+
+    expect(host.textContent).toContain("正在干活");
+    expect(host.textContent).toContain("卡住了等你");
+    expect(host.textContent).toContain("做完了等你验收");
+    const review = [...host.querySelectorAll("button")].find((button) => button.textContent === "已验收");
+    expect(review).toBeDefined();
+    await act(async () => review?.click());
+    expect(onMarkWorkIdle).toHaveBeenCalledWith("s-review");
+  });
+
+  it("fills the composer with a mention-ready quick command without sending it", async () => {
+    const onPrefill = vi.fn();
+    render({ seats: [hubSeat("s-codex", "Codex")], locals: [], onPrefill });
+
+    expect(host.textContent).toContain("不知道怎么开口？");
+    expect(host.textContent).toContain("擅长补边界、拆步骤、修小问题");
+    const command = [...host.querySelectorAll("button")].find((button) => button.textContent === "补边界检查");
+    expect(command).toBeDefined();
+    await act(async () => command?.click());
+    expect(onPrefill).toHaveBeenCalledWith("@Codex 帮我补一组边界检查");
+  });
+
 });

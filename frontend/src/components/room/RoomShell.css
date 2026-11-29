@@ -316,3 +316,35 @@
 .wb-loop-guard--room>span{flex:1;min-width:220px}
 .wb-loop-guard--room button{min-height:28px;padding:0 9px;border:1px solid var(--border-2);border-radius:7px;background:var(--bg-surface);color:var(--text-1);font-size:12px;cursor:pointer}
 @media (max-width:767px){.wb-seat-mode{flex-basis:100%}.wb-seat-mode button{flex:1;min-height:38px}.wb-loop-guard--room{width:calc(100% - 24px)}}
+
+.wb-seat__info > strong { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.wb-work-badge { max-width: 100%; white-space: nowrap; font-weight: var(--fw-medium); }
+.wb-seat__work-action { display: block; padding-top: 5px; }
+.wb-seat__review { min-height: 30px; padding-inline: 10px; border: 1px solid var(--border-2); }
+.wb-seat__review:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wb-assistant-start { display: grid; gap: 8px; padding: 10px 4px 12px; border-bottom: 1px solid var(--border-1); color: var(--text-1); }
+.wb-assistant-start__head { display: grid; gap: 1px; }
+.wb-assistant-start__head strong { font-size: 12.5px; font-weight: var(--fw-semibold); }
+.wb-assistant-start__head small, .wb-assistant-start__role small { color: var(--text-3); font-size: 11.5px; line-height: 16px; }
+.wb-assistant-start__choices, .wb-assistant-start__commands { display: flex; flex-wrap: wrap; gap: 6px; }
+.wb-assistant-start__choices button, .wb-assistant-start__commands button {
+  min-height: 30px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font-size: 12px;
+  cursor: pointer;
+}
+.wb-assistant-start__choices button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.wb-assistant-start__choices button:hover, .wb-assistant-start__commands button:hover { background: var(--bg-hover); }
+.wb-assistant-start__choices button[aria-pressed="true"]:hover { background: var(--accent-hover); }
+.wb-assistant-start__choices button:focus-visible, .wb-assistant-start__commands button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wb-assistant-start__role { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px; min-width: 0; }
+.wb-assistant-start__role strong { overflow-wrap: anywhere; font-size: 12.5px; font-weight: var(--fw-medium); }
+.wb-assistant-start__commands button { color: var(--text-2); }
+@media (max-width: 1023px) {
+  .wb-assistant-start__choices button, .wb-assistant-start__commands button, .wb-seat__review { min-height: 44px; }
+}
