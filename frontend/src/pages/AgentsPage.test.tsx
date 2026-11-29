@@ -597,6 +597,26 @@ it("explains that a paired desktop helper can join directly", async () => {
   expect(createPairingCode).not.toHaveBeenCalled();
 });
 
+it("refreshes local helper data once when the owner clicks rescan, then stays calm", async () => {
+  vi.mocked(probeHelper).mockResolvedValue(runningProbe);
+  await renderAgents();
+  await advanceTime(5);
+  vi.clearAllMocks();
+
+  await clickButton(container, "重新扫描");
+  await advanceTime(1);
+
+  expect(probeHelper).toHaveBeenCalledTimes(1);
+  expect(listLocalAgents).toHaveBeenCalledTimes(1);
+  expect(listLocalSeats).toHaveBeenCalledTimes(1);
+
+  await advanceTime(7000);
+
+  expect(probeHelper).toHaveBeenCalledTimes(1);
+  expect(listLocalAgents).toHaveBeenCalledTimes(1);
+  expect(listLocalSeats).toHaveBeenCalledTimes(1);
+});
+
 
 describe("AgentsPage detected assistant card", () => {
   it("shows multiple detected assistants in the main view and starts the join flow from one click", async () => {

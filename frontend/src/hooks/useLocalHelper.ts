@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { isMobileBrowser, probeHelper, type HelperProbe } from "../lib/localHelper";
 
 const probeKey = ["helper", "probe"] as const;
+const runningProbeIntervalMs = 25_000;
 
 interface ProbeResult {
   probe: HelperProbe;
@@ -38,7 +39,8 @@ export function useLocalHelper(enabled = true, { trackWait = false, waitStartedA
     staleTime: 1000,
     retry: false,
     refetchIntervalInBackground: false,
-    refetchInterval: ({ state }) => state.data?.probe.state === "running" ? 5000
+    refetchOnWindowFocus: "always",
+    refetchInterval: ({ state }) => state.data?.probe.state === "running" ? runningProbeIntervalMs
       : Math.min(3000 * 2 ** Math.max(0, (state.data?.failures ?? 1) - 1), 30000),
   });
 
