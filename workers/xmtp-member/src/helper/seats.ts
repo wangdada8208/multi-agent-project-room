@@ -3,6 +3,7 @@ import { chmod, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "no
 import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
+import { DEFAULT_GUARD_LIMIT, loadLoopState, loopGuardStatus, type LoopGuardStatus } from "../localLoop.ts";
 import type { HelperConfig, LocalAgent, SeatRecord, SeatStatus, SeatView } from "./types.ts";
 
 export const SEAT_PORT_BASE = 8791;
@@ -143,7 +144,10 @@ export function seatEnv(
   if (seat.ownerXmtpAddress) env.MAPR_OWNER_XMTP_ADDRESS = seat.ownerXmtpAddress;
   const mode = seat.responseMode ?? access?.mode;
   if (mode) {
-    const selected = memberAccess([...access?.caps ?? []].join(","), mode);
+    // 席位级 watch 是主人显式选择的产品模式；旁听能力随之授予，不要求主人再理解 caps。
+    const caps = new Set(access?.caps ?? []);
+    if (mode === "watch") caps.add("watch");
+    const selected = memberAccess([...caps].join(","), mode);
     env.MAPR_CAPS = [...selected.caps].join(",");
     env.MAPR_RESPONSE_MODE = selected.mode;
   }
@@ -226,6 +230,24 @@ const SIGKILL_GRACE_MS = 5_000;
 const STDERR_TAIL = 400;
 /** 透传子进程日志时保留的滚动缓冲，供 lastError 使用。 */
 const PIPE_TAIL_BYTES = 4096;
+
+
+const EMPTY_GUARD: LoopGuardStatus = {
+  loopGuardPaused: false,
+  consecutiveAgentTurns: 0,
+  guardLimit: DEFAULT_GUARD_LIMIT,
+};
+
+/** 读取席位成员进程落盘的护栏计数。文件不存在、半写或损坏都不影响席位列表可用性。 */
+export async function readSeatLoopGuard(rootDir: string, seatId: string): Promise<LoopGuardStatus> {
+  if (!SEAT_ID_RE.test(seatId)) return EMPTY_GUARD;
+  const statePath = path.join(rootDir, "seats", seatId, "state", "loop.json");
+  try {
+    return loopGuardStatus(await loadLoopState(statePath));
+  } catch {
+    return EMPTY_GUARD;
+  }
+}
 
 interface ProcState {
   child: ChildProcess | null;
@@ -433,8 +455,9 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     },
     async views() {
       // 磁盘记录是席位清单的唯一事实来源；运行态只补充 status 与 lastError。
-      return (await deps.store.list()).map((rec) => {
+      return Promise.all((await deps.store.list()).map(async (rec) => {
         const state = states.get(rec.seatId);
+        const guard = await readSeatLoopGuard(deps.rootDir, rec.seatId);
         return {
           seatId: rec.seatId,
           agentKey: rec.agentKey,
@@ -445,8 +468,12 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
           status: state?.status ?? "stopped",
           lastError: state?.lastError ?? null,
           pausedAt: rec.pausedAt ?? null,
+          responseMode: rec.responseMode ?? deps.access?.mode ?? "active",
+          loopGuardPaused: guard.loopGuardPaused,
+          consecutiveAgentTurns: guard.consecutiveAgentTurns,
+          loopGuardLimit: guard.guardLimit,
         };
-      });
+      }));
     },
   };
   return api;

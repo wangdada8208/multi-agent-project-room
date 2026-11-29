@@ -68,6 +68,7 @@ export interface HelperConfig {
 }
 
 export type SeatStatus = "starting" | "running" | "crashed" | "stopped" | "revoked";
+export type SeatResponseMode = "active" | "watch";
 
 export interface SeatRecord {
   seatId: string;
@@ -81,7 +82,7 @@ export interface SeatRecord {
   xmtpGroupId: string | null;
   allowedSenders: string[];
   ownerXmtpAddress?: string;
-  responseMode?: "active" | "watch";
+  responseMode?: SeatResponseMode;
   agentToken: string;
   consolePort: number;
   createdAt: string;
@@ -108,6 +109,12 @@ export interface SeatView {
   status: SeatStatus;
   lastError: string | null;
   pausedAt: string | null;
+  /** 座位当前发言模式；旧记录缺省按 helper 启动模式或 active 处理。 */
+  responseMode: SeatResponseMode;
+  /** 连续 6 轮防刷屏护栏状态；没有状态文件时为 0/false。 */
+  loopGuardPaused: boolean;
+  consecutiveAgentTurns: number;
+  loopGuardLimit: number;
 }
 
 // ── 与 Hub 的接口（字段名与 backend/app/helper/schemas.py 一一对应） ──

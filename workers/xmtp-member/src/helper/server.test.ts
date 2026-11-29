@@ -8,7 +8,7 @@ import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
 import { HubError, type HubClient } from "./hubClient.ts";
-import { createSeatStore, SEAT_PORT_BASE, type SeatStore, type SeatSupervisor } from "./seats.ts";
+import { createSeatStore, createSeatSupervisor, SEAT_PORT_BASE, type SeatStore, type SeatSupervisor } from "./seats.ts";
 import {
   createHelperServer,
   handleCreateSeat,
@@ -17,6 +17,7 @@ import {
   type HelperServerDeps,
 } from "./server.ts";
 import type { HelperConfig, LocalAgent, SeatGrant, SeatRecord, SeatView } from "./types.ts";
+import { createLocalLoop, ingest, saveLoopState } from "../localLoop.ts";
 
 async function withTmp(fn: (dir: string) => Promise<void>): Promise<void> {
   const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-server-"));
@@ -88,6 +89,10 @@ function fakeSupervisor(store: SeatStore, opts: { failStart?: boolean } = {}) {
         status: started.has(r.seatId) ? "running" : "stopped",
         lastError: null,
         pausedAt: r.pausedAt ?? null,
+        responseMode: r.responseMode ?? "active",
+        loopGuardPaused: false,
+        consecutiveAgentTurns: 0,
+        loopGuardLimit: 6,
       }));
     },
   };
@@ -156,6 +161,7 @@ test("handleCreateSeat via ticket：写 seat.json(0600)、启动进程、返回�
     })) as SeatView;
     assert.equal(view.seatId, "seat-abc");
     assert.equal(view.status, "running");
+    assert.equal(view.responseMode, "active");
     assert.equal(seen.via, "ticket");
     assert.equal(seen.ticket, "mjt_x.y");
     assert.equal(seen.kind, "claude-code");
@@ -849,6 +855,105 @@ test("helper server：/api/seats/:id/pause 只停进程不删数据，resume 恢
       assert.equal(rec2?.pausedSource, null);
       assert.equal(resumed.body.status, "running");
       assert.equal(resumed.body.pausedAt, null);
+    });
+  });
+});
+
+test("helper server：/api/seats/:id/mode 校验来源与模式，持久化并重启运行中席位", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    await store.save(seatRecordFor("seat-1"));
+    await sup.supervisor.start("seat-1");
+    const deps = fakeDeps(store, sup.supervisor, fakeHub());
+    await withServer(deps, async (port) => {
+      const noAuth = await rawRequest(port, {
+        method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" },
+      });
+      assert.equal(noAuth.status, 403);
+      const evil = await rawRequest(port, {
+        method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" },
+        headers: { "X-MAPR-Owner": "1", Origin: "https://evil.example" },
+      });
+      assert.equal(evil.status, 403);
+      const badMode = await rawRequest(port, {
+        method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "off" },
+        headers: { "X-MAPR-Owner": "1", Origin: "https://hub.example" },
+      });
+      assert.equal(badMode.status, 400);
+
+      const changed = await rawRequest(port, {
+        method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" },
+        headers: { "X-MAPR-Owner": "1", Origin: "https://hub.example" },
+      });
+      assert.equal(changed.status, 200);
+      assert.equal(changed.body.responseMode, "watch");
+      assert.equal((await store.get("seat-1"))?.responseMode, "watch");
+      assert.deepEqual(sup.calls.stops, ["seat-1"]);
+      assert.deepEqual(sup.calls.starts, ["seat-1", "seat-1"]);
+
+      const same = await rawRequest(port, {
+        method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" },
+        headers: { "X-MAPR-Owner": "1" },
+      });
+      assert.equal(same.status, 200);
+      assert.deepEqual(sup.calls.stops, ["seat-1"], "same mode must not restart again");
+    });
+  });
+});
+
+test("helper server：paused seat mode switch persists without restarting the stopped process", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    await store.save(seatRecordFor("seat-1", { pausedAt: "2026-11-29T00:00:00.000Z", pausedSource: "local" }));
+    const deps = fakeDeps(store, sup.supervisor, fakeHub());
+    await withServer(deps, async (port) => {
+      const changed = await rawRequest(port, {
+        method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" },
+        headers: { "X-MAPR-Owner": "1" },
+      });
+      assert.equal(changed.status, 200);
+      assert.equal(changed.body.responseMode, "watch");
+      assert.equal(changed.body.pausedAt, "2026-11-29T00:00:00.000Z");
+      assert.deepEqual(sup.calls.starts, []);
+      assert.deepEqual(sup.calls.stops, []);
+    });
+  });
+});
+
+test("helper server：GET /api/seats 返回 responseMode 与结构化六轮护栏状态", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = createSeatSupervisor({
+      store,
+      helper: () => ({ hubOrigin: "https://hub.example" }) as HelperConfig,
+      agents: async () => [CLAUDE],
+      engineFor: async () => { throw new Error("not needed"); },
+      memberEntry: "member.ts",
+      rootDir: root,
+      xmtpEnv: "dev",
+    });
+    await store.save(seatRecordFor("seat-1", { responseMode: "watch" }));
+    let state = createLocalLoop({ participants: [], selfName: "Claude" });
+    for (let i = 0; i < 6; i++) {
+      state = ingest(state, "@Claude 继续", { senderIsAgent: true, guardLimit: 6 }).state;
+    }
+    await saveLoopState(path.join(root, "seats", "seat-1", "state", "loop.json"), state);
+    const deps = fakeDeps(store, sup, fakeHub());
+    await withServer(deps, async (port) => {
+      const res = await rawRequest(port, { method: "GET", path: "/api/seats" });
+      assert.equal(res.status, 200);
+      assert.equal(res.body[0].responseMode, "watch");
+      assert.equal(res.body[0].loopGuardPaused, true);
+      assert.equal(res.body[0].consecutiveAgentTurns, 6);
+      assert.equal(res.body[0].loopGuardLimit, 6);
+
+      state = ingest(state, "人类消息", { senderIsAgent: false, guardLimit: 6 }).state;
+      await saveLoopState(path.join(root, "seats", "seat-1", "state", "loop.json"), state);
+      const cleared = await rawRequest(port, { method: "GET", path: "/api/seats" });
+      assert.equal(cleared.body[0].loopGuardPaused, false);
+      assert.equal(cleared.body[0].consecutiveAgentTurns, 0);
     });
   });
 });

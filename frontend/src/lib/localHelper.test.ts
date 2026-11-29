@@ -22,6 +22,7 @@ import {
   redeemRoomInvite,
   resolvePresetOpenDecision,
   resumeRoomSeat,
+  setLocalSeatMode,
   revokeRoomInvite,
   shellInstallCommand,
   type HelperHello,
@@ -632,5 +633,26 @@ describe("room invite Hub API helpers", () => {
       "暂时连不上服务器，检查网络连接后再试。",
     );
     expect(formatInviteAcceptError(new Error("网络暂时不可用"))).toBe("网络暂时不可用");
+  });
+});
+
+describe("setLocalSeatMode", () => {
+  it("posts only active/watch to the local helper with the owner header", async () => {
+    let seenUrl = "";
+    let seenMethod = "";
+    let seenOwner = "";
+    let seenBody = "";
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seenUrl = String(input);
+      seenMethod = init?.method ?? "";
+      seenOwner = String((init?.headers as Record<string, string>)["X-MAPR-Owner"] ?? "");
+      seenBody = String(init?.body ?? "");
+      return jsonResponse({ seatId: "seat-1", responseMode: "watch" });
+    }) as typeof fetch;
+    await expect(setLocalSeatMode("seat-1", "watch", fetchImpl)).resolves.toMatchObject({ responseMode: "watch" });
+    expect(seenUrl).toBe(`${HELPER_ORIGIN}/api/seats/seat-1/mode`);
+    expect(seenMethod).toBe("POST");
+    expect(seenOwner).toBe("1");
+    expect(JSON.parse(seenBody)).toEqual({ mode: "watch" });
   });
 });

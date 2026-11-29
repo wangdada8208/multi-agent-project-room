@@ -39,6 +39,7 @@ import {
 } from "./localLoop.ts";
 import { createReplyEngine, engineConfigFromEnv, engineToComplete } from "./engines/index.ts";
 import { onInboundText } from "./onInboundText.ts";
+import { decideReply } from "./turnPolicy.ts";
 import { buildRequestEnvelope } from "./outgoingRequest.ts";
 import { OutgoingRequests } from "./outgoingRequests.ts";
 import type { OwnerNote } from "./ownerNote.ts";
@@ -679,7 +680,15 @@ export async function startMember(): Promise<void> {
     const plain = !text.startsWith(ENVELOPE_PREFIX);
     const message = isRoom && plain && captureRoom
       ? { id: ctx.message.id, text, source, verifiedOwner: ownerAddress } : undefined;
-    const active = access.mode === "active" && !markdown;
+    const mentioned = !markdown && decideReply({
+      text,
+      selfName: config.selfName || "Codex",
+      participants: [],
+      peerNames: seatPeerNames,
+      turnIndex: 0,
+    }).reason === "mentioned";
+    // 安静旁听不主动接话；主人或同房成员明确点名时仍给一次回应。
+    const active = (access.mode === "active" || (access.mode === "watch" && mentioned)) && !markdown;
     const senderAllowed = active && await isSenderAuthorized(
       {
         sender,
