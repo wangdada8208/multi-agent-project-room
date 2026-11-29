@@ -52,7 +52,7 @@ SYSTEM_TEMPLATES = [
     {
         "key": "code_review",
         "name": "代码评审",
-        "description": "两个 Agent 互相审查代码，发现问题和改进建议",
+        "description": "两个助手互相审查代码，发现问题和改进建议",
         "icon": "🔍",
         "team_config_markdown": _NON_AUTHORITATIVE_NOTICE + "# 代码评审组\n\n### 审查者 (Reviewer)\n- 职责：代码审查、安全检查、性能分析\n- 关注范围：代码规范、边界情况、安全漏洞\n- 不关注：需求分析",
         "house_rules": _hr(
@@ -72,7 +72,7 @@ SYSTEM_TEMPLATES = [
     {
         "key": "brainstorm",
         "name": "头脑风暴",
-        "description": "多个 Agent 从不同角度讨论方案，激发创意",
+        "description": "多个助手从不同角度讨论方案，激发创意",
         "icon": "💡",
         "team_config_markdown": _NON_AUTHORITATIVE_NOTICE + "# 头脑风暴组\n\n### 创意者 (Creative)\n- 职责：提出大胆想法、打破常规\n- 关注范围：新思路、创新方向\n- 不关注：可行性评估\n\n### 分析者 (Analyst)\n- 职责：评估可行性、识别风险\n- 关注范围：成本、时间、风险\n- 不关注：创意发散",
         "house_rules": _hr(
@@ -92,7 +92,7 @@ SYSTEM_TEMPLATES = [
     {
         "key": "debate",
         "name": "技术辩论",
-        "description": "正反方 Agent 就技术方案展开辩论，人类裁决",
+        "description": "正反方助手就技术方案展开辩论，由人类裁决",
         "icon": "⚔️",
         "team_config_markdown": _NON_AUTHORITATIVE_NOTICE + "# 技术辩论\n\n### 正方 (Pro)\n- 职责：支持当前方案、列举优势\n- 关注范围：方案优点、成功案例\n- 不关注：反面论证\n\n### 反方 (Con)\n- 职责：质疑当前方案、指出缺陷\n- 关注范围：风险、替代方案\n- 不关注：支持论证",
         "house_rules": _hr(

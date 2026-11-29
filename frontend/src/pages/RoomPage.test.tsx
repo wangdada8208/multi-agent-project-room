@@ -21,6 +21,7 @@ let roomTransport: string;
 let roomRole: string;
 let roomStatusCode: number;
 let roomErrorBody: Record<string, unknown>;
+let messageStatusCode: number;
 let seatRows: Record<string, unknown>[];
 let root: Root;
 let container: HTMLDivElement;
@@ -55,6 +56,7 @@ beforeEach(() => {
   roomRole = "owner";
   roomStatusCode = 200;
   roomErrorBody = {};
+  messageStatusCode = 200;
   seatRows = [];
   useAuthStore.setState({ user: { id: "owner", username: "owner", display_name: "Owner", user_type: "human" } });
   client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
@@ -90,6 +92,9 @@ beforeEach(() => {
       case "/api/v1/rooms/room/invites": return Response.json({ invites: [] });
       case "/api/v1/rooms/room/redemptions": return Response.json({ redemptions: [] });
       case "/api/v1/rooms/room/tasks": return Response.json({ tasks: [] });
+      case "/api/v1/rooms/room/messages":
+        if (messageStatusCode !== 200) return Response.json({}, { status: messageStatusCode });
+        return Response.json({ messages: [] });
       case "/api/v1/rooms/room/seats": return Response.json(seatRows);
       case "/api/v1/invites/sample-invite/accept": return Response.json({ room_id: "room", role: "member" });
       case "/api/v1/invites/nonce": return Response.json({ nonce: "one-time-nonce", message: challenge });
@@ -150,6 +155,40 @@ describe("room security and state integration", () => {
     expect(container.querySelector(".page-error")?.textContent).toContain(message);
     expect(container.querySelector('.page-error a[href="/home"]')).not.toBeNull();
     expect(calls("/api/v1/rooms/room")).toHaveLength(1);
+  });
+
+  it("refetches a failed room load from the error card", async () => {
+    roomStatusCode = 403;
+    await renderRoom();
+    expect(calls("/api/v1/rooms/room")).toHaveLength(1);
+
+    roomStatusCode = 200;
+    const retry = [...container.querySelectorAll("button")].find((button) => button.textContent === "重新加载");
+    expect(retry).toBeDefined();
+    await act(async () => retry?.click());
+    await advance();
+
+    expect(calls("/api/v1/rooms/room")).toHaveLength(2);
+    expect(container.textContent).toContain("Regression room");
+  });
+
+  it("refetches failed hub messages without refreshing the page", async () => {
+    roomTransport = "hub";
+    messageStatusCode = 500;
+    await renderRoom();
+
+    const alert = container.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain("消息加载失败");
+    expect(calls("/api/v1/rooms/room/messages")).toHaveLength(1);
+
+    messageStatusCode = 200;
+    const retry = [...container.querySelectorAll("button")].find((button) => button.textContent === "重新加载");
+    expect(retry).toBeDefined();
+    await act(async () => retry?.click());
+    await advance();
+
+    expect(calls("/api/v1/rooms/room/messages")).toHaveLength(2);
+    expect(container.textContent).toContain("对话已就绪");
   });
 
   it("shows a plain-language waiting card instead of an access-denied dead end while approval is pending", async () => {

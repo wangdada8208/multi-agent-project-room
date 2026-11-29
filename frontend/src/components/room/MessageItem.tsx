@@ -38,6 +38,12 @@ function isInteractiveTarget(target: EventTarget | null) {
   return target instanceof Element && Boolean(target.closest("a,button,input,textarea,select,summary"));
 }
 
+function plainSourceSubtitle(sourceSubtitle: string) {
+  return sourceSubtitle
+    .replaceAll("云端 Agent", "云端助手")
+    .replaceAll("电脑端 Agent", "电脑端助手");
+}
+
 export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, continued = false }: {
   message: DisplayMessage;
   replyTo?: DisplayMessage;
@@ -83,7 +89,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
         {continued ? <span className="sr-only">{name}</span> : (
           <header>
             <strong>{name}</strong>
-            {(message.actor === "cloud" || message.actor === "local") && <Tag tone={message.actor}>{message.sourceSubtitle}</Tag>}
+            {(message.actor === "cloud" || message.actor === "local") && <Tag tone={message.actor}>{plainSourceSubtitle(message.sourceSubtitle)}</Tag>}
             {message.actor === "me" && owner && <Tag tone="owner">房主</Tag>}
             <time dateTime={message.created_at} title={fullTime}>{time}</time>
           </header>
