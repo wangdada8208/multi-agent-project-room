@@ -17,6 +17,7 @@ import {
   formatDetectedAssistantsForCli,
   type AssistantDetectDeps,
 } from "./detectedAssistants.ts";
+import { createAgentScanCache } from "./agentScanCache.ts";
 import { defaultDetectDeps, detectLocalAgents, type DetectDeps } from "./knownAgents.ts";
 import {
   createSeatStore,
@@ -331,11 +332,22 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
 
   let hub: HubClient | null = config?.helperToken ? makeHub(config.hubOrigin, config.helperToken) : null;
   const detectDeps = options.detectDeps ?? defaultDetectDeps();
-  const agents = (): Promise<LocalAgent[]> => detectLocalAgents(detectDeps, config);
+  const agentScanCache = createAgentScanCache({
+    scan: () => detectLocalAgents(detectDeps, config),
+    onScan: (event) => {
+      console.log(
+        `[helper] agent-scan status=${event.status} generation=${event.generation} ` +
+          `duration_ms=${Math.round(event.durationMs)} agents=${event.agentCount ?? 0}`
+      );
+    },
+  });
+  const agents = (): Promise<LocalAgent[]> => agentScanCache.read();
+  const rescan = (): Promise<LocalAgent[]> => agentScanCache.refresh();
 
   const writeConfig = async (cfg: HelperConfig): Promise<void> => {
     await writeJsonSecure(configPath, cfg);
     config = cfg;
+    agentScanCache.invalidate();
   };
 
   const doPair = async (code: string): Promise<HelperConfig> => {
@@ -640,7 +652,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     pair: doPair,
     hub: () => hub,
     agents,
-    rescan: agents,
+    rescan,
     detectedAssistants: () => detectAssistants(options.assistantDetectDeps ?? defaultAssistantDetectDeps()),
     store,
     supervisor,
@@ -768,6 +780,7 @@ export async function runHelper(options: UpOptions): Promise<number> {
     return 1;
   }
   console.log(`[helper] listening on http://${HELPER_BIND}:${HELPER_PORT}/`);
+  void deps.rescan().catch(() => {});
   try {
     console.log(`[helper] ${formatDetectedAssistantsForCli(await deps.detectedAssistants())}`);
   } catch {
