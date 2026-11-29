@@ -292,7 +292,8 @@ export async function startMember(): Promise<void> {
     });
   }
 
-  const engineConfig = access.mode === "active" ? engineConfigFromEnv(process.env) : null;
+  // watch 也要保留响应引擎：它仍不主动接话，但明确点名时需要给出真实回答，不能用占位回复假报处理。
+  const engineConfig = engineConfigFromEnv(process.env);
   const complete = engineConfig
     ? engineToComplete(createReplyEngine(engineConfig), engineConfig.timeoutMs)
     : undefined;
