@@ -84,6 +84,18 @@ describe("LoginPage", () => {
     };
   }
 
+  it("sets honest expectations for password login instead of promising automatic account creation", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      expect(host.textContent).toContain("输入已有账号即可进入；首次使用请先切到「注册」。");
+      expect(host.textContent).not.toContain("首次登录会自动为你创建账户");
+    } finally {
+      unmount();
+    }
+  });
+
   it("does not render Google sign-in button when google_enabled is false", async () => {
     fetcher.mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();
