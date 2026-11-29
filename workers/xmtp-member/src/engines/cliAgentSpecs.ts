@@ -118,11 +118,11 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     displayName: "Devin",
     binaries: ["devin"],
     versionArgs: ["--version"],
-    // 只看文件存在性；新版/旧版配置目录各留一个保守凭证标记，缺失时如实标未知。
+    // 官方文档：登录凭证是 credentials.toml；只看存在性，不读内容。
+    // POSIX 缺省在 XDG data home（即 ~/.local/share/devin），Windows 在 roaming appdata。
     loginMarkers: [
-      { path: ".config/devin/credentials", minBytes: 8 },
-      { path: ".config/devin/auth.json", minBytes: 8 },
-      { path: ".config/cognition/credentials", minBytes: 8 },
+      { path: ".local/share/devin/credentials.toml", minBytes: 8 },
+      { path: "AppData/Roaming/devin/credentials.toml", minBytes: 8 },
     ],
     argvPrefix: ["--print"],
     promptVia: "argv",

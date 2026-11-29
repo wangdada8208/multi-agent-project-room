@@ -308,6 +308,9 @@ test("cliAgentArgv: argvPrefix + modelFlag + prompt 顺序正确", async () => {
     cliAgentArgv(devin, "/usr/local/bin/devin", "修复测试", "swe-2"),
     ["/usr/local/bin/devin", "--print", "--model", "swe-2", "修复测试"]
   );
+  assert.ok(
+    devin.loginMarkers.some((marker) => typeof marker === "object" && marker.path === ".local/share/devin/credentials.toml")
+  );
 });
 
 test("cliAgentEngine 规格未注册直接报错", () => {
