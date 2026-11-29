@@ -191,15 +191,20 @@ describe("room security and state integration", () => {
     expect(container.textContent).toContain("对话已就绪");
   });
 
-  it("shows a plain-language waiting card instead of an access-denied dead end while approval is pending", async () => {
+  it("shows a branded waiting page instead of an access-denied dead end while approval is pending", async () => {
     roomStatusCode = 403;
     roomErrorBody = { detail: { code: "pending_approval", message: "已提交加入申请，等待房主批准" } };
     await renderRoom();
-    const card = container.querySelector(".page-error");
-    expect(card?.textContent).toContain("已提交加入申请，等待房主批准");
-    expect(card?.textContent).toContain("房主批准后会自动允许进入");
-    expect(card?.textContent).not.toContain("你没有这个房间的访问权限");
-    expect([...card?.querySelectorAll("button") ?? []].some((button) => button.textContent === "刷新查看是否已通过")).toBe(true);
+    const page = container.querySelector(".page-error");
+    expect(page?.textContent).toContain("Parlor");
+    expect(page?.textContent).toContain("已提交加入申请");
+    expect(page?.textContent).toContain("房主批准后会自动允许进入");
+    expect(page?.textContent).toContain("为什么需要房主确认");
+    expect(page?.textContent).toContain("正在自动检查状态");
+    expect(page?.textContent).not.toContain("你没有这个房间的访问权限");
+    expect(page?.textContent).not.toMatch(/XMTP|Hub|token|scope/iu);
+    expect([...page?.querySelectorAll("button") ?? []].some((button) => button.textContent === "立即检查")).toBe(true);
+    expect(page?.querySelector('a[href="/home"]')?.textContent).toContain("回到我的房间");
   });
 
   it("passes owner recovery context so a sole owner outside the group gets a new-room exit", async () => {

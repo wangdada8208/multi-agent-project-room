@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { AlertCircle, X } from "lucide-react";
+import { AlertCircle, Clock3, Infinity as InfinityIcon, RefreshCw, X } from "lucide-react";
 import { HelperLink } from "../components/HelperLink";
 import { toast } from "../components/ui/Toast";
 import { IconButton } from "../components/ui/IconButton";
@@ -23,6 +23,150 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
 import { useRoomWorkspace } from "../hooks/room/useRoomWorkspace";
 import { apiJson } from "../lib/apiError";
+
+const waitingPageStyle: CSSProperties = {
+  minHeight: "100dvh",
+  margin: 0,
+  maxWidth: "none",
+  padding: 0,
+  overflowX: "hidden",
+  display: "flex",
+  flexDirection: "column",
+  background: "var(--bg-canvas)",
+  color: "var(--text-1)",
+  textAlign: "left",
+};
+
+const waitingHeaderStyle: CSSProperties = {
+  height: 64,
+  flex: "none",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  paddingInline: "clamp(18px, 4vw, 48px)",
+  borderBottom: "1px solid var(--border-1)",
+  background: "color-mix(in srgb, var(--bg-canvas) 88%, transparent)",
+  backdropFilter: "blur(16px)",
+  WebkitBackdropFilter: "blur(16px)",
+};
+
+const waitingBrandStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 9,
+  color: "var(--text-1)",
+  fontSize: 15,
+  fontWeight: 650,
+  letterSpacing: "-0.01em",
+  textDecoration: "none",
+};
+
+const waitingMarkStyle: CSSProperties = {
+  width: 26,
+  height: 26,
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  borderRadius: 8,
+  background: "var(--accent)",
+  color: "var(--accent-fg)",
+};
+
+const waitingMainStyle: CSSProperties = {
+  flex: 1,
+  display: "grid",
+  placeItems: "center",
+  padding: "48px 20px 64px",
+  background:
+    "radial-gradient(760px 360px at 50% 0%, var(--info-bg), transparent 72%)," +
+    "linear-gradient(180deg, var(--bg-canvas), var(--bg-subtle))",
+};
+
+const waitingIconStyle: CSSProperties = {
+  width: 38,
+  height: 38,
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  borderRadius: "50%",
+  background: "var(--bg-subtle)",
+  color: "var(--text-1)",
+};
+
+function InviteWaitingPage({ roomName, compact, onRefresh }: { roomName: string; compact: boolean; onRefresh: () => void }) {
+  const cardStyle: CSSProperties = {
+    width: "min(640px, 100%)",
+    padding: compact ? "30px 22px" : "44px 52px",
+    border: "1px solid var(--border-1)",
+    borderRadius: compact ? 22 : 28,
+    background: "var(--bg-surface)",
+    boxShadow: "var(--sh-3)",
+  };
+  const actionStyle: CSSProperties = {
+    display: "flex",
+    flexDirection: compact ? "column" : "row",
+    gap: 10,
+    marginTop: 26,
+  };
+
+  return (
+    <div className="page-error" style={waitingPageStyle}>
+      <header style={waitingHeaderStyle}>
+        <Link to="/" style={waitingBrandStyle} aria-label="Parlor 首页">
+          <span style={waitingMarkStyle} aria-hidden="true"><InfinityIcon size={15} strokeWidth={2.1} /></span>
+          <span>Parlor</span>
+        </Link>
+        <Link to="/home" style={{ color: "var(--text-2)", fontSize: 13 }}>回到我的房间</Link>
+      </header>
+
+      <main style={waitingMainStyle}>
+        <section style={cardStyle} aria-labelledby="invite-waiting-title">
+          <div style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--text-2)", fontSize: 13 }}>
+            <span style={waitingIconStyle} aria-hidden="true"><Clock3 size={18} strokeWidth={1.9} /></span>
+            <span>正在等待房主批准</span>
+          </div>
+
+          <h1 id="invite-waiting-title" style={{ margin: "22px 0 0", fontSize: compact ? 27 : 32, letterSpacing: "-0.025em" }}>
+            已提交加入申请
+          </h1>
+          <p style={{ margin: "12px 0 0", color: "var(--text-1)", fontSize: 16, lineHeight: 1.65 }}>
+            {roomName ? `房间「${roomName}」的房主批准后会自动允许进入。` : "房主批准后会自动允许进入。"}
+            批准后本页会自动继续，不需要重新打开邀请链接。
+          </p>
+
+          <div style={{ marginTop: 24, paddingTop: 20, borderTop: "1px solid var(--border-1)" }}>
+            <h2 style={{ margin: 0, fontSize: 15 }}>为什么需要房主确认？</h2>
+            <p style={{ margin: "8px 0 0", color: "var(--text-2)", lineHeight: 1.7 }}>
+              房间里的对话和资料只对成员开放。房主确认受邀人后，才会开放进入权限。
+            </p>
+          </div>
+
+          <div role="status" style={{
+            display: "flex", alignItems: "center", gap: 10, marginTop: 22, padding: "12px 14px",
+            border: "1px solid var(--border-1)", borderRadius: 14, background: "var(--bg-subtle)", color: "var(--text-2)",
+          }}>
+            <span className="spinner" aria-hidden="true" />
+            <span><strong style={{ color: "var(--text-1)" }}>正在自动检查状态</strong><br />每 5 秒检查一次，你也可以立即检查。</span>
+          </div>
+
+          <div style={actionStyle}>
+            <button type="button" className="btn btn-primary" style={{ minHeight: 44, justifyContent: "center" }} onClick={onRefresh}>
+              <RefreshCw size={15} strokeWidth={2} aria-hidden="true" />
+              立即检查
+            </button>
+            <Link to="/home" className="btn btn-secondary" style={{ minHeight: 44, justifyContent: "center" }}>
+              回到我的房间
+            </Link>
+          </div>
+
+          <p style={{ margin: "18px 0 0", color: "var(--text-3)", fontSize: 13, lineHeight: 1.6 }}>
+            你可以安全离开。稍后可从邀请链接或「我的房间」继续。
+          </p>
+        </section>
+      </main>
+    </div>
+  );
+}
 
 export function RoomPage() {
   const roomId = useParams().roomId ?? "";
@@ -66,17 +210,14 @@ export function RoomPage() {
   }, [workspace.pendingApproval, workspace.roomQuery, workspace.permissionsQuery]);
 
   if (workspace.inviteAccepting) return <div className="loading-center" role="status">正在验证入群邀请并开通房间权限…</div>;
-  if (workspace.pendingApproval) return <div className="page-error card">
-    <h1>已提交加入申请，等待房主批准</h1>
-    <p>房主批准后会自动允许进入。你可以稍后再看，也可以现在刷新。</p>
-    <div className="wb-actions">
-      <button type="button" className="btn btn-primary" onClick={() => {
-        void workspace.roomQuery.refetch();
-        void workspace.permissionsQuery.refetch();
-      }}>刷新查看是否已通过</button>
-      <Link to="/home">回到房间</Link>
-    </div>
-  </div>;
+  if (workspace.pendingApproval) return <InviteWaitingPage
+    roomName={room?.name?.trim() ?? ""}
+    compact={width < 640}
+    onRefresh={() => {
+      void workspace.roomQuery.refetch();
+      void workspace.permissionsQuery.refetch();
+    }}
+  />;
   if (workspace.roomError || (workspace.roomLoaded && !room)) return <div className="page-error card">
     <p>{workspace.inviteAcceptError ?? workspace.roomError?.message ?? "房间不存在或没有访问权限。"}</p>
     <div className="wb-actions">
