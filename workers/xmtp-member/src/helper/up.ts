@@ -811,6 +811,12 @@ export async function runHelper(options: UpOptions): Promise<number> {
       } catch {
         // 关停路径尽力而为，不把一个杀不掉的席位变成整个进程退不掉的理由。
       }
+      // 停止时先把已入队的 idle 尽量发出去；网络故障最多拖住关停 2 秒。
+      const flushTimeout = new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, 2_000);
+        timer.unref();
+      });
+      await Promise.race([workStateReporter.flush().catch(() => {}), flushTimeout]);
       workStateReporter.stop();
       await new Promise<void>((r) => server.close(() => r()));
       resolve(code);

@@ -308,6 +308,10 @@ test("SeatSupervisor: 成员进程崩溃按退避重启，连续 5 次后放弃"
         return false;
       }
     });
+    await waitFor(async () => {
+      const view = (await sup.views()).find((v) => v.seatId === "s-1");
+      return Boolean(view?.lastError?.includes("gave up"));
+    });
     const view = (await sup.views()).find((v) => v.seatId === "s-1");
     assert.equal(view?.status, "crashed");
     assert.match(view?.lastError ?? "", /exit code 1/);
