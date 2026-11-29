@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 34 exact source anchors before the models run.  If a covered implementation changes shape, the suite reports missing anchors.  Treat that as a possible modeling error or stale proof, not as a product bug, until the model is resynchronized.
+`formal/source_anchors.py` checks 42 exact source anchors before the models run.  If a covered implementation changes shape, the suite reports missing anchors.  Treat that as a possible modeling error or stale proof, not as a product bug, until the model is resynchronized.
 
 ## Models and finite bounds
 
@@ -34,12 +34,12 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
-## Baseline result at commit `2d1bef3820bdecbdb1eb299f9b6c9011ca9205b7`
+## Baseline result at commit `46123459b5232264023a77a2ab3bc8c66ba373d2`
 
 - 12 checks total.
-- 5 invariants proved in the finite models.
-- 7 invariants have concrete counterexamples.
-- 34/34 source anchors present.
+- 9 invariants proved in the finite models.
+- 3 invariants have concrete counterexamples.
+- 42/42 source anchors present.
 - Mutation mode produces the intended failure witness for each of the four model files.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
