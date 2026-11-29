@@ -213,6 +213,7 @@ test("xmtpDbDirectory: 不同网络隔离，旧生产数据库只在生产网络
     const devDir = await xmtpDbDirectory(base, "dev");
     assert.equal(devDir, path.join(base, "dev"));
     assert.equal((await stat(legacy)).isFile(), true, "legacy bytes are preserved, not deleted");
+    assert.equal(await readFile(path.join(devDir, path.basename(legacy)), "utf8"), "legacy");
     assert.equal((await stat(devDir)).mode & 0o777, 0o700);
   });
 });

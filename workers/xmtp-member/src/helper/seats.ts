@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmod, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -248,12 +248,47 @@ export function effectiveXmtpEnv(value: string): string {
   return KNOWN_XMTP_ENVS.has(normalized) ? normalized : "dev";
 }
 
-async function hasLegacyXmtpDb(dir: string): Promise<boolean> {
+async function legacyXmtpDbFiles(dir: string): Promise<string[]> {
   try {
     return (await readdir(dir, { withFileTypes: true }))
-      .some((entry) => entry.isFile() && XMTP_DB_FILE_RE.test(entry.name));
+      .filter((entry) => entry.isFile() && XMTP_DB_FILE_RE.test(entry.name))
+      .map((entry) => entry.name)
+      .sort();
   } catch {
-    return false;
+    return [];
+  }
+}
+
+/**
+ * Copy a legacy root-level database into an environment directory without
+ * deleting the original. Copies are staged first and renamed into place, so a
+ * crash can only leave either a complete copied file or no copied file; the
+ * next run reconciles missing names from the still-present legacy originals.
+ */
+async function copyLegacyXmtpDb(baseDir: string, targetDir: string): Promise<void> {
+  const legacyFiles = await legacyXmtpDbFiles(baseDir);
+  if (!legacyFiles.length) return;
+  let existing = new Set<string>();
+  try {
+    existing = new Set((await readdir(targetDir, { withFileTypes: true }))
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name));
+  } catch {
+    // targetDir is created by the caller before copyLegacyXmtpDb runs.
+  }
+  const missing = legacyFiles.filter((name) => !existing.has(name));
+  if (!missing.length) return;
+  const staging = path.join(baseDir, `.copy-${process.pid}-${Date.now()}`);
+  await mkdir(staging, { recursive: true, mode: 0o700 });
+  try {
+    for (const name of missing) {
+      await copyFile(path.join(baseDir, name), path.join(staging, name));
+    }
+    for (const name of missing) {
+      await rename(path.join(staging, name), path.join(targetDir, name));
+    }
+  } finally {
+    await rm(staging, { recursive: true, force: true });
   }
 }
 
@@ -262,18 +297,19 @@ async function hasLegacyXmtpDb(dir: string): Promise<boolean> {
  *
  * 旧版本把生产网络数据库直接放在 `<seat>/xmtp/` 根目录。为了不丢老席位，
  * 只有生产网络发现这种旧文件时继续沿用根目录；新建席位一律进入
- * `<seat>/xmtp/<网络名>/`。dev 不再读取根目录旧文件：那批文件无法离线证明
- * 属于哪个网络，正是 `Missing identity update` 的诱因。被跳过的旧文件保留在
- * 原处，不会被删除。
+ * `<seat>/xmtp/<网络名>/`。非生产网络会把根目录旧文件完整复制一份后先试；
+ * 若网络不匹配，成员进程仍会明确失败并进入下面的中文修复路径。原件保留在
+ * 原处，不会被删除或覆盖。
  */
 export async function xmtpDbDirectory(baseDir: string, xmtpEnv: string): Promise<string> {
   const effective = effectiveXmtpEnv(xmtpEnv);
-  if (effective === "production" && await hasLegacyXmtpDb(baseDir)) {
+  if (effective === "production" && (await legacyXmtpDbFiles(baseDir)).length) {
     return baseDir;
   }
   const dir = path.join(baseDir, effective);
   await mkdir(dir, { recursive: true, mode: 0o700 });
   await chmod(dir, 0o700);
+  await copyLegacyXmtpDb(baseDir, dir);
   return dir;
 }
 
