@@ -32,6 +32,8 @@ describe("RoomStatusCard encryption states", () => {
       accepted: false,
       binding: false,
       canBind: true,
+      isOwner: false,
+      hasOtherMembers: false,
       onUnlock: vi.fn(),
       onBind: vi.fn(),
       onReconnect: vi.fn(),
@@ -96,5 +98,32 @@ describe("RoomStatusCard encryption states", () => {
     expect(chips).toHaveLength(2);
     await act(async () => chips[1]?.click());
     expect(onStarter).toHaveBeenCalledWith("@助手 帮我拆解接下来的推进计划");
+  });
+
+  it("keeps the member-facing invitation copy when a non-owner is outside the group", () => {
+    renderCard({ view: { kind: "notInGroup" }, isOwner: false, hasOtherMembers: true });
+
+    expect(host.textContent).toContain("请向房主索取邀请链接，或把这台设备的入场地址发给房主");
+    expect(host.textContent).not.toContain("新建一个房间");
+  });
+
+  it("gives an owner without other members an honest recovery exit instead of the circular owner copy", () => {
+    renderCard({ view: { kind: "notInGroup" }, isOwner: true, hasOtherMembers: false, address: "0xabc" });
+
+    expect(host.textContent).toContain("这台设备的钥匙已更换，暂时无法解密原来的对话");
+    expect(host.textContent).toContain("用那台设备打开本房间即可自动把这台设备加回群");
+    expect(host.textContent).toContain("原有加密对话无法恢复");
+    expect(host.textContent).not.toContain("请向房主索取邀请链接");
+    const newRoom = [...host.querySelectorAll("a")].find((link) => link.textContent === "新建一个房间");
+    expect(newRoom?.getAttribute("href")).toBe("/home");
+    expect(host.textContent).toContain("重新检查入群");
+  });
+
+  it("never shows the circular owner copy to an owner even when the room has other members", () => {
+    renderCard({ view: { kind: "notInGroup" }, isOwner: true, hasOtherMembers: true });
+
+    expect(host.textContent).toContain("这台设备的钥匙已更换，暂时无法解密原来的对话");
+    expect(host.textContent).not.toContain("请向房主索取邀请链接");
+    expect([...host.querySelectorAll("a")].some((link) => link.textContent === "新建一个房间")).toBe(true);
   });
 });
