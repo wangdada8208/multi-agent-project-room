@@ -114,6 +114,27 @@ describe("MessageItem", () => {
     }
   });
 
+  it("offers a quiet remember-as-todo action without sending anything", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const remember = vi.fn();
+    const message = fixture("记得核对待办入口");
+
+    try {
+      act(() => root.render(<MessageItem message={message} onAddToChecklist={remember} />));
+      const button = host.querySelector<HTMLButtonElement>('button[aria-label="记为待办"]');
+      expect(button).not.toBeNull();
+      act(() => button?.click());
+      expect(remember).toHaveBeenCalledWith(message);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("opens the action row after a light touch on the message body", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");
