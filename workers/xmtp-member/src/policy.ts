@@ -1,9 +1,8 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { normalizeScope } from "./canonical.ts";
-import { KNOWN_SCOPES, type DateRange } from "./envelope.ts";
+import { KNOWN_SCOPES } from "./envelope.ts";
 import { normalizeRules, type RulesConfig } from "./rulesEngine.ts";
-import { writeJsonSecure } from "./secureFile.ts";
 
 export interface Policy {
   allow: Record<string, string[]>;
@@ -38,14 +37,6 @@ export function normalizePolicy(raw: any): Policy {
 export async function loadPolicy(file: string): Promise<Policy> {
   if (!existsSync(file)) return defaultPolicy();
   return normalizePolicy(JSON.parse(await readFile(file, "utf8")));
-}
-
-/**
- * 持久化本机授权策略（0600：policy.json 含有发送者授权清单）。
- * 供撤销等会修改 allow 表的运行时路径调用。
- */
-export async function savePolicy(file: string, policy: Policy): Promise<void> {
-  await writeJsonSecure(file, policy);
 }
 
 export function checkRequest(

@@ -4,7 +4,6 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { runCli } from "./cli.ts";
-import { applyJoinApproval } from "./joinRequest.ts";
 import { normalizePolicy } from "./policy.ts";
 import { handleEnvelope, type HandleEnvelopeDeps } from "./handleEnvelope.ts";
 import { approveConsent, type ConsentActionDeps } from "./consentActions.ts";
@@ -36,13 +35,10 @@ test("End-to-End Acceptance: autonomous agent onboarding via CLI and invite scop
   // 2. 模拟房主发出的邀请令牌中的建议范围
   const inviteProposedScopes = ["calendar.free_busy"];
 
-  // 3. 房主在收到兑换后，无需人工界面点击，通过 applyJoinApproval 将新代理纳入 policy.json
-  const hostInitialPolicy = normalizePolicy({});
-  const hostUpdatedPolicy = applyJoinApproval(
-    hostInitialPolicy,
-    agentAddress,
-    inviteProposedScopes
-  );
+  // 3. 房主在收到兑换后，无需人工界面点击，直接把新代理纳入规范化 policy.json
+  const hostUpdatedPolicy = normalizePolicy({
+    allow: { [agentAddress]: inviteProposedScopes },
+  });
   assert.deepEqual(hostUpdatedPolicy.allow[agentAddress], ["calendar.free_busy"]);
 
   // 4. 新代理声明自身能力与对外策略，允许房主向其请求日历
