@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { ArrowUp, AtSign, Check, Lock, ShieldCheck } from "lucide-react";
 import heroPainting from "../../assets/paintings/hero-mist-valley.webp";
 import type { ActorKind } from "../../lib/domain/displayMessages";
@@ -177,17 +177,34 @@ export function ScenePreview() {
   const [museApproved, setMuseApproved] = useState(false);
   const content = SCENARIOS[scenario];
 
+  function selectScenario(next: ScenarioKey, moveFocus = false) {
+    setScenario(next);
+    if (moveFocus) document.getElementById(`lp-scenario-tab-${next}`)?.focus();
+  }
+
+  function onScenarioKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    const next = SCENARIO_KEYS[(index + delta + SCENARIO_KEYS.length) % SCENARIO_KEYS.length];
+    selectScenario(next, true);
+  }
+
   return (
     <div className="lp-scenario-preview" id="lp-scenarios">
       <div className="lp-scenario-switch" role="tablist" aria-label="Parlor 使用场景">
-        {SCENARIO_KEYS.map((key) => (
+        {SCENARIO_KEYS.map((key, index) => (
           <button
             type="button"
             role="tab"
+            id={`lp-scenario-tab-${key}`}
             aria-selected={scenario === key}
+            aria-controls="lp-scenario-panel"
+            tabIndex={scenario === key ? 0 : -1}
             className={scenario === key ? "lp-scenario-tab lp-scenario-tab--active" : "lp-scenario-tab"}
             key={key}
-            onClick={() => setScenario(key)}
+            onClick={() => selectScenario(key)}
+            onKeyDown={(event) => onScenarioKeyDown(event, index)}
           >
             <strong>{SCENARIOS[key].label}</strong>
             <span>{SCENARIOS[key].caption}</span>
@@ -195,7 +212,7 @@ export function ScenePreview() {
         ))}
       </div>
 
-      <div className="lp-hero-stage" aria-label={`Parlor ${content.label}界面预览`}>
+      <div className="lp-hero-stage" id="lp-scenario-panel" role="tabpanel" aria-labelledby={`lp-scenario-tab-${scenario}`}>
         <img className="lp-hero-stage__painting" src={heroPainting} alt="" aria-hidden="true" />
         <div className="lp-hero-stage__mist" aria-hidden="true" />
 

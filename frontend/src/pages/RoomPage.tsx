@@ -79,7 +79,13 @@ export function RoomPage() {
   </div>;
   if (workspace.roomError || (workspace.roomLoaded && !room)) return <div className="page-error card">
     <p>{workspace.inviteAcceptError ?? workspace.roomError?.message ?? "房间不存在或没有访问权限。"}</p>
-    <Link to="/home">回到房间</Link>
+    <div className="wb-actions">
+      <button type="button" className="btn btn-primary" onClick={() => {
+        void workspace.roomQuery.refetch();
+        void workspace.permissionsQuery.refetch();
+      }}>重新加载</button>
+      <Link to="/home">回到房间</Link>
+    </div>
   </div>;
 
   const members = workspace.permissionsQuery.data?.members ?? [];
@@ -153,7 +159,12 @@ export function RoomPage() {
             onRetryInvite={workspace.invite.kind === "redeemFailed" && workspace.invite.retryable ? workspace.retryInvite : undefined}
             onInvite={() => openInspector("invite")} starters={workspace.starterChips} onStarter={onPrefill} />}
           {!isEncrypted && workspace.messagesQuery.isLoading && <p className="wb-status" role="status">加载消息…</p>}
-          {!isEncrypted && workspace.messagesQuery.isError && <p className="wb-status wb-error" role="alert">加载失败，请刷新重试。</p>}
+          {!isEncrypted && workspace.messagesQuery.isError && <div className="wb-status wb-error" role="alert">
+            <span>消息加载失败，请检查网络后重试。</span>
+            <div className="wb-actions">
+              <button type="button" className="btn btn-secondary" onClick={() => void workspace.messagesQuery.refetch()}>重新加载</button>
+            </div>
+          </div>}
           {!isEncrypted && workspace.messagesQuery.isSuccess && !workspace.displayMessages.length && <p className="wb-status">对话已就绪</p>}
         </>} />}
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>

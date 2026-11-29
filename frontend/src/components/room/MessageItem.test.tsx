@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { MessageItem } from "./MessageItem";
 
-function fixture(content = "纯文本 **不解析**"): DisplayMessage {
+function fixture(content = "纯文本 **不解析**", overrides: Partial<DisplayMessage> = {}): DisplayMessage {
   return {
     id: "m1",
     room_id: "room-1",
@@ -17,6 +17,7 @@ function fixture(content = "纯文本 **不解析**"): DisplayMessage {
     created_at: "2026-11-29T10:00:00.000Z",
     actor: "local",
     sourceSubtitle: "电脑端 Agent",
+    ...overrides,
   };
 }
 
@@ -30,10 +31,31 @@ function pointerEvent(type: string, x: number, y: number) {
   return event;
 }
 
-describe("MessageItem copy action", () => {
+describe("MessageItem", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["local", "电脑端 Agent", "电脑端助手"],
+    ["cloud", "云端 Agent", "云端助手"],
+  ] as const)("shows a plain-language %s source badge", (actor, legacySubtitle, expectedSubtitle) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(<MessageItem message={fixture("徽标测试", { actor, sourceSubtitle: legacySubtitle })} />));
+      const article = host.querySelector("article");
+      expect(article?.textContent).toContain(expectedSubtitle);
+      expect(article?.textContent).not.toContain("Agent");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
   });
 
   it("copies the plain message text and shows copied feedback for 1.5 seconds", async () => {

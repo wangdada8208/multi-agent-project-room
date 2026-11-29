@@ -61,6 +61,7 @@ async def test_list_templates_exposes_structured_metadata(client, db, seeded):
 
     for key, tmpl in templates.items():
         static = next(t for t in SYSTEM_TEMPLATES if t["key"] == key)
+        assert "Agent" not in tmpl["description"]
         assert tmpl["house_rules"] == static["house_rules"]
         assert tmpl["default_max_rounds"] == static["default_max_rounds"]
         # team_config_markdown is explicitly marked non-authoritative
