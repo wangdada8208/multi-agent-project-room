@@ -28,6 +28,7 @@ from app.auth.google_oauth import verify_google_id_token
 from app.config import get_settings
 from app.core.database import get_db
 from app.core.security import create_access_token, get_current_user, hash_password, verify_password
+from app.core.text import normalize_visible_name
 from app.models.oauth_account import UserOAuthAccount
 from app.models.user import User
 from .rate_limit import check_rate_limit, clear_attempts
@@ -65,6 +66,14 @@ class RegisterRequest(BaseModel):
     @classmethod
     def _reject_unstorable_normalized_length(cls, value: str) -> str:
         return _validate_storable_username(value)
+
+    @field_validator("display_name")
+    @classmethod
+    def _clean_display_name(cls, value: str) -> str:
+        cleaned = normalize_visible_name(value)
+        if cleaned is None:
+            raise ValueError("显示名不能为空白或不可见字符")
+        return cleaned
 
 
 class LoginRequest(BaseModel):
@@ -293,7 +302,7 @@ async def register_with_email(
         username = await _allocate_unique_username(db, cleaned_email.split("@", 1)[0])
 
     now = datetime.now(timezone.utc)
-    display_name = payload.display_name.strip() or cleaned_email.split("@", 1)[0][:128]
+    display_name = normalize_visible_name(payload.display_name) or cleaned_email.split("@", 1)[0][:128]
     user = User(
         username=username,
         comparison_username=comparison_identity(username),

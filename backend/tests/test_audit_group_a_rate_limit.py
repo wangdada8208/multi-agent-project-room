@@ -229,6 +229,132 @@ async def test_successful_login_does_not_consume_ip_budget(client: AsyncClient):
 # ===========================================================================
 
 
+@pytest.mark.asyncio
+async def test_redis_outage_mid_window_keeps_prior_reservations(monkeypatch):
+    """A Redis failure must not restart the window in the fallback.
+
+    The HTTP burst that flaked in CI admitted one Redis-backed attempt, timed
+    out on a later one, and then admitted a full second threshold from the
+    empty in-process map.  This deterministic outage model drives the same
+    public boundary: two successful Redis reservations, then a failure.
+    """
+    class FlakyRedis:
+        def __init__(self):
+            self.calls = 0
+
+        async def zadd(self, *args):
+            return 0
+
+        async def expire(self, *args):
+            return True
+
+        async def eval(self, *args):
+            self.calls += 1
+            if self.calls <= 2:
+                return 0
+            raise ConnectionError("synthetic mid-window Redis outage")
+
+    flaky = FlakyRedis()
+    monkeypatch.setattr(rate_limit, "_get_redis_async", AsyncMock(return_value=flaky))
+
+    request = _request("198.51.100.111")
+    admitted = 0
+    rejected = 0
+    for _ in range(MAX_ATTEMPTS + 1):
+        try:
+            await check_rate_limit(request, "login", identifier="mid-window-victim")
+        except HTTPException as exc:
+            assert exc.status_code == 429
+            rejected += 1
+        else:
+            admitted += 1
+
+    assert admitted == MAX_ATTEMPTS
+    assert rejected == 1
+
+
+@pytest.mark.asyncio
+async def test_fallback_attempts_are_merged_when_redis_recovers(monkeypatch):
+    """Fallback-only attempts must count again after Redis recovery."""
+
+    class RecoveringRedis:
+        def __init__(self):
+            self.calls = 0
+            self.zsets = {}
+
+        async def zadd(self, key, mapping):
+            self.zsets.setdefault(key, {}).update(mapping)
+            return 0
+
+        async def expire(self, *args):
+            return True
+
+        async def eval(self, *args):
+            self.calls += 1
+            if self.calls <= 2:
+                self._admit(args)
+                return 0
+            if self.calls <= 4:
+                raise ConnectionError("synthetic Redis outage")
+            attempts_keys = [arg for arg in args[2:-5] if ":attempts:" in arg]
+            max_attempts = int(args[-3])
+            if any(len(self.zsets.get(key, {})) >= max_attempts for key in attempts_keys):
+                return 2
+            self._admit(args)
+            return 0
+
+        def _admit(self, args):
+            now = float(args[-5])
+            member = args[-1]
+            for key in [arg for arg in args[2:-5] if ":attempts:" in arg]:
+                self.zsets.setdefault(key, {})[member] = now
+
+    recovering = RecoveringRedis()
+    monkeypatch.setattr(rate_limit, "_get_redis_async", AsyncMock(return_value=recovering))
+
+    request = _request("198.51.100.114")
+    admitted = 0
+    rejected = 0
+    for _ in range(MAX_ATTEMPTS + 2):
+        try:
+            await check_rate_limit(request, "login", identifier="recovery-victim")
+        except HTTPException as exc:
+            assert exc.status_code == 429
+            rejected += 1
+        else:
+            admitted += 1
+
+    assert admitted == MAX_ATTEMPTS
+    assert rejected == 2
+
+
+@pytest.mark.asyncio
+async def test_success_release_removes_fallback_mirror(monkeypatch):
+    """Releasing a Redis reservation also releases its fallback mirror."""
+    client = MagicMock()
+    client.eval = AsyncMock(return_value=0)
+    monkeypatch.setattr(rate_limit, "_get_redis_async", AsyncMock(return_value=client))
+
+    request = _request("198.51.100.112")
+    reservation = await check_rate_limit(request, "login", identifier="release-me")
+    key = "login:ip:198.51.100.112"
+    assert len(rate_limit._attempts[key]) == 1
+
+    await reservation.release()
+    assert key not in rate_limit._attempts
+
+
+def test_rate_limit_error_detail_is_plain_chinese():
+    request = _request("198.51.100.113")
+    for _ in range(MAX_ATTEMPTS):
+        check_rate_limit(request, "login", identifier="plain-language")
+    with pytest.raises(HTTPException) as exc:
+        check_rate_limit(request, "login", identifier="plain-language")
+    assert exc.value.status_code == 429
+    assert "稍后再试" in exc.value.detail
+    assert "Too many" not in exc.value.detail
+
+
 def test_circuit_breaker_degrades_to_fallback(monkeypatch):
     """Redis failures must degrade to the in-process limiter, not raise."""
     failing = MagicMock()
