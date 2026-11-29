@@ -12,7 +12,7 @@ An owner can invite a second human into the encrypted room and choose whether th
 ## How to get to it (user POV)
 
 - In `/rooms/<roomId>`, select **邀请** in the desktop room header or open the **邀请** tab in the inspector. On a phone, use the icon accessible as **邀请成员或助手**; the inspector becomes a bottom panel.
-- The simplified creation surface is **创建邀请链接**. Roles are **可以一起聊并带自己的助手** and **只能看**. The main action is **生成并复制邀请链接**. Approval is initially enabled when the panel is open.
+- The simplified creation surface is **创建邀请链接**. Roles are **可以一起聊并带自己的助手** and **只能看**. The main action is **生成并复制邀请链接**. Approval is initially enabled when the panel is open. After generation the card stays compact: readable host plus link tail, a primary copy action, and **查看完整链接** as an explicit expansion; the full token is not exposed by default.
 - Existing invitations, use count, scopes, direct-address pull, and **吊销** are behind **高级选项**.
 - In another browser profile, paste the invite link into the address bar. The `/setup` invite paste box is mainly for a zero-room account.
 - Use **打开成员**, the top pending banner, or desktop **待审批** as owner. The in-room approval button is **批准入房**; the cross-room approvals center uses the shorter **批准**. Member role details are under **成员权限与加密身份**.
@@ -25,9 +25,9 @@ Preconditions: a bound XMTP group, a synthetic owner, and independent browser co
 .cursor/skills/verify-parlor/scripts/drive-team.sh "$PARLOR_RUN"
 ```
 
-The driver creates isolated Chromium browser contexts with `Target.createBrowserContext`, registers invited users through the login-preserving invite path, verifies the pre-approval waiting card, exercises the visible owner approval control, lets the invitee unlock/register encryption after approval, alternates back to the visible unlocked owner room for XMTP synchronization, verifies member sending, verifies observer read-only mode and decryption of post-join room traffic, and exercises rejection/revocation boundaries. Contexts are disposed afterward.
+The driver creates isolated Chromium browser contexts with `Target.createBrowserContext`, registers invited users through the login-preserving invite path, verifies the compact generated-invite card and real clipboard copy of the complete link, verifies the branded pre-approval waiting page, confirms the owner `/approvals` row shows the invitee display name plus `@username` rather than the generic **协作者** fallback, exercises the visible owner approval control, lets the invitee unlock/register encryption after approval, alternates back to the visible unlocked owner room for XMTP synchronization, verifies member sending, verifies observer read-only mode and decryption of post-join room traffic, and exercises rejection/revocation boundaries. Contexts are disposed afterward.
 
-Expected correct flow for an approval-required human invite: after accepting the invite, the invitee sees **已提交加入申请，等待房主批准**, plain-language guidance, and **刷新查看是否已通过** instead of a no-access dead end. The page softly rechecks about every five seconds. After the owner approves, the invitee is allowed into the room, unlocks/creates the local encryption identity, and the signed-address redemption completes. If the room instead shows only **你没有这个房间的访问权限** or no coherent waiting state, record that as a product gap; do not encode it as desired behavior.
+Expected correct flow for an approval-required human invite: after accepting the invite, the invitee sees a branded Parlor waiting page headed **已提交加入申请**, room-context guidance, **正在自动检查状态**, **立即检查**, and safe **回到我的房间** paths instead of a no-access dead end. The page softly rechecks about every five seconds. After the owner approves, the invitee is allowed into the room, unlocks/creates the local encryption identity, and the signed-address redemption completes. If the room instead shows only **你没有这个房间的访问权限** or no coherent waiting state, record that as a product gap; do not encode it as desired behavior.
 
 Manual additions: verify advanced use count, suggested scopes, direct-address pull semantics, encrypted draft restore in each identity, session-unlock opt-in/manual lock behavior, and safe Markdown rendering across member and observer sessions.
 
@@ -43,3 +43,7 @@ Manual additions: verify advanced use count, suggested scopes, direct-address pu
 ## Wave 12A live regression note
 
 The observer proof must wait for the encrypted ready state before the member sends the post-join message. The read-only composer can appear before XMTP group synchronization completes; treating it as readiness creates a pre-join message that the observer is deliberately unable to decrypt. The driver now requires **端到端加密对话已就绪** or **已端到端加密** before sending.
+
+## Wave 16A live regression additions
+
+The invite-generation proof now fails if the complete invite URL or token is visible before **查看完整链接** is chosen. It uses a real pointer click on the primary copy control and compares the clipboard API payload with the explicitly expanded complete room invite; retained evidence records only invocation counts and the last four link characters. The waiting-page proof requires the Parlor brand header, automatic checking status, explanation copy, immediate-check action, and `/home` return links. The owner approval proof navigates to `/approvals` and requires the pending human row to contain the registered display name and exact `@username`; a row falling back to **协作者** is a failure even if approval itself still works.

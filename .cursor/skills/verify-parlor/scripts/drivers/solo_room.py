@@ -101,12 +101,18 @@ try:
     emit("create", "blank room created from the browser and opened directly", room_id=room_id)
 
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "in-room encryption unlock card", 20)
+    if not body_has("不勾选：刷新页面或关闭标签页后需要重新输入口令。"):
+        raise RuntimeError("unchecked unlock-help copy is not honest: " + js("document.body.innerText.slice(0,900)"))
+    if body_has("刷新本页不用重输口令；新开标签页或退出登录需要重新解锁。"):
+        raise RuntimeError("stale unconditional refresh unlock-help copy is still visible")
     creating_vault = js("Boolean(document.querySelector('#xmtp-unlock-confirm'))")
     effective_password = password if creating_vault else "wave6b-test-passphrase"
     set_input("#xmtp-unlock-password", effective_password)
     if creating_vault:
         set_input("#xmtp-unlock-confirm", effective_password)
     click_selector(".unlock-keep input")
+    wait(lambda: body_has("已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。"), "checked unlock-help copy", 10)
+    emit("unlock-copy", "unchecked and checked session-restore explanations matched the real tab-scoped behavior")
     click_button("保存并进入" if creating_vault else "解锁")
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
     if not body_has("端到端加密对话已就绪"):
@@ -173,6 +179,92 @@ try:
         raise RuntimeError("safe markdown invariant failed: " + json.dumps(markdown_state))
     emit("markdown", "safe Markdown rendered; javascript link and raw HTML remained inert", dom=markdown_state)
     shot("02-markdown.png")
+
+    rich_heading = "发布核对-" + token
+    rich = "\n".join([
+        "# " + rich_heading,
+        "> 引用：上线前先确认房主批准。",
+        "> 第二行引用保持成块。",
+        "",
+        "| 检查项目 | 详细说明 | 负责人 |",
+        "| --- | :---: | ---: |",
+        "| 表格渲染 | 这是一段足够长的中文说明，用来证明窄屏不会把页面撑破。 | 房主 |",
+        "| 链接样式 | 第二段足够长的中文说明继续制造真实表格宽度。 | 助手 |",
+        "",
+        "安全链接：[完整文档](https://example.com/docs)；危险链接：[脚本](javascript:alert(1))。",
+    ])
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value === ''"), "composer cleared for rich markdown", 15)
+    set_input('textarea[aria-label="输入消息"]', rich)
+    time.sleep(0.5)
+    set_input('textarea[aria-label="输入消息"]', rich)
+    wait(lambda: js("!document.querySelector('button[aria-label=\"发送\"]')?.disabled"), "rich markdown send enabled", 10)
+    click_selector('button[aria-label="发送"]')
+    wait(lambda: body_has(rich_heading), "rich markdown echo", 30)
+    rich_selector = json.dumps(rich_heading)
+    rich_state = js("""(()=>{
+const marker=%s;
+const md=[...document.querySelectorAll('.wb-markdown')].find(x=>x.textContent.includes(marker));
+if(!md) return {missing:true};
+const links=[...md.querySelectorAll('a')];
+return {
+ missing:false,
+ heading:Boolean(md.querySelector('h2.wb-markdown__heading--1')),
+ quote:Boolean(md.querySelector('blockquote')),
+ table:Boolean(md.querySelector('.wb-table-scroll table')),
+ safeLink:links.filter(a=>a.href==='https://example.com/docs').length,
+ externalAttrs:links.filter(a=>a.href==='https://example.com/docs').every(a=>a.target==='_blank'&&a.rel.includes('noopener')),
+ javascriptLinks:links.filter(a=>a.href.startsWith('javascript:')).length,
+ rawMarkers:md.textContent.includes('| 检查项目 |')||md.textContent.includes('> 引用')
+}})()""" % rich_selector)
+    if rich_state.get("missing") or not rich_state["heading"] or not rich_state["quote"] or not rich_state["table"] or rich_state["safeLink"] < 1 or not rich_state["externalAttrs"] or rich_state["javascriptLinks"] or rich_state["rawMarkers"]:
+        raise RuntimeError("rich markdown render failed: " + json.dumps(rich_state))
+    emit("rich-markdown", "real XMTP Markdown rendered as heading, blockquote, table, and safe external link without raw table or quote markers", dom=rich_state)
+    shot("02-rich-markdown.png")
+
+    phone_viewport(True)
+    try:
+        wait(lambda: js("innerWidth===390"), "390px rich markdown viewport", 15)
+        table_state = js("""(()=>{
+const marker=%s;
+const md=[...document.querySelectorAll('.wb-markdown')].find(x=>x.textContent.includes(marker));
+const wrapper=md?.querySelector('.wb-table-scroll');
+const table=wrapper?.querySelector('table');
+if(!md||!wrapper||!table) return {missing:true};
+const width=wrapper.scrollWidth-wrapper.clientWidth;
+wrapper.scrollLeft=Math.min(96,width);
+return {
+ missing:false,
+ innerWidth,
+ docScrollWidth:document.documentElement.scrollWidth,
+ bodyScrollWidth:document.body.scrollWidth,
+ wrapperClientWidth:wrapper.clientWidth,
+ wrapperScrollWidth:wrapper.scrollWidth,
+ tableWidth:table.getBoundingClientRect().width,
+ scrollLeft:wrapper.scrollLeft,
+ pageScroller:document.scrollingElement?.scrollWidth
+}})()""" % rich_selector)
+        if table_state.get("missing") or table_state["docScrollWidth"] > 390 or table_state["bodyScrollWidth"] > 390 or table_state["wrapperScrollWidth"] <= table_state["wrapperClientWidth"] + 8 or table_state["scrollLeft"] <= 0:
+            raise RuntimeError("390px rich-table containment failed: " + json.dumps(table_state))
+        shot("02-mobile-rich-markdown.png")
+        emit("mobile-rich-markdown", "390px table scrolled inside its own container while the page itself had no horizontal overflow", dom=table_state)
+
+        click_selector('.wb-head-members-mobile button[aria-label="打开成员"]')
+        wait(lambda: js("Boolean(document.querySelector('dialog[open].wb-inspector-dialog'))"), "390px room-info sheet", 15)
+        sheet_state = js("""(()=>{
+const dialog=document.querySelector('dialog[open].wb-inspector-dialog');
+return {
+ title:dialog?.querySelector('.ui-drawer__header h2')?.textContent.trim()||'',
+ visibleInspectorTerm:document.body.innerText.includes('房间检查器'),
+ ariaInspectorTerm:[...document.querySelectorAll('[aria-label]')].some(el=>(el.getAttribute('aria-label')||'').includes('房间检查器'))
+}})()""")
+        if sheet_state["title"] != "房间信息" or sheet_state["visibleInspectorTerm"] or sheet_state["ariaInspectorTerm"]:
+            raise RuntimeError("390px room sheet terminology failed: " + json.dumps(sheet_state, ensure_ascii=False))
+        shot("02-mobile-room-info.png")
+        emit("mobile-room-info", "390px room sheet title is 房间信息 and no visible or accessibility label says 房间检查器", dom=sheet_state)
+        click_selector('dialog[open].wb-inspector-dialog button[aria-label="关闭"]')
+        wait(lambda: not js("Boolean(document.querySelector('dialog[open].wb-inspector-dialog'))"), "room-info sheet closed", 10)
+    finally:
+        phone_viewport(False)
 
     history = owner_api(f"/api/v1/rooms/{room_id}/messages")
     search = owner_api(f"/api/v1/rooms/{room_id}/messages/search?q=xmtp-boundary-probe")

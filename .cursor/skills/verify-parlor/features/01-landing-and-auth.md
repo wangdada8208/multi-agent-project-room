@@ -29,7 +29,7 @@ Preconditions: doctor passes for a new instance. The driver creates a unique `pa
 ## Gotchas
 
 - The login page can contain password, email-code, and Google modes. Provider visibility is dynamic; record the fixture configuration before judging copy.
-- **首次登录会自动为你创建账户** is not a password-login promise. If copy and behavior disagree in a live run, record it as a product gap rather than editing the verification expectation.
+- The current login copy separates existing-account login from first-time registration. Do not treat password login as an automatic account-creation promise; if that copy regresses, record the disagreement as a product gap.
 - Auth response bodies contain access tokens. Preserve HTTP statuses and limited SQL projections only.
 
 
