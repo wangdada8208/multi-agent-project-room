@@ -35,6 +35,7 @@ describe("RoomStatusCard encryption states", () => {
       onUnlock: vi.fn(),
       onBind: vi.fn(),
       onReconnect: vi.fn(),
+      onInvite: vi.fn(),
       starters: [],
       ...props,
     };
@@ -69,5 +70,31 @@ describe("RoomStatusCard encryption states", () => {
     expect(host.textContent).toContain("暂时连不上加密网络，请稍后重试");
     expect(host.textContent).toContain("重试连接");
     expect(host.textContent).not.toContain("Decryption failed");
+  });
+
+  it("gives an empty ready room direct first actions even without starter chips", async () => {
+    const onInvite = vi.fn();
+    renderCard({ view: { kind: "ready" }, roomId: "room-1", onInvite, starters: [] });
+
+    const connect = host.querySelector<HTMLAnchorElement>('a[href="/agents?room=room-1"]');
+    expect(connect?.textContent).toContain("接入助手");
+    const invite = [...host.querySelectorAll("button")].find((button) => button.textContent === "邀请同事");
+    expect(invite).toBeDefined();
+    await act(async () => invite?.click());
+    expect(onInvite).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps starter chips clickable when an assistant is available", async () => {
+    const onStarter = vi.fn();
+    renderCard({
+      view: { kind: "ready" },
+      starters: ["@助手 你好，请先介绍一下你能协助的工作", "@助手 帮我拆解接下来的推进计划"],
+      onStarter,
+    });
+
+    const chips = [...host.querySelectorAll("button")].filter((button) => button.textContent?.startsWith("@助手"));
+    expect(chips).toHaveLength(2);
+    await act(async () => chips[1]?.click());
+    expect(onStarter).toHaveBeenCalledWith("@助手 帮我拆解接下来的推进计划");
   });
 });

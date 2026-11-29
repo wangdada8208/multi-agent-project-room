@@ -38,6 +38,7 @@ export function RoomHeader({ name, template, encryption, avatars, pending, inspe
         {notifications ? <BellRing size={17} /> : <Bell size={17} />}
       </IconButton>
       <Button className="wb-desktop" variant="secondary" size="sm" onClick={onInvite}><UserRoundPlus size={15} />邀请</Button>
+      <IconButton className="wb-mobile" label="邀请成员或助手" onClick={onInvite}><UserRoundPlus size={19} /></IconButton>
       <IconButton className="wb-desktop" label="切换侧栏" pressed={inspector} onClick={onInspector}><PanelRight size={17} /></IconButton>
       <div className="wb-head-members-mobile wb-mobile">
         <IconButton label="打开成员" onClick={onMembers}><Users size={19} /></IconButton>
