@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
@@ -24,6 +25,28 @@ router = APIRouter(prefix="/api/v1/rooms", tags=["rooms"])
 
 # settings_json size guard: metadata only, never a place for document bodies.
 _MAX_SETTINGS_BYTES = 8 * 1024
+_SAFE_SETTINGS_KEYS = frozenset({
+    "template_key",
+    "house_rules",
+    "team_config_markdown",
+    "default_max_rounds",
+    "suggested_scopes",
+})
+_FORBIDDEN_PLAINTEXT_KEY_NAMES = frozenset({
+    "content",
+    "body",
+    "text",
+    "message",
+    "messages",
+    "payload",
+    "plaintext",
+    "secret",
+    "private_key",
+    "key",
+    "transcript",
+    "note",
+    "notes",
+})
 
 
 class CreateRoomRequest(BaseModel):
@@ -106,6 +129,80 @@ def _walk_forbidden_settings_tokens(value, scope_is_forbidden, _depth: int = 0) 
             _walk_forbidden_settings_tokens(item, scope_is_forbidden, _depth + 1)
 
 
+def _is_schema_settings_key(path: tuple[str, ...], key: str) -> bool:
+    if not path:
+        return key in _SAFE_SETTINGS_KEYS
+    return path == ("house_rules",) and key in {"scopes", "notes"}
+
+
+def _reject_plaintext_carrier_keys(value, _path: tuple[str, ...] = (), _depth: int = 0) -> None:
+    if _depth > 6:
+        raise HTTPException(status_code=422, detail="settings_json is too deeply nested")
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise HTTPException(status_code=422, detail="settings keys must be strings")
+            normalized = key.strip().lower()
+            if not _is_schema_settings_key(_path, normalized):
+                parts = [part for part in re.split(r"[^a-z0-9]+", normalized) if part]
+                if normalized in _FORBIDDEN_PLAINTEXT_KEY_NAMES or any(
+                    part in _FORBIDDEN_PLAINTEXT_KEY_NAMES for part in parts
+                ):
+                    raise HTTPException(status_code=422, detail="settings contains a plaintext-carrying key")
+            _reject_plaintext_carrier_keys(item, _path + (normalized,), _depth + 1)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            _reject_plaintext_carrier_keys(item, _path, _depth + 1)
+
+
+def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
+    from app.api.templates import (
+        _MAX_DEFAULT_MAX_ROUNDS,
+        _MAX_HOUSE_RULE_NOTE_CHARS,
+        _MAX_HOUSE_RULE_NOTES,
+        _MAX_TEAM_CONFIG_CHARS,
+        _validate_house_rules,
+    )
+
+    if not isinstance(settings, dict):
+        raise HTTPException(status_code=422, detail="settings must be an object")
+    if any(not isinstance(key, str) or key not in _SAFE_SETTINGS_KEYS for key in settings):
+        raise HTTPException(status_code=422, detail="settings contains unsupported keys")
+
+    if "template_key" in settings:
+        value = settings["template_key"]
+        if not isinstance(value, str) or not value.strip() or len(value) > 64:
+            raise HTTPException(status_code=422, detail="template_key must be a bounded string")
+
+    if "house_rules" in settings:
+        value = settings["house_rules"]
+        if isinstance(value, dict):
+            _validate_house_rules(value)
+        elif isinstance(value, list):
+            if len(value) > _MAX_HOUSE_RULE_NOTES or any(
+                not isinstance(note, str) or len(note) > _MAX_HOUSE_RULE_NOTE_CHARS for note in value
+            ):
+                raise HTTPException(status_code=422, detail="house_rules notes are too large")
+        else:
+            raise HTTPException(status_code=422, detail="house_rules must be an object")
+
+    if "team_config_markdown" in settings:
+        value = settings["team_config_markdown"]
+        if not isinstance(value, str) or len(value) > _MAX_TEAM_CONFIG_CHARS:
+            raise HTTPException(status_code=422, detail="team_config_markdown must be a bounded string")
+
+    if "default_max_rounds" in settings:
+        value = settings["default_max_rounds"]
+        if not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= _MAX_DEFAULT_MAX_ROUNDS:
+            raise HTTPException(status_code=422, detail="default_max_rounds is out of range")
+
+    if "suggested_scopes" in settings:
+        value = settings["suggested_scopes"]
+        if not isinstance(value, list):
+            raise HTTPException(status_code=422, detail="suggested_scopes must be a list")
+        validate_scope_list(value, field="settings suggested_scopes")
+
+
 def validate_room_settings_payload(settings: dict) -> dict:
     """Validate safe metadata + hard-forbidden scope rules for settings_json."""
     from app.api.invites import scope_is_forbidden, validate_scope_list
@@ -117,10 +214,8 @@ def validate_room_settings_payload(settings: dict) -> dict:
     if len(serialized.encode("utf-8")) > _MAX_SETTINGS_BYTES:
         raise HTTPException(status_code=422, detail="settings payload too large")
 
-    if isinstance(settings.get("house_rules"), dict):
-        from app.api.templates import _validate_house_rules
-
-        _validate_house_rules(settings["house_rules"])
+    _validate_safe_settings_schema(settings, validate_scope_list)
+    _reject_plaintext_carrier_keys(settings)
 
     scoped = list(_settings_scope_strings(settings))
     if scoped:
