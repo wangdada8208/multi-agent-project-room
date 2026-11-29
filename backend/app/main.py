@@ -9,6 +9,8 @@ from contextlib import asynccontextmanager
 import logging
 
 from fastapi import FastAPI, Request, WebSocket
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -129,6 +131,28 @@ app.add_middleware(
 
 
 # ── Global exception handler ───────────────────────────
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Return validation locations without reflecting attacker-controlled input.
+
+    FastAPI/Pydantic's default 422 payload includes the offending ``input``.
+    On zero-plaintext endpoints an extra field can itself be the private body,
+    so the error boundary must keep locations and machine-readable types while
+    dropping every submitted value.
+    """
+    sanitized = []
+    for error in exc.errors():
+        item = dict(error)
+        item.pop("input", None)
+        item.pop("ctx", None)
+        if item.get("type") == "extra_forbidden":
+            loc = item.get("loc")
+            if isinstance(loc, (list, tuple)) and loc:
+                item["loc"] = list(loc[:1])
+        sanitized.append(item)
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(sanitized)})
+
+
 @app.exception_handler(PermissionDenied)
 async def permission_denied_handler(request: Request, exc: PermissionDenied) -> JSONResponse:
     return JSONResponse(status_code=403, content={"detail": str(exc)})

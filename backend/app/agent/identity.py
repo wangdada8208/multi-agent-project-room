@@ -42,7 +42,7 @@ def normalize_unicode_casefold(value: str) -> str:
     """
     if not isinstance(value, str):
         return ""
-    return unicodedata.normalize("NFKC", value.strip()).casefold()
+    return unicodedata.normalize("NFKC", value.strip()).strip().casefold()
 
 
 def canonical_identity(value: str) -> str:
@@ -96,6 +96,8 @@ def expand_casefold_candidates(username: str, max_candidates: int = 64) -> set[s
     """
     if not isinstance(username, str):
         return set()
+    if max_candidates <= 0:
+        return set()
 
     raw = username
     stripped = username.strip()
@@ -104,8 +106,20 @@ def expand_casefold_candidates(username: str, max_candidates: int = 64) -> set[s
 
     cf = stripped.casefold()
     lower = stripped.lower()
+    identity = normalize_unicode_casefold(stripped)
 
-    candidates: set[str] = {
+    ordered: list[str] = []
+    seen: set[str] = set()
+
+    def offer(candidate: str) -> bool:
+        if len(ordered) >= max_candidates:
+            return True
+        if candidate and candidate not in seen and normalize_unicode_casefold(candidate) == identity:
+            seen.add(candidate)
+            ordered.append(candidate)
+        return len(ordered) >= max_candidates
+
+    for candidate in (
         raw,
         stripped,
         lower,
@@ -114,28 +128,42 @@ def expand_casefold_candidates(username: str, max_candidates: int = 64) -> set[s
         cf,
         cf.upper(),
         cf.title(),
-    }
+    ):
+        if offer(candidate):
+            return set(ordered)
 
-    # Find which folded target substrings appear in cf
     patterns: list[tuple[str, list[str]]] = []
     for target in sorted(FOLD_EXPANSIONS.keys(), key=len, reverse=True):
         if target in cf:
             patterns.append((target, FOLD_EXPANSIONS[target]))
 
-    current_variants = {cf, lower, stripped}
+    current_variants = list(dict.fromkeys((cf, lower, stripped)))
+    materialization_limit = max_candidates * 4
     for target, alts in patterns:
-        next_variants = set(current_variants)
-        for var in current_variants:
-            if target in var:
-                for alt in alts:
-                    substituted = var.replace(target, alt)
-                    next_variants.add(substituted)
-                    next_variants.add(substituted.lower())
-                    next_variants.add(substituted.upper())
-                    next_variants.add(substituted.title())
+        next_variants = list(current_variants)
+        stop = False
+        for variant in current_variants:
+            if target not in variant:
+                continue
+            for alt in alts:
+                substituted = variant.replace(target, alt)
+                for spelling in (
+                    substituted,
+                    substituted.lower(),
+                    substituted.upper(),
+                    substituted.title(),
+                ):
+                    if spelling not in next_variants and len(next_variants) < materialization_limit:
+                        next_variants.append(spelling)
+                    if offer(spelling):
+                        stop = True
+                        break
+                if stop:
+                    break
+            if stop:
+                break
         current_variants = next_variants
-        if len(current_variants) >= max_candidates:
+        if stop:
             break
 
-    candidates.update(current_variants)
-    return {c for c in candidates if c}
+    return set(ordered)
