@@ -272,6 +272,25 @@
   line-height: 18px;
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wb-checklist-card__summary,
+  .wb-checklist-card__add,
+  .wb-checklist-card__primary,
+  .wb-checklist-card__secondary,
+  .wb-checklist-item__action {
+    min-height: 44px;
+  }
+
+  .wb-checklist-card__editor input {
+    min-height: 44px;
+  }
+
+  .wb-checklist-item__actions .ui-icon-button {
+    width: 44px;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 767px) {
   .wb-checklist-card {
     width: calc(100% - 24px);
