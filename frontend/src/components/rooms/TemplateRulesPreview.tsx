@@ -3,6 +3,7 @@ import type { HouseRuleDecision, RoomTemplateInfo } from "../../lib/api";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { Tag } from "../ui/Tag";
+import { plainTemplateLanguage } from "./TemplatePicker";
 import {
   HOUSE_RULE_DECISION_LABEL,
   parseTemplateRoles,
@@ -28,8 +29,16 @@ function humanRoleName(name: string): string {
 }
 
 function sentence(value: string): string {
-  const cleaned = value.trim().replace(/\s*\bAgents?\b\s*/giu, "助手");
+  const cleaned = plainTemplateLanguage(value);
   return /[。！？.!?]$/u.test(cleaned) ? cleaned : `${cleaned}。`;
+}
+
+function humanTemplateNote(note: string): string {
+  if (note.includes("gmail.send") && note.includes("cannot")) return "不会替你对外发邮件。";
+  if (note.includes("gmail.send") && note.includes("ask")) return "要发邮件前，会先问你。";
+  if (note.includes("默认 ask") || note.includes("默认ask")) return "助手要查看或使用你的其他账号前，都会先问你。";
+  if (note.includes("三轮无法达成共识")) return "讨论三轮后仍没有结论时，会交给你决定。";
+  return sentence(note);
 }
 
 function buildTemplateSummaries(
@@ -136,8 +145,8 @@ export function TemplateRulesPreview({
                   <div className="wb-preview-roles">
                     {roles.map((role) => (
                       <div key={role.name} className="wb-preview-role">
-                        <strong>{role.name}</strong>
-                        <span>{role.summary}</span>
+                        <strong>{humanRoleName(role.name)}</strong>
+                        <span>{plainTemplateLanguage(role.summary)}</span>
                       </div>
                     ))}
                   </div>
@@ -152,7 +161,6 @@ export function TemplateRulesPreview({
                       <div key={scope} className="wb-preview-rule">
                         <span className="wb-preview-rule__scope">
                           <span className="wb-preview-rule__label">{SCOPE_LABELS[scope] ?? "自定义外部能力"}</span>
-                          <code>{scope}</code>
                         </span>
                         <Tag tone={decision === "cannot" ? "warn" : "neutral"}>
                           {HOUSE_RULE_DECISION_LABEL[decision] ?? decision}
@@ -166,7 +174,7 @@ export function TemplateRulesPreview({
               {notes.length > 0 && (
                 <ul className="wb-preview-notes">
                   {notes.map((note, idx) => (
-                    <li key={`${idx}-${note}`}>{note}</li>
+                    <li key={`${idx}-${note}`}>{humanTemplateNote(note)}</li>
                   ))}
                 </ul>
               )}
@@ -188,12 +196,12 @@ export function TemplateRulesPreview({
       {customizing && (
         <section className="wb-preview-box__section">
           <div className="wb-preview-custom">
-            <h5>自定义范围建议</h5>
+            <h5>自定义助手权限建议</h5>
             {scopeEntries.map(([scope, decision]) => (
               <div key={scope} className="wb-preview-custom__row">
                 <input
                   className="wb-preview-custom__scope-input"
-                  aria-label={`范围 ${scope}`}
+                  aria-label={`权限名称 ${scope}`}
                   value={scope}
                   onChange={(e) =>
                     onChangeDraft((prev) => ({
@@ -209,7 +217,7 @@ export function TemplateRulesPreview({
                       },
                     }))
                   }
-                  placeholder="scope，如 gmail.send"
+                  placeholder="权限名称，如 gmail.send"
                 />
                 <select
                   className="wb-create-drawer__select"
@@ -269,13 +277,13 @@ export function TemplateRulesPreview({
                 }
               >
                 <Plus size={13} strokeWidth={2} />
-                添加范围建议
+                添加权限建议
               </Button>
             </div>
 
             <div className="wb-create-drawer__field">
               <label className="wb-create-drawer__label" htmlFor="tpl-custom-md">
-                分工说明（Markdown）
+                分工说明
               </label>
               <textarea
                 id="tpl-custom-md"
@@ -285,7 +293,7 @@ export function TemplateRulesPreview({
                 onChange={(e) =>
                   onChangeDraft((prev) => ({ ...prev, team_config_markdown: e.target.value }))
                 }
-                placeholder="分工说明（Markdown，纯建议文字）"
+                placeholder="用简单的话说明每位助手负责什么"
               />
             </div>
 

@@ -8,6 +8,7 @@ import { fetchRooms } from "../lib/api";
 import { fetchHubActivity } from "../lib/activityApi";
 import { listRoomRedemptions, listRoomSeats } from "../lib/localHelper";
 import { useAuthStore } from "../stores/authStore";
+import type { Room } from "../types/chat";
 import { HomePage } from "./HomePage";
 
 vi.mock("../lib/api", async (importOriginal) => ({
@@ -104,6 +105,13 @@ async function flushQueries(times = 4) {
   }
 }
 
+function setInputValue(input: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  setter?.call(input, value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 describe("Q07 homepage onboarding visibility", () => {
   it("ignores the legacy mapr-onboarded click flag for an account with zero rooms", async () => {
     localStorage.setItem("mapr-onboarded", "1");
@@ -172,5 +180,66 @@ describe("Q07 homepage onboarding visibility", () => {
     expect(localStorage.getItem("mapr-onboarding-dismissed")).toBe("1");
     expect(localStorage.getItem("mapr-onboarded")).toBeNull();
     expect(container.textContent).not.toContain("先做一件事就能开始");
+  });
+});
+
+describe("Wave 10B home search and loading states", () => {
+  it("shows soft skeleton cards instead of a plain loading line", async () => {
+    let resolveRooms: (rooms: Room[]) => void = () => {};
+    vi.mocked(fetchRooms).mockImplementation(
+      () => new Promise<Room[]>((resolve) => {
+        resolveRooms = resolve;
+      }),
+    );
+
+    await renderHome();
+
+    expect(container.querySelector(".wb-rooms-skeleton")).not.toBeNull();
+    expect(container.querySelector(".wb-rooms-skeleton__card")).not.toBeNull();
+    expect(container.textContent).not.toContain("正在加载房间…");
+
+    await act(async () => resolveRooms([]));
+    await flushQueries(2);
+    expect(container.querySelector(".wb-rooms-skeleton")).toBeNull();
+  });
+
+  it("shows a 44px clear button while searching and clears the query in one click", async () => {
+    vi.mocked(fetchRooms).mockResolvedValue([room]);
+    await renderHome();
+    await flushQueries();
+
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="搜索房间"]');
+    if (!input) throw new Error("missing room search input");
+    expect(container.querySelector('button[aria-label="清空搜索"]')).toBeNull();
+
+    await act(async () => setInputValue(input, "第一"));
+    const clear = container.querySelector<HTMLButtonElement>('button[aria-label="清空搜索"]');
+    expect(clear).not.toBeNull();
+    expect(clear?.className).toContain("wb-rooms-search__clear");
+
+    await act(async () => clear?.click());
+    expect(input.value).toBe("");
+    expect(container.querySelector('button[aria-label="清空搜索"]')).toBeNull();
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("restores the full room list from the restrained empty-filter card", async () => {
+    vi.mocked(fetchRooms).mockResolvedValue([room]);
+    await renderHome();
+    await flushQueries();
+
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="搜索房间"]');
+    if (!input) throw new Error("missing room search input");
+    await act(async () => setInputValue(input, "不存在的房间"));
+
+    expect(container.textContent).toContain("没有找到匹配的房间");
+    const clearFilters = [...container.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent?.trim() === "清空筛选");
+    if (!clearFilters) throw new Error("missing clear filters button");
+
+    await act(async () => clearFilters.click());
+    expect(input.value).toBe("");
+    expect(container.querySelector(".wb-rooms-grid")).not.toBeNull();
+    expect(container.textContent).toContain("第一个房间");
   });
 });
