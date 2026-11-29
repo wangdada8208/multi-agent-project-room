@@ -11,18 +11,26 @@ const pending: RedemptionView = {
   decided_at: null, deny_reason: null, expires_at: null, created_at: null,
 };
 
-it("merges pending humans and agents, with the preset name only for the matching Agent token", () => {
+it("merges pending humans and agents, using real human applicant names when present", () => {
   const lookup = vi.fn((token) => token === "sample" ? "Muse" : null);
+  const humanWithName: RedemptionView & { redeemer_display_name?: string | null; redeemer_username?: string | null } = {
+    ...pending, id: "human", kind: "human", redeemer_display_name: "林小满", redeemer_username: "joiner_lin",
+  };
+  const humanWithUsername: RedemptionView & { redeemer_display_name?: string | null; redeemer_username?: string | null } = {
+    ...pending, id: "human-username", kind: "human", redeemer_display_name: "  ", redeemer_username: "joiner_asha",
+  };
   const requests = pendingRequestsFrom([
     pending,
-    { ...pending, id: "human", kind: "human" },
+    humanWithName,
+    humanWithUsername,
+    { ...pending, id: "human-fallback", kind: "human" },
     { ...pending, id: "unknown", token: "unknown" },
     { ...pending, id: "approved", status: "approved" },
     { ...pending, id: "denied", status: "denied" },
     { ...pending, id: "expired", status: "expired" },
   ], lookup);
   expect(requests.map(({ id, displayName }) => [id, displayName])).toEqual([
-    ["pending", "Muse"], ["human", "协作者"], ["unknown", "云端助手"],
+    ["pending", "Muse"], ["human", "林小满"], ["human-username", "joiner_asha"], ["human-fallback", "协作者"], ["unknown", "云端助手"],
   ]);
   expect(lookup.mock.calls).toEqual([["sample"], ["unknown"]]);
   expect(requests.map((row) => row.displayName).join(" ")).not.toMatch(/Agent|0x/);
