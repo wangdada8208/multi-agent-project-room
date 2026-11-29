@@ -183,6 +183,90 @@ describe("Q07 homepage onboarding visibility", () => {
   });
 });
 
+
+  it("keeps the cross-room overview out of the zero-room first-run empty state", async () => {
+    await renderHome();
+    await flushQueries();
+
+    expect(container.querySelector(".wb-home-status")).toBeNull();
+  });
+
+  it("summarizes waiting work, active rooms and assistants across rooms", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    vi.mocked(fetchRooms).mockResolvedValue([room]);
+    vi.mocked(listRoomRedemptions).mockResolvedValue([{
+      id: "redemption-1",
+      token: "invite-token",
+      kind: "human",
+      status: "pending",
+      redeemer_user_id: null,
+      redeemer_address: null,
+      agent_user_id: null,
+      seat_id: null,
+      approved_scopes: null,
+      decided_by: null,
+      decided_at: null,
+      deny_reason: null,
+      expires_at: null,
+      created_at: null,
+    }]);
+    vi.mocked(listRoomSeats).mockResolvedValue([
+      {
+        seat_id: "seat-active",
+        room_id: "room-1",
+        agent_user_id: "agent-1",
+        agent_display_name: "Codex",
+        owner_user_id: "user-1",
+        kind: "codex",
+        trust_tier: "local-cli",
+        xmtp_address: "address-1",
+        group_status: "added",
+        source: "helper",
+        paused_at: null,
+      },
+      {
+        seat_id: "seat-paused",
+        room_id: "room-1",
+        agent_user_id: "agent-2",
+        agent_display_name: "Claude Code",
+        owner_user_id: "user-1",
+        kind: "claude-code",
+        trust_tier: "local-cli",
+        xmtp_address: "address-2",
+        group_status: "added",
+        source: "helper",
+        paused_at: "2026-11-28T01:00:00Z",
+      },
+    ]);
+    vi.mocked(fetchHubActivity).mockResolvedValue({
+      room_id: "room-1",
+      items: [{
+        id: "activity-1",
+        source: "activity",
+        actor_kind: "agent",
+        actor_id: "agent-1",
+        kind: "action_finished",
+        status: "ok",
+        created_at: new Date().toISOString(),
+      }],
+      checkpoints: [],
+      count: 1,
+    });
+
+    await renderHome();
+    await flushQueries();
+
+    const strip = container.querySelector('[aria-label="协作状态总览"]');
+    expect(strip).not.toBeNull();
+    expect(strip?.textContent).toContain("等你处理");
+    expect(strip?.textContent).toContain("1 条审批 · 1 位暂停");
+    expect(strip?.textContent).toContain("活跃房间");
+    expect(strip?.textContent).toContain("协作助手");
+    expect(strip?.textContent).toContain("1 位在协作 · 1 位已暂停");
+    expect(strip?.querySelector('a[href="/approvals"]')).not.toBeNull();
+    expect(strip?.querySelector('a[href="/agents"]')).not.toBeNull();
+  });
+
 describe("Wave 10B home search and loading states", () => {
   it("shows soft skeleton cards instead of a plain loading line", async () => {
     let resolveRooms: (rooms: Room[]) => void = () => {};

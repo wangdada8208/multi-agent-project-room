@@ -16,15 +16,31 @@ import { PairingGuide } from "./PairingGuide";
 
 const seatStatus = { starting: "启动中", running: "运行中", crashed: "已异常退出", stopped: "已停止", revoked: "已吊销" };
 
-export function LocalAgentSection({ roomId, hubOrigin, ownerXmtpAddress, onJoined, legacyMobile = false, onManage }: {
+export interface LocalAgentSectionProps {
   roomId: string;
   hubOrigin: string;
   ownerXmtpAddress?: string;
   onJoined?: (seat: SeatViewLocal) => void;
   legacyMobile?: boolean;
   onManage?: () => void;
+}
+
+export type LocalAgentsController = ReturnType<typeof useLocalAgents>;
+
+export function LocalAgentSection(props: LocalAgentSectionProps) {
+  const local = useLocalAgents({
+    roomId: props.roomId,
+    hubOrigin: props.hubOrigin,
+    ownerXmtpAddress: props.ownerXmtpAddress,
+    onJoined: props.onJoined,
+    legacyMobile: props.legacyMobile ?? false,
+  });
+  return <LocalAgentSectionView {...props} local={local} />;
+}
+
+export function LocalAgentSectionView({ roomId, hubOrigin, onManage, local }: LocalAgentSectionProps & {
+  local: LocalAgentsController;
 }) {
-  const local = useLocalAgents({ roomId, hubOrigin, ownerXmtpAddress, onJoined, legacyMobile });
   const [confirmSeat, setConfirmSeat] = useState<string>();
   const [leaving, setLeaving] = useState(false);
   const paired = local.isHelperReadyAndPaired && local.probe?.state === "running" ? local.probe.hello : undefined;

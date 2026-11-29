@@ -4,34 +4,60 @@ import { useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { AgentPromptSetupPicker } from "../components/AgentPromptSetupPicker";
 import { CloudAgentSection } from "../components/agents/CloudAgentSection";
-import { LocalAgentSection } from "../components/agents/LocalAgentSection";
+import { DetectedAssistantsCard } from "../components/agents/DetectedAssistantsCard";
+import { LocalAgentSectionView } from "../components/agents/LocalAgentSection";
 import { PairedDevices } from "../components/agents/PairedDevices";
 import { CreateTargetRoom, TargetRoomPicker } from "../components/agents/TargetRoomPicker";
 import { Drawer } from "../components/ui/Drawer";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
-import { useLocalHelper } from "../hooks/useLocalHelper";
-import { PairingCodeContext, usePairingCode } from "../hooks/agents/useLocalAgents";
+import { PairingCodeContext, useLocalAgents, usePairingCode } from "../hooks/agents/useLocalAgents";
 import { useTargetRoom } from "../hooks/agents/useTargetRoom";
 import { findAgentPreset } from "../lib/agentPresets";
 import { apiUrl } from "../lib/api";
-import { isMobileBrowser, listRoomRedemptions } from "../lib/localHelper";
+import { parseDetectedAssistants } from "../lib/detectedAssistants";
+import { isMobileBrowser, listDetectedAssistants, listRoomRedemptions } from "../lib/localHelper";
 import "../components/agents/Agents.css";
 
 export { AgentJoinSection, type AgentJoinSectionProps } from "../components/agents/AgentJoinSection";
 
 export function AgentsPage() {
+  const pairing = usePairingCode();
+  return (
+    <PairingCodeContext.Provider value={pairing}>
+      <AgentsPageContent pairing={pairing} />
+    </PairingCodeContext.Provider>
+  );
+}
+
+function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingCode> }) {
   useDocumentTitle("接入助手 · Parlor");
   const [params, setParams] = useSearchParams();
   const [managing, setManaging] = useState(false);
   const phone = useViewportWidth() < 768 || isMobileBrowser();
-  const { probe } = useLocalHelper(!phone);
-  const paired = !phone && probe?.state === "running" && probe.hello.paired;
-  const pairing = usePairingCode();
   const preset = findAgentPreset(params.get("agent") ?? "");
   const target = useTargetRoom({ selectedRoomId: params.get("room") ?? undefined, onSelect: (id) => setParam("room", id) });
   const hubOrigin = new URL(apiUrl(""), window.location.href).origin;
+  const local = useLocalAgents({ roomId: target.roomId, hubOrigin, legacyMobile: false });
+  const probe = local.probe;
+  const paired = !phone && local.isHelperReadyAndPaired;
   const targetRoomName = target.rooms.find(({ id }) => id === target.roomId)?.name;
+  const embeddedDetection = probe?.state === "running" && Object.prototype.hasOwnProperty.call(probe.hello, "detected_assistants");
+  const embeddedDetectedItems = embeddedDetection && probe?.state === "running"
+    ? parseDetectedAssistants(probe.hello.detected_assistants)
+    : [];
+  const detectedQuery = useQuery({
+    queryKey: ["helper", "detected-assistants"],
+    queryFn: () => listDetectedAssistants(),
+    enabled: !phone && probe?.state === "running" && !embeddedDetection,
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
+  const detectedItems = phone || probe?.state !== "running"
+    ? []
+    : embeddedDetection ? embeddedDetectedItems : detectedQuery.data ?? [];
   const pendingCloudApprovals = useQuery({
     queryKey: ["rooms", target.roomId, "redemptions", "pending"],
     queryFn: () => listRoomRedemptions(target.roomId, "pending"),
@@ -46,7 +72,10 @@ export function AgentsPage() {
     selectedCloudPreset: preset?.mode === "cloud-agent",
   };
   const [catalogChoice, setCatalogChoice] = useState<boolean>();
-  const autoOpenCatalog = catalogAttention.pairedHelper || catalogAttention.pendingCloudApprovals > 0 || catalogAttention.selectedCloudPreset;
+  const autoOpenCatalog = catalogAttention.pairedHelper
+    || catalogAttention.pendingCloudApprovals > 0
+    || catalogAttention.selectedCloudPreset
+    || Boolean(local.pendingJoin || local.joinedSeat || local.joinError);
   const catalogOpen = catalogChoice ?? autoOpenCatalog;
   const catalogHints = [
     catalogAttention.pairedHelper ? "检测到已配对电脑助手" : "",
@@ -62,6 +91,19 @@ export function AgentsPage() {
     }, { replace: true });
   }
 
+  function joinDetectedAssistant(key: string) {
+    if (!local.isHelperReadyAndPaired) {
+      setCatalogChoice(true);
+      local.ensurePairing(false);
+      window.requestAnimationFrame(() => {
+        local.pairingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      return;
+    }
+    setCatalogChoice(undefined);
+    local.startJoin(key);
+  }
+
   return <AppShell>
     <div className="wb-agents-page">
       <header className="wb-agents-head">
@@ -72,6 +114,14 @@ export function AgentsPage() {
         <TargetRoomPicker target={target} />
       </header>
       <CreateTargetRoom target={target} />
+      <DetectedAssistantsCard
+        items={detectedItems}
+        roomSelected={Boolean(target.roomId)}
+        joiningKey={local.joiningKey}
+        seatedKeys={local.activeSeatKeysInSelectedRoom}
+        helperPaired={local.isHelperReadyAndPaired}
+        onJoin={joinDetectedAssistant}
+      />
       <AgentPromptSetupPicker key={phone ? "phone" : "desktop"} compact mobile={phone}
         defaultClient={phone ? "cloud-webhook" : "claude-code"} roomId={target.roomId || undefined}
         roomName={targetRoomName} hubOrigin={hubOrigin} webOrigin={window.location.origin}
@@ -83,10 +133,10 @@ export function AgentsPage() {
         <CloudAgentSection selected={preset?.mode === "cloud-agent" ? preset : undefined} onSelect={(selected) => setParam("agent", selected?.id)}
           roomId={target.roomId} roomName={targetRoomName}
           roomsLoaded={target.roomsLoaded} hubOrigin={hubOrigin} />
-        {!phone && <PairingCodeContext.Provider value={pairing}>
-          <LocalAgentSection roomId={target.roomId} hubOrigin={hubOrigin} onManage={() => setManaging(true)} />
+        {!phone && <>
+          <LocalAgentSectionView local={local} roomId={target.roomId} hubOrigin={hubOrigin} onManage={() => setManaging(true)} />
           {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><PairedDevices /></Drawer>}
-        </PairingCodeContext.Provider>}
+        </>}
       </details>
     </div>
   </AppShell>;

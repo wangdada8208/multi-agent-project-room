@@ -43,6 +43,9 @@ describe("LandingPage", () => {
     try {
       expect(host.textContent).toContain("一个人先把助手带进房间，");
       expect(host.textContent).toContain("随时拉人变成团队项目房。");
+      expect(host.textContent).toContain("不用来回切窗口盯进度");
+      expect(host.textContent).toContain("谁卡住了、谁做完了一眼看清");
+      expect(host.textContent).toContain("谁在做、谁等你批准、谁已经完成");
       expect(host.textContent).toContain("单人工作台");
       expect(host.textContent).toContain("团队项目房");
       expect(host.textContent).toContain("手机上也能直接叫醒云端助手");

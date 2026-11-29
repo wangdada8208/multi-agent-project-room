@@ -14,6 +14,7 @@
 import { apiFetch } from "./api";
 import { readLocalError } from "./apiError";
 import type { RoomInviteView as CurrentRoomInviteView, SeatView } from "../hubContracts.generated";
+import { hasDetectedAssistantsPayload, parseDetectedAssistants, type DetectedAssistant } from "./detectedAssistants";
 import type { AgentKind } from "./seatIdentity";
 export { trustTierOf, TRUST_TIER_LABEL, type AgentKind, type TrustTier } from "./seatIdentity";
 
@@ -32,6 +33,8 @@ export interface HelperHello {
   paired: boolean;
   hub_origin: string | null;
   owner_display_name: string | null;
+  /** Wave 17A 起可选提供；旧版本没有该字段时前端静默回退到只读探测接口。 */
+  detected_assistants?: unknown;
 }
 
 export type HelperProbe =
@@ -173,6 +176,34 @@ export async function probeHelper(fetchImpl: typeof fetch = fetch): Promise<Help
   } catch {
     return { state: "not-running" };
   }
+}
+
+async function readJsonIfOk(res: Response): Promise<unknown | null> {
+  if (!res.ok) return null;
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * GET /api/detected-assistants（或前向兼容的 /api/status 字段）。
+ * 旧版本没有这些接口或字段时返回空数组，网络失败同样静默降级。
+ */
+export async function listDetectedAssistants(fetchImpl: typeof fetch = fetch): Promise<DetectedAssistant[]> {
+  for (const path of ["/api/detected-assistants", "/api/status"]) {
+    try {
+      const res = await fetchImpl(`${HELPER_ORIGIN}${path}`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(1500),
+      });
+      const body = await readJsonIfOk(res);
+      if (hasDetectedAssistantsPayload(body)) return parseDetectedAssistants(body);
+    } catch {
+    }
+  }
+  return [];
 }
 
 /** GET /api/agents */
