@@ -41,6 +41,7 @@ _REDIS_TIMEOUT_SECONDS = 0.2
 # In-process fallback state is bounded so a flood of distinct IPs/accounts can
 # never grow the limiter without limit inside a long-lived worker.
 MAX_FALLBACK_KEYS = 10000
+MAX_PENDING_RELEASES_PER_KEY = 256
 
 _KEY_PREFIX = "mapr:ratelimit:"
 
@@ -187,8 +188,19 @@ class BoundedBlockedUntil(_BoundedLRUDict):
     """Lockout deadline per key, bounded by ``MAX_FALLBACK_KEYS``."""
 
 
+class BoundedPendingReleases(_BoundedLRUDict):
+    """Reservation-release tombstones per key, bounded like the fallback."""
+
+    def __missing__(self, key: Any) -> list[str]:
+        value: list[str] = []
+        self[key] = value
+        return value
+
+
 _attempts: BoundedFallbackAttempts = BoundedFallbackAttempts()
 _blocked_until: BoundedBlockedUntil = BoundedBlockedUntil()
+_pending_releases: BoundedPendingReleases = BoundedPendingReleases()
+_pending_clears: _BoundedLRUDict = _BoundedLRUDict()
 
 
 # ---------------------------------------------------------------------------
@@ -513,22 +525,108 @@ def _fallback_zadd_mappings(keys: list[str]) -> list[tuple[str, dict[str, float]
     return mappings
 
 
+def _record_pending_release(keys: list[str], member: str) -> None:
+    now = time.time()
+    cutoff = now - (WINDOW_SECONDS + BLOCK_SECONDS)
+    for key in keys:
+        entries = [entry for entry in _pending_releases[key] if _entry_timestamp(entry) > cutoff]
+        if member not in entries:
+            entries.append(member)
+        _pending_releases[key] = entries[-MAX_PENDING_RELEASES_PER_KEY:]
+
+
+def _live_pending_releases(key: str) -> list[str]:
+    entries = _pending_releases.get(key)
+    if not entries:
+        return []
+    cutoff = time.time() - (WINDOW_SECONDS + BLOCK_SECONDS)
+    live = [entry for entry in entries if _entry_timestamp(entry) > cutoff]
+    if live:
+        _pending_releases[key] = live
+    else:
+        _pending_releases.pop(key, None)
+    return live
+
+
+def _drop_pending_releases(key: str, members: list[str]) -> None:
+    if not members:
+        return
+    released = set(members)
+    entries = [entry for entry in _pending_releases.get(key, []) if entry not in released]
+    if entries:
+        _pending_releases[key] = entries
+    else:
+        _pending_releases.pop(key, None)
+
+
+def _record_pending_clear(keys: list[str]) -> None:
+    now = time.time()
+    for key in keys:
+        _pending_clears[key] = now
+
+
+def _live_pending_clear(key: str) -> float | None:
+    timestamp = _pending_clears.get(key)
+    if timestamp is None:
+        return None
+    if timestamp + WINDOW_SECONDS + BLOCK_SECONDS <= time.time():
+        _pending_clears.pop(key, None)
+        return None
+    return float(timestamp)
+
+
+def _drop_pending_clear(key: str, timestamp: float) -> None:
+    if _pending_clears.get(key) == timestamp:
+        _pending_clears.pop(key, None)
+
+
 def _sync_fallback_to_redis_sync(client: Any, keys: list[str]) -> None:
+    pending_clears = {
+        key: timestamp
+        for key in keys
+        if (timestamp := _live_pending_clear(key)) is not None
+    }
+    for key, timestamp in pending_clears.items():
+        client.delete(f"{_KEY_PREFIX}lockout:{key}", f"{_KEY_PREFIX}attempts:{key}")
+    pending = {key: _live_pending_releases(key) for key in keys}
+    for key, members in pending.items():
+        if members:
+            client.zrem(f"{_KEY_PREFIX}attempts:{key}", *members)
     for redis_key, mapping in _fallback_zadd_mappings(keys):
         client.zadd(redis_key, mapping)
         client.expire(redis_key, WINDOW_SECONDS + BLOCK_SECONDS)
+    for key, timestamp in pending_clears.items():
+        _drop_pending_clear(key, timestamp)
+    for key, members in pending.items():
+        _drop_pending_releases(key, members)
 
 
 async def _sync_fallback_to_redis_async(client: Any, keys: list[str]) -> None:
+    pending_clears = {
+        key: timestamp
+        for key in keys
+        if (timestamp := _live_pending_clear(key)) is not None
+    }
+    for key, timestamp in pending_clears.items():
+        await client.delete(f"{_KEY_PREFIX}lockout:{key}", f"{_KEY_PREFIX}attempts:{key}")
+    pending = {key: _live_pending_releases(key) for key in keys}
+    for key, members in pending.items():
+        if members:
+            await client.zrem(f"{_KEY_PREFIX}attempts:{key}", *members)
     for redis_key, mapping in _fallback_zadd_mappings(keys):
         await client.zadd(redis_key, mapping)
         await client.expire(redis_key, WINDOW_SECONDS + BLOCK_SECONDS)
+    for key, timestamp in pending_clears.items():
+        _drop_pending_clear(key, timestamp)
+    for key, members in pending.items():
+        _drop_pending_releases(key, members)
 
 
 def _fallback_clear(keys: list[str]) -> None:
     for key in keys:
         _attempts.pop(key, None)
         _blocked_until.pop(key, None)
+        _pending_releases.pop(key, None)
 
 
 class _Reservation:
@@ -551,9 +649,12 @@ class _Reservation:
         return [f"{_KEY_PREFIX}attempts:{key}" for key in self.keys]
 
     def release_sync(self) -> None:
+        redis_release_lost = False
         if self.in_redis:
             client = _get_redis_sync()
-            if client is not None:
+            if client is None:
+                redis_release_lost = True
+            else:
                 try:
                     client.eval(
                         LUA_RELEASE_RESERVATION,
@@ -562,13 +663,19 @@ class _Reservation:
                         self.member,
                     )
                 except Exception:
+                    redis_release_lost = True
                     _trip_breaker()
         _fallback_release(self.keys, self.member)
+        if redis_release_lost:
+            _record_pending_release(self.keys, self.member)
 
     async def release(self) -> None:
+        redis_release_lost = False
         if self.in_redis:
             client = await _get_redis_async()
-            if client is not None:
+            if client is None:
+                redis_release_lost = True
+            else:
                 try:
                     await client.eval(
                         LUA_RELEASE_RESERVATION,
@@ -577,8 +684,11 @@ class _Reservation:
                         self.member,
                     )
                 except Exception:
+                    redis_release_lost = True
                     await _trip_breaker_async(client)
         _fallback_release(self.keys, self.member)
+        if redis_release_lost:
+            _record_pending_release(self.keys, self.member)
 
 
 # ---------------------------------------------------------------------------
@@ -756,8 +866,11 @@ def _clear_attempts_sync(request: Request, endpoint: str, identifier: str | None
     else:
         keys = [f"{endpoint}:ip:{_client_ip(request)}"]
 
+    redis_clear_lost = False
     client = _get_redis_sync()
-    if client is not None:
+    if client is None:
+        redis_clear_lost = True
+    else:
         try:
             for key in keys:
                 client.delete(
@@ -765,9 +878,12 @@ def _clear_attempts_sync(request: Request, endpoint: str, identifier: str | None
                     f"{_KEY_PREFIX}attempts:{key}",
                 )
         except Exception:
+            redis_clear_lost = True
             _trip_breaker()
 
     _fallback_clear(keys)
+    if redis_clear_lost:
+        _record_pending_clear(keys)
 
 
 async def _clear_attempts_async(request: Request, endpoint: str, identifier: str | None) -> None:
@@ -776,8 +892,11 @@ async def _clear_attempts_async(request: Request, endpoint: str, identifier: str
     else:
         keys = [f"{endpoint}:ip:{_client_ip(request)}"]
 
+    redis_clear_lost = False
     client = await _get_redis_async()
-    if client is not None:
+    if client is None:
+        redis_clear_lost = True
+    else:
         try:
             for key in keys:
                 await client.delete(
@@ -785,9 +904,12 @@ async def _clear_attempts_async(request: Request, endpoint: str, identifier: str
                     f"{_KEY_PREFIX}attempts:{key}",
                 )
         except Exception:
+            redis_clear_lost = True
             await _trip_breaker_async(client)
 
     _fallback_clear(keys)
+    if redis_clear_lost:
+        _record_pending_clear(keys)
 
 
 def clear_attempts(request: Request, endpoint: str, identifier: str | None = None) -> Any:
