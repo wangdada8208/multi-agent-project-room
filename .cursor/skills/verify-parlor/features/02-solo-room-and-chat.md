@@ -6,7 +6,7 @@ A signed-in human can create a room alone, unlock or create the browser encrypti
 
 - `solo-create` creates a blank or templated room from the workbench, onboarding, `n`, or command palette.
 - `solo-encrypt` verifies dual-passphrase first-time creation, optional browser-session unlock, owner automatic group binding, manual lock, and reload behavior.
-- `solo-chat` sends XMTP messages and proves safe Markdown rendering.
+- `solo-chat` sends XMTP messages and proves safe Markdown rendering, including headings, quotes, tables, and safe links.
 - `solo-search` searches locally synchronized encrypted messages and discloses the local-only boundary.
 - `hub-plaintext-boundary` proves encrypted room bodies are absent from Hub history, search, database rows, and logs.
 - `owner-lock-reset-recovery` verifies exact-word destructive-reset confirmation, honest lock state, and the sole-owner recovery exit.
@@ -28,7 +28,7 @@ Run:
 .cursor/skills/verify-parlor/scripts/drive-solo-room.sh "$PARLOR_RUN"
 ```
 
-The driver creates a blank room, uses the in-room lock card, opts into session restore, waits for automatic owner binding, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, reloads, and searches the locally synchronized history. It also checks authenticated Hub history/search (`body_not_on_hub`), zero Hub `messages` rows, and absence of the synthetic plaintext from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
+The driver creates a blank room, uses the in-room lock card, proves the unchecked and checked session-restore explanations, opts into session restore, waits for automatic owner binding, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, sends a real rich message with a heading, quote, wide table, and safe external link, reloads, and searches the locally synchronized history. At 390px it proves the table scrolls inside its own container without page horizontal overflow and that the room sheet is titled **房间信息**, never **房间检查器**. It also checks authenticated Hub history/search (`body_not_on_hub`), zero Hub `messages` rows, and absence of the synthetic plaintext from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
 
 Manual or debugging passes should additionally verify: passphrase mismatch error, wrong-password error, manual **立即锁定**, logout clearing the session unlock, encrypted draft restoration, template-preview plain-language summaries, and bind/network retry copy. `/setup/<roomId>` is a secondary legacy/full-wizard path, not the primary new-room path; if it loses the unlocked session, record that as a product gap.
 
@@ -59,3 +59,7 @@ Run the destructive recovery proof only after every other XMTP-dependent journey
 ```
 
 The driver creates a separate sole-owner room, verifies the current-tab session wording, proves the desktop and mobile encryption badge says **加密未解锁** before unlock and **已端到端加密** only after readiness, reloads without opting into tab persistence, requires the exact word **重设** before reset, creates a replacement key, and requires the owner-specific `notInGroup` recovery card. That card must not say **请向房主索取邀请链接** to the owner; it must explain that the old conversation cannot be recovered and must offer **新建一个房间** as a real `/home` exit.
+
+## Wave 16A live regression additions
+
+The live driver now proves the exact Wave 15C unlock-help states before submit: unchecked means refresh or closing the tab requires the passphrase again; checked means only the current tab retains the unlock and closing the tab, logout, or manual lock clears it. The rich-text proof uses an actually sent XMTP message, not a component fixture: the DOM must contain a real `<table>`, `<blockquote>`, heading element, and safe `<a>`, while `javascript:` links remain inert. At 390×844 the table wrapper must accept horizontal scrolling and `document`/`body` must not overflow horizontally. The mobile room panel title and accessibility labels must use **房间信息** and must not contain **房间检查器**.
