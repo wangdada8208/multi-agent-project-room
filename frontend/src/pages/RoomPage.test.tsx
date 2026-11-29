@@ -8,6 +8,7 @@ import { generatePrivateKey } from "viem/accounts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../stores/authStore";
 import { hasUnlockedXmtpKey, inboxAddress, lockXmtpIdentity } from "../lib/xmtpLocalIdentity";
+import { saveEncryptedRoomChecklist } from "../lib/encryptedRoomChecklist";
 import { RoomPage } from "./RoomPage";
 
 const sdk = vi.hoisted(() => ({
@@ -135,6 +136,13 @@ async function renderRoom(path = "/rooms/room") {
 
 async function unlock() {
   const button = [...container.querySelectorAll("button")].find((item) => item.textContent === "Unlock test identity");
+  expect(button).toBeDefined();
+  await act(async () => button?.click());
+  await advance();
+}
+
+async function clickImmediateLock() {
+  const button = [...container.querySelectorAll("button")].find((item) => item.textContent === "立即锁定");
   expect(button).toBeDefined();
   await act(async () => button?.click());
   await advance();
@@ -290,6 +298,83 @@ describe("room security and state integration", () => {
     expect(calls("/api/v1/rooms/room/messages/search")).toHaveLength(0);
     expect(calls("/api/v1/rooms/room/share")).toHaveLength(0);
     expect(fetcher.mock.calls.some(([url]) => String(url).startsWith("http://127.0.0.1"))).toBe(false);
+  });
+
+  it("immediate lock removes decrypted plaintext copies and re-unlocking reloads history", async () => {
+    const secret = "lock-removes-this-secret";
+    sdk.group.mockResolvedValue({
+      sync: async () => {},
+      members: async () => [],
+      messages: async () => [{
+        conversationId: "group", senderInboxId: "remote", id: "message-before-lock",
+        content: secret, sentAt: new Date(Date.now()),
+      }],
+    });
+    await renderRoom();
+    await unlock();
+    expect(container.textContent).toContain(secret);
+
+    const searchToggle = container.querySelector<HTMLButtonElement>('button[title="本机搜索加密消息"]');
+    expect(searchToggle).toBeDefined();
+    await act(async () => searchToggle?.click());
+    const input = container.querySelector<HTMLInputElement>(".search-bar input");
+    if (!input) throw new Error("Missing encrypted search input");
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "lock-removes");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await advance();
+    expect(container.querySelector(".search-results")?.textContent).toContain(secret);
+
+    const reply = [...container.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.getAttribute("aria-label") === "回复此消息");
+    expect(reply).toBeDefined();
+    await act(async () => reply?.click());
+    expect(container.querySelector(".chat-input__reply-text")?.textContent).toContain(secret);
+
+    await clickImmediateLock();
+    expect(hasUnlockedXmtpKey()).toBe(false);
+    expect(container.textContent).not.toContain(secret);
+    expect(container.querySelector(".wb-search")).toBeNull();
+    expect(container.querySelector(".chat-input__reply-text")).toBeNull();
+    expect(container.querySelector('textarea[aria-label="输入消息"]')).toBeNull();
+    expect(container.textContent).toContain("Unlock test identity");
+
+    await unlock();
+    expect(container.textContent).toContain(secret);
+    expect(container.querySelector('textarea[aria-label="输入消息"]')).not.toBeNull();
+  });
+
+  it("immediate lock removes decrypted checklist entries and shows the locked checklist state", async () => {
+    const checklistSecret = "锁定后不能看到的验收项";
+    expect(await saveEncryptedRoomChecklist({
+      roomId: "room",
+      identityAddress: inboxAddress(addressKey),
+      keyMaterial: addressKey,
+      items: [{
+        id: "checklist-before-lock",
+        title: checklistSecret,
+        assigneeLabel: "Owner",
+        status: "doing",
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      }],
+    })).toBe(true);
+    sdk.group.mockResolvedValue({
+      sync: async () => {},
+      members: async () => [],
+      messages: async () => [],
+    });
+    await renderRoom();
+    await unlock();
+    for (let attempt = 0; attempt < 5 && !container.textContent?.includes(checklistSecret); attempt += 1) {
+      await advance();
+    }
+    expect(container.textContent).toContain(checklistSecret);
+
+    await clickImmediateLock();
+    expect(container.textContent).not.toContain(checklistSecret);
+    expect(container.textContent).toContain("解锁后可见");
   });
 
   it("shows direct first actions in an empty ready room and keeps invite reachable on mobile", async () => {

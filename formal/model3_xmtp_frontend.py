@@ -1,21 +1,24 @@
 """Model 3 — frontend XMTP unlock/session/message visibility state machine.
 
-Grounding (real code, commit 2d1bef3):
+Grounding (current real code):
 - Route remounts the whole room page for each user+room pair:
   frontend/src/App.tsx:43.
-- Lock clears the private key and reducer state, but not message history:
-  frontend/src/hooks/room/useXmtpSession.ts:84-89;
-  frontend/src/lib/xmtpUnlockSession.ts:46-53.
+- The room-level lock action first clears decrypted message/search/reply state,
+  then clears the private key and reducer session:
+  frontend/src/hooks/room/useRoomWorkspace.ts:256-261 and
+  frontend/src/hooks/room/useXmtpSession.ts:84-89.
+- The message hook invalidates its listener generation, clears retained plaintext,
+  and only returns plaintext while the identity is unlocked and the room is ready:
+  frontend/src/hooks/room/useXmtpMessages.ts:28-46, 69-70, 154-160.
+- The workspace display derivation returns no XMTP messages unless a keyed client
+  is ready: frontend/src/hooks/room/useRoomWorkspace.ts:53-60, 139-150.
+- RoomPage removes the search panel and composer while encrypted plaintext is not
+  visible: frontend/src/pages/RoomPage.tsx:324-326, 355-362.
 - Client creation has a real 15s timeout/cancel path:
-  frontend/src/hooks/room/useXmtpSession.ts:101-129 and
+  frontend/src/hooks/room/useXmtpSession.ts:96-130 and
   frontend/src/lib/xmtpLocalIdentity.ts:291-340.
 - Listener sync/open uses a shared 15s deadline and closes on failure:
-  frontend/src/hooks/room/useXmtpMessages.ts:62-81 and 113-127.
-- Message history is retained in React state and returned whenever its groupId
-  matches: frontend/src/hooks/room/useXmtpMessages.ts:18-20, 50-59, 138-140.
-- Display derivation does not check lock/session state:
-  frontend/src/hooks/room/useRoomWorkspace.ts:131-136; MessageList is rendered
-  unconditionally at frontend/src/pages/RoomPage.tsx:313-318.
+  frontend/src/hooks/room/useXmtpMessages.ts:80-151.
 """
 from __future__ import annotations
 
@@ -33,76 +36,94 @@ FrontState = tuple[
     bool,       # client object exists
     str,        # session: locked/connecting/ready/noGroup/notInGroup/error
     str | None, # retained history origin room; None means no plaintext history retained
+    bool,       # an established listener or catch-up loop can still resolve
 ]
 
-INITIAL: FrontState = ("roomA", False, False, "locked", None)
+INITIAL: FrontState = ("roomA", False, False, "locked", None, False)
 
 
 def successors(state: FrontState, *, mutate: bool = False) -> Iterable[tuple[str, FrontState]]:
-    room, key, client, session, history = state
+    room, key, client, session, history, async_pending = state
 
     if not key:
-        yield "user unlocks the local identity", (room, True, False, "connecting", history)
+        yield "user unlocks the local identity", (room, True, False, "connecting", history, False)
 
     if key and session == "connecting":
         # Both client creation and listener sync have timeout transitions in
         # the real implementation.  Success chooses the group-dependent branch.
         yield "15 second XMTP deadline expires and produces a retryable error", (
-            room, key, False, "error", history,
+            room, key, False, "error", history, False,
         )
         if GROUP_BOUND[room]:
-            yield "client creation and group sync succeed", (room, key, True, "ready", history)
+            yield "client creation and group sync succeed", (room, key, True, "ready", history, True)
         else:
-            yield "client creation succeeds but the room has no bound group", (room, key, True, "noGroup", history)
+            yield "client creation succeeds but the room has no bound group", (room, key, True, "noGroup", history, False)
 
     if key and session == "error":
-        yield "user retries after an error", (room, key, False, "connecting", history)
+        yield "user retries after an error", (room, key, False, "connecting", history, False)
 
     if key and session == "ready":
         yield "an encrypted message for the current group is decrypted into history", (
-            room, key, client, session, room,
+            room, key, client, session, room, async_pending,
         )
 
     if key and session == "noGroup" and room == "roomB":
         # Manual bind/retry is represented abstractly: after binding, the next
         # sync pass either succeeds or times out through the connecting state.
-        yield "owner binds a group and reconnects", (room, key, False, "connecting", history)
+        yield "owner binds a group and reconnects", (room, key, False, "connecting", history, False)
 
     if key:
-        # This is the crucial real-code shape: no message-history clear occurs
-        # in lock().  The client close is asynchronous and irrelevant to the
-        # already-decrypted React state.
-        yield "user presses immediate lock", (room, False, False, "locked", history)
+        # The real lock action is a plaintext boundary: it clears the message
+        # hook's retained state and invalidates its listener generation before
+        # locking the key.  Mutation removes that boundary, so already-decrypted
+        # state remains available to the locked room and old async work can
+        # still resolve.
+        yield "user presses immediate lock", (
+            room, False, False, "locked", history if mutate else None, async_pending if mutate else False,
+        )
+
+    if not key and async_pending:
+        # Generation cancellation makes a late sync/stream resolution impossible
+        # after a real lock.  In mutation mode the cancellation boundary is
+        # absent, so a late resolution can populate plaintext even when the user
+        # locked before the first message had arrived.
+        yield "a late stream or catch-up message resolves after lock", (
+            room, key, client, session, (history or room) if mutate else history, async_pending,
+        )
 
     other = "roomB" if room == "roomA" else "roomA"
     if mutate:
-        # Mutation: remove the route-remount/history-reset guard.  The checker
-        # must catch cross-room plaintext visibility; this proves non-vacuity.
+        # Mutation also removes the route-remount/history-reset guard.  The
+        # checker must catch cross-room plaintext visibility; this proves
+        # non-vacuity in addition to the lock-boundary mutation above.
         yield "switch rooms without remounting the room page (mutation)", (
-            other, key, client, session, history,
+            other, key, client, session, history, async_pending,
         )
     else:
         # App.tsx keys RoomPage by user+room.  React state, including message
         # history and the client object, is discarded.  A still-unlocked key is
         # restored by the new mount, so a fresh connection starts.
         yield "switch rooms; keyed remount discards per-room React state", (
-            other, key, False, "connecting" if key else "locked", None,
+            other, key, False, "connecting" if key else "locked", None, False,
         )
 
 
 def retained_message_is_in_current_room(state: FrontState) -> bool:
-    room, _key, _client, _session, history = state
+    room, _key, _client, _session, history, _async_pending = state
     return history is None or history == room
 
 
 def lock_hides_decrypted_history(state: FrontState) -> bool:
-    room, key, _client, _session, history = state
+    room, key, _client, _session, history, _async_pending = state
     return key or history != room
 
 
 def fmt(state: FrontState) -> str:
-    room, key, client, session, history = state
-    return f"room={room}, keyUnlocked={key}, client={client}, session={session}, retainedHistoryFrom={history}"
+    room, key, client, session, history, async_pending = state
+    return (
+        f"room={room}, keyUnlocked={key}, client={client}, session={session}, "
+        f"retainedHistoryFrom={history}, asyncPending={async_pending}"
+    )
 
 
 def connecting_progress_proof(mutate: bool = False) -> CheckResult[FrontState, str]:
@@ -235,7 +256,7 @@ def run_checks(*, mutate: bool = False):
         successors=lambda s: successors(s, mutate=mutate),
         holds=lock_hides_decrypted_history,
     )
-    checks.append((lock, fmt, "counterexample"))
+    checks.append((lock, fmt, "counterexample" if mutate else "proved"))
 
     progress = connecting_progress_proof(mutate=mutate)
     checks.append((progress, fmt, "counterexample"))

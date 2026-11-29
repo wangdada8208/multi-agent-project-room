@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { describeEnvelope } from "../../lib/envelopeView";
 import { buildInboxAddressMap, type XmtpMemberLike } from "../../lib/roomIdentity";
 import { extractXmtpMessageText } from "../../lib/xmtpSearch";
@@ -15,13 +15,28 @@ import { XMTP_RECOVERY_ERROR_MESSAGE } from "../../lib/xmtpLocalIdentity";
 const emptyMessages: RawXmtpMessage[] = [];
 const emptyAddresses: Record<string, string> = {};
 
-export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string | null | undefined, retry: number, dispatch: (event: XmtpSessionEvent) => void) {
+export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlocked, plaintextVisible }: {
+  client: RoomXmtpClient | null;
+  groupId: string | null | undefined;
+  retry: number;
+  dispatch: (event: XmtpSessionEvent) => void;
+  identityUnlocked: boolean;
+  plaintextVisible: boolean;
+}) {
   const [history, setHistory] = useState<{ groupId: string; messages: RawXmtpMessage[] }>();
   const [addresses, setAddresses] = useState<{ groupId: string; map: Record<string, string> }>();
+  const generation = useRef(0);
+  const clear = useCallback(() => {
+    generation.current += 1;
+    setHistory(undefined);
+    setAddresses(undefined);
+  }, []);
   const updateInboxMap = useCallback((members: XmtpMemberLike[]) => {
     if (!groupId) return;
     const map = buildInboxAddressMap(members);
+    const writeGeneration = generation.current;
     setAddresses((previous) => {
+      if (writeGeneration !== generation.current) return previous;
       if (previous?.groupId === groupId && Object.keys(previous.map).length === Object.keys(map).length &&
         Object.entries(map).every(([key, value]) => previous.map[key] === value)) return previous;
       return { groupId, map };
@@ -29,8 +44,14 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
   }, [groupId]);
 
   useEffect(() => {
-    if (!client || !groupId) return;
+    if (!identityUnlocked || !plaintextVisible) clear();
+  }, [identityUnlocked, plaintextVisible, clear]);
+
+  useEffect(() => {
+    if (!client || !groupId || !identityUnlocked) return;
     let active = true;
+    const generationAtStart = generation.current;
+    const isCurrent = () => active && generationAtStart === generation.current;
     let stop: (() => void) | undefined;
     dispatch({ type: "connect" });
 
@@ -48,8 +69,9 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
     }
 
     function upsert(targetGroupId: string, entries: RawXmtpMessage[]) {
-      if (entries.length === 0) return;
+      if (!isCurrent() || entries.length === 0) return;
       setHistory((previous) => {
+        if (!isCurrent()) return previous;
         const byId = new Map(previous?.groupId === targetGroupId ? previous.messages.map((entry) => [entry.id, entry]) : []);
         const oldSize = byId.size;
         for (const entry of entries) if (!byId.has(entry.id)) byId.set(entry.id, entry);
@@ -64,7 +86,7 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
       try {
         await withXmtpDeadline(listeningClient.conversations.syncAll(), deadline);
         const group = await withXmtpDeadline(listeningClient.conversations.getConversationById(targetGroupId), deadline);
-        if (!active) return;
+        if (!isCurrent()) return;
         if (!group) {
           dispatch({ type: "notInGroup", groupId: targetGroupId });
           return;
@@ -75,7 +97,7 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
         const initial = await withXmtpDeadline(readEntries(), deadline);
         const stream = await withXmtpDeadline(listeningClient.conversations.streamAllMessages(), deadline);
         stop = () => { void stream.return().catch(() => {}); };
-        if (!active) return;
+        if (!isCurrent()) return;
         updateInboxMap(members);
         upsert(targetGroupId, initial);
         dispatch({ type: "ready", groupId: targetGroupId });
@@ -86,17 +108,19 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
           }
           for (let attempt = 0; attempt < 8; attempt += 1) {
             await new Promise((resolve) => setTimeout(resolve, 900));
-            if (!active) return;
+            if (!isCurrent()) return;
             await listeningClient.conversations.syncAll();
             await group.sync();
-            if (!active) return;
-            upsert(targetGroupId, await readEntries());
+            if (!isCurrent()) return;
+            const entries = await readEntries();
+            if (!isCurrent()) return;
+            upsert(targetGroupId, entries);
           }
         })().catch(() => {});
 
         let knownAddresses = buildInboxAddressMap(members);
         for await (const message of stream) {
-          if (!active) return;
+          if (!isCurrent()) return;
           if (!message) continue;
           const entry = toEntry(message);
           if (!entry) continue;
@@ -104,19 +128,19 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
           if (entry.senderInboxId !== listeningClient.inboxId && !knownAddresses[entry.senderInboxId]) {
             void group.sync().then(async () => {
               const updated = typeof group.members === "function" ? await group.members() : [];
-              if (!active) return;
+              if (!isCurrent()) return;
               knownAddresses = buildInboxAddressMap(updated);
               updateInboxMap(updated);
             }).catch(() => {});
           }
         }
-        if (active) {
+        if (isCurrent()) {
           active = false;
           listeningClient.close();
           dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "stream" });
         }
       } catch {
-        if (active) {
+        if (isCurrent()) {
           active = false;
           listeningClient.close();
           dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "stream" });
@@ -133,11 +157,13 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
       stop?.();
       stop = undefined;
     };
-  }, [client, groupId, retry, dispatch, updateInboxMap]);
+  }, [client, groupId, retry, dispatch, updateInboxMap, identityUnlocked]);
 
+  const visible = identityUnlocked && plaintextVisible;
   return {
-    rawXmtpMessages: history?.groupId === groupId && history ? history.messages : emptyMessages,
-    inboxAddresses: addresses?.groupId === groupId && addresses ? addresses.map : emptyAddresses,
+    rawXmtpMessages: visible && history?.groupId === groupId && history ? history.messages : emptyMessages,
+    inboxAddresses: visible && addresses?.groupId === groupId && addresses ? addresses.map : emptyAddresses,
     updateInboxMap,
+    clear,
   };
 }
