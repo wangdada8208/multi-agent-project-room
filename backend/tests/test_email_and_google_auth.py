@@ -252,6 +252,32 @@ async def test_email_registration_cooldown_and_login(
 
 
 @pytest.mark.asyncio
+async def test_email_registration_invisible_display_name_falls_back_to_email_name(
+    client: AsyncClient, monkeypatch
+):
+    cfg = _settings()
+    monkeypatch.setattr(auth_routes, "get_settings", lambda: cfg)
+
+    send_resp = await client.post(
+        "/api/v1/auth/email/send-code",
+        json={"email": "Invisible.Name@Example.COM", "purpose": "register"},
+    )
+    assert send_resp.status_code == 200
+    code = TEST_EMAIL_OUTBOX[-1]["code"]
+    reg_resp = await client.post(
+        "/api/v1/auth/email/register",
+        json={
+            "email": "invisible.name@example.com",
+            "code": code,
+            "password": "StrongPassword123",
+            "display_name": " \u200b\t ",
+        },
+    )
+    assert reg_resp.status_code == 200, reg_resp.text
+    assert reg_resp.json()["user"]["display_name"] == "invisible.name"
+
+
+@pytest.mark.asyncio
 async def test_email_login_passwordless_and_no_enumeration(
     client: AsyncClient, db: AsyncSession, monkeypatch
 ):
@@ -428,6 +454,16 @@ async def test_google_login_lifecycle_and_security_guards(
     assert u1["email_verified"] is True
     assert u1["avatar_url"] == "https://lh3.googleusercontent.com/a/alice"
     assert jwks_calls == 1
+
+    invisible_token = _sign_google_token(
+        priv1,
+        sub="sub-invisible-name",
+        email="invisible.name@example.com",
+        name=" \u200b\t ",
+    )
+    r_invisible = await client.post("/api/v1/auth/google", json={"credential": invisible_token})
+    assert r_invisible.status_code == 200
+    assert r_invisible.json()["user"]["display_name"] == "invisible.name"
 
     # 2. Second Google login reuses cached JWKS (jwks_calls stays 1) and existing user
     token2 = _sign_google_token(priv1, sub="sub-alice-1", email="alice.g@example.com", iss="accounts.google.com")

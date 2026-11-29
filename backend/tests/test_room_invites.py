@@ -139,7 +139,7 @@ async def test_redeem_invite_duplicate_conflict_409(client, auth_headers):
     # Second redemption of same token by a different address must be 409
     r2 = await redeem_signed(client, token, new_wallet())
     assert r2.status_code == 409
-    assert "already redeemed" in r2.json()["detail"].lower()
+    assert r2.json()["detail"] == "邀请链接已被使用"
 
 
 @pytest.mark.asyncio
@@ -166,7 +166,7 @@ async def test_redeem_invite_expired_410(client, auth_headers):
 
     resp = await redeem_signed(client, token, new_wallet())
     assert resp.status_code == 410
-    assert "expired" in resp.json()["detail"].lower()
+    assert resp.json()["detail"] == "邀请链接已过期"
 
 
 @pytest.mark.asyncio
