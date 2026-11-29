@@ -83,6 +83,62 @@ describe("CommandPalette", () => {
     expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-2");
   });
 
+  it("moves the visible selection with arrow keys and runs it with Enter", async () => {
+    renderPalette();
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索房间或命令"]')!;
+    const selected = () => [...host.querySelectorAll('[role="option"]')]
+      .find((option) => option.getAttribute("aria-selected") === "true");
+
+    expect(selected()?.textContent).toContain("新建房间");
+    expect(input.getAttribute("aria-activedescendant")).toBe("command-palette-option-0");
+
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    expect(selected()?.textContent).toContain("去接入助手");
+    expect(input.getAttribute("aria-activedescendant")).toBe("command-palette-option-1");
+
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    expect(selected()?.textContent).toContain("新建房间");
+
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    expect(selected()?.textContent).toContain("去待审批");
+
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    expect(onClose).toHaveBeenCalled();
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
+  });
+
+  it("shows a restrained empty message and the keyboard footer", async () => {
+    renderPalette();
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索房间或命令"]')!;
+    expect(host.textContent).toContain("↑↓ 选择 · Enter 打开 · Esc 关闭");
+
+    await act(async () => {
+      setNativeValue(input, "不存在的操作");
+      await Promise.resolve();
+    });
+    expect(host.textContent).toContain("没有找到匹配操作");
+    expect(host.querySelectorAll('[role="option"]')).toHaveLength(0);
+
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it("runs the create-room and shortcut-help actions", async () => {
     renderPalette();
     const create = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("新建房间"));

@@ -38,6 +38,13 @@
 .approvals-room {
   padding: 20px 0 8px;
   border-bottom: 1px solid var(--border-1);
+  transition: opacity var(--dur-3) var(--ease-standard), transform var(--dur-3) var(--ease-standard);
+}
+
+.approvals-room--leaving {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
 }
 
 .approvals-room__head {
@@ -69,6 +76,13 @@
   gap: 12px;
   padding: 13px 0;
   border-top: 1px solid var(--border-1);
+  transition: opacity var(--dur-3) var(--ease-standard), transform var(--dur-3) var(--ease-standard);
+}
+
+.approval-item--leaving {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
 }
 
 .approval-item__copy {
@@ -112,21 +126,26 @@
 .approvals-error-state {
   display: grid;
   justify-items: center;
-  padding: 76px 24px;
-  border-top: 1px solid var(--border-1);
+  margin-top: var(--s-5);
+  padding: 80px 32px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-2xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-1);
   text-align: center;
 }
 
 .approvals-empty__icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 16px;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--s-4);
   border: 1px solid var(--border-1);
   border-radius: var(--r-full);
   color: var(--text-2);
   background: var(--bg-subtle);
+  box-shadow: var(--sh-1);
 }
 
 .approvals-empty h2,
@@ -148,6 +167,23 @@
 .approvals-error-state .ui-button {
   margin-top: 20px;
   text-decoration: none;
+}
+
+.approvals-notice {
+  width: fit-content;
+  margin: 0 0 var(--s-4);
+  padding: 8px var(--s-3);
+  border: 1px solid var(--ok-border);
+  border-radius: var(--r-full);
+  color: var(--text-1);
+  background: var(--ok-bg);
+  font-size: var(--fs-sm);
+  animation: approvals-notice-in var(--dur-3) var(--ease-standard);
+}
+
+@keyframes approvals-notice-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .approvals-error {
@@ -220,7 +256,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .approvals-skeleton { animation: none; }
+  .approvals-skeleton,
+  .approvals-notice {
+    animation: none;
+  }
+
+  .approvals-room,
+  .approval-item {
+    transition: none;
+  }
 }
 
 @media (max-width: 767px) {

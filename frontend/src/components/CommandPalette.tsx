@@ -39,6 +39,7 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
 }) {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const normalizedQuery = query.trim().toLowerCase();
@@ -65,6 +66,16 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
   useEffect(() => {
     setActive(0);
   }, [normalizedQuery]);
+
+  useEffect(() => {
+    if (active >= entries.length) setActive(0);
+  }, [active, entries.length]);
+
+  useEffect(() => {
+    if (!open) return;
+    const item = listRef.current?.querySelector<HTMLElement>(`[data-command-index="${active}"]`);
+    item?.scrollIntoView?.({ block: "nearest" });
+  }, [active, entries.length, open]);
 
   if (!open) return null;
 
@@ -95,8 +106,13 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
     } else if (event.key === "Enter" && entries[active]) {
       event.preventDefault();
       execute(entries[active]);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
     }
   }
+
+  const activeOptionId = entries[active] ? `command-palette-option-${active}` : undefined;
 
   return (
     <div className="command-palette-backdrop" onMouseDown={(event) => {
@@ -112,14 +128,21 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
             onKeyDown={handleInputKeyDown}
             placeholder="搜索房间或输入命令…"
             aria-label="搜索房间或命令"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls="command-palette-list"
+            aria-activedescendant={activeOptionId}
           />
           <button type="button" aria-label="关闭命令面板" onClick={onClose}><X size={15} strokeWidth={1.9} /></button>
         </div>
-        <div className="command-palette__list" role="listbox" aria-label="可用命令">
+        <div className="command-palette__list" id="command-palette-list" ref={listRef} role="listbox" aria-label="可用命令">
           {entries.map((entry, index) => (
             <button
               type="button"
               role="option"
+              id={`command-palette-option-${index}`}
+              data-command-index={index}
               aria-selected={index === active}
               className={index === active ? "command-palette__item command-palette__item--active" : "command-palette__item"}
               key={`${entry.kind}:${entry.id}`}
@@ -131,8 +154,9 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
               {entry.kind === "action" && <kbd>{entry.id === "create-room" ? "n" : entry.id === "shortcuts" ? "?" : "Enter"}</kbd>}
             </button>
           ))}
-          {entries.length === 0 && <p className="command-palette__empty">没有找到匹配的房间或命令。</p>}
+          {entries.length === 0 && <p className="command-palette__empty">没有找到匹配操作</p>}
         </div>
+        <footer className="command-palette__footer">↑↓ 选择 · Enter 打开 · Esc 关闭</footer>
       </section>
     </div>
   );
