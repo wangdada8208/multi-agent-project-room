@@ -12,13 +12,14 @@ import json
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.core.text import normalize_visible_name
 from app.models.room import Room
 from app.models.room_template import RoomTemplate
 from app.models.user import User
@@ -277,6 +278,14 @@ class CreateFromTemplateRequest(BaseModel):
     house_rules: Optional[dict] = None
     team_config_markdown: Optional[str] = Field(default=None, max_length=_MAX_TEAM_CONFIG_CHARS)
     default_max_rounds: Optional[int] = Field(default=None, ge=1, le=_MAX_DEFAULT_MAX_ROUNDS)
+
+    @field_validator("name")
+    @classmethod
+    def _clean_name(cls, value: str) -> str:
+        cleaned = normalize_visible_name(value)
+        if cleaned is None:
+            raise ValueError("房间名称不能为空白或不可见字符")
+        return cleaned
 
 
 @router.post("/create-room")

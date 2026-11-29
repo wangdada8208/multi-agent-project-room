@@ -446,55 +446,83 @@ def _unique_member(now: float) -> str:
 
 def _raise_for_result(result: Any) -> None:
     if result == 1:
-        raise HTTPException(status_code=429, detail="Too many attempts. Try again later.")
+        raise HTTPException(status_code=429, detail="尝试次数太多，请稍后再试。")
     if result == 2:
-        raise HTTPException(status_code=429, detail="Too many failed attempts. Locked for 10 minutes.")
+        raise HTTPException(status_code=429, detail="失败次数太多，已锁定 10 分钟。请稍后再试。")
+
+
+def _entry_timestamp(entry: object) -> float:
+    if isinstance(entry, (int, float)):
+        return float(entry)
+    try:
+        return float(str(entry).split(":", 1)[0])
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def _fallback_check_and_reserve(keys: list[str], now: float, member: str) -> None:
     for key in keys:
         if now < _blocked_until.get(key, 0.0):
-            raise HTTPException(status_code=429, detail="Too many attempts. Try again later.")
+            raise HTTPException(status_code=429, detail="尝试次数太多，请稍后再试。")
 
     cutoff = now - WINDOW_SECONDS
     for key in keys:
         entries = _attempts.get(key)
         if entries:
-            _attempts[key] = [stamp for stamp in entries if stamp > cutoff]
+            _attempts[key] = [entry for entry in entries if _entry_timestamp(entry) > cutoff]
 
     for key in keys:
         if len(_attempts.get(key, [])) >= MAX_ATTEMPTS:
             _blocked_until[key] = now + BLOCK_SECONDS
             raise HTTPException(
                 status_code=429,
-                detail="Too many failed attempts. Locked for 10 minutes.",
+                detail="失败次数太多，已锁定 10 分钟。请稍后再试。",
             )
 
     for key in keys:
-        _attempts[key].append(now)
+        _attempts[key].append(member)
 
 
-def _fallback_record(keys: list[str], now: float) -> None:
+def _fallback_record(keys: list[str], now: float, member: str | None = None) -> None:
+    member = member or _unique_member(now)
     for key in keys:
-        _attempts[key].append(now)
+        _attempts[key].append(member)
 
 
-def _fallback_release(keys: list[str], now: float) -> None:
-    """Drop the most recent reservation for each key.
-
-    The in-process fallback stores bare timestamps rather than unique members,
-    so the reservation to undo is the one just made -- the newest entry.
-    """
+def _fallback_release(keys: list[str], member: str) -> None:
+    """Drop one exact reservation for each key."""
     for key in keys:
         entries = _attempts.get(key)
         if not entries:
             continue
         for index in range(len(entries) - 1, -1, -1):
-            if entries[index] == now:
+            if entries[index] == member:
                 del entries[index]
                 break
         if not entries:
             _attempts.pop(key, None)
+
+
+def _fallback_zadd_mappings(keys: list[str]) -> list[tuple[str, dict[str, float]]]:
+    mappings = []
+    for key in keys:
+        entries = _attempts.get(key, [])
+        mapping = {str(entry): _entry_timestamp(entry) for entry in entries}
+        if mapping:
+            mappings.append((f"{_KEY_PREFIX}attempts:{key}", mapping))
+    return mappings
+
+
+def _sync_fallback_to_redis_sync(client: Any, keys: list[str]) -> None:
+    for redis_key, mapping in _fallback_zadd_mappings(keys):
+        client.zadd(redis_key, mapping)
+        client.expire(redis_key, WINDOW_SECONDS + BLOCK_SECONDS)
+
+
+async def _sync_fallback_to_redis_async(client: Any, keys: list[str]) -> None:
+    for redis_key, mapping in _fallback_zadd_mappings(keys):
+        await client.zadd(redis_key, mapping)
+        await client.expire(redis_key, WINDOW_SECONDS + BLOCK_SECONDS)
 
 
 def _fallback_clear(keys: list[str]) -> None:
@@ -535,9 +563,7 @@ class _Reservation:
                     )
                 except Exception:
                     _trip_breaker()
-                else:
-                    return
-        _fallback_release(self.keys, self.now)
+        _fallback_release(self.keys, self.member)
 
     async def release(self) -> None:
         if self.in_redis:
@@ -552,9 +578,7 @@ class _Reservation:
                     )
                 except Exception:
                     await _trip_breaker_async(client)
-                else:
-                    return
-        _fallback_release(self.keys, self.now)
+        _fallback_release(self.keys, self.member)
 
 
 # ---------------------------------------------------------------------------
@@ -573,6 +597,7 @@ def _check_rate_limit_sync(
     client = _get_redis_sync()
     if client is not None:
         try:
+            _sync_fallback_to_redis_sync(client, keys)
             result = client.eval(
                 LUA_CHECK_AND_RESERVE,
                 len(keys) * 2,
@@ -589,6 +614,7 @@ def _check_rate_limit_sync(
             _trip_breaker()
         else:
             _raise_for_result(result)
+            _fallback_record(keys, now, member)
             return _Reservation(keys, now, member, True)
 
     _fallback_check_and_reserve(keys, now, member)
@@ -606,6 +632,7 @@ async def _check_rate_limit_async(
     client = await _get_redis_async()
     if client is not None:
         try:
+            await _sync_fallback_to_redis_async(client, keys)
             result = await client.eval(
                 LUA_CHECK_AND_RESERVE,
                 len(keys) * 2,
@@ -622,6 +649,7 @@ async def _check_rate_limit_async(
             await _trip_breaker_async(client)
         else:
             _raise_for_result(result)
+            _fallback_record(keys, now, member)
             return _Reservation(keys, now, member, True)
 
     _fallback_check_and_reserve(keys, now, member)
@@ -658,10 +686,12 @@ def _record_attempt_sync(request: Request, endpoint: str, identifier: str | None
     ip = _client_ip(request)
     keys = _rate_limit_keys(endpoint, ip, identifier)
     now = time.time()
+    member = _unique_member(now)
 
     client = _get_redis_sync()
     if client is not None:
         try:
+            _sync_fallback_to_redis_sync(client, keys)
             client.eval(
                 LUA_CHECK_AND_RESERVE,
                 len(keys) * 2,
@@ -670,24 +700,26 @@ def _record_attempt_sync(request: Request, endpoint: str, identifier: str | None
                 str(WINDOW_SECONDS),
                 str(MAX_ATTEMPTS),
                 str(BLOCK_SECONDS),
-                _unique_member(now),
+                member,
             )
         except Exception:
             _trip_breaker()
 
     # The in-process mirror is always updated, even when Redis served the write,
     # so the fallback stays coherent if Redis disappears mid-window.
-    _fallback_record(keys, now)
+    _fallback_record(keys, now, member)
 
 
 async def _record_attempt_async(request: Request, endpoint: str, identifier: str | None) -> None:
     ip = _client_ip(request)
     keys = _rate_limit_keys(endpoint, ip, identifier)
     now = time.time()
+    member = _unique_member(now)
 
     client = await _get_redis_async()
     if client is not None:
         try:
+            await _sync_fallback_to_redis_async(client, keys)
             await client.eval(
                 LUA_CHECK_AND_RESERVE,
                 len(keys) * 2,
@@ -696,14 +728,14 @@ async def _record_attempt_async(request: Request, endpoint: str, identifier: str
                 str(WINDOW_SECONDS),
                 str(MAX_ATTEMPTS),
                 str(BLOCK_SECONDS),
-                _unique_member(now),
+                member,
             )
         except Exception:
             await _trip_breaker_async(client)
 
     # The in-process mirror is always updated, even when Redis served the write,
     # so the fallback stays coherent if Redis disappears mid-window.
-    _fallback_record(keys, now)
+    _fallback_record(keys, now, member)
 
 
 def record_attempt(request: Request, endpoint: str, identifier: str | None = None) -> Any:

@@ -9,6 +9,8 @@ from typing import Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
+from app.core.text import normalize_visible_name
+
 AgentKind = Literal["claude-code", "codex", "gemini-cli", "cli-agent", "openai-compatible", "webhook", "http-model", "cloud-agent"]
 GroupStatus = Literal["pending", "added", "removed"]
 SeatStatus = Literal["starting", "running", "crashed", "stopped", "revoked"]
@@ -141,6 +143,14 @@ class _SeatCommon(_Strict):
 
     _check_key = field_validator("agent_key")(_agent_key)
     _check_address = field_validator("xmtp_address")(_address)
+
+    @field_validator("display_name")
+    @classmethod
+    def _clean_display_name(cls, value: str) -> str:
+        cleaned = normalize_visible_name(value)
+        if cleaned is None:
+            raise ValueError("助手显示名不能为空白或不可见字符")
+        return cleaned
 
 
 class CreateSeatViaTicket(_SeatCommon):

@@ -6,13 +6,14 @@ import json
 from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import get_room_permission, require_role
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.core.text import normalize_visible_name
 from app.models.room import Room
 from app.models.user import User
 from app.models.room_permission import RoomPermission
@@ -29,6 +30,21 @@ class CreateRoomRequest(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     description: str = ""
     transport: Literal["xmtp"] = "xmtp"
+
+    @field_validator("name")
+    @classmethod
+    def _clean_name(cls, value: str) -> str:
+        cleaned = normalize_visible_name(value)
+        if cleaned is None:
+            raise ValueError("房间名称不能为空白或不可见字符")
+        return cleaned
+
+    @field_validator("description")
+    @classmethod
+    def _clean_description(cls, value: str) -> str:
+        if len(value) > 1024:
+            raise ValueError("房间简介不能超过 1024 个字符")
+        return normalize_visible_name(value) or ""
 
 
 class RoomSettingsRequest(BaseModel):
@@ -133,7 +149,7 @@ async def update_room_settings(
 
     room = await db.get(Room, room_id)
     if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
 
     validate_room_settings_payload(payload.settings)
 
@@ -210,7 +226,7 @@ async def get_room(
     from app.chat.service import resolve_room
     room = await resolve_room(db, room_id)
     if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     permission = await get_room_permission(room.id, current_user, db)
     if permission is None:
         now = datetime.now(timezone.utc)
@@ -229,7 +245,7 @@ async def get_room(
                 "code": "pending_approval",
                 "message": "已提交加入申请，等待房主批准",
             })
-        raise HTTPException(status_code=403, detail="No access to this room")
+        raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
     return {"room": room.to_dict()}
 
 
@@ -239,11 +255,11 @@ async def deactivate_room(room_id: str, db: AsyncSession = Depends(get_db),
     """Owner-only soft deletion; retain FK history, revoke all live subscriptions."""
     room = await db.get(Room, room_id)
     if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     permission = (await db.execute(select(RoomPermission).where(
         RoomPermission.room_id == room_id, RoomPermission.user_id == current_user.id))).scalar_one_or_none()
     if not permission or permission.role != "owner":
-        raise HTTPException(status_code=403, detail="Requires owner role")
+        raise HTTPException(status_code=403, detail="只有房主可以执行此操作")
     room.is_active = False
     await db.commit()  # ORM hook queues room-only hint in this transaction.
     return {"ok": True}
@@ -269,7 +285,7 @@ async def create_share_link(
 
     room = await db.get(Room, room_id)
     if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
 
     # End-to-end encrypted rooms have no body on the Hub, so a read-only share
     # link is meaningless there. Refuse it outright instead of handing out a
@@ -278,7 +294,7 @@ async def create_share_link(
     if room.transport == "xmtp":
         raise HTTPException(
             status_code=409,
-            detail="Encrypted rooms cannot be shared through a read-only link",
+            detail="加密房间不能生成只读分享链接",
         )
 
     # Generate a unique share token
@@ -321,11 +337,11 @@ async def get_shared_room_messages(
     result = await db.execute(stmt)
     share = result.scalars().first()
     if share is None:
-        raise HTTPException(status_code=404, detail="Share link expired or not found")
+        raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
 
     creator = await db.get(User, share.created_by)
     if creator is None or getattr(creator, "is_active", True) is False:
-        raise HTTPException(status_code=404, detail="Share link expired or not found")
+        raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
 
     creator_perm = (await db.execute(
         select(RoomPermission).where(
@@ -334,12 +350,12 @@ async def get_shared_room_messages(
         )
     )).scalar_one_or_none()
     if not creator_perm or creator_perm.role not in ("owner", "member"):
-        raise HTTPException(status_code=404, detail="Share link expired or not found")
+        raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
 
     from app.chat.service import list_messages
     room = await db.get(Room, share.room_id)
     if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     messages = [] if room.transport == "xmtp" else await list_messages(db, share.room_id, page=1, limit=100)
     return {
         "room_name": room.name if room else "Room",
@@ -363,7 +379,7 @@ async def revoke_share_token(
     )
     share = (await db.execute(stmt)).scalar_one_or_none()
     if share is None:
-        raise HTTPException(status_code=404, detail="Share token not found")
+        raise HTTPException(status_code=404, detail="分享链接不存在")
     await db.delete(share)
     await db.commit()
     return {"revoked": True, "token": token}
@@ -404,7 +420,7 @@ async def bind_xmtp_group(
 
     room = await db.get(Room, room_id)
     if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     if room.transport != "xmtp":
         raise HTTPException(status_code=409, detail="Only xmtp rooms can be bound")
     if room.xmtp_group_id:

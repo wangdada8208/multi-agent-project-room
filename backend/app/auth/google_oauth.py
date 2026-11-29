@@ -13,6 +13,7 @@ from jwt.algorithms import RSAAlgorithm
 
 from app.auth.email_otp import normalize_and_validate_email
 from app.config import Settings
+from app.core.text import normalize_visible_name
 
 logger = logging.getLogger(__name__)
 
@@ -165,7 +166,8 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
         raise HTTPException(status_code=401, detail="Google 账号缺少有效邮箱") from None
 
     raw_name = claims.get("name")
-    display_name = raw_name.strip()[:128] if isinstance(raw_name, str) and raw_name.strip() else cleaned_email.split("@", 1)[0][:128]
+    normalized_name = normalize_visible_name(raw_name) if isinstance(raw_name, str) else None
+    display_name = normalized_name[:128] if normalized_name else cleaned_email.split("@", 1)[0][:128]
 
     raw_picture = claims.get("picture")
     picture: Optional[str] = None

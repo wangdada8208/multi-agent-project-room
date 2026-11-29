@@ -78,15 +78,15 @@ async def invite_member(
     # so exact-match lookups miss users whose name was normalized.
     matches = await find_username_matches(db, payload.username)
     if len(matches) > 1:
-        raise HTTPException(status_code=409, detail=f"Username '{payload.username}' is ambiguous")
+        raise HTTPException(status_code=409, detail="这个用户名对应多个账号，请让管理员处理")
     target_user = matches[0] if matches else None
     if target_user is None:
-        raise HTTPException(status_code=404, detail=f"User '{payload.username}' not found")
+        raise HTTPException(status_code=404, detail="没有找到这个用户")
 
     # Check not already in room
     existing = await get_room_permission(room_id, target_user, db)
     if existing:
-        raise HTTPException(status_code=409, detail="User already in room")
+        raise HTTPException(status_code=409, detail="该用户已经在房间里")
 
     perm = RoomPermission(
         room_id=room_id,
@@ -117,7 +117,7 @@ async def update_role(
     result = await db.execute(stmt)
     perm = result.scalars().first()
     if perm is None:
-        raise HTTPException(status_code=404, detail="Member not found")
+        raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
 
     if perm.role == "owner" and payload.role != "owner":
         owners_stmt = select(func.count(RoomPermission.id)).where(
@@ -125,7 +125,7 @@ async def update_role(
         )
         owner_count = (await db.execute(owners_stmt)).scalar() or 0
         if owner_count <= 1:
-            raise HTTPException(status_code=400, detail="Cannot demote the only owner")
+            raise HTTPException(status_code=400, detail="至少需要保留一名房主")
 
     perm.role = payload.role
     await db.commit()
@@ -158,7 +158,7 @@ async def remove_member(
     result = await db.execute(stmt)
     perm = result.scalars().first()
     if perm is None:
-        raise HTTPException(status_code=404, detail="Member not found")
+        raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
 
     if perm.role == "owner":
         # Count owners — must keep at least one
@@ -167,7 +167,7 @@ async def remove_member(
         )
         owner_count = (await db.execute(owners_stmt)).scalar() or 0
         if owner_count <= 1:
-            raise HTTPException(status_code=400, detail="Cannot remove the only owner")
+            raise HTTPException(status_code=400, detail="至少需要保留一名房主")
 
     target = await db.get(User, user_id)
     if target is not None and target.user_type == "agent":
@@ -203,7 +203,7 @@ async def bind_my_xmtp_address(
     """
     perm = await get_room_permission(room_id, current_user, db)
     if perm is None:
-        raise HTTPException(status_code=404, detail="Member not found")
+        raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
 
     await require_signed_nonce(
         db,
