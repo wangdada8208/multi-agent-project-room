@@ -219,12 +219,12 @@ try:
         activate_tab(owner_tab)
         time.sleep(8)
         switch_tab(observer_tab)
-        if body_has("当前为只读观察者模式") or body_has("端到端加密对话已就绪"):
+        if body_has("端到端加密对话已就绪") or body_has("已端到端加密"):
             viewer_state = True
             break
     activate_tab(observer_tab)
     if not viewer_state:
-        raise RuntimeError("viewer room state missing after owner synchronization: " + js("document.body.innerText.slice(0,700)"))
+        raise RuntimeError("viewer encrypted readiness missing after owner synchronization: " + js("document.body.innerText.slice(0,700)"))
     if not body_has("当前为只读观察者模式"):
         raise RuntimeError("viewer composer was not replaced by read-only notice")
     viewer_live_text = member_text + "-after-viewer-join"

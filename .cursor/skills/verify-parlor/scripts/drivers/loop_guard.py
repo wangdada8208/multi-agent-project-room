@@ -1,0 +1,183 @@
+
+import base64
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+web = os.environ["PARLOR_WEB_URL"]
+proof = Path(os.environ["PARLOR_RUN"]) / "evidence"
+runtime = Path(os.environ["PARLOR_RUN"]) / "runtime"
+repo = Path.cwd()
+password = "wave6b-test-passphrase"
+token = str(int(time.time()))
+processes = []
+
+
+def wait(check, description, timeout=30):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        value = check()
+        if value:
+            return value
+        time.sleep(0.35)
+    raise RuntimeError(f"Missing {description}: {js('document.body.innerText.slice(0,650)')}")
+
+
+def emit(step, result, **extra):
+    print(json.dumps({"feature": "03", "step": step, "result": result, **extra}, ensure_ascii=False), flush=True)
+
+
+def body_has(text):
+    return js(f"document.body.innerText.includes({json.dumps(text)})")
+
+
+def set_input(selector, value):
+    expr = """(()=>{const el=document.querySelector(%s); if(!el) return false;
+const proto=el instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+Object.getOwnPropertyDescriptor(proto,'value').set.call(el,%s);
+el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true}));
+return el.value===%s})()""" % (json.dumps(selector), json.dumps(value), json.dumps(value))
+    wait(lambda: js(expr), "fill " + selector)
+
+
+def shot(name):
+    try:
+        data = cdp("Page.captureScreenshot", format="png", _response_timeout=5)["data"]
+        (proof / name).write_bytes(base64.b64decode(data))
+    except Exception as error:
+        emit("screenshot", "unavailable", file=name, reason=str(error)[:120])
+
+
+def start(cmd, logname):
+    fh = (proof / logname).open("w")
+    proc = subprocess.Popen(cmd, cwd=repo, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+    processes.append((proc, fh))
+    return proc
+
+
+def log_text(name):
+    try:
+        return (proof / name).read_text(errors="replace")
+    except FileNotFoundError:
+        return ""
+
+
+def wait_log(name, text, timeout=60):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if text in log_text(name):
+            return
+        time.sleep(0.5)
+    raise RuntimeError(f"missing {text} in {name}: " + log_text(name)[-800:])
+
+
+def loop_state(path):
+    try:
+        return json.loads(path.read_text())
+    except Exception:
+        return {}
+
+
+helper_dir = runtime / "helper"
+current_room = json.loads((proof / "02-room.json").read_text())["room_id"]
+helper_rows = []
+for seat_file in sorted(helper_dir.glob("seats/*/seat.json")):
+    try:
+        row = json.loads(seat_file.read_text())
+        if row.get("roomId") == current_room:
+            helper_rows.append(row)
+    except Exception:
+        pass
+if not helper_rows:
+    raise RuntimeError("loop-guard verification requires a feature 03 helper seat in the current feature 02 room")
+helper_seat = helper_rows[-1]
+room_id = helper_seat["roomId"]
+seat_id = helper_seat["seatId"]
+cloud_states = []
+for seat_file in runtime.glob("cloud-approve*/seat.json"):
+    try:
+        data = json.loads(seat_file.read_text())
+        if data.get("room_id") == room_id:
+            cloud_states.append(seat_file.parent)
+    except Exception:
+        pass
+if not cloud_states:
+    raise RuntimeError("loop-guard verification requires a saved cloud seat in the helper room")
+cloud_state = cloud_states[0]
+loop_file = helper_dir / "seats" / seat_id / "state" / "loop.json"
+
+try:
+    import urllib.request
+    helper_already_running = False
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8790/api/hello", timeout=1) as response:
+            helper_already_running = response.status == 200
+    except Exception:
+        pass
+    if not helper_already_running:
+        start(["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "up",
+               "--hub", web, "--dir", str(helper_dir), "--no-browser", "--cap", "mcp,watch,send", "--mode", "watch"], "03-guard-helper.log")
+        wait_log("03-guard-helper.log", "listening on http://127.0.0.1:8790/", 35)
+    start(["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "bridge",
+           "--state-dir", str(cloud_state), "--name", "Grok Bot", "--env", "dev", "--poll-ms", "1000", "--wait", "180"], "03-guard-cloud.log")
+    wait_log("03-guard-cloud.log", "已进群", 90)
+    emit("resume", "existing helper and cloud seats resumed through their normal CLI paths in the same encrypted room")
+
+    tab = new_tab(web + "/rooms/" + room_id)
+    try:
+        activate_tab(tab)
+        wait_for_load()
+        wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlock or ready state", 45)
+        if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
+            set_input("#xmtp-unlock-password", password)
+            if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+                set_input("#xmtp-unlock-confirm", password)
+            js("document.querySelector('.unlock-keep input')?.click()")
+            wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes('保存并进入')||b.textContent.includes('解锁')))"), "unlock button", 15)
+            js("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('保存并进入')||b.textContent.includes('解锁')).click()")
+        wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready", 60)
+
+        prefix = "parlor-guard-" + token + "-"
+        outbox = cloud_state / "mailbox" / "outbox"
+        outbox.mkdir(parents=True, exist_ok=True)
+        for index in range(6):
+            (outbox / f"guard-{index}.txt").write_text(prefix + str(index), encoding="utf-8")
+        wait(lambda: body_has(prefix + "5"), "sixth consecutive cloud message", 90)
+        wait(lambda: loop_state(loop_file).get("agentChain") >= 6, "six-turn local loop state", 45)
+        state = loop_state(loop_file)
+        wait(lambda: body_has("助手已暂时停止主动发言") or body_has("暂时停止主动发言"), "visible loop guard notice", 35)
+        emit("guard-visible", "six consecutive cloud assistant turns paused the local assistant and the room showed the guard notice", state={"agentChain": state.get("agentChain"), "guardLimit": 6})
+        shot("03-loop-guard.png")
+
+        human_text = "parlor-guard-human-reset-" + token
+        set_input('textarea[aria-label="输入消息"]', human_text)
+        time.sleep(1)
+        set_input('textarea[aria-label="输入消息"]', human_text)
+        js("document.querySelector('button[aria-label=\\\"发送\\\"]').click()")
+        wait(lambda: body_has(human_text), "human reset message", 40)
+        wait(lambda: loop_state(loop_file).get("agentChain") == 0, "loop guard reset state", 45)
+        wait(lambda: not body_has("助手已暂时停止主动发言"), "loop guard notice cleared", 35)
+        emit("guard-reset", "one human browser message reset the six-turn guard and cleared the room notice")
+    finally:
+        try:
+            close_tab(tab)
+        except Exception:
+            pass
+finally:
+    for proc, fh in processes:
+        try:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=6)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=3)
+        except Exception:
+            pass
+        try:
+            fh.close()
+        except Exception:
+            pass
