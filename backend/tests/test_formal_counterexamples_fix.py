@@ -275,7 +275,10 @@ async def test_encrypted_room_settings_reject_plaintext_channel_without_echo(cli
 
 @pytest.mark.parametrize(
     "key",
-    ("content", "body", "text", "message", "messages", "payload", "plaintext", "secret", "private_key", "transcript"),
+    (
+    "content", "body", "text", "message", "messages", "payload", "plaintext",
+    "secret", "private_key", "key", "transcript", "note", "notes",
+),
 )
 def test_settings_validation_rejects_plaintext_and_secret_key_names_at_any_depth(key):
     nested = {"house_rules": {"scopes": {key: "ask"}, "notes": []}}
