@@ -471,16 +471,67 @@ async def seat_work_state_summary(db: AsyncSession, user: User) -> work_state_st
     for seat_room_id, seat_id in seat_rows:
         seat_ids_by_room[seat_room_id].append(seat_id)
 
+    seat_refs = [
+        (seat_room_id, seat_id)
+        for seat_room_id in room_ids
+        for seat_id in seat_ids_by_room.get(seat_room_id, [])
+    ]
+    records = await get_seat_work_states_batch(seat_refs)
+    return work_state_store.WorkStateSummary(**count_seat_work_state_records(records.values()))
+
+
+async def get_seat_work_states_batch(
+    seat_refs: list[tuple[str, str]],
+) -> dict[tuple[str, str], work_state_store.SeatWorkStateRecord]:
+    """Read states for seats across many rooms with one Redis MGET.
+
+    This intentionally reuses the storage module's own key, writeback,
+    fallback-mirror and selection helpers. Those helpers encode the Redis
+    outage semantics proved by the work-state tests; duplicating them here
+    would create a second truth. Only the fan-in changes: one key list and
+    one MGET replace the former per-room loop.
+    """
+    unique_refs = list(dict.fromkeys(seat_refs))
+    if not unique_refs:
+        return {}
+
+    now_ns = work_state_store._now_ns()
+    keys = [work_state_store._key(room_id, seat_id) for room_id, seat_id in unique_refs]
+    remote_by_key: dict[str, work_state_store._StoredRecord] = {}
+    remote_authoritative = False
+
+    client = await work_state_store._get_redis_async()
+    if client is not None:
+        try:
+            await work_state_store._sync_mirrored_keys(client, keys, now_ns)
+            values = await client.mget(keys)
+            for key, raw in zip(keys, values):
+                parsed = work_state_store._parse_stored(raw)
+                if parsed is not None:
+                    remote_by_key[key] = parsed
+            remote_authoritative = True
+        except Exception:
+            await work_state_store._trip_breaker_async(client)
+            remote_by_key = {}
+
+    return {
+        ref: work_state_store._select_record(
+            key,
+            remote_by_key.get(key),
+            now_ns,
+            remote_authoritative=remote_authoritative,
+        )
+        for ref, key in zip(unique_refs, keys)
+    }
+
+
+def count_seat_work_state_records(records) -> dict[str, int]:
+    """Count only the three public non-idle states; no payload text exists here."""
     counts = {"working": 0, "blocked": 0, "needs_review": 0}
-    for seat_room_id in room_ids:
-        seat_ids = seat_ids_by_room.get(seat_room_id, [])
-        if not seat_ids:
-            continue
-        records = await work_state_store.get_room_seat_work_states(seat_room_id, seat_ids)
-        for record in records.values():
-            if record.work_state in counts:
-                counts[record.work_state] += 1
-    return work_state_store.WorkStateSummary(**counts)
+    for record in records:
+        if record.work_state in counts:
+            counts[record.work_state] += 1
+    return counts
 
 
 async def mark_group_added(db: AsyncSession, user: User, room_id: str, seat_id: str) -> None:

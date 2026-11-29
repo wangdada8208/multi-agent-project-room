@@ -34,6 +34,7 @@ from app.files.routes import router as files_router
 from app.api.search import router as search_router
 from app.api.analytics import router as analytics_router
 from app.api.permissions import router as permissions_router
+from app.api.home_summary import router as home_summary_router
 from app.api.templates import router as templates_router
 from app.api.agent_bindings import router as agent_bindings_router
 from app.api.invites import router as invites_router
@@ -182,6 +183,7 @@ app.include_router(files_router)     # /api/v1/rooms/{id}/files
 app.include_router(search_router)    # /api/v1/rooms/{id}/messages/search
 app.include_router(analytics_router) # /api/v1/analytics
 app.include_router(permissions_router)  # /api/v1/rooms/{id}/permissions
+app.include_router(home_summary_router)  # /api/v1/home-summary
 app.include_router(templates_router)   # /api/v1/templates
 app.include_router(helper_router)      # /api/v1/helpers & /api/v1/rooms/{id}/seats
 app.include_router(work_state_router)  # /api/v1/rooms/{id}/seat-work-states
