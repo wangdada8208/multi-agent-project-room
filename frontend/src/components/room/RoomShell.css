@@ -37,7 +37,7 @@
   border-radius: 14px;
   background: var(--warn-bg);
   border: 1px solid var(--warn-border);
-  transition: background var(--dur-3), border-color var(--dur-3);
+  transition: background var(--dur-2) var(--ease-standard), border-color var(--dur-2) var(--ease-standard);
 }
 .wb-pending > svg { color: var(--warn); flex: none; }
 .wb-pending--syncing { background: var(--info-bg); border-color: var(--info-border); min-height: 56px; }
