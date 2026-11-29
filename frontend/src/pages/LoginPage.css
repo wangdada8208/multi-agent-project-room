@@ -50,3 +50,117 @@
   .wb-auth-card { padding:26px 20px; }
   .wb-auth-input { font-size:16px; }
 }
+
+/* Wave 10B polish: mode switch, password toggle, inline errors, motion */
+.wb-auth-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 18px 0 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+}
+
+.wb-auth-mode__btn {
+  min-height: 38px;
+  border: none;
+  border-radius: calc(var(--r-lg) - 4px);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+}
+
+.wb-auth-mode__btn--active {
+  background: var(--bg-surface);
+  color: var(--text-1);
+  box-shadow: var(--sh-1);
+}
+
+.wb-auth-mode__btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.wb-auth-form {
+  animation: wb-auth-form-in 180ms var(--ease-standard);
+}
+
+@keyframes wb-auth-form-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wb-auth-password {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.wb-auth-password__input {
+  width: 100%;
+  padding-right: 52px;
+}
+
+.wb-auth-password__toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-standard), background var(--dur-1) var(--ease-standard);
+}
+
+.wb-auth-password__toggle:hover {
+  color: var(--text-1);
+  background: var(--bg-hover);
+}
+
+.wb-auth-password__toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.wb-auth-field-error {
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--danger);
+}
+
+.wb-auth-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+@media (max-width: 480px) {
+  .wb-auth {
+    overflow-x: hidden;
+  }
+
+  .wb-auth__center {
+    padding-inline: 16px;
+  }
+
+  .wb-auth-card {
+    max-width: 100%;
+    padding-inline: 20px;
+    box-sizing: border-box;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-auth-form { animation: none; }
+}

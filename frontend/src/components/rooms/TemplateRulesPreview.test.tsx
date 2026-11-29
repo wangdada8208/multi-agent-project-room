@@ -66,15 +66,18 @@ describe("TemplateRulesPreview human summary", () => {
     expect(text).not.toContain("查看日程空闲");
   });
 
-  it("keeps machine scopes inside a closed advanced details section with separate labels and codes", () => {
+  it("keeps advanced details in plain Chinese without machine permission keys", () => {
     const details = host.querySelector("details.wb-preview-advanced");
     expect(details).not.toBeNull();
     expect(details?.hasAttribute("open")).toBe(false);
-    expect(details?.textContent).toContain("calendar.free_busy");
-    expect(details?.textContent).toContain("gmail.send");
+    expect(details?.textContent).toContain("查看日程空闲");
+    expect(details?.textContent).not.toContain("calendar.free_busy");
+    expect(details?.textContent).not.toContain("gmail.send");
+    expect(details?.textContent).not.toContain("scope");
+    expect(details?.textContent).not.toContain("Agent");
 
     const rule = details?.querySelector(".wb-preview-rule__scope");
     expect(rule?.querySelector(".wb-preview-rule__label")?.textContent).toBe("查看日程空闲");
-    expect(rule?.querySelector("code")?.textContent).toBe("calendar.free_busy");
+    expect(rule?.querySelector("code")).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, Plus, Search } from "lucide-react";
@@ -28,6 +28,27 @@ import "../components/rooms/Rooms.css";
 
 type RoomFilter = "all" | "mine" | "pending";
 
+function RoomsLoadingSkeleton() {
+  return (
+    <div className="wb-rooms-skeleton" role="status" aria-label="正在加载房间">
+      <div className="wb-rooms-skeleton__toolbar" aria-hidden="true">
+        <span className="wb-rooms-skeleton__search" />
+        <span className="wb-rooms-skeleton__filter" />
+      </div>
+      <div className="wb-rooms-skeleton__grid" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, index) => (
+          <div className="wb-rooms-skeleton__card" key={index}>
+            <span className="wb-rooms-skeleton__line wb-rooms-skeleton__line--title" />
+            <span className="wb-rooms-skeleton__line wb-rooms-skeleton__line--meta" />
+            <span className="wb-rooms-skeleton__line wb-rooms-skeleton__line--body" />
+            <span className="wb-rooms-skeleton__line wb-rooms-skeleton__line--foot" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function HomePage() {
   useDocumentTitle("房间 · Parlor");
   const navigate = useNavigate();
@@ -41,6 +62,7 @@ export function HomePage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
   const [onboardingDismissed, setOnboardingDismissed] = useState(isOnboardingDismissed);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const openCreateRoom = useWorkspaceUiStore((state) => state.openCreateRoom);
 
   useEffect(() => {
@@ -222,12 +244,7 @@ export function HomePage() {
           </div>
         )}
 
-        {roomsQuery.isLoading && (
-          <div className="wb-rooms-state">
-            <span className="ui-spinner" aria-hidden="true" />
-            <p>正在加载房间…</p>
-          </div>
-        )}
+        {roomsQuery.isLoading && <RoomsLoadingSkeleton />}
 
         {roomsQuery.isError && (
           <div className="wb-rooms-state" role="alert">
@@ -276,6 +293,7 @@ export function HomePage() {
               <label className="wb-rooms-search">
                 <Search size={15} strokeWidth={1.9} className="wb-rooms-search__icon" aria-hidden="true" />
                 <input
+                  ref={searchInputRef}
                   className="wb-rooms-search__input"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -284,6 +302,19 @@ export function HomePage() {
                   data-shortcut-room-search
                   aria-keyshortcuts="/"
                 />
+                {search && (
+                  <button
+                    type="button"
+                    className="wb-rooms-search__clear"
+                    aria-label="清空搜索"
+                    onClick={() => {
+                      setSearch("");
+                      searchInputRef.current?.focus();
+                    }}
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
+                )}
               </label>
               <Segmented<RoomFilter>
                 label="筛选房间"
@@ -299,17 +330,18 @@ export function HomePage() {
             </div>
 
             {filteredRooms.length === 0 ? (
-              <div className="wb-rooms-state">
-                <p>没有匹配的房间。</p>
+              <div className="wb-rooms-state wb-rooms-state--empty">
+                <p>没有找到匹配的房间</p>
+                <span>换个关键词，或清空筛选查看全部房间。</span>
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
                   onClick={() => {
                     setSearch("");
                     setFilter("all");
                   }}
                 >
-                  清除筛选
+                  清空筛选
                 </Button>
               </div>
             ) : (

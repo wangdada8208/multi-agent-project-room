@@ -25,6 +25,27 @@ function setInputValue(el: HTMLInputElement, value: string) {
   el.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
+function buttonByText(host: HTMLElement, text: string): HTMLButtonElement {
+  const button = Array.from(host.querySelectorAll<HTMLButtonElement>("button"))
+    .find((candidate) => candidate.textContent?.trim() === text);
+  if (!button) throw new Error(`missing button ${text}`);
+  return button;
+}
+
+function mockProviders(fetcher: ReturnType<typeof vi.fn<typeof fetch>>) {
+  fetcher.mockImplementation(async (input: RequestInfo | URL) => {
+    const url = typeof input === "string" ? input : input.toString();
+    if (url === "/api/v1/auth/providers") {
+      return Response.json({
+        email_enabled: true,
+        google_enabled: false,
+        google_client_id: "",
+      });
+    }
+    return Response.json({});
+  });
+}
+
 describe("LoginPage", () => {
   const fetcher = vi.fn<typeof fetch>();
 
@@ -168,6 +189,151 @@ describe("LoginPage", () => {
         code: "482913",
       });
       expect(host.querySelector('[data-testid="location"]')?.textContent).toBe(targetNext);
+    } finally {
+      unmount();
+    }
+  });
+
+  it("toggles password visibility with a clearly labeled touch control", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      await act(async () => buttonByText(host, "改用密码登录").click());
+
+      const password = host.querySelector<HTMLInputElement>("#auth-password");
+      const toggle = host.querySelector<HTMLButtonElement>('button[aria-label="显示密码"]');
+      if (!password || !toggle) throw new Error("missing password input or visibility toggle");
+      expect(password.type).toBe("password");
+      expect(toggle.className).toContain("wb-auth-password__toggle");
+
+      await act(async () => toggle.click());
+      expect(password.type).toBe("text");
+      expect(host.querySelector('button[aria-label="隐藏密码"]')).not.toBeNull();
+
+      await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="隐藏密码"]')?.click());
+      expect(password.type).toBe("password");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("shows gentle inline Chinese errors when password login fields are empty", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      await act(async () => buttonByText(host, "改用密码登录").click());
+      await act(async () => host.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
+
+      expect(host.textContent).toContain("请输入邮箱或用户名");
+      expect(host.textContent).toContain("请输入密码");
+      expect(host.querySelector("#auth-identifier")?.getAttribute("aria-invalid")).toBe("true");
+      expect(host.querySelector("#auth-password")?.getAttribute("aria-invalid")).toBe("true");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("maps wrong-account-or-password failure to an inline Chinese password error", async () => {
+    fetcher.mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === "/api/v1/auth/providers") {
+        return Response.json({ email_enabled: true, google_enabled: false, google_client_id: "" });
+      }
+      if (url === "/api/v1/auth/login") {
+        return Response.json({ detail: "Invalid username or password" }, { status: 401 });
+      }
+      return Response.json({});
+    });
+
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      await act(async () => buttonByText(host, "改用密码登录").click());
+      const identifier = host.querySelector<HTMLInputElement>("#auth-identifier");
+      const password = host.querySelector<HTMLInputElement>("#auth-password");
+      if (!identifier || !password) throw new Error("missing password login inputs");
+      await act(async () => {
+        setInputValue(identifier, "wangda");
+        setInputValue(password, "wrong-password");
+      });
+      await act(async () => host.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
+      await flush();
+
+      expect(host.textContent).toContain("账号或密码错误，请检查后重试");
+      expect(host.textContent).not.toContain("Invalid username or password");
+      expect(host.querySelector("#auth-password-error")?.textContent).toContain("账号或密码错误");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("warns in Chinese before submit when a new password is too short", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login?mode=register");
+    try {
+      await flush();
+      await act(async () => buttonByText(host, "改用用户名注册").click());
+      const username = host.querySelector<HTMLInputElement>("#auth-username");
+      const password = host.querySelector<HTMLInputElement>("#auth-user-password");
+      if (!username || !password) throw new Error("missing username registration inputs");
+      await act(async () => {
+        setInputValue(username, "wangda");
+        setInputValue(password, "short");
+      });
+      await act(async () => host.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
+
+      expect(host.textContent).toContain("密码至少需要 8 位字符");
+      expect(host.querySelector("#auth-user-password-error")?.textContent).toContain("密码至少需要 8 位字符");
+      expect(fetcher.mock.calls.some(([url]) => url === "/api/v1/auth/register")).toBe(false);
+    } finally {
+      unmount();
+    }
+  });
+
+  it("shows a submitting state and prevents a second login submit", async () => {
+    let finishLogin: (response: Response) => void = () => {};
+    fetcher.mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === "/api/v1/auth/providers") {
+        return Response.json({ email_enabled: true, google_enabled: false, google_client_id: "" });
+      }
+      if (url === "/api/v1/auth/login") {
+        return new Promise<Response>((resolve) => {
+          finishLogin = resolve;
+        });
+      }
+      return Response.json({});
+    });
+
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      await act(async () => buttonByText(host, "改用密码登录").click());
+      const identifier = host.querySelector<HTMLInputElement>("#auth-identifier");
+      const password = host.querySelector<HTMLInputElement>("#auth-password");
+      if (!identifier || !password) throw new Error("missing password login inputs");
+      await act(async () => {
+        setInputValue(identifier, "wangda");
+        setInputValue(password, "correct-password");
+      });
+
+      await act(async () => {
+        host.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+      });
+      const submit = host.querySelector<HTMLButtonElement>('button[type="submit"]');
+      expect(submit?.disabled).toBe(true);
+      expect(submit?.textContent).toContain("正在登录");
+      const loginCallsBefore = fetcher.mock.calls.filter(([url]) => url === "/api/v1/auth/login").length;
+      await act(async () => submit?.click());
+      expect(fetcher.mock.calls.filter(([url]) => url === "/api/v1/auth/login")).toHaveLength(loginCallsBefore);
+
+      await act(async () => finishLogin(Response.json({
+        user: { id: "user-1", username: "wangda", display_name: "王达", user_type: "human" },
+        access_token: "tok-123",
+      })));
+      await flush();
     } finally {
       unmount();
     }
