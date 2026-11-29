@@ -61,4 +61,4 @@ PARLOR_KEEP_HELPER=1 .cursor/skills/verify-parlor/scripts/drive-helper.sh "$PARL
 .cursor/skills/verify-parlor/scripts/drive-loop-guard.sh "$PARLOR_RUN"
 ```
 
-The guard driver reads the helper directory recorded by feature 03, reuses the still-running helper and resumes the cloud seat through their normal CLI paths, sends six consecutive cloud-assistant messages, requires `agentChain >= 6` and the visible pause notice, then sends one human browser message and requires the guard state and notice to reset. `PARLOR_KEEP_HELPER` is only for this composite verification; an ordinary helper run still terminates its own process.
+The guard driver reads the helper directory recorded by feature 03, restarts the recorded helper and resumes the cloud seat through their normal CLI paths, so the peer roster is refreshed before the guard messages, sends six consecutive cloud-assistant messages, requires `agentChain >= 6` and the visible pause notice, then sends one human browser message and requires the guard state and notice to reset. `PARLOR_KEEP_HELPER` is only for this composite verification; an ordinary helper run still terminates its own process.

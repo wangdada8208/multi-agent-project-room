@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import signal
 import time
 
 web = os.environ["PARLOR_WEB_URL"]
@@ -50,9 +51,10 @@ def shot(name):
         emit("screenshot", "unavailable", file=name, reason=str(error)[:120])
 
 
-def start(cmd, logname):
+def start(cmd, logname, extra_env=None):
     fh = (proof / logname).open("w")
-    proc = subprocess.Popen(cmd, cwd=repo, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+    env = {**os.environ, **(extra_env or {})}
+    proc = subprocess.Popen(cmd, cwd=repo, env=env, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
     processes.append((proc, fh))
     return proc
 
@@ -110,17 +112,24 @@ cloud_state = cloud_states[0]
 loop_file = helper_dir / "seats" / seat_id / "state" / "loop.json"
 
 try:
-    import urllib.request
-    helper_already_running = False
-    try:
-        with urllib.request.urlopen("http://127.0.0.1:8790/api/hello", timeout=1) as response:
-            helper_already_running = response.status == 200
-    except Exception:
-        pass
-    if not helper_already_running:
-        start(["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "up",
-               "--hub", web, "--dir", str(helper_dir), "--no-browser", "--cap", "mcp,watch,send", "--mode", "watch"], "03-guard-helper.log")
-        wait_log("03-guard-helper.log", "listening on http://127.0.0.1:8790/", 35)
+    helper_pid = int(helper_runtime.get("pid") or 0)
+    if helper_pid:
+        try:
+            cmdline = Path(f"/proc/{helper_pid}/cmdline").read_bytes()
+            if str(helper_dir).encode() in cmdline:
+                os.kill(helper_pid, signal.SIGTERM)
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline:
+                    try:
+                        os.kill(helper_pid, 0)
+                    except OSError:
+                        break
+                    time.sleep(0.2)
+        except OSError:
+            pass
+    start(["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "up",
+           "--hub", web, "--dir", str(helper_dir), "--no-browser", "--cap", "mcp,watch,send", "--mode", "watch"], "03-guard-helper.log", {"MAPR_XMTP_ENV": "dev"})
+    wait_log("03-guard-helper.log", "listening on http://127.0.0.1:8790/", 35)
     start(["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "bridge",
            "--state-dir", str(cloud_state), "--name", "Grok Bot", "--env", "dev", "--poll-ms", "1000", "--wait", "180"], "03-guard-cloud.log")
     wait_log("03-guard-cloud.log", "已进群", 90)
