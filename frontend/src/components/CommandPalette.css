@@ -7,6 +7,7 @@
   justify-items: center;
   padding: calc(var(--s-16) + var(--safe-top)) var(--s-4) var(--s-4);
   background: var(--bg-overlay);
+  animation: command-backdrop-in var(--dur-1) var(--ease-standard);
 }
 .command-palette,
 .shortcut-help {
@@ -18,6 +19,7 @@
   color: var(--text-1);
   box-shadow: var(--sh-pop);
   font: var(--fs-body)/var(--lh-body) var(--font-sans);
+  animation: command-panel-in var(--dur-2) var(--ease-standard);
 }
 .command-palette__search {
   display: flex;
@@ -75,6 +77,13 @@
   color: var(--text-1);
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+}
+.command-palette__item:hover {
+  background: var(--bg-hover);
+}
+.command-palette__item:active {
+  transform: scale(0.995);
 }
 .command-palette__item--active {
   background: var(--bg-muted);
@@ -191,4 +200,13 @@
   .command-palette-backdrop {
     padding-top: calc(var(--s-8) + var(--safe-top));
   }
+}
+
+@keyframes command-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes command-panel-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }

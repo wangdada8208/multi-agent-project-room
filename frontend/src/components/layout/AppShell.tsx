@@ -1,4 +1,4 @@
-import { Bot, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Plus, Scale, SlidersHorizontal, User, Workflow } from "lucide-react";
+import { Bot, Check, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { roomTemplateKey } from "../../lib/roomTemplate";
@@ -14,9 +14,11 @@ import "./AppShell.css";
 
 const roomIcons = new Map([["code_review", Code], ["brainstorm", Lightbulb], ["debate", Scale], ["dev_team", Workflow]]);
 
-const themes: { value: ThemePreference; label: string }[] = [
-  { value: "light", label: "浅色" }, { value: "dark", label: "深色" }, { value: "system", label: "跟随系统" },
-];
+const themes = [
+  { value: "light", label: "浅色模式", icon: Sun },
+  { value: "dark", label: "深色模式", icon: Moon },
+  { value: "system", label: "跟随系统", icon: Monitor },
+] as const satisfies readonly { value: ThemePreference; label: string; icon: typeof Sun }[];
 
 export function AppShell({ children, roomId, pending }: { children: ReactNode; roomId?: string; pending?: number }) {
   const user = useAuthStore((state) => state.user);
@@ -80,11 +82,15 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       </summary>
       <div className="app-account__menu">
         <span>外观</span>
-        {themes.map(({ label, value }) => (
-          <button key={value} type="button" aria-pressed={theme === value} onClick={() => {
+        {themes.map(({ label, value, icon: ThemeIcon }) => (
+          <button key={value} type="button" className="app-account__theme-choice" aria-pressed={theme === value} onClick={() => {
             setThemePreference(value);
             setTheme(value);
-          }}>{label}</button>
+          }}>
+            <ThemeIcon size={14} strokeWidth={1.9} aria-hidden="true" />
+            <span className="app-account__theme-label">{label}</span>
+            {theme === value && <Check size={14} strokeWidth={2.1} className="app-account__theme-check" aria-hidden="true" />}
+          </button>
         ))}
         <button type="button" onClick={logout}><LogOut size={14} />退出登录</button>
       </div>

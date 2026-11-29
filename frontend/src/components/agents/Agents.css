@@ -19,8 +19,9 @@
 .wb-agents-section-head h2 { font-size: 16px; font-weight: 650; letter-spacing: var(--tracking-tight); }
 .wb-agents-section-head > svg { color: var(--actor-cloud); }
 .wb-cloud-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.wb-cloud-card.agents-preset-card { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; width: 100%; min-width: 0; gap: 14px; padding: 16px 16px 16px 18px; border-radius: var(--r-xl); border: 1px solid var(--border-1); background: var(--bg-surface); box-shadow: var(--sh-1); text-align: left; cursor: pointer; color: var(--text-1); }
-.wb-cloud-card:hover { border-color: var(--border-2); box-shadow: var(--sh-2); }
+.wb-cloud-card.agents-preset-card { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; width: 100%; min-width: 0; gap: 14px; padding: 16px 16px 16px 18px; border-radius: var(--r-xl); border: 1px solid var(--border-1); background: var(--bg-surface); box-shadow: var(--sh-1); text-align: left; cursor: pointer; color: var(--text-1); transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard); }
+.wb-cloud-card:hover { border-color: var(--border-2); box-shadow: var(--sh-2); transform: translateY(-2px); }
+.wb-cloud-card:active { transform: translateY(0) scale(0.995); }
 .wb-cloud-card[aria-expanded="true"] { border-color: var(--text-1); box-shadow: 0 0 0 1px var(--text-1), var(--sh-2); }
 .wb-cloud-card > .ui-avatar { --avatar-size: 44px; }
 .wb-cloud-card__copy { display: grid; flex: 1; min-width: 0; }
