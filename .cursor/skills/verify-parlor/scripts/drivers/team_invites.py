@@ -189,6 +189,22 @@ def unlock_current_user(name):
     wait(lambda: not js("Boolean(document.querySelector('#xmtp-unlock-password'))"), name + " unlock submitted", 45)
 
 
+def unlock_owner_if_locked():
+    """Fill and submit the owner unlock card only while it is still present.
+
+    The owner opted into tab-session restore in feature 02, so the room can
+    auto-unlock while the password card is being filled; the card then unmounts
+    and the submit button is gone. Clicking unconditionally races that restore.
+    """
+    if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
+        return
+    set_input("#xmtp-unlock-password", password)
+    if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+        set_input("#xmtp-unlock-confirm", password)
+    js("document.querySelector('.unlock-keep input')?.click()")
+    js("(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='解锁'||x.textContent.trim()==='保存并进入'); if(b) b.click()})()")
+
+
 def send_and_wait(text, who):
     set_input('textarea[aria-label="输入消息"]', text)
     time.sleep(1)
@@ -204,12 +220,7 @@ try:
     wait_for_load()
     activate_tab(owner_tab)
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlock or ready state", 45)
-    if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
-        set_input("#xmtp-unlock-password", password)
-        if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
-            set_input("#xmtp-unlock-confirm", password)
-        js("document.querySelector('.unlock-keep input')?.click()")
-        click_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入", exact=True)
+    unlock_owner_if_locked()
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready", 60)
     member_invite = generate_invite(True, True, "member")
     member_user = "wave6b_member_" + token_run[-6:]
@@ -253,12 +264,7 @@ return {
     goto_url(web + "/rooms/" + room_id)
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room route for room approval", 20)
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlock or ready state before room approval", 45)
-    if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
-        set_input("#xmtp-unlock-password", password)
-        if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
-            set_input("#xmtp-unlock-confirm", password)
-        js("document.querySelector('.unlock-keep input')?.click()")
-        click_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入", exact=True)
+    unlock_owner_if_locked()
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready before room approval", 60)
     # The owner approval is exercised through the visible room approval control when it appears.
     click_selector_exists = "Boolean(document.querySelector('button[aria-label=\"打开成员\"]'))"
