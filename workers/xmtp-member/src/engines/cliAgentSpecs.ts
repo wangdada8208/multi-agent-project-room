@@ -113,6 +113,23 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     envKeys: ["CURSOR_API_KEY"],
   },
   {
+    // devin --print "msg"（官方命令参考：--print/-p 为非交互模式，--model 选模型）。
+    key: "devin",
+    displayName: "Devin",
+    binaries: ["devin"],
+    versionArgs: ["--version"],
+    // 官方文档：登录凭证是 credentials.toml；只看存在性，不读内容。
+    // POSIX 缺省在 XDG data home（即 ~/.local/share/devin），Windows 在 roaming appdata。
+    loginMarkers: [
+      { path: ".local/share/devin/credentials.toml", minBytes: 8 },
+      { path: "AppData/Roaming/devin/credentials.toml", minBytes: 8 },
+    ],
+    argvPrefix: ["--print"],
+    promptVia: "argv",
+    modelFlag: "--model",
+    envKeys: ["DEVIN_API_KEY", "DEVIN_MODEL", "DEVIN_PERMISSION_MODE", "WINDSURF_API_KEY"],
+  },
+  {
     // droid exec "msg"（-o text、-m model）
     key: "droid",
     displayName: "Factory Droid",
