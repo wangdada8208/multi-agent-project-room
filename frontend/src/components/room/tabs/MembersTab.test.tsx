@@ -1,0 +1,150 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { HubSeatView, SeatViewLocal } from "../../../lib/localHelper";
+import { MembersTab } from "./MembersTab";
+
+vi.mock("../../panels/PermissionsPanel", () => ({
+  PermissionsPanel: () => <div>权限详情</div>,
+}));
+
+const address = (letter: string) => `0x${letter.repeat(40)}`;
+function hubSeat(id: string, name: string, over: Partial<HubSeatView> = {}): HubSeatView {
+  return {
+    seat_id: id,
+    room_id: "room-1",
+    agent_user_id: `agent-${id}`,
+    agent_display_name: name,
+    owner_user_id: "me",
+    kind: "codex",
+    trust_tier: "local-cli",
+    xmtp_address: address(id.padEnd(1, "a").slice(0, 1)),
+    group_status: "added",
+    source: "helper",
+    paused_at: null,
+    ...over,
+  };
+}
+function localSeat(id: string, over: Partial<SeatViewLocal> = {}): SeatViewLocal {
+  return {
+    seatId: id,
+    agentKey: "codex",
+    roomId: "room-1",
+    roomName: "房间",
+    xmtpAddress: address("a"),
+    consolePort: 8791,
+    status: "running",
+    lastError: null,
+    pausedAt: null,
+    responseMode: "active",
+    loopGuardPaused: false,
+    consecutiveAgentTurns: 0,
+    loopGuardLimit: 6,
+    ...over,
+  };
+}
+
+function makeActions() {
+  return {
+    removingId: null,
+    removeError: "",
+    pausingId: null,
+    pauseError: "",
+    modeChangingId: null,
+    modeError: "",
+    handleRemoveSeat: vi.fn(async () => {}),
+    handleSetPaused: vi.fn(async () => {}),
+    handleSetResponseMode: vi.fn(async () => {}),
+  };
+}
+
+describe("MembersTab assistant response modes and loop guard", () => {
+  let host: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function render({ seats, locals, actions = makeActions() }: {
+    seats: HubSeatView[];
+    locals: SeatViewLocal[];
+    actions?: ReturnType<typeof makeActions>;
+  }) {
+    act(() => root.render(<MemoryRouter><MembersTab
+      requests={[]}
+      requestActions={{ busy: false, error: "", onDecide: vi.fn() }}
+      seats={seats}
+      localSeats={locals}
+      seatActions={actions}
+      permissions={{ roomId: "room-1", isOwner: true, permissionsQuery: { data: { members: [] }, isPending: false } as never }}
+      currentUserId="me"
+      online={new Set()}
+      onInvite={vi.fn()}
+    /></MemoryRouter>));
+    return actions;
+  }
+
+  it("renders active, watch, and stopped as plain Chinese states", () => {
+    render({
+      seats: [
+        hubSeat("s-active", "小积极"),
+        hubSeat("s-watch", "小安静"),
+        hubSeat("s-paused", "小停用", { paused_at: "2026-11-29T00:00:00Z" }),
+      ],
+      locals: [
+        localSeat("s-active", { responseMode: "active" }),
+        localSeat("s-watch", { responseMode: "watch" }),
+        localSeat("s-paused", { responseMode: "watch", pausedAt: "2026-11-29T00:00:00Z", status: "stopped" }),
+      ],
+    });
+
+    expect(host.textContent).toContain("积极发言 · 会主动接话");
+    expect(host.textContent).toContain("安静旁听 · 只看不主动发言，点名才回应");
+    expect(host.textContent).toContain("已停用 · 进程已暂停");
+    expect(host.textContent).not.toContain("responseMode");
+    expect(host.textContent).not.toContain("active");
+  });
+
+  it("switches a local assistant to watch in one click", async () => {
+    const seat = hubSeat("s-active", "小积极");
+    const actions = render({ seats: [seat], locals: [localSeat("s-active", { responseMode: "active" })] });
+    const watch = [...host.querySelectorAll("button")].find((button) => button.textContent === "安静旁听");
+    expect(watch).toBeDefined();
+    await act(async () => watch?.click());
+    expect(actions.handleSetResponseMode).toHaveBeenCalledWith(seat, "watch");
+  });
+
+  it("shows the six-turn guard notice and removes it when helper state clears", () => {
+    const seat = hubSeat("s-guard", "小护栏");
+    const guarded = localSeat("s-guard", { loopGuardPaused: true, consecutiveAgentTurns: 6 });
+    const actions = render({ seats: [seat], locals: [guarded] });
+    expect(host.textContent).toContain("助手已暂时停止主动发言");
+    expect(host.textContent).toContain("连续助手对话已达 6 轮");
+    expect(host.textContent).toContain("你发任意消息即可恢复");
+
+    act(() => root.render(<MemoryRouter><MembersTab
+      requests={[]}
+      requestActions={{ busy: false, error: "", onDecide: vi.fn() }}
+      seats={[seat]}
+      localSeats={[localSeat("s-guard")]}
+      seatActions={actions}
+      permissions={{ roomId: "room-1", isOwner: true, permissionsQuery: { data: { members: [] }, isPending: false } as never }}
+      currentUserId="me"
+      online={new Set()}
+      onInvite={vi.fn()}
+    /></MemoryRouter>));
+    expect(host.textContent).not.toContain("助手已暂时停止主动发言");
+  });
+});

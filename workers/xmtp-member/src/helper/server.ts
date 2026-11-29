@@ -9,6 +9,7 @@ import type {
   HelperConfig,
   LocalAgent,
   SeatRecord,
+  SeatResponseMode,
   SeatStatus,
   SeatView,
 } from "./types.ts";
@@ -31,8 +32,9 @@ export const HELPER_BIND = "127.0.0.1";
  * | POST /api/agents/manual     | owner-write   | 添加云端 Agent（密钥写入 ~/.mapr/agents/<key>.secret） |
  * | POST /api/seats             | ticket-write 或 owner-write | 加入房间，见 handleCreateSeat |
  * | DELETE /api/seats/:id       | owner-write   | 退出房间 |
+ * | POST /api/seats/:id/mode  | seat-mode-write | 切换积极发言/安静旁听 |
  */
-export type RequestClass = "page" | "public-read" | "owner-read" | "owner-write" | "ticket-write";
+export type RequestClass = "page" | "public-read" | "owner-read" | "owner-write" | "ticket-write" | "seat-mode-write";
 
 export interface GuardInput {
   method: string;
@@ -107,6 +109,13 @@ export function guardHelperRequest(input: GuardInput): GuardResult {
         return { ok: true, corsOrigin: origin };
       }
       return { ok: false, status: 403 };
+    case "seat-mode-write":
+      // 房间页面需要一键切换发言模式。这个狭窄写操作只接受 active/watch，
+      // 允许已配置的 Hub 来源或本机回环页面，仍要求显式 owner 头；删除、配对等
+      // 更高风险写操作继续只允许回环来源。
+      if (origin !== null && !loopbackOrigin && !hubOk) return { ok: false, status: 403 };
+      if (input.ownerHeader !== "1") return { ok: false, status: 403 };
+      return { ok: true, corsOrigin: origin };
     case "owner-write":
       // 规则 4：写操作只允许回环页面或本机命令行，且必须显式带 X-MAPR-Owner: 1。
       // 网站来源（hubOrigin）在这里永远拿不到放行——它能做的写操作只有 ticket-write。
@@ -163,9 +172,15 @@ export interface HelperServerDeps {
    * 由 up.ts 提供（它知道 rootDir）；缺省时退化为 stop + store.remove。
    */
   removeSeat?: (seatId: string) => Promise<void>;
+  /** helper 启动时的全局默认模式；席位一旦创建或切换会把模式写进自己的 seat.json。 */
+  defaultResponseMode?: SeatResponseMode;
 }
 
-function viewOfRecord(rec: SeatRecord, status: SeatStatus, lastError: string | null): SeatView {
+function responseModeOf(deps: HelperServerDeps, rec: SeatRecord): SeatResponseMode {
+  return rec.responseMode ?? deps.defaultResponseMode ?? "active";
+}
+
+function viewOfRecord(deps: HelperServerDeps, rec: SeatRecord, status: SeatStatus, lastError: string | null): SeatView {
   return {
     seatId: rec.seatId,
     agentKey: rec.agentKey,
@@ -176,6 +191,10 @@ function viewOfRecord(rec: SeatRecord, status: SeatStatus, lastError: string | n
     status,
     lastError,
     pausedAt: rec.pausedAt ?? null,
+    responseMode: responseModeOf(deps, rec),
+    loopGuardPaused: false,
+    consecutiveAgentTurns: 0,
+    loopGuardLimit: 6,
   };
 }
 
@@ -184,7 +203,7 @@ async function seatViewOf(deps: HelperServerDeps, seatId: string): Promise<SeatV
   if (found) return found;
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
-  return viewOfRecord(rec, "stopped", null);
+  return viewOfRecord(deps, rec, "stopped", null);
 }
 
 /**
@@ -293,7 +312,7 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
     allowedSenders: grant.allowed_senders ?? [],
     ...(via === "ticket" && grant.allowed_senders?.length === 1
       ? { ownerXmtpAddress: grant.allowed_senders[0] } : {}),
-    ...(prev?.responseMode ? { responseMode: prev.responseMode } : {}),
+    responseMode: prev?.responseMode ?? deps.defaultResponseMode ?? "active",
     agentToken: grant.agent_token,
     consolePort: prev?.consolePort ?? (await deps.store.nextFreePort()),
     createdAt: prev?.createdAt ?? new Date().toISOString(),
@@ -304,9 +323,33 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
     await deps.supervisor.start(grant.seat_id);
   } catch (err) {
     // 进程起不来不能假报成功：seat.json 保留（下次 start 可重试），状态如实记 crashed。
-    return viewOfRecord(record, "crashed", `member process failed to start: ${messageOf(err)}`);
+    return viewOfRecord(deps, record, "crashed", `member process failed to start: ${messageOf(err)}`);
   }
   return await seatViewOf(deps, grant.seat_id);
+}
+
+export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const mode = b.mode;
+  if (mode !== "active" && mode !== "watch") throw new HelperHttpError(400, "invalid_response_mode");
+  const rec = await deps.store.get(seatId);
+  if (!rec) throw new HelperHttpError(404, "seat_not_found");
+
+  if (rec.responseMode !== mode) {
+    rec.responseMode = mode;
+    await deps.store.save(rec);
+    const current = (await deps.supervisor.views()).find((view) => view.seatId === seatId);
+    const shouldRestart = !rec.pausedAt && current && current.status !== "stopped" && current.status !== "revoked";
+    if (shouldRestart) {
+      await deps.supervisor.stop(seatId);
+      try {
+        await deps.supervisor.start(seatId);
+      } catch {
+        // 起不来不假报成功：下面的视图会如实呈现 crashed/stopped。
+      }
+    }
+  }
+  return seatViewOf(deps, seatId);
 }
 
 function messageOf(err: unknown): string {
@@ -371,6 +414,7 @@ function classify(method: string, pathname: string): RequestClass | "seat-write"
   if (method === "DELETE" && /^\/api\/seats\/[^/]+$/.test(pathname)) return "owner-write";
   // WP5：本机暂停/恢复席位进程（owner-write：只允许回环页面或命令行 + X-MAPR-Owner）。
   if (method === "POST" && /^\/api\/seats\/[^/]+\/(pause|resume)$/.test(pathname)) return "owner-write";
+  if (method === "POST" && /^\/api\/seats\/[^/]+\/mode$/.test(pathname)) return "seat-mode-write";
   return null;
 }
 
@@ -1851,6 +1895,12 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
       }
       if (method === "POST" && url.pathname === "/api/seats") {
         send(200, await handleCreateSeat(deps, body));
+        return;
+      }
+      const modeMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/mode$/);
+      if (method === "POST" && modeMatch) {
+        const seatId = decodeSegment(modeMatch[1]);
+        send(200, await handleSetSeatResponseMode(deps, seatId, await readBody(req)));
         return;
       }
       // WP5 本机暂停/恢复：只停/起成员进程并写 pausedAt 标记，席位数据与私钥一律保留。

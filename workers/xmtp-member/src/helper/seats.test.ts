@@ -6,11 +6,13 @@ import test from "node:test";
 import {
   createSeatStore,
   createSeatSupervisor,
+  readSeatLoopGuard,
   seatEnv,
   SEAT_PORT_BASE,
   type SupervisorDeps,
 } from "./seats.ts";
 import type { EngineConfig } from "../engines/types.ts";
+import { createLocalLoop, ingest, saveLoopState } from "../localLoop.ts";
 import type { HelperConfig, LocalAgent, SeatRecord } from "./types.ts";
 
 async function withTmp(fn: (dir: string) => Promise<void>): Promise<void> {
@@ -183,6 +185,40 @@ test("seatEnv: openai-compatible 与 webhook 种类各有自己的 MEMBER_AGENT_
   );
   assert.equal(wh.MEMBER_AGENT_WEBHOOK_URL, "https://bot.example/ask");
   assert.equal(wh.MEMBER_AGENT_WEBHOOK_SECRET, "s");
+});
+
+
+test("seatEnv: seat responseMode=watch persists into child env and grants watch capability", () => {
+  const seat = seatRecord("seat-watch", { responseMode: "watch" });
+  const engine: EngineConfig = { kind: "http-model", url: "http://127.0.0.1/x", apiKey: "k", timeoutMs: 1000 };
+  const env = seatEnv(seat, CLAUDE_AGENT, engine, { hubOrigin: "https://hub.example" }, PATHS, "dev");
+  assert.equal(env.MAPR_RESPONSE_MODE, "watch");
+  assert.equal(env.MAPR_CAPS, "watch");
+});
+
+test("readSeatLoopGuard exposes six-turn pause and human reset from loop state", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    await store.save(seatRecord("seat-guard"));
+    const file = path.join(root, "seats", "seat-guard", "state", "loop.json");
+    let state = createLocalLoop({ participants: [], selfName: "Claude" });
+    for (let i = 0; i < 6; i++) {
+      state = ingest(state, "@Claude 继续", { senderIsAgent: true, guardLimit: 6 }).state;
+    }
+    await saveLoopState(file, state);
+    assert.deepEqual(await readSeatLoopGuard(root, "seat-guard"), {
+      loopGuardPaused: true,
+      consecutiveAgentTurns: 6,
+      guardLimit: 6,
+    });
+    state = ingest(state, "我来说一句", { senderIsAgent: false, guardLimit: 6 }).state;
+    await saveLoopState(file, state);
+    assert.deepEqual(await readSeatLoopGuard(root, "seat-guard"), {
+      loopGuardPaused: false,
+      consecutiveAgentTurns: 0,
+      guardLimit: 6,
+    });
+  });
 });
 
 // ── SeatSupervisor（真子进程）──
