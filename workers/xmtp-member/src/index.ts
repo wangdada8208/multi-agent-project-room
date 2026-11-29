@@ -33,6 +33,7 @@ import { appendInboxOnce, readInbox } from "./inbox.ts";
 import { appendLedger, buildLedgerEntry, readLedger, verifyLedger, type LedgerEntry } from "./ledger.ts";
 import {
   createLocalLoop,
+  ingest,
   loadLoopState,
   saveLoopState,
   type LocalLoopState,
@@ -690,7 +691,7 @@ export async function startMember(): Promise<void> {
     }).reason === "mentioned";
     // 安静旁听不主动接话；主人或同房成员明确点名时仍给一次回应。
     const active = (access.mode === "active" || (access.mode === "watch" && mentioned)) && !markdown;
-    const senderAllowed = active && await isSenderAuthorized(
+    const authorizedSender = await isSenderAuthorized(
       {
         sender,
         isGroup: ctx.isGroup(),
@@ -703,6 +704,7 @@ export async function startMember(): Promise<void> {
         revoked: revokedStore,
       }
     );
+    const senderAllowed = active && authorizedSender;
     if (active && !senderAllowed) {
       await writeLedger(
         buildLedgerEntry({
@@ -714,6 +716,15 @@ export async function startMember(): Promise<void> {
       );
     }
     if (cloudSeatPaused || stopping || (!senderAllowed && !message)) return;
+    // 旁听席位即使不回应，也要继续观察房间节奏：其它助手发言计入连环护栏，
+    // 人类任意发言清零。被点名时走 dispatchText 的正常路径，不能在这里重复计数。
+    if (isRoom && plain && access.mode === "watch" && authorizedSender && !senderAllowed) {
+      loopState = ingest(loopState, text, {
+        senderIsAgent: seatPeerAddresses.has(sender),
+        guardLimit: loopGuardLimit,
+      }).state;
+      await saveLoopState(statePath, loopState);
+    }
     await routeLiveMessage({
       inbox: roomInbox, id: ctx.message.id, message, mode: senderAllowed ? "active" : "watch",
       arrived: isRoom && plain && access.caps.has("notify") ?
