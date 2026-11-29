@@ -33,12 +33,14 @@ import { appendInboxOnce, readInbox } from "./inbox.ts";
 import { appendLedger, buildLedgerEntry, readLedger, verifyLedger, type LedgerEntry } from "./ledger.ts";
 import {
   createLocalLoop,
+  ingest,
   loadLoopState,
   saveLoopState,
   type LocalLoopState,
 } from "./localLoop.ts";
 import { createReplyEngine, engineConfigFromEnv, engineToComplete } from "./engines/index.ts";
 import { onInboundText } from "./onInboundText.ts";
+import { decideReply } from "./turnPolicy.ts";
 import { buildRequestEnvelope } from "./outgoingRequest.ts";
 import { OutgoingRequests } from "./outgoingRequests.ts";
 import type { OwnerNote } from "./ownerNote.ts";
@@ -291,7 +293,8 @@ export async function startMember(): Promise<void> {
     });
   }
 
-  const engineConfig = access.mode === "active" ? engineConfigFromEnv(process.env) : null;
+  // watch 也要保留响应引擎：它仍不主动接话，但明确点名时需要给出真实回答，不能用占位回复假报处理。
+  const engineConfig = engineConfigFromEnv(process.env);
   const complete = engineConfig
     ? engineToComplete(createReplyEngine(engineConfig), engineConfig.timeoutMs)
     : undefined;
@@ -679,8 +682,16 @@ export async function startMember(): Promise<void> {
     const plain = !text.startsWith(ENVELOPE_PREFIX);
     const message = isRoom && plain && captureRoom
       ? { id: ctx.message.id, text, source, verifiedOwner: ownerAddress } : undefined;
-    const active = access.mode === "active" && !markdown;
-    const senderAllowed = active && await isSenderAuthorized(
+    const mentioned = !markdown && decideReply({
+      text,
+      selfName: config.selfName || "Codex",
+      participants: [],
+      peerNames: seatPeerNames,
+      turnIndex: 0,
+    }).reason === "mentioned";
+    // 安静旁听不主动接话；主人或同房成员明确点名时仍给一次回应。
+    const active = (access.mode === "active" || (access.mode === "watch" && mentioned)) && !markdown;
+    const authorizedSender = await isSenderAuthorized(
       {
         sender,
         isGroup: ctx.isGroup(),
@@ -693,6 +704,7 @@ export async function startMember(): Promise<void> {
         revoked: revokedStore,
       }
     );
+    const senderAllowed = active && authorizedSender;
     if (active && !senderAllowed) {
       await writeLedger(
         buildLedgerEntry({
@@ -706,6 +718,15 @@ export async function startMember(): Promise<void> {
     if (cloudSeatPaused || stopping || (!senderAllowed && !message)) return;
     await routeLiveMessage({
       inbox: roomInbox, id: ctx.message.id, message, mode: senderAllowed ? "active" : "watch",
+      observe: isRoom && plain && access.mode === "watch" && authorizedSender && !senderAllowed ? async () => {
+        // 旁听席位即使不回应，也要继续观察房间节奏。这里在去重成功后运行，
+        // 重启回放旧消息不会重复计数；被点名消息走 dispatchText，也不会双重计数。
+        loopState = ingest(loopState, text, {
+          senderIsAgent: seatPeerAddresses.has(sender),
+          guardLimit: loopGuardLimit,
+        }).state;
+        await saveLoopState(statePath, loopState);
+      } : undefined,
       arrived: isRoom && plain && access.caps.has("notify") ?
         () => console.info("[member] new encrypted room message available") : undefined,
       dispatch: async () => {

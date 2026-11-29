@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { pauseRoomSeat, removeRoomSeat, resumeRoomSeat, type HubSeatView } from "../../lib/localHelper";
+import { pauseRoomSeat, removeRoomSeat, resumeRoomSeat, setLocalSeatMode, type HubSeatView } from "../../lib/localHelper";
 import { removeAddressFromXmtpGroup, type XmtpClientLike } from "../../lib/seatGroupSync";
 
 export async function removeSeatFromRoom(seat: HubSeatView, client?: XmtpClientLike | null, groupId?: string | null) {
@@ -19,6 +19,8 @@ export function useSeatActions(client?: XmtpClientLike | null, groupId?: string 
   const [removeError, setRemoveError] = useState("");
   const [pausingId, setPausingId] = useState<string | null>(null);
   const [pauseError, setPauseError] = useState("");
+  const [modeChangingId, setModeChangingId] = useState<string | null>(null);
+  const [modeError, setModeError] = useState("");
   const busy = useRef(false);
 
   async function handleRemoveSeat(seat: HubSeatView) {
@@ -53,5 +55,22 @@ export function useSeatActions(client?: XmtpClientLike | null, groupId?: string 
     }
   }
 
-  return { removingId, removeError, pausingId, pauseError, handleRemoveSeat, handleSetPaused };
+
+  async function handleSetResponseMode(seat: HubSeatView, mode: "active" | "watch") {
+    if (busy.current) return;
+    busy.current = true;
+    setModeChangingId(seat.seat_id);
+    setModeError("");
+    try {
+      await setLocalSeatMode(seat.seat_id, mode);
+      onChanged?.();
+    } catch (err) {
+      setModeError(err instanceof Error ? err.message : "切换助手发言状态失败，请重试");
+    } finally {
+      busy.current = false;
+      setModeChangingId(null);
+    }
+  }
+
+  return { removingId, removeError, pausingId, pauseError, modeChangingId, modeError, handleRemoveSeat, handleSetPaused, handleSetResponseMode };
 }

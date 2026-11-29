@@ -5,6 +5,24 @@ import { decideReply } from "./turnPolicy.ts";
 /** 连续只看 Agent 发言达到此数后暂停接话（借鉴 agentchattr 的 loop guard；人类发言随时重置）。 */
 export const DEFAULT_GUARD_LIMIT = 6;
 
+export interface LoopGuardStatus {
+  /** 连续助手发言达到上限后，自动接话暂停。 */
+  loopGuardPaused: boolean;
+  /** 当前连续助手发言轮数；人类发言清零。 */
+  consecutiveAgentTurns: number;
+  /** 生效的防刷屏上限。 */
+  guardLimit: number;
+}
+
+export function loopGuardStatus(state: Pick<LocalLoopState, "agentChain">, guardLimit = DEFAULT_GUARD_LIMIT): LoopGuardStatus {
+  const consecutiveAgentTurns = Number.isFinite(state.agentChain) ? Math.max(0, Number(state.agentChain)) : 0;
+  return {
+    loopGuardPaused: guardLimit > 0 && consecutiveAgentTurns >= guardLimit,
+    consecutiveAgentTurns,
+    guardLimit,
+  };
+}
+
 export interface LocalLoopState {
   participants: string[];
   selfName: string;

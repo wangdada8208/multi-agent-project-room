@@ -19,10 +19,13 @@ export async function routeLiveMessage(options: {
   message?: RoomMessage;
   mode: "active" | "watch";
   arrived?: () => void;
+  /** 去重成功后、自动回应前运行；旁听席位用它更新防刷屏计数。 */
+  observe?: () => Promise<void>;
   dispatch: () => Promise<void>;
 }): Promise<void> {
   if (!(await options.inbox.claim(options.id, options.message))) return;
   options.arrived?.();
+  await options.observe?.();
   if (options.mode === "active") await options.dispatch();
 }
 

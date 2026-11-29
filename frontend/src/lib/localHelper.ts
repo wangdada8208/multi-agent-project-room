@@ -75,6 +75,12 @@ export interface SeatViewLocal {
   consolePort: number;
   status: "starting" | "running" | "crashed" | "stopped" | "revoked";
   lastError: string | null;
+  /** 旧版本本机助手可能没有这些字段；新版本的 /api/seats 会返回。 */
+  pausedAt?: string | null;
+  responseMode?: "active" | "watch";
+  loopGuardPaused?: boolean;
+  consecutiveAgentTurns?: number;
+  loopGuardLimit?: number;
 }
 
 // Older Hubs may omit these fields. Consumers already handle their absence.
@@ -187,6 +193,23 @@ export async function listLocalSeats(fetchImpl: typeof fetch = fetch): Promise<S
   });
   const body = await readLocalJson(res, "读取席位列表失败");
   return Array.isArray(body) ? (body as SeatViewLocal[]) : [];
+}
+
+
+/** POST /api/seats/:seatId/mode：在这台电脑上切换席位发言模式。 */
+export async function setLocalSeatMode(
+  seatId: string,
+  mode: "active" | "watch",
+  fetchImpl: typeof fetch = fetch,
+): Promise<SeatViewLocal> {
+  const res = await fetchImpl(`${HELPER_ORIGIN}/api/seats/${encodeURIComponent(seatId)}/mode`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-MAPR-Owner": "1" },
+    body: JSON.stringify({ mode }),
+    signal: AbortSignal.timeout(LOCAL_CALL_TIMEOUT_MS),
+  });
+  const body = await readLocalJson(res, "切换助手发言状态失败，请重试");
+  return body as SeatViewLocal;
 }
 
 /**

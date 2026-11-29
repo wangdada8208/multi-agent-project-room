@@ -273,3 +273,17 @@
 .wb-presence,.workbench-count{background:transparent!important;color:#6e6e6e!important;width:auto!important;height:auto!important;min-width:auto!important;padding:0!important;font-weight:500!important}
 .wb-presence{display:none!important}.wb-composer{background:#fff!important;border-radius:12px!important}
 .wb-checklist li svg{color:#6e6e6e}
+
+/* Wave 9A seat mode + loop guard (neutral black/white/gray) */
+.wb-seat-mode{flex:none;display:inline-flex;border:1px solid rgba(0,0,0,.14);border-radius:8px;overflow:hidden;background:#fff}
+.wb-seat-mode button{min-height:30px;padding:0 9px;border:0;background:#fff;color:#3a3a3a;font-size:12px;cursor:pointer}
+.wb-seat-mode button+button{border-left:1px solid rgba(0,0,0,.1)}
+.wb-seat-mode button[aria-pressed=true]{background:#171717;color:#fff}
+.wb-seat-mode button:disabled{cursor:default;opacity:.55}
+.wb-seat__guard{color:#525252}
+.wb-loop-guard{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:9px 11px;border:1px solid rgba(0,0,0,.1);border-radius:8px;background:#f5f5f4;color:#252525;font-size:12.5px;line-height:18px}
+.wb-loop-guard strong{font-weight:600}
+.wb-loop-guard--room{max-width:740px;width:calc(100% - 48px);margin:10px auto 0}
+.wb-loop-guard--room>span{flex:1;min-width:220px}
+.wb-loop-guard--room button{min-height:28px;padding:0 9px;border:1px solid rgba(0,0,0,.16);border-radius:7px;background:#fff;color:#171717;font-size:12px;cursor:pointer}
+@media (max-width:767px){.wb-seat-mode{flex-basis:100%}.wb-seat-mode button{flex:1;min-height:38px}.wb-loop-guard--room{width:calc(100% - 24px)}}
