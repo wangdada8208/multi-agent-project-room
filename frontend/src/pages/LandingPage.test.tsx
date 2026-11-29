@@ -59,6 +59,11 @@ describe("LandingPage", () => {
       const agentsLink = footer.querySelector('a[href="/agents.txt"]');
       expect(agentsLink).not.toBeNull();
       expect(agentsLink?.textContent).toContain("给助手的接口说明");
+      expect(footer.textContent).toContain("服务运行正常");
+      expect(footer.textContent).toContain("端到端加密保护");
+      expect(footer.textContent).not.toContain("hub.");
+      expect(footer.textContent).not.toContain(window.location.host);
+      expect(footer.textContent).not.toMatch(/\b[Hh]ub\b/);
       expect(host.textContent).not.toContain("mapr up --pair");
       expect(host.textContent).not.toContain("node mapr bridge");
       expect(host.textContent).not.toContain("mapr agents pair");
