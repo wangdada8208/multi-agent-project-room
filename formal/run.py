@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -41,7 +40,6 @@ def _serialize_result(result, state_formatter) -> dict:
 
 
 def run_suite(mutate: bool = False) -> tuple[dict, int]:
-    started = time.time()
     anchor_results = verify_anchors()
     anchor_missing = missing_anchors(anchor_results)
     checks = []
@@ -64,7 +62,6 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     payload = {
         "suite": "parlor-formal-invariants",
         "mode": "mutation" if mutate else "real-code",
-        "runtime_seconds": round(time.time() - started, 3),
         "source_anchors": anchor_results,
         "missing_source_anchors": anchor_missing,
         "checks": results,

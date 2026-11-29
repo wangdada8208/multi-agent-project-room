@@ -1,7 +1,6 @@
 {
   "suite": "parlor-formal-invariants",
   "mode": "real-code",
-  "runtime_seconds": 0.006,
   "source_anchors": [
     {
       "id": "m1.capacity.conditional-update",
