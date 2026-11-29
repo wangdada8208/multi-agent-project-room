@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
@@ -14,7 +15,7 @@ import { PairingCodeContext, usePairingCode } from "../hooks/agents/useLocalAgen
 import { useTargetRoom } from "../hooks/agents/useTargetRoom";
 import { findAgentPreset } from "../lib/agentPresets";
 import { apiUrl } from "../lib/api";
-import { isMobileBrowser } from "../lib/localHelper";
+import { isMobileBrowser, listRoomRedemptions } from "../lib/localHelper";
 import "../components/agents/Agents.css";
 
 export { AgentJoinSection, type AgentJoinSectionProps } from "../components/agents/AgentJoinSection";
@@ -31,6 +32,26 @@ export function AgentsPage() {
   const target = useTargetRoom({ selectedRoomId: params.get("room") ?? undefined, onSelect: (id) => setParam("room", id) });
   const hubOrigin = new URL(apiUrl(""), window.location.href).origin;
   const targetRoomName = target.rooms.find(({ id }) => id === target.roomId)?.name;
+  const pendingCloudApprovals = useQuery({
+    queryKey: ["rooms", target.roomId, "redemptions", "pending"],
+    queryFn: () => listRoomRedemptions(target.roomId, "pending"),
+    enabled: Boolean(target.roomId),
+    refetchInterval: 10000,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
+  const catalogAttention = {
+    pairedHelper: Boolean(paired),
+    pendingCloudApprovals: pendingCloudApprovals.data?.filter((request) => request.kind === "agent").length ?? 0,
+    selectedCloudPreset: preset?.mode === "cloud-agent",
+  };
+  const [catalogChoice, setCatalogChoice] = useState<boolean>();
+  const autoOpenCatalog = catalogAttention.pairedHelper || catalogAttention.pendingCloudApprovals > 0 || catalogAttention.selectedCloudPreset;
+  const catalogOpen = catalogChoice ?? autoOpenCatalog;
+  const catalogHints = [
+    catalogAttention.pairedHelper ? "检测到已配对电脑助手" : "",
+    catalogAttention.pendingCloudApprovals ? `${catalogAttention.pendingCloudApprovals} 个云端接入待审批` : "",
+  ].filter(Boolean).join(" · ");
 
   function setParam(key: string, value?: string) {
     setParams((previous) => {
@@ -55,13 +76,18 @@ export function AgentsPage() {
         defaultClient={phone ? "cloud-webhook" : "claude-code"} roomId={target.roomId || undefined}
         roomName={targetRoomName} hubOrigin={hubOrigin} webOrigin={window.location.origin}
         localPaired={paired} pairing={phone ? undefined : pairing} />
-      <CloudAgentSection selected={preset?.mode === "cloud-agent" ? preset : undefined} onSelect={(selected) => setParam("agent", selected?.id)}
-        roomId={target.roomId} roomName={targetRoomName}
-        roomsLoaded={target.roomsLoaded} hubOrigin={hubOrigin} />
-      {!phone && <PairingCodeContext.Provider value={pairing}>
-        <LocalAgentSection roomId={target.roomId} hubOrigin={hubOrigin} onManage={() => setManaging(true)} />
-        {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><PairedDevices /></Drawer>}
-      </PairingCodeContext.Provider>}
+      <details className="wb-local-detail" open={catalogOpen} onToggle={(event) => setCatalogChoice(event.currentTarget.open)}>
+        <summary style={{ cursor: "pointer" }}>
+          <strong>更多方式：手动配置与已连接助手管理</strong> <small>{catalogHints || "需要手动配置或管理已连接助手时展开"}</small>
+        </summary>
+        <CloudAgentSection selected={preset?.mode === "cloud-agent" ? preset : undefined} onSelect={(selected) => setParam("agent", selected?.id)}
+          roomId={target.roomId} roomName={targetRoomName}
+          roomsLoaded={target.roomsLoaded} hubOrigin={hubOrigin} />
+        {!phone && <PairingCodeContext.Provider value={pairing}>
+          <LocalAgentSection roomId={target.roomId} hubOrigin={hubOrigin} onManage={() => setManaging(true)} />
+          {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><PairedDevices /></Drawer>}
+        </PairingCodeContext.Provider>}
+      </details>
     </div>
   </AppShell>;
 }
