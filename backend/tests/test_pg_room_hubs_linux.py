@@ -3,127 +3,32 @@ import asyncio
 import json
 import os
 import signal
-import socket
-import subprocess
-import sys
-from pathlib import Path
-from types import SimpleNamespace
 from contextlib import asynccontextmanager
 
 import httpx
 import pytest
 import pytest_asyncio
 import websockets
-from sqlalchemy import select, update
+from sqlalchemy import select
 from conftest import engine as isolated_engine, test_session as sessions
-from test_a2a_protocol_v1_linux import actors, message
-from app.a2a.models import A2ATask
-from app.models.agent_task_delivery import AgentTaskDelivery as Delivery
+from test_a2a_protocol_v1_linux import actors
+from pg_harness import dual_hub_processes
 from app.models.room_permission import RoomPermission
-from app.chat import delivery_service as ds
-from app.chat.task_reconciler import CHANNEL
 from app.chat.models import Message
 from app.models.room import Room
-from app.models.room_presence import RoomPresence
 from app.chat.pg_wakeup import PgWakeup, signal_in_transaction
 from datetime import datetime, timezone, timedelta
-# Hub init_db registers these too; fixture teardown must know all created tables.
-import app.agent.models
-import app.knowledge.models
-import app.files.models
-import app.models.room_template
-import app.models.room_permission
-import app.models.analytics
-import app.models.room_share
-import app.models.room_invite
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.skipif(isolated_engine.dialect.name != 'postgresql', reason='isolated PG17 process gate')]
-ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest_asyncio.fixture
 async def chat_hubs(tmp_path, actors):
-    shim = tmp_path / 'chat_hub_test.py'
-    shim.write_text('''import os, asyncio
-from app.main import app
-from app.ws.connection_manager import connection_manager
-from app.a2a.http_protocol import _streams
-from app.core.database import engine
-from contextlib import asynccontextmanager
-original_lifespan=app.router.lifespan_context
-@asynccontextmanager
-async def chat_lifespan(app):
-    async with original_lifespan(app):
-        app.state.room_synchronizer.ttl=3
-        yield
-app.router.lifespan_context=chat_lifespan
-@app.post('/_test/listener/restart')
-async def restart():
-    r=app.state.task_reconciler
-    await r.wakeup.start(r._on_hint,r._on_reconcile)
-    return {'started':True}
-@app.get('/_test/listener')
-async def state():
-    r=app.state.task_reconciler
-    return {'ready':r.listener_ready, 'pid':r.wakeup._connection.get_server_pid() if r.wakeup._connection else None, 'streams':sum(_streams.values()), 'pool':engine.pool.checkedout()}
-@app.post('/_test/listener/off')
-async def offline():
-    await app.state.task_reconciler.wakeup.stop()
-    return {'stopped':True}
-if os.environ.get('TEST_CRASH_AFTER_COMMIT'):
-    original=connection_manager.broadcast
-    async def broadcast(channel, payload):
-        if payload.get('type') == 'message':
-            os._exit(91)
-        await original(channel,payload)
-    connection_manager.broadcast=broadcast
-''')
-    processes = []
-    async def start(crash=False):
-        sock = socket.socket()
-        sock.bind(('127.0.0.1', 0))
-        port = sock.getsockname()[1]
-        env = os.environ.copy()
-        env.update(MAPR_DATABASE_URL=isolated_engine.url.render_as_string(hide_password=False),
-                   PYTHONPATH=str(tmp_path)+':'+str(ROOT / 'backend')+':'+str(ROOT), PYTHONDONTWRITEBYTECODE='1')
-        if crash:
-            env['TEST_CRASH_AFTER_COMMIT'] = '1'
-        log = open(tmp_path / f'hub-{len(processes)}.log', 'wb')
-        proc = subprocess.Popen([sys.executable, '-m', 'uvicorn', 'chat_hub_test:app', '--fd', str(sock.fileno()),
-            '--no-access-log', '--log-level', 'warning', '--ws', 'websockets-sansio'], env=env, cwd=tmp_path,
-            pass_fds=(sock.fileno(),), stdout=log, stderr=log, start_new_session=True)
-        sock.close()
-        processes.append((proc, log))
-        url = f'http://127.0.0.1:{port}'
-        async with httpx.AsyncClient(trust_env=False) as client:
-            async with asyncio.timeout(10):
-                while True:
-                    assert proc.poll() is None, (tmp_path / f'hub-{len(processes)-1}.log').read_text()
-                    try:
-                        if (await client.get(url + '/health')).status_code == 200:
-                            break
-                    except httpx.TransportError:
-                        pass
-                    await asyncio.sleep(.05)
-        return SimpleNamespace(url=url, ws=f'ws://127.0.0.1:{port}', proc=proc)
-    try:
-        yield SimpleNamespace(a=await start(), b=await start(), start=start, actors=actors)
-    finally:
-        # Only PIDs/groups started by this fixture; never search/kill other services.
-        errors = []
-        for proc, log in processes:
-            if proc.poll() is None:
-                os.killpg(proc.pid, signal.SIGTERM)
-                try:
-                    await asyncio.to_thread(proc.wait, 6)
-                except subprocess.TimeoutExpired:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                    await asyncio.to_thread(proc.wait, 3)
-                    errors.append(proc.pid)
-            log.close()
-        (tmp_path / 'cleanup.json').write_text(json.dumps({'pids':[p.pid for p,_ in processes],
-            'exit_codes':[p.returncode for p,_ in processes], 'forced': errors}))
-        assert not errors, f'Hub shutdown stalled: {errors}'
+    extra_env = {'TEST_ROOM_FAST_TTL': '1', 'TEST_LISTENER_RESTART': '1'}
+    async with dual_hub_processes(
+        tmp_path, actors, crash_type='message', extra_env=extra_env
+    ) as launched:
+        yield launched
 
 
 @asynccontextmanager
@@ -389,7 +294,6 @@ async def test_join_kick_presence_changes_are_global_and_authorized(chat_hubs, a
 
 
 async def test_real_access_token_expiry_and_invalid_room_cursor_close_safely(chat_hubs, actors):
-    from app.core.security import create_access_token
     import base64, hmac, hashlib
     from app.config import get_settings
     settings=get_settings()

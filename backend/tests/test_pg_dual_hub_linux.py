@@ -1,13 +1,7 @@
 """Opt-in real loopback dual-worker gate; only dedicated *_test PostgreSQL DBs."""
 import asyncio
 import json
-import os
 import signal
-import socket
-import subprocess
-import sys
-from pathlib import Path
-from types import SimpleNamespace
 from contextlib import asynccontextmanager
 
 import httpx
@@ -17,109 +11,26 @@ import websockets
 from sqlalchemy import select, update
 from conftest import engine as isolated_engine, test_session as sessions
 from test_a2a_protocol_v1_linux import actors, message
+from pg_harness import dual_hub_processes
 from app.a2a.models import A2ATask
 from app.models.agent_task_delivery import AgentTaskDelivery as Delivery
 from app.models.room_permission import RoomPermission
 from app.chat import delivery_service as ds
-from app.chat.task_reconciler import CHANNEL
-# Hub init_db registers these too; fixture teardown must know all created tables.
-import app.agent.models
-import app.knowledge.models
-import app.files.models
-import app.models.room_template
-import app.models.room_permission
-import app.models.analytics
-import app.models.room_share
-import app.models.room_invite
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.skipif(isolated_engine.dialect.name != 'postgresql', reason='isolated PG17 process gate')]
-ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest_asyncio.fixture
 async def hubs(tmp_path, actors, request):
-    shim = tmp_path / 'hub_test.py'
-    shim.write_text('''import os, asyncio
-from app.main import app
-from app.ws.connection_manager import connection_manager
-from app.a2a.http_protocol import _streams
-from app.a2a import http_protocol
-from app.a2a.sse_global_quota import SSEGlobalQuota
-from app.core.database import engine
-if os.environ.get('TEST_SSE_FAST_POLICY'):
-    http_protocol.quota_policy = SSEGlobalQuota(lease_seconds=2, renew_seconds=.3)
-    from contextlib import asynccontextmanager
-    original_lifespan = app.router.lifespan_context
-    @asynccontextmanager
-    async def fast_lifespan(app):
-        async with original_lifespan(app):
-            app.state.sse_quota_sweeper.interval = .1
-            yield
-    app.router.lifespan_context = fast_lifespan
-@app.get('/_test/listener')
-async def state():
-    r=app.state.task_reconciler
-    return {'ready':r.listener_ready, 'pid':r.wakeup._connection.get_server_pid() if r.wakeup._connection else None, 'streams':sum(_streams.values()), 'pool':engine.pool.checkedout()}
-@app.post('/_test/listener/off')
-async def offline():
-    await app.state.task_reconciler.wakeup.stop()
-    return {'stopped':True}
-if os.environ.get('TEST_CRASH_AFTER_COMMIT'):
-    original=connection_manager.broadcast
-    async def broadcast(channel, payload):
-        if payload.get('type') == 'agent_task':
-            os._exit(91)
-        await original(channel,payload)
-    connection_manager.broadcast=broadcast
-''')
-    processes = []
-    async def start(crash=False):
-        sock = socket.socket()
-        sock.bind(('127.0.0.1', 0))
-        port = sock.getsockname()[1]
-        env = os.environ.copy()
-        env.update(MAPR_DATABASE_URL=isolated_engine.url.render_as_string(hide_password=False),
-                   PYTHONPATH=str(tmp_path)+':'+str(ROOT / 'backend')+':'+str(ROOT), PYTHONDONTWRITEBYTECODE='1')
-        if getattr(request, 'param', None) == 'fast_sse':
-            env['TEST_SSE_FAST_POLICY'] = '1'
-        if crash:
-            env['TEST_CRASH_AFTER_COMMIT'] = '1'
-        log = open(tmp_path / f'hub-{len(processes)}.log', 'wb')
-        proc = subprocess.Popen([sys.executable, '-m', 'uvicorn', 'hub_test:app', '--fd', str(sock.fileno()),
-            '--no-access-log', '--log-level', 'warning', '--ws', 'websockets-sansio'], env=env, cwd=tmp_path,
-            pass_fds=(sock.fileno(),), stdout=log, stderr=log, start_new_session=True)
-        sock.close()
-        processes.append((proc, log))
-        url = f'http://127.0.0.1:{port}'
-        async with httpx.AsyncClient(trust_env=False) as client:
-            async with asyncio.timeout(10):
-                while True:
-                    assert proc.poll() is None, (tmp_path / f'hub-{len(processes)-1}.log').read_text()
-                    try:
-                        if (await client.get(url + '/health')).status_code == 200:
-                            break
-                    except httpx.TransportError:
-                        pass
-                    await asyncio.sleep(.05)
-        return SimpleNamespace(url=url, ws=f'ws://127.0.0.1:{port}', proc=proc)
-    try:
-        yield SimpleNamespace(a=await start(), b=await start(), start=start, actors=actors)
-    finally:
-        # Only PIDs/groups started by this fixture; never search/kill other services.
-        errors = []
-        for proc, log in processes:
-            if proc.poll() is None:
-                os.killpg(proc.pid, signal.SIGTERM)
-                try:
-                    await asyncio.to_thread(proc.wait, 6)
-                except subprocess.TimeoutExpired:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                    await asyncio.to_thread(proc.wait, 3)
-                    errors.append(proc.pid)
-            log.close()
-        (tmp_path / 'cleanup.json').write_text(json.dumps({'pids':[p.pid for p,_ in processes],
-            'exit_codes':[p.returncode for p,_ in processes], 'forced': errors}))
-        assert not errors, f'Hub shutdown stalled: {errors}'
+    extra_env = (
+        {'TEST_SSE_FAST_POLICY': '1'}
+        if getattr(request, 'param', None) == 'fast_sse'
+        else None
+    )
+    async with dual_hub_processes(
+        tmp_path, actors, crash_type='agent_task', extra_env=extra_env
+    ) as launched:
+        yield launched
 
 
 @asynccontextmanager
