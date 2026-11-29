@@ -32,6 +32,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           const has = (sub: string) => id.indexOf(sub) !== -1;
+          if (has("\u0000vite/preload-helper.js")) return "vite-runtime";
           if (has("@xmtp/")) return undefined;
           if (!has("node_modules")) return undefined;
           if (
