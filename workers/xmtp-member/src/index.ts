@@ -461,12 +461,20 @@ export async function startMember(): Promise<void> {
   const approveWithWorkState = async (id: string) => {
     const wasPending = queue.get(id)?.status === "pending";
     if (wasPending) emitSeatWorkState("working");
+    const executionBlocked = () => {
+      const item = queue.get(id);
+      return item?.status === "uncertain" || item?.result_status === "failed" || item?.result_summary === "auth_required";
+    };
     try {
       const result = await approveConsent(id, actionDeps);
-      if (wasPending) emitSeatWorkState(result.ok ? (consentWorkState() ?? "needs_review") : "blocked");
+      if (wasPending) {
+        emitSeatWorkState(
+          result.ok && !executionBlocked() ? (consentWorkState() ?? "needs_review") : (consentWorkState() ?? "blocked")
+        );
+      }
       return result;
     } catch (err) {
-      if (wasPending) emitSeatWorkState("blocked");
+      if (wasPending) emitSeatWorkState(consentWorkState() ?? "blocked");
       throw err;
     }
   };
