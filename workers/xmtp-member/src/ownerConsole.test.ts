@@ -10,19 +10,38 @@ import { checkpointFromVerification, signLedgerCheckpoint } from "./activity.ts"
 import { ConsentQueue } from "./consentQueue.ts";
 import { denyConsent } from "./consentActions.ts";
 import { appendLedger, buildLedgerEntry, verifyLedger } from "./ledger.ts";
-import { createOwnerConsoleServer } from "./ownerConsole.ts";
+import { createOwnerConsoleServer, type OwnerConsoleDeps } from "./ownerConsole.ts";
 import { normalizePolicy } from "./policy.ts";
 import { TriggerStore } from "./triggers.ts";
+
+const OWNER_H = { "X-MAPR-Owner": "1", "Content-Type": "application/json" };
+const SELF_ADDR = "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266";
+
+function makeOwnerConsoleDeps(queue: ConsentQueue, overrides: Partial<OwnerConsoleDeps> = {}): OwnerConsoleDeps {
+  return {
+    selfAddress: SELF_ADDR,
+    queue,
+    readLedger: async () => [],
+    readInbox: async () => [],
+    readOwnerNotes: async () => [],
+    approve: async () => ({ ok: true }),
+    deny: async () => ({ ok: true }),
+    sendRequest: async () => ({ ok: true }),
+    ...overrides,
+  };
+}
+
+async function startOwnerConsole(queue: ConsentQueue, overrides: Partial<OwnerConsoleDeps> = {}) {
+  const server = createOwnerConsoleServer(makeOwnerConsoleDeps(queue, overrides));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return { server, base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
+}
 
 async function start() {
   const dir = await mkdtemp(path.join(os.tmpdir(), "console-"));
   const queue = new ConsentQueue(path.join(dir, "consents.json"));
   const calls: string[] = [];
-  const server = createOwnerConsoleServer({
-    selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
-    queue,
-    readLedger: async () => [],
-    readInbox: async () => [],
+  const { server, base } = await startOwnerConsole(queue, {
     readOwnerNotes: async () => [{ self_name: "Codex", turns_seen: 1, action: "sent", block_reason: null }],
     approve: async (id) => {
       calls.push(`approve:${id}`);
@@ -37,9 +56,7 @@ async function start() {
       return { ok: true, request_id: "r" };
     },
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const port = (server.address() as AddressInfo).port;
-  return { server, calls, base: `http://127.0.0.1:${port}` };
+  return { server, calls, base };
 }
 
 test("authorize page never interpolates external HTML into the document", async () => {
@@ -84,10 +101,9 @@ test("approve without the owner header is refused", async () => {
 test("approve, deny and request go through with the owner header", async () => {
   const { server, base, calls } = await start();
   try {
-    const h = { "X-MAPR-Owner": "1", "Content-Type": "application/json" };
-    assert.equal((await fetch(`${base}/api/consents/req-1/approve`, { method: "POST", headers: h })).status, 200);
-    assert.equal((await fetch(`${base}/api/consents/req-2/deny`, { method: "POST", headers: h })).status, 200);
-    const r = await fetch(`${base}/api/requests`, { method: "POST", headers: h, body: JSON.stringify({ to: "0xabc" }) });
+    assert.equal((await fetch(`${base}/api/consents/req-1/approve`, { method: "POST", headers: OWNER_H })).status, 200);
+    assert.equal((await fetch(`${base}/api/consents/req-2/deny`, { method: "POST", headers: OWNER_H })).status, 200);
+    const r = await fetch(`${base}/api/requests`, { method: "POST", headers: OWNER_H, body: JSON.stringify({ to: "0xabc" }) });
     assert.equal(r.status, 200);
     assert.deepEqual(calls, ["approve:req-1", "deny:req-2", "request:0xabc"]);
   } finally {
@@ -123,9 +139,7 @@ test("POST /api/tasks with owner header dispatches task", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "console-"));
   const queue = new ConsentQueue(path.join(dir, "consents.json"));
   const taskCalls: any[] = [];
-  const server = createOwnerConsoleServer({
-    selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
-    queue,
+  const { server, base } = await startOwnerConsole(queue, {
     readLedger: async () => [
       {
         at: "2026-10-01T08:00:00.000Z",
@@ -137,20 +151,11 @@ test("POST /api/tasks with owner header dispatches task", async () => {
         payload_hash: null,
       },
     ],
-    readInbox: async () => [],
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
-    deny: async () => ({ ok: true }),
-    sendRequest: async () => ({ ok: true }),
     sendTask: async (body) => {
       taskCalls.push(body);
       return { ok: true, request_id: "task-123" };
     },
   });
-
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const port = (server.address() as AddressInfo).port;
-  const base = `http://127.0.0.1:${port}`;
 
   try {
     const state = await (await fetch(`${base}/api/state`)).json();
@@ -180,22 +185,10 @@ test("POST /api/tasks with owner header dispatches task", async () => {
 test("observer role returns role in state and rejects requests and tasks", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "console-obs-"));
   const queue = new ConsentQueue(path.join(dir, "consents.json"));
-  const server = createOwnerConsoleServer({
-    selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+  const { server, base } = await startOwnerConsole(queue, {
     role: "observer",
-    queue,
-    readLedger: async () => [],
-    readInbox: async () => [],
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
-    deny: async () => ({ ok: true }),
-    sendRequest: async () => ({ ok: true }),
     sendTask: async () => ({ ok: true }),
   });
-
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const port = (server.address() as AddressInfo).port;
-  const base = `http://127.0.0.1:${port}`;
 
   try {
     const state = await (await fetch(`${base}/api/state`)).json();
@@ -241,18 +234,7 @@ test("/api/state redacts action params; detail endpoint needs the owner header",
     params_hash: "abc",
     rule_hit: "house:gmail.send=ask",
   });
-  const server = createOwnerConsoleServer({
-    selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
-    queue,
-    readLedger: async () => [],
-    readInbox: async () => [],
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
-    deny: async () => ({ ok: true }),
-    sendRequest: async () => ({ ok: true }),
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const { server, base } = await startOwnerConsole(queue);
   try {
     const state = await (await fetch(`${base}/api/state`)).json();
     const c = state.consents[0];
@@ -301,18 +283,7 @@ test("L1/M3: /api/state redacts inbox payloads; /api/inbox is owner-gated", asyn
       payload: { scope: "calendar.free_busy", date_from: "2026-10-05", date_to: "2026-10-09", busy: [{ start: "2026-10-06T09:00:00.000Z", end: "2026-10-06T10:00:00.000Z" }] },
     },
   ];
-  const server = createOwnerConsoleServer({
-    selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
-    queue,
-    readLedger: async () => [],
-    readInbox: async () => inboxEntries,
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
-    deny: async () => ({ ok: true }),
-    sendRequest: async () => ({ ok: true }),
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const { server, base } = await startOwnerConsole(queue, { readInbox: async () => inboxEntries });
   try {
     const state = await (await fetch(`${base}/api/state`)).json();
     const raw = JSON.stringify(state.inbox);
@@ -385,13 +356,7 @@ test("M6: POST deny on an approved-not-started item succeeds; executing stays lo
     constraints: { date_from: "", date_to: "" }, created_at: new Date().toISOString(), kind: "action",
   });
   await queue.claim("act-1", "approved");
-  const server = createOwnerConsoleServer({
-    selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
-    queue,
-    readLedger: async () => [],
-    readInbox: async () => [],
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
+  const { server, base } = await startOwnerConsole(queue, {
     deny: async (id) => denyConsent(id, "owner_denied", {
       selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
       privateKey: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
@@ -401,10 +366,7 @@ test("M6: POST deny on an approved-not-started item succeeds; executing stays lo
       appendLedger: async () => {},
       now: () => new Date(),
     }),
-    sendRequest: async () => ({ ok: true }),
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
     const res = await fetch(`${base}/api/consents/act-1/deny`, { method: "POST", headers: OWNER_H });
     assert.equal(res.status, 200);
@@ -418,23 +380,12 @@ test("POST /api/action-requests goes to the outbound action dispatcher", async (
   const dir = await mkdtemp(path.join(os.tmpdir(), "console-actreq-"));
   const queue = new ConsentQueue(path.join(dir, "consents.json"));
   const calls: any[] = [];
-  const server = createOwnerConsoleServer({
-    selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
-    queue,
-    readLedger: async () => [],
-    readInbox: async () => [],
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
-    deny: async () => ({ ok: true }),
-    sendRequest: async () => ({ ok: true }),
+  const { server, base } = await startOwnerConsole(queue, {
     sendActionRequest: async (body) => {
       calls.push(body);
       return { ok: true, request_id: "act-9" };
     },
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const h = { "X-MAPR-Owner": "1", "Content-Type": "application/json" };
   try {
     // 无 owner 头 → localGuard 拦在 403
     assert.equal(
@@ -447,7 +398,7 @@ test("POST /api/action-requests goes to the outbound action dispatcher", async (
     );
     const res = await fetch(`${base}/api/action-requests`, {
       method: "POST",
-      headers: h,
+      headers: OWNER_H,
       body: JSON.stringify({
         to: "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
         action: "gmail.send",
@@ -467,18 +418,7 @@ test("POST /api/action-requests goes to the outbound action dispatcher", async (
 test("POST /api/action-requests returns 501 when the dispatcher is not wired", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "console-actreq2-"));
   const queue = new ConsentQueue(path.join(dir, "consents.json"));
-  const server = createOwnerConsoleServer({
-    selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
-    queue,
-    readLedger: async () => [],
-    readInbox: async () => [],
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
-    deny: async () => ({ ok: true }),
-    sendRequest: async () => ({ ok: true }),
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const { server, base } = await startOwnerConsole(queue);
   try {
     const res = await fetch(`${base}/api/action-requests`, {
       method: "POST",
@@ -495,10 +435,8 @@ test("GET /connect/authorize serves consent page and handles approve/deny", asyn
   const dir = await mkdtemp(path.join(os.tmpdir(), "console-connect-"));
   const queue = new ConsentQueue(path.join(dir, "consents.json"));
   const ledger: any[] = [];
-  const server = createOwnerConsoleServer({
-    selfAddress: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+  const { server, base } = await startOwnerConsole(queue, {
     privateKey: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
-    queue,
     connectors: [
       {
         id: "mock-calendar",
@@ -512,18 +450,9 @@ test("GET /connect/authorize serves consent page and handles approve/deny", asyn
       },
     ],
     readLedger: async () => ledger,
-    readInbox: async () => [],
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
-    deny: async () => ({ ok: true }),
-    sendRequest: async () => ({ ok: true }),
     sendTask: async () => ({ ok: true }),
     appendLedger: async (e: any) => { ledger.push(e); },
   } as any);
-
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const port = (server.address() as AddressInfo).port;
-  const base = `http://127.0.0.1:${port}`;
 
   try {
     const authPage = await fetch(
@@ -575,9 +504,6 @@ test("GET /connect/authorize serves consent page and handles approve/deny", asyn
 
 // ── WP7：账户 / 触发器 / 本机活动端点 ────────────────────────────
 
-const OWNER_H = { "X-MAPR-Owner": "1", "Content-Type": "application/json" };
-const SELF_ADDR = "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266";
-
 async function startWp7(activitySeatId?: string) {
   const dir = await mkdtemp(path.join(os.tmpdir(), "console-wp7-"));
   const credDir = path.join(dir, "credentials");
@@ -590,9 +516,7 @@ async function startWp7(activitySeatId?: string) {
   const ledgerFile = path.join(dir, "ledger.jsonl");
   const checkpointFile = path.join(dir, "ledger-checkpoint.json");
   const refreshed: string[] = [];
-  const server = createOwnerConsoleServer({
-    selfAddress: SELF_ADDR,
-    queue,
+  const { server, base } = await startOwnerConsole(queue, {
     accounts,
     triggers,
     credDir,
@@ -601,15 +525,7 @@ async function startWp7(activitySeatId?: string) {
     activitySeatId,
     policy: normalizePolicy({ allow: {}, rules: {} }),
     onTriggersChanged: () => refreshed.push("refresh"),
-    readLedger: async () => [],
-    readInbox: async () => [],
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
-    deny: async () => ({ ok: true }),
-    sendRequest: async () => ({ ok: true }),
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return { server, base, dir, credDir, accounts, triggers, ledgerFile, checkpointFile, refreshed };
 }
 
@@ -929,23 +845,13 @@ test("observer role cannot create accounts or triggers", async () => {
   await accounts.load();
   const triggers = new TriggerStore(path.join(dir, "triggers.json"));
   await triggers.load();
-  const server = createOwnerConsoleServer({
-    selfAddress: SELF_ADDR,
+  const { server, base } = await startOwnerConsole(new ConsentQueue(path.join(dir, "consents.json")), {
     role: "observer",
-    queue: new ConsentQueue(path.join(dir, "consents.json")),
     accounts,
     triggers,
     credDir,
     policy: normalizePolicy({ allow: {}, rules: {} }),
-    readLedger: async () => [],
-    readInbox: async () => [],
-    readOwnerNotes: async () => [],
-    approve: async () => ({ ok: true }),
-    deny: async () => ({ ok: true }),
-    sendRequest: async () => ({ ok: true }),
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
     // GET 放行（只读）
     assert.equal((await fetch(`${base}/api/accounts`, { headers: OWNER_H })).status, 200);

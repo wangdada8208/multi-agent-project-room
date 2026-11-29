@@ -128,5 +128,3 @@ export function httpModelEngine(
     },
   };
 }
-
-export const openaiCompatibleEngine = openAiCompatibleEngine;
