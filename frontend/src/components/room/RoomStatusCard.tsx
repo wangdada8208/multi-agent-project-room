@@ -11,13 +11,15 @@ const labels = {
   notInGroup: ["这台设备还看不到房间里的加密聊天", "请向房主索取邀请链接，或把这台设备的入场地址发给房主。"],
 };
 
-export function RoomStatusCard({ view, address, roomId, accepted, binding, canBind, onUnlock, onBind, onReconnect, onRetryInvite, onInvite, starters, onStarter }: {
+export function RoomStatusCard({ view, address, roomId, accepted, binding, canBind, isOwner, hasOtherMembers, onUnlock, onBind, onReconnect, onRetryInvite, onInvite, starters, onStarter }: {
   view: RoomStatusView;
   address: string;
   roomId: string;
   accepted: boolean;
   binding: boolean;
   canBind: boolean;
+  isOwner: boolean;
+  hasOtherMembers: boolean;
   onUnlock: (key: string) => void;
   onBind: () => void;
   onReconnect: () => void;
@@ -26,6 +28,8 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
   starters: string[];
   onStarter?: (text: string) => void;
 }) {
+  const addressDetails = address ? <details><summary>我的入场地址（技术信息）</summary><code>{address}</code> <CopyButton text={address} label="复制我的加密地址" /></details> : null;
+
   switch (view.kind) {
     case "locked":
       return <div className="wb-unlock">
@@ -55,13 +59,33 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
       </section>;
     case "awaitingApproval":
     case "awaitingAdd":
-    case "notInGroup":
       return <section className="wb-status">
         <LockKeyhole size={24} />
         <strong>{labels[view.kind][0]}</strong>
         <p>{labels[view.kind][1]}</p>
-        {view.kind === "notInGroup" && <Button size="sm" variant="secondary" onClick={onReconnect}>重新检查入群</Button>}
-        {address && <details><summary>我的入场地址（技术信息）</summary><code>{address}</code> <CopyButton text={address} label="复制我的加密地址" /></details>}
+        {addressDetails}
+      </section>;
+    case "notInGroup":
+      if (isOwner) {
+        return <section className="wb-status">
+          <LockKeyhole size={24} />
+          <strong>这台设备的钥匙已更换，暂时无法解密原来的对话</strong>
+          <p>如果你还有另一台已解锁的电脑或手机，先在这台设备的成员页绑定新入场地址；绑定后，用那台设备打开本房间即可自动把这台设备加回群。</p>
+          {!hasOtherMembers && <p>这个房间目前只有你一名成员。</p>}
+          <p>如果没有其他已解锁设备，原有加密对话无法恢复。你可以新建一个房间继续。</p>
+          <div className="wb-actions">
+            <Button size="sm" variant="secondary" onClick={onReconnect}>重新检查入群</Button>
+            <Link className="ui-button ui-button--primary ui-button--sm" to="/home">新建一个房间</Link>
+          </div>
+          {addressDetails}
+        </section>;
+      }
+      return <section className="wb-status">
+        <LockKeyhole size={24} />
+        <strong>{labels.notInGroup[0]}</strong>
+        <p>{labels.notInGroup[1]}</p>
+        <Button size="sm" variant="secondary" onClick={onReconnect}>重新检查入群</Button>
+        {addressDetails}
       </section>;
     case "inviteError":
     case "error": {

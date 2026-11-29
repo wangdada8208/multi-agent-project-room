@@ -202,6 +202,17 @@ describe("room security and state integration", () => {
     expect([...card?.querySelectorAll("button") ?? []].some((button) => button.textContent === "刷新查看是否已通过")).toBe(true);
   });
 
+  it("passes owner recovery context so a sole owner outside the group gets a new-room exit", async () => {
+    await renderRoom();
+    await unlock();
+    await advance();
+
+    expect(container.textContent).toContain("这台设备的钥匙已更换，暂时无法解密原来的对话");
+    expect(container.textContent).not.toContain("请向房主索取邀请链接");
+    const newRoom = [...container.querySelectorAll("a")].find((link) => link.textContent === "新建一个房间");
+    expect(newRoom?.getAttribute("href")).toBe("/home");
+  });
+
   it("sends one signed nonce after acceptance, shows one pending card and keeps the in-memory unlock across room exits", async () => {
     roomRole = "member";
     await renderRoom("/rooms/room?invite=sample-invite");

@@ -100,14 +100,16 @@ describe("XmtpUnlock", () => {
     expect(onUnlock).not.toHaveBeenCalled();
   });
 
-  it("creates the vault only after matching confirmation and remembers this browser session after explicit opt-in", async () => {
+  it("creates the vault only after matching confirmation and remembers only this tab after explicit opt-in", async () => {
     await act(async () => {
       setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
       setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
     });
     const keepUnlocked = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
     expect(keepUnlocked?.checked).toBe(false);
-    expect(host.textContent).toContain("本次浏览器会话保持打开");
+    expect(host.textContent).toContain("本标签页内保持打开（关闭此标签页后自动上锁）");
+    expect(host.textContent).toContain("刷新本页不用重输口令；新开标签页或退出登录需要重新解锁。");
+    expect(host.textContent).not.toContain("本次浏览器会话保持打开");
     await act(async () => keepUnlocked?.click());
 
     await act(async () => buttonByText(host, "保存并进入").click());
@@ -158,7 +160,7 @@ describe("XmtpUnlock", () => {
     expect(onUnlock).not.toHaveBeenCalled();
   });
 
-  it("requires a second confirmation before resetting the local identity and returns to creation", async () => {
+  it("gates the destructive reset behind the exact high-risk confirmation word", async () => {
     act(() => root.unmount());
     await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
     sessionStorage.setItem(SESSION_UNLOCK_STORAGE_KEY, sampleKey);
@@ -168,8 +170,22 @@ describe("XmtpUnlock", () => {
     });
 
     await act(async () => buttonByText(host, "忘记口令？重设这把房间锁").click());
-    expect(host.textContent).toContain("以前的加密聊天将无法再打开");
-    expect(host.textContent).toContain("账号登录不受影响");
+    expect(host.textContent).toContain("高危操作：重设这把房间锁？");
+    expect(host.textContent).toContain("重设后，这台设备上旧的加密聊天记录无法找回。");
+    expect(host.textContent).toContain("如果你是房间里唯一成员且没有其他已登录设备，重设后将无法重新进入原有加密对话，需要新建一个房间继续。");
+
+    const confirm = buttonByText(host, "确认重设");
+    expect(confirm.disabled).toBe(true);
+    await act(async () => confirm.click());
+    await flush();
+    expect(hasEncryptedVault()).toBe(true);
+
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="输入重设确认"]');
+    if (!input) throw new Error("Missing reset confirmation input");
+    await act(async () => setNativeValue(input, "我明白了"));
+    expect(buttonByText(host, "确认重设").disabled).toBe(true);
+    await act(async () => setNativeValue(input, "重设"));
+    expect(buttonByText(host, "确认重设").disabled).toBe(false);
 
     await act(async () => buttonByText(host, "确认重设").click());
     await flush();
