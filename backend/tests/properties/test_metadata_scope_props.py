@@ -68,26 +68,6 @@ def test_approved_scopes_are_accepted_exactly_when_subset_of_proposed(proposed, 
         assert is_subset
 
 
-_SAFE_KEY = st.text(alphabet="abcdefghij0123456789_-", min_size=1, max_size=12).filter(
-    lambda key: "scope" not in key.lower()
-)
-_JSON_SCALAR = st.one_of(
-    st.none(),
-    st.booleans(),
-    st.integers(min_value=-1000, max_value=1000),
-    st.floats(min_value=-1000, max_value=1000, allow_nan=False, allow_infinity=False),
-    st.text(alphabet="abcXYZ 0123456789_-", max_size=24),
-)
-_JSON_VALUE = st.recursive(
-    _JSON_SCALAR,
-    lambda children: st.one_of(
-        st.lists(children, max_size=4),
-        st.dictionaries(_SAFE_KEY, children, max_size=4),
-    ),
-    max_leaves=24,
-)
-
-
 def _contains_forbidden_token(value) -> bool:
     if isinstance(value, str):
         return scope_is_forbidden(value)
@@ -101,22 +81,35 @@ def _contains_forbidden_token(value) -> bool:
     return False
 
 
-@given(st.dictionaries(_SAFE_KEY, _JSON_VALUE, max_size=5))
+@given(
+    st.fixed_dictionaries(
+        {},
+        optional={
+            "template_key": st.text(alphabet="abcxyz0123456789_-", min_size=1, max_size=16),
+            "house_rules": st.just({"scopes": {}, "notes": []}),
+            "team_config_markdown": st.text(alphabet="abcXYZ 0123456789_-", max_size=24),
+            "default_max_rounds": st.integers(min_value=1, max_value=64),
+            "suggested_scopes": st.lists(_VALID_SCOPE, max_size=4),
+        },
+    )
+)
 @settings(max_examples=35)
-def test_benign_json_metadata_round_trips_without_schema_widening(settings_payload):
+def test_safe_metadata_round_trips_without_schema_widening(settings_payload):
     assume(not _contains_forbidden_token(settings_payload))
     accepted = validate_room_settings_payload(settings_payload)
     assert accepted is settings_payload
     json.dumps(accepted, ensure_ascii=False)
 
 
-@given(_FORBIDDEN_SCOPE, st.integers(min_value=0, max_value=8), st.booleans())
-def test_forbidden_scope_is_rejected_at_any_nesting_depth(forbidden, depth, use_list):
-    value = forbidden
-    for _ in range(depth):
-        value = [value] if use_list else {"nested": value}
+@given(_FORBIDDEN_SCOPE, st.booleans())
+def test_forbidden_scope_is_rejected_in_safe_settings_positions(forbidden, use_house_rules):
+    payload = (
+        {"house_rules": {"scopes": {forbidden: "cannot"}, "notes": []}}
+        if use_house_rules
+        else {"suggested_scopes": [forbidden]}
+    )
     with pytest.raises(HTTPException) as caught:
-        validate_room_settings_payload({"metadata": value})
+        validate_room_settings_payload(payload)
     assert caught.value.status_code == 422
 
 

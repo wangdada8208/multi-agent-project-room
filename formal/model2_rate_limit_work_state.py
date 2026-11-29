@@ -10,9 +10,10 @@ Grounding (real code, commit 2d1bef3):
 - Fallback entries are merged into Redis before a Redis write:
   backend/app/auth/rate_limit.py:516-525, 600, and 635.
 - Work states are only an enum + server-assigned timestamp:
-  backend/app/helper/work_state.py:24-29 and 60-73.  ``idle`` deletes the key:
-  231-235 and 290-311.  Dirty mirror writeback compares only a present remote
-  record, so a deleted idle leaves no tombstone: 238-263.
+  backend/app/helper/work_state.py:24-29 and 61-80.  Explicit ``idle`` is a
+  timestamped tombstone with the same TTL: 133-137 and 324-349.  Dirty mirror
+  writeback compares the server timestamps and adopts the newer record:
+  248-297.
 - The reporter sends exactly ``{"work_state": state}``:
   workers/xmtp-member/src/helper/workStateReporter.ts:105-123.
 """
@@ -91,65 +92,79 @@ def fmt_rate(state: RateState) -> str:
 # ---------------------------------------------------------------------------
 # Seat work-state convergence.  This is the smallest faithful deployment:
 # worker helper process W and owner/web process O are separate Hub processes.
-# Redis is down while both write, then recovers.  ``idle`` is represented by a
-# delete, so it is not a durable tombstone another process can compare against.
+# Redis is down while both write, then recovers.  ``idle`` is a durable,
+# timestamped tombstone, so failover writeback is ordered by causality rather
+# than by process flush order.
 # ---------------------------------------------------------------------------
 
 WorkState = tuple[
     bool,  # worker_dirty_working: W holds dirty working t1 in its mirror
     bool,  # owner_dirty_idle: O holds dirty idle t2 in its mirror
     bool,  # redis_up
-    bool,  # remote_working
+    str,   # remote_state: "empty", "working", or the newer "idle" tombstone
     bool,  # worker_synced
     bool,  # owner_synced
 ]
 
-WORK_INITIAL: WorkState = (False, False, False, False, False, False)
+WORK_INITIAL: WorkState = (False, False, False, "empty", False, False)
 
 
 def work_successors(state: WorkState, *, mutate: bool = False) -> Iterable[tuple[str, WorkState]]:
-    worker_dirty, owner_dirty, redis_up, remote_working, worker_synced, owner_synced = state
+    worker_dirty, owner_dirty, redis_up, remote_state, worker_synced, owner_synced = state
 
     # Causality is fixed: worker's working report starts first, then the owner
     # marks the seat idle.  That is what makes the worker report stale.
-    if not redis_up and not worker_dirty and not worker_synced and not remote_working:
+    if not redis_up and not worker_dirty and not worker_synced and remote_state == "empty":
         yield "worker helper writes working while Redis is down", (
-            True, owner_dirty, redis_up, remote_working, worker_synced, owner_synced,
+            True, owner_dirty, redis_up, remote_state, worker_synced, owner_synced,
         )
     if not redis_up and worker_dirty and not owner_dirty and not owner_synced:
         yield "owner writes the newer explicit idle while Redis is down", (
-            worker_dirty, True, redis_up, remote_working, worker_synced, owner_synced,
+            worker_dirty, True, redis_up, remote_state, worker_synced, owner_synced,
         )
     if not redis_up and owner_dirty:
-        yield "Redis recovers", (worker_dirty, owner_dirty, True, remote_working, worker_synced, owner_synced)
+        yield "Redis recovers", (worker_dirty, owner_dirty, True, remote_state, worker_synced, owner_synced)
 
     if redis_up and owner_dirty and not owner_synced:
-        # Real writeback of idle is DELETE.  It cannot leave a tombstone, so if
-        # no working key is present yet this is a no-op in the shared store.
-        new_remote = remote_working if mutate else False
-        yield "owner process syncs idle by deleting the Redis key", (
-            worker_dirty, False, redis_up, new_remote, worker_synced, True,
-        )
+        if mutate:
+            # Mutation restores the old DELETE representation: no comparable
+            # idle tombstone is left behind for the worker process to see.
+            new_remote = "empty"
+            action = "mutation: owner process syncs idle by deleting the Redis key"
+        else:
+            # The tombstone write is timestamped t2.  It therefore wins even if
+            # the worker's older t1 working entry reached Redis first.
+            new_remote = "idle"
+            action = "owner process syncs the newer idle tombstone"
+        yield action, (worker_dirty, False, redis_up, new_remote, worker_synced, True)
 
     if redis_up and worker_dirty and not worker_synced:
-        # A present newer remote record would win, but deletion means there is
-        # no idle record at all.  The dirty working entry is therefore written.
+        if mutate:
+            new_remote = "working"
+        elif remote_state == "idle":
+            # The newer idle tombstone wins the timestamp comparison, so the
+            # stale working entry is rejected and the remote value is adopted.
+            new_remote = "idle"
+        else:
+            # If the worker flushes first its older entry is visible only until
+            # the newer idle tombstone flush above overwrites it.
+            new_remote = "working"
         yield "worker process syncs its dirty working entry after recovery", (
-            False, owner_dirty, redis_up, True, True, owner_synced,
+            False, owner_dirty, redis_up, new_remote, True, owner_synced,
         )
 
 
 def idle_stays_idle_after_failover(state: WorkState) -> bool:
-    worker_dirty, owner_dirty, redis_up, remote_working, worker_synced, owner_synced = state
+    worker_dirty, owner_dirty, redis_up, remote_state, worker_synced, owner_synced = state
     quiesced = redis_up and worker_synced and owner_synced and not worker_dirty and not owner_dirty
-    return not (quiesced and remote_working)
+    return not (quiesced and remote_state == "working")
 
 
 def fmt_work(state: WorkState) -> str:
-    worker_dirty, owner_dirty, redis_up, remote_working, worker_synced, owner_synced = state
+    worker_dirty, owner_dirty, redis_up, remote_state, worker_synced, owner_synced = state
     return (
         f"workerDirtyWorking={worker_dirty}, ownerDirtyIdle={owner_dirty}, redis={'up' if redis_up else 'down'}, "
-        f"remoteWorking={remote_working}, workerSynced={worker_synced}, ownerSynced={owner_synced}"
+        f"remoteState={remote_state}, workerSynced={worker_synced}, ownerSynced={owner_synced}"
     )
 
 
@@ -181,5 +196,5 @@ def run_checks(*, mutate: bool = False):
         successors=lambda s: work_successors(s, mutate=mutate),
         holds=idle_stays_idle_after_failover,
     )
-    checks.append((work, fmt_work, "counterexample"))
+    checks.append((work, fmt_work, "counterexample" if mutate else "proved"))
     return checks

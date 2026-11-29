@@ -12,12 +12,25 @@ from app.core.database import get_db
 from app.core.eip191 import ACTION_BIND_ADDRESS, normalize_address, require_signed_nonce
 from app.core.security import get_current_user
 from app.helper.models import AgentSeat
+from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.permissions.schemas import RoomPermissionMember, RoomPermissionView
 from app.permissions.service import get_room_permission, require_role
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["permissions"])
+
+
+async def _lock_room_for_owner_transition(db: AsyncSession, room_id: str) -> None:
+    """Serialize owner-count checks and writes per room on PostgreSQL.
+
+    SQLite tests cannot take row locks, but they also do not prove production
+    concurrency; the PostgreSQL-only regression test covers this path.
+    """
+    stmt = select(Room.id).where(Room.id == room_id)
+    if db.get_bind().dialect.name == "postgresql":
+        stmt = stmt.with_for_update()
+    await db.execute(stmt)
 
 
 class InviteRequest(BaseModel):
@@ -120,6 +133,7 @@ async def update_role(
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
 
     if perm.role == "owner" and payload.role != "owner":
+        await _lock_room_for_owner_transition(db, room_id)
         owners_stmt = select(func.count(RoomPermission.id)).where(
             RoomPermission.room_id == room_id, RoomPermission.role == "owner"
         )
@@ -161,6 +175,7 @@ async def remove_member(
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
 
     if perm.role == "owner":
+        await _lock_room_for_owner_transition(db, room_id)
         # Count owners — must keep at least one
         owners_stmt = select(func.count(RoomPermission.id)).where(
             RoomPermission.room_id == room_id, RoomPermission.role == "owner"

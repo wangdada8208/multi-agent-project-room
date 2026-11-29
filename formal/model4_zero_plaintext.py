@@ -20,10 +20,10 @@ Grounding (real code, commit 2d1bef3):
 - Helper work-state POST serializes exactly one field, ``work_state``:
   workers/xmtp-member/src/helper/workStateReporter.ts:105-123; the Hub schema
   also forbids extras at backend/app/helper/work_state.py:36-42.
-- Counterexample surface: ``settings`` is an arbitrary nested dict
-  (backend/app/api/rooms.py:50-53).  Validation checks size, depth and
-  forbidden scope tokens only (109-129), then stores it verbatim (154-157).
-  There is no key allowlist or content-shaped-key rejection.
+- Room ``settings`` is a closed safe-metadata schema
+  (backend/app/api/rooms.py:28-49).  Validation rejects unsupported keys,
+  plaintext-carrying key names at any nesting depth, unsafe value shapes,
+  excessive size/depth and forbidden scope tokens (206-224) before storage.
 """
 from __future__ import annotations
 
@@ -89,9 +89,12 @@ def successors(state: DataState, *, mutate: bool = False, include_settings: bool
         )
 
     if include_settings and not settings_plain:
-        yield "owner writes arbitrary {'content': plaintext} inside settings dict; validation accepts and Hub stores it", (
-            chat, task, filedoc, approval, activity, True, checklist_plain, checklist_cipher, helper_plain, helper_safe,
-        )
+        if mutate:
+            yield "mutation: settings schema guard removed; {'content': plaintext} is accepted and Hub stores it", (
+                chat, task, filedoc, approval, activity, True, checklist_plain, checklist_cipher, helper_plain, helper_safe,
+            )
+        else:
+            yield "owner writes {'content': plaintext} inside settings dict; schema validation rejects it before storage", state
 
 
 def no_plaintext_in_designated_hub_body_surfaces(state: DataState) -> bool:
@@ -131,10 +134,10 @@ def run_checks(*, mutate: bool = False):
         model="zero-plaintext-dataflow",
         invariant="no Hub-writable room metadata field can carry plaintext as a covert channel",
         initial=(INITIAL,),
-        successors=lambda s: successors(s, mutate=False, include_settings=True),
+        successors=lambda s: successors(s, mutate=mutate, include_settings=True),
         holds=no_plaintext_covert_channel_in_hub,
     )
-    checks.append((settings, fmt, "counterexample"))
+    checks.append((settings, fmt, "counterexample" if mutate else "proved"))
 
     local = bfs_check(
         model="zero-plaintext-dataflow",
