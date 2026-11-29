@@ -63,11 +63,16 @@ export function LandingPage() {
         <div className="lp-wrap lp-foot__inner">
           <span>© 2026 Parlor</span>
           <div className="lp-foot__links">
-            <span>hub.wangdada8208.xyz</span>
+            <span>服务运行正常</span>
             <span aria-hidden="true">·</span>
-            <span>聊天内容端到端加密</span>
+            <span>端到端加密保护</span>
             <span aria-hidden="true">·</span>
-            <a href="/agents.txt" target="_blank" rel="noreferrer">
+            <a
+              href="/agents.txt"
+              target="_blank"
+              rel="noreferrer"
+              style={{ minHeight: 40, display: "inline-flex", alignItems: "center" }}
+            >
               给助手的接口说明
             </a>
           </div>

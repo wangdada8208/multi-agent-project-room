@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HubSeatView, SeatViewLocal } from "../../../lib/localHelper";
+import type { PendingRequest } from "../../../lib/domain/pendingRequests";
 import type { SeatWorkStateView } from "../../../lib/seatWorkStates";
 import { MembersTab } from "./MembersTab";
 
@@ -78,16 +79,17 @@ describe("MembersTab assistant response modes and loop guard", () => {
     vi.unstubAllGlobals();
   });
 
-  function render({ seats, locals, actions = makeActions(), seatWorkStates, onMarkWorkIdle, onPrefill }: {
+  function render({ seats, locals, actions = makeActions(), requests = [], seatWorkStates, onMarkWorkIdle, onPrefill }: {
     seats: HubSeatView[];
     locals: SeatViewLocal[];
     actions?: ReturnType<typeof makeActions>;
+    requests?: PendingRequest[];
     seatWorkStates?: ReadonlyMap<string, SeatWorkStateView>;
     onMarkWorkIdle?: (seatId: string) => void;
     onPrefill?: (text: string) => void;
   }) {
     act(() => root.render(<MemoryRouter><MembersTab
-      requests={[]}
+      requests={requests}
       requestActions={{ busy: false, error: "", onDecide: vi.fn() }}
       seats={seats}
       localSeats={locals}
@@ -133,6 +135,33 @@ describe("MembersTab assistant response modes and loop guard", () => {
     expect(watch).toBeDefined();
     await act(async () => watch?.click());
     expect(actions.handleSetResponseMode).toHaveBeenCalledWith(seat, "watch");
+  });
+
+  it("shows the real human applicant identity in the pending approval row", () => {
+    const pendingHuman = {
+      id: "join-real-human",
+      token: "invite-token",
+      kind: "human",
+      status: "pending",
+      redeemer_user_id: "user-2",
+      redeemer_address: null,
+      agent_user_id: null,
+      seat_id: null,
+      approved_scopes: null,
+      decided_by: null,
+      decided_at: null,
+      deny_reason: null,
+      expires_at: null,
+      created_at: "2026-11-28T12:00:00Z",
+      displayName: "协作者",
+      redeemer_display_name: "林小满",
+      redeemer_username: "joiner_lin",
+    };
+    render({ seats: [], locals: [], requests: [pendingHuman] });
+
+    const pendingRow = host.querySelector(".wb-seat--pending");
+    expect(pendingRow?.textContent).toContain("林小满");
+    expect(pendingRow?.textContent).not.toContain("协作者 通过邀请链接");
   });
 
   it("shows the six-turn guard notice and removes it when helper state clears", () => {

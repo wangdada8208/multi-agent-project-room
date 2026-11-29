@@ -161,6 +161,10 @@
   }
 }
 
+@media (max-width: 1023px) {
+  .wb-auth-mode__btn { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wb-auth-form { animation: none; }
 }

@@ -4,6 +4,7 @@ import type { HubSeatView, SeatViewLocal } from "../../../lib/localHelper";
 import type { PendingRequest } from "../../../lib/domain/pendingRequests";
 import type { useSeatActions } from "../../../hooks/room/useSeatActions";
 import type { SeatWorkState, SeatWorkStateView } from "../../../lib/seatWorkStates";
+import { applicantIdentityFrom } from "../../../hooks/useApprovalCenter";
 import { PermissionsPanel, type PermissionsPanelProps } from "../../panels/PermissionsPanel";
 import { AssistantQuickStart } from "../AssistantQuickStart";
 import { Avatar } from "../../ui/Avatar";
@@ -19,6 +20,11 @@ const WORK_STATE_META: Record<Exclude<SeatWorkState, "idle">, { label: string; t
   blocked: { label: "卡住了等你", tone: "warn" },
   needs_review: { label: "做完了等你验收", tone: "ok" },
 };
+
+function pendingRequestDisplayName(request: PendingRequest): string {
+  if (request.kind !== "human") return request.displayName;
+  return applicantIdentityFrom(request).name ?? request.displayName;
+}
 
 function seatStatus(seat: HubSeatView, localSeat: SeatViewLocal | undefined) {
   const paused = Boolean(seat.paused_at || localSeat?.pausedAt);
@@ -127,11 +133,14 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
     <AssistantQuickStart seats={activeSeats} roomId={permissions.roomId} onCommand={onPrefill} />
     {requests.length > 0 && <section>
       <h3>待审批 <span className="workbench-count">{requests.length}</span></h3>
-      {requests.map((request) => <article className="wb-seat wb-seat--pending" key={request.id}>
-        <Avatar name={request.displayName} actor={request.kind === "agent" ? "cloud" : "human"} size="sm" />
-        <div className="wb-seat__info"><strong>{request.displayName} {request.kind === "agent" && <Tag tone="cloud">云端</Tag>}</strong><small>通过邀请链接 · 等待审批</small></div>
-        <RequestActions request={request} {...requestActions} />
-      </article>)}
+      {requests.map((request) => {
+        const displayName = pendingRequestDisplayName(request);
+        return <article className="wb-seat wb-seat--pending" key={request.id}>
+          <Avatar name={displayName} actor={request.kind === "agent" ? "cloud" : "human"} size="sm" />
+          <div className="wb-seat__info"><strong>{displayName} {request.kind === "agent" && <Tag tone="cloud">云端</Tag>}</strong><small>通过邀请链接 · 等待审批</small></div>
+          <RequestActions request={request} {...requestActions} />
+        </article>;
+      })}
     </section>}
     <section>
       <h3>人类成员 <span>{members.length}</span></h3>
