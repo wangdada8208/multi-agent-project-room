@@ -62,11 +62,14 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
   useEffect(() => {
     let timeoutId: number | undefined;
     let idleId: number | undefined;
-    if (typeof window.requestIdleCallback === "function") {
-      idleId = window.requestIdleCallback(() => startPrewarm(), { timeout: 4000 });
-    } else {
-      timeoutId = window.setTimeout(() => startPrewarm(), 2000);
-    }
+    timeoutId = window.setTimeout(() => {
+      timeoutId = undefined;
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(() => startPrewarm(), { timeout: 2500 });
+      } else {
+        startPrewarm();
+      }
+    }, 1200);
     return () => {
       if (idleId !== undefined && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
       if (timeoutId !== undefined) window.clearTimeout(timeoutId);
