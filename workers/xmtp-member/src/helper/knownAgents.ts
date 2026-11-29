@@ -183,8 +183,98 @@ function magpieAgentKey(name: string): string {
   return `magpie:${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
 }
 
+export const AGENT_PROBE_CONCURRENCY = 6;
+
+async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  concurrency: number,
+  mapper: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(concurrency, items.length);
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      for (;;) {
+        const index = nextIndex;
+        nextIndex += 1;
+        if (index >= items.length) return;
+        results[index] = await mapper(items[index], index);
+      }
+    })
+  );
+  return results;
+}
+
+async function detectKnownCliAgent(
+  spec: KnownCliAgent,
+  deps: DetectDeps,
+  platform: NodeJS.Platform
+): Promise<LocalAgent | null> {
+  let binaryPath: string | null = null;
+  for (const name of spec.binaries) {
+    binaryPath = await deps.findOnPath(name);
+    if (binaryPath) break;
+  }
+  if (!binaryPath) return null;
+  const version = (await deps.readVersion(binaryPath, spec.versionArgs)) ?? undefined;
+
+  let loginState: LoginState = "needs-login";
+  for (const marker of spec.loginMarkers) {
+    const markerPath = typeof marker === "string" ? marker : marker.path;
+    const markerMin = typeof marker === "string" ? undefined : marker.minBytes;
+    if (await deps.exists(markerPath, markerMin)) {
+      loginState = "likely-ready";
+      break;
+    }
+  }
+  if (spec.kind === "codex") {
+    let sandboxReady = false;
+    if (platform === "darwin" && deps.hasDarwinSandbox) {
+      sandboxReady = await deps.hasDarwinSandbox();
+    } else if (deps.hasBwrap) {
+      sandboxReady = await deps.hasBwrap();
+    } else if (platform === "linux") {
+      sandboxReady = Boolean(await deps.findOnPath("bwrap"));
+    }
+    if (!sandboxReady) loginState = "unknown";
+  }
+  return {
+    key: spec.key ?? spec.kind,
+    kind: spec.kind,
+    displayName: spec.displayName,
+    source: "detected",
+    binaryPath,
+    version,
+    loginState,
+  };
+}
+
+interface MagpieDetection {
+  rows: ReturnType<typeof parseMagpieLs>;
+  gatewayBaseUrl: string | null;
+}
+
+async function detectMagpie(deps: DetectDeps): Promise<MagpieDetection> {
+  const magpiePath = await deps.findOnPath("magpie");
+  if (!magpiePath || !deps.runLines) return { rows: [], gatewayBaseUrl: null };
+  const rows = parseMagpieLs((await deps.runLines(magpiePath, ["ls"])) ?? []);
+  let gatewayBaseUrl: string | null = null;
+  if (rows.some((r) => r.model !== null) && deps.readJsonFile) {
+    for (const rel of MAGPIE_GATEWAY_JSON_CANDIDATES) {
+      const j = (await deps.readJsonFile(rel)) as { addr?: unknown } | null;
+      const addr = typeof j?.addr === "string" ? j.addr.trim() : "";
+      if (/^127\.|^\[?::1\]?$|^localhost[:.]/i.test(addr)) {
+        gatewayBaseUrl = `http://${addr}/v1`;
+        break;
+      }
+    }
+  }
+  return { rows, gatewayBaseUrl };
+}
+
 /**
- * 探测这台电脑上的全部 Agent：KNOWN_CLI_AGENTS 逐个探测 + Magpie 托管的 Agent + config.manualAgents。
+ * 探测这台电脑上的全部 Agent：KNOWN_CLI_AGENTS 并行探测 + Magpie 托管的 Agent + config.manualAgents。
  * 结果按 KNOWN_CLI_AGENTS 顺序，其次是 Magpie 托管项，手动添加的排在最后。
  * 没装的命令行 Agent 不出现在结果里。
  *
@@ -201,86 +291,37 @@ export async function detectLocalAgents(
   deps: DetectDeps,
   config: Pick<HelperConfig, "manualAgents"> | null
 ): Promise<LocalAgent[]> {
-  const out: LocalAgent[] = [];
   const platform = deps.platform ?? process.platform;
-  for (const spec of KNOWN_CLI_AGENTS) {
-    let binaryPath: string | null = null;
-    for (const name of spec.binaries) {
-      binaryPath = await deps.findOnPath(name);
-      if (binaryPath) break;
-    }
-    if (!binaryPath) continue;
-    const version = (await deps.readVersion(binaryPath, spec.versionArgs)) ?? undefined;
+  const [detected, magpie] = await Promise.all([
+    mapWithConcurrency(KNOWN_CLI_AGENTS, AGENT_PROBE_CONCURRENCY, (spec) =>
+      detectKnownCliAgent(spec, deps, platform)
+    ),
+    detectMagpie(deps),
+  ]);
+  const out = detected.filter((agent): agent is LocalAgent => agent !== null);
 
-    let loginState: LoginState = "needs-login";
-    for (const marker of spec.loginMarkers) {
-      const markerPath = typeof marker === "string" ? marker : marker.path;
-      const markerMin = typeof marker === "string" ? undefined : marker.minBytes;
-      if (await deps.exists(markerPath, markerMin)) {
-        loginState = "likely-ready";
-        break;
+  for (const row of magpie.rows) {
+    const agentKey = MAGPIE_NAME_TO_AGENT_KEY[row.name.toLowerCase()];
+    if (agentKey) {
+      // 被托管的 CLI Agent：模型经 Magpie 写好的配置走网关，不再要求自己的服务商登录态。
+      // 本体已探测到就用本体席位（比纯网关应答能力完整），不再重复发 magpie: 条目。
+      if (row.model !== null) {
+        const a = out.find((x) => x.key === agentKey && x.source === "detected");
+        if (a && a.loginState === "needs-login") a.loginState = "likely-ready";
+        if (a) continue;
       }
     }
-    if (spec.kind === "codex") {
-      let sandboxReady = false;
-      if (platform === "darwin" && deps.hasDarwinSandbox) {
-        sandboxReady = await deps.hasDarwinSandbox();
-      } else if (deps.hasBwrap) {
-        sandboxReady = await deps.hasBwrap();
-      } else if (platform === "linux") {
-        sandboxReady = Boolean(await deps.findOnPath("bwrap"));
-      }
-      if (!sandboxReady) loginState = "unknown";
-    }
+    if (row.model === null || !magpie.gatewayBaseUrl) continue;
     out.push({
-      key: spec.key ?? spec.kind,
-      kind: spec.kind,
-      displayName: spec.displayName,
+      key: magpieAgentKey(row.name),
+      kind: "openai-compatible",
+      displayName: row.name,
       source: "detected",
-      binaryPath,
-      version,
-      loginState,
+      baseUrl: magpie.gatewayBaseUrl,
+      model: row.model,
+      version: row.model,
+      loginState: "likely-ready",
     });
-  }
-
-  // ── Magpie：装了才走；任何一步失败都静默跳过，不影响基本探测。 ──
-  const magpiePath = await deps.findOnPath("magpie");
-  if (magpiePath && deps.runLines) {
-    const rows = parseMagpieLs((await deps.runLines(magpiePath, ["ls"])) ?? []);
-    let gatewayBaseUrl: string | null = null;
-    if (rows.some((r) => r.model !== null) && deps.readJsonFile) {
-      for (const rel of MAGPIE_GATEWAY_JSON_CANDIDATES) {
-        const j = (await deps.readJsonFile(rel)) as { addr?: unknown } | null;
-        const addr = typeof j?.addr === "string" ? j.addr.trim() : "";
-        if (/^127\.|^\[?::1\]?$|^localhost[:.]/i.test(addr)) {
-          gatewayBaseUrl = `http://${addr}/v1`;
-          break;
-        }
-      }
-    }
-    for (const row of rows) {
-      const agentKey = MAGPIE_NAME_TO_AGENT_KEY[row.name.toLowerCase()];
-      if (agentKey) {
-        // 被托管的 CLI Agent：模型经 Magpie 写好的配置走网关，不再要求自己的服务商登录态。
-        // 本体已探测到就用本体席位（比纯网关应答能力完整），不再重复发 magpie: 条目。
-        if (row.model !== null) {
-          const a = out.find((x) => x.key === agentKey && x.source === "detected");
-          if (a && a.loginState === "needs-login") a.loginState = "likely-ready";
-          if (a) continue;
-        }
-      }
-      if (row.model === null || !gatewayBaseUrl) continue;
-      out.push({
-        key: magpieAgentKey(row.name),
-        kind: "openai-compatible",
-        displayName: row.name,
-        source: "detected",
-        baseUrl: gatewayBaseUrl,
-        model: row.model,
-        version: row.model,
-        loginState: "likely-ready",
-      });
-    }
   }
 
   for (const manual of config?.manualAgents ?? []) {
@@ -323,6 +364,7 @@ function runAndCapture(
       child = spawn(binaryPath, args, {
         env: { ...process.env, PATH: searchPath },
         stdio: ["ignore", "pipe", "ignore"],
+        shell: false,
         timeout: timeoutMs,
       });
     } catch {

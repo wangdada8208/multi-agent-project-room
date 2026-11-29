@@ -4,16 +4,8 @@ import { randomBytes } from "node:crypto";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { parseUpArgs, runHelper, DEFAULT_HUB_ORIGIN } from "./helper/up.ts";
-import { defaultPolicy, normalizePolicy, type Policy } from "./policy.ts";
-import { isHardForbiddenScope } from "./rulesEngine.ts";
-import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
-import { runBridgeCommand } from "./bot-bridge.ts";
+import type { Policy } from "./policy.ts";
 import { writeJsonSecure } from "./secureFile.ts";
-import { authorizeMcpSend } from "./mcp.ts";
-import { SEAT_ID_RE } from "./helper/seats.ts";
-import { recordPairingKeys } from "./pairingCredentials.ts";
 
 export interface CliIO {
   stdout: (msg: string) => void;
@@ -239,6 +231,21 @@ export async function joinWithInvite(
 ): Promise<number> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const [
+    { generatePrivateKey, privateKeyToAccount },
+    { joinHubCall, parseInviteInput, signedProof },
+    { recordPairingKeys },
+    { defaultPolicy, normalizePolicy },
+    { isHardForbiddenScope },
+    { DEFAULT_HUB_ORIGIN },
+  ] = await Promise.all([
+    import("viem/accounts"),
+    import("./inviteRegistration.ts"),
+    import("./pairingCredentials.ts"),
+    import("./policy.ts"),
+    import("./rulesEngine.ts"),
+    import("./helper/up.ts"),
+  ]);
 
   const { token, origin } = parseInviteInput(invite);
   const hubOrigin = (
@@ -377,7 +384,10 @@ export async function joinWithInvite(
 
 export async function runCli(args: string[], io: CliIO = { stdout: (m) => console.log(m), stderr: (m) => console.error(m) }): Promise<number> {
   const { args: cliArgs, mode } = splitJsonMode(args);
-  if (cliArgs[0] === "bridge") return runBridgeCommand(cliArgs.slice(1), io);
+  if (cliArgs[0] === "bridge") {
+    const { runBridgeCommand } = await import("./bot-bridge.ts");
+    return runBridgeCommand(cliArgs.slice(1), io);
+  }
   if (cliArgs[0] === "--help" || cliArgs[0] === "-h" || cliArgs[0] === "help") {
     io.stdout(CLI_HELP);
     return 0;
@@ -390,6 +400,7 @@ export async function runCli(args: string[], io: CliIO = { stdout: (m) => consol
 
     if (command === "identity" && subCommand === "create") {
       const dir = flags.dir || ".";
+      const { generatePrivateKey, privateKeyToAccount } = await import("viem/accounts");
       const key = generatePrivateKey();
       const account = privateKeyToAccount(key);
       const dbKey = "0x" + randomBytes(32).toString("hex");
@@ -506,6 +517,7 @@ export async function runCli(args: string[], io: CliIO = { stdout: (m) => consol
 
     if (command === "up") {
       // 本机助手是长驻进程：runHelper 直到收到 SIGINT/SIGTERM 才返回。
+      const { parseUpArgs, runHelper } = await import("./helper/up.ts");
       const options = parseUpArgs(flags, process.env, os.homedir());
       io.stdout(JSON.stringify({ ok: true, helper: "starting", hub: options.hubOrigin, dir: options.rootDir }));
       return await runHelper(options);
@@ -514,6 +526,10 @@ export async function runCli(args: string[], io: CliIO = { stdout: (m) => consol
     if (command === "mcp-approve-send") {
       const root = flags.dir || process.env.MAPR_DIR || path.join(os.homedir(), ".mapr");
       const seat = flags.seat || "";
+      const [{ SEAT_ID_RE }, { authorizeMcpSend }] = await Promise.all([
+        import("./helper/seats.ts"),
+        import("./mcp.ts"),
+      ]);
       if (!SEAT_ID_RE.test(seat) || !flags.room || !flags.text) {
         io.stderr("Usage: mapr mcp-approve-send --seat ID --room ID --text TEXT");
         return 1;

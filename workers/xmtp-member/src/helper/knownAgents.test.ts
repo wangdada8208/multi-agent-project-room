@@ -239,6 +239,52 @@ test("detectLocalAgents：cli-agent 规格表里的 CLI 可被探测并标 kind/
   assert.equal(dsh?.loginState, "needs-login"); // .dsh 不存在
 });
 
+test("detectLocalAgents：8 个 120ms 版本探针按上限并行，不再串行排队", async () => {
+  const binaries = new Set([
+    "claude",
+    "codex",
+    "gemini",
+    "opencode",
+    "qwen",
+    "copilot",
+    "crush",
+    "cursor-agent",
+  ]);
+  const expectedKeys = [
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "opencode",
+    "qwen-code",
+    "copilot-cli",
+    "crush",
+    "cursor-agent",
+  ];
+  let active = 0;
+  let maxActive = 0;
+  const deps: DetectDeps = {
+    platform: "linux",
+    findOnPath: async (bin) => (binaries.has(bin) ? `/fake/bin/${bin}` : null),
+    readVersion: async () => {
+      active += 1;
+      maxActive = Math.max(maxActive, active);
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      active -= 1;
+      return "1.0.0";
+    },
+    exists: async () => false,
+    hasBwrap: async () => true,
+  };
+
+  const started = performance.now();
+  const list = await detectLocalAgents(deps, null);
+  const elapsedMs = performance.now() - started;
+
+  assert.deepEqual(list.map((agent) => agent.key), expectedKeys);
+  assert.equal(maxActive, 6);
+  assert.ok(elapsedMs < 300, `8 probes should finish in about two 120ms waves, got ${elapsedMs.toFixed(1)}ms`);
+});
+
 test("detectLocalAgents：Magpie 托管的 cli-agent 用本体席位，不再重复发网关条目", async () => {
   const deps: DetectDeps = {
     platform: "linux",
@@ -263,4 +309,36 @@ test("detectLocalAgents：Magpie 托管的 cli-agent 用本体席位，不再重
   // 本体已探测到 → 不再发 magpie:dsh 重复条目
   assert.equal(list.find((a) => a.key === "magpie:dsh"), undefined);
   assert.equal(list.find((a) => a.key === "magpie:deepseek-harness"), undefined);
+});
+
+test("defaultDetectDeps readVersion：带 shell 元字符的文件名按字面执行，不经过 shell", async () => {
+  await withTmpHome(async (home) => {
+    const { writeFile, chmod } = await import("node:fs/promises");
+    const probe = path.join(home, "probe;echo shell");
+    await writeFile(probe, "#!/bin/sh\nprintf 'literal-probe-version\\n'\n", "utf8");
+    await chmod(probe, 0o755);
+
+    const { defaultDetectDeps } = await import("./knownAgents.ts");
+    const version = await defaultDetectDeps().readVersion(probe, ["--version"]);
+
+    assert.equal(version, "literal-probe-version");
+  });
+});
+
+test("defaultDetectDeps readVersion：超时探针在 3 秒边界被终止并返回 null", async () => {
+  await withTmpHome(async (home) => {
+    const { writeFile, chmod } = await import("node:fs/promises");
+    const probe = path.join(home, "slow-probe");
+    await writeFile(probe, "#!/bin/sh\nexec sleep 10\n", "utf8");
+    await chmod(probe, 0o755);
+
+    const { defaultDetectDeps } = await import("./knownAgents.ts");
+    const started = performance.now();
+    const version = await defaultDetectDeps().readVersion(probe, ["--version"]);
+    const elapsedMs = performance.now() - started;
+
+    assert.equal(version, null);
+    assert.ok(elapsedMs >= 2_500, `timeout fired too early at ${elapsedMs.toFixed(1)}ms`);
+    assert.ok(elapsedMs < 5_000, `timeout did not bound the probe, elapsed ${elapsedMs.toFixed(1)}ms`);
+  });
 });
