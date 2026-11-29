@@ -112,6 +112,20 @@ const buttons = [...document.querySelectorAll('.lp-nav__primary, .lp-cta .ui-but
       background: style.backgroundColor,
     };
   });
+const mentions = [...document.querySelectorAll('.lp-mention')]
+  .map((element) => {
+    const style = getComputedStyle(element);
+    const background = rgba(style.backgroundColor);
+    const foreground = composite(rgba(style.color), background);
+    return {
+      text: element.textContent.replace(/\s+/g, ' ').trim(),
+      ratio: contrast(foreground, background),
+      color: style.color,
+      background: style.backgroundColor,
+      fontWeight: style.fontWeight,
+      visible: element.checkVisibility(),
+    };
+  });
 return {
   missing:false,
   theme:document.documentElement.dataset.theme||'',
@@ -122,6 +136,7 @@ return {
   clientWidth:document.documentElement.clientWidth,
   innerWidth,
   buttons,
+  mentions,
 };
 })()"""
 
@@ -148,11 +163,14 @@ try:
         result = js(LANDING_MEASURE_JS)
         hero = next((row for row in result.get("buttons", []) if row["kind"] == "hero"), None)
         low_contrast = [row for row in result.get("buttons", []) if row["ratio"] < 4.5]
-        if result.get("missing") or result["theme"] != "dark" or result["background"] != "rgb(9, 10, 9)" or result["pageLuminance"] >= 0.25 or not hero or low_contrast or result["scrollWidth"] > result["clientWidth"] or result["innerWidth"] != width:
-            raise RuntimeError(f"{width}px dark landing failed: " + json.dumps({"result": result, "hero": hero, "lowContrast": low_contrast}, ensure_ascii=False))
+        mentions = result.get("mentions", [])
+        claude_mention = next((row for row in mentions if row["text"] == "@Claude Code"), None)
+        low_mentions = [row for row in mentions if row["ratio"] < 4.5 or not row["visible"]]
+        if result.get("missing") or result["theme"] != "dark" or result["background"] != "rgb(9, 10, 9)" or result["pageLuminance"] >= 0.25 or not hero or low_contrast or not claude_mention or low_mentions or result["scrollWidth"] > result["clientWidth"] or result["innerWidth"] != width:
+            raise RuntimeError(f"{width}px dark landing failed: " + json.dumps({"result": result, "hero": hero, "lowContrast": low_contrast, "claudeMention": claude_mention, "lowMentions": low_mentions}, ensure_ascii=False))
         shot(shot_name)
-        landing_results.append({"width": width, "background": result["background"], "heroContrast": round(hero["ratio"], 2), "primaryCount": len(result["buttons"]), "scrollWidth": result["scrollWidth"], "clientWidth": result["clientWidth"]})
-        emit("dark-landing", "real Chromium dark landing had a dark canvas, WCAG AA primary CTA contrast, and no horizontal overflow", viewport=width, background=result["background"], heroContrast=hero["ratio"], primaryCount=len(result["buttons"]), scrollWidth=result["scrollWidth"])
+        landing_results.append({"width": width, "background": result["background"], "heroContrast": round(hero["ratio"], 2), "primaryCount": len(result["buttons"]), "mentionContrast": round(claude_mention["ratio"], 2), "mentionCount": len(mentions), "scrollWidth": result["scrollWidth"], "clientWidth": result["clientWidth"]})
+        emit("dark-landing", "real Chromium dark landing had a dark canvas, WCAG AA primary CTA and mention-chip contrast, and no horizontal overflow", viewport=width, background=result["background"], heroContrast=hero["ratio"], primaryCount=len(result["buttons"]), mentionContrast=claude_mention["ratio"], mentionCount=len(mentions), scrollWidth=result["scrollWidth"])
     cdp("Emulation.clearDeviceMetricsOverride")
     (proof / "07-dark-landing.json").write_text(json.dumps(landing_results, ensure_ascii=False, indent=2) + "\n")
 

@@ -63,3 +63,8 @@ The driver creates a separate sole-owner room, verifies the current-tab session 
 ## Wave 16A live regression additions
 
 The live driver now proves the exact Wave 15C unlock-help states before submit: unchecked means refresh or closing the tab requires the passphrase again; checked means only the current tab retains the unlock and closing the tab, logout, or manual lock clears it. The rich-text proof uses an actually sent XMTP message, not a component fixture: the DOM must contain a real `<table>`, `<blockquote>`, heading element, and safe `<a>`, while `javascript:` links remain inert. At 390×844 the table wrapper must accept horizontal scrolling and `document`/`body` must not overflow horizontally. The mobile room panel title and accessibility labels must use **房间信息** and must not contain **房间检查器**.
+
+## Wave 16B/17B live regression additions
+
+- Before any room exists, the zero-room `/home` must not render `.wb-home-status`; the cross-room strip is only for accounts with rooms (see feature 08 for the populated-strip assertions).
+- After the owner binding completes, the driver writes a long multi-line synthetic text into the real OS clipboard, focuses the composer, and sends a genuine Ctrl+V keystroke. The send control must leave the disabled `empty` state and reach `ready` within 500ms of the paste, with the textarea capped at its maximum height and internal scrolling. The proof uses `02-paste-send-ready.png` plus the measured activation time in the JSONL; a DOM-level `insertText` is not a paste and does not satisfy this assertion.

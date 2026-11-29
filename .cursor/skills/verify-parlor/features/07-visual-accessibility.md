@@ -33,3 +33,7 @@ The driver first emulates real Chromium dark mode at 1440×900 and 390×844 on `
 ## Wave 16A live regression additions
 
 The landing proof is part of the live browser journey rather than the repository's component test: it uses CDP dark-color-scheme emulation, computed colors, and a WCAG contrast calculation in the same disposable Chromium profile as the rest of the verification run. A page is failing if the hero primary CTA is missing, any visible primary entry control falls below 4.5:1, the landing canvas is not the Wave 15B dark color, or horizontal overflow appears at either width.
+
+## Wave 16B live regression additions
+
+The dark-landing measurement also collects every `.lp-mention` preview chip (including `@Claude Code`) and requires each to be visible with at least WCAG AA 4.5:1 contrast between its computed foreground and chip background at both 1440px and 390px. The measured chip contrast is recorded in `07-dark-landing.json` alongside the CTA measurements.

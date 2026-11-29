@@ -85,6 +85,9 @@ try:
     # The first-run account normally shows the focused onboarding card. Existing accounts use the ordinary action.
     # Wait for the asynchronous rooms query before choosing; the header word 房间 renders first.
     wait(lambda: body_has("用模板开第一个房间") or body_has("新建房间"), "room creation entry", 20)
+    if js("Boolean(document.querySelector('.wb-home-status'))"):
+        raise RuntimeError("zero-room first-run home must not render the cross-room status strip")
+    emit("home-zero-status", "zero-room first-run home did not render the cross-room status strip")
     if body_has("用模板开第一个房间"):
         click_button("用模板开第一个房间")
         emit("onboarding", "zero-room home focuses on one primary template action")
@@ -120,6 +123,36 @@ try:
     wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\\\"输入消息\\\"]'))"), "ready composer")
     emit("encryption", "first unlock opted into session restore; owner automatic group binding completed")
     shot("02-encryption-ready.png")
+
+    wait(lambda: js("(()=>{const b=document.querySelector('button[aria-label=发送]'); return Boolean(b && b.disabled && b.dataset.state === 'empty')})()"), "empty send state before paste", 10)
+    paste_token = "paste-" + token
+    long_paste = ("这是一段用于验证粘贴竞态的长文本 " + paste_token + "\n") * 180
+    try:
+        cdp("Browser.grantPermissions", origin=web, permissions=["clipboardReadWrite", "clipboardSanitizedWrite"])
+    except Exception:
+        pass
+    evalp("navigator.clipboard.writeText(" + json.dumps(long_paste) + ").then(()=>true)")
+    js("document.querySelector('textarea[aria-label=输入消息]').focus()")
+    press_key("v", modifiers=2)
+    activation = evalp("""new Promise((resolve)=>{
+const started=performance.now();
+function check(){
+ const input=document.querySelector('textarea[aria-label=输入消息]');
+ const button=document.querySelector('button[aria-label=发送]');
+ if(input && button && input.value.length>1000 && !button.disabled && button.dataset.state==='ready') {
+   resolve({ms:performance.now()-started,length:input.value.length,state:button.dataset.state,disabled:button.disabled,height:input.getBoundingClientRect().height,overflowY:getComputedStyle(input).overflowY});
+ } else if(performance.now()-started>1200) {
+   resolve({ms:-1,length:input?.value.length||0,state:button?.dataset.state||'',disabled:button?.disabled});
+ } else requestAnimationFrame(check);
+}
+check();
+})""")
+    if activation.get("ms", -1) < 0 or activation["ms"] > 500 or activation["length"] <= 1000:
+        raise RuntimeError("real paste did not activate the send control promptly: " + json.dumps(activation, ensure_ascii=False))
+    shot("02-paste-send-ready.png")
+    emit("paste-send-ready", "real Ctrl+V paste of long text activated the send control within 500ms", activation=activation)
+    set_input('textarea[aria-label=输入消息]', "")
+    wait(lambda: js("(()=>{const b=document.querySelector('button[aria-label=发送]'); return Boolean(b && b.disabled && b.dataset.state === 'empty')})()"), "composer cleared after paste proof", 10)
 
     phone_viewport(True)
     try:

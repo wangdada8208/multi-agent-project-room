@@ -62,3 +62,8 @@ PARLOR_KEEP_HELPER=1 .cursor/skills/verify-parlor/scripts/drive-helper.sh "$PARL
 ```
 
 The guard driver reads the helper directory recorded by feature 03, restarts the recorded helper and resumes the cloud seat through their normal CLI paths, so the peer roster is refreshed before the guard messages, sends six consecutive cloud-assistant messages, requires `agentChain >= 6` and the visible pause notice, then sends one human browser message and requires the guard state and notice to reset. `PARLOR_KEEP_HELPER` is only for this composite verification; an ordinary helper run still terminates its own process.
+
+## Wave 16B/17A live regression additions
+
+- After pairing, the driver calls owner-read `GET /api/detected-assistants` on `127.0.0.1:8790` and requires HTTP 200 with exactly the six catalogued products, the fixed public shape (`id`, `label`, `detected`, `commandName`, `engine`, `summary`), an integer `detected_count`, and no absolute paths, home directories, or environment values anywhere in the payload. The same request carrying a cross-site browser `Origin` must return HTTP 403.
+- Once the helper seat has joined the encrypted group, typing `@` in the room composer must open the mention listbox with an **助手** group containing the seat. Every option row measures at least 44px high in the live layout. ArrowDown must move `aria-activedescendant` and Enter must insert the highlighted assistant mention (not the broadcast **全体** row) and close the picker. Evidence: `03-mention-picker.png` plus measured row heights in the JSONL.
