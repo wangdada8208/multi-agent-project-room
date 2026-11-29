@@ -1045,6 +1045,32 @@ async def agent_register_status(
 
 # ── owner approval queue ──
 
+async def _redemptions_with_redeemer_identity(
+    db: AsyncSession,
+    rows: list[RoomInviteRedemption],
+) -> list[dict]:
+    """Attach only the safe human-readable applicant fields owners need."""
+    redeemer_ids = sorted({row.redeemer_user_id for row in rows if row.redeemer_user_id})
+    identities: dict[str, tuple[str | None, str | None]] = {}
+    if redeemer_ids:
+        result = await db.execute(
+            select(User.id, User.display_name, User.username).where(User.id.in_(redeemer_ids))
+        )
+        identities = {
+            user_id: (display_name, username)
+            for user_id, display_name, username in result.all()
+        }
+
+    serialized = []
+    for row in rows:
+        item = row.to_dict()
+        display_name, username = identities.get(row.redeemer_user_id or "", (None, None))
+        item["redeemer_display_name"] = display_name
+        item["redeemer_username"] = username
+        serialized.append(item)
+    return serialized
+
+
 @router.get("/api/v1/rooms/{room_id}/redemptions")
 async def list_redemptions(
     room_id: str,
@@ -1063,7 +1089,7 @@ async def list_redemptions(
     if status:
         stmt = stmt.where(RoomInviteRedemption.status == status)
     rows = (await db.execute(stmt)).scalars().all()
-    return {"redemptions": [r.to_dict() for r in rows]}
+    return {"redemptions": await _redemptions_with_redeemer_identity(db, rows)}
 
 
 @router.post("/api/v1/rooms/{room_id}/redemptions/{redemption_id}/approve")

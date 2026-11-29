@@ -71,7 +71,11 @@ function ApprovalRow({ item, decidingAction, disabled, leaving, onDecide }: {
       <Avatar actor={item.kind === "agent" ? "cloud" : "human"} name={item.displayName} size="sm" />
       <div className="approval-item__copy">
         <strong>{item.displayName}</strong>
-        <small>{item.actionLabel}{when ? ` · ${when}` : ""}</small>
+        <small>
+          {item.actionLabel}
+          {item.username ? <> · <span className="approval-item__username">@{item.username}</span></> : null}
+          {when ? ` · ${when}` : ""}
+        </small>
         <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
       </div>
       <div className="approval-item__actions">

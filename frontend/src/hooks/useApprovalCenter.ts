@@ -19,9 +19,22 @@ export interface ApprovalCenterItem {
   roomId: string;
   kind: ApprovalRequestKind;
   displayName: string;
+  username: string | null;
   actionLabel: "想加入房间" | "申请接入助手";
   createdAt: string | null;
   redemption: RedemptionView;
+}
+
+export interface RedemptionApplicantFields {
+  redeemer_display_name?: string | null;
+  redeemer_username?: string | null;
+}
+
+export type RedemptionWithApplicantIdentity = RedemptionView & RedemptionApplicantFields;
+
+export interface ApplicantIdentity {
+  name: string | null;
+  username: string | null;
 }
 
 export interface ApprovalCenterGroup {
@@ -33,18 +46,36 @@ function isApprovalRequestKind(kind: string): kind is ApprovalRequestKind {
   return kind === "human" || kind === "agent";
 }
 
+function cleanIdentityText(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const cleaned = value.trim();
+  return cleaned || null;
+}
+
+export function applicantIdentityFrom(redemption: RedemptionView): ApplicantIdentity {
+  const displayName = cleanIdentityText(
+    "redeemer_display_name" in redemption ? redemption.redeemer_display_name : null,
+  );
+  const username = cleanIdentityText(
+    "redeemer_username" in redemption ? redemption.redeemer_username : null,
+  );
+  return { name: displayName ?? username, username };
+}
+
 export function approvalCenterItemFrom(
   redemption: RedemptionView,
   roomId: string,
 ): ApprovalCenterItem | null {
   if (redemption.status !== "pending" || !isApprovalRequestKind(redemption.kind)) return null;
   const rememberedName = redemption.kind === "agent" ? cloudInviteName(redemption.token)?.trim() : "";
-  const displayName = rememberedName || (redemption.kind === "agent" ? "智能助手" : "协作者");
+  const applicant = redemption.kind === "human" ? applicantIdentityFrom(redemption) : null;
+  const displayName = rememberedName || applicant?.name || (redemption.kind === "agent" ? "智能助手" : "协作者");
   return {
     id: redemption.id,
     roomId,
     kind: redemption.kind,
     displayName,
+    username: applicant?.username ?? null,
     actionLabel: redemption.kind === "agent" ? "申请接入助手" : "想加入房间",
     createdAt: redemption.created_at,
     redemption,
