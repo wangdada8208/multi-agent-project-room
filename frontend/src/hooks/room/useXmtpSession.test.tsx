@@ -118,6 +118,7 @@ describe("useXmtpSession", () => {
     expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
     expect(hasUnlockedXmtpKey()).toBe(false);
     expect(latest.draftKeyMaterial).toBeNull();
+    expect(latest.xmtpClient).toBeNull();
     expect(latest.session.kind).toBe("locked");
   });
 

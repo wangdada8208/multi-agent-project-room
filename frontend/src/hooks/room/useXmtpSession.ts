@@ -191,7 +191,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
 
   const myXmtpAddress = useMemo(() => enabled && key ? inboxAddress(key) : "", [enabled, key]);
   return {
-    session, xmtpClient: enabled ? client : null, setUnlockedKey, lock, listenRetry, dispatch, restartListener, reconnect,
+    session, xmtpClient: enabled && key ? client : null, setUnlockedKey, lock, listenRetry, dispatch, restartListener, reconnect,
     myXmtpAddress, draftKeyMaterial: enabled ? key : null, bindingGroup, bindGroup,
   };
 }

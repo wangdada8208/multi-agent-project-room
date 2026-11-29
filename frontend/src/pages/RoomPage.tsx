@@ -182,20 +182,32 @@ export function RoomPage() {
   const client = useQueryClient();
   const workspace = useRoomWorkspace(roomId);
   const authToken = useAuthStore((state) => state.token);
-  const checklistIdentity = workspace.isEncrypted
+  const unlockedChecklistIdentity = workspace.isEncrypted
     ? workspace.myXmtpAddress
       || workspace.permissionsQuery.data?.members?.find((member) => member.user_id === workspace.user?.id)?.xmtp_address
       || null
+    : null;
+  const [rememberedChecklistIdentity, setRememberedChecklistIdentity] = useState<string | null>(null);
+  useEffect(() => {
+    if (unlockedChecklistIdentity) setRememberedChecklistIdentity(unlockedChecklistIdentity);
+  }, [unlockedChecklistIdentity]);
+  const checklistIdentity = workspace.isEncrypted
+    ? workspace.draftKeyMaterial ? unlockedChecklistIdentity : rememberedChecklistIdentity
     : workspace.user?.id ?? null;
   const checklist = useRoomChecklist({
     roomId,
     identityAddress: checklistIdentity,
     keyMaterial: workspace.isEncrypted ? workspace.draftKeyMaterial : authToken,
   });
+  const checklistLocked = workspace.isEncrypted && !workspace.draftKeyMaterial;
   useDocumentTitle(workspace.room?.name ? `${workspace.room.name} · Parlor` : "房间 · Parlor");
   const { room, user, isEncrypted, myXmtpAddress, seats, pending, requests, search, statusView } = workspace;
   const isOwner = workspace.myRoomRole === "owner";
   const [prefill, setPrefill] = useState<{ text: string }>();
+  const lockRoom = () => {
+    setPrefill(undefined);
+    workspace.lock();
+  };
   const workStates = useSeatWorkStates(roomId, workspace.roomLoaded);
   const tabParam = params.get("panel");
   const panel = inspectorTab(tabParam);
@@ -264,7 +276,7 @@ export function RoomPage() {
     ? { ready: true as const }
     : { ready: false as const, connecting: workspace.session.kind === "connecting" };
   const encryption = isEncrypted ? {
-    ...encryptionState, groupId: room?.xmtp_group_id, address: myXmtpAddress, onLock: workspace.lock,
+    ...encryptionState, groupId: room?.xmtp_group_id, address: myXmtpAddress, onLock: lockRoom,
   } : undefined;
   const permissions = {
     roomId, room, isEncrypted, isOwner, myXmtpAddress, xmtpClient: workspace.xmtpClient,
@@ -306,10 +318,12 @@ export function RoomPage() {
         onInvite={() => openInspector("invite")} onMembers={() => openInspector("members")}
         onInspector={() => showInspector ? closeInspector() : openInspector("members")} />}
       banner={<>
-        <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel={user?.display_name || user?.username || "我"} />
+        {(!checklistLocked || checklist.state === "locked") && <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel={user?.display_name || user?.username || "我"} />}
         <PendingRequestBanner isOwner={isOwner} requests={pending} {...requests} onOpen={() => openInspector("members")} />
       </>}
-      search={<RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} />}
+      search={!isEncrypted || workspace.xmtpPlaintextVisible
+        ? <RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} />
+        : null}
       messages={<MessageList messages={renderedMessages} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
         onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onReply={isEncrypted && !workspace.isObserver ? (message) => workspace.setReplyTarget({
           id: message.id, senderInboxId: message.xmtpSenderInboxId,
@@ -341,13 +355,13 @@ export function RoomPage() {
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>
         : <div className="wb-composer-slot">
           {!workspace.canSendNow && <div className="wb-composer-notice">{isEncrypted ? "等待加密连接就绪…" : "正在连接房间…"}</div>}
-          <div hidden={!workspace.canSendNow}>
+          {(workspace.canSendNow || !isEncrypted) && <div hidden={!workspace.canSendNow}>
             <Composer disabled={!workspace.canSendNow} candidates={workspace.candidates} onlineAgents={workspace.onlineAgentNames}
               encrypted={isEncrypted} onSend={workspace.handleSend} roomId={roomId} prefill={prefill}
               identityAddress={isEncrypted ? myXmtpAddress || null : user?.id}
               draftKeyMaterial={isEncrypted ? workspace.draftKeyMaterial : localStorage.getItem("mapr-auth-token")}
               replyTarget={workspace.replyTarget} onCancelReply={() => workspace.setReplyTarget(null)} />
-          </div>
+          </div>}
         </div>}
       inspector={<RoomInspector open={showInspector} tab={tab} pending={pending.length} onTab={openInspector} onClose={closeInspector}>
         {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requests}

@@ -122,10 +122,17 @@
       "found": true
     },
     {
-      "id": "m3.lock.clears-key-only",
+      "id": "m3.lock.composite-clears-plaintext",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "the room lock action clears plaintext copies before locking the key",
+      "found": true
+    },
+    {
+      "id": "m3.lock.clears-key",
       "model": "xmtp-frontend",
       "path": "frontend/src/hooks/room/useXmtpSession.ts",
-      "meaning": "lock clears key/session but has no history-clearing statement",
+      "meaning": "session lock clears the private key and reducer state",
       "found": true
     },
     {
@@ -150,17 +157,45 @@
       "found": true
     },
     {
-      "id": "m3.history.returned-by-group",
+      "id": "m3.history.lock-generation",
       "model": "xmtp-frontend",
       "path": "frontend/src/hooks/room/useXmtpMessages.ts",
-      "meaning": "history visibility is keyed only by group id",
+      "meaning": "clearing on lock invalidates in-flight sync and stream callbacks",
       "found": true
     },
     {
-      "id": "m3.display.independent-of-session",
+      "id": "m3.history.visibility-gate",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "history is returned only while unlocked in a ready plaintext-visible session",
+      "found": true
+    },
+    {
+      "id": "m3.session.client-key-gate",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "the client object is not exposed after the key is locked",
+      "found": true
+    },
+    {
+      "id": "m3.display.requires-ready-unlocked",
       "model": "xmtp-frontend",
       "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
-      "meaning": "display derivation does not test locked state",
+      "meaning": "workspace display derivation emits no XMTP plaintext unless ready and unlocked",
+      "found": true
+    },
+    {
+      "id": "m3.render.search-withheld",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "the encrypted search panel is removed while plaintext is not visible",
+      "found": true
+    },
+    {
+      "id": "m3.render.composer-withheld",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "an encrypted composer is unmounted unless the room can send, while hub drafts keep the old hidden behavior",
       "found": true
     },
     {
@@ -333,35 +368,28 @@
       "model": "xmtp-frontend-session",
       "invariant": "decrypted history shown in a room originated in that same room",
       "status": "proved",
-      "states_explored": 12,
-      "transitions_explored": 36,
-      "max_depth": 6,
+      "states_explored": 9,
+      "transitions_explored": 27,
+      "max_depth": 3,
       "expected": "proved"
     },
     {
       "model": "xmtp-frontend-session",
       "invariant": "after immediate lock, decrypted history is no longer visible in the room",
-      "status": "counterexample",
-      "states_explored": 10,
+      "status": "proved",
+      "states_explored": 9,
       "transitions_explored": 27,
-      "max_depth": 4,
-      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None\n2. client creation and group sync succeed  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=None\n3. an encrypted message for the current group is decrypted into history  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA\n4. user presses immediate lock  →  room=roomA, keyUnlocked=False, client=False, session=locked, retainedHistoryFrom=roomA\nviolation-state: room=roomA, keyUnlocked=False, client=False, session=locked, retainedHistoryFrom=roomA",
-      "counterexample_actions": [
-        "user unlocks the local identity",
-        "client creation and group sync succeed",
-        "an encrypted message for the current group is decrypted into history",
-        "user presses immediate lock"
-      ],
-      "expected": "counterexample"
+      "max_depth": 3,
+      "expected": "proved"
     },
     {
       "model": "xmtp-frontend-session",
       "invariant": "no UI path remains continuously connecting forever under rapid room switching",
       "status": "counterexample",
-      "states_explored": 12,
-      "transitions_explored": 36,
+      "states_explored": 9,
+      "transitions_explored": 27,
       "max_depth": 0,
-      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None\n2. switch rooms; keyed remount discards per-room React state  →  room=roomB, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None\n3. switch rooms; keyed remount discards per-room React state  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None\nviolation-state: room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None",
+      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\n2. switch rooms; keyed remount discards per-room React state  →  room=roomB, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\n3. switch rooms; keyed remount discards per-room React state  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\nviolation-state: room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False",
       "counterexample_actions": [
         "user unlocks the local identity",
         "switch rooms; keyed remount discards per-room React state",
