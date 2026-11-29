@@ -144,7 +144,7 @@ try:
         raise RuntimeError("pairing code not visible in generated command")
     pair_code = match.group(0)
 
-    helper_dir = runtime / "helper"
+    helper_dir = runtime / ("helper-" + token_run)
     helper_dir.mkdir(parents=True, exist_ok=True)
     fh = helper_log.open("w")
     cmd = ["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "up",
@@ -162,7 +162,12 @@ try:
     emit("browser-probe", "browser detected the paired helper without needing a page reload")
 
     # Choose the first enabled local CLI agent card. The click itself is the website's ticket-join path.
-    click_button("加入房间")
+    # A retried verification iteration may find that the seat already exists; that is a valid continuation.
+    wait(lambda: js(f"document.querySelector('select[aria-label=\\\"目标房间\\\"]')?.value === {json.dumps(room_id)}"), "target room selected", 25)
+    join_available = "Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes('加入房间') && !b.disabled))"
+    wait(lambda: js(join_available) or body_has("已在当前房间"), "local join state", 35)
+    if js(join_available):
+        click_button("加入房间")
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         set_input("#xmtp-unlock-password", password)
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
@@ -187,17 +192,17 @@ try:
     while time.monotonic() < deadline:
         seat_status, hub_seats = http_json(web + "/api/v1/rooms/" + room_id + "/seats", token=auth_token)
         current = next((row for row in (hub_seats or []) if row.get("seat_id") == seat_id), None)
-        if seat_status == 200 and current and current.get("group_status") == "added" and body_has("已入群"):
+        if seat_status == 200 and current and current.get("group_status") == "added" and (body_has("安静旁听") or body_has("积极发言")):
             added = True
             break
         time.sleep(1)
     if not added:
-        raise RuntimeError("current seat did not reach 已入群 in member UI")
+        raise RuntimeError("current seat did not reach a plain-language joined mode in member UI")
     emit("group", "visible unlocked owner browser added the helper seat to the encrypted group")
     shot("03-helper-seat.png")
 
-    wait(lambda: list(helper_dir.glob("seats/*/state/mcp.json")), "seat mcp.json", 90)
-    conn = list(helper_dir.glob("seats/*/state/mcp.json"))[0]
+    conn = helper_dir / "seats" / seat_id / "state" / "mcp.json"
+    wait(lambda: conn.exists(), "current seat mcp.json", 90)
     mode = oct(conn.stat().st_mode & 0o777)
     if mode != "0o600":
         raise RuntimeError("mcp.json permission is " + mode)
@@ -248,22 +253,37 @@ try:
         raise RuntimeError("MCP send approval boundary failed")
     wait(lambda: body_has(send_text), "MCP-approved outbound browser echo", 40)
     emit("mcp-send", "unapproved/changed sends failed; exact one-use owner approval sent once and reuse failed")
+
+    def local_mode(expected):
+        status, rows = helper_api("/api/seats")
+        return status == 200 and any(row.get("seatId") == seat_id and row.get("responseMode") == expected for row in (rows or []))
+
+    click_button("积极发言")
+    wait(lambda: local_mode("active"), "local active mode readback", 35)
+    wait(lambda: js("Boolean([...document.querySelectorAll('.wb-seat-mode button')].find(b=>b.textContent.includes('积极发言') && b.getAttribute('aria-pressed')==='true'))"), "active mode pressed", 35)
+    emit("mode-active", "member inspector switched the local assistant to 积极发言 and the helper readback matched")
+    click_button("安静旁听")
+    wait(lambda: local_mode("watch"), "local watch mode readback", 35)
+    wait(lambda: js("Boolean([...document.querySelectorAll('.wb-seat-mode button')].find(b=>b.textContent.includes('安静旁听') && b.getAttribute('aria-pressed')==='true'))"), "watch mode pressed", 35)
+    emit("mode-watch", "member inspector returned the local assistant to 安静旁听 and the helper readback matched")
+    shot("03-helper-mode.png")
 finally:
-    for proc, fh in processes:
-        try:
-            if proc.poll() is None:
-                proc.terminate()
-                try:
-                    proc.wait(timeout=8)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    proc.wait(timeout=3)
-        except Exception:
-            pass
-        try:
-            fh.close()
-        except Exception:
-            pass
+    if not os.environ.get("PARLOR_KEEP_HELPER"):
+        for proc, fh in processes:
+            try:
+                if proc.poll() is None:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=8)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                        proc.wait(timeout=3)
+            except Exception:
+                pass
+            try:
+                fh.close()
+            except Exception:
+                pass
     try:
         close_tab(owner_tab)
     except Exception:

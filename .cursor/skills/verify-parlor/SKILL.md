@@ -92,6 +92,7 @@ Use Ctrl+C in the launch terminal if startup failed before `instance.json` appea
 | Local helper/MCP journey | `.cursor/skills/verify-parlor/scripts/drive-helper.sh "$PARLOR_RUN"` |
 | Cloud agent journey | `.cursor/skills/verify-parlor/scripts/drive-cloud.sh "$PARLOR_RUN"` |
 | Team invite journey | `.cursor/skills/verify-parlor/scripts/drive-team.sh "$PARLOR_RUN"` |
+| Loop guard composite journey | `.cursor/skills/verify-parlor/scripts/drive-loop-guard.sh "$PARLOR_RUN"` |
 | Shell shortcut journey | `.cursor/skills/verify-parlor/scripts/drive-shell.sh "$PARLOR_RUN"` |
 | Cleanup | `.cursor/skills/verify-parlor/scripts/stack.py cleanup "$PARLOR_RUN"` |
 

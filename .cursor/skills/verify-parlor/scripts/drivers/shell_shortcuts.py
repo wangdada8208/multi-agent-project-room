@@ -99,10 +99,21 @@ try:
     close_palette()
 
     open_palette()
-    click_button_text("去接入助手")
+    press_key("ArrowDown")
+    wait(lambda: js("document.querySelector('.command-palette [role=option][aria-selected=true]')?.textContent.includes('去接入助手')"), "keyboard-selected agents action", 8)
+    press_key("Enter")
     wait(lambda: js("location.pathname==='/agents'"), "agents route from command palette")
     wait(lambda: js("document.title==='接入助手 · Parlor'"), "agents document title")
-    emit("palette-navigation", "command palette action navigated to /agents and updated the document title")
+    emit("palette-keyboard-navigation", "ArrowDown and Enter navigated from the command palette to /agents and updated the document title")
+
+    open_palette()
+    press_key("ArrowDown")
+    press_key("ArrowDown")
+    wait(lambda: js("document.querySelector('.command-palette [role=option][aria-selected=true]')?.textContent.includes('去待审批')"), "keyboard-selected approvals action", 8)
+    press_key("Enter")
+    wait(lambda: js("location.pathname==='/approvals'"), "approvals route from command palette")
+    wait(lambda: js("document.title==='待审批 · Parlor'"), "approvals document title")
+    emit("palette-approvals", "ArrowDown and Enter navigated from the command palette to /approvals and updated the document title")
 
     goto_url(web + "/home")
     wait_for_load()
@@ -150,6 +161,18 @@ try:
     wait_for_load()
     wait(lambda: js(f"document.title==={json.dumps(room_name + ' · Parlor')}"), "room document title", 30)
     emit("title-room", "room route updated the document title to the room name")
+
+    jargon_hits = {}
+    for path in ("/home", "/agents", "/approvals", "/rooms/" + room_id):
+        goto_url(web + path)
+        wait_for_load()
+        time.sleep(1)
+        hits = js("document.body.innerText.match(/(?:\\bAgent\\b|\\bXMTP\\b|\\bHub\\b|0x[0-9a-fA-F]{8,}|\\bscope\\b)/g) || []")
+        if hits:
+            jargon_hits[path] = hits[:10]
+    if jargon_hits:
+        raise RuntimeError("default visible copy contains engineering terms: " + json.dumps(jargon_hits, ensure_ascii=False))
+    emit("plain-language", "default visible copy on home, agents, approvals, and room contained no bare Agent/XMTP/Hub/0x/scope terms")
 
     goto_url(web + "/home")
     wait_for_load()
