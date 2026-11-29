@@ -338,4 +338,27 @@ describe("LoginPage", () => {
       unmount();
     }
   });
+
+  it("uses pressed buttons instead of incomplete tab semantics for login and registration", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const group = host.querySelector<HTMLElement>('[role="group"][aria-label="登录或注册"]');
+      if (!group) throw new Error("missing login mode group");
+      expect(group.querySelector('[role="tab"]')).toBeNull();
+      const login = buttonByText(group, "登录");
+      const register = buttonByText(group, "注册");
+      expect(login.getAttribute("aria-pressed")).toBe("true");
+      expect(register.getAttribute("aria-pressed")).toBe("false");
+
+      await act(async () => register.click());
+      expect(register.getAttribute("aria-pressed")).toBe("true");
+      expect(login.getAttribute("aria-pressed")).toBe("false");
+      expect(host.textContent).toContain("创建账户");
+    } finally {
+      unmount();
+    }
+  });
+
 });

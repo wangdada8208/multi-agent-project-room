@@ -10,6 +10,29 @@ import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
 import { AppShell } from "./AppShell";
 
+const cssPaths = Object.keys(import.meta.glob("../../**/*.css", { eager: true }));
+
+async function cssSource(path: string): Promise<string> {
+  if (!cssPaths.includes(path)) throw new Error(`missing CSS source ${path}`);
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read CSS source ${path}`);
+  return source;
+}
+
+function luminance(hex: string): number {
+  const channels = [0, 2, 4].map((offset) => parseInt(hex.slice(offset + 1, offset + 3), 16) / 255);
+  const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrast(foreground: string, background: string): number {
+  const high = Math.max(luminance(foreground), luminance(background));
+  const low = Math.min(luminance(foreground), luminance(background));
+  return (high + 0.05) / (low + 0.05);
+}
+
 vi.mock("../../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../lib/api")>(),
   fetchRooms: vi.fn(),
@@ -125,5 +148,59 @@ describe("AppShell approvals navigation", () => {
     await renderShell();
 
     expect([...host.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
+  });
+});
+
+
+describe("visual accessibility CSS guards", () => {
+  it("keeps semantic color tokens in the dark-mode critical surfaces", async () => {
+    const criticalFiles = [
+      "./AppShell.css",
+      "../room/RoomShell.css",
+      "../room/MessageStream.css",
+      "../rooms/Rooms.css",
+      "../../pages/LoginPage.css",
+      "../../pages/ApprovalsPage.css",
+    ];
+    const sources = await Promise.all(criticalFiles.map(async (file) => ({ file, source: await cssSource(file) })));
+    const offenders = sources.filter(({ source }) => /#[0-9a-f]{3,8}\b|rgba?\(/iu.test(source)).map(({ file }) => file);
+    expect(offenders).toEqual([]);
+  });
+
+  it("keeps text-3 at WCAG AA contrast on light and dark surfaces", async () => {
+    const tokens = await cssSource("../../styles/tokens.css");
+    const text3 = Array.from(tokens.matchAll(/--text-3:\s*(#[0-9a-f]{6})/giu), (match) => match[1]);
+    expect(text3.length).toBeGreaterThanOrEqual(2);
+    for (const background of ["#ffffff", "#f7f7f6", "#f3f3f2"]) {
+      expect(contrast(text3[0], background)).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const darkText of text3.slice(1)) {
+      for (const background of ["#0f0f0e", "#171716", "#1d1d1b", "#1f1f1d"]) {
+        expect(contrast(darkText, background)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("keeps tablet navigation readable, touch-sized, and focusable", async () => {
+    const appShell = await cssSource("./AppShell.css");
+    const roomShell = await cssSource("../room/RoomShell.css");
+    expect(appShell).toContain("@media (min-width: 768px) and (max-width: 1023px)");
+    expect(appShell).toContain("width: 184px");
+    expect(appShell).toContain("min-height: 44px");
+    expect(appShell).toContain('.app-rail__nav > a[aria-current="page"]:not(:focus-visible)');
+    expect(roomShell).toContain("@media (min-width: 768px) and (max-width: 1023px)");
+    expect(roomShell).toContain(".wb-room-head__actions .ui-icon-button { width: 44px; min-height: 44px; }");
+  });
+
+  it("keeps every used font-size token defined", async () => {
+    const sources = await Promise.all(cssPaths.map((path) => cssSource(path)));
+    const definitions = new Set<string>();
+    const uses = new Set<string>();
+    for (const source of sources) {
+      for (const match of source.matchAll(/(?:^|[;{])\s*(--fs-[\w-]+)\s*:/gmu)) definitions.add(match[1]);
+      for (const match of source.matchAll(/var\((--fs-[\w-]+)/gu)) uses.add(match[1]);
+    }
+    const undefinedUses = [...uses].filter((name) => !definitions.has(name));
+    expect(undefinedUses).toEqual([]);
   });
 });
