@@ -1,7 +1,42 @@
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Copy, Lock, Smartphone, TerminalSquare } from "lucide-react";
 import durandPainting from "../../assets/paintings/durand-landscape.webp";
 import bierstadtPainting from "../../assets/paintings/bierstadt-mountain.webp";
 import { NamedBrandIcon } from "../ui/BrandIcon";
+
+
+function LazyArtwork({ src }: { src: string }) {
+  const image = useRef<HTMLImageElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const element = image.current;
+    if (!element || shouldLoad) return;
+    const loadWhenNeeded = () => {
+      const rect = element.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 160 || rect.bottom < 0) setShouldLoad(true);
+    };
+    loadWhenNeeded();
+    window.addEventListener("scroll", loadWhenNeeded, { passive: true });
+    window.addEventListener("resize", loadWhenNeeded);
+    return () => {
+      window.removeEventListener("scroll", loadWhenNeeded);
+      window.removeEventListener("resize", loadWhenNeeded);
+    };
+  }, [shouldLoad]);
+
+  return (
+    <img
+      ref={image}
+      src={shouldLoad ? src : undefined}
+      data-src={src}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
 
 function MiniBar({ title }: { title: string }) {
   return (
@@ -15,7 +50,7 @@ function MiniBar({ title }: { title: string }) {
 function LocalParallelVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--right">
-      <img src={durandPainting} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <LazyArtwork src={durandPainting} />
       <div className="lp-feature-art__wash" aria-hidden="true" />
       <div className="lp-mini-window lp-pair-window">
         <MiniBar title="房间配对" />
@@ -49,7 +84,7 @@ function LocalParallelVisual() {
 function CloudPhoneVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--left">
-      <img src={bierstadtPainting} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <LazyArtwork src={bierstadtPainting} />
       <div className="lp-feature-art__wash lp-feature-art__wash--light" aria-hidden="true" />
       <div className="lp-mini-window lp-cloud-window">
         <MiniBar title="云端助手接入指令" />

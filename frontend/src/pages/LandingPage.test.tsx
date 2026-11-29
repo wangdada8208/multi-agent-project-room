@@ -57,6 +57,9 @@ describe("LandingPage", () => {
       expect(agentsLink?.textContent).toContain("给助手的接口说明");
       expect(host.textContent).not.toContain("mapr up --pair");
       expect(host.textContent).not.toContain("node mapr bridge");
+      expect(host.textContent).not.toContain("mapr agents pair");
+      expect(host.textContent).not.toContain("输入指令，按 Enter 继续");
+      expect(host.textContent).not.toContain("Parlor CLI");
       expect(host.textContent).toContain("助手已连接房间");
       expect(host.textContent).toContain("Grok Bot 已连接云端");
       const lazyImages = [...host.querySelectorAll<HTMLImageElement>(".lp-feature-art > img")];
