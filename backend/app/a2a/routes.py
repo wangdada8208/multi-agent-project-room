@@ -13,6 +13,30 @@ from app.models.user import User
 router = APIRouter(prefix="/api/v1", tags=["tasks"])
 
 
+async def _get_accessible_task(
+    task_id: str,
+    db: AsyncSession,
+    current_user: User,
+) -> dict:
+    task = await tm.get_task(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    task_room_id = task.get("room_id")
+    if not task_room_id:
+        raise HTTPException(
+            status_code=403,
+            detail="Task has no associated room and cannot be accessed",
+        )
+
+    room = await chat_service.resolve_room(db, task_room_id)
+    if room is None:
+        raise HTTPException(status_code=403, detail="No access to task room")
+
+    await require_role(room.id, current_user, db, min_role="viewer")
+    return task
+
+
 @router.get("/rooms/{room_id}/tasks")
 async def list_room_tasks(
     room_id: str,
@@ -37,22 +61,7 @@ async def get_task(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    task = await tm.get_task(task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="Task not found")
-
-    task_room_id = task.get("room_id")
-    if not task_room_id:
-        raise HTTPException(
-            status_code=403,
-            detail="Task has no associated room and cannot be accessed",
-        )
-
-    room = await chat_service.resolve_room(db, task_room_id)
-    if room is None:
-        raise HTTPException(status_code=403, detail="No access to task room")
-
-    await require_role(room.id, current_user, db, min_role="viewer")
+    task = await _get_accessible_task(task_id, db, current_user)
     return {"task": task}
 
 
@@ -64,21 +73,6 @@ async def get_task_events(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    task = await tm.get_task(task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="Task not found")
-
-    task_room_id = task.get("room_id")
-    if not task_room_id:
-        raise HTTPException(
-            status_code=403,
-            detail="Task has no associated room and cannot be accessed",
-        )
-
-    room = await chat_service.resolve_room(db, task_room_id)
-    if room is None:
-        raise HTTPException(status_code=403, detail="No access to task room")
-
-    await require_role(room.id, current_user, db, min_role="viewer")
+    await _get_accessible_task(task_id, db, current_user)
     events = await tm.get_task_events(task_id, after_seq=after_seq, limit=limit)
     return {"task_id": task_id, "events": events}

@@ -15,30 +15,21 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 import pydantic
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from app.core.security import get_current_user
 from app.models.user import User
 
 from a2a.server.agent_execution.agent_executor import AgentExecutor
 from a2a.server.agent_execution.context import RequestContext
 from a2a.server.events.event_queue import EventQueue
-from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.server.tasks.task_store import TaskStore
 from a2a.server.context import ServerCallContext
 from a2a.types.a2a_pb2 import ListTasksRequest, ListTasksResponse
 from a2a.server.routes.agent_card_routes import create_agent_card_routes
-from a2a.server.routes.jsonrpc_routes import create_jsonrpc_routes
-from a2a.types import (
-    AgentCard,
-    Message,
-    Part,
-    Task,
-    TaskState,
-    TaskStatus,
-)
+from a2a.types import Task, TaskState
 
 from app.config import get_settings
-from app.a2a.agent_card import build_hub_card, card_to_dict
+from app.a2a.agent_card import build_hub_card
 from app.a2a import task_manager as tm
 from app.a2a.task_service import TaskService
 from app.a2a.models import A2ATask
@@ -769,6 +760,22 @@ class TaskServiceTaskStore(TaskStore):
                 arts.append(art_dict)
             result_data = arts
 
+        async def apply_target_status(session) -> None:
+            if target_status == "working":
+                await TaskService.start_task(session, task.id)
+            elif target_status == "completed":
+                completed, _, code = await TaskService.complete_task(session, task.id, result_data)
+                if code == 'completed' and result_data:
+                    from app.a2a.task_service import _append_event
+                    for index in range(len(result_data)):
+                        await _append_event(session, task.id, 'artifact_update', {'artifact_index': index})
+            elif target_status == "failed":
+                await TaskService.fail_task(
+                    session, task.id, str(result_data or "Task failed")
+                )
+            elif target_status == "canceled":
+                await TaskService.cancel_task(session, task.id)
+
         async with async_session() as session:
             db_task = await TaskService.get_task(session, task.id)
             if not db_task:
@@ -791,35 +798,9 @@ class TaskServiceTaskStore(TaskStore):
                     context_id=task.context_id or None,
                     initial_status="submitted",
                 )
-                if target_status == "working":
-                    await TaskService.start_task(session, task.id)
-                elif target_status == "completed":
-                    completed, _, code = await TaskService.complete_task(session, task.id, result_data)
-                    if code == 'completed' and result_data:
-                        from app.a2a.task_service import _append_event
-                        for index in range(len(result_data)):
-                            await _append_event(session, task.id, 'artifact_update', {'artifact_index': index})
-                elif target_status == "failed":
-                    await TaskService.fail_task(
-                        session, task.id, str(result_data or "Task failed")
-                    )
-                elif target_status == "canceled":
-                    await TaskService.cancel_task(session, task.id)
+                await apply_target_status(session)
             else:
-                if target_status == "working":
-                    await TaskService.start_task(session, task.id)
-                elif target_status == "completed":
-                    completed, _, code = await TaskService.complete_task(session, task.id, result_data)
-                    if code == 'completed' and result_data:
-                        from app.a2a.task_service import _append_event
-                        for index in range(len(result_data)):
-                            await _append_event(session, task.id, 'artifact_update', {'artifact_index': index})
-                elif target_status == "failed":
-                    await TaskService.fail_task(
-                        session, task.id, str(result_data or "Task failed")
-                    )
-                elif target_status == "canceled":
-                    await TaskService.cancel_task(session, task.id)
+                await apply_target_status(session)
             await session.commit()
 
     async def list(
