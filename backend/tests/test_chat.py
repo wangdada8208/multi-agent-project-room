@@ -96,8 +96,8 @@ async def test_message_types(db: AsyncSession):
 
 
 @pytest.mark.asyncio
-async def test_message_retention_removes_expired_messages(db: AsyncSession):
-    """Messages older than the retention window are deleted and not returned."""
+async def test_message_retention_read_filters_without_physical_delete(db: AsyncSession):
+    """Reads hide expired rows while the explicit janitor owns physical deletion."""
     user = User(id=str(uuid.uuid4()), username="retention", display_name="Retention")
     room = Room(name="Retention", transport="hub")
     db.add(user)
@@ -126,6 +126,13 @@ async def test_message_retention_removes_expired_messages(db: AsyncSession):
     messages = await list_messages(db=db, room_id=room.id)
     assert [message.content for message in messages] == ["fresh"]
 
+    # The read path is retention-filtered but write-free: the expired row is
+    # still physically present until the explicit cleanup/janitor pass runs.
+    result = await db.execute(select(Message).where(Message.id == old_msg.id))
+    assert result.scalars().first() is not None
+
+    from app.chat.service import cleanup_expired_messages
+    assert await cleanup_expired_messages() >= 1
     result = await db.execute(select(Message).where(Message.id == old_msg.id))
     assert result.scalars().first() is None
 
