@@ -1798,10 +1798,6 @@
 /* final neutral color pass */
 .lp-dot,.lp-banner::before,.lp-approval::before{display:none!important}
 .lp-e2ee-pill{border:0!important;background:transparent!important;color:#6e6e6e!important;padding-inline:0!important;font-weight:400!important}
-.lp-product-window,.lp-mini-window,.lp-cli-window,.lp-product-main,.lp-product-chat,.lp-product-side{background:#fff!important}
-.lp-human-bubble,.lp-msg--human .lp-msg-body,.lp-msg--me .lp-msg-body{background:#f3f3f2!important}
-.lp a{color:#555555}.lp a:hover{color:#171717}
-
 
 /* ---- Theme surface pass: light values preserve the gallery, dark values use obsidian/graphite layers ---- */
 .lp {
