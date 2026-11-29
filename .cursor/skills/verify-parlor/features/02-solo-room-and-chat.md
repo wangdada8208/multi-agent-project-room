@@ -9,12 +9,13 @@ A signed-in human can create a room alone, unlock or create the browser encrypti
 - `solo-chat` sends XMTP messages and proves safe Markdown rendering.
 - `solo-search` searches locally synchronized encrypted messages and discloses the local-only boundary.
 - `hub-plaintext-boundary` proves encrypted room bodies are absent from Hub history, search, database rows, and logs.
+- `owner-lock-reset-recovery` verifies exact-word destructive-reset confirmation, honest lock state, and the sole-owner recovery exit.
 
 ## How to get to it (user POV)
 
 - From `/home`, choose **新建房间**, the room-grid creation card, `n`, or **新建房间** in the `Cmd/Ctrl+K` command palette. The icon-only rail control named **创建房间** goes to `/setup` and is not the primary creation path.
 - First-time users can start from the focused onboarding card. Creation navigates directly to `/rooms/<roomId>`, not `/setup/<roomId>`.
-- In the room lock card, first use shows **设置口令** and **确认口令**. **本次浏览器会话保持打开** is explicit opt-in. The owner then sees automatic **正在开启端到端加密…** progress and finally **端到端加密对话已就绪**.
+- In the room lock card, first use shows **设置口令** and **确认口令**. **本标签页内保持打开（关闭此标签页后自动上锁）** is explicit opt-in. The owner then sees automatic **正在开启端到端加密…** progress and finally **端到端加密对话已就绪**.
 - Reopen the room from **我的房间** or the room grid. Use the icon button with accessible name **本机搜索加密消息** for local search.
 
 ## Driving it with browser-harness
@@ -27,7 +28,7 @@ Run:
 .cursor/skills/verify-parlor/scripts/drive-solo-room.sh "$PARLOR_RUN"
 ```
 
-The driver creates a blank room, uses the in-room lock card, opts into session restore, waits for automatic owner binding, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, reloads, and searches the locally synchronized history. It also checks that the room has zero Hub `messages` rows and that the synthetic plaintext is absent from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
+The driver creates a blank room, uses the in-room lock card, opts into session restore, waits for automatic owner binding, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, reloads, and searches the locally synchronized history. It also checks authenticated Hub history/search (`body_not_on_hub`), zero Hub `messages` rows, and absence of the synthetic plaintext from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
 
 Manual or debugging passes should additionally verify: passphrase mismatch error, wrong-password error, manual **立即锁定**, logout clearing the session unlock, encrypted draft restoration, template-preview plain-language summaries, and bind/network retry copy. `/setup/<roomId>` is a secondary legacy/full-wizard path, not the primary new-room path; if it loses the unlocked session, record that as a product gap.
 
@@ -47,3 +48,14 @@ The live driver now also proves these current-room surfaces in Chromium:
 - Two same-sender messages inside five minutes render as a continuation group: the second article has no repeated visual header and uses compact continuation time.
 - A fenced code block renders inside `.wb-code`, creates no raw script element, and a real pointer click on **复制代码** shows copied feedback. A synthetic DOM click is insufficient because it is not a clipboard user gesture.
 - At 390×844, encrypted search uses two full-width rows, types and finds the local message, discloses **仅覆盖本机已同步消息**, and clicking the result scrolls to it with `.wb-search-hit`.
+
+
+## Wave 13A owner recovery live regression
+
+Run the destructive recovery proof only after every other XMTP-dependent journey is finished:
+
+```bash
+.cursor/skills/verify-parlor/scripts/drive-owner-recovery.sh "$PARLOR_RUN"
+```
+
+The driver creates a separate sole-owner room, verifies the current-tab session wording, proves the desktop and mobile encryption badge says **加密未解锁** before unlock and **已端到端加密** only after readiness, reloads without opting into tab persistence, requires the exact word **重设** before reset, creates a replacement key, and requires the owner-specific `notInGroup` recovery card. That card must not say **请向房主索取邀请链接** to the owner; it must explain that the old conversation cannot be recovered and must offer **新建一个房间** as a real `/home` exit.

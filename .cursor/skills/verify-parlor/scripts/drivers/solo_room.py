@@ -55,7 +55,19 @@ return el.value=== %s})()""" % (json.dumps(selector), json.dumps(value), json.du
 
 
 def body_has(text):
-    return js(f"document.body.innerText.includes({json.dumps(text)})")
+    return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
+
+
+def evalp(expression):
+    response = cdp("Runtime.evaluate", expression=expression, awaitPromise=True, returnByValue=True)
+    if "exceptionDetails" in response:
+        raise RuntimeError(str(response["exceptionDetails"])[:500])
+    return response.get("result", {}).get("value")
+
+
+def owner_api(path):
+    expression = "fetch(%s,{headers:{Authorization:'Bearer '+localStorage.getItem('mapr-auth-token')}}).then(async r=>({status:r.status,body:await r.json().catch(()=>null)}))" % json.dumps(path)
+    return evalp(expression)
 
 
 def phone_viewport(enabled):
@@ -134,7 +146,7 @@ try:
     wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value === ''"), "composer cleared for code", 15)
     set_input('textarea[aria-label="输入消息"]', code_text)
     click_selector('button[aria-label="发送"]')
-    wait(lambda: js("document.body.innerText.includes('echo safe-code-')"), "code block echo", 30)
+    wait(lambda: js("(document.body?.innerText||'').includes('echo safe-code-')"), "code block echo", 30)
     code_state = js("""(()=>({blocks:document.querySelectorAll('.wb-code').length,copyButtons:[...document.querySelectorAll('.wb-code-copy')].length,rawScripts:document.querySelectorAll('.wb-code script').length}))()""")
     if code_state["blocks"] < 1 or code_state["copyButtons"] < 1 or code_state["rawScripts"]:
         raise RuntimeError("safe code block render failed: " + json.dumps(code_state))
@@ -161,6 +173,16 @@ try:
         raise RuntimeError("safe markdown invariant failed: " + json.dumps(markdown_state))
     emit("markdown", "safe Markdown rendered; javascript link and raw HTML remained inert", dom=markdown_state)
     shot("02-markdown.png")
+
+    history = owner_api(f"/api/v1/rooms/{room_id}/messages")
+    search = owner_api(f"/api/v1/rooms/{room_id}/messages/search?q=xmtp-boundary-probe")
+    history_body = history.get("body") or {}
+    search_body = search.get("body") or {}
+    if history.get("status") != 200 or history_body.get("messages") != []:
+        raise RuntimeError("Hub history did not stay empty for the XMTP room: " + json.dumps(history)[:500])
+    if search.get("status") != 200 or search_body.get("reason") != "body_not_on_hub" or search_body.get("total") != 0 or search_body.get("results") != []:
+        raise RuntimeError("Hub search did not fail closed for the XMTP room: " + json.dumps(search)[:500])
+    emit("hub-api-boundary", "authenticated Hub history returned zero messages and Hub search returned body_not_on_hub for encrypted content", history_status=history.get("status"), search_status=search.get("status"))
 
     goto_url(web + "/home")
     wait_for_load()

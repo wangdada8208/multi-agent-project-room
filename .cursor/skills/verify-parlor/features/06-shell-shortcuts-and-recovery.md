@@ -27,7 +27,7 @@ Preconditions: a signed-in account with at least one room, normally the room lef
 .cursor/skills/verify-parlor/scripts/drive-shell.sh "$PARLOR_RUN"
 ```
 
-The driver uses real key events for `Ctrl+K`, `?`, `/`, `n`, text-entry suppression, palette navigation, and drawer closing. It asserts the room-list, agents, and room document titles. Because no healthy user path intentionally crashes, it then mounts the real shipped `ErrorBoundary` component in live Chromium with a throwing probe child and verifies the user-facing recovery card; that component proof does not claim a product-path crash.
+The driver uses real key events for `Ctrl+K`, `?`, `/`, `n`, text-entry suppression, and palette navigation. It closes the create-room drawer through its visible close control. It asserts the room-list, agents, and room document titles. Because no healthy user path intentionally crashes, it then mounts the real shipped `ErrorBoundary` component in live Chromium with a throwing probe child and verifies the user-facing recovery card; that component proof does not claim a product-path crash.
 
 ## Gotchas
 

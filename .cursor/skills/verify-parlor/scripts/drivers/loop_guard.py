@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import signal
 import time
 
 web = os.environ["PARLOR_WEB_URL"]
@@ -30,7 +31,7 @@ def emit(step, result, **extra):
 
 
 def body_has(text):
-    return js(f"document.body.innerText.includes({json.dumps(text)})")
+    return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
 def set_input(selector, value):
@@ -50,9 +51,10 @@ def shot(name):
         emit("screenshot", "unavailable", file=name, reason=str(error)[:120])
 
 
-def start(cmd, logname):
+def start(cmd, logname, extra_env=None):
     fh = (proof / logname).open("w")
-    proc = subprocess.Popen(cmd, cwd=repo, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+    env = {**os.environ, **(extra_env or {})}
+    proc = subprocess.Popen(cmd, cwd=repo, env=env, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
     processes.append((proc, fh))
     return proc
 
@@ -80,7 +82,8 @@ def loop_state(path):
         return {}
 
 
-helper_dir = runtime / "helper"
+helper_runtime = json.loads((proof / "03-helper-runtime.json").read_text())
+helper_dir = Path(helper_runtime["helper_dir"])
 current_room = json.loads((proof / "02-room.json").read_text())["room_id"]
 helper_rows = []
 for seat_file in sorted(helper_dir.glob("seats/*/seat.json")):
@@ -109,17 +112,24 @@ cloud_state = cloud_states[0]
 loop_file = helper_dir / "seats" / seat_id / "state" / "loop.json"
 
 try:
-    import urllib.request
-    helper_already_running = False
-    try:
-        with urllib.request.urlopen("http://127.0.0.1:8790/api/hello", timeout=1) as response:
-            helper_already_running = response.status == 200
-    except Exception:
-        pass
-    if not helper_already_running:
-        start(["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "up",
-               "--hub", web, "--dir", str(helper_dir), "--no-browser", "--cap", "mcp,watch,send", "--mode", "watch"], "03-guard-helper.log")
-        wait_log("03-guard-helper.log", "listening on http://127.0.0.1:8790/", 35)
+    helper_pid = int(helper_runtime.get("pid") or 0)
+    if helper_pid:
+        try:
+            cmdline = Path(f"/proc/{helper_pid}/cmdline").read_bytes()
+            if str(helper_dir).encode() in cmdline:
+                os.kill(helper_pid, signal.SIGTERM)
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline:
+                    try:
+                        os.kill(helper_pid, 0)
+                    except OSError:
+                        break
+                    time.sleep(0.2)
+        except OSError:
+            pass
+    start(["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "up",
+           "--hub", web, "--dir", str(helper_dir), "--no-browser", "--cap", "mcp,watch,send", "--mode", "watch"], "03-guard-helper.log", {"MAPR_XMTP_ENV": "dev"})
+    wait_log("03-guard-helper.log", "listening on http://127.0.0.1:8790/", 35)
     start(["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "bridge",
            "--state-dir", str(cloud_state), "--name", "Grok Bot", "--env", "dev", "--poll-ms", "1000", "--wait", "180"], "03-guard-cloud.log")
     wait_log("03-guard-cloud.log", "已进群", 90)
@@ -135,13 +145,38 @@ try:
             if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
                 set_input("#xmtp-unlock-confirm", password)
             js("document.querySelector('.unlock-keep input')?.click()")
-            wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes('保存并进入')||b.textContent.includes('解锁')))"), "unlock button", 15)
-            js("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('保存并进入')||b.textContent.includes('解锁')).click()")
+            label = "保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁"
+            wait(lambda: js(f"Boolean([...document.querySelectorAll('form button[type=submit]')].find(b=>b.textContent.trim()==={json.dumps(label)}))"), "unlock submit button", 15)
+            js(f"[...document.querySelectorAll('form button[type=submit]')].find(b=>b.textContent.trim()==={json.dumps(label)}).click()")
         wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready", 60)
 
         prefix = "parlor-guard-" + token + "-"
         outbox = cloud_state / "mailbox" / "outbox"
         outbox.mkdir(parents=True, exist_ok=True)
+
+        def send_browser_message(text):
+            set_input('textarea[aria-label="输入消息"]', text)
+            time.sleep(1)
+            set_input('textarea[aria-label="输入消息"]', text)
+            js("document.querySelector('button[aria-label=\\\"发送\\\"]').click()")
+
+        turns_before_probe = loop_state(loop_file).get("turnsSeen", 0)
+        probe_deadline = time.monotonic() + 60
+        probe_index = 0
+        while loop_state(loop_file).get("turnsSeen", 0) <= turns_before_probe and time.monotonic() < probe_deadline:
+            (outbox / f"guard-probe-{probe_index}.txt").write_text(prefix + "probe-" + str(probe_index), encoding="utf-8")
+            probe_index += 1
+            time.sleep(2)
+        if loop_state(loop_file).get("turnsSeen", 0) <= turns_before_probe:
+            raise RuntimeError("restarted helper did not ingest a live cloud probe")
+
+        warmup_reset = prefix + "warmup-reset"
+        turns_before_reset = loop_state(loop_file).get("turnsSeen", 0)
+        send_browser_message(warmup_reset)
+        wait(lambda: body_has(warmup_reset), "warmup human reset message", 40)
+        wait(lambda: loop_state(loop_file).get("turnsSeen", 0) > turns_before_reset and loop_state(loop_file).get("agentChain") == 0,
+             "warmup human reset observed by helper", 45)
+
         for index in range(6):
             (outbox / f"guard-{index}.txt").write_text(prefix + str(index), encoding="utf-8")
         wait(lambda: body_has(prefix + "5"), "sixth consecutive cloud message", 90)
@@ -152,10 +187,7 @@ try:
         shot("03-loop-guard.png")
 
         human_text = "parlor-guard-human-reset-" + token
-        set_input('textarea[aria-label="输入消息"]', human_text)
-        time.sleep(1)
-        set_input('textarea[aria-label="输入消息"]', human_text)
-        js("document.querySelector('button[aria-label=\\\"发送\\\"]').click()")
+        send_browser_message(human_text)
         wait(lambda: body_has(human_text), "human reset message", 40)
         wait(lambda: loop_state(loop_file).get("agentChain") == 0, "loop guard reset state", 45)
         wait(lambda: not body_has("助手已暂时停止主动发言"), "loop guard notice cleared", 35)

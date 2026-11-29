@@ -14,8 +14,8 @@ An owner pairs a computer, joins a detected local Agent seat to a room, lets the
 
 ## How to get to it (user POV)
 
-- Open **接入助手** at `/agents`, ideally with `/agents?room=<roomId>`. The local section is **在电脑上运行的助手**.
-- First-time pairing guidance appears automatically when no paired helper is present. **获取配对命令** belongs to the **连接另一台电脑** card.
+- Open **接入助手** at `/agents`, ideally with `/agents?room=<roomId>`. The first screen focuses on copying a prompt. The manual catalog **更多方式：手动配置与已连接助手管理** is collapsed by default on a clean visit and opens with one click.
+- After expanding that catalog, the local section is **在电脑上运行的助手**. **获取配对命令** belongs to the **连接另一台电脑** card.
 - The MCP client picker is on `/agents`, not `/setup`. Choose **Claude 桌面版 / 其他桌面助手**; **客户端说明** is inside the collapsed technical-prompt details.
 - On a detected ready Agent card select **加入房间**. If browser loopback is blocked, the `#ticket=...` handoff to `127.0.0.1:8790` is the recovery path.
 
@@ -27,7 +27,7 @@ Preconditions: port 8790 is free, the owner room is XMTP-bound, the owner browse
 .cursor/skills/verify-parlor/scripts/drive-helper.sh "$PARLOR_RUN"
 ```
 
-The driver uses the visible pairing command, starts `mapr up` with an isolated `--dir`, verifies `/api/hello`, lets the browser detect the helper, uses the website join-ticket path for a detected local CLI Agent, keeps the owner room visible until **已入群**, verifies `state/mcp.json` is loopback-only and mode 0600, rejects missing bearer auth, reads the browser-sent room message through MCP in watch mode, then uses `mapr mcp-approve-send --dir ... --seat ... --room ... --text ...` for one exact approved send. Unapproved, changed, and reused sends must fail.
+The driver first proves the clean `/agents` manual catalog is collapsed and expands it with one click. It then uses the visible pairing command, starts `mapr up` with an isolated `--dir`, verifies `/api/hello`, lets the browser detect the helper, uses the website join-ticket path for a detected local CLI Agent, keeps the owner room visible until **已入群**, verifies `state/mcp.json` is loopback-only and mode 0600, rejects missing bearer auth, reads the browser-sent room message through MCP in watch mode, then uses `mapr mcp-approve-send --dir ... --seat ... --room ... --text ...` for one exact approved send. Unapproved, changed, and reused sends must fail.
 
 Useful direct checks:
 
@@ -61,4 +61,4 @@ PARLOR_KEEP_HELPER=1 .cursor/skills/verify-parlor/scripts/drive-helper.sh "$PARL
 .cursor/skills/verify-parlor/scripts/drive-loop-guard.sh "$PARLOR_RUN"
 ```
 
-The guard driver resumes or reuses the helper and cloud seat through their normal CLI paths, sends six consecutive cloud-assistant messages, requires `agentChain >= 6` and the visible pause notice, then sends one human browser message and requires the guard state and notice to reset. `PARLOR_KEEP_HELPER` is only for this composite verification; an ordinary helper run still terminates its own process.
+The guard driver reads the helper directory recorded by feature 03, restarts the recorded helper and resumes the cloud seat through their normal CLI paths, so the peer roster is refreshed before the guard messages, sends six consecutive cloud-assistant messages, requires `agentChain >= 6` and the visible pause notice, then sends one human browser message and requires the guard state and notice to reset. `PARLOR_KEEP_HELPER` is only for this composite verification; an ordinary helper run still terminates its own process.

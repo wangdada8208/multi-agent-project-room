@@ -29,12 +29,17 @@ def emit(step, result, **extra):
 
 
 def body_has(text):
-    return js(f"document.body.innerText.includes({json.dumps(text)})")
+    return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
 def click_button(text):
     wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)})))"), "button " + text)
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)})).click()")
+
+
+def click_exact_button(text):
+    wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)}))"), "exact button " + text)
+    js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)}).click()")
 
 
 def click_any(tag, text):
@@ -166,8 +171,8 @@ try:
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", "wave6b-test-passphrase")
         js("document.querySelector('.unlock-keep input')?.click()")
-        click_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlocked encrypted room", 60)
+        click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
+    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlocked encrypted room", 120)
     wait_log(log, "已进群", 120)
     emit("group", "visible unlocked owner browser added the approved cloud seat to XMTP; bridge reached 已进群")
 

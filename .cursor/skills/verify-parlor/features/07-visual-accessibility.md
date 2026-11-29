@@ -1,0 +1,30 @@
+# Visual accessibility and responsive shell
+
+A signed-in human can use the shell in dark mode without white surface islands, and can keep readable Chinese navigation with touch-sized controls on a tablet-width viewport.
+
+## Sub-features
+
+- `dark-theme-surfaces` verifies the semantic dark canvas, rail, room-card, room-header, chat, and inspector surfaces in real Chromium.
+- `tablet-navigation` verifies the 768–1023px rail width, visible Chinese labels, and at least 44px navigation rows.
+- `responsive-evidence` captures screenshots for the tablet and dark surfaces without storing private room text beyond synthetic fixture names.
+
+## How to get to it (user POV)
+
+- Open the account menu and choose **深色**, or set the same `mapr-theme=dark` preference before reload. The shell applies `data-theme="dark"` and the semantic dark tokens.
+- Use a tablet-width browser between 768px and 1023px. The left rail remains visible at about 184px rather than collapsing into the phone bottom bar.
+
+## Driving it with browser-harness
+
+Preconditions: features 01 and 02 have created an authenticated account and at least one room. Run:
+
+```bash
+.cursor/skills/verify-parlor/scripts/drive-visual-accessibility.sh "$PARLOR_RUN"
+```
+
+The driver emulates 768×1024 and requires an approximately 184px `.app-rail`, visible **房间 / 待审批 / 接入助手** labels, and navigation rows at least 44px high. It then sets `mapr-theme=dark`, reloads `/home`, and requires exact Wave 13B dark-token colors: canvas `rgb(15, 15, 14)`, rail `rgb(19, 19, 18)`, and surface `rgb(23, 23, 22)`. It repeats those surface checks in `/rooms/<roomId>` and saves `07-tablet-home.png`, `07-dark-home.png`, and `07-dark-room.png`.
+
+## Gotchas
+
+- The journey checks computed browser colors, not source strings. Pure white `rgb(255, 255, 255)` on those critical backgrounds is a failure.
+- The standard Vite verification stack does not exercise production nginx gzip/static compression. That packaging contract is covered by the repository's frontend contract tests and CI, not by this browser journey.
+- Reset the emulation and remove the temporary theme preference before closing the tab so later journeys start in the default shell state.

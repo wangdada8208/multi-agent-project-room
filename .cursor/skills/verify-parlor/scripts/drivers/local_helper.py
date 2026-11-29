@@ -33,12 +33,17 @@ def emit(step, result, **extra):
 
 
 def body_has(text):
-    return js(f"document.body.innerText.includes({json.dumps(text)})")
+    return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
 def click_button(text):
     wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)}) && !b.disabled))"), "button " + text, 40)
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)}) && !b.disabled).click()")
+
+
+def click_exact_button(text):
+    wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)}))"), "exact button " + text)
+    js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)}).click()")
 
 
 def click_any(tag, text):
@@ -133,6 +138,20 @@ helper_log = proof / "03-helper.log"
 try:
     activate_tab(owner_tab)
     wait_for_load()
+    wait(lambda: js("Boolean(document.querySelector('.wb-local-detail'))"), "manual assistant catalog", 25)
+    if not body_has("更多方式：手动配置与已连接助手管理"):
+        raise RuntimeError("collapsed manual catalog summary is missing")
+    if js("document.querySelector('.wb-local-detail')?.open === true"):
+        raise RuntimeError("manual assistant catalog should start collapsed on a first /agents visit")
+    if body_has("第 1 步：在电脑「终端」运行配对命令"):
+        raise RuntimeError("manual assistant catalog content is visible while collapsed")
+    shot("03-agents-collapsed.png")
+    emit("agents-catalog-collapsed", "first /agents visit kept manual setup and connected-assistant management collapsed by default")
+    js("document.querySelector('.wb-local-detail summary').click()")
+    wait(lambda: js("document.querySelector('.wb-local-detail')?.open === true"), "manual assistant catalog expanded", 10)
+    wait(lambda: body_has("第 1 步：在电脑「终端」运行配对命令"), "manual assistant catalog visible after expansion", 10)
+    shot("03-agents-expanded.png")
+    emit("agents-catalog-expand", "one click expanded the manual assistant catalog")
     wait(lambda: body_has("第 1 步：在电脑「终端」运行配对命令"), "pairing guide", 35)
     wait(lambda: body_has("有效期剩余"), "pairing countdown", 35)
     if not body_has("已等待") or not body_has("立即重新检查"):
@@ -153,6 +172,7 @@ try:
     helper_env = {**os.environ, "MAPR_XMTP_ENV": "dev"}
     proc = subprocess.Popen(cmd, cwd=repo, env=helper_env, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
     processes.append((proc, fh))
+    (proof / "03-helper-runtime.json").write_text(json.dumps({"helper_dir": str(helper_dir), "pid": proc.pid}, indent=2) + "\n")
     wait(lambda: helper_log.exists() and "listening" in helper_log.read_text(errors="replace"), "helper listener", 30)
     status, hello = http_json("http://127.0.0.1:8790/api/hello")
     if status != 200 or not hello or hello.get("paired") is not True:
@@ -173,7 +193,7 @@ try:
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", password)
         js("document.querySelector('.unlock-keep input')?.click()")
-        click_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入")
+        click_exact_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入")
     wait(lambda: body_has("助手已启动") or body_has("已在当前房间"), "seat join acknowledgement", 60)
     emit("seat-join", "browser submitted a join ticket and the helper started a local seat")
     status, seats = helper_api("/api/seats")
