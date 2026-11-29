@@ -267,6 +267,7 @@ async def test_home_summary_constant_sql_for_5_and_25_rooms_and_zero_xmtp_plaint
     assert body["work_state_summary"] == {"working": 0, "blocked": 0, "needs_review": 0}
 
     sample = body["room_summaries"][large.rooms[1].id]
+    assert sample["human_member_count"] == 1
     assert sample["seat_count"] == 1
     assert sample["total_seat_count"] == 1
     assert sample["seat_status_counts"]["pending"] == 1
@@ -320,6 +321,7 @@ async def test_home_summary_enforces_room_work_state_and_redemption_boundaries(c
     assert viewer_summary["pending_redemption_count"] == 0
     assert viewer_summary["pending_redemptions"] == []
     assert viewer_summary["seat_count"] == 1
+    assert viewer_summary["human_member_count"] == 2
 
     member_response = await client.get("/api/v1/home-summary", headers=auth_headers(member))
     assert member_response.status_code == 200, member_response.text
@@ -329,6 +331,7 @@ async def test_home_summary_enforces_room_work_state_and_redemption_boundaries(c
     assert member_body["room_summaries"][fixture.rooms[1].id]["work_state_summary"] == {
         "working": 0, "blocked": 1, "needs_review": 0
     }
+    assert member_body["room_summaries"][fixture.rooms[1].id]["human_member_count"] == 2
 
     owner_response = await client.get("/api/v1/home-summary", headers=auth_headers(fixture.owner))
     assert owner_response.status_code == 200, owner_response.text

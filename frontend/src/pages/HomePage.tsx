@@ -10,13 +10,24 @@ import { Button } from "../components/ui/Button";
 import { Segmented } from "../components/ui/Segmented";
 import { toast } from "../components/ui/Toast";
 import { redemptionsKey } from "../hooks/room/usePendingRequests";
-import { applicantIdentityFrom } from "../hooks/useApprovalCenter";
-import { fetchHubActivity } from "../lib/activityApi";
-import { apiFetch, fetchRooms } from "../lib/api";
+import type { RoomPermissionMember } from "../hubContracts.generated";
+import { applicantIdentityFrom, type RedemptionApplicantFields } from "../hooks/useApprovalCenter";
+import { fetchHubActivity, type HubActivityFeed } from "../lib/activityApi";
+import {
+  apiFetch,
+  fetchRooms,
+  getHomeSummary,
+  roomsFromHomeSummary,
+  type HomeActivitySummary,
+  type HomePendingRedemption,
+  type HomeSummaryResponse,
+  type HomeWorkStateSummary,
+} from "../lib/api";
+import { apiJson } from "../lib/apiError";
 import { cloudInviteName } from "../lib/domain/cloudInvite";
-import { summarizeHomeStatus } from "../lib/domain/homeStatus";
+import { summarizeHomeStatus, type HomeWorkStateSummaryInput } from "../lib/domain/homeStatus";
 import { pendingRequestsFrom, type PendingRequest } from "../lib/domain/pendingRequests";
-import { listRoomRedemptions, listRoomSeats } from "../lib/localHelper";
+import { listRoomRedemptions, listRoomSeats, type HubSeatView } from "../lib/localHelper";
 import { fetchSeatWorkStateSummary } from "../lib/seatWorkStates";
 import { seatWorkStateSummaryKey } from "../hooks/room/useSeatWorkStates";
 import { useAuthStore } from "../stores/authStore";
@@ -28,16 +39,63 @@ import {
   markOnboardingDismissed,
   OnboardingView,
   onboardingSteps,
-  useOnboardingProgress,
+  type OnboardingProgress,
 } from "./OnboardingPage";
 import "../components/rooms/Rooms.css";
 
 type RoomFilter = "all" | "mine" | "pending";
 
+type RoomPermissionsResponse = {
+  members?: Array<Pick<RoomPermissionMember, "user_id" | "user_type">>;
+};
+
 function withRealApplicantName(request: PendingRequest): PendingRequest {
   if (request.kind !== "human") return request;
   const applicantName = applicantIdentityFrom(request).name;
   return applicantName ? { ...request, displayName: applicantName } : request;
+}
+
+function activityFeedFromSummary(activity: HomeActivitySummary): HubActivityFeed {
+  return {
+    room_id: activity.room_id,
+    items: activity.items,
+    checkpoints: [],
+    count: activity.count,
+  };
+}
+
+function pendingRequestsFromHome(redemptions: readonly HomePendingRedemption[]): PendingRequest[] {
+  return redemptions.flatMap((row) => {
+    if (row.status !== "pending" || (row.kind !== "human" && row.kind !== "agent")) return [];
+    const request: PendingRequest & RedemptionApplicantFields = {
+      id: row.id,
+      token: "",
+      kind: row.kind,
+      status: row.status,
+      redeemer_user_id: row.redeemer_user_id,
+      redeemer_address: row.redeemer_address,
+      agent_user_id: row.agent_user_id,
+      seat_id: row.seat_id,
+      approved_scopes: row.approved_scopes,
+      decided_by: row.decided_by,
+      decided_at: row.decided_at,
+      deny_reason: row.deny_reason,
+      expires_at: row.expires_at,
+      created_at: row.created_at,
+      redeemer_display_name: row.redeemer_display_name,
+      redeemer_username: row.redeemer_username,
+      displayName: row.kind === "agent" ? "云端助手" : "协作者",
+    };
+    return [withRealApplicantName(request)];
+  });
+}
+
+function workStateInputFrom(summary: HomeWorkStateSummary): HomeWorkStateSummaryInput {
+  return {
+    working: summary.working,
+    blocked: summary.blocked,
+    needsReview: summary.needs_review,
+  };
 }
 
 function RoomsLoadingSkeleton() {
@@ -86,22 +144,47 @@ export function HomePage() {
     }
   }, [searchParams, setSearchParams, openCreateRoom]);
 
-  const roomsQuery = useQuery({
+  const homeSummaryQuery = useQuery({
+    queryKey: ["home-summary"],
+    queryFn: getHomeSummary,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
+  const homeSummary = homeSummaryQuery.data;
+  const useLegacyHome = homeSummary === null;
+
+  const legacyRoomsQuery = useQuery({
     queryKey: ["rooms"],
     queryFn: fetchRooms,
+    enabled: useLegacyHome,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
   });
-  const workStateSummaryQuery = useQuery({
+  const legacyWorkStateSummaryQuery = useQuery({
     queryKey: seatWorkStateSummaryKey,
     queryFn: fetchSeatWorkStateSummary,
+    enabled: useLegacyHome,
     staleTime: 10_000,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
     retry: false,
   });
-  const rooms: Room[] = roomsQuery.data ?? [];
-  const onboardingProgress = useOnboardingProgress();
+
+  const rooms: Room[] = useMemo(() => {
+    if (homeSummary) return roomsFromHomeSummary(homeSummary);
+    return legacyRoomsQuery.data ?? [];
+  }, [homeSummary, legacyRoomsQuery.data]);
+  const roomsLoading = homeSummaryQuery.isLoading || (useLegacyHome && legacyRoomsQuery.isLoading);
+  const roomsError = homeSummaryQuery.isError || (useLegacyHome && legacyRoomsQuery.isError);
+
+  function refetchHome() {
+    if (useLegacyHome) {
+      void legacyRoomsQuery.refetch();
+    } else {
+      void homeSummaryQuery.refetch();
+    }
+  }
 
   const ownedRooms = useMemo(
     () => rooms.filter((r) => Boolean(user?.id && r.created_by === user.id)),
@@ -113,6 +196,7 @@ export function HomePage() {
     queries: ownedRooms.map((room) => ({
       queryKey: [...redemptionsKey(room.id), "pending"],
       queryFn: () => listRoomRedemptions(room.id, "pending"),
+      enabled: useLegacyHome,
       staleTime: 30_000,
       refetchInterval: 30_000,
       refetchIntervalInBackground: false,
@@ -125,6 +209,7 @@ export function HomePage() {
     queries: rooms.map((room) => ({
       queryKey: ["rooms", room.id, "seats"],
       queryFn: () => listRoomSeats(room.id),
+      enabled: useLegacyHome,
       staleTime: 30_000,
       refetchInterval: 30_000,
       refetchIntervalInBackground: false,
@@ -136,6 +221,7 @@ export function HomePage() {
     queries: rooms.map((room) => ({
       queryKey: ["rooms", room.id, "activity-summary"],
       queryFn: () => fetchHubActivity(room.id, { limit: 5 }),
+      enabled: useLegacyHome,
       staleTime: 30_000,
       refetchInterval: 30_000,
       refetchIntervalInBackground: false,
@@ -143,17 +229,34 @@ export function HomePage() {
     })),
   });
 
+  const legacyPermissionQueries = useQueries({
+    queries: rooms.map((room) => ({
+      queryKey: ["rooms", room.id, "permissions"],
+      queryFn: () => apiJson<RoomPermissionsResponse>(`/api/v1/rooms/${encodeURIComponent(room.id)}/permissions`),
+      enabled: useLegacyHome,
+      staleTime: 30_000,
+      refetchIntervalInBackground: false,
+      retry: false,
+    })),
+  });
+
   const pendingByRoom = useMemo(() => {
-    const map = new Map<string, ReturnType<typeof pendingRequestsFrom>>();
+    const map = new Map<string, PendingRequest[]>();
     ownedRooms.forEach((room, idx) => {
-      const rows = pendingQueries[idx]?.data ?? [];
-      map.set(
-        room.id,
-        pendingRequestsFrom(rows, (token) => cloudInviteName(token)).map(withRealApplicantName),
-      );
+      if (homeSummary) {
+        map.set(room.id, pendingRequestsFromHome(
+          homeSummary.room_summaries[room.id]?.pending_redemptions ?? [],
+        ));
+      } else {
+        const rows = pendingQueries[idx]?.data ?? [];
+        map.set(
+          room.id,
+          pendingRequestsFrom(rows, (token) => cloudInviteName(token)).map(withRealApplicantName),
+        );
+      }
     });
     return map;
-  }, [ownedRooms, pendingQueries]);
+  }, [ownedRooms, pendingQueries, homeSummary]);
 
   const attentionItems: AttentionItem[] = useMemo(() => {
     const list: AttentionItem[] = [];
@@ -167,24 +270,70 @@ export function HomePage() {
   }, [ownedRooms, pendingByRoom]);
 
   const seatsByRoom = useMemo(() => {
-    const map = new Map<string, (typeof seatQueries)[number]["data"]>();
-    rooms.forEach((room, idx) => map.set(room.id, seatQueries[idx]?.data));
+    const map = new Map<string, readonly HubSeatView[] | undefined>();
+    rooms.forEach((room, idx) => {
+      map.set(
+        room.id,
+        homeSummary
+          ? homeSummary.room_summaries[room.id]?.seats ?? []
+          : seatQueries[idx]?.data,
+      );
+    });
     return map;
-  }, [rooms, seatQueries]);
+  }, [rooms, seatQueries, homeSummary]);
 
   const activityByRoom = useMemo(() => {
-    const map = new Map<string, (typeof activityQueries)[number]["data"]>();
-    rooms.forEach((room, idx) => map.set(room.id, activityQueries[idx]?.data));
+    const map = new Map<string, HubActivityFeed | null | undefined>();
+    rooms.forEach((room, idx) => {
+      const summary = homeSummary?.room_summaries[room.id]?.activity_summary;
+      map.set(
+        room.id,
+        summary ? activityFeedFromSummary(summary) : activityQueries[idx]?.data,
+      );
+    });
     return map;
-  }, [rooms, activityQueries]);
+  }, [rooms, activityQueries, homeSummary]);
+
+  const homeWorkStateSummary = useMemo(() => {
+    if (homeSummary) return workStateInputFrom(homeSummary.work_state_summary);
+    return legacyWorkStateSummaryQuery.data;
+  }, [homeSummary, legacyWorkStateSummaryQuery.data]);
+
+  const onboardingProgress: OnboardingProgress = useMemo(() => {
+    const hasAgentSeat = rooms.some((room) =>
+      (seatsByRoom.get(room.id) ?? []).some((seat) => seat.group_status !== "removed"),
+    );
+    const hasInvitedMember = homeSummary
+      ? rooms.some((room) => {
+        const summary = homeSummary.room_summaries[room.id];
+        if (!summary) return false;
+        if (typeof summary.human_member_count === "number") return summary.human_member_count > 1;
+        return summary.role !== "owner";
+      })
+      : legacyPermissionQueries.some((query) => {
+        const humans = (query.data?.members ?? []).filter((member) => member.user_type !== "agent");
+        return humans.length > 1;
+      });
+    const detailLoading = useLegacyHome && (
+      seatQueries.some((query) => query.isPending) || legacyPermissionQueries.some((query) => query.isPending)
+    );
+    return {
+      roomCount: rooms.length,
+      hasAgentSeat,
+      hasInvitedMember,
+      isLoading: roomsLoading || detailLoading,
+      allComplete: rooms.length > 0 && hasAgentSeat && hasInvitedMember,
+      firstRoomId: rooms[0]?.id ?? null,
+    };
+  }, [rooms, seatsByRoom, homeSummary, legacyPermissionQueries, useLegacyHome, seatQueries, roomsLoading]);
 
   const homeStatusSummary = useMemo(() => summarizeHomeStatus({
     rooms,
     seatsByRoom,
     activityByRoom,
     pendingApprovals: attentionItems.length,
-    workStateSummary: workStateSummaryQuery.data,
-  }), [rooms, seatsByRoom, activityByRoom, attentionItems.length, workStateSummaryQuery.data]);
+    workStateSummary: homeWorkStateSummary,
+  }), [rooms, seatsByRoom, activityByRoom, attentionItems.length, homeWorkStateSummary]);
 
   const filteredRooms = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -222,7 +371,10 @@ export function HomePage() {
       }
       setConfirmDeleteId(null);
       toast(`已删除「${room.name}」`, "ok");
-      await queryClient.invalidateQueries({ queryKey: ["rooms"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["home-summary"] }),
+        queryClient.invalidateQueries({ queryKey: ["rooms"] }),
+      ]);
     } catch {
       setActionError("网络异常，删除房间失败。");
     } finally {
@@ -233,7 +385,7 @@ export function HomePage() {
   const totalPending = attentionItems.length;
   const userName = user?.display_name || user?.username || "我";
   const showOnboarding =
-    !roomsQuery.isLoading && !roomsQuery.isError && !onboardingDismissed && !onboardingProgress.allComplete;
+    !roomsLoading && !roomsError && !onboardingDismissed && !onboardingProgress.allComplete;
   const showFirstTimeOnboarding = showOnboarding && rooms.length === 0;
   const onboardingDoneCount = onboardingSteps(onboardingProgress).filter((step) => step.done).length;
   const shouldCollapseOnboarding = totalPending > 0 || homeStatusSummary.waitingCount > 0 || onboardingDoneCount >= 2;
@@ -268,7 +420,7 @@ export function HomePage() {
           )}
         </header>
 
-        {!roomsQuery.isLoading && !roomsQuery.isError && <HomeStatusStrip summary={homeStatusSummary} />}
+        {!roomsLoading && !roomsError && <HomeStatusStrip summary={homeStatusSummary} />}
         <AttentionStrip items={attentionItems} />
 
         {actionError && (
@@ -277,12 +429,12 @@ export function HomePage() {
           </div>
         )}
 
-        {roomsQuery.isLoading && <RoomsLoadingSkeleton />}
+        {roomsLoading && <RoomsLoadingSkeleton />}
 
-        {roomsQuery.isError && (
+        {roomsError && (
           <div className="wb-rooms-state" role="alert">
             <p>加载房间列表失败，请重试。</p>
-            <Button variant="secondary" size="sm" onClick={() => void roomsQuery.refetch()}>
+            <Button variant="secondary" size="sm" onClick={() => void refetchHome()}>
               重试
             </Button>
           </div>
@@ -297,7 +449,7 @@ export function HomePage() {
           />
         )}
 
-        {!roomsQuery.isLoading && !roomsQuery.isError && rooms.length === 0 && !showFirstTimeOnboarding && (
+        {!roomsLoading && !roomsError && rooms.length === 0 && !showFirstTimeOnboarding && (
           <div className="wb-rooms-state">
             <p>还没有房间。先从模板建一个吧。</p>
             <div className="wb-rooms-state__actions">
@@ -312,7 +464,7 @@ export function HomePage() {
           </div>
         )}
 
-        {!roomsQuery.isLoading && !roomsQuery.isError && rooms.length > 0 && (
+        {!roomsLoading && !roomsError && rooms.length > 0 && (
           <>
             {showOnboarding && (shouldCollapseOnboarding ? (
               <details className="wb-onb-collapsible">

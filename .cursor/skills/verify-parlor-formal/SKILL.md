@@ -91,12 +91,12 @@ The suite is explicit-state Python, not TLA+. If a future maintainer ports a mod
 
 ## Coverage and sync record
 
-Sync commit confirmed: `2d1bef3820bdecbdb1eb299f9b6c9011ca9205b7`.
+Sync commit confirmed: `46123459b5232264023a77a2ab3bc8c66ba373d2`.
 
 At that commit the real-code suite has:
 
-- 12 checks: 5 proved, 7 counterexamples.
-- 34/34 source anchors present.
+- 12 checks: 9 proved, 3 counterexamples.
+- 42/42 source anchors present.
 - mutation witnesses for all four model files.
 
 Finite bounds are recorded in `formal/README.md`. The proofs apply only to those explicit bounds and assumptions.

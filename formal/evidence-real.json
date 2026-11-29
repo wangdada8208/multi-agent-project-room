@@ -38,10 +38,17 @@
       "found": true
     },
     {
-      "id": "m1.owner.read-then-write",
+      "id": "m1.owner.room-row-lock",
       "model": "room-membership",
       "path": "backend/app/api/permissions.py",
-      "meaning": "owner survival is a read-then-write count, not a conditional write",
+      "meaning": "owner transitions take the parent room row lock on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m1.owner.count-under-lock",
+      "model": "room-membership",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "owner survival count is checked inside the serialized room-row critical section",
       "found": true
     },
     {
@@ -94,17 +101,24 @@
       "found": true
     },
     {
-      "id": "m2.workstate.idle-delete",
+      "id": "m2.workstate.idle-tombstone",
       "model": "seat-work-state",
       "path": "backend/app/helper/work_state.py",
-      "meaning": "idle is represented by deletion, not a tombstone",
+      "meaning": "explicit idle is written as the same timestamped record shape rather than deleted",
+      "found": true
+    },
+    {
+      "id": "m2.workstate.write-if-newer",
+      "model": "seat-work-state",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "Redis writes are timestamp-compare-and-set so older records cannot overwrite newer ones",
       "found": true
     },
     {
       "id": "m2.workstate.dirty-writeback",
       "model": "seat-work-state",
       "path": "backend/app/helper/work_state.py",
-      "meaning": "only dirty mirror entries write back and compare existing remote timestamps",
+      "meaning": "only dirty mirror entries write back, and a newer remote record is adopted",
       "found": true
     },
     {
@@ -262,17 +276,24 @@
       "found": true
     },
     {
-      "id": "m4.settings.arbitrary-dict",
+      "id": "m4.settings.closed-schema",
       "model": "zero-plaintext",
       "path": "backend/app/api/rooms.py",
-      "meaning": "room settings accept an arbitrary nested dictionary",
+      "meaning": "room settings use a closed safe-metadata key schema",
+      "found": true
+    },
+    {
+      "id": "m4.settings.plaintext-key-rejection",
+      "model": "zero-plaintext",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "settings validation rejects unsupported and plaintext-carrying keys before storage",
       "found": true
     },
     {
       "id": "m4.settings.stored-verbatim",
       "model": "zero-plaintext",
       "path": "backend/app/api/rooms.py",
-      "meaning": "validated settings are stored verbatim",
+      "meaning": "only validated settings are stored verbatim",
       "found": true
     }
   ],
@@ -282,33 +303,26 @@
       "model": "room-membership-invite-approval",
       "invariant": "pending/denied/revoked requester never holds Hub membership or a seat",
       "status": "proved",
-      "states_explored": 198,
-      "transitions_explored": 562,
-      "max_depth": 10,
+      "states_explored": 66,
+      "transitions_explored": 158,
+      "max_depth": 7,
       "expected": "proved"
     },
     {
       "model": "room-membership-invite-approval",
       "invariant": "at least one room owner always remains",
-      "status": "counterexample",
-      "states_explored": 103,
-      "transitions_explored": 214,
-      "max_depth": 5,
-      "shortest_counterexample": "1. ownerA reads owner count before demoting the other owner  →  invite=open, redemption=none, uses=0, owners=owner/owner, demotionSnapshots=True/False, joiner=none, seat=none, inXmtpGroup=False\n2. ownerB reads owner count before demoting the other owner  →  invite=open, redemption=none, uses=0, owners=owner/owner, demotionSnapshots=True/True, joiner=none, seat=none, inXmtpGroup=False\n3. ownerA commits the demotion using its earlier snapshot  →  invite=open, redemption=none, uses=0, owners=owner/member, demotionSnapshots=False/True, joiner=none, seat=none, inXmtpGroup=False\n4. ownerB commits the demotion using its earlier snapshot  →  invite=open, redemption=none, uses=0, owners=member/member, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False\nviolation-state: invite=open, redemption=none, uses=0, owners=member/member, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False",
-      "counterexample_actions": [
-        "ownerA reads owner count before demoting the other owner",
-        "ownerB reads owner count before demoting the other owner",
-        "ownerA commits the demotion using its earlier snapshot",
-        "ownerB commits the demotion using its earlier snapshot"
-      ],
-      "expected": "counterexample"
+      "status": "proved",
+      "states_explored": 66,
+      "transitions_explored": 158,
+      "max_depth": 7,
+      "expected": "proved"
     },
     {
       "model": "room-membership-invite-approval",
       "invariant": "a removed member is never left inside the encrypted group",
       "status": "counterexample",
-      "states_explored": 89,
-      "transitions_explored": 164,
+      "states_explored": 53,
+      "transitions_explored": 96,
       "max_depth": 5,
       "shortest_counterexample": "1. joiner files a pending join request  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False\n2. owner approves: capacity, membership, and seat commit atomically  →  invite=open, redemption=approved, uses=1, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False\n3. client adds admitted joiner to the encrypted XMTP group  →  invite=open, redemption=approved, uses=1, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=True\n4. caller invokes backend member removal directly  →  invite=open, redemption=approved, uses=1, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True\nviolation-state: invite=open, redemption=approved, uses=1, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True",
       "counterexample_actions": [
@@ -350,19 +364,11 @@
     {
       "model": "seat-work-state-failover",
       "invariant": "a newer explicit idle is never resurrected to working after failover writeback",
-      "status": "counterexample",
-      "states_explored": 8,
+      "status": "proved",
+      "states_explored": 7,
       "transitions_explored": 7,
       "max_depth": 5,
-      "shortest_counterexample": "1. worker helper writes working while Redis is down  →  workerDirtyWorking=True, ownerDirtyIdle=False, redis=down, remoteWorking=False, workerSynced=False, ownerSynced=False\n2. owner writes the newer explicit idle while Redis is down  →  workerDirtyWorking=True, ownerDirtyIdle=True, redis=down, remoteWorking=False, workerSynced=False, ownerSynced=False\n3. Redis recovers  →  workerDirtyWorking=True, ownerDirtyIdle=True, redis=up, remoteWorking=False, workerSynced=False, ownerSynced=False\n4. owner process syncs idle by deleting the Redis key  →  workerDirtyWorking=True, ownerDirtyIdle=False, redis=up, remoteWorking=False, workerSynced=False, ownerSynced=True\n5. worker process syncs its dirty working entry after recovery  →  workerDirtyWorking=False, ownerDirtyIdle=False, redis=up, remoteWorking=True, workerSynced=True, ownerSynced=True\nviolation-state: workerDirtyWorking=False, ownerDirtyIdle=False, redis=up, remoteWorking=True, workerSynced=True, ownerSynced=True",
-      "counterexample_actions": [
-        "worker helper writes working while Redis is down",
-        "owner writes the newer explicit idle while Redis is down",
-        "Redis recovers",
-        "owner process syncs idle by deleting the Redis key",
-        "worker process syncs its dirty working entry after recovery"
-      ],
-      "expected": "counterexample"
+      "expected": "proved"
     },
     {
       "model": "xmtp-frontend-session",
@@ -409,15 +415,11 @@
     {
       "model": "zero-plaintext-dataflow",
       "invariant": "no Hub-writable room metadata field can carry plaintext as a covert channel",
-      "status": "counterexample",
-      "states_explored": 7,
-      "transitions_explored": 25,
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 32,
       "max_depth": 2,
-      "shortest_counterexample": "1. owner writes arbitrary {'content': plaintext} inside settings dict; validation accepts and Hub stores it  →  {chatPlain=False, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=True, checklistPlain=False, checklistCipher=False, helperPlain=False, helperSafeEnum=False}\nviolation-state: {chatPlain=False, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=True, checklistPlain=False, checklistCipher=False, helperPlain=False, helperSafeEnum=False}",
-      "counterexample_actions": [
-        "owner writes arbitrary {'content': plaintext} inside settings dict; validation accepts and Hub stores it"
-      ],
-      "expected": "counterexample"
+      "expected": "proved"
     },
     {
       "model": "zero-plaintext-dataflow",

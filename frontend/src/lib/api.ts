@@ -1,5 +1,6 @@
 import { rememberRoomTemplate } from "./roomTemplate";
 import { useAuthStore, type AuthUser } from "../stores/authStore";
+import type { ActivityItem, SeatView } from "../hubContracts.generated";
 import type { ChatMessage, Room, RoomTask } from "../types/chat";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
@@ -275,6 +276,95 @@ export async function fetchRooms(): Promise<Room[]> {
 
   const payload = (await response.json()) as { rooms?: Room[]; data?: Room[] };
   return payload.data ?? payload.rooms ?? [];
+}
+
+export interface HomeSummaryRoom {
+  id: string;
+  name: string;
+  description: string | null;
+  created_by: string | null;
+  is_active: boolean;
+  transport: string;
+  xmtp_group_id: string | null;
+  settings_version: number;
+  created_at: string | null;
+}
+
+export interface HomeWorkStateSummary {
+  working: number;
+  blocked: number;
+  needs_review: number;
+}
+
+export interface HomePendingRedemption {
+  id: string;
+  kind: string;
+  status: string;
+  redeemer_user_id: string | null;
+  redeemer_address: string | null;
+  agent_user_id: string | null;
+  seat_id: string | null;
+  approved_scopes: string[] | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  deny_reason: string | null;
+  expires_at: string | null;
+  created_at: string | null;
+  redeemer_display_name: string | null;
+  redeemer_username: string | null;
+}
+
+export interface HomeActivitySummary {
+  room_id: string;
+  items: ActivityItem[];
+  count: number;
+}
+
+export interface HomeRoomSummary {
+  room_id: string;
+  role: "owner" | "member" | "viewer";
+  human_member_count?: number;
+  seats: SeatView[];
+  seat_count: number;
+  total_seat_count: number;
+  seat_status_counts: {
+    pending: number;
+    added: number;
+    removed: number;
+  };
+  paused_seat_count: number;
+  work_state_summary: HomeWorkStateSummary | null;
+  pending_redemption_count: number;
+  pending_redemptions: HomePendingRedemption[];
+  activity_summary: HomeActivitySummary;
+}
+
+export interface HomeSummaryResponse {
+  rooms: HomeSummaryRoom[];
+  room_summaries: Record<string, HomeRoomSummary>;
+  work_state_summary: HomeWorkStateSummary;
+}
+
+export function roomsFromHomeSummary(summary: HomeSummaryResponse): Room[] {
+  return summary.rooms.map((room) => ({
+    id: room.id,
+    name: room.name,
+    description: room.description ?? "",
+    created_by: room.created_by,
+    created_at: room.created_at ?? "",
+    transport: room.transport,
+    xmtp_group_id: room.xmtp_group_id,
+    settings_version: room.settings_version,
+  }));
+}
+
+export async function getHomeSummary(): Promise<HomeSummaryResponse | null> {
+  const response = await apiFetch("/api/v1/home-summary", { cache: "no-store" });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error("Failed to load home summary");
+  }
+  return response.json() as Promise<HomeSummaryResponse>;
 }
 
 export async function createRoom(name: string, description?: string): Promise<Room> {

@@ -1,5 +1,10 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchRooms } from "../lib/api";
+import {
+  fetchRooms,
+  getHomeSummary,
+  roomsFromHomeSummary,
+  type HomePendingRedemption,
+} from "../lib/api";
 import { cloudInviteName } from "../lib/domain/cloudInvite";
 import {
   approveRedemption,
@@ -52,6 +57,27 @@ function cleanIdentityText(value: unknown): string | null {
   return cleaned || null;
 }
 
+function redemptionFromSummary(row: HomePendingRedemption): RedemptionWithApplicantIdentity {
+  return {
+    id: row.id,
+    token: "",
+    kind: row.kind,
+    status: row.status,
+    redeemer_user_id: row.redeemer_user_id,
+    redeemer_address: row.redeemer_address,
+    agent_user_id: row.agent_user_id,
+    seat_id: row.seat_id,
+    approved_scopes: row.approved_scopes,
+    decided_by: row.decided_by,
+    decided_at: row.decided_at,
+    deny_reason: row.deny_reason,
+    expires_at: row.expires_at,
+    created_at: row.created_at,
+    redeemer_display_name: row.redeemer_display_name,
+    redeemer_username: row.redeemer_username,
+  };
+}
+
 export function applicantIdentityFrom(redemption: RedemptionView): ApplicantIdentity {
   const displayName = cleanIdentityText(
     "redeemer_display_name" in redemption ? redemption.redeemer_display_name : null,
@@ -82,24 +108,38 @@ export function approvalCenterItemFrom(
   };
 }
 
-export function useApprovalCenter({ currentRoomId, currentRoomPendingCount }: {
+export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, metadataOnly = false }: {
   currentRoomId?: string;
   currentRoomPendingCount?: number;
+  metadataOnly?: boolean;
 } = {}) {
   const userId = useAuthStore((state) => state.user?.id);
-  const roomsQuery = useQuery({
-    queryKey: ["rooms"],
-    queryFn: fetchRooms,
+  const homeSummaryQuery = useQuery({
+    queryKey: ["home-summary"],
+    queryFn: getHomeSummary,
+    enabled: metadataOnly,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
     retry: false,
   });
-  const rooms = roomsQuery.data ?? [];
+  const homeSummary = metadataOnly ? homeSummaryQuery.data : undefined;
+  const useSummary = Boolean(homeSummary);
+  const useLegacy = !metadataOnly || homeSummary === null;
+  const roomsQuery = useQuery({
+    queryKey: ["rooms"],
+    queryFn: fetchRooms,
+    enabled: useLegacy,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
+  const rooms = useSummary && homeSummary ? roomsFromHomeSummary(homeSummary) : roomsQuery.data ?? [];
   const ownedRooms = rooms.filter((room) => Boolean(userId && room.created_by === userId));
   const redemptionQueries = useQueries({
     queries: ownedRooms.map((room) => ({
       queryKey: [...redemptionsKey(room.id), "pending"],
       queryFn: () => listRoomRedemptions(room.id, "pending"),
+      enabled: useLegacy,
       staleTime: 30_000,
       refetchInterval: 30_000,
       refetchIntervalInBackground: false,
@@ -107,34 +147,51 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount }: {
     })),
   });
 
-  const groups: ApprovalCenterGroup[] = ownedRooms.map((room, index) => {
-    const rows = redemptionQueries[index]?.data ?? [];
+  const rowsByRoom = new Map(ownedRooms.map((room, index) => {
+    const rows = useSummary && homeSummary
+      ? (homeSummary.room_summaries[room.id]?.pending_redemptions ?? []).map(redemptionFromSummary)
+      : redemptionQueries[index]?.data ?? [];
+    return [room.id, rows] as const;
+  }));
+
+  const groups: ApprovalCenterGroup[] = ownedRooms.map((room) => {
+    const rows = rowsByRoom.get(room.id) ?? [];
     const items = rows
       .map((row) => approvalCenterItemFrom(row, room.id))
       .filter((item): item is ApprovalCenterItem => item !== null);
     return { room, items };
   }).filter((group) => group.items.length > 0);
 
-  const countByRoom = new Map(ownedRooms.map((room, index) => [
+  const countByRoom = new Map(ownedRooms.map((room) => [
     room.id,
-    redemptionQueries[index]?.data?.filter((row) =>
+    (rowsByRoom.get(room.id) ?? []).filter((row) =>
       row.status === "pending" && isApprovalRequestKind(row.kind),
-    ).length ?? 0,
+    ).length,
   ]));
   const fetchedCount = [...countByRoom.values()].reduce((total, count) => total + count, 0);
   const totalCount = currentRoomId && currentRoomPendingCount !== undefined
     ? Math.max(0, fetchedCount - (countByRoom.get(currentRoomId) ?? 0) + currentRoomPendingCount)
     : fetchedCount;
 
+  const legacyPending = roomsQuery.isPending || redemptionQueries.some((query) => query.isPending);
+  const legacyError = roomsQuery.isError || redemptionQueries.some((query) => query.isError);
+
   return {
     rooms,
     groups,
     totalCount,
-    isPending: roomsQuery.isPending || redemptionQueries.some((query) => query.isPending),
-    isError: roomsQuery.isError || redemptionQueries.some((query) => query.isError),
+    isPending: metadataOnly
+      ? homeSummaryQuery.isPending || (useLegacy && legacyPending)
+      : legacyPending,
+    isError: metadataOnly
+      ? homeSummaryQuery.isError || (useLegacy && legacyError)
+      : legacyError,
     reload: async () => {
-      await roomsQuery.refetch();
-      await Promise.all(redemptionQueries.map((query) => query.refetch()));
+      if (metadataOnly) await homeSummaryQuery.refetch();
+      if (useLegacy) {
+        await roomsQuery.refetch();
+        await Promise.all(redemptionQueries.map((query) => query.refetch()));
+      }
     },
   };
 }
