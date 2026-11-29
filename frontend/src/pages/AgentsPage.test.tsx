@@ -451,6 +451,51 @@ async function renderAgents(path = "/agents?room=room-42") {
   await advanceTime(2);
 }
 
+function catalogSummary() {
+  const summary = [...container.querySelectorAll("summary")].find((el) =>
+    el.textContent?.includes("更多方式：手动配置与已连接助手管理"),
+  );
+  if (!summary) throw new Error("找不到完整目录折叠区");
+  return summary;
+}
+
+function catalogDetails() {
+  const details = catalogSummary().closest("details");
+  if (!details) throw new Error("完整目录折叠区缺少 details 容器");
+  return details;
+}
+
+it("keeps the full setup catalog collapsed by default and expands it in one action", async () => {
+  await renderAgents();
+
+  expect(container.textContent).toContain("选助手，复制一段话发给它");
+  expect(catalogDetails().open).toBe(false);
+
+  await act(async () => catalogSummary().click());
+  await advanceTime(1);
+
+  expect(catalogDetails().open).toBe(true);
+  expect(container.textContent).toContain("手机和网页直接用的助手");
+  expect(container.textContent).toContain("在电脑上运行的助手");
+});
+
+it("opens the catalog automatically when a paired desktop helper is detected", async () => {
+  vi.mocked(probeHelper).mockResolvedValue(runningProbe);
+  await renderAgents();
+
+  expect(catalogDetails().open).toBe(true);
+  expect(catalogSummary().textContent).toContain("检测到已配对电脑助手");
+});
+
+it("shows the pending cloud approval count and opens the catalog for a returning owner", async () => {
+  vi.mocked(listRoomRedemptions).mockResolvedValue([pendingRedemption]);
+  await renderAgents();
+  await advanceTime(2);
+
+  expect(catalogSummary().textContent).toContain("1 个云端接入待审批");
+  expect(catalogDetails().open).toBe(true);
+});
+
 it("shows plain Chinese instead of Failed to fetch when the pairing code request cannot reach the server", async () => {
   vi.mocked(createPairingCode).mockRejectedValue(new TypeError("Failed to fetch"));
   await renderAgents();
@@ -508,6 +553,8 @@ it("shares pairing, refresh and expiry between the desktop prompt, both commands
     code: "mpc_second.code", expires_at: new Date(Date.now() + 600_000).toISOString(),
   });
   await renderAgents();
+  await act(async () => catalogSummary().click());
+  await advanceTime(1);
   const preview = () => container.querySelector('[data-testid="agent-prompt-preview"]')?.textContent;
   const fallback = () => container.querySelector(".agent-prompt-setup__fallback pre")?.textContent;
   const guide = container.querySelector("#install-pair-section");
