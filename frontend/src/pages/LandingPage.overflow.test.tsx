@@ -86,7 +86,7 @@ async function startChromium(userDir, debugPort) {
 }
 
 describe("LandingPage mobile overflow", () => {
-  browserIt("keeps the real 390px landing page free of horizontal overflow", async () => {
+  browserIt("keeps the real 390px dark landing page readable and free of horizontal overflow", async () => {
     const port = await reservePort();
     const debugPort = await reservePort();
     const userDir = await mkdtemp(join(tmpdir(), "parlor-lp390-"));
@@ -109,6 +109,9 @@ describe("LandingPage mobile overflow", () => {
       const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
       const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
       await cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, sessionId);
+      await cdp.send("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-color-scheme", value: "dark" }],
+      }, sessionId);
       await cdp.send("Page.enable", {}, sessionId);
       await cdp.send("Page.navigate", { url: `http://127.0.0.1:${port}/` }, sessionId);
 
@@ -127,14 +130,81 @@ describe("LandingPage mobile overflow", () => {
       expect(ready).toBe(true);
 
       const measured = await cdp.send("Runtime.evaluate", {
-        expression: `(() => ({
-          scrollWidth: document.documentElement.scrollWidth,
-          clientWidth: document.documentElement.clientWidth,
-          hasLanding: Boolean(document.querySelector('.lp')),
-        }))()`,
+        expression: `(() => {
+          const rgba = (color) => {
+            const parts = (color.match(/[0-9.]+/g) || []).map(Number);
+            return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts.length > 3 ? parts[3] : 1];
+          };
+          const channel = (value) => {
+            const scaled = value / 255;
+            return scaled <= 0.04045 ? scaled / 12.92 : Math.pow((scaled + 0.055) / 1.055, 2.4);
+          };
+          const luminance = (color) => 0.2126 * channel(color[0]) + 0.7152 * channel(color[1]) + 0.0722 * channel(color[2]);
+          const composite = (foreground, background) => {
+            const alpha = foreground[3] ?? 1;
+            if (alpha >= 1) return foreground;
+            return [
+              foreground[0] * alpha + background[0] * (1 - alpha),
+              foreground[1] * alpha + background[1] * (1 - alpha),
+              foreground[2] * alpha + background[2] * (1 - alpha),
+              1,
+            ];
+          };
+          const contrast = (foreground, background) => {
+            const first = luminance(foreground);
+            const second = luminance(background);
+            return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+          };
+          const measure = () => {
+            const landing = document.querySelector('.lp');
+            const pageBg = rgba(getComputedStyle(landing).backgroundColor);
+            const product = document.querySelector('.lp-product-window');
+            const productBg = rgba(getComputedStyle(product).backgroundColor);
+            const selector = '.lp-nav__primary, .lp-nav__guide, .lp-cta .ui-button--primary, .lp-cta .ui-button--secondary, .lp-final .ui-button--primary';
+            const buttons = [...document.querySelectorAll(selector)]
+              .filter((element) => element.checkVisibility())
+              .map((element) => {
+                const style = getComputedStyle(element);
+                const background = composite(rgba(style.backgroundColor), pageBg);
+                const foreground = rgba(style.color);
+                return {
+                  text: element.textContent.replace(/\\s+/g, ' ').trim(),
+                  ratio: contrast(foreground, background),
+                  color: style.color,
+                  background: style.backgroundColor,
+                };
+              });
+            return {
+              pageLuminance: luminance(pageBg),
+              productLuminance: luminance(productBg),
+              buttons,
+            };
+          };
+          const darkAttribute = measure();
+          document.documentElement.removeAttribute('data-theme');
+          const mediaFallback = measure();
+          return {
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+            hasLanding: Boolean(document.querySelector('.lp')),
+            darkAttribute,
+            mediaFallback,
+          };
+        })()`,
         returnByValue: true,
       }, sessionId);
-      expect(measured.result.value).toEqual({ scrollWidth: 390, clientWidth: 390, hasLanding: true });
+      const result = measured.result.value;
+      expect(result.scrollWidth).toBe(390);
+      expect(result.clientWidth).toBe(390);
+      expect(result.hasLanding).toBe(true);
+      for (const mode of [result.darkAttribute, result.mediaFallback]) {
+        expect(mode.pageLuminance).toBeLessThan(0.25);
+        expect(mode.productLuminance).toBeLessThan(0.35);
+        expect(mode.buttons.length).toBeGreaterThanOrEqual(4);
+        for (const button of mode.buttons) {
+          expect(button.ratio, `${button.text} contrast ${button.color} on ${button.background}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
     } finally {
       if (cdp) {
         try {

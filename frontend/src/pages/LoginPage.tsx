@@ -564,7 +564,7 @@ export function LoginPage() {
         <section className="wb-auth-card" aria-label={mode === "login" ? "登录" : "注册"}>
           <h1>{mode === "login" ? "登录 Parlor" : "创建账户"}</h1>
           <p className="wb-auth-card__sub">
-            {mode === "login" ? "首次登录会自动为你创建账户。" : "端到端加密 · 一个人或多个团队都能用"}
+            {mode === "login" ? "输入已有账号即可进入；首次使用请先切到「注册」。" : "端到端加密 · 一个人或多个团队都能用"}
           </p>
 
           <div className="wb-auth-mode" role="group" aria-label="登录或注册">
