@@ -419,11 +419,15 @@
     {
       "model": "zero-plaintext-dataflow",
       "invariant": "checklist browser storage and helper reports contain no plaintext or key material",
-      "status": "proved",
-      "states_explored": 4,
-      "transitions_explored": 28,
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 23,
       "max_depth": 2,
-      "expected": "proved"
+      "shortest_counterexample": "1. mutation: helper schema guard removed; plaintext key material is accepted in Hub  →  {chatPlain=False, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=False, checklistPlain=False, checklistCipher=False, helperPlain=True, helperSafeEnum=False}\nviolation-state: {chatPlain=False, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=False, checklistPlain=False, checklistCipher=False, helperPlain=True, helperSafeEnum=False}",
+      "counterexample_actions": [
+        "mutation: helper schema guard removed; plaintext key material is accepted in Hub"
+      ],
+      "expected": "counterexample"
     }
   ]
 }

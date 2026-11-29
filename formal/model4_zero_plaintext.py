@@ -76,8 +76,14 @@ def successors(state: DataState, *, mutate: bool = False, include_settings: bool
     yield "checklist save attempted while locked writes nothing", state
 
     # Helper reporter body type has exactly one enum field.  It is stored as
-    # ephemeral safe metadata, never as plaintext content.
-    if not helper_safe:
+    # ephemeral safe metadata, never as plaintext content.  The mutation
+    # removes that one-field/schema boundary so the browser+helper proof is
+    # also non-vacuous rather than true by omission.
+    if mutate and not helper_plain:
+        yield "mutation: helper schema guard removed; plaintext key material is accepted in Hub", (
+            chat, task, filedoc, approval, activity, settings_plain, checklist_plain, checklist_cipher, True, helper_safe,
+        )
+    elif not helper_safe:
         yield "helper reports only the work_state enum", (
             chat, task, filedoc, approval, activity, settings_plain, checklist_plain, checklist_cipher, helper_plain, True,
         )
@@ -134,8 +140,8 @@ def run_checks(*, mutate: bool = False):
         model="zero-plaintext-dataflow",
         invariant="checklist browser storage and helper reports contain no plaintext or key material",
         initial=(INITIAL,),
-        successors=lambda s: successors(s, mutate=False, include_settings=False),
+        successors=lambda s: successors(s, mutate=mutate, include_settings=False),
         holds=browser_and_helper_writes_stay_safe,
     )
-    checks.append((local, fmt, "proved"))
+    checks.append((local, fmt, "counterexample" if mutate else "proved"))
     return checks
