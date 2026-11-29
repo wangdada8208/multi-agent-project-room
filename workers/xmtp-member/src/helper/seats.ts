@@ -238,6 +238,49 @@ const EMPTY_GUARD: LoopGuardStatus = {
   guardLimit: DEFAULT_GUARD_LIMIT,
 };
 
+/** 与 @xmtp/node-sdk 6.0.0 的有效网络名保持一致；无效值在 SDK 里会回落到 dev。 */
+const KNOWN_XMTP_ENVS = new Set(["local", "dev", "production", "testnet-staging", "testnet-dev", "testnet", "mainnet"]);
+const XMTP_DB_FILE_RE = /^xmtp-.+\.db3(?:-.+)?$/;
+
+/** 成员进程实际会使用的网络名。路径名只能来自这个白名单，绝不用原始环境变量拼路径。 */
+export function effectiveXmtpEnv(value: string): string {
+  const normalized = value.trim().toLowerCase();
+  return KNOWN_XMTP_ENVS.has(normalized) ? normalized : "dev";
+}
+
+async function hasLegacyXmtpDb(dir: string): Promise<boolean> {
+  try {
+    return (await readdir(dir, { withFileTypes: true }))
+      .some((entry) => entry.isFile() && XMTP_DB_FILE_RE.test(entry.name));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 返回本席位的加密客户端数据目录，并保证不同网络互不混用。
+ *
+ * 旧版本把生产网络数据库直接放在 `<seat>/xmtp/` 根目录。为了不丢老席位，
+ * 只有生产网络发现这种旧文件时继续沿用根目录；新建席位一律进入
+ * `<seat>/xmtp/<网络名>/`。dev 不再读取根目录旧文件：那批文件无法离线证明
+ * 属于哪个网络，正是 `Missing identity update` 的诱因。被跳过的旧文件保留在
+ * 原处，不会被删除。
+ */
+export async function xmtpDbDirectory(baseDir: string, xmtpEnv: string): Promise<string> {
+  const effective = effectiveXmtpEnv(xmtpEnv);
+  if (effective === "production" && await hasLegacyXmtpDb(baseDir)) {
+    return baseDir;
+  }
+  const dir = path.join(baseDir, effective);
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  await chmod(dir, 0o700);
+  return dir;
+}
+
+const MISSING_IDENTITY_UPDATE_RE = /missing identity update/i;
+const MISSING_IDENTITY_UPDATE_GUIDANCE =
+  "本地加密状态损坏，重试无法修复。请移除这个席位后重新加入；移除只会清理本机副本，不会删除房间。";
+
 /** 读取席位成员进程落盘的护栏计数。文件不存在、半写或损坏都不影响席位列表可用性。 */
 export async function readSeatLoopGuard(rootDir: string, seatId: string): Promise<LoopGuardStatus> {
   if (!SEAT_ID_RE.test(seatId)) return EMPTY_GUARD;
@@ -330,6 +373,12 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     state.status = "crashed";
     const tail = errTail.trim().slice(-STDERR_TAIL);
     state.lastError = `member exited (${why})${tail ? `: ${tail}` : ""}`;
+    if (MISSING_IDENTITY_UPDATE_RE.test(tail)) {
+      // libxmtp 把 Missing identity update 定义为不可重试。继续按退避重启只会
+      // 反复吐同一句英文；直接停在 crashed，并给主人一条能执行的中文修复路径。
+      state.lastError = MISSING_IDENTITY_UPDATE_GUIDANCE;
+      return;
+    }
     if (state.failures >= MAX_FAILURES) {
       state.lastError += `; gave up after ${MAX_FAILURES} consecutive failures`;
       return;
@@ -364,10 +413,11 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       throw fail(state, "helper not paired");
     }
     const paths = seatPaths(seatId);
-    for (const dir of [paths.dbDir, path.dirname(paths.statePath), paths.sandboxDir]) {
+    const dbDir = await xmtpDbDirectory(paths.dbDir, deps.xmtpEnv);
+    for (const dir of [dbDir, path.dirname(paths.statePath), paths.sandboxDir]) {
       await mkdir(dir, { recursive: true, mode: 0o700 });
     }
-    const env = seatEnv(seat, agent, engine, helper, paths, deps.xmtpEnv, deps.access);
+    const env = seatEnv(seat, agent, engine, helper, { ...paths, dbDir }, deps.xmtpEnv, deps.access);
     const child = spawn(process.execPath, ["--experimental-strip-types", deps.memberEntry], {
       env,
       cwd: paths.seatDir,
