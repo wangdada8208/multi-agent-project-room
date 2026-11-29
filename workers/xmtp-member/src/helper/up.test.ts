@@ -83,6 +83,26 @@ test("parseUpArgs：拒绝非 http(s) 的 hub 地址", () => {
   assert.throws(() => parseUpArgs({ hub: "not-a-url" }, {}, "/h"), /--hub/);
 });
 
+test("createHelperRuntime：detectedAssistants 使用注入的只读扫描边界", async () => {
+  await withTmp(async (rootDir) => {
+    const rt = await createHelperRuntime({
+      hubOrigin: "https://hub.example",
+      rootDir,
+      detectDeps: EMPTY_DETECT,
+      assistantDetectDeps: {
+        searchDirs: ["/memory/bin"],
+        platform: "linux",
+        isExecutable: async (filePath) => filePath === "/memory/bin/claude",
+      },
+    });
+
+    const results = await rt.deps.detectedAssistants();
+    assert.equal(results.find((item) => item.id === "claude-code")?.detected, true);
+    assert.equal(results.find((item) => item.id === "codex")?.detected, false);
+    assert.equal(JSON.stringify(results).includes("/memory/bin"), false);
+  });
+});
+
 test("addManualAgent：允许 HTTPS 与本机回环 HTTP（Ollama/Muse），拒绝公网明文 HTTP，密钥 0600 分离存储", async () => {
   await withTmp(async (rootDir) => {
     await writePairedConfig(rootDir);
