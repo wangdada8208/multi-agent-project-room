@@ -25,6 +25,7 @@ interface StoredDraft {
 type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 let sessionKeyMaterial: string | null = null;
+const draftWriteVersions = new Map<string, number>();
 
 export function setDraftSessionKeyMaterial(material: string | null): void {
   sessionKeyMaterial = material || null;
@@ -36,6 +37,12 @@ export function hasDraftSession(): boolean {
 
 export function draftStorageKey(scope: DraftScope): string {
   return `${DRAFT_KEY_PREFIX}:${scope.roomId}:${scope.identityAddress.toLowerCase()}`;
+}
+
+function nextDraftWriteVersion(storageKey: string): number {
+  const next = (draftWriteVersions.get(storageKey) ?? 0) + 1;
+  draftWriteVersions.set(storageKey, next);
+  return next;
 }
 
 function resolveStorage(storage?: DraftStorage): DraftStorage | undefined {
@@ -72,6 +79,8 @@ export async function saveEncryptedDraft(input: DraftScope & {
     return true;
   }
   if (!sessionKeyMaterial) return false;
+  const storageKey = draftStorageKey(input);
+  const writeVersion = nextDraftWriteVersion(storageKey);
   const key = await deriveDraftKey(input, sessionKeyMaterial);
   const iv = new Uint8Array(12);
   crypto.getRandomValues(iv);
@@ -80,8 +89,9 @@ export async function saveEncryptedDraft(input: DraftScope & {
     key,
     new TextEncoder().encode(input.text),
   );
+  if (writeVersion !== draftWriteVersions.get(storageKey)) return false;
   const record: StoredDraft = { v: 1, iv: bytesToHex(iv), ct: bytesToHex(new Uint8Array(ciphertext)) };
-  storage.setItem(draftStorageKey(input), JSON.stringify(record));
+  storage.setItem(storageKey, JSON.stringify(record));
   return true;
 }
 
@@ -104,11 +114,13 @@ export async function loadEncryptedDraft(input: DraftScope & {
     return new TextDecoder().decode(plaintext);
   } catch {
     // 密文损坏或密钥不匹配：清除残损条目，绝不让坏数据反复触发。
-    storage.removeItem(draftStorageKey(input));
+    clearEncryptedDraft(input);
     return null;
   }
 }
 
 export function clearEncryptedDraft(input: DraftScope & { storage?: DraftStorage }): void {
-  resolveStorage(input.storage)?.removeItem(draftStorageKey(input));
+  const storageKey = draftStorageKey(input);
+  nextDraftWriteVersion(storageKey);
+  resolveStorage(input.storage)?.removeItem(storageKey);
 }

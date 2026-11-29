@@ -87,6 +87,30 @@ describe("encrypted draft round-trip", () => {
   });
 });
 
+
+
+describe("asynchronous write ordering", () => {
+  it("does not resurrect a draft when clear happens while save is encrypting", async () => {
+    const storage = makeStorage();
+    setDraftSessionKeyMaterial("session-material");
+    const write = saveEncryptedDraft({ ...scope, text: "发送前的旧草稿", storage });
+    clearEncryptedDraft({ ...scope, storage });
+    await expect(write).resolves.toBe(false);
+    expect(storage.map.size).toBe(0);
+    expect(await loadEncryptedDraft({ ...scope, storage })).toBeNull();
+  });
+
+  it("keeps only the newest save when two writes overlap", async () => {
+    const storage = makeStorage();
+    setDraftSessionKeyMaterial("session-material");
+    const first = saveEncryptedDraft({ ...scope, text: "旧内容", storage });
+    const second = saveEncryptedDraft({ ...scope, text: "新内容", storage });
+    await expect(first).resolves.toBe(false);
+    await expect(second).resolves.toBe(true);
+    expect(await loadEncryptedDraft({ ...scope, storage })).toBe("新内容");
+  });
+});
+
 describe("fail-safe cleanup", () => {
   it("removes corrupted entries instead of throwing", async () => {
     const storage = makeStorage();

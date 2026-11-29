@@ -32,6 +32,9 @@
   --lp-bar-bg: rgba(250, 250, 248, 0.86);
   --lp-cli-input-bg: #ffffff;
   --lp-bubble: #f3f3f2;
+  --lp-mention-bg: #e6e5df;
+  --lp-mention-fg: #141413;
+  --lp-mention-border: rgba(20, 20, 19, 0.08);
   --lp-painting-filter: brightness(1.34) saturate(0.62) contrast(0.76);
   --lp-art-filter: brightness(1.24) saturate(0.68) contrast(0.8);
   --lp-mist:
@@ -81,6 +84,9 @@
   --lp-bar-bg: rgba(24, 24, 22, 0.88);
   --lp-cli-input-bg: #10110f;
   --lp-bubble: #22221f;
+  --lp-mention-bg: #34342f;
+  --lp-mention-fg: #f1f0e9;
+  --lp-mention-border: rgba(255, 255, 248, 0.12);
   --lp-painting-filter: brightness(0.62) saturate(0.55) contrast(0.9);
   --lp-art-filter: brightness(0.58) saturate(0.52) contrast(0.9);
   --lp-mist:
@@ -125,6 +131,9 @@
     --lp-bar-bg: rgba(24, 24, 22, 0.88);
     --lp-cli-input-bg: #10110f;
     --lp-bubble: #22221f;
+    --lp-mention-bg: #34342f;
+    --lp-mention-fg: #f1f0e9;
+    --lp-mention-border: rgba(255, 255, 248, 0.12);
     --lp-painting-filter: brightness(0.62) saturate(0.55) contrast(0.9);
     --lp-art-filter: brightness(0.58) saturate(0.52) contrast(0.9);
     --lp-mist:
@@ -674,10 +683,11 @@
 }
 
 .lp-mention {
-  border-radius: 4px;
-  padding-inline: 2px;
-  background: #f2f1ec;
-  color: #141413;
+  border-radius: 5px;
+  padding-inline: 3px;
+  background: var(--lp-mention-bg);
+  box-shadow: inset 0 0 0 1px var(--lp-mention-border);
+  color: var(--lp-mention-fg);
   font-weight: 500;
 }
 
@@ -1946,6 +1956,7 @@
 .lp-product-chat__head span:not(.lp-e2ee-pill),
 .lp-sys,
 .lp-msg__time,
+.lp-msg__head .ui-tag,
 .lp-mem__state,
 .lp-member-note,
 .lp-cli-muted,
@@ -1988,6 +1999,12 @@
   color: var(--lp-faint);
 }
 
+.lp-e2ee-pill {
+  border-color: var(--lp-border);
+  background: var(--lp-surface-soft);
+  color: var(--lp-muted);
+}
+
 .lp-product-chat__head,
 .lp-composer-mini,
 .lp-agent-line,
@@ -1996,7 +2013,6 @@
   border-color: var(--lp-border);
 }
 
-.lp-e2ee-pill,
 .lp-sys b,
 .lp-banner__ok,
 .lp-member-note svg,
@@ -2008,7 +2024,6 @@
 }
 
 .lp-msg--me,
-.lp-mention,
 .lp-banner,
 .lp-approval,
 .lp-member-note,
@@ -2043,7 +2058,7 @@
 
 .lp-composer-box {
   background: var(--lp-surface-strong);
-  color: var(--lp-faint);
+  color: var(--lp-muted);
 }
 
 .lp-composer-box__send {
@@ -2062,7 +2077,7 @@
 
 .lp-cli-input {
   background: var(--lp-cli-input-bg);
-  color: var(--lp-faint);
+  color: var(--lp-muted);
 }
 
 .lp-cli-input i {

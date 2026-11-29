@@ -30,13 +30,16 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
     expect(input.value).toBe("@");
     expect([...host.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "人类"]);
     expect(host.querySelector('[role="option"][disabled]')?.textContent).toContain("已暂停");
-    expect(host.textContent).not.toContain("Agent");
+    for (const jargon of ["Agent", "XMTP", "MCP", "Hub", "scope", "0x"]) {
+      expect(host.textContent).not.toContain(jargon);
+    }
     act(() => { key(input, "Enter", true); });
     expect(input.value).toBe("@");
     expect(send).not.toHaveBeenCalled();
     act(() => { key(input, "ArrowDown"); });
     act(() => { key(input, "Tab"); });
     expect(input.value).toBe("@林溪 ");
+    expect(host.querySelector(".wb-send")?.getAttribute("data-state")).toBe("ready");
     expect(host.querySelector('[role="listbox"]')).toBeNull();
     expect(send).not.toHaveBeenCalled();
     await act(async () => { key(input, "Enter"); });
