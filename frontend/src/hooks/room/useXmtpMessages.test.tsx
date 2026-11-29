@@ -44,7 +44,7 @@ describe("useXmtpMessages history catch-up", () => {
         .mockResolvedValueOnce([])
         .mockResolvedValue([message]),
     };
-    const stream = (async function* () {})();
+    const stream = (async function* () { await new Promise(() => {}); })();
     (stream as any).return = vi.fn(async () => {});
     const client = {
       inboxId: "mine",

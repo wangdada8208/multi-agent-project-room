@@ -3,15 +3,48 @@ import { bindXmtpGroup } from "../../lib/api";
 import { lockedXmtpSession, xmtpSessionReducer, type XmtpSession } from "../../lib/domain/xmtpSession";
 import {
   createLocalXmtpClient,
+  createLocalXmtpClientTask,
   currentUnlockedXmtpKey,
   inboxAddress,
   lockXmtpIdentity,
   setUnlockedXmtpKey,
   XMTP_BIND_ERROR_MESSAGE,
-  XMTP_NETWORK_ERROR_MESSAGE,
+  XMTP_CLIENT_CREATE_TIMEOUT_MS,
+  XMTP_RECOVERY_ERROR_MESSAGE,
 } from "../../lib/xmtpLocalIdentity";
 
 export type RoomXmtpClient = Awaited<ReturnType<typeof createLocalXmtpClient>>;
+export const XMTP_SYNC_TIMEOUT_MS = 15_000;
+
+export class XmtpTimeoutError extends Error {
+  constructor() {
+    super("xmtp operation timed out");
+    this.name = "XmtpTimeoutError";
+  }
+}
+
+export interface XmtpDeadline {
+  remainingMs: () => number;
+}
+
+export function createXmtpDeadline(timeoutMs = XMTP_SYNC_TIMEOUT_MS): XmtpDeadline {
+  const end = Date.now() + timeoutMs;
+  return { remainingMs: () => end - Date.now() };
+}
+
+export async function withXmtpDeadline<T>(work: Promise<T>, deadline: XmtpDeadline): Promise<T> {
+  const remaining = deadline.remainingMs();
+  if (remaining <= 0) throw new XmtpTimeoutError();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new XmtpTimeoutError()), remaining);
+  });
+  try {
+    return await Promise.race([work, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 function refreshedGroupId(result: unknown): string | null {
   if (!result || typeof result !== "object") return null;
@@ -63,20 +96,34 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
   useEffect(() => {
     if (!enabled || !key) return;
     let active = true;
+    let finished = false;
     let opened: RoomXmtpClient | undefined;
     dispatch({ type: "connect" });
-    void createLocalXmtpClient(key).then((result) => {
-      if (!active) {
+    const creation = createLocalXmtpClientTask(key, XMTP_CLIENT_CREATE_TIMEOUT_MS, createLocalXmtpClient);
+    const timer = window.setTimeout(() => {
+      if (!active || finished) return;
+      finished = true;
+      creation.cancel();
+      dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "connect" });
+    }, XMTP_CLIENT_CREATE_TIMEOUT_MS);
+    void creation.promise.then((result) => {
+      if (!active || finished) {
         result.close();
         return;
       }
+      finished = true;
       opened = result;
       setClient(result);
     }, () => {
-      if (active) dispatch({ type: "failed", message: XMTP_NETWORK_ERROR_MESSAGE, reason: "connect" });
+      if (!active || finished) return;
+      finished = true;
+      creation.cancel();
+      dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "connect" });
     });
     return () => {
       active = false;
+      window.clearTimeout(timer);
+      creation.cancel();
       opened?.close();
       setClient(null);
     };
@@ -91,8 +138,10 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     setListenRetry((n) => n + 1);
   }, []);
   const reconnect = () => {
-    if (client) restartListener();
-    else setClientRetry((n) => n + 1);
+    client?.close();
+    if (client) setClient(null);
+    dispatch({ type: "connect" });
+    setClientRetry((n) => n + 1);
   };
 
   const bindGroup = useCallback(async () => {

@@ -17,8 +17,10 @@ export {
 export const LEGACY_STORAGE_KEY = "mapr-xmtp-inbox-key";
 export const VAULT_STORAGE_KEY = "mapr-xmtp-vault";
 export const DEFAULT_PBKDF2_ITERATIONS = 310000;
-export const XMTP_NETWORK_ERROR_MESSAGE = "暂时连不上加密网络，请稍后重试";
+export const XMTP_NETWORK_ERROR_MESSAGE = "暂时连不上加密网络，请稍后重试。";
+export const XMTP_RECOVERY_ERROR_MESSAGE = "加密连接没有及时恢复。请点“重试连接”。如果仍失败，点右上角加密标志，选择“立即锁定”后重新输入口令。";
 export const XMTP_BIND_ERROR_MESSAGE = "暂时无法开启端到端加密，请稍后重试。";
+export const XMTP_CLIENT_CREATE_TIMEOUT_MS = 15_000;
 
 const identityErrorMessages = {
   "incorrect-password": "口令不对，请检查大小写后重试，或点下方重设这把房间锁",
@@ -238,11 +240,104 @@ export function inboxAddress(privateKey: string): string {
   return privateKeyToAccount(privateKey as `0x${string}`).address.toLowerCase();
 }
 
-export async function createLocalXmtpClient(privateKey: string): Promise<Client<any>> {
+export interface XmtpClientCreationTask {
+  promise: Promise<Client<any>>;
+  cancel: () => void;
+}
+
+type XmtpClientFactory = (
+  privateKey: string,
+  captureWorker?: (worker: Worker) => void,
+) => Promise<Client<any>>;
+
+function createWithCapturedWorker<T>(create: () => Promise<T>, capture?: (worker: Worker) => void): Promise<T> {
+  if (!capture) return create();
+  const NativeWorker = globalThis.Worker;
+  if (typeof NativeWorker !== "function") return create();
+  const TrackedWorker = function (this: unknown, url: string | URL, options?: WorkerOptions) {
+    const worker = new NativeWorker(url, options);
+    capture(worker);
+    return worker;
+  } as unknown as typeof Worker;
+
+  let patched = false;
+  try {
+    globalThis.Worker = TrackedWorker;
+    patched = globalThis.Worker === TrackedWorker;
+  } catch {
+    patched = false;
+  }
+  if (!patched) return create();
+  try {
+    return create();
+  } finally {
+    globalThis.Worker = NativeWorker;
+  }
+}
+
+export async function createLocalXmtpClient(
+  privateKey: string,
+  captureWorker?: (worker: Worker) => void,
+): Promise<Client<any>> {
   const signer = createBrowserSigner(privateKey);
   const env = xmtpEnvFromVite(import.meta.env.VITE_XMTP_ENV as string | undefined);
   const { Client } = await import("@xmtp/browser-sdk");
-  return Client.create(signer, { env } as any);
+  return createWithCapturedWorker(
+    () => Client.create(signer, { env } as any),
+    captureWorker,
+  );
+}
+
+export function createLocalXmtpClientTask(
+  privateKey: string,
+  timeoutMs = XMTP_CLIENT_CREATE_TIMEOUT_MS,
+  createClient: XmtpClientFactory = createLocalXmtpClient,
+): XmtpClientCreationTask {
+  const workers = new Set<Worker>();
+  let cancelled = false;
+  let settled = false;
+  let resolvePromise!: (client: Client<any>) => void;
+  let rejectPromise!: (error: Error) => void;
+
+  const promise = new Promise<Client<any>>((resolve, reject) => {
+    resolvePromise = resolve;
+    rejectPromise = reject;
+  });
+
+  const terminateWorkers = () => {
+    for (const worker of workers) worker.terminate();
+  };
+  const cancel = (error = new Error(XMTP_NETWORK_ERROR_MESSAGE)) => {
+    if (settled) return;
+    cancelled = true;
+    settled = true;
+    window.clearTimeout(timer);
+    terminateWorkers();
+    rejectPromise(error);
+  };
+  const timer = window.setTimeout(() => cancel(new Error(XMTP_NETWORK_ERROR_MESSAGE)), timeoutMs);
+
+  void (async () => {
+    if (cancelled) throw new Error(XMTP_NETWORK_ERROR_MESSAGE);
+    return createClient(privateKey, (worker) => workers.add(worker));
+  })().then((client) => {
+    if (cancelled || settled) {
+      client.close();
+      return;
+    }
+    settled = true;
+    window.clearTimeout(timer);
+    resolvePromise(client);
+  }, (error) => {
+    terminateWorkers();
+    if (!settled) {
+      settled = true;
+      window.clearTimeout(timer);
+      rejectPromise(error instanceof Error ? error : new Error(XMTP_NETWORK_ERROR_MESSAGE));
+    }
+  });
+
+  return { promise, cancel: () => cancel() };
 }
 
 const XMTP_WASM_URL = new URL(

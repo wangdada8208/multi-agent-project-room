@@ -4,9 +4,13 @@ import { buildInboxAddressMap, type XmtpMemberLike } from "../../lib/roomIdentit
 import { extractXmtpMessageText } from "../../lib/xmtpSearch";
 import type { RawXmtpMessage } from "../../lib/domain/displayMessages";
 import type { XmtpSessionEvent } from "../../lib/domain/xmtpSession";
-import type { RoomXmtpClient } from "./useXmtpSession";
+import {
+  createXmtpDeadline,
+  withXmtpDeadline,
+  type RoomXmtpClient,
+} from "./useXmtpSession";
 import type { DecodedMessage } from "@xmtp/browser-sdk";
-import { XMTP_NETWORK_ERROR_MESSAGE } from "../../lib/xmtpLocalIdentity";
+import { XMTP_RECOVERY_ERROR_MESSAGE } from "../../lib/xmtpLocalIdentity";
 
 const emptyMessages: RawXmtpMessage[] = [];
 const emptyAddresses: Record<string, string> = {};
@@ -56,19 +60,20 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
     }
 
     async function listen(targetGroupId: string, listeningClient: RoomXmtpClient) {
+      const deadline = createXmtpDeadline();
       try {
-        await listeningClient.conversations.syncAll();
-        const group = await listeningClient.conversations.getConversationById(targetGroupId);
+        await withXmtpDeadline(listeningClient.conversations.syncAll(), deadline);
+        const group = await withXmtpDeadline(listeningClient.conversations.getConversationById(targetGroupId), deadline);
         if (!active) return;
         if (!group) {
           dispatch({ type: "notInGroup", groupId: targetGroupId });
           return;
         }
-        await group.sync();
-        const members = typeof group.members === "function" ? await group.members() : [];
+        await withXmtpDeadline(group.sync(), deadline);
+        const members = typeof group.members === "function" ? await withXmtpDeadline(group.members(), deadline) : [];
         const readEntries = async () => (await group.messages()).map(toEntry).filter((entry) => entry !== null);
-        const initial = await readEntries();
-        const stream = await listeningClient.conversations.streamAllMessages();
+        const initial = await withXmtpDeadline(readEntries(), deadline);
+        const stream = await withXmtpDeadline(listeningClient.conversations.streamAllMessages(), deadline);
         stop = () => { void stream.return().catch(() => {}); };
         if (!active) return;
         updateInboxMap(members);
@@ -105,9 +110,17 @@ export function useXmtpMessages(client: RoomXmtpClient | null, groupId: string |
             }).catch(() => {});
           }
         }
-        if (active) dispatch({ type: "failed", message: XMTP_NETWORK_ERROR_MESSAGE, reason: "stream" });
+        if (active) {
+          active = false;
+          listeningClient.close();
+          dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "stream" });
+        }
       } catch {
-        if (active) dispatch({ type: "failed", message: XMTP_NETWORK_ERROR_MESSAGE, reason: "stream" });
+        if (active) {
+          active = false;
+          listeningClient.close();
+          dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "stream" });
+        }
       } finally {
         stop?.();
         stop = undefined;
