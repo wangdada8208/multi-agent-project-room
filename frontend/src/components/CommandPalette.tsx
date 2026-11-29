@@ -13,7 +13,7 @@ type PaletteEntry =
 const ACTION_ENTRIES: readonly Extract<PaletteEntry, { kind: "action" }>[] = [
   { kind: "action", id: "create-room", label: "新建房间", hint: "n" },
   { kind: "action", id: "agents", label: "去接入助手", hint: "/agents" },
-  { kind: "action", id: "approvals", label: "去待审批", hint: "成员面板" },
+  { kind: "action", id: "approvals", label: "去待审批", hint: "/approvals" },
   { kind: "action", id: "shortcuts", label: "查看快捷键", hint: "?" },
 ];
 
@@ -30,10 +30,9 @@ function EntryIcon({ entry }: { entry: PaletteEntry }) {
   return <Keyboard size={16} strokeWidth={1.8} />;
 }
 
-export function CommandPalette({ open, rooms, pendingRoomId, onClose, onCreateRoom, onShowShortcuts }: {
+export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShortcuts }: {
   open: boolean;
   rooms: readonly Room[];
-  pendingRoomId?: string;
   onClose: () => void;
   onCreateRoom: () => void;
   onShowShortcuts: () => void;
@@ -80,7 +79,7 @@ export function CommandPalette({ open, rooms, pendingRoomId, onClose, onCreateRo
     } else if (entry.id === "agents") {
       navigate("/agents");
     } else if (entry.id === "approvals") {
-      navigate(pendingRoomId ? `/rooms/${encodeURIComponent(pendingRoomId)}?panel=members` : "/home");
+      navigate("/approvals");
     } else if (entry.id === "shortcuts") {
       onShowShortcuts();
     }

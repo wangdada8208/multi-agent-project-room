@@ -11,6 +11,9 @@ import { useAuthStore } from "./stores/authStore";
 const AgentsPage = lazy(() =>
   import("./pages/AgentsPage").then((m) => ({ default: m.AgentsPage })),
 );
+const ApprovalsPage = lazy(() =>
+  import("./pages/ApprovalsPage").then((m) => ({ default: m.ApprovalsPage })),
+);
 const SetupPage = lazy(() =>
   import("./pages/SetupPage").then((m) => ({ default: m.SetupPage })),
 );
@@ -59,6 +62,7 @@ export function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/home" element={<RequireAuth><HomePage /></RequireAuth>} />
         <Route path="/agents" element={<RequireAuth><AgentsPage /></RequireAuth>} />
+        <Route path="/approvals" element={<RequireAuth><ApprovalsPage /></RequireAuth>} />
         <Route path="/setup" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="/setup/:roomId" element={<RequireAuth><SetupPage /></RequireAuth>} />
         <Route path="/rooms/:roomId" element={<RequireAuth><RoomRoute /></RequireAuth>} />
