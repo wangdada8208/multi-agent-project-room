@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Run every Parlor formal model and write machine-readable evidence.
+
+Usage:
+    python3 formal/run.py            # check real models
+    python3 formal/run.py --mutate   # check intentionally broken variants
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from modelcheck import render_trace  # noqa: E402
+import model1_room_membership as m1  # noqa: E402
+import model2_rate_limit_work_state as m2  # noqa: E402
+import model3_xmtp_frontend as m3  # noqa: E402
+import model4_zero_plaintext as m4  # noqa: E402
+from source_anchors import verify_anchors, missing_anchors  # noqa: E402
+
+
+def _serialize_result(result, state_formatter) -> dict:
+    item = {
+        "model": result.model,
+        "invariant": result.invariant,
+        "status": "proved" if result.proved else "counterexample",
+        "states_explored": result.states_explored,
+        "transitions_explored": result.transitions_explored,
+        "max_depth": result.max_depth,
+    }
+    if result.violation is not None:
+        item["shortest_counterexample"] = render_trace(result, state_formatter)
+        item["counterexample_actions"] = [str(step.action) for step in result.violation.trace]
+    return item
+
+
+def run_suite(mutate: bool = False) -> tuple[dict, int]:
+    anchor_results = verify_anchors()
+    anchor_missing = missing_anchors(anchor_results)
+    checks = []
+    checks.extend(m1.run_checks(mutate=mutate))
+    checks.extend(m2.run_checks(mutate=mutate))
+    checks.extend(m3.run_checks(mutate=mutate))
+    checks.extend(m4.run_checks(mutate=mutate))
+    results = []
+    failures = 0
+    for result, formatter, expectation in checks:
+        item = _serialize_result(result, formatter)
+        item["expected"] = expectation
+        if expectation == "counterexample" and result.proved:
+            failures += 1
+            item["harness_error"] = "expected a counterexample but the invariant was proved"
+        elif expectation == "proved" and not result.proved:
+            failures += 1
+            item["harness_error"] = "expected a proof but the invariant was violated"
+        results.append(item)
+    payload = {
+        "suite": "parlor-formal-invariants",
+        "mode": "mutation" if mutate else "real-code",
+        "source_anchors": anchor_results,
+        "missing_source_anchors": anchor_missing,
+        "checks": results,
+    }
+    if anchor_missing:
+        failures += 1
+    return payload, failures
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mutate", action="store_true", help="run intentionally broken variants")
+    parser.add_argument("--out", default="", help="write JSON evidence to this path")
+    args = parser.parse_args()
+    payload, failures = run_suite(mutate=args.mutate)
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+    print(text, end="")
+    if failures:
+        if payload.get("missing_source_anchors"):
+            print("formal source anchors missing; treat this as a model/code synchronization error", file=sys.stderr)
+        print(f"formal harness expectation failures: {failures}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
