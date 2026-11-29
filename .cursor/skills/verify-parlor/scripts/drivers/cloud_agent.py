@@ -73,7 +73,7 @@ def latest_invite_token():
 
 
 def start_bridge(invite_url, name):
-    state = runtime / name
+    state = runtime / (name + "-" + token_run)
     log = proof / f"04-{name}.log"
     state.mkdir(parents=True, exist_ok=True)
     fh = log.open("w")
@@ -109,6 +109,13 @@ def shot(name):
         emit("screenshot", "unavailable", file=name, reason=str(error)[:120])
 
 
+def phone_viewport(enabled):
+    if enabled:
+        cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
+    else:
+        cdp("Emulation.clearDeviceMetricsOverride")
+
+
 owner_tab = new_tab(web + f"/agents?room={room_id}&agent=grok")
 try:
     activate_tab(owner_tab)
@@ -125,11 +132,32 @@ try:
     proc, log, state = start_bridge(invite_url, "cloud-approve")
     wait_log(log, "等待房主审批", 60)
     emit("bridge-pending", "disposable bridge redeemed the invite and stopped at owner approval")
-    wait(lambda: body_has("批准入房"), "cloud approval control", 30)
-    click_button("批准入房")
-    emit("approval", "owner approved the cloud agent in the cloud panel")
-    wait(lambda: body_has("进入房间") or body_has("进入房间并完成加密连接"), "cloud room entry link", 30)
-    click_any("a", "进入房间")
+    goto_url(web + "/approvals")
+    wait(lambda: body_has("待审批"), "approvals center title", 25)
+    wait(lambda: body_has("Grok Bot"), "cloud request in approvals center", 25)
+    wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='批准'))"), "desktop approval button", 25)
+    shot("04-approvals-desktop.png")
+    emit("approvals-desktop", "desktop approvals center grouped the pending cloud assistant with an approve control")
+
+    phone_viewport(True)
+    try:
+        goto_url(web + "/home")
+        wait(lambda: js("innerWidth===390 && document.querySelectorAll('.app-mobile-tabs > *').length===4"), "390px four-item bottom navigation", 25)
+        labels = js("[...document.querySelectorAll('.app-mobile-tabs > *')].map(x=>x.textContent.replace(/\\d+/g,'').trim()).join('|')")
+        for label in ("房间", "待审批", "接入助手", "我的"):
+            if label not in labels:
+                raise RuntimeError("390px bottom navigation missing " + label + ": " + labels)
+        click_any("a", "待审批")
+        wait(lambda: js("location.pathname==='/approvals'"), "mobile approvals route", 20)
+        wait(lambda: body_has("Grok Bot"), "mobile pending cloud request", 25)
+        shot("04-approvals-mobile.png")
+        emit("approvals-mobile", "390px bottom navigation exposed four primary items and opened the same approvals center")
+        click_button("批准")
+    finally:
+        phone_viewport(False)
+    wait(lambda: body_has("已批准") or body_has("目前没有需要你处理的审批"), "approval completion", 25)
+    emit("approval", "owner approved the cloud agent from the cross-room approvals center")
+    goto_url(web + "/rooms/" + room_id)
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room after approval")
     activate_tab(owner_tab)
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("已端到端加密"), "owner room unlock or ready state", 45)

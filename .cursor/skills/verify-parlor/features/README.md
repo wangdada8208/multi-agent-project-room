@@ -8,9 +8,9 @@ The launch script supplies seeded room templates and empty accounts and rooms. C
 | --- | --- |
 | [01 Landing and auth](01-landing-and-auth.md) | Landing entry paths, stored account, and authenticated session after reload |
 | [02 Solo room and chat](02-solo-room-and-chat.md) | Encrypted room and a message recovered from XMTP history |
-| [03 Local helper and MCP](03-local-helper-and-mcp.md) | Paired seat, usable MCP, read cursor, watch mode, and owner-approved send |
-| [04 Cloud agent and approval](04-cloud-agent-and-approval.md) | Pending cloud redemption, owner decision, and an XMTP-enabled seat |
+| [03 Local helper and MCP](03-local-helper-and-mcp.md) | Paired seat, usable MCP, active/watch switching, six-turn guard visibility, and owner-approved send |
+| [04 Cloud agent and approval](04-cloud-agent-and-approval.md) | Cross-room approvals center, mobile navigation, owner decision, and an XMTP-enabled seat |
 | [05 Team invite and roles](05-team-invite-and-roles.md) | Human invite redemption and role restrictions observed in a second session |
-| [06 Shell shortcuts and recovery](06-shell-shortcuts-and-recovery.md) | Command palette, keyboard help, editable suppression, dynamic title, and error recovery |
+| [06 Shell shortcuts and recovery](06-shell-shortcuts-and-recovery.md) | Command palette arrow navigation, keyboard help, editable suppression, plain-language copy, dynamic title, and error recovery |
 
 Record each entry point separately with the action, screen or CLI outcome, and state readback. If a precondition is absent, record the attempted path, error, and missing fixture. A pass through one entry point covers only that entry point. Keep sanitized evidence in the run's `evidence/` directory and follow cleanup even after failures.
