@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { AtSign } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { Avatar } from "../ui/Avatar";
@@ -8,12 +9,21 @@ const groups = [
   { label: "人类", matches: (item: MentionCandidate) => item.actor === "human" },
 ];
 
+export function mentionOptionId(pickerId: string, itemId: string): string {
+  return `${pickerId}-${encodeURIComponent(itemId)}`;
+}
+
 export function MentionPicker({ id, items, activeId, onChoose }: {
   id: string;
   items: readonly MentionCandidate[];
   activeId?: string;
   onChoose: (item: MentionCandidate) => void;
 }) {
+  useEffect(() => {
+    if (!activeId) return;
+    document.getElementById(mentionOptionId(id, activeId))?.scrollIntoView?.({ block: "nearest" });
+  }, [activeId, id]);
+
   return (
     <div className="wb-mentions" id={id} role="listbox" aria-label="提及候选">
       {groups.map(({ label, matches }) => {
@@ -22,7 +32,7 @@ export function MentionPicker({ id, items, activeId, onChoose }: {
           <div key={label} role="group" aria-label={label}>
             <h6>{label}</h6>
             {group.map((item) => (
-              <button key={item.id} id={`${id}-${item.id}`} type="button" role="option"
+              <button key={item.id} id={mentionOptionId(id, item.id)} type="button" role="option"
                 aria-selected={activeId === item.id} disabled={item.disabled}
                 onMouseDown={(event) => event.preventDefault()} onClick={() => onChoose(item)}>
                 {item.actor === "shortcut" ? <AtSign size={19} /> : <Avatar actor={item.actor} name={item.name} size="sm" />}

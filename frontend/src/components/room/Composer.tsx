@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, AtSign, LoaderCircle, LockKeyhole, RefreshCw, X } from "lucide-react";
 import type { SenderType } from "../../types/chat";
 import {
@@ -9,7 +9,7 @@ import {
   setDraftSessionKeyMaterial,
 } from "../../lib/encryptedDrafts";
 import { filterMentionCandidates, parseMentionQuery, type MentionCandidate } from "../../lib/domain/mentions";
-import { MentionPicker } from "./MentionPicker";
+import { MentionPicker, mentionOptionId } from "./MentionPicker";
 
 export interface ReplyTargetInfo {
   id: string;
@@ -32,6 +32,13 @@ interface ChatInputProps {
   prefill?: { text: string };
   encrypted?: boolean;
 }
+
+interface InputState {
+  text: string;
+  cursor: number;
+}
+
+const EMPTY_INPUT: InputState = { text: "", cursor: 0 };
 
 /**
  * Enter 发送、Shift+Enter 换行；IME 输入法合成期间（isComposing）绝不发送。
@@ -75,16 +82,28 @@ export function Composer({
   prefill,
   encrypted,
 }: ChatInputProps) {
-  const [text, setText] = useState("");
+  const [inputState, setInputState] = useState<InputState>(EMPTY_INPUT);
+  const { text, cursor } = inputState;
   const [sending, setSending] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const draftReadyRef = useRef(false);
+  const draftEpochRef = useRef(0);
   const sendInFlight = useRef(false);
   const pickerId = useId();
-  const [cursor, setCursor] = useState(0);
   const [dismissed, setDismissed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const roomKey = roomId ?? "";
+  const [previousRoomKey, setPreviousRoomKey] = useState(roomKey);
+
+  if (previousRoomKey !== roomKey) {
+    setPreviousRoomKey(roomKey);
+    setInputState(EMPTY_INPUT);
+    setDismissed(false);
+    setActiveIndex(0);
+    setSendFailed(false);
+  }
+
   const pickerItems = candidates ?? [
     ...(onlineAgents.length > 1 ? [{ id: "all", name: "全体", actor: "shortcut", disabled: false } satisfies MentionCandidate] : []),
     ...onlineAgents.map((name): MentionCandidate => ({ id: name, name, actor: "local", disabled: false })),
@@ -98,7 +117,11 @@ export function Composer({
 
   useEffect(() => {
     if (!prefill) return;
-    setText((previous) => previous.trim() ? `${previous}\n${prefill.text}` : prefill.text);
+    draftEpochRef.current += 1;
+    setInputState((previous) => {
+      const next = previous.text.trim() ? `${previous.text}\n${prefill.text}` : prefill.text;
+      return { text: next, cursor: next.length };
+    });
     setDismissed(true);
     inputRef.current?.focus();
   }, [prefill]);
@@ -114,9 +137,13 @@ export function Composer({
     draftReadyRef.current = false;
     if (!roomId || !identityAddress || !hasDraftSession()) return;
     let cancelled = false;
+    const epoch = ++draftEpochRef.current;
     void loadEncryptedDraft({ roomId, identityAddress })
       .then((draft) => {
-        if (!cancelled && draft) setText((previous) => previous ? previous : draft);
+        if (!cancelled && epoch === draftEpochRef.current && draft) {
+          setInputState((previous) => previous.text ? previous : { text: draft, cursor: draft.length });
+          setDismissed(true);
+        }
       })
       .catch(() => {})
       .finally(() => {
@@ -138,7 +165,7 @@ export function Composer({
   }, [text, roomId, identityAddress]);
 
   // 多行输入框随内容自适应高度（封顶后内部滚动）。
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = "auto";
@@ -148,10 +175,24 @@ export function Composer({
   }, [text]);
 
   const updateText = (next: string, selection: number) => {
-    setText(next);
-    setCursor(selection);
+    draftEpochRef.current += 1;
+    setInputState((previous) => (
+      previous.text === next && previous.cursor === selection ? previous : { text: next, cursor: selection }
+    ));
     setActiveIndex(0);
     setDismissed(false);
+  };
+
+  const syncInputElement = (element: HTMLTextAreaElement) => {
+    updateText(element.value, element.selectionStart ?? element.value.length);
+  };
+
+  const scheduleInputSync = () => {
+    const element = inputRef.current;
+    if (!element) return;
+    window.setTimeout(() => {
+      if (inputRef.current === element) syncInputElement(element);
+    }, 0);
   };
 
   const focusAt = (position: number) => {
@@ -171,7 +212,7 @@ export function Composer({
   const openMentions = () => {
     const selection = inputRef.current?.selectionStart ?? text.length;
     if (parseMentionQuery(text, selection)) {
-      setCursor(selection);
+      setInputState((previous) => ({ ...previous, cursor: selection }));
       setDismissed(false);
       focusAt(selection);
       return;
@@ -182,24 +223,28 @@ export function Composer({
   };
 
   const insertMention = (name: string) => {
-    setText((prev) => {
+    draftEpochRef.current += 1;
+    setInputState((previous) => {
       const token = `@${name}`;
-      if (prev.includes(token)) return prev;
+      if (previous.text.includes(token)) return previous;
       const prefix = `${token} `;
-      return prev.trim() ? `${prefix}${prev}` : prefix;
+      const next = previous.text.trim() ? `${prefix}${previous.text}` : prefix;
+      return { text: next, cursor: prefix.length };
     });
     inputRef.current?.focus();
   };
 
   const submit = () => {
-    if (!text.trim() || disabled || sendInFlight.current) return;
+    const visibleText = inputRef.current?.value ?? text;
+    if (!visibleText.trim() || disabled || sendInFlight.current) return;
     sendInFlight.current = true;
     setSending(true);
     setSendFailed(false);
-    void attemptSend({ text, onSend: (content) => onSend(content, "human") })
+    void attemptSend({ text: visibleText, onSend: (content) => onSend(content, "human") })
       .then((result) => {
         if (result === "sent") {
-          setText("");
+          draftEpochRef.current += 1;
+          setInputState(EMPTY_INPUT);
           if (roomId && identityAddress) {
             clearEncryptedDraft({ roomId, identityAddress });
           }
@@ -278,6 +323,7 @@ export function Composer({
           ))}
         </div>
       )}
+
       <div className="wb-composer">
         {hasPicker && <MentionPicker id={pickerId} items={matches} activeId={active?.id} onChoose={choose} />}
         <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
@@ -286,11 +332,20 @@ export function Composer({
           className="wb-composer__input"
           aria-label="输入消息"
           aria-controls={hasPicker ? pickerId : undefined}
-          aria-activedescendant={hasPicker && active ? `${pickerId}-${active.id}` : undefined}
+          aria-activedescendant={hasPicker && active ? mentionOptionId(pickerId, active.id) : undefined}
           rows={1}
           value={text}
-          onChange={(e) => updateText(e.target.value, e.target.selectionStart)}
-          onSelect={(e) => setCursor(e.currentTarget.selectionStart)}
+          onInput={(event) => syncInputElement(event.currentTarget)}
+          onChange={(event) => syncInputElement(event.currentTarget)}
+          onPaste={scheduleInputSync}
+          onCompositionEnd={(event) => {
+            syncInputElement(event.currentTarget);
+            scheduleInputSync();
+          }}
+          onSelect={(event) => {
+            const selection = event.currentTarget.selectionStart;
+            setInputState((previous) => previous.cursor === selection ? previous : { ...previous, cursor: selection });
+          }}
           onBlur={() => setDismissed(true)}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.keyCode === 229) return;
