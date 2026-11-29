@@ -45,12 +45,20 @@ export function useRoomWorkspace(roomId: string) {
   const { sendMessage } = useWebSocket(roomId, room?.transport, roomReadyForQueries && (!inviteAcceptError || Boolean(room)));
   const { track } = useAnalytics();
 
-  const { session, xmtpClient, setUnlockedKey, lock, listenRetry, dispatch, restartListener, reconnect, myXmtpAddress, draftKeyMaterial,
+  const { session, xmtpClient, setUnlockedKey, lock: lockXmtpSession, listenRetry, dispatch, restartListener, reconnect, myXmtpAddress, draftKeyMaterial,
     bindingGroup, bindGroup: handleQuickBindGroup } = useXmtpSession({
       roomId, groupId: room?.xmtp_group_id, enabled: isEncrypted && !permissionsQuery.isPending, refreshRoom: roomQuery.refetch,
       autoBind: myRoomRole === "owner",
     });
-  const { rawXmtpMessages, inboxAddresses, updateInboxMap } = useXmtpMessages(xmtpClient, room?.xmtp_group_id, listenRetry, dispatch);
+  const xmtpPlaintextVisible = Boolean(isEncrypted && xmtpClient && draftKeyMaterial && session.kind === "ready");
+  const { rawXmtpMessages, inboxAddresses, updateInboxMap, clear: clearXmtpMessages } = useXmtpMessages({
+    client: xmtpClient,
+    groupId: room?.xmtp_group_id,
+    retry: listenRetry,
+    dispatch,
+    identityUnlocked: Boolean(draftKeyMaterial),
+    plaintextVisible: xmtpPlaintextVisible,
+  });
   const { refetch: refetchSeats, data: seats = emptySeats } = roomSeatsQuery;
   const { refetch: refetchPermissions } = permissionsQuery;
   const pendingRequests = usePendingRequests(roomId, myRoomRole === "owner");
@@ -128,12 +136,18 @@ export function useRoomWorkspace(roomId: string) {
   const memberNames = useMemo(() => new Map((permissionsQuery.data?.members ?? [])
     .map((member) => [member.user_id, member.display_name || member.username])), [permissionsQuery.data]);
 
-  const displayMessages = useMemo(() => isEncrypted ? deriveDisplayMessages({
-    transport: "xmtp", messages: rawXmtpMessages, inboxAddresses, seats, roomId, humanNames, memberNames,
-    myInboxId: xmtpClient?.inboxId ?? "", myUsername: user?.display_name || user?.username || "我", userId: user?.id,
-  }) : deriveDisplayMessages({
-    transport: "hub", messages: storedMessages.filter((message) => message.room_id === roomId), seats, userId: user?.id,
-  }), [isEncrypted, rawXmtpMessages, inboxAddresses, seats, roomId, xmtpClient?.inboxId, user, storedMessages, humanNames, memberNames]);
+  const displayMessages = useMemo(() => {
+    if (isEncrypted) {
+      if (!xmtpPlaintextVisible) return [];
+      return deriveDisplayMessages({
+        transport: "xmtp", messages: rawXmtpMessages, inboxAddresses, seats, roomId, humanNames, memberNames,
+        myInboxId: xmtpClient?.inboxId ?? "", myUsername: user?.display_name || user?.username || "我", userId: user?.id,
+      });
+    }
+    return deriveDisplayMessages({
+      transport: "hub", messages: storedMessages.filter((message) => message.room_id === roomId), seats, userId: user?.id,
+    });
+  }, [isEncrypted, xmtpPlaintextVisible, rawXmtpMessages, inboxAddresses, seats, roomId, xmtpClient?.inboxId, user, storedMessages, humanNames, memberNames]);
   const displayMessageById = useMemo(() => new Map(displayMessages.map((message) => [message.id, message])), [displayMessages]);
   const statusView = isEncrypted ? roomStatusView(session, invite, myRoomRole, displayMessages.length > 0) : null;
 
@@ -198,7 +212,9 @@ export function useRoomWorkspace(roomId: string) {
   }, [onlineAgentNames]);
 
   const search = useMessageSearch({
-      roomId, transport: room ? room.transport ?? "hub" : undefined, groupId: room?.xmtp_group_id,
+      roomId,
+      transport: room ? (isEncrypted && !xmtpPlaintextVisible ? undefined : room.transport ?? "hub") : undefined,
+      groupId: room?.xmtp_group_id,
       rawMessages: rawXmtpMessages, displayById: displayMessageById,
     });
 
@@ -237,12 +253,18 @@ export function useRoomWorkspace(roomId: string) {
     void refetchSeats();
     void localSeatsQuery.refetch();
   });
+  const lock = useCallback(() => {
+    clearXmtpMessages();
+    setReplyTarget(null);
+    search.closeSearch();
+    lockXmtpSession();
+  }, [clearXmtpMessages, lockXmtpSession, search]);
 
   return {
     room, user, template, isEncrypted, roomError, roomLoaded: roomQuery.isSuccess, isObserver, myRoomRole, permissionsQuery, roomQuery, pendingApproval,
     invite, inviteAccepting, inviteAcceptError, retryInvite, session, xmtpClient, setUnlockedKey, lock, reconnect,
     myXmtpAddress, draftKeyMaterial, bindingGroup, handleQuickBindGroup, seats, participants, tasks,
-    search, displayMessages, displayMessageById, statusView, candidates, onlineAgentNames, starterChips,
+    search, displayMessages, displayMessageById, statusView, candidates, onlineAgentNames, starterChips, xmtpPlaintextVisible,
     notifEnabled, toggleNotifications,
     requests, pending: pendingRequests.requests, seatActions, replyTarget, setReplyTarget, handleSend, canSendNow,
     messagesQuery, showCrashBanner, crashedLocalSeats, localSeats, guardedLocalSeats, dismissCrash: () => setDismissedCrashKey(crashKey),
