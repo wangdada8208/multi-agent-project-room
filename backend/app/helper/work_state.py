@@ -245,7 +245,16 @@ def _decode_key(raw: object) -> str | None:
     return raw if isinstance(raw, str) else None
 
 
-async def _write_entry_to_redis(client: Any, key: str, record: _StoredRecord, now_ns: int) -> bool:
+_REMOTE_NOT_PROVIDED = object()
+
+
+async def _write_entry_to_redis(
+    client: Any,
+    key: str,
+    record: _StoredRecord,
+    now_ns: int,
+    remote_hint: object = _REMOTE_NOT_PROVIDED,
+) -> bool:
     serialized = _serialize(record)
     ttl = _remaining_ttl_seconds(record, now_ns)
     eval_script = getattr(client, "eval", None)
@@ -260,7 +269,10 @@ async def _write_entry_to_redis(client: Any, key: str, record: _StoredRecord, no
         )
         return bool(result)
 
-    remote = _parse_stored(await client.get(key))
+    if remote_hint is _REMOTE_NOT_PROVIDED:
+        remote = _parse_stored(await client.get(key))
+    else:
+        remote = remote_hint
     if remote is not None and _is_live(remote, now_ns) and remote.updated_at > record.updated_at:
         return False
     await client.set(key, serialized, ex=ttl)
@@ -286,7 +298,7 @@ async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None
         if remote is not None and _is_live(remote, now_ns) and remote.updated_at > mirrored.updated_at:
             _fallback[key] = replace(remote, dirty=False)
             continue
-        written = await _write_entry_to_redis(client, key, mirrored, now_ns)
+        written = await _write_entry_to_redis(client, key, mirrored, now_ns, remote)
         current = _mirror_live(key, now_ns)
         if current == mirrored:
             if written:
