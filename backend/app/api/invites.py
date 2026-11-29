@@ -312,7 +312,7 @@ async def _grant_agent_seat(
     transaction. Caller must have consumed invite capacity already."""
     address = redemption.redeemer_address
     agent = await _get_or_create_xmtp_agent(
-        db, invite.created_by, address, display_name or f"Agent {address[:10]}"
+        db, invite.created_by, address, display_name or "云端助手"
     )
     await _ensure_member_permission(
         db, invite.room_id, agent, invite.created_by, role="member", xmtp_address=address

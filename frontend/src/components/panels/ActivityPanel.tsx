@@ -12,10 +12,80 @@ import { isMobileBrowser, listLocalSeats } from "../../lib/localHelper";
 
 const SOURCE_LABEL: Record<string, string> = {
   local_ledger: "本机账本",
-  activity: "Hub 活动",
-  task_event: "Hub 任务",
-  approval: "Hub 审批",
+  activity: "平台活动",
+  task_event: "平台任务",
+  approval: "平台审批",
 };
+
+const APP_LABEL: Record<string, string> = {
+  gmail: "Gmail",
+  calendar: "日历",
+  xmtp: "加密聊天",
+  hub: "平台",
+};
+
+const STATUS_LABEL: Record<string, string> = {
+  pending: "待审批",
+  ok: "成功",
+  completed: "成功",
+  approved: "成功",
+  denied: "已拒绝",
+  rejected: "已拒绝",
+  failed: "失败",
+  expired: "已过期",
+  uncertain: "状态不明",
+};
+
+const KIND_LABEL: Record<string, string> = {
+  action_finished: "操作已完成",
+  action_queued: "操作等待审批",
+  action_result_received: "操作结果已收到",
+  action_result_rejected: "操作结果未通过检查",
+  action_tampered: "操作记录被改动",
+  approval: "审批更新",
+  auto_approved: "已按规则自动批准",
+  auto_approve_failed: "自动批准失败",
+  consent_approved: "申请已批准",
+  consent_denied: "申请已拒绝",
+  consent_expired: "申请已过期",
+  denial_received: "收到拒绝结果",
+  disclosure_rejected: "回执未通过检查",
+  disclosure_stored: "回执已保存",
+  member_revoked_received: "成员移除通知已收到",
+  pending_received: "收到待审批请求",
+  receipt_resent: "回执已重发",
+  recovered_uncertain: "恢复结果不明",
+  request_denied: "请求已拒绝",
+  request_queued: "请求等待审批",
+  request_sent: "请求已发送",
+  sender_dropped: "消息未发送",
+  send_failed: "发送失败",
+  task_completed: "任务已完成",
+  task_escalated: "任务需要主人确认",
+  task_sent: "任务已派发",
+  unmatched_response: "收到无法匹配的回复",
+  verdict_sent: "验收结果已发送",
+};
+
+function appLabel(app: string): string {
+  return APP_LABEL[app] ?? "其他应用";
+}
+
+function statusLabel(status: string): string {
+  return STATUS_LABEL[status] ?? "处理中";
+}
+
+function kindLabel(kind: string): string {
+  return KIND_LABEL[kind] ?? "活动记录";
+}
+
+function actorLabel(actorKind: string | null): string {
+  if (actorKind === "agent") return "助手";
+  if (actorKind === "helper") return "本机助手";
+  if (actorKind === "human") return "房间成员";
+  if (actorKind === "system") return "系统";
+  return "房间成员";
+}
 
 const SINCE_OPTIONS = [
   { value: "", label: "全部时间" },
@@ -175,7 +245,7 @@ export function ActivityPanel({ roomId, integrityOnly = false }: { roomId: strin
         </div>
         <div style={{ color: "var(--text-2)", fontSize: 11.5 }}>
           已校验本机端：{integrity.checkedPorts}（不可达 {integrity.unreachablePorts}） · 已加链{" "}
-          {integrity.chainedCount} 条 · 历史未验证 {integrity.legacyUnverifiedCount} 条 · Hub 签名检查点{" "}
+          {integrity.chainedCount} 条 · 历史未验证 {integrity.legacyUnverifiedCount} 条 · 平台签名检查点{" "}
           {integrity.hubCheckpoints.length} 个
         </div>
         {integrity.issues.map((issue, idx) => (
@@ -192,7 +262,7 @@ export function ActivityPanel({ roomId, integrityOnly = false }: { roomId: strin
         <input
           type="text"
           className="input"
-          placeholder="按 Actor / 地址过滤"
+          placeholder="按操作方过滤"
           value={actorFilter}
           onChange={(e) => setActorFilter(e.target.value)}
           style={{ fontSize: 12, padding: "5px 8px" }}
@@ -207,13 +277,13 @@ export function ActivityPanel({ roomId, integrityOnly = false }: { roomId: strin
           <option value="">全部应用</option>
           <option value="gmail">Gmail</option>
           <option value="calendar">日历</option>
-          <option value="xmtp">XMTP</option>
-          <option value="hub">Hub 任务/审批</option>
+          <option value="xmtp">加密聊天</option>
+          <option value="hub">平台任务/审批</option>
         </select>
         <input
           type="text"
           className="input"
-          placeholder="按类型 kind（如 action_finished）"
+          placeholder="按事件类型过滤"
           value={kindFilter}
           onChange={(e) => setKindFilter(e.target.value)}
           style={{ fontSize: 12, padding: "5px 8px" }}
@@ -226,12 +296,12 @@ export function ActivityPanel({ roomId, integrityOnly = false }: { roomId: strin
           style={{ fontSize: 12, padding: "5px 8px" }}
         >
           <option value="">全部状态</option>
-          <option value="pending">待审批 (pending)</option>
-          <option value="ok">成功 (ok)</option>
-          <option value="denied">已拒绝 (denied)</option>
-          <option value="failed">失败 (failed)</option>
-          <option value="expired">已过期 (expired)</option>
-          <option value="uncertain">结果不明 (uncertain)</option>
+          <option value="pending">待审批</option>
+          <option value="ok">成功</option>
+          <option value="denied">已拒绝</option>
+          <option value="failed">失败</option>
+          <option value="expired">已过期</option>
+          <option value="uncertain">状态不明</option>
         </select>
         <select
           className="input"
@@ -264,30 +334,36 @@ export function ActivityPanel({ roomId, integrityOnly = false }: { roomId: strin
             <span className="trust-badge" style={{ marginLeft: 0 }}>
               {SOURCE_LABEL[item.source] ?? item.source}
             </span>
-            <code style={{ fontFamily: "var(--font-mono-compact)", fontSize: 11.5 }}>{item.kind}</code>
+            <span style={{ fontSize: 11.5 }}>{kindLabel(item.kind)}</span>
             {item.app && (
               <span className="trust-badge" style={{ marginLeft: 0 }}>
-                {item.app}
+                {appLabel(item.app)}
               </span>
             )}
             {item.status && (
               <span style={{ marginLeft: "auto", fontWeight: 600, fontSize: 11.5, color: statusColor(item.status) }}>
-                {item.status}
+                {statusLabel(item.status)}
               </span>
             )}
           </div>
           {item.title && <div style={{ color: "var(--text-1)" }}>{item.title}</div>}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", color: "var(--text-2)", fontSize: 11 }}>
-            {item.actor_id && <span>操作方：{item.actor_id}</span>}
-            {item.scope && <span>范围：{item.scope}</span>}
-            {item.reason && <span>说明：{item.reason}</span>}
-            {item.subject_id && (
-              <span>
-                对象：<code style={{ fontFamily: "var(--font-mono-compact)" }}>{item.subject_id}</code>
-              </span>
-            )}
+            {item.actor_id && <span>操作方：{actorLabel(item.actor_kind)}</span>}
             {item.created_at && <span style={{ marginLeft: "auto" }}>{formatTime(item.created_at)}</span>}
           </div>
+          {(item.actor_id || item.scope || item.reason || item.subject_id) && (
+            <details style={{ fontSize: 11, color: "var(--text-2)" }}>
+              <summary style={{ cursor: "pointer" }}>技术详情</summary>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 4 }}>
+                {item.actor_id && <span>操作方标识：<code>{item.actor_id}</code></span>}
+                {item.kind && <span>事件类型：<code>{item.kind}</code></span>}
+                {item.app && <span>应用标识：<code>{item.app}</code></span>}
+                {item.scope && <span>授权范围：<code>{item.scope}</code></span>}
+                {item.reason && <span>原因：<code>{item.reason}</code></span>}
+                {item.subject_id && <span>对象标识：<code>{item.subject_id}</code></span>}
+              </div>
+            </details>
+          )}
         </div>
       ))}
       </>}

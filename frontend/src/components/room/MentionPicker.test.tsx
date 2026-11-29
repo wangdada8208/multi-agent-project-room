@@ -28,8 +28,9 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
       trigger?.click();
     });
     expect(input.value).toBe("@");
-    expect([...host.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["Agent", "人类"]);
+    expect([...host.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "人类"]);
     expect(host.querySelector('[role="option"][disabled]')?.textContent).toContain("已暂停");
+    expect(host.textContent).not.toContain("Agent");
     act(() => { key(input, "Enter", true); });
     expect(input.value).toBe("@");
     expect(send).not.toHaveBeenCalled();

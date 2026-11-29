@@ -183,7 +183,7 @@ export function DialoguePanel({ roomId, onlineAgents }: DialoguePanelProps) {
             <span>{loading ? "启动中..." : "自动运行对话"}</span>
           </button>
           {onlineAgents.length < 2 && (
-            <p className="panel-hint">至少需要 2 个 Agent 在线才能启动对话。</p>
+            <p className="panel-hint">至少需要 2 个助手在线才能启动对话。</p>
           )}
         </>
       )}
@@ -213,7 +213,7 @@ export function DialoguePanel({ roomId, onlineAgents }: DialoguePanelProps) {
             <span>· 第 ~{loop.current_round}/{loop.max_turns} 轮</span>
           </div>
           <p style={{ fontSize: 13, fontWeight: 600 }}>{loop.topic}</p>
-          <p className="panel-hint">Agent 回复会实时出现在聊天区。</p>
+          <p className="panel-hint">助手回复会实时出现在聊天区。</p>
 
           {isActive && (
             <>

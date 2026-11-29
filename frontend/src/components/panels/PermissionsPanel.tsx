@@ -485,7 +485,7 @@ export function PermissionsPanel({
       const result = await updateRoomSettings(roomId, next);
       setSavedSettings(result.settings_json);
       setSettingsVersion(result.settings_version);
-      setRulesFeedback({ kind: "ok", text: `已保存规则建议（元数据版本 v${result.settings_version}）` });
+      setRulesFeedback({ kind: "ok", text: "已保存规则建议" });
     } catch (err) {
       setRulesFeedback({
         kind: "err",
@@ -834,7 +834,7 @@ export function PermissionsPanel({
               </span>
               <code style={{ fontFamily: "var(--font-mono-compact)", fontSize: 11 }}>
                 {red.kind === "agent" && "displayName" in red && typeof red.displayName === "string"
-                  ? red.displayName : `${(red.redeemer_address ?? red.redeemer_user_id ?? "?").slice(0, 14)}…`}
+                  ? red.displayName : red.kind === "agent" ? "云端助手" : "协作者"}
               </code>
               <span style={{ color: "var(--text-2)", fontSize: 11 }}>
                 {red.created_at ? new Date(red.created_at).toLocaleString() : ""}
@@ -1050,12 +1050,9 @@ export function PermissionsPanel({
         >
           <strong style={{ fontSize: 13, color: "var(--text-1)" }}>
             房间规则建议
-            {settingsVersion != null && (
-              <span style={{ fontWeight: 400, color: "var(--text-2)" }}>（元数据版本 v{settingsVersion}）</span>
-            )}
           </strong>
           <p style={{ fontSize: 11.5, color: "var(--text-2)", lineHeight: 1.5 }}>
-            这里只是发给各个助手的本机助手的建议；本机规则和主人的当场决定才是权威，Hub 不能放大任何人的权限。
+            这里只是发给各个助手的建议；你的本机规则和当场决定才是权威，平台不能放大任何人的权限。
             保存会整体覆盖当前建议。
           </p>
           {savedSettings == null && (
@@ -1074,7 +1071,7 @@ export function PermissionsPanel({
                     prev.map((r, i) => (i === idx ? { ...r, scope: e.target.value } : r)),
                   )
                 }
-                placeholder="scope，如 gmail.send"
+                placeholder="授权范围，例如 gmail.send"
                 style={{ fontSize: 12, fontFamily: "var(--font-mono-compact)", flex: 1 }}
               />
               <select
@@ -1131,6 +1128,12 @@ export function PermissionsPanel({
             <p className={rulesFeedback.kind === "ok" ? "ok-text" : "panel-error"} style={{ fontSize: 12 }}>
               {rulesFeedback.text}
             </p>
+          )}
+          {settingsVersion != null && (
+            <details style={{ fontSize: 11.5, color: "var(--text-2)" }}>
+              <summary style={{ cursor: "pointer" }}>技术详情</summary>
+              <p style={{ margin: "4px 0 0" }}>规则格式版本 v{settingsVersion}；平台服务不能放大任何人的权限。</p>
+            </details>
           )}
         </div>
       )}

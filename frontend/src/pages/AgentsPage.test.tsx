@@ -350,7 +350,8 @@ describe("AgentJoinSection cloud invitations", () => {
     expect(listRoomRedemptions).toHaveBeenCalledTimes(2);
     expect(listRoomRedemptions).toHaveBeenLastCalledWith("room-42", "pending");
     expect(listRoomSeats).toHaveBeenCalledTimes(2);
-    expect(panel.textContent).toContain("test-cloud-address");
+    expect(panel.textContent).toContain("身份已验证，等待你批准入房");
+    expect(panel.textContent).not.toContain("test-cloud-address");
     expect(panel.textContent).not.toContain("other-address");
 
     await clickButton(panel, "批准入房");

@@ -179,4 +179,20 @@ describe("XmtpUnlock", () => {
     expect(host.textContent).toContain("给你的私密房间上把锁");
     expect(host.querySelector<HTMLInputElement>('input[aria-label="确认口令"]')).not.toBeNull();
   });
+  it("shows plain staged progress while creating the local lock", async () => {
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+
+    expect(host.textContent).toContain("正在加载加密组件");
+    expect(host.textContent).toContain("正在验证本机身份");
+    expect(host.textContent).toContain("正在同步私密对话");
+    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("正在验证本机身份");
+
+    await act(async () => {
+      await vi.waitFor(() => expect(onUnlock).toHaveBeenCalledTimes(1), { timeout: 5000, interval: 20 });
+    });
+  });
 });

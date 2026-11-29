@@ -1,7 +1,42 @@
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Copy, Lock, Smartphone, TerminalSquare } from "lucide-react";
 import durandPainting from "../../assets/paintings/durand-landscape.webp";
 import bierstadtPainting from "../../assets/paintings/bierstadt-mountain.webp";
 import { NamedBrandIcon } from "../ui/BrandIcon";
+
+
+function LazyArtwork({ src }: { src: string }) {
+  const image = useRef<HTMLImageElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const element = image.current;
+    if (!element || shouldLoad) return;
+    const loadWhenNeeded = () => {
+      const rect = element.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 160 || rect.bottom < 0) setShouldLoad(true);
+    };
+    loadWhenNeeded();
+    window.addEventListener("scroll", loadWhenNeeded, { passive: true });
+    window.addEventListener("resize", loadWhenNeeded);
+    return () => {
+      window.removeEventListener("scroll", loadWhenNeeded);
+      window.removeEventListener("resize", loadWhenNeeded);
+    };
+  }, [shouldLoad]);
+
+  return (
+    <img
+      ref={image}
+      src={shouldLoad ? src : undefined}
+      data-src={src}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
 
 function MiniBar({ title }: { title: string }) {
   return (
@@ -15,14 +50,14 @@ function MiniBar({ title }: { title: string }) {
 function LocalParallelVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--right">
-      <img src={durandPainting} alt="" aria-hidden="true" />
+      <LazyArtwork src={durandPainting} />
       <div className="lp-feature-art__wash" aria-hidden="true" />
       <div className="lp-mini-window lp-pair-window">
         <MiniBar title="房间配对" />
         <div className="lp-pair-window__body">
           <div className="lp-pair-command">
-            <span>电脑助手</span>
-            <code>mapr up --pair 8K2M-4Q</code>
+            <span>配对结果</span>
+            <code>助手已连接房间</code>
           </div>
           {[
             ["Claude Code", "已检测到 · 在你的电脑上运行"],
@@ -49,12 +84,11 @@ function LocalParallelVisual() {
 function CloudPhoneVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--left">
-      <img src={bierstadtPainting} alt="" aria-hidden="true" />
+      <LazyArtwork src={bierstadtPainting} />
       <div className="lp-feature-art__wash lp-feature-art__wash--light" aria-hidden="true" />
       <div className="lp-mini-window lp-cloud-window">
         <MiniBar title="云端助手接入指令" />
         <div className="lp-cloud-window__body">
-          <div className="lp-terminal-line"><span>$</span> node mapr bridge --invite room/8k2m</div>
           <div className="lp-terminal-line lp-terminal-line--ok">✓ Grok Bot 已连接云端</div>
           <div className="lp-terminal-line lp-terminal-line--ok">✓ Muse 等待房主批准</div>
           <div className="lp-terminal-actions">

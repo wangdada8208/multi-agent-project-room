@@ -107,7 +107,7 @@ function CloudSteps({ preset, roomId, hubOrigin, defaultApproval }: Parameters<t
       {flow.kind === "denied" && <p className="wb-muted">已拒绝入房申请。</p>}
       {flow.kind === "expired" && <p className="wb-error">邀请已过期，请重新生成。</p>}
       {invite.requests.map((request) => <div className="wb-connect-request" key={request.id}>
-        <strong>{preset.title} 请求加入</strong><code>{request.redeemer_address ?? request.id}</code>
+        <strong>{preset.title} 请求加入</strong><span>身份已验证，等待你批准入房</span>
         <RequestActions request={request} busy={decide.isPending} onDecide={(_, approved) => decide.mutate({ id: request.id, approved })} />
       </div>)}
       {invite.readError && <p className="wb-error" role="status">暂时无法读取入驻状态。请确认你是目标房间的房主。</p>}
