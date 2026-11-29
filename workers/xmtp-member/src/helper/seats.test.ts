@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmod, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -8,6 +8,8 @@ import {
   createSeatSupervisor,
   readSeatLoopGuard,
   seatEnv,
+  effectiveXmtpEnv,
+  xmtpDbDirectory,
   SEAT_PORT_BASE,
   type SupervisorDeps,
 } from "./seats.ts";
@@ -196,6 +198,26 @@ test("seatEnv: seat responseMode=watch persists into child env and grants watch 
   assert.equal(env.MAPR_CAPS, "watch");
 });
 
+test("xmtpDbDirectory: 不同网络隔离，旧生产数据库只在生产网络沿用", async () => {
+  await withTmp(async (root) => {
+    const base = path.join(root, "xmtp");
+    assert.equal(effectiveXmtpEnv("production"), "production");
+    assert.equal(effectiveXmtpEnv("not-a-network"), "dev");
+    assert.equal(await xmtpDbDirectory(base, "dev"), path.join(base, "dev"));
+    assert.equal(await xmtpDbDirectory(base, "production"), path.join(base, "production"));
+
+    await mkdir(base, { recursive: true });
+    const legacy = path.join(base, "xmtp-" + "a".repeat(64) + ".db3");
+    await writeFile(legacy, "legacy", "utf8");
+    assert.equal(await xmtpDbDirectory(base, "production"), base);
+    const devDir = await xmtpDbDirectory(base, "dev");
+    assert.equal(devDir, path.join(base, "dev"));
+    assert.equal((await stat(legacy)).isFile(), true, "legacy bytes are preserved, not deleted");
+    assert.equal(await readFile(path.join(devDir, path.basename(legacy)), "utf8"), "legacy");
+    assert.equal((await stat(devDir)).mode & 0o777, 0o700);
+  });
+});
+
 test("readSeatLoopGuard exposes six-turn pause and human reset from loop state", async () => {
   await withTmp(async (root) => {
     const store = createSeatStore(root);
@@ -277,7 +299,7 @@ test("SeatSupervisor: 成员进程崩溃按退避重启，连续 5 次后放弃"
     await store.save(seatRecord("s-1"));
     const sup = createSeatSupervisor(fakeDeps(root, member));
     await sup.start("s-1");
-    const hitsLog = path.join(root, "seats", "s-1", "xmtp", "hits.log");
+    const hitsLog = path.join(root, "seats", "s-1", "xmtp", "dev", "hits.log");
     await waitFor(async () => {
       try {
         return (await readFile(hitsLog, "utf8")).trim().split("\n").length >= 5;
@@ -293,6 +315,35 @@ test("SeatSupervisor: 成员进程崩溃按退避重启，连续 5 次后放弃"
     await new Promise((r) => setTimeout(r, 300));
     const hits = (await readFile(hitsLog, "utf8")).trim().split("\n").length;
     assert.equal(hits, 5);
+  });
+});
+
+test("SeatSupervisor: Missing identity update 不空转，提示中文修复路径", async () => {
+  await withTmp(async (root) => {
+    const member = path.join(root, "identity-error-member.mjs");
+    await writeFile(
+      member,
+      `import { appendFileSync } from "node:fs";
+       appendFileSync(process.env.XMTP_DB_DIRECTORY + "/hits.log", "x\\n");
+       console.error("Worker process error: [ClientError::Association] Association error: Missing identity update");
+       process.exit(1);`,
+      "utf8"
+    );
+    const store = createSeatStore(root);
+    await store.save(seatRecord("s-1"));
+    const sup = createSeatSupervisor(fakeDeps(root, member));
+    await sup.start("s-1");
+    await waitFor(async () => {
+      const view = (await sup.views()).find((v) => v.seatId === "s-1");
+      return view?.status === "crashed" && Boolean(view.lastError);
+    });
+    const view = (await sup.views()).find((v) => v.seatId === "s-1");
+    assert.match(view?.lastError ?? "", /本地加密状态损坏/);
+    assert.match(view?.lastError ?? "", /移除这个席位后重新加入/);
+    assert.doesNotMatch(view?.lastError ?? "", /Missing identity update/);
+    await new Promise((r) => setTimeout(r, 120));
+    const hits = (await readFile(path.join(root, "seats", "s-1", "xmtp", "dev", "hits.log"), "utf8")).trim().split("\n");
+    assert.equal(hits.length, 1, "non-retryable identity failure must not restart in a loop");
   });
 });
 
@@ -317,7 +368,7 @@ test("SeatSupervisor.stopAll 杀掉全部席位进程", async () => {
       pids.length = 0;
       for (const id of ["s-1", "s-2"]) {
         try {
-          pids.push(Number(await readFile(path.join(root, "seats", id, "xmtp", "pid"), "utf8")));
+          pids.push(Number(await readFile(path.join(root, "seats", id, "xmtp", "dev", "pid"), "utf8")));
         } catch {
           // 文件还没写出来
         }

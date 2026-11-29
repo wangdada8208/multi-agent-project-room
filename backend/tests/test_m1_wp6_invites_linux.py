@@ -212,6 +212,50 @@ async def test_agent_register_default_display_name_is_plain_chinese(client, auth
 
 
 @pytest.mark.asyncio
+async def test_agent_register_blank_display_name_falls_back_and_later_explicit_name_updates(client, auth_headers, db):
+    room_id = await _create_room(client, auth_headers)
+    wallet = new_wallet()
+
+    first_token = await _make_invite(client, auth_headers, room_id)
+    first = await agent_register_signed(client, first_token, wallet, display_name=" \t\n  ")
+    assert first.status_code == 200, first.text
+    agent_user = await db.get(User, first.json()["agent_user_id"])
+    assert agent_user.display_name == "云端助手"
+
+    second_token = await _make_invite(client, auth_headers, room_id)
+    second = await agent_register_signed(client, second_token, wallet, display_name="  Grok   Bot  ")
+    assert second.status_code == 200, second.text
+    await db.refresh(agent_user)
+    assert agent_user.display_name == "Grok Bot"
+
+    seats = (await client.get(f"/api/v1/rooms/{room_id}/seats", headers=auth_headers)).json()
+    invite_rows = [row for row in seats if row["agent_user_id"] == agent_user.id]
+    assert invite_rows and invite_rows[0]["agent_display_name"] == "Grok Bot"
+
+
+@pytest.mark.asyncio
+async def test_redemption_approval_blank_display_name_falls_back_to_plain_chinese(client, auth_headers, db):
+    room_id = await _create_room(client, auth_headers)
+    token = await _make_invite(client, auth_headers, room_id, requires_approval=True)
+    wallet = new_wallet()
+    pending = await agent_register_signed(client, token, wallet)
+    assert pending.status_code == 200 and pending.json()["status"] == "pending"
+
+    approved = await client.post(
+        f"/api/v1/rooms/{room_id}/redemptions/{pending.json()['redemption_id']}/approve",
+        headers=auth_headers,
+        json={"display_name": " \u200b\t "},
+    )
+    assert approved.status_code == 200, approved.text
+    poll = await agent_register_poll(client, token, wallet)
+    assert poll.status_code == 200, poll.text
+    agent_user = await db.get(User, poll.json()["agent_user_id"])
+    assert agent_user.display_name == "云端助手"
+    assert "Agent" not in agent_user.display_name
+    assert "0x" not in agent_user.display_name
+
+
+@pytest.mark.asyncio
 async def test_requires_approval_pending_then_approve_then_token(client, auth_headers, db):
     room_id = await _create_room(client, auth_headers)
     token = await _make_invite(

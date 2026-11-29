@@ -222,6 +222,20 @@ async def _touch_legacy_redeem_fields(
     )
 
 
+def normalize_agent_display_name(value: Optional[str]) -> Optional[str]:
+    """Boundary cleanup for user-visible cloud-agent names.
+
+    Blank/control-only input is not a name at all; callers decide whether the
+    fallback applies. Printable whitespace is collapsed so a name cannot become
+    an invisible or layout-breaking string in approval and seat lists.
+    """
+    if value is None:
+        return None
+    printable = "".join(ch if (ch.isprintable() or ch.isspace()) else " " for ch in value)
+    cleaned = re.sub(r"\s+", " ", printable).strip()
+    return cleaned or None
+
+
 def _agent_username_for_address(address: str) -> str:
     # 11 + 42 = 53 chars, inside users.username's 64 and the account-name
     # charset ([\w.-]); comparison_identity folds '-' and '.' together, which
@@ -230,20 +244,24 @@ def _agent_username_for_address(address: str) -> str:
 
 
 async def _get_or_create_xmtp_agent(
-    db: AsyncSession, owner_id: str, address: str, display_name: str
+    db: AsyncSession, owner_id: str, address: str, display_name: Optional[str]
 ) -> User:
     """One cloud-agent account per verified XMTP address; invite.created_by is
     recorded as its owner_user_id so seat management has a human principal."""
     username = _agent_username_for_address(address)
+    cleaned_display_name = normalize_agent_display_name(display_name)
     existing = (await db.execute(select(User).where(User.username == username))).scalar_one_or_none()
     if existing is not None:
         if existing.user_type != "agent":
             raise HTTPException(409, "Agent identity conflict")
+        if cleaned_display_name and existing.display_name != cleaned_display_name:
+            existing.display_name = cleaned_display_name[:128]
+            await db.flush()
         return existing
     agent = User(
         username=username,
         comparison_username=comparison_identity(username),
-        display_name=display_name[:128],
+        display_name=(cleaned_display_name or "云端助手")[:128],
         user_type="agent",
         owner_user_id=owner_id,
         owner_bound_at=datetime.now(timezone.utc),
@@ -312,7 +330,7 @@ async def _grant_agent_seat(
     transaction. Caller must have consumed invite capacity already."""
     address = redemption.redeemer_address
     agent = await _get_or_create_xmtp_agent(
-        db, invite.created_by, address, display_name or "云端助手"
+        db, invite.created_by, address, display_name
     )
     await _ensure_member_permission(
         db, invite.room_id, agent, invite.created_by, role="member", xmtp_address=address
