@@ -716,17 +716,17 @@ export async function startMember(): Promise<void> {
       );
     }
     if (cloudSeatPaused || stopping || (!senderAllowed && !message)) return;
-    // 旁听席位即使不回应，也要继续观察房间节奏：其它助手发言计入连环护栏，
-    // 人类任意发言清零。被点名时走 dispatchText 的正常路径，不能在这里重复计数。
-    if (isRoom && plain && access.mode === "watch" && authorizedSender && !senderAllowed) {
-      loopState = ingest(loopState, text, {
-        senderIsAgent: seatPeerAddresses.has(sender),
-        guardLimit: loopGuardLimit,
-      }).state;
-      await saveLoopState(statePath, loopState);
-    }
     await routeLiveMessage({
       inbox: roomInbox, id: ctx.message.id, message, mode: senderAllowed ? "active" : "watch",
+      observe: isRoom && plain && access.mode === "watch" && authorizedSender && !senderAllowed ? async () => {
+        // 旁听席位即使不回应，也要继续观察房间节奏。这里在去重成功后运行，
+        // 重启回放旧消息不会重复计数；被点名消息走 dispatchText，也不会双重计数。
+        loopState = ingest(loopState, text, {
+          senderIsAgent: seatPeerAddresses.has(sender),
+          guardLimit: loopGuardLimit,
+        }).state;
+        await saveLoopState(statePath, loopState);
+      } : undefined,
       arrived: isRoom && plain && access.caps.has("notify") ?
         () => console.info("[member] new encrypted room message available") : undefined,
       dispatch: async () => {
