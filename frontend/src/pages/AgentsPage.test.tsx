@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/// <reference types="vite/client" />
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -22,6 +23,7 @@ import {
   type RedemptionView,
 } from "../lib/localHelper";
 import { createRoom, fetchRooms } from "../lib/api";
+import indexHtml from "../../index.html?raw";
 import { AgentJoinSection, AgentsPage } from "./AgentsPage";
 
 vi.mock("../lib/localHelper", async (importOriginal) => ({
@@ -543,4 +545,10 @@ it("explains that a paired desktop helper can join directly", async () => {
   expect(prompt).toContain("本机助手已配对，可直接加入目标房间");
   expect(prompt).not.toContain("<未提供");
   expect(createPairingCode).not.toHaveBeenCalled();
+});
+
+it("keeps browser title and sharing metadata free of the multi-Agent jargon", () => {
+  expect(indexHtml).not.toContain("多 Agent");
+  expect(indexHtml).toContain("Parlor — 一个人的多助手房间，也能随时变成团队房");
+  expect(indexHtml).toContain("他们的助手进房");
 });
