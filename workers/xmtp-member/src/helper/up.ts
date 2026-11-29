@@ -630,6 +630,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     addManualAgent,
     removeManualAgent,
     testAgent,
+    defaultResponseMode: options.access?.mode ?? "active",
   };
   const activityProgress: ActivitySyncProgress = {
     checkpointSeq: new Map(),

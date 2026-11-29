@@ -3,7 +3,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { createLocalLoop, ingest, saveLoopState, loadLoopState } from "./localLoop.ts";
+import { createLocalLoop, ingest, saveLoopState, loadLoopState, loopGuardStatus } from "./localLoop.ts";
 
 test("two inbound messages reply only when mentioned or on turn", () => {
   let state = createLocalLoop({
@@ -110,4 +110,22 @@ test("guard limit 0 disables the guard", () => {
     assert.equal(r.reason, "mentioned");
     state = r.state;
   }
+});
+
+test("loopGuardStatus exposes the paused counter and human reset as structured state", () => {
+  let state = createLocalLoop({ participants: [], selfName: "Claude" });
+  for (let i = 0; i < 6; i++) {
+    state = ingest(state, "@Claude 继续", { senderIsAgent: true, guardLimit: 6 }).state;
+  }
+  assert.deepEqual(loopGuardStatus(state), {
+    loopGuardPaused: true,
+    consecutiveAgentTurns: 6,
+    guardLimit: 6,
+  });
+  state = ingest(state, "人类回来了", { senderIsAgent: false, guardLimit: 6 }).state;
+  assert.deepEqual(loopGuardStatus(state), {
+    loopGuardPaused: false,
+    consecutiveAgentTurns: 0,
+    guardLimit: 6,
+  });
 });

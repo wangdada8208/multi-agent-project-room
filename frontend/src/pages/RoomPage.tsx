@@ -11,6 +11,7 @@ import { PendingRequestBanner } from "../components/room/PendingRequestBanner";
 import { RoomHeader } from "../components/room/RoomHeader";
 import { inspectorTab, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
 import { RoomSearch } from "../components/room/RoomSearch";
+import { SeatGuardNotice } from "../components/room/SeatGuardNotice";
 import { RoomShell } from "../components/room/RoomShell";
 import { RoomStatusCard } from "../components/room/RoomStatusCard";
 import { ActivityTab } from "../components/room/tabs/ActivityTab";
@@ -139,6 +140,8 @@ export function RoomPage() {
           excerpt: message.content.replace(/\s+/gu, " ").slice(0, 60),
         }) : undefined}
         notice={<>
+          {workspace.guardedLocalSeats.length > 0 && <SeatGuardNotice seats={workspace.guardedLocalSeats}
+            onWriteMessage={() => document.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus()} />}
           {workspace.showCrashBanner && <div className="wb-notice">
             <AlertCircle size={17} /><span>电脑助手（{workspace.crashedLocalSeats.map((seat) => seat.agentKey).join("、")}）异常退出。</span>
             <HelperLink className="ui-button ui-button--secondary ui-button--sm" action="console">打开本机助手查看</HelperLink>
@@ -166,7 +169,7 @@ export function RoomPage() {
         </div>}
       inspector={<RoomInspector open={showInspector} tab={tab} pending={pending.length} onTab={openInspector} onClose={closeInspector}>
         {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requests}
-          seats={seats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}
+          seats={seats} localSeats={workspace.localSeats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}
           online={new Set(workspace.participants.map((participant) => participant.sender_id))} onInvite={() => openInspector("invite")} />}
         {tab === "invite" && <InviteTab permissions={permissions} />}
         {tab === "rules" && <RulesTab permissions={permissions} encryption={encryption} onLeave={() => navigate("/home")}

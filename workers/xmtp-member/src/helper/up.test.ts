@@ -440,6 +440,10 @@ function fakeSup(store: SeatStore): { calls: { starts: string[]; stops: string[]
         status: started.has(r.seatId) ? ("running" as const) : ("stopped" as const),
         lastError: null,
         pausedAt: r.pausedAt ?? null,
+        responseMode: r.responseMode ?? "active",
+        loopGuardPaused: false,
+        consecutiveAgentTurns: 0,
+        loopGuardLimit: 6,
       }));
     },
   };

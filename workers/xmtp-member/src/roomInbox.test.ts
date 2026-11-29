@@ -16,9 +16,14 @@ test("watch receives without dispatching, and active dispatch is fenced across r
   const file = path.join(dir, "inbox.json");
   let inbox = await RoomInbox.open(file);
   let replies = 0;
+  let observed = 0;
   const dispatch = async () => { replies++; };
-  await routeLiveMessage({ inbox, id: "a", message: message("a"), mode: "watch", dispatch });
+  const observe = async () => { observed++; };
+  await routeLiveMessage({ inbox, id: "a", message: message("a"), mode: "watch", observe, dispatch });
   assert.equal(replies, 0);
+  assert.equal(observed, 1);
+  await routeLiveMessage({ inbox, id: "a", message: message("a"), mode: "watch", observe, dispatch });
+  assert.equal(observed, 1, "duplicate delivery must not be observed twice");
   assert.match(inbox.summary()[0].frame, /^<<<parlor-untrusted\n/);
   const active = () => routeLiveMessage({ inbox, id: "b", message: message("b"), mode: "active", dispatch });
   await Promise.all([active(), active()]);

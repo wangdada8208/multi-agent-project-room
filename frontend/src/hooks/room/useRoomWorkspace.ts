@@ -102,13 +102,21 @@ export function useRoomWorkspace(roomId: string) {
     queryKey: ["local-helper-room-seats", roomId],
     queryFn: () => listLocalSeats(),
     enabled: roomReadyForQueries && isEncrypted && helper.probe?.state === "running" && helper.probe.hello.paired,
-    refetchInterval: 15000,
+    refetchInterval: 5000,
     refetchIntervalInBackground: false,
     retry: false,
   });
-  const crashedLocalSeats = useMemo(
-    () => (localSeatsQuery.data ?? []).filter((seat) => seat.roomId === roomId && seat.status === "crashed"),
+  const localSeats = useMemo(
+    () => (localSeatsQuery.data ?? []).filter((seat) => seat.roomId === roomId),
     [localSeatsQuery.data, roomId],
+  );
+  const guardedLocalSeats = useMemo(
+    () => localSeats.filter((seat) => seat.loopGuardPaused),
+    [localSeats],
+  );
+  const crashedLocalSeats = useMemo(
+    () => localSeats.filter((seat) => seat.status === "crashed"),
+    [localSeats],
   );
   const crashKey = crashedLocalSeats.map((seat) => seat.seatId).sort().join(",");
   const showCrashBanner = helper.reason !== "mobile" && crashedLocalSeats.length > 0 && dismissedCrashKey !== crashKey;
@@ -225,7 +233,10 @@ export function useRoomWorkspace(roomId: string) {
 
 
   const requests = useRoomRequestDecisions(pendingRequests.decide, inboxAddresses, isEncrypted);
-  const seatActions = useSeatActions(xmtpClient, room?.xmtp_group_id, () => void refetchSeats());
+  const seatActions = useSeatActions(xmtpClient, room?.xmtp_group_id, () => {
+    void refetchSeats();
+    void localSeatsQuery.refetch();
+  });
 
   return {
     room, user, template, isEncrypted, roomError, roomLoaded: roomQuery.isSuccess, isObserver, myRoomRole, permissionsQuery, roomQuery, pendingApproval,
@@ -234,6 +245,6 @@ export function useRoomWorkspace(roomId: string) {
     search, displayMessages, displayMessageById, statusView, candidates, onlineAgentNames, starterChips,
     notifEnabled, toggleNotifications,
     requests, pending: pendingRequests.requests, seatActions, replyTarget, setReplyTarget, handleSend, canSendNow,
-    messagesQuery, showCrashBanner, crashedLocalSeats, dismissCrash: () => setDismissedCrashKey(crashKey),
+    messagesQuery, showCrashBanner, crashedLocalSeats, localSeats, guardedLocalSeats, dismissCrash: () => setDismissedCrashKey(crashKey),
   };
 }
