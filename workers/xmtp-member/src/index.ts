@@ -294,10 +294,17 @@ export async function startMember(): Promise<void> {
     });
   }
 
+  let reviewPending = false;
+  const emitWorkState = (state: SeatWorkState): void => {
+    if (state === "needs_review") reviewPending = true;
+    if (state === "working" || state === "idle") reviewPending = false;
+    emitSeatWorkState(state);
+  };
+
   // watch 也要保留响应引擎：它仍不主动接话，但明确点名时需要给出真实回答，不能用占位回复假报处理。
   const engineConfig = engineConfigFromEnv(process.env);
   const complete = engineConfig
-    ? completeWithWorkState(engineToComplete(createReplyEngine(engineConfig), engineConfig.timeoutMs))
+    ? completeWithWorkState(engineToComplete(createReplyEngine(engineConfig), engineConfig.timeoutMs), emitWorkState)
     : undefined;
 
   const writeLedger = (entry: LedgerEntry) => appendLedger(ledgerPath, entry);
@@ -335,6 +342,7 @@ export async function startMember(): Promise<void> {
         })
       );
     }
+    if (result.deniedRequestIds.length > 0) emitWorkState(consentSettledWorkState());
     return result;
   }
 
@@ -457,10 +465,14 @@ export async function startMember(): Promise<void> {
     if (items.some((item) => item.status === "executing" || item.status === "awaiting_receipt")) return "working";
     return null;
   };
+  const consentSettledWorkState = (): SeatWorkState =>
+    consentWorkState() ?? (reviewPending ? "needs_review" : "idle");
+
+  emitWorkState(consentWorkState() ?? (recovered.length > 0 ? "blocked" : "idle"));
 
   const approveWithWorkState = async (id: string) => {
     const wasPending = queue.get(id)?.status === "pending";
-    if (wasPending) emitSeatWorkState("working");
+    if (wasPending) emitWorkState("working");
     const executionBlocked = () => {
       const item = queue.get(id);
       return item?.status === "uncertain" || item?.result_status === "failed" || item?.result_summary === "auth_required";
@@ -469,21 +481,21 @@ export async function startMember(): Promise<void> {
       const result = await approveConsent(id, actionDeps);
       if (wasPending) {
         if (result.ok && executionBlocked()) {
-          emitSeatWorkState("blocked");
+          emitWorkState("blocked");
         } else {
-          emitSeatWorkState(consentWorkState() ?? (result.ok ? "needs_review" : "blocked"));
+          emitWorkState(consentWorkState() ?? (result.ok ? "needs_review" : "blocked"));
         }
       }
       return result;
     } catch (err) {
-      if (wasPending) emitSeatWorkState(consentWorkState() ?? "blocked");
+      if (wasPending) emitWorkState(consentWorkState() ?? "blocked");
       throw err;
     }
   };
 
   const denyWithWorkState = async (id: string) => {
     const result = await denyConsent(id, "owner_denied", actionDeps);
-    if (result.ok) emitSeatWorkState(consentWorkState() ?? "idle");
+    if (result.ok) emitWorkState(consentSettledWorkState());
     return result;
   };
 
@@ -670,12 +682,25 @@ export async function startMember(): Promise<void> {
   const consolePort = parseInt(config.ownerNotesPort || "8787", 10);
   consoleServer.listen(consolePort, ownerNotesBindAddress());
 
+  const reconcileConsentLifecycle = async (): Promise<void> => {
+    const before = consentWorkState();
+    let changed = 0;
+    try {
+      changed += await expireDue(actionDeps);
+    } catch (err) {
+      console.error("Expiry error:", err instanceof Error ? err.message : "unknown error");
+    }
+    try {
+      changed += await resendPendingReceipts(actionDeps);
+    } catch (err) {
+      console.error("Receipt resend error:", err instanceof Error ? err.message : "unknown error");
+    }
+    if (changed > 0 && before !== consentWorkState()) emitWorkState(consentSettledWorkState());
+  };
+
   let revocationReady = false;
   const expiryTimer = setInterval(() => {
-    if (access.mode === "active") {
-      expireDue(actionDeps).catch((err) => console.error("Expiry error:", err.message));
-      resendPendingReceipts(actionDeps).catch((err) => console.error("Receipt resend error:", err.message));
-    }
+    if (access.mode === "active") void reconcileConsentLifecycle();
     writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error:", err.message));
     loadHubRoomSettings(hubRoomSettingsPath)
       .then((next) => {
@@ -781,12 +806,12 @@ export async function startMember(): Promise<void> {
           envelope, sender, conversationId: ctx.conversation.id, source, verifiedOwner: ownerAddress,
         }, envelopeDeps);
         if (outcome === "queued" || outcome === "auto_failed") {
-          emitSeatWorkState("blocked");
+          emitWorkState("blocked");
         } else if (outcome === "auto_approved" || outcome === "task_executed" || outcome === "verdict_processed") {
-          emitSeatWorkState("needs_review");
+          emitWorkState("needs_review");
         }
       } catch {
-        emitSeatWorkState("blocked");
+        emitWorkState("blocked");
         console.error("[member] envelope processing failed");
       }
       return;
@@ -809,7 +834,7 @@ export async function startMember(): Promise<void> {
         recordOwner: async (note) => {
           await appendOwnerNote(ownerNotesPath, note);
         },
-        onWorkState: emitSeatWorkState,
+        onWorkState: emitWorkState,
         sendText: async (body: string) => {
           if (stopping || cloudSeatPaused) return;
           await ctx.conversation.sendText(body);
@@ -819,7 +844,7 @@ export async function startMember(): Promise<void> {
         },
       });
     } catch {
-      emitSeatWorkState("blocked");
+      emitWorkState("blocked");
       console.error("[member] reply processing failed");
     }
   };
@@ -941,7 +966,7 @@ export async function startMember(): Promise<void> {
     room: () => connected ? joinedRoom() : Promise.resolve(null),
     connected: () => connected && !stopping && !cloudSeatPaused,
     audit: (reason) => console.warn(`[member] MCP: ${reason}`),
-    onWorkState: emitSeatWorkState,
+    onWorkState: emitWorkState,
     send: async (id, text) => {
       const room = await joinedRoom();
       if (stopping || cloudSeatPaused || !room || room.id !== id) throw new Error("room_unavailable");
@@ -973,7 +998,10 @@ export async function startMember(): Promise<void> {
         currentHubToken = nextToken;
       },
       onPaused: (paused) => {
+        const wasPaused = cloudSeatPaused;
         cloudSeatPaused = paused;
+        if (paused && !wasPaused) emitWorkState("idle");
+        if (!paused && wasPaused) emitWorkState(consentSettledWorkState());
       },
       onRemoved: async (confirmed) => {
         console.warn(confirmed ? "[member] cloud seat revoked; pair this seat again" :
@@ -998,7 +1026,7 @@ export async function startMember(): Promise<void> {
   if (captureRoom) void restoreInbox();
   // Reconcile existing receipts and triggers only for active seats.
   if (access.mode === "active") {
-    resendPendingReceipts(actionDeps).catch((err) => console.error("Receipt resend error:", err.message));
+    void reconcileConsentLifecycle();
     triggerEngine.refresh();
   }
   revocationReady = true;
@@ -1006,7 +1034,7 @@ export async function startMember(): Promise<void> {
   async function stopTimers() {
     if (stopping) return;
     stopping = true;
-    emitSeatWorkState("idle");
+    emitWorkState("idle");
     clearInterval(expiryTimer);
     clearInterval(historyTimer);
     triggerEngine.stop();

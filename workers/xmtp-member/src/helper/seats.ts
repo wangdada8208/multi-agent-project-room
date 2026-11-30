@@ -218,6 +218,8 @@ export interface SupervisorDeps {
   access?: MemberAccess;
   /** 测试注入点：自定义退避间隔（毫秒）。默认 2s/4s/8s… 封顶 60s。 */
   restartDelayMs?: (consecutiveFailures: number) => number;
+  /** 测试注入点：spawn 后多久视作稳定运行。生产默认 5 秒。 */
+  markRunningMs?: number;
   /** helper 父进程侧的零明文状态上报器；缺省时席位进程行为完全不变。 */
   workStateReporter?: WorkStateReporter;
 }
@@ -342,6 +344,12 @@ interface ProcState {
   restartTimer: NodeJS.Timeout | null;
   upTimer: NodeJS.Timeout | null;
   startedAt: number;
+  /** stop/start 的世代号；异步 spawn 准备完成后若世代已变，绝不再落子进程。 */
+  generation: number;
+  /** 上一次非主动崩溃尚未被一个稳定运行的新进程收口。 */
+  recoveringFromCrash: boolean;
+  /** 本次启动后是否已收到成员进程自报的有效四态。 */
+  workStateSinceStart: boolean;
 }
 
 function messageOf(err: unknown): string {
@@ -365,6 +373,9 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
         restartTimer: null,
         upTimer: null,
         startedAt: 0,
+        generation: 0,
+        recoveringFromCrash: false,
+        workStateSinceStart: false,
       };
       states.set(seatId, state);
     }
@@ -428,7 +439,15 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       reportWorkState(seat, "idle");
       return;
     }
+    if (why === "exit code 0") {
+      state.status = "stopped";
+      state.lastError = null;
+      state.recoveringFromCrash = false;
+      reportWorkState(seat, "idle");
+      return;
+    }
     reportWorkState(seat, "blocked");
+    state.recoveringFromCrash = true;
     const uptime = Date.now() - state.startedAt;
     state.failures = uptime >= STABLE_RUN_MS ? 1 : state.failures + 1;
     state.status = "crashed";
@@ -448,7 +467,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     state.restartTimer = setTimeout(() => {
       state.restartTimer = null;
       if (state.stopping) return;
-      spawnMember(seatId, state).catch((err) => {
+      spawnMember(seatId, state, state.generation).catch((err) => {
         state.status = "crashed";
         state.lastError = `restart failed: ${messageOf(err)}`;
         reportSeatIdWorkState(seatId, "blocked");
@@ -457,7 +476,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     state.restartTimer.unref();
   };
 
-  const spawnMember = async (seatId: string, state: ProcState): Promise<void> => {
+  const spawnMember = async (seatId: string, state: ProcState, generation: number): Promise<void> => {
     const seat = await deps.store.get(seatId);
     if (!seat) throw fail(state, `seat record ${seatId} missing`);
     const agent = (await deps.agents()).find((a) => a.key === seat.agentKey);
@@ -479,17 +498,27 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     for (const dir of [dbDir, path.dirname(paths.statePath), paths.sandboxDir]) {
       await mkdir(dir, { recursive: true, mode: 0o700 });
     }
+    if (state.generation !== generation || state.stopping) return;
     const env = seatEnv(seat, agent, engine, helper, { ...paths, dbDir }, deps.xmtpEnv, deps.access);
     const child = spawn(process.execPath, ["--experimental-strip-types", deps.memberEntry], {
       env,
       cwd: paths.seatDir,
       stdio: ["ignore", "pipe", "pipe", "ipc"],
     });
+    if (state.generation !== generation || state.stopping) {
+      child.kill("SIGTERM");
+      return;
+    }
     state.child = child;
+    state.status = "starting";
+    state.workStateSinceStart = false;
     state.startedAt = Date.now();
     child.on("message", (message) => {
       const workState = parseSeatWorkStateIpc(message);
-      if (workState) reportWorkState(seat, workState);
+      if (workState) {
+        state.workStateSinceStart = true;
+        reportWorkState(seat, workState);
+      }
     });
 
     // 成员进程的日志不含房间正文与密钥，原样透传到 helper 终端便于排查；
@@ -513,8 +542,14 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
 
     state.upTimer = setTimeout(() => {
       state.upTimer = null;
-      if (state.child === child && state.status === "starting") state.status = "running";
-    }, MARK_RUNNING_MS);
+      if (state.child === child && state.status === "starting") {
+        state.status = "running";
+        if (state.recoveringFromCrash) {
+          if (!state.workStateSinceStart) reportWorkState(seat, "idle");
+          state.recoveringFromCrash = false;
+        }
+      }
+    }, deps.markRunningMs ?? MARK_RUNNING_MS);
     state.upTimer.unref();
   };
 
@@ -526,12 +561,13 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
         clearTimeout(state.restartTimer);
         state.restartTimer = null;
       }
+      state.generation += 1;
       state.stopping = false;
       state.failures = 0;
       state.status = "starting";
       state.lastError = null;
       try {
-        await spawnMember(seatId, state);
+        await spawnMember(seatId, state, state.generation);
       } catch (err) {
         reportSeatIdWorkState(seatId, "blocked");
         throw err;
@@ -540,6 +576,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     async stop(seatId) {
       const state = states.get(seatId);
       if (!state) return;
+      state.generation += 1;
       state.stopping = true;
       clearTimers(state);
       const child = state.child;
