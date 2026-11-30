@@ -74,9 +74,14 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 13px 0;
+  padding: 13px 8px;
   border-top: 1px solid var(--border-1);
-  transition: opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
+  border-radius: var(--r-lg);
+  transition: opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+.approval-item:hover {
+  background: var(--bg-subtle);
 }
 
 .approval-item--leaving {
@@ -104,8 +109,14 @@
 }
 
 .approval-item__username {
+  display: inline-block;
+  max-width: 32ch;
+  overflow: hidden;
   color: var(--text-1);
   font-weight: 550;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
 }
 
 .approval-item__room-link {
@@ -113,8 +124,17 @@
   min-height: 30px;
   display: inline-flex;
   align-items: center;
+  margin-inline-start: -4px;
+  padding-inline: 4px;
+  border-radius: var(--r-md);
   color: var(--text-link);
   font-size: var(--fs-caption);
+  transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+.approval-item__room-link:hover {
+  color: var(--text-1);
+  background: var(--bg-hover);
 }
 
 .approval-item__actions {
@@ -124,7 +144,8 @@
 }
 
 .approval-item .ui-button {
-  min-height: 44px;
+  min-width: 72px;
+  min-height: 40px;
   padding-inline: 18px;
 }
 
@@ -132,12 +153,12 @@
 .approvals-error-state {
   display: grid;
   justify-items: center;
-  margin-top: var(--s-5);
-  padding: 80px 32px;
+  max-width: 620px;
+  margin: var(--s-5) auto 0;
+  padding: 72px 32px;
   border: 1px solid var(--border-1);
   border-radius: var(--r-2xl);
   background: var(--bg-surface);
-  box-shadow: var(--sh-1);
   text-align: center;
 }
 
@@ -151,7 +172,6 @@
   border-radius: var(--r-full);
   color: var(--text-2);
   background: var(--bg-subtle);
-  box-shadow: var(--sh-1);
 }
 
 .approvals-empty h2,
@@ -297,7 +317,7 @@
   .approval-item {
     grid-template-columns: auto minmax(0, 1fr);
     row-gap: 10px;
-    padding-block: 14px;
+    padding: 14px 6px;
   }
 
   .approval-item .ui-avatar {
@@ -314,6 +334,10 @@
     width: 100%;
     min-height: 44px;
     padding-inline: 10px;
+  }
+
+  .approval-item__username {
+    max-width: 18ch;
   }
 
   .approval-item__room-link {

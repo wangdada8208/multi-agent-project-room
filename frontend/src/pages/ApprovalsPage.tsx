@@ -80,7 +80,7 @@ function ApprovalRow({ item, decidingAction, disabled, leaving, onDecide }: {
       </div>
       <div className="approval-item__actions">
         <Button variant="secondary" loading={decidingAction === "reject"} disabled={disabled} onClick={() => onDecide(item, false)}>拒绝</Button>
-        <Button loading={decidingAction === "approve"} disabled={disabled} onClick={() => onDecide(item, true)}>批准</Button>
+        <Button loading={decidingAction === "approve"} disabled={disabled} onClick={() => onDecide(item, true)}>同意</Button>
       </div>
     </article>
   );
@@ -154,7 +154,7 @@ export function ApprovalsPage() {
           });
           delete completionTimersRef.current[item.id];
         }, DECISION_EXIT_MS);
-        setNotice(approved ? (item.kind === "agent" ? "已批准接入" : "已批准加入") : "已拒绝申请");
+        setNotice(approved ? (item.kind === "agent" ? "已同意接入" : "已同意加入") : "已拒绝申请");
       },
       onError: () => {
         pendingDecisionRef.current = null;
@@ -169,7 +169,7 @@ export function ApprovalsPage() {
         <header className="approvals-head">
           <div>
             <h1>待审批</h1>
-            <p>这里集中展示需要你同意的事情。批准后，对方才能进入房间或接入助手。</p>
+            <p>这里集中展示需要你同意的事情。同意后，对方才能进入房间或接入助手。</p>
           </div>
           {!center.isPending && !center.isError && center.totalCount > 0 && (
             <span className="approvals-head__count">{center.totalCount} 条待处理</span>

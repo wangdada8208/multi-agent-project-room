@@ -457,6 +457,8 @@ describe("AgentJoinSection cloud invitations", () => {
     const createForm = target ? container.querySelector(target) : null;
     const input = createForm?.querySelector("input");
     if (!createForm || !input) throw new Error("找不到新建房间表单");
+    expect(createForm.textContent).toContain("创建后即可邀请助手加入。");
+    expect(createForm.textContent).not.toContain("智能体");
     expect(panel.textContent).not.toContain("生成接入指令");
     expect(listRoomSeats).not.toHaveBeenCalled();
     await act(async () => {

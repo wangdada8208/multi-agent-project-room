@@ -32,6 +32,7 @@
   color: var(--text-1);
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
 }
 
 .wb-checklist-card__summary:hover {
@@ -92,11 +93,17 @@
   color: var(--text-2);
   font-size: 12px;
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
 
 .wb-checklist-card__add:hover {
+  border-color: var(--border-3);
   background: var(--bg-hover);
   color: var(--text-1);
+}
+
+.wb-checklist-card__add:active {
+  transform: translateY(0.5px);
 }
 
 .wb-checklist-card__body {
@@ -154,12 +161,18 @@
   border-radius: 8px;
   font-size: 12px;
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
 
 .wb-checklist-card__primary {
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--accent-fg);
+}
+
+.wb-checklist-card__primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
 }
 
 .wb-checklist-card__primary:disabled {
@@ -190,6 +203,12 @@
   border: 1px solid var(--border-1);
   border-radius: 10px;
   background: var(--bg-surface);
+  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
+}
+
+.wb-checklist-item:hover {
+  border-color: var(--border-2);
+  background: var(--bg-subtle);
 }
 
 .wb-checklist-item--done {
@@ -256,7 +275,15 @@
 
 .wb-checklist-item__action:hover,
 .wb-checklist-card__secondary:hover {
+  border-color: var(--border-3);
   background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.wb-checklist-item__action:active,
+.wb-checklist-card__primary:active:not(:disabled),
+.wb-checklist-card__secondary:active {
+  transform: translateY(0.5px);
 }
 
 .wb-checklist-item__actions .ui-icon-button {
@@ -270,6 +297,18 @@
   color: var(--danger);
   font-size: 12px;
   line-height: 18px;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-checklist-card__summary,
+  .wb-checklist-card__add,
+  .wb-checklist-card__primary,
+  .wb-checklist-card__secondary,
+  .wb-checklist-item,
+  .wb-checklist-item__action {
+    transition: none;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {

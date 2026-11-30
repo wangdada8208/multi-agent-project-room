@@ -43,7 +43,7 @@
   --border-1: rgba(0, 0, 0, 0.08);
   --border-2: rgba(0, 0, 0, 0.14);
   --border-3: rgba(0, 0, 0, 0.22);
-  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(0, 0, 0, 0.18);
+  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(0, 0, 0, 0.42);
 
   /* ---- 语义：主操作（墨色，参考 Vercel / Linear 的克制主按钮） ---- */
   --accent: #171717;
@@ -126,7 +126,7 @@
   --scroll-thumb: rgba(255, 255, 250, 0.22); --scroll-thumb-hover: rgba(255, 255, 250, 0.34);
   --text-1: #ededea; --text-2: #a9a9a1; --text-3: #92928a; --text-inverse: #121211; --text-link: #d8d8d2;
   --border-1: rgba(255, 255, 250, 0.08); --border-2: rgba(255, 255, 250, 0.13); --border-3: rgba(255, 255, 250, 0.22);
-  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 234, 0.38);
+  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 234, 0.56);
   --accent: #ededea; --accent-hover: #ffffff; --accent-fg: #121211;
   --ok: #4cc27f; --ok-bg: rgba(76, 194, 127, 0.12); --ok-border: rgba(76, 194, 127, 0.3);
   --warn: #e0764a; --warn-bg: rgba(217, 95, 40, 0.13); --warn-border: rgba(217, 95, 40, 0.28);
@@ -154,7 +154,7 @@
     --scroll-thumb: rgba(255, 255, 250, 0.22); --scroll-thumb-hover: rgba(255, 255, 250, 0.34);
     --text-1: #ededea; --text-2: #a9a9a1; --text-3: #92928a; --text-inverse: #121211; --text-link: #d8d8d2;
     --border-1: rgba(255, 255, 250, 0.08); --border-2: rgba(255, 255, 250, 0.13); --border-3: rgba(255, 255, 250, 0.22);
-    --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 234, 0.38);
+    --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 234, 0.56);
     --accent: #ededea; --accent-hover: #ffffff; --accent-fg: #121211;
     --ok: #4cc27f; --ok-bg: rgba(76, 194, 127, 0.12); --ok-border: rgba(76, 194, 127, 0.3);
     --warn: #e0764a; --warn-bg: rgba(217, 95, 40, 0.13); --warn-border: rgba(217, 95, 40, 0.28);

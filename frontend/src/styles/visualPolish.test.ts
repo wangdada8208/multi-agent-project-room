@@ -60,3 +60,29 @@ describe("Wave 14C visual polish contracts", () => {
     expect(base).toContain("scroll-behavior: auto !important");
   });
 });
+
+describe("Wave 30B focus and calm interaction contracts", () => {
+  it("keeps focus rings monochrome and crisp in explicit light, explicit dark, and system dark themes", async () => {
+    const tokens = await cssSource("./tokens.css");
+    expect(tokens).toContain("--focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(0, 0, 0, 0.42);");
+    expect(tokens.match(/rgba\(237, 237, 234, 0\.56\)/gu)?.length).toBe(2);
+    expect(tokens).not.toContain("outline-color: highlight");
+  });
+
+  it("keeps approval rows calm, compact on desktop, touch-sized on mobile, and free of long-name overflow", async () => {
+    const approvals = await cssSource("../pages/ApprovalsPage.css");
+    expect(approvals).toContain(".approval-item:hover");
+    expect(approvals).toContain("min-height: 40px;");
+    expect(approvals).toContain("min-height: 44px;");
+    expect(approvals).toContain("text-overflow: ellipsis;");
+    expect(approvals).toContain("max-width: 18ch;");
+  });
+
+  it("keeps checklist controls responsive without motion for reduced-motion users", async () => {
+    const checklist = await cssSource("../components/room/RoomChecklistCard.css");
+    expect(checklist).toContain(".wb-checklist-card__primary:hover:not(:disabled)");
+    expect(checklist).toContain("border-color: var(--accent-hover);");
+    expect(checklist).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(checklist).toContain("transition: none;");
+  });
+});
