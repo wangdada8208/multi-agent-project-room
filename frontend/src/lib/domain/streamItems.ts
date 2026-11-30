@@ -8,11 +8,23 @@ export type InspectorFocusTab = "members" | "invite" | "rules" | "activity";
 
 export type ActiveSeatWorkState = Exclude<SeatWorkState, "idle">;
 
+export interface AssistantActivity {
+  messageId: string;
+  senderId: string;
+  senderName: string;
+  actor: "cloud" | "local";
+  summary: string;
+  createdAt: string;
+  xmtpSenderInboxId?: string;
+}
+
 export interface AssistantStatusRow {
   seatId: string;
   label: string;
   workState: ActiveSeatWorkState;
   updatedAt: string | null;
+  identityKeys?: readonly string[];
+  activity?: AssistantActivity;
 }
 
 export type StreamItem =
@@ -22,7 +34,9 @@ export type StreamItem =
 
 export interface AssistantSeatStatusSource {
   seat_id: string;
+  agent_user_id?: string | null;
   agent_display_name?: string | null;
+  xmtp_address?: string | null;
   group_status?: string | null;
 }
 
@@ -44,6 +58,19 @@ export const assistantWorkStateLabel: Record<ActiveSeatWorkState, string> = {
   needs_review: "待验收",
 };
 
+export const assistantWorkStateActionLabel: Record<ActiveSeatWorkState, string> = {
+  working: "打开现在概览",
+  blocked: "定位到最后一条消息",
+  needs_review: "去看验收",
+};
+
+export const lockedAssistantActivitySummary = "解锁后查看助手成果摘要";
+
+export function assistantActivitySummaryText(row: Pick<AssistantStatusRow, "activity">, locked: boolean): string {
+  if (locked) return lockedAssistantActivitySummary;
+  return row.activity?.summary ?? "还没有看到它的最近回复";
+}
+
 const assistantStatusPriority: Record<ActiveSeatWorkState, number> = {
   needs_review: 0,
   blocked: 1,
@@ -56,6 +83,16 @@ function assistantTimestamp(row: AssistantStatusRow): number {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
+function cleanIdentity(value: string | null | undefined): string {
+  return value?.trim().toLocaleLowerCase() ?? "";
+}
+
+function preciseSeatIdentityKeys(seat: AssistantSeatStatusSource): string[] {
+  return [...new Set([seat.seat_id, seat.agent_user_id, seat.xmtp_address]
+    .map((value) => value?.trim())
+    .filter((value): value is string => Boolean(value)))];
+}
+
 export function activeAssistantStatusRows(
   seats: readonly AssistantSeatStatusSource[],
   states: readonly { seatId: string; workState: SeatWorkState; updatedAt: string | null }[],
@@ -64,17 +101,131 @@ export function activeAssistantStatusRows(
   return states
     .filter((state): state is { seatId: string; workState: ActiveSeatWorkState; updatedAt: string | null } => state.workState !== "idle")
     .filter((state) => seatsById.get(state.seatId)?.group_status !== "removed")
-    .map((state) => ({
-      seatId: state.seatId,
-      label: seatsById.get(state.seatId)?.agent_display_name?.trim() || "云端助手",
-      workState: state.workState,
-      updatedAt: state.updatedAt,
-    }))
+    .map((state) => {
+      const seat = seatsById.get(state.seatId);
+      return {
+        seatId: state.seatId,
+        label: seat?.agent_display_name?.trim() || "云端助手",
+        workState: state.workState,
+        updatedAt: state.updatedAt,
+        identityKeys: seat ? preciseSeatIdentityKeys(seat) : [],
+      };
+    })
     .sort((left, right) =>
       assistantStatusPriority[left.workState] - assistantStatusPriority[right.workState]
       || assistantTimestamp(right) - assistantTimestamp(left)
       || left.label.localeCompare(right.label, "zh-CN")
       || left.seatId.localeCompare(right.seatId));
+}
+
+export function acceptanceSummaryFromContent(content: string, maxLength = 60): string {
+  const firstLine = content
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .find(Boolean) ?? "";
+  const plain = firstLine
+    .replace(/^(?:#+\s*|>\s*|[-*+]\s+|\d+[.)]\s*)/u, "")
+    .replace(/\s+/gu, " ")
+    .trim();
+  if (!plain) return "";
+  const sentenceEnd = plain.search(/[。！？!?]/u);
+  const sentence = sentenceEnd >= 0 ? plain.slice(0, sentenceEnd + 1) : plain;
+  const characters = [...sentence];
+  return characters.length > maxLength
+    ? `${characters.slice(0, maxLength).join("")}…`
+    : sentence;
+}
+
+type AssistantActivityMessage = Pick<DisplayMessage,
+  "id" | "sender_id" | "sender_type" | "sender_name" | "content" | "msg_type" | "created_at" | "actor" | "xmtpSenderInboxId"
+>;
+
+function activityTimestamp(message: Pick<AssistantActivityMessage, "created_at">): number {
+  const parsed = Date.parse(message.created_at);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+export function latestAssistantActivities(messages: readonly AssistantActivityMessage[]): AssistantActivity[] {
+  const latestBySender = new Map<string, AssistantActivity & { timestamp: number }>();
+  for (const message of messages) {
+    if (message.sender_type !== "agent" || (message.actor !== "cloud" && message.actor !== "local")) continue;
+    if (message.msg_type === "system") continue;
+    const summary = acceptanceSummaryFromContent(message.content);
+    if (!summary) continue;
+    const senderId = message.sender_id.trim();
+    const senderName = message.sender_name?.trim() || senderId.slice(0, 8) || "助手";
+    const key = cleanIdentity(senderId || senderName);
+    if (!key) continue;
+    const timestamp = activityTimestamp(message);
+    const activity = {
+      messageId: message.id,
+      senderId,
+      senderName,
+      actor: message.actor,
+      summary,
+      createdAt: message.created_at,
+      ...(message.xmtpSenderInboxId ? { xmtpSenderInboxId: message.xmtpSenderInboxId } : {}),
+      timestamp,
+    };
+    const previous = latestBySender.get(key);
+    if (!previous || timestamp >= previous.timestamp) latestBySender.set(key, activity);
+  }
+  return [...latestBySender.values()].map(({ timestamp: _timestamp, ...activity }) => activity);
+}
+
+function activityMatchesKey(activity: AssistantActivity, key: string): boolean {
+  const normalized = cleanIdentity(key);
+  return Boolean(normalized) && (
+    cleanIdentity(activity.senderId) === normalized
+    || cleanIdentity(activity.xmtpSenderInboxId) === normalized
+  );
+}
+
+export function assistantRowsWithActivity(
+  rows: readonly AssistantStatusRow[],
+  activities: readonly AssistantActivity[],
+): AssistantStatusRow[] {
+  const labelCounts = new Map<string, number>();
+  for (const row of rows) {
+    const key = cleanIdentity(row.label);
+    if (key) labelCounts.set(key, (labelCounts.get(key) ?? 0) + 1);
+  }
+  return rows.map((row) => {
+    const keys = row.identityKeys ?? [];
+    let activity = activities.find((candidate) => keys.some((key) => activityMatchesKey(candidate, key)));
+    const labelKey = cleanIdentity(row.label);
+    if (!activity && labelKey && (labelCounts.get(labelKey) ?? 0) === 1) {
+      activity = activities.find((candidate) => cleanIdentity(candidate.senderName) === labelKey);
+    }
+    return { ...row, activity };
+  });
+}
+
+function cleanRedemptionValue(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+export function redemptionRequestKey(request: PendingRequest): string {
+  const candidate = "redemption_id" in request ? request.redemption_id : null;
+  return cleanRedemptionValue(candidate) ?? request.id;
+}
+
+export function decisionSyncingMatches(request: PendingRequest, syncingName: string | undefined): boolean {
+  const syncing = syncingName?.trim();
+  if (!syncing) return false;
+  return syncing === redemptionRequestKey(request)
+    || syncing === request.id
+    || syncing === request.displayName;
+}
+
+let approvedDecisionKey: string | null = null;
+
+export function rememberApprovedDecisionKey(request: PendingRequest): void {
+  approvedDecisionKey = redemptionRequestKey(request);
+}
+
+export function clearApprovedDecisionKey(request: PendingRequest): void {
+  if (approvedDecisionKey === redemptionRequestKey(request)) approvedDecisionKey = null;
 }
 
 export function mergeMessagesByCreatedAt(
@@ -102,16 +253,28 @@ export function streamItemsWithDecisions({ messages, requests, canDecide, syncin
 }): StreamItem[] {
   const items: StreamItem[] = messages.map((message) => ({ type: "message", id: message.id, message }));
   const decisionRequests = [...requests];
-  if (syncingRequest && !decisionRequests.some((request) => request.id === syncingRequest.id)) {
+  if (syncingRequest && !decisionRequests.some((request) => redemptionRequestKey(request) === redemptionRequestKey(syncingRequest))) {
     decisionRequests.push(syncingRequest);
   }
+  const displayNameCounts = new Map<string, number>();
   for (const request of decisionRequests) {
+    displayNameCounts.set(request.displayName, (displayNameCounts.get(request.displayName) ?? 0) + 1);
+  }
+  const syncingKey = approvedDecisionKey ?? (syncingRequest ? redemptionRequestKey(syncingRequest) : "");
+  for (const request of decisionRequests) {
+    const exactSync = Boolean(syncingKey) && redemptionRequestKey(request) === syncingKey;
+    const legacyUnambiguousName = Boolean(syncingName)
+      && syncingName === request.displayName
+      && (displayNameCounts.get(request.displayName) ?? 0) === 1;
+    const syncing = exactSync || (!syncingRequest && decisionSyncingMatches(request, syncingName) && (
+      syncingName !== request.displayName || legacyUnambiguousName
+    ));
     items.push({
       type: "decision",
-      id: `decision-${request.id}`,
+      id: `decision-${redemptionRequestKey(request)}`,
       request,
       canDecide,
-      ...(syncingName && request.displayName === syncingName ? { syncingName } : {}),
+      ...(syncing && syncingName ? { syncingName } : {}),
     });
   }
   return items;

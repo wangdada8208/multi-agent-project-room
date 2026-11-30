@@ -1,0 +1,29 @@
+.wb-assistant-strip .wb-assistant-strip__row,
+.wb-assistant-strip .wb-assistant-strip__more {
+  min-height: 40px;
+  color: var(--text-2);
+}
+
+.wb-assistant-strip .wb-assistant-strip__summary {
+  min-width: 0;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.wb-assistant-strip .wb-assistant-strip__state {
+  color: var(--text-2);
+}
+
+@media (max-width: 767px) {
+  .wb-assistant-strip .wb-assistant-strip__row,
+  .wb-assistant-strip .wb-assistant-strip__more {
+    min-height: 44px;
+  }
+
+  .wb-assistant-strip .wb-assistant-strip__summary {
+    display: none;
+  }
+}
