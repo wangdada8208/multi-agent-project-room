@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { useViewportWidth } from "../../hooks/useViewportWidth";
 import {
+  assistantActivitySummaryText,
+  assistantWorkStateActionLabel,
   assistantWorkStateLabel,
   checklistSummaryText,
   type AssistantStatusRow,
@@ -12,6 +14,8 @@ import {
 import { Drawer } from "../ui/Drawer";
 import { IconButton } from "../ui/IconButton";
 import { Sheet } from "../ui/Sheet";
+import { useAssistantActivityRows } from "./AssistantStatusStrip";
+import "./RoomInspector.css";
 
 const tabs = [
   { id: "members", label: "成员" }, { id: "invite", label: "邀请" },
@@ -40,13 +44,143 @@ export function InspectorStatusPill({ text, onOpen }: { text: string | null; onO
   </button>;
 }
 
+function cleanText(value: string | null | undefined): string {
+  return (value ?? "").replace(/\s+/gu, " ").trim();
+}
+
+function setComposerText(text: string): HTMLTextAreaElement | null {
+  const input = document.querySelector<HTMLTextAreaElement>(".wb-composer__input");
+  if (!input || input.disabled) return null;
+  const descriptor = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+  const next = input.value.trim() ? `${input.value}\n${text}` : text;
+  descriptor?.set?.call(input, next);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.focus();
+  return input;
+}
+
+function switchComposerToHandoff(): void {
+  const handoff = [...document.querySelectorAll<HTMLButtonElement>(".composer-intent button")]
+    .find((button) => cleanText(button.textContent) === "交办");
+  handoff?.click();
+}
+
+function prefillAssistantCommand(row: AssistantStatusRow): boolean {
+  const input = setComposerText(`@${row.label} `);
+  if (!input) return false;
+  switchComposerToHandoff();
+  return true;
+}
+
+function nextUiTask(): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, 0));
+}
+
+function checklistPassButton(label: string): HTMLButtonElement | null {
+  const wanted = cleanText(label);
+  for (const item of document.querySelectorAll<HTMLElement>(".wb-checklist-item--needs_review")) {
+    const assignee = cleanText(item.querySelector("small")?.textContent).replace(/^交给\s*/u, "");
+    if (assignee !== wanted) continue;
+    const button = item.querySelector<HTMLButtonElement>(".wb-checklist-item__action");
+    if (button && button.textContent?.includes("通过验收")) return button;
+  }
+  return null;
+}
+
+async function approveAssistantInPlace(row: AssistantStatusRow): Promise<void> {
+  let pass = checklistPassButton(row.label);
+  if (!pass) {
+    const summary = document.querySelector<HTMLButtonElement>(".wb-checklist-card__summary");
+    if (summary && summary.getAttribute("aria-expanded") !== "true") {
+      summary.click();
+      await nextUiTask();
+      pass = checklistPassButton(row.label);
+    }
+  }
+  if (pass) {
+    pass.click();
+    return;
+  }
+
+  if (!setComposerText(`@${row.label} 结果已通过。`)) return;
+  await nextUiTask();
+  const send = document.querySelector<HTMLButtonElement>(".wb-send");
+  if (send && !send.disabled) send.click();
+}
+
+function locateAssistantMessage(row: AssistantStatusRow): boolean {
+  const messageId = row.activity?.messageId;
+  if (!messageId) return false;
+  const target = [...document.querySelectorAll<HTMLElement>("[data-message-id]")]
+    .find((element) => element.dataset.messageId === messageId);
+  if (!target) return false;
+  document.querySelectorAll(".wb-search-hit").forEach((node) => node.classList.remove("wb-search-hit"));
+  if (typeof target.scrollIntoView === "function") {
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  target.classList.add("wb-search-hit");
+  window.setTimeout(() => target.classList.remove("wb-search-hit"), 1500);
+  return true;
+}
+
+function openAssistantDefault(row: AssistantStatusRow, onTab: (tab: InspectorTab) => void, onChecklist?: () => void): void {
+  if (row.workState === "needs_review" && onChecklist) {
+    onChecklist();
+    return;
+  }
+  onTab("members");
+}
+
+function AssistantPeekItem({ row, locked, onTab, onChecklist }: {
+  row: AssistantStatusRow;
+  locked: boolean;
+  onTab: (tab: InspectorTab) => void;
+  onChecklist?: () => void;
+}) {
+  const stateLabel = assistantWorkStateLabel[row.workState];
+  const actionLabel = assistantWorkStateActionLabel[row.workState];
+  const summary = assistantActivitySummaryText(row, locked);
+  const review = row.workState === "needs_review";
+  const blocked = row.workState === "blocked";
+
+  return <article className={`wb-peek-assistant wb-peek-assistant--${row.workState}`} data-assistant-seat={row.seatId}>
+    <button type="button" className="wb-peek-assistant__main"
+      onClick={() => openAssistantDefault(row, onTab, onChecklist)}
+      aria-label={`${row.label} ${stateLabel}，${summary}，${actionLabel}`}>
+      <span className="wb-peek-assistant__mark" aria-hidden="true" />
+      <span className="wb-peek-assistant__name">{row.label}</span>
+      <span className="wb-peek-assistant__state">{stateLabel}</span>
+    </button>
+    <p className="wb-peek-assistant__summary">{summary}</p>
+    {(review || blocked) && <div className="wb-peek-assistant__actions">
+      {review && <>
+        <button type="button" className="wb-peek-assistant__action wb-peek-assistant__action--primary"
+          data-assistant-action="pass" disabled={locked}
+          onClick={() => void approveAssistantInPlace(row)}>通过</button>
+        <button type="button" className="wb-peek-assistant__action"
+          data-assistant-action="return" disabled={locked}
+          onClick={() => prefillAssistantCommand(row)}>打回补充</button>
+      </>}
+      {blocked && <>
+        <button type="button" className="wb-peek-assistant__action"
+          data-assistant-action="locate" disabled={locked || !row.activity}
+          onClick={() => locateAssistantMessage(row)}>定位到最后一条</button>
+        <button type="button" className="wb-peek-assistant__action wb-peek-assistant__action--primary"
+          data-assistant-action="takeover" disabled={locked}
+          onClick={() => prefillAssistantCommand(row)}>发指令接手</button>
+      </>}
+    </div>}
+  </article>;
+}
+
 function PeekContent({ model, onTab, onChecklist }: {
   model: InspectorPeekModel;
   onTab: (tab: InspectorTab) => void;
   onChecklist?: () => void;
 }) {
-  const assistantRows = model.assistantRows.slice(0, 3);
-  const hiddenAssistants = model.assistantRows.length - assistantRows.length;
+  const activity = useAssistantActivityRows(model.assistantRows);
+  const assistantRows = activity.rows.slice(0, 3);
+  const hiddenAssistants = activity.rows.length - assistantRows.length;
   const checklistText = model.checklist ? checklistSummaryText(model.checklist) : "";
   const empty = model.pendingCount === 0 && model.assistantRows.length === 0 && (!model.checklist || model.checklist.total === 0);
 
@@ -63,20 +197,11 @@ function PeekContent({ model, onTab, onChecklist }: {
       <button type="button" onClick={() => onTab("members")}>去拍板</button>
     </section>}
 
-    {assistantRows.length > 0 && <section className="wb-peek-card">
-      <h3>助手状态</h3>
+    {assistantRows.length > 0 && <section className="wb-peek-card wb-peek-card--assistants">
+      <h3>助手状态 · 验收与回放</h3>
       <div className="wb-peek-assistant-list">
-        {assistantRows.map((row) => {
-          const stateLabel = assistantWorkStateLabel[row.workState];
-          const review = row.workState === "needs_review";
-          return <button key={row.seatId} type="button" className={`wb-peek-assistant wb-peek-assistant--${row.workState}`}
-            onClick={() => review && onChecklist ? onChecklist() : onTab("members")}
-            aria-label={`${row.label} ${stateLabel}，${review ? "去看验收" : "查看成员"}`}>
-            <span className="wb-peek-assistant__mark" aria-hidden="true" />
-            <span className="wb-peek-assistant__name">{row.label}</span>
-            <span className="wb-peek-assistant__state">{stateLabel}</span>
-          </button>;
-        })}
+        {assistantRows.map((row) => <AssistantPeekItem key={row.seatId} row={row}
+          locked={activity.summariesLocked} onTab={onTab} onChecklist={onChecklist} />)}
       </div>
       {hiddenAssistants > 0 && <p>还有 {hiddenAssistants} 位助手。</p>}
     </section>}

@@ -1,7 +1,15 @@
+import { useEffect } from "react";
 import { LoaderCircle } from "lucide-react";
 import type { PendingRequest } from "../../lib/domain/pendingRequests";
+import {
+  clearApprovedDecisionKey,
+  decisionSyncingMatches,
+  redemptionRequestKey,
+  rememberApprovedDecisionKey,
+} from "../../lib/domain/streamItems";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
+import "./InlineDecisionCard.css";
 
 export interface InlineDecisionCardProps {
   request: PendingRequest;
@@ -24,12 +32,22 @@ function consequenceText(request: PendingRequest, encrypted: boolean): string {
 }
 
 export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncingName, error = "", onDecide }: InlineDecisionCardProps) {
-  const syncing = Boolean(syncingName);
+  const syncing = decisionSyncingMatches(request, syncingName);
+
+  useEffect(() => {
+    if (!syncing) clearApprovedDecisionKey(request);
+  }, [request, syncing]);
+
+  const decide = (allow: boolean) => {
+    if (allow) rememberApprovedDecisionKey(request);
+    else clearApprovedDecisionKey(request);
+    onDecide(request, allow);
+  };
   const applicantKind = request.kind === "agent" ? "云端助手" : "协作者";
   const title = request.kind === "agent" ? `${request.displayName} 想使用助手席位` : `${request.displayName} 想加入房间`;
 
   return <section className={`wb-decision-card${syncing ? " wb-decision-card--syncing" : ""}`}
-    aria-label={`${request.displayName}的加入申请`} data-stream-kind="decision">
+    aria-label={`${request.displayName}的加入申请`} data-stream-kind="decision" data-redemption-key={redemptionRequestKey(request)}>
     <div className="wb-decision-card__main">
       <Avatar actor={request.kind === "agent" ? "cloud" : "human"} name={request.displayName} />
       <div className="wb-decision-card__copy">
@@ -54,8 +72,8 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
 
     {!syncing && (canDecide ? (
       <div className="wb-decision-card__actions">
-        <Button variant="secondary" size="sm" disabled={busy} onClick={() => onDecide(request, false)}>拒绝</Button>
-        <Button size="sm" disabled={busy} onClick={() => onDecide(request, true)}>同意</Button>
+        <Button variant="secondary" size="sm" disabled={busy} onClick={() => decide(false)}>拒绝</Button>
+        <Button size="sm" disabled={busy} onClick={() => decide(true)}>同意</Button>
       </div>
     ) : <p className="wb-decision-card__waiting" role="status">正在等房主处理</p>)}
 
