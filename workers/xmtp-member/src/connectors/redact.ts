@@ -1,9 +1,24 @@
 const EMAIL_REGEX = /[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+/g;
 const PHONE_REGEX = /(?:\+?86[- ]?)?1[3-9]\d{1}[- ]?\d{4}[- ]?\d{4}/g;
+const PRIVATE_KEY_REGEX = /\b0x[a-fA-F0-9]{64}\b/g;
+const BEARER_TOKEN_REGEX = /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi;
+const API_TOKEN_REGEX = /\b(?:sk(?:[_-][A-Za-z0-9]{2,})+|(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,}|xox[baprs]-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,})/g;
+const SECRET_ASSIGNMENT_REGEX = /(["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential)["']?\s*[:=]\s*["']?)([^\s"',;&}]+)/gi;
+const URL_USERINFO_REGEX = /\b([a-z][a-z0-9+.-]{1,20}:\/\/)([^\s/@:]+):([^\s/@]+)@/gi;
+
+export function redactSecrets(text: string): string {
+  if (!text) return "";
+  return text
+    .replace(URL_USERINFO_REGEX, "$1[REDACTED_CREDENTIALS]@")
+    .replace(BEARER_TOKEN_REGEX, "[REDACTED]")
+    .replace(PRIVATE_KEY_REGEX, "[REDACTED]")
+    .replace(API_TOKEN_REGEX, "[REDACTED]")
+    .replace(SECRET_ASSIGNMENT_REGEX, "$1[REDACTED]");
+}
 
 export function excerpt(text: string, max: number): string {
   if (!text) return "";
-  let sanitized = text
+  let sanitized = redactSecrets(text)
     .replace(EMAIL_REGEX, "[EMAIL]")
     .replace(PHONE_REGEX, "[PHONE]");
 

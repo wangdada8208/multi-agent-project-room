@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { cleanDisplayName } from "./helper/displayName.ts";
 import type { Policy } from "./policy.ts";
 import { writeJsonSecure } from "./secureFile.ts";
 
@@ -254,7 +255,7 @@ export async function joinWithInvite(
     .trim()
     .replace(/\/+$/, "");
   const dir = (flags["state-dir"] || ".").trim();
-  const displayName = (flags.name || "").trim() || undefined;
+  const displayName = cleanDisplayName(flags.name) ?? undefined;
   const waitSec = Math.max(0, Number(flags.wait ?? "600") || 0);
   const pollMs = Math.max(50, Number(flags.poll ?? "5000") || 50);
 

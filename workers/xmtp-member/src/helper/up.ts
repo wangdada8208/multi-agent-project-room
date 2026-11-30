@@ -18,6 +18,7 @@ import {
   type AssistantDetectDeps,
 } from "./detectedAssistants.ts";
 import { createAgentScanCache } from "./agentScanCache.ts";
+import { normalizeDisplayName } from "./displayName.ts";
 import { defaultDetectDeps, detectLocalAgents, type DetectDeps } from "./knownAgents.ts";
 import {
   createSeatStore,
@@ -464,8 +465,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     const b = (input ?? {}) as Record<string, unknown>;
     const kind = b.kind;
     if (kind !== "openai-compatible" && kind !== "webhook") throw new HelperHttpError(400, "invalid_kind");
-    const displayName = typeof b.displayName === "string" ? b.displayName.trim() : "";
-    if (!displayName || displayName.length > 64) throw new HelperHttpError(400, "invalid_display_name");
+    const displayName = normalizeDisplayName(b.displayName);
 
     const key = `manual:${randomUUID()}`;
     let manual: ManualAgent;
