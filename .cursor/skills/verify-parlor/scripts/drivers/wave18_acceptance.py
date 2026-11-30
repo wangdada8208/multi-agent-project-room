@@ -149,10 +149,11 @@ metricCount:document.querySelectorAll('.wb-home-status__metric').length
         status, body, raw = owner_api(write_path, "POST", payload)
         detail = (body or {}).get("detail") if isinstance(body, dict) else None
         fixed_shape = isinstance(detail, list) and detail and detail[0].get("msg") == "Invalid work state"
-        if status != 422 or free_text in raw or not fixed_shape:
+        attacker_echoes = [free_text, "helping with the migration", "note"]
+        if status != 422 or any(value in raw for value in attacker_echoes) or not fixed_shape:
             raise RuntimeError(f"free-text work-state rejection failed: status={status} body={raw[:400]}")
         reject_statuses.append(status)
-    emit("work-state-strict-reject", "unknown state, free text, extra plaintext, and missing state all returned fixed HTTP 422 validation without echoing the text", statuses=reject_statuses)
+    emit("work-state-strict-reject", "unknown state, free text, extra plaintext, and missing state all returned fixed HTTP 422 validation without echoing attacker input or the extra field name", statuses=reject_statuses)
 
     created_status, created, _ = owner_api("/api/v1/rooms", "POST", {"name": "Wave18 跨房间边界", "description": ""})
     other_room_id = ((created or {}).get("room") or {}).get("id")

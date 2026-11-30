@@ -266,6 +266,12 @@ return {
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlock or ready state before room approval", 45)
     unlock_owner_if_locked()
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready before room approval", 60)
+    wait(lambda: js("Boolean(document.querySelector('.wb-pending'))"), "room-top pending approval banner", 25)
+    banner_text = js("document.querySelector('.wb-pending')?.innerText || ''")
+    if "Wave6B Member" not in banner_text or "协作者 申请加入房间" in banner_text:
+        raise RuntimeError("room-top approval banner did not show the real applicant display name: " + banner_text)
+    shot("05-room-banner-identity.png")
+    emit("room-banner-identity", "room-top approval banner showed the real applicant display name rather than the generic collaborator fallback")
     # The owner approval is exercised through the visible room approval control when it appears.
     click_selector_exists = "Boolean(document.querySelector('button[aria-label=\"打开成员\"]'))"
     wait(lambda: js(click_selector_exists), "members button")
