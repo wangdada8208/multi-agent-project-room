@@ -356,7 +356,14 @@
       "id": "m6.lock.finish-clears-class",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "the tactile finish path removes the interaction-blocking class before the workspace lock callback",
+      "meaning": "the tactile finish path removes the interaction-blocking class before the latest workspace lock callback",
+      "found": true
+    },
+    {
+      "id": "m6.lock.finish-idempotent",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/components/room/E2eeBadge.tsx",
+      "meaning": "the tactile finish path consumes a sealing episode once before invoking the lock callback",
       "found": true
     },
     {
@@ -377,7 +384,7 @@
       "id": "m6.lock.unmount-cleanup",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "unmount cleanup clears the timer and body class",
+      "meaning": "unmount cleanup reuses the finish path, so pending locks settle while timer and body class are cleared",
       "found": true
     },
     {
@@ -776,12 +783,13 @@
       "model": "tactile-lock-convergence",
       "invariant": "every tactile lock request converges to locked zero-plaintext even across unmount",
       "status": "counterexample",
-      "states_explored": 4,
-      "transitions_explored": 3,
-      "max_depth": 1,
-      "shortest_counterexample": "1. user requests lock with reduced motion; finish runs synchronously  →  mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\nviolation-state: mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True",
+      "states_explored": 7,
+      "transitions_explored": 8,
+      "max_depth": 3,
+      "shortest_counterexample": "1. user requests lock with full motion; 170ms exit timer starts  →  mounted=True, identityLocked=False, plaintextVisible=True, lockRequested=True, timerPending=True, lockingClass=True, lockCallback=False\n2. room component unmounts before any pending tactile timer completes  →  mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False\nviolation-state: mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False",
       "counterexample_actions": [
-        "user requests lock with reduced motion; finish runs synchronously"
+        "user requests lock with full motion; 170ms exit timer starts",
+        "room component unmounts before any pending tactile timer completes"
       ],
       "expected": "counterexample"
     },
@@ -789,12 +797,14 @@
       "model": "tactile-lock-convergence",
       "invariant": "a locked identity never leaves decrypted room plaintext visible",
       "status": "counterexample",
-      "states_explored": 4,
-      "transitions_explored": 3,
-      "max_depth": 1,
-      "shortest_counterexample": "1. user requests lock with reduced motion; finish runs synchronously  →  mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\nviolation-state: mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True",
+      "states_explored": 8,
+      "transitions_explored": 9,
+      "max_depth": 3,
+      "shortest_counterexample": "1. user requests lock with reduced motion; finish runs synchronously  →  mounted=True, identityLocked=True, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\n2. room component unmounts before any pending tactile timer completes  →  mounted=False, identityLocked=True, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\n3. room component remounts with the still-current identity state  →  mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\nviolation-state: mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True",
       "counterexample_actions": [
-        "user requests lock with reduced motion; finish runs synchronously"
+        "user requests lock with reduced motion; finish runs synchronously",
+        "room component unmounts before any pending tactile timer completes",
+        "room component remounts with the still-current identity state"
       ],
       "expected": "counterexample"
     },

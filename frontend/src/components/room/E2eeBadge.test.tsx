@@ -168,6 +168,41 @@ describe("EncryptionDetails", () => {
     vi.useRealTimers();
   });
 
+  it("settles exactly one lock when the room unmounts during the tactile exit", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.useFakeTimers();
+    const matchMedia = vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    vi.stubGlobal("matchMedia", matchMedia);
+    const onLock = vi.fn();
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => root.render(
+      <E2eeBadge ready humans={1} agents={0} address="0x1111111111111111111111111111111111111111" onLock={onLock} />,
+    ));
+
+    const directLock = host.querySelector<HTMLButtonElement>('button[aria-label="立即锁定并清除本机解密内容"]');
+    await act(async () => directLock?.click());
+    expect(onLock).not.toHaveBeenCalled();
+    expect(document.body.classList.contains("parlor-room-locking")).toBe(true);
+
+    await act(async () => {
+      vi.advanceTimersByTime(80);
+      await Promise.resolve();
+    });
+    act(() => root.unmount());
+
+    expect(onLock).toHaveBeenCalledTimes(1);
+    expect(document.body.classList.contains("parlor-room-locking")).toBe(false);
+    await act(async () => {
+      vi.advanceTimersByTime(170);
+      await Promise.resolve();
+    });
+    expect(onLock).toHaveBeenCalledTimes(1);
+    host.remove();
+    vi.useRealTimers();
+  });
+
   it("states connecting encryption as in progress on mobile and desktop", async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");
