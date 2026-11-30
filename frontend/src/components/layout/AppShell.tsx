@@ -27,7 +27,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
   const { rooms, groups: pendingGroups, totalCount: count } = useApprovalCenter({
     currentRoomId: roomId,
     currentRoomPendingCount: pending,
-    metadataOnly: location.pathname === "/home",
+    metadataOnly: location.pathname !== "/approvals",
   });
   const pendingRoomIds = new Set(pendingGroups.map((group) => group.room.id));
   if (roomId && pending !== undefined) {

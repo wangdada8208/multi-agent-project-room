@@ -7,13 +7,21 @@ import type { XmtpSessionEvent } from "../../lib/domain/xmtpSession";
 import {
   createXmtpDeadline,
   withXmtpDeadline,
+  XmtpTimeoutError,
+  xmtpDeadlineForClient,
   type RoomXmtpClient,
 } from "./useXmtpSession";
 import type { DecodedMessage } from "@xmtp/browser-sdk";
-import { XMTP_RECOVERY_ERROR_MESSAGE } from "../../lib/xmtpLocalIdentity";
 
 const emptyMessages: RawXmtpMessage[] = [];
 const emptyAddresses: Record<string, string> = {};
+
+function streamFailureMessage(error: unknown): string {
+  if (error instanceof XmtpTimeoutError) {
+    return "加密网络没有及时回应，同步这间房间的私密消息超时。你的口令和本机数据还在。请点“重试连接”；如果需要退出，点页面顶部的“立即锁定”。";
+  }
+  return "加密连接中断，私密消息没有同步完成。你的口令和本机数据还在。请点“重试连接”；如果需要退出，点页面顶部的“立即锁定”。";
+}
 
 export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlocked, plaintextVisible }: {
   client: RoomXmtpClient | null;
@@ -82,7 +90,7 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
     }
 
     async function listen(targetGroupId: string, listeningClient: RoomXmtpClient) {
-      const deadline = createXmtpDeadline();
+      const deadline = xmtpDeadlineForClient(listeningClient) ?? createXmtpDeadline();
       try {
         await withXmtpDeadline(listeningClient.conversations.syncAll(), deadline);
         const group = await withXmtpDeadline(listeningClient.conversations.getConversationById(targetGroupId), deadline);
@@ -156,13 +164,13 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
         if (isCurrent()) {
           active = false;
           listeningClient.close();
-          dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "stream" });
+          dispatch({ type: "failed", message: streamFailureMessage(undefined), reason: "stream" });
         }
-      } catch {
+      } catch (error) {
         if (isCurrent()) {
           active = false;
           listeningClient.close();
-          dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "stream" });
+          dispatch({ type: "failed", message: streamFailureMessage(error), reason: "stream" });
         }
       } finally {
         stop?.();
