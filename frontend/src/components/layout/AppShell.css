@@ -14,7 +14,7 @@
 .app-rail__brand > span { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: var(--r-md); background: var(--bg-inverse); color: var(--text-inverse); }
 .app-rail__brand small { display: block; color: var(--text-3); font-size: 11.5px; font-weight: 400; }
 .app-rail__nav, .app-rail__rooms { display: flex; flex-direction: column; gap: 2px; }
-.app-rail nav a { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: var(--r-md); color: var(--text-2); font-size: 13.5px; }
+.app-rail nav a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: var(--r-md); color: var(--text-2); font-size: 13.5px; }
 .app-rail nav a:hover, .app-account summary:hover { background: var(--bg-hover); }
 .app-rail nav a[aria-current="page"] { background: var(--bg-muted); color: var(--text-1); font-weight: 500; }
 .app-rail__nav a .workbench-count, .app-rail__nav .app-nav-badge { margin-left: auto; }
@@ -35,7 +35,7 @@
 .app-rail__status-pill--working { border-color: var(--border-1); background: transparent; color: var(--text-3); }
 .app-rail__status-pill--working i { width: 7px; height: 2px; border-radius: var(--r-full); }
 .app-account { position: relative; flex: none; }
-.app-account summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 8px; cursor: pointer; border-radius: var(--r-md); }
+.app-account summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px; cursor: pointer; border-radius: var(--r-md); }
 .app-account summary::-webkit-details-marker { display: none; }
 .app-account summary span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-account__menu { position: absolute; bottom: 100%; left: 0; min-width: 150px; padding: 6px; display: grid; gap: 2px; z-index: var(--z-popover); background: var(--bg-raised); box-shadow: var(--sh-pop); border-radius: var(--r-lg); }
@@ -65,7 +65,7 @@
   .app-account--mobile .app-account__menu { left: auto; right: 0; }
 }
 .app-rail__nav > a[aria-current="page"]:not(:focus-visible) { box-shadow: none; }
-.app-rail__rooms h2 a { display: grid; place-items: center; padding: 0 4px; min-height: 26px; border-radius: var(--r-md); }
+.app-rail__rooms h2 a { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-block: -7px; margin-inline-end: -8px; padding: 0; border-radius: var(--r-md); }
 @media (min-width: 768px) and (max-width: 1023px) {
   .app-rail__rooms h2 a { min-width: 44px; min-height: 44px; margin-block: -9px; padding-inline: 10px; }
 }
