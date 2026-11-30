@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act } from "react";
+import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchHubActivity } from "../lib/activityApi";
 import {
@@ -180,17 +180,27 @@ afterEach(() => {
   act(() => root.unmount());
   queryClient.clear();
   container.remove();
+  delete document.body.dataset.testLocation;
   useAuthStore.setState(undoSession);
   localStorage.clear();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
+function LocationProbe() {
+  const location = useLocation();
+  useEffect(() => {
+    document.body.dataset.testLocation = `${location.pathname}${location.search}`;
+  }, [location]);
+  return null;
+}
+
 async function renderHome() {
   await act(async () => {
     root.render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={["/home"]}>
+          <LocationProbe />
           <HomePage />
         </MemoryRouter>
       </QueryClientProvider>,
@@ -433,7 +443,7 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
     expect(queue?.textContent).toContain("「第一个房间」里有 1 项等你验收");
     expect(queue?.textContent).not.toContain("Gemini");
     const actions = [...(queue?.querySelectorAll(".wb-attention__action") ?? [])].map((node) => node.textContent);
-    expect(actions).toEqual(["去拍板", "看看", "去验收"]);
+    expect(actions).toEqual(["进房看", "看看", "去验收"]);
   });
 
   it("removes the whole queue container when every room is idle", async () => {
@@ -666,6 +676,236 @@ describe("home-summary migration", () => {
     expect(container.querySelector('[aria-label="协作状态总览"]')?.textContent)
       .toContain("1 条审批 · 2 位卡住 · 3 项待验收");
     expect(container.querySelector("details.wb-onb-collapsible")).not.toBeNull();
+  });
+});
+
+
+describe("Wave 35C home keyboard triage", () => {
+  function triageFixture(options: { cleared?: boolean; includeApproval?: boolean } = {}) {
+    return homeSummaryPayload([room], (summary) => {
+      if (options.includeApproval !== false && !options.cleared) {
+        summary.pending_redemption_count = 1;
+        summary.pending_redemptions = [pendingRedemption()];
+      }
+      summary.seats = [
+        seat({ seat_id: "seat-blocked", agent_display_name: "Muse", group_status: "added" }),
+        seat({ seat_id: "seat-review", agent_display_name: "Codex", group_status: "added" }),
+      ];
+      if (!options.cleared) {
+        summary.workStates = [
+          { seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" },
+          { seatId: "seat-review", workState: "needs_review", updatedAt: "2026-11-28T12:10:00Z" },
+        ];
+      }
+    });
+  }
+
+  async function pressKey(key: string, target: EventTarget = document.body, init: KeyboardEventInit = {}) {
+    await act(async () => {
+      target.dispatchEvent(new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }));
+    });
+  }
+
+  function activeRowId(): string | null {
+    return container.querySelector<HTMLElement>(".wb-attention__item--active")?.dataset.attentionItemId ?? null;
+  }
+
+  it("moves with j/k, snoozes a non-approval locally, restores it with u, and never activates inside text input", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+      summary.seats = [seat({ seat_id: "seat-blocked", agent_display_name: "Muse", group_status: "added" })];
+      summary.workStates = [{ seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" }];
+    });
+    await renderHome();
+    await flushQueries();
+
+    expect(activeRowId()).toBe("approval:redemption-1");
+    await pressKey("j");
+    expect(activeRowId()).toBe("blocked:seat-blocked");
+
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="搜索房间"]');
+    if (!input) throw new Error("missing room search input");
+    input.focus();
+    await pressKey("k", input);
+    expect(activeRowId()).toBe("blocked:seat-blocked");
+    (document.activeElement as HTMLElement | null)?.blur();
+
+    await pressKey("s");
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).toBeNull();
+    expect(container.textContent).toContain("稍后提醒 1 件");
+    expect(sessionStorage.getItem("mapr-home-attention-snoozes-v1")).toContain("blocked:seat-blocked");
+    expect(sessionStorage.getItem("mapr-home-attention-snoozes-v1")).not.toContain("第一个房间");
+
+    await pressKey("u");
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).not.toBeNull();
+  });
+
+  it("opens the highlighted room action with Enter", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+    });
+    await renderHome();
+    await flushQueries();
+
+    expect(document.body.dataset.testLocation).toBe("/home");
+    await pressKey("Enter");
+    expect(document.body.dataset.testLocation).toBe("/rooms/room-1?panel=members");
+  });
+
+  it("ignores triage keys while composing text or while a dialog is open", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+      summary.seats = [seat({ seat_id: "seat-blocked", agent_display_name: "Muse", group_status: "added" })];
+      summary.workStates = [{ seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" }];
+    });
+    await renderHome();
+    await flushQueries();
+    expect(activeRowId()).toBe("approval:redemption-1");
+
+    await pressKey("j", document.body, { isComposing: true });
+    expect(activeRowId()).toBe("approval:redemption-1");
+
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    document.body.append(dialog);
+    await pressKey("j");
+    expect(activeRowId()).toBe("approval:redemption-1");
+    dialog.remove();
+
+    await pressKey("j");
+    expect(activeRowId()).toBe("blocked:seat-blocked");
+  });
+
+  it("restores multiple snoozed rows in reverse order with repeated u presses", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+      summary.seats = [
+        seat({ seat_id: "seat-blocked", agent_display_name: "Muse", group_status: "added" }),
+        seat({ seat_id: "seat-review", agent_display_name: "Codex", group_status: "added" }),
+      ];
+      summary.workStates = [
+        { seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" },
+        { seatId: "seat-review", workState: "needs_review", updatedAt: "2026-11-28T12:10:00Z" },
+      ];
+    });
+    await renderHome();
+    await flushQueries();
+
+    await pressKey("j");
+    expect(activeRowId()).toBe("blocked:seat-blocked");
+    await pressKey("s");
+    await pressKey("j");
+    expect(activeRowId()).toBe("review:room-1");
+    await pressKey("s");
+    expect(container.querySelector(".wb-attention")).not.toBeNull();
+    expect(container.querySelectorAll(".wb-attention__item")).toHaveLength(1);
+
+    await pressKey("u");
+    expect(container.querySelector('[data-attention-item-id="review:room-1"]')).not.toBeNull();
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).toBeNull();
+    await pressKey("u");
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).not.toBeNull();
+  });
+
+  it("keeps an approval unsubmitted when u is pressed inside the five-second buffer", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+    });
+    await renderHome();
+    await flushQueries();
+
+    await pressKey("a");
+    expect(container.textContent).toContain("已选好「同意」· 5 秒内可撤销");
+    await pressKey("u");
+
+    expect(container.textContent).not.toContain("正在提交「同意」");
+    expect(container.textContent).toContain("进房看");
+    expect(fetcher.mock.calls.some(([input]) => String(input).includes("/redemptions/redemption-1/approve"))).toBe(false);
+  });
+
+  it("submits approval after the buffer, refreshes home-summary, and clears the row without legacy fanout", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    vi.mocked(getHomeSummary)
+      .mockResolvedValueOnce(triageFixture())
+      .mockResolvedValue(triageFixture({ cleared: true }));
+    fetcher.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/redemptions/redemption-1/approve")) {
+        return Response.json({ redemption: { id: "redemption-1", status: "consumed" } });
+      }
+      return Response.json({});
+    });
+    await renderHome();
+    await flushQueries();
+    vi.useFakeTimers();
+    try {
+      await pressKey("a");
+      await act(async () => {
+        vi.advanceTimersByTime(5000);
+        await Promise.resolve();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    await flushQueries(8);
+
+    const approvalPosts = fetcher.mock.calls.filter(([input, init]) =>
+      String(input).endsWith("/redemptions/redemption-1/approve") && init?.method === "POST",
+    );
+    expect(approvalPosts).toHaveLength(1);
+    expect(vi.mocked(getHomeSummary).mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelector('[data-attention-item-id="approval:redemption-1"]')).toBeNull();
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomSeats)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+  });
+
+  it("rolls back the optimistic row and shows a plain in-place error when the decision fails", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    const payload = triageFixture({ includeApproval: true });
+    vi.mocked(getHomeSummary).mockResolvedValue(payload);
+    fetcher.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/redemptions/redemption-1/approve")) {
+        return Response.json({ detail: "加入申请已处理，请刷新后查看" }, { status: 409 });
+      }
+      return Response.json({});
+    });
+    await renderHome();
+    await flushQueries();
+    vi.useFakeTimers();
+    try {
+      await pressKey("a");
+      await act(async () => {
+        vi.advanceTimersByTime(5000);
+        await Promise.resolve();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    await flushQueries(8);
+
+    const row = container.querySelector('[data-attention-item-id="approval:redemption-1"]');
+    expect(row).not.toBeNull();
+    expect(row?.textContent).toContain("加入申请已处理，请刷新后查看");
+    expect(row?.textContent).toContain("同意");
+    expect(row?.textContent).toContain("拒绝");
   });
 });
 

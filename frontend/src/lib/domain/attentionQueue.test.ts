@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { HomePendingRedemption, HomeRoomSummary, HomeSummaryResponse, HomeSummaryRoom } from "../api";
 import type { SeatView } from "../../hubContracts.generated";
-import { approvalAttentionItem, buildWorkspaceAttention, roomAttentionRank } from "./attentionQueue";
+import {
+  approvalAttentionItem,
+  ATTENTION_SNOOZE_MS,
+  buildWorkspaceAttention,
+  createAttentionSnooze,
+  parseAttentionSnoozeRecords,
+  removeApprovalFromHomeSummary,
+  restoreApprovalToHomeSummary,
+  roomAttentionRank,
+  serializeAttentionSnoozeRecords,
+  splitAttentionItems,
+} from "./attentionQueue";
 
 function room(id: string, name = `房间 ${id}`): HomeSummaryRoom {
   return {
@@ -207,5 +218,76 @@ describe("approvalAttentionItem", () => {
     expect(item.title).toBe("协作者想进入「产品发布」");
     expect(item.href).toBe("/rooms/room%201?panel=members");
     expect(item.primaryLabel).toBe("去拍板");
+  });
+});
+
+
+describe("attention triage local state", () => {
+  it("snoozes only non-approval items for thirty minutes without storing room titles", () => {
+    const attention = buildWorkspaceAttention(summary({
+      roomA: {
+        pending_redemptions: [redemption("join-1")],
+        workStates: [{ seatId: "seat-1", workState: "blocked", updatedAt: "2026-11-30T11:00:00Z" }],
+      },
+    }));
+    const approval = attention.items.find((item) => item.kind === "approval");
+    const blocked = attention.items.find((item) => item.kind === "blocked");
+    if (!approval || !blocked) throw new Error("missing fixture items");
+
+    expect(createAttentionSnooze(approval, 1000)).toBeNull();
+    const record = createAttentionSnooze(blocked, 1000);
+    expect(record).toMatchObject({ itemId: blocked.id, roomId: blocked.roomId, snoozedAtMs: 1000 });
+    expect(record?.restoreAtMs).toBe(1000 + ATTENTION_SNOOZE_MS);
+    expect(serializeAttentionSnoozeRecords(record ? { [record.itemId]: record } : {})).not.toContain(blocked.roomName);
+  });
+
+  it("round-trips valid snooze metadata, drops expired or malformed rows, and partitions the queue", () => {
+    const attention = buildWorkspaceAttention(summary({
+      roomA: { workStates: [{ seatId: "seat-1", workState: "blocked", updatedAt: null }] },
+    }));
+    const blocked = attention.items[0];
+    const record = createAttentionSnooze(blocked, 10_000);
+    if (!record) throw new Error("missing snooze record");
+    const serialized = serializeAttentionSnoozeRecords({ [record.itemId]: record });
+    const parsed = parseAttentionSnoozeRecords(JSON.parse(serialized), 20_000);
+    const split = splitAttentionItems(attention.items, parsed, 20_000);
+
+    expect(split.activeItems).toEqual([]);
+    expect(split.snoozedItems.map((item) => item.id)).toEqual([blocked.id]);
+    expect(splitAttentionItems(attention.items, parsed, record.restoreAtMs).activeItems).toHaveLength(1);
+    expect(parseAttentionSnoozeRecords({ v: 1, items: [{ itemId: "x", roomId: "r", snoozedAtMs: "bad", restoreAtMs: 9 }] }, 1)).toEqual({});
+  });
+
+  it("removes one optimistic approval and its count without touching other pending rows", () => {
+    const payload = summary({
+      roomA: {
+        pending_redemption_count: 2,
+        pending_redemptions: [redemption("join-1"), redemption("join-2")],
+      },
+    });
+    const next = removeApprovalFromHomeSummary(payload, "roomA", "join-1");
+
+    expect(next.room_summaries.roomA.pending_redemptions.map((row) => row.id)).toEqual(["join-2"]);
+    expect(next.room_summaries.roomA.pending_redemption_count).toBe(1);
+    expect(payload.room_summaries.roomA.pending_redemptions).toHaveLength(2);
+    expect(removeApprovalFromHomeSummary(payload, "roomA", "missing")).toBe(payload);
+  });
+
+  it("restores only the failed approval so another optimistic decision is not revived", () => {
+    const payload = summary({
+      roomA: {
+        pending_redemption_count: 2,
+        pending_redemptions: [redemption("join-1"), redemption("join-2")],
+      },
+    });
+    const failedRedemption = payload.room_summaries.roomA.pending_redemptions[0];
+    const withoutFirst = removeApprovalFromHomeSummary(payload, "roomA", "join-1");
+    const withoutBoth = removeApprovalFromHomeSummary(withoutFirst, "roomA", "join-2");
+    const restored = restoreApprovalToHomeSummary(withoutBoth, "roomA", failedRedemption);
+
+    expect(restored.room_summaries.roomA.pending_redemptions.map((row) => row.id)).toEqual(["join-1"]);
+    expect(restored.room_summaries.roomA.pending_redemption_count).toBe(1);
+    expect(restored.room_summaries.roomA.pending_redemptions.some((row) => row.id === "join-2")).toBe(false);
+    expect(restoreApprovalToHomeSummary(restored, "roomA", failedRedemption)).toBe(restored);
   });
 });

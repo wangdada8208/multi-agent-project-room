@@ -2,9 +2,8 @@ import type { HomePendingRedemption, HomeSummaryResponse } from "../api";
 
 export type RoomAttentionKind = "decide" | "review" | "blocked" | "working" | "idle";
 
-export interface AttentionItemVm {
+interface AttentionItemBase {
   id: string;
-  kind: "approval" | "blocked" | "needsReview";
   roomId: string;
   roomName: string;
   title: string;
@@ -12,8 +11,30 @@ export interface AttentionItemVm {
   createdAt?: string | null;
   priority: number;
   href: string;
-  primaryLabel: "去拍板" | "看看" | "去验收";
 }
+
+export type AttentionItemVm = AttentionItemBase & (
+  | { kind: "approval"; primaryLabel: "去拍板"; redemptionId: string }
+  | { kind: "blocked"; primaryLabel: "看看" }
+  | { kind: "needsReview"; primaryLabel: "去验收" }
+);
+
+export type AttentionDecision = "approve" | "deny";
+export type AttentionDecisionState =
+  | { status: "waiting"; decision: AttentionDecision }
+  | { status: "submitting"; decision: AttentionDecision }
+  | { status: "failed"; decision: AttentionDecision; message: string };
+
+export const ATTENTION_SNOOZE_MS = 30 * 60 * 1000;
+
+export interface AttentionSnoozeRecord {
+  itemId: string;
+  roomId: string;
+  snoozedAtMs: number;
+  restoreAtMs: number;
+}
+
+export type AttentionSnoozeMap = Readonly<Record<string, AttentionSnoozeRecord>>;
 
 export interface RoomAttentionVm {
   roomId: string;
@@ -88,6 +109,7 @@ export function approvalAttentionItem({
   return {
     id: `approval:${redemption.id}`,
     kind: "approval",
+    redemptionId: redemption.id,
     roomId,
     roomName,
     title: `${applicant}${isAgent ? "想接入" : "想进入"}「${roomName}」`,
@@ -128,6 +150,132 @@ function sortAttentionItems(items: readonly AttentionItemVm[]): AttentionItemVm[
     || compareOldestFirst(left.createdAt, right.createdAt)
     || left.id.localeCompare(right.id),
   );
+}
+
+export function createAttentionSnooze(item: AttentionItemVm, nowMs: number): AttentionSnoozeRecord | null {
+  if (item.kind === "approval") return null;
+  return {
+    itemId: item.id,
+    roomId: item.roomId,
+    snoozedAtMs: nowMs,
+    restoreAtMs: nowMs + ATTENTION_SNOOZE_MS,
+  };
+}
+
+function cleanSnoozeRecord(value: unknown, nowMs: number): AttentionSnoozeRecord | null {
+  if (typeof value !== "object" || value === null) return null;
+  const candidate = value as Record<string, unknown>;
+  if (typeof candidate.itemId !== "string" || !candidate.itemId || candidate.itemId.length > 256) return null;
+  if (typeof candidate.roomId !== "string" || !candidate.roomId || candidate.roomId.length > 256) return null;
+  if (typeof candidate.snoozedAtMs !== "number" || !Number.isFinite(candidate.snoozedAtMs)) return null;
+  if (typeof candidate.restoreAtMs !== "number" || !Number.isFinite(candidate.restoreAtMs)) return null;
+  if (candidate.restoreAtMs <= nowMs || candidate.restoreAtMs < candidate.snoozedAtMs) return null;
+  return {
+    itemId: candidate.itemId,
+    roomId: candidate.roomId,
+    snoozedAtMs: candidate.snoozedAtMs,
+    restoreAtMs: candidate.restoreAtMs,
+  };
+}
+
+export function parseAttentionSnoozeRecords(value: unknown, nowMs: number): AttentionSnoozeMap {
+  if (typeof value !== "object" || value === null) return {};
+  const payload = value as { v?: unknown; items?: unknown };
+  if (payload.v !== 1 || !Array.isArray(payload.items)) return {};
+  const records: Record<string, AttentionSnoozeRecord> = {};
+  for (const row of payload.items) {
+    const record = cleanSnoozeRecord(row, nowMs);
+    if (record) records[record.itemId] = record;
+  }
+  return records;
+}
+
+export function serializeAttentionSnoozeRecords(records: AttentionSnoozeMap): string {
+  return JSON.stringify({
+    v: 1,
+    items: Object.values(records).map((record) => ({
+      itemId: record.itemId,
+      roomId: record.roomId,
+      snoozedAtMs: record.snoozedAtMs,
+      restoreAtMs: record.restoreAtMs,
+    })),
+  });
+}
+
+export function pruneAttentionSnoozes(records: AttentionSnoozeMap, nowMs: number): AttentionSnoozeMap {
+  const next: Record<string, AttentionSnoozeRecord> = {};
+  let changed = false;
+  for (const [itemId, record] of Object.entries(records)) {
+    if (record.itemId === itemId && record.restoreAtMs > nowMs) {
+      next[itemId] = record;
+    } else {
+      changed = true;
+    }
+  }
+  return changed ? next : records;
+}
+
+export function splitAttentionItems(
+  items: readonly AttentionItemVm[],
+  snoozes: AttentionSnoozeMap,
+  nowMs: number,
+): { activeItems: AttentionItemVm[]; snoozedItems: AttentionItemVm[] } {
+  const activeSnoozes = pruneAttentionSnoozes(snoozes, nowMs);
+  const activeItems: AttentionItemVm[] = [];
+  const snoozedItems: AttentionItemVm[] = [];
+  for (const item of items) {
+    if (activeSnoozes[item.id]) snoozedItems.push(item);
+    else activeItems.push(item);
+  }
+  return { activeItems, snoozedItems };
+}
+
+export function removeApprovalFromHomeSummary(
+  summary: HomeSummaryResponse,
+  roomId: string,
+  redemptionId: string,
+): HomeSummaryResponse {
+  const roomSummary = summary.room_summaries[roomId];
+  if (!roomSummary) return summary;
+  const before = roomSummary.pending_redemptions.length;
+  const pendingRedemptions = roomSummary.pending_redemptions.filter(
+    (redemption) => redemption.id !== redemptionId,
+  );
+  const removed = before - pendingRedemptions.length;
+  if (removed === 0) return summary;
+  return {
+    ...summary,
+    room_summaries: {
+      ...summary.room_summaries,
+      [roomId]: {
+        ...roomSummary,
+        pending_redemptions: pendingRedemptions,
+        pending_redemption_count: Math.max(0, roomSummary.pending_redemption_count - removed),
+      },
+    },
+  };
+}
+
+export function restoreApprovalToHomeSummary(
+  summary: HomeSummaryResponse,
+  roomId: string,
+  redemption: HomePendingRedemption,
+): HomeSummaryResponse {
+  const roomSummary = summary.room_summaries[roomId];
+  if (!roomSummary || roomSummary.pending_redemptions.some((row) => row.id === redemption.id)) {
+    return summary;
+  }
+  return {
+    ...summary,
+    room_summaries: {
+      ...summary.room_summaries,
+      [roomId]: {
+        ...roomSummary,
+        pending_redemptions: [...roomSummary.pending_redemptions, redemption],
+        pending_redemption_count: roomSummary.pending_redemption_count + 1,
+      },
+    },
+  };
 }
 
 export function buildWorkspaceAttention(summary: HomeSummaryResponse): WorkspaceAttention {
