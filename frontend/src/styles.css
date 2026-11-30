@@ -211,6 +211,13 @@ a:hover {
   cursor: not-allowed;
 }
 
+@media (max-width: 767px) {
+  .input,
+  .btn {
+    min-height: 44px;
+  }
+}
+
 .role-select {
   padding: 5px 10px;
   font-size: var(--fs-caption);
@@ -459,6 +466,18 @@ a:hover {
 .unlock-eye:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 767px) {
+  .unlock-password-row .input {
+    padding-right: 48px;
+  }
+
+  .unlock-eye {
+    right: 2px;
+    width: 40px;
+    height: 40px;
+  }
 }
 
 .unlock-keep {

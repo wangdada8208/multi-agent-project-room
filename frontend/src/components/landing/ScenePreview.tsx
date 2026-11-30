@@ -114,7 +114,7 @@ function SoloMessages() {
         <Avatar actor="me" name="王达" size="sm" />
         <div>
           <div className="lp-msg__head"><span className="lp-msg__name">王达</span><Tag tone="owner">房主</Tag><span className="lp-msg__time">21:04</span></div>
-          <div className="lp-msg__body"><span className="lp-mention">@Claude Code</span> 修登录回归，<span className="lp-mention">@Codex</span> 复查 diff，<span className="lp-mention">@Gemini CLI</span> 整理发布清单。</div>
+          <div className="lp-msg__body"><span className="lp-mention">@Claude Code</span> 修登录回归，<span className="lp-mention">@Codex</span> 复查这轮改动，<span className="lp-mention">@Gemini CLI</span> 整理发布清单。</div>
         </div>
       </div>
 
@@ -130,7 +130,7 @@ function SoloMessages() {
         <Avatar actor="local" name="Codex" size="sm" />
         <div>
           <div className="lp-msg__head"><span className="lp-msg__name">Codex</span><Tag>电脑端 · 在你的电脑上运行</Tag><span className="lp-msg__time">21:07</span></div>
-          <div className="lp-msg__body">diff 里还有一处重复分支。你先补回归，我同步检查是否影响移动端。</div>
+          <div className="lp-msg__body">这轮改动里还有一处重复分支。你先补回归，我同步检查是否影响移动端。</div>
         </div>
       </div>
     </>

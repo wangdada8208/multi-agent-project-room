@@ -1972,6 +1972,10 @@
   color: var(--lp-muted);
 }
 
+.lp-room-row {
+  color: var(--lp-soft);
+}
+
 .lp-room-row strong,
 .lp-msg__name,
 .lp-mem__name,

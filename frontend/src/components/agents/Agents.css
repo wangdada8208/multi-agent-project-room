@@ -124,8 +124,9 @@
   .wb-agents-page { padding: calc(16px + var(--safe-top)) 16px 20px; }
   .wb-agents-head { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 14px; }
   .wb-agents-head h1 { font-size: 26px; line-height: 34px; }
-  .wb-target { width: 100%; max-width: 100%; height: 44px; }
-  .wb-target select { flex: 1; max-width: none; height: 36px; }
+  .wb-target { width: 100%; max-width: 100%; height: 46px; }
+  .wb-target select { flex: 1; max-width: none; height: 44px; }
+  .wb-agents-page .agent-prompt-setup__fallback summary { min-height: 40px; padding-block: 9px; }
   .wb-cloud-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .wb-cloud-card.agents-preset-card { padding: 12px; }
   .wb-connect-head { padding: 10px 12px; }
