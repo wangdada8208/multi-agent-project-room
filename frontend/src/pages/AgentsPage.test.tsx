@@ -23,7 +23,9 @@ import {
   type HelperProbe,
   type RedemptionView,
 } from "../lib/localHelper";
-import { createRoom, fetchRooms } from "../lib/api";
+import { createRoom, fetchRooms, getHomeSummary, type HomeSummaryResponse } from "../lib/api";
+import { useAuthStore } from "../stores/authStore";
+import type { Room } from "../types/chat";
 import indexHtml from "../../index.html?raw";
 import { AgentJoinSection, AgentsPage } from "./AgentsPage";
 
@@ -47,6 +49,7 @@ vi.mock("../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/api")>(),
   createRoom: vi.fn(),
   fetchRooms: vi.fn(),
+  getHomeSummary: vi.fn(),
 }));
 vi.mock("../components/HelperIntroDemo", () => ({ HelperIntroDemo: () => null }));
 
@@ -93,6 +96,41 @@ const pendingRedemption: RedemptionView = {
   expires_at: null,
   created_at: null,
 };
+
+function homeSummaryPayload(rooms: Room[]): HomeSummaryResponse {
+  const roomSummaries: HomeSummaryResponse["room_summaries"] = {};
+  for (const room of rooms) {
+    roomSummaries[room.id] = {
+      room_id: room.id,
+      role: "owner",
+      human_member_count: 1,
+      seats: [],
+      seat_count: 0,
+      total_seat_count: 0,
+      seat_status_counts: { pending: 0, added: 0, removed: 0 },
+      paused_seat_count: 0,
+      work_state_summary: { working: 0, blocked: 0, needs_review: 0 },
+      pending_redemption_count: 0,
+      pending_redemptions: [],
+      activity_summary: { room_id: room.id, items: [], count: 0 },
+    };
+  }
+  return {
+    rooms: rooms.map((room) => ({
+      id: room.id,
+      name: room.name,
+      description: room.description || null,
+      created_by: room.created_by ?? null,
+      is_active: true,
+      transport: room.transport ?? "xmtp",
+      xmtp_group_id: room.xmtp_group_id ?? null,
+      settings_version: room.settings_version ?? 0,
+      created_at: room.created_at || null,
+    })),
+    room_summaries: roomSummaries,
+    work_state_summary: { working: 0, blocked: 0, needs_review: 0 },
+  };
+}
 const scrollIntoView = vi.fn();
 const openWindow = vi.fn<typeof window.open>();
 Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
@@ -127,6 +165,7 @@ beforeEach(() => {
   vi.mocked(listRoomRedemptions).mockResolvedValue([]);
   vi.mocked(listRoomSeats).mockResolvedValue([]);
   vi.mocked(fetchRooms).mockResolvedValue([]);
+  vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload([]));
   vi.mocked(listDetectedAssistants).mockResolvedValue([]);
   queryClient = new QueryClient();
   container = document.createElement("div");
@@ -447,7 +486,9 @@ it("keeps the Hub open and shows recovery instructions if a seat join cannot rea
 });
 
 async function renderAgents(path = "/agents?room=room-42") {
-  vi.mocked(fetchRooms).mockResolvedValue([{ id: "room-42", name: "目标房间", description: "", created_at: "" }]);
+  const rooms = [{ id: "room-42", name: "目标房间", description: "", created_at: "" }];
+  vi.mocked(fetchRooms).mockResolvedValue(rooms);
+  vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(rooms));
   await act(async () => root.render(<QueryClientProvider client={queryClient}>
     <MemoryRouter initialEntries={[path]}><AgentsPage /></MemoryRouter>
   </QueryClientProvider>));
@@ -497,6 +538,80 @@ it("shows the pending cloud approval count and opens the catalog for a returning
 
   expect(catalogSummary().textContent).toContain("1 个云端接入待审批");
   expect(catalogDetails().open).toBe(true);
+});
+
+it("keeps backend requests constant when AgentsPage renders 50 rooms inside AppShell", async () => {
+  const rooms: Room[] = Array.from({ length: 50 }, (_, index) => ({
+    id: `room-${index}`,
+    name: `速度房间 ${index}`,
+    description: `fixture ${index}`,
+    created_by: "user-1",
+    created_at: new Date(Date.UTC(2026, 10, 29, 0, 0, index)).toISOString(),
+    transport: "xmtp",
+    xmtp_group_id: `group-${index}`,
+    settings_version: 0,
+  }));
+  const payload = homeSummaryPayload(rooms);
+  const actualApi = await vi.importActual<typeof import("../lib/api")>("../lib/api");
+  const actualLocal = await vi.importActual<typeof import("../lib/localHelper")>("../lib/localHelper");
+  vi.mocked(fetchRooms).mockImplementation(actualApi.fetchRooms);
+  vi.mocked(getHomeSummary).mockImplementation(actualApi.getHomeSummary);
+  vi.mocked(createPairingCode).mockImplementation(actualLocal.createPairingCode);
+  vi.mocked(listRoomRedemptions).mockImplementation(actualLocal.listRoomRedemptions);
+
+  const unexpectedPaths: string[] = [];
+  const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+    const raw = typeof input === "string" ? input : input instanceof Request ? input.url : input.toString();
+    const url = new URL(raw, window.location.href);
+    if (url.pathname === "/api/v1/home-summary") return Response.json(payload);
+    if (url.pathname === "/api/v1/rooms") return Response.json({ rooms });
+    if (url.pathname === "/api/v1/helpers/pairing-codes" && init?.method === "POST") {
+      return Response.json({
+        code: "mpc_test.code",
+        expires_at: new Date(Date.now() + 600_000).toISOString(),
+      }, { status: 201 });
+    }
+    if (/^\/api\/v1\/rooms\/[^/]+\/redemptions$/u.test(url.pathname)) {
+      return Response.json({ redemptions: [] });
+    }
+    unexpectedPaths.push(`${url.pathname}${url.search}`);
+    return Response.json({ detail: "unexpected request" }, { status: 500 });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  const undoSession = useAuthStore.getState();
+  useAuthStore.setState({
+    user: { id: "user-1", username: "owner", display_name: "房主", user_type: "human" },
+    token: "test-token",
+    displayName: "房主",
+    userType: "human",
+    isAuthenticated: true,
+  });
+
+  try {
+    await act(async () => root.render(<QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={["/agents"]}><AgentsPage /></MemoryRouter>
+    </QueryClientProvider>));
+    await advanceTime(4);
+
+    expect(container.querySelector('select[aria-label="目标房间"]')?.querySelectorAll("option")).toHaveLength(50);
+    expect(container.querySelectorAll('.app-rail__rooms a[href^="/rooms/"]')).toHaveLength(50);
+
+    const backendCalls = fetcher.mock.calls.map(([input, init]) => {
+      const raw = typeof input === "string" ? input : input instanceof Request ? input.url : input.toString();
+      const url = new URL(raw, window.location.href);
+      return { path: `${url.pathname}${url.search}`, method: init?.method ?? "GET" };
+    }).filter(({ path }) => path.startsWith("/api/"));
+    const paths = backendCalls.map(({ path }) => path);
+    const redemptionPaths = paths.filter((path) => path.includes("/redemptions"));
+
+    expect(unexpectedPaths).toEqual([]);
+    expect(paths.filter((path) => path === "/api/v1/home-summary")).toHaveLength(1);
+    expect(paths.some((path) => path === "/api/v1/helpers/pairing-codes")).toBe(true);
+    expect(redemptionPaths).toEqual(["/api/v1/rooms/room-0/redemptions?status=pending"]);
+    expect(paths.length).toBeLessThanOrEqual(4);
+  } finally {
+    useAuthStore.setState(undoSession);
+  }
 });
 
 it("shows plain Chinese instead of Failed to fetch when the pairing code request cannot reach the server", async () => {
