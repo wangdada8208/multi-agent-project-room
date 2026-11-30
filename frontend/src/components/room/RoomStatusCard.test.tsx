@@ -96,6 +96,9 @@ describe("RoomStatusCard encryption states", () => {
     const onInvite = vi.fn();
     renderCard({ view: { kind: "ready" }, roomId: "room-1", onInvite, starters: [] });
 
+    expect(host.textContent).toContain("1. 接入电脑端或云端助手，或直接发消息交代任务");
+    expect(host.textContent).toContain("2. 需要协作时随时点右上角「邀请」拉同事入房");
+    expect(host.textContent).not.toContain("XMTP");
     const connect = host.querySelector<HTMLAnchorElement>('a[href="/agents?room=room-1"]');
     expect(connect?.textContent).toContain("接入助手");
     const invite = [...host.querySelectorAll("button")].find((button) => button.textContent === "邀请同事");

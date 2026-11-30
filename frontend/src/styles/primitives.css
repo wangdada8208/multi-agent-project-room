@@ -6,7 +6,8 @@
 }
 .ui-button {
   gap: var(--s-2);
-  min-height: 38px;
+  min-height: 40px;
+  padding-block: 4px;
   padding-inline: 18px;
   border: 1px solid transparent;
   border-radius: var(--r-full);
@@ -15,8 +16,8 @@
   cursor: pointer;
   transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
-.ui-button--sm { min-height: 30px; padding-inline: 12px; font-size: var(--fs-sm); }
-.ui-button--lg { min-height: 42px; padding-inline: 20px; }
+.ui-button--sm { min-height: 40px; padding-block: 3px; padding-inline: 12px; font-size: var(--fs-sm); }
+.ui-button--lg { min-height: 42px; padding-block: 5px; padding-inline: 20px; }
 .ui-button--primary { color: var(--accent-fg); background: var(--accent); }
 .ui-button--primary:hover:not(:disabled) { background: var(--accent-hover); }
 .ui-button--secondary { color: var(--text-1); background: var(--bg-button-secondary); border-color: transparent; }
@@ -31,8 +32,8 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.ui-icon-button { width: 38px; padding-inline: 0; }
-.ui-icon-button.ui-button--sm { width: var(--s-8); }
+.ui-icon-button { width: 40px; padding-inline: 0; }
+.ui-icon-button.ui-button--sm { width: 40px; }
 .ui-icon-button.ui-button--lg { width: var(--s-12); }
 .ui-spinner {
   width: var(--s-4);
@@ -112,7 +113,8 @@
   color: var(--text-2);
   font-size: var(--fs-caption);
 }
-.ui-switch { display: inline-flex; align-items: center; gap: var(--s-2); cursor: pointer; }
+.input { min-height: 40px; padding-block: 6px; }
+.ui-switch { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; cursor: pointer; }
 .ui-switch input, .ui-segmented input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .ui-switch__track {
   width: var(--s-8);
@@ -134,9 +136,17 @@
 .ui-switch input:checked + span { background: var(--accent); }
 .ui-switch input:checked + span::before { transform: translateX(var(--s-3)); background: var(--accent-fg); }
 .ui-segmented { display: inline-flex; gap: var(--s-1); padding: var(--s-1); border-radius: var(--r-lg); background: var(--bg-subtle); }
-.ui-segmented label span { display: block; cursor: pointer; padding: var(--s-1) var(--s-2); border-radius: var(--r-md); color: var(--text-2); }
+.ui-segmented label span { display: flex; align-items: center; min-height: 40px; cursor: pointer; padding: var(--s-1) var(--s-2); border-radius: var(--r-md); color: var(--text-2); }
 .ui-segmented input:checked + span { color: var(--text-1); background: var(--bg-surface); box-shadow: var(--sh-1); }
 .ui-switch input:disabled + span, .ui-segmented input:disabled + span { opacity: 0.55; cursor: default; }
+
+@media (max-width: 640px) {
+  .input { min-height: 44px; padding-block: 7px; }
+  .ui-button, .ui-button--sm, .ui-button--lg { min-height: 44px; }
+  .ui-icon-button, .ui-icon-button.ui-button--sm { width: 44px; }
+  .ui-switch { min-height: 44px; }
+  .ui-segmented label span { min-height: 44px; }
+}
 
 .ui-drawer, .ui-toast {
   color: var(--text-1);

@@ -846,3 +846,23 @@ it("keeps browser title and sharing metadata free of the multi-Agent jargon", ()
   expect(indexHtml).toContain("Parlor — 一个人的多助手房间，也能随时变成团队房");
   expect(indexHtml).toContain("他们的助手进房");
 });
+
+async function wave29bCssSource(path: string): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read CSS source ${path}`);
+  return source;
+}
+
+describe("Wave 29B agents touch-target contracts", () => {
+  it("keeps the target selector, disclosure rows, and helper steps at the shared floor", async () => {
+    const agents = await wave29bCssSource("../components/agents/Agents.css");
+    const helper = await wave29bCssSource("../components/HelperIntroDemo.css");
+    expect(agents).toContain("height: 40px; min-width: 0; max-width: 220px;");
+    expect(agents).toContain(".wb-agents-page details > summary");
+    expect(agents).toContain("min-height: 44px;");
+    expect(helper).toContain("min-height: 40px");
+    expect(helper).toContain(".helper-intro__step, .helper-intro__play { min-height: 44px; }");
+  });
+});

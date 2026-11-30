@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { listRoomInvites, listRoomRedemptions, listRoomSeats, markSeatGroupAdded } from "../../lib/localHelper";
 import { collectGroupSyncAddresses, syncPendingSeatsToGroup, syncRedeemedInvitesToGroup } from "../../lib/seatGroupSync";
 import type { XmtpMemberLike } from "../../lib/roomIdentity";
-import type { RoomXmtpClient } from "./useXmtpSession";
+import { createXmtpDeadline, withXmtpDeadline, type RoomXmtpClient } from "./useXmtpSession";
 import { redemptionsKey } from "./usePendingRequests";
 import { roomSeatsKey } from "./useRoomData";
 
@@ -33,16 +33,18 @@ export function useGroupSync({ client, groupId, roomId, userId, role, phase, per
     const tick = async () => {
       if (cancelled || running || document.visibilityState === "hidden") return;
       running = true;
+      const deadline = createXmtpDeadline();
       try {
         if (phase === "notInGroup") {
-          await client.conversations.syncAll();
-          if (await client.conversations.getConversationById(groupId) && !cancelled) restartListener();
+          await withXmtpDeadline(client.conversations.syncAll(), deadline);
+          const found = await withXmtpDeadline(client.conversations.getConversationById(groupId), deadline);
+          if (found && !cancelled) restartListener();
           return;
         }
-        const group = await client.conversations.getConversationById(groupId);
+        const group = await withXmtpDeadline(client.conversations.getConversationById(groupId), deadline);
         if (!group || cancelled) return;
-        await group.sync();
-        const members = typeof group.members === "function" ? await group.members() : [];
+        await withXmtpDeadline(group.sync(), deadline);
+        const members = typeof group.members === "function" ? await withXmtpDeadline(group.members(), deadline) : [];
         if (cancelled) return;
         updateInboxMap(members);
 

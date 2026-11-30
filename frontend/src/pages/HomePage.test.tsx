@@ -581,3 +581,45 @@ describe("home-summary migration", () => {
     expect(container.querySelector("details.wb-onb-collapsible")).not.toBeNull();
   });
 });
+
+async function wave29bCssSource(path: string): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read CSS source ${path}`);
+  return source;
+}
+
+function wave29bLuminance(hex: string): number {
+  const channels = [0, 2, 4].map((offset) => parseInt(hex.slice(offset + 1, offset + 3), 16) / 255);
+  const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function wave29bContrast(foreground: string, background: string): number {
+  const high = Math.max(wave29bLuminance(foreground), wave29bLuminance(background));
+  const low = Math.min(wave29bLuminance(foreground), wave29bLuminance(background));
+  return (high + 0.05) / (low + 0.05);
+}
+
+describe("Wave 29B home touch and contrast contracts", () => {
+  it("keeps shared controls at 40px by default and 44px on mobile", async () => {
+    const primitives = await wave29bCssSource("../styles/primitives.css");
+    expect(primitives).toContain(".ui-button--sm { min-height: 40px;");
+    expect(primitives).toContain(".input { min-height: 40px;");
+    expect(primitives).toContain("@media (max-width: 640px)");
+    expect(primitives).toContain(".ui-button, .ui-button--sm, .ui-button--lg { min-height: 44px; }");
+    expect(primitives).toContain(".input { min-height: 44px;");
+  });
+
+  it("keeps inactive onboarding numbers at least 5:1 and pins the mobile create footer", async () => {
+    const rooms = await wave29bCssSource("../components/rooms/Rooms.css");
+    expect(rooms).toContain("color: color-mix(in srgb, var(--text-2) 80%, var(--text-1));");
+    expect(rooms).toContain("[data-theme=\"dark\"] .wb-onb-progress__step");
+    expect(wave29bContrast("#5d5d5d", "#eaeae9")).toBeGreaterThanOrEqual(5);
+    expect(wave29bContrast("#a9a9a1", "#2a2a27")).toBeGreaterThanOrEqual(5);
+    expect(rooms).toContain("height: calc(100dvh - max(24px, var(--safe-top)) - var(--kb));");
+    expect(rooms).toContain("position: sticky;");
+    expect(rooms).toContain(".wb-onb-invite__input,");
+  });
+});
