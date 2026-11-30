@@ -283,20 +283,52 @@ describe("XmtpUnlock", () => {
     expect(onUnlock).toHaveBeenCalledWith(sampleKey);
   });
 
-  it("shows plain staged progress while creating the local lock", async () => {
+  it("shows plain staged progress while opening the local lock", async () => {
+    act(() => root.unmount());
+    let finishUnlock!: (key: string) => void;
+    const unlock = vi.fn(() => new Promise<string>((resolve) => {
+      finishUnlock = resolve;
+    }));
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+
     await act(async () => {
       setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
       setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
     });
     await act(async () => buttonByText(host, "保存并进入").click());
+    await act(async () => {
+      await Promise.resolve();
+    });
 
-    expect(host.textContent).toContain("正在加载加密组件");
-    expect(host.textContent).toContain("正在验证本机身份");
-    expect(host.textContent).toContain("正在同步私密对话");
-    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("正在验证本机身份");
+    expect(host.textContent).toContain("正在解开");
+    expect(host.textContent).toContain("正在把错过的消息带到这台设备");
+    expect(host.textContent).not.toContain("加密组件");
+    expect(host.textContent).not.toContain("验证本机身份");
+    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("正在解开");
 
     await act(async () => {
+      finishUnlock(sampleKey);
       await vi.waitFor(() => expect(onUnlock).toHaveBeenCalledTimes(1), { timeout: 5000, interval: 20 });
     });
+  });
+
+  it("uses the signature lock-screen copy and never uses engineering terms", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    localStorage.setItem("mapr-draft-v1:room-1:0xabcdef", JSON.stringify({ v: 1, iv: "0x12", ct: "0x34" }));
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} />);
+    });
+
+    expect(host.textContent).toContain("这个房间已在本机上锁");
+    expect(host.textContent).toContain("输入口令后只在这台设备解开");
+    expect(host.textContent).toContain("只在这台设备解开");
+    expect(host.textContent).toContain("草稿已安全保留");
+    expect(host.textContent).not.toContain("0x34");
+    expect(host.textContent).not.toMatch(/XMTP|payload|token|hash|worktree|RPC|WebSocket|AES|WASM/i);
   });
 });
