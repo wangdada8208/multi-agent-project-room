@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act } from "react";
+import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchHubActivity } from "../lib/activityApi";
 import {
@@ -180,17 +180,27 @@ afterEach(() => {
   act(() => root.unmount());
   queryClient.clear();
   container.remove();
+  delete document.body.dataset.testLocation;
   useAuthStore.setState(undoSession);
   localStorage.clear();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
+function LocationProbe() {
+  const location = useLocation();
+  useEffect(() => {
+    document.body.dataset.testLocation = `${location.pathname}${location.search}`;
+  }, [location]);
+  return null;
+}
+
 async function renderHome() {
   await act(async () => {
     root.render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={["/home"]}>
+          <LocationProbe />
           <HomePage />
         </MemoryRouter>
       </QueryClientProvider>,
@@ -735,6 +745,47 @@ describe("Wave 35C home keyboard triage", () => {
 
     await pressKey("u");
     expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).not.toBeNull();
+  });
+
+  it("opens the highlighted room action with Enter", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+    });
+    await renderHome();
+    await flushQueries();
+
+    expect(document.body.dataset.testLocation).toBe("/home");
+    await pressKey("Enter");
+    expect(document.body.dataset.testLocation).toBe("/rooms/room-1?panel=members");
+  });
+
+  it("ignores triage keys while composing text or while a dialog is open", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+      summary.seats = [seat({ seat_id: "seat-blocked", agent_display_name: "Muse", group_status: "added" })];
+      summary.workStates = [{ seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" }];
+    });
+    await renderHome();
+    await flushQueries();
+    expect(activeRowId()).toBe("approval:redemption-1");
+
+    await pressKey("j", document.body, { isComposing: true });
+    expect(activeRowId()).toBe("approval:redemption-1");
+
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    document.body.append(dialog);
+    await pressKey("j");
+    expect(activeRowId()).toBe("approval:redemption-1");
+    dialog.remove();
+
+    await pressKey("j");
+    expect(activeRowId()).toBe("blocked:seat-blocked");
   });
 
   it("restores multiple snoozed rows in reverse order with repeated u presses", async () => {
