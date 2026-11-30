@@ -50,6 +50,14 @@ const secretCaseArb: fc.Arbitrary<SecretCase> = fc.oneof(
     sensitiveParts: [token],
   })),
   tokenArb.map((token) => ({
+    text: `password="shared ${token} secret"`,
+    sensitiveParts: [token, "shared ", " secret"],
+  })),
+  tokenArb.map((token) => ({
+    text: `sk-proj-${token.slice(0, 12)}_${token.slice(12)}`,
+    sensitiveParts: [`sk-proj-${token.slice(0, 12)}_${token.slice(12)}`],
+  })),
+  tokenArb.map((token) => ({
     text: `https://user-${token}:pass-${token}@example.com/path`,
     sensitiveParts: [`user-${token}`, `pass-${token}`],
   }))
