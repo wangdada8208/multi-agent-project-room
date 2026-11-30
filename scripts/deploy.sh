@@ -174,6 +174,12 @@ fi
 migration_started=true
 "${dc[@]}" run --rm --no-deps backend python3 -m alembic -c /app/alembic.ini upgrade head
 "${dc[@]}" up -d --no-build backend frontend
+# Wait for the nginx master if the frontend container just started.
+for attempt in {1..5}; do
+  if "${dc[@]}" exec -T frontend nginx -s reload; then break; fi
+  (( attempt < 5 )) || { echo 'Frontend nginx reload failed' >&2; false; }
+  sleep 1
+done
 healthy=false
 for attempt in {1..20}; do
   if curl --fail --silent --max-time 5 "http://127.0.0.1:$frontend_port/ready" >/dev/null; then healthy=true; break; fi
