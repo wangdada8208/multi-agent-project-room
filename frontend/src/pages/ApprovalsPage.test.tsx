@@ -178,7 +178,7 @@ describe("ApprovalsPage", () => {
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
     await vi.waitFor(() => expect(document.title).toBe("待审批 · Parlor"), { timeout: 1000, interval: 20 });
     expect(container.textContent).toContain("这里集中展示需要你同意的事情");
-    expect(container.textContent).toContain("目前没有需要你处理的审批");
+    await vi.waitFor(() => expect(container.textContent).toContain("目前没有需要你处理的审批"));
   });
 
   it("shows the human applicant display name and username instead of a blind fallback", async () => {

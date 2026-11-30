@@ -278,6 +278,12 @@ export function RoomPage() {
   const encryption = isEncrypted ? {
     ...encryptionState, groupId: room?.xmtp_group_id, address: myXmtpAddress, onLock: lockRoom,
   } : undefined;
+  let composerNotice = "正在连接房间…";
+  if (isEncrypted) {
+    if (workspace.session.kind === "connecting") composerNotice = "正在准备加密连接…";
+    else if (workspace.session.kind === "locked") composerNotice = "解锁这把房间锁后就能发消息";
+    else composerNotice = "等待加密连接就绪…";
+  }
   const permissions = {
     roomId, room, isEncrypted, isOwner, myXmtpAddress, xmtpClient: workspace.xmtpClient,
     xmtpGroupId: room?.xmtp_group_id, permissionsQuery: workspace.permissionsQuery,
@@ -354,7 +360,7 @@ export function RoomPage() {
         </>} />}
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>
         : <div className="wb-composer-slot">
-          {!workspace.canSendNow && <div className="wb-composer-notice">{isEncrypted ? "等待加密连接就绪…" : "正在连接房间…"}</div>}
+          {!workspace.canSendNow && <div className="wb-composer-notice">{composerNotice}</div>}
           {(workspace.canSendNow || !isEncrypted) && <div hidden={!workspace.canSendNow}>
             <Composer disabled={!workspace.canSendNow} candidates={workspace.candidates} onlineAgents={workspace.onlineAgentNames}
               encrypted={isEncrypted} onSend={workspace.handleSend} roomId={roomId} prefill={prefill}

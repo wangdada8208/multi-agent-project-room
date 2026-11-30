@@ -2,6 +2,32 @@ import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+declare const process: { getBuiltinModule(id: string): { readFileSync(path: string, encoding: "utf8"): string; writeFileSync(path: string, data: string): void } };
+
+
+const routeChunkPreload: Plugin = {
+  name: "route-chunk-preload",
+  apply: "build",
+  writeBundle(options, bundle) {
+    const outDir = options.dir;
+    if (!outDir) return;
+    const pick = (prefix: string) => {
+      for (const file of Object.keys(bundle)) {
+        if (file.indexOf(`assets/${prefix}-`) === 0 && file.slice(-3) === ".js") return file;
+      }
+      return undefined;
+    };
+    const landing = pick("LandingPage");
+    const home = pick("HomePage");
+    const boundary = pick("WorkspaceQueryBoundary");
+    if (!landing || !home || !boundary) return;
+    const preload = `<script type="module">(()=>{const p=window.location.pathname;if(p==="/")import("/${landing}");else if(p==="/home"||p.indexOf("/home/")===0){import("/${home}");import("/${boundary}")}})();</script>`;
+    const htmlPath = `${outDir}/index.html`;
+    const fs = process.getBuiltinModule("node:fs");
+    fs.writeFileSync(htmlPath, fs.readFileSync(htmlPath, "utf8").replace("<script type=\"module\" crossorigin", `${preload}<script type="module" crossorigin`));
+  },
+};
+
 const downloadsWithoutSpaFallback: Plugin = {
   name: "downloads-without-spa-fallback",
   configureServer: ({ middlewares }) => serveDownloadsAsFiles(middlewares),
@@ -23,13 +49,14 @@ function serveDownloadsAsFiles(middlewares: ViteDevServer["middlewares"]) {
 }
 
 export default defineConfig({
-  plugins: [downloadsWithoutSpaFallback, react(), tailwindcss()],
+  plugins: [downloadsWithoutSpaFallback, routeChunkPreload, react(), tailwindcss()],
   optimizeDeps: {
     exclude: ["@xmtp/wasm-bindings", "@xmtp/browser-sdk"],
   },
   build: {
     rollupOptions: {
       output: {
+        experimentalMinChunkSize: 20_000,
         manualChunks(id) {
           const has = (sub: string) => id.indexOf(sub) !== -1;
           if (has("\u0000vite/preload-helper.js")) return "vite-runtime";
@@ -43,7 +70,10 @@ export default defineConfig({
           ) {
             return "vendor-react";
           }
-          if (has("@tanstack/") || has("/zustand/")) {
+          if (has("@tanstack/")) {
+            return "vendor-query";
+          }
+          if (has("/zustand/")) {
             return "vendor-state";
           }
           if (

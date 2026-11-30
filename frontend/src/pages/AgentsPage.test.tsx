@@ -429,11 +429,27 @@ describe("AgentJoinSection cloud invitations", () => {
   });
 
   it("links to the room creation form if there is no room yet", async () => {
-    vi.mocked(createRoom).mockResolvedValue({
+    const created: Room = {
       id: "new-room",
       name: "新房间",
       description: "",
       created_at: "2026-11-24T00:00:00Z",
+    };
+    const summaryRooms: HomeSummaryResponse["rooms"] = [];
+    vi.mocked(getHomeSummary).mockImplementation(async () => homeSummaryPayload(summaryRooms.map((room) => ({ ...room, description: room.description ?? "", created_at: room.created_at ?? "" }))));
+    vi.mocked(createRoom).mockImplementation(async () => {
+      summaryRooms.unshift({
+        id: created.id,
+        name: created.name,
+        description: null,
+        created_by: "user-1",
+        is_active: true,
+        transport: "xmtp",
+        xmtp_group_id: null,
+        settings_version: 0,
+        created_at: created.created_at,
+      });
+      return created;
     });
     await renderSection({ fixedRoom: false });
     const panel = await openCloudPanel("Muse");
@@ -608,7 +624,8 @@ it("keeps backend requests constant when AgentsPage renders 50 rooms inside AppS
     expect(paths.filter((path) => path === "/api/v1/home-summary")).toHaveLength(1);
     expect(paths.some((path) => path === "/api/v1/helpers/pairing-codes")).toBe(true);
     expect(redemptionPaths).toEqual(["/api/v1/rooms/room-0/redemptions?status=pending"]);
-    expect(paths.length).toBeLessThanOrEqual(4);
+    expect(paths.filter((path) => path === "/api/v1/rooms")).toHaveLength(0);
+    expect(paths.length).toBeLessThanOrEqual(3);
   } finally {
     useAuthStore.setState(undoSession);
   }

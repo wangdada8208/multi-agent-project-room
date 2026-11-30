@@ -300,6 +300,25 @@ describe("room security and state integration", () => {
     expect(fetcher.mock.calls.some(([url]) => String(url).startsWith("http://127.0.0.1"))).toBe(false);
   });
 
+  it("explains the locked composer state in plain Chinese", async () => {
+    await renderRoom();
+
+    expect(container.textContent).toContain("解锁这把房间锁后就能发消息");
+    expect(container.textContent).not.toContain("等待加密连接就绪…");
+    expect(container.textContent).not.toContain("正在准备加密连接…");
+  });
+
+  it("keeps the preparing copy while the unlocked client is connecting", async () => {
+    sdk.init.mockImplementation(() => new Promise(() => {}));
+    await renderRoom();
+    await unlock();
+
+    expect(sdk.init).toHaveBeenCalled();
+    expect(container.textContent).toContain("正在准备加密连接…");
+    expect(container.textContent).not.toContain("解锁这把房间锁后就能发消息");
+    expect(container.textContent).not.toContain("等待加密连接就绪…");
+  });
+
   it("immediate lock removes decrypted plaintext copies and re-unlocking reloads history", async () => {
     const secret = "lock-removes-this-secret";
     sdk.group.mockResolvedValue({
@@ -338,6 +357,8 @@ describe("room security and state integration", () => {
     expect(container.querySelector(".wb-search")).toBeNull();
     expect(container.querySelector(".chat-input__reply-text")).toBeNull();
     expect(container.querySelector('textarea[aria-label="输入消息"]')).toBeNull();
+    expect(container.textContent).toContain("解锁这把房间锁后就能发消息");
+    expect(container.textContent).not.toContain("等待加密连接就绪…");
     expect(container.textContent).toContain("Unlock test identity");
 
     await unlock();
