@@ -79,6 +79,7 @@ class RoomInviteRedemption(Base):
 
         return {
             "id": self.id,
+            "redemption_id": self.id,
             "token": self.token,
             "kind": self.kind,
             "status": self.status,
