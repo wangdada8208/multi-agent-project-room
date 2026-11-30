@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Eye, EyeOff, KeyRound, Lock } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import {
   hasEncryptedVault,
   LEGACY_STORAGE_KEY,
@@ -11,14 +11,13 @@ import {
 } from "../lib/xmtpLocalIdentity";
 import { Button } from "./ui/Button";
 
-type UnlockStage = "loading" | "verifying" | "syncing";
+type UnlockStage = "unlocking" | "syncing";
 
 const RESET_CONFIRMATION_WORD = "重设";
 
 const UNLOCK_STAGES: Array<{ id: UnlockStage; label: string }> = [
-  { id: "loading", label: "正在加载加密组件…" },
-  { id: "verifying", label: "正在验证本机身份…" },
-  { id: "syncing", label: "正在同步私密对话…" },
+  { id: "unlocking", label: "正在解开" },
+  { id: "syncing", label: "正在把错过的消息带到这台设备" },
 ];
 
 const KEEP_UNLOCKED_HELP = "已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。";
@@ -57,6 +56,17 @@ function nextPaint(): Promise<void> {
   });
 }
 
+function hasEncryptedDraftCiphertext(): boolean {
+  try {
+    for (let index = 0; index < localStorage.length; index += 1) {
+      if (localStorage.key(index)?.startsWith("mapr-draft-v1:")) return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unlockOrCreateInboxKey }: {
   onUnlock: (key: string) => void;
   prewarm?: () => Promise<void>;
@@ -72,6 +82,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [stage, setStage] = useState<UnlockStage | null>(null);
+  const [draftPreserved] = useState(() => hasEncryptedDraftCiphertext());
   const creating = !vaultExists;
   const migrating = creating && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
 
@@ -131,11 +142,10 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
     }
     setPending(true);
     setError("");
-    setStage("loading");
+    setStage("unlocking");
     startPrewarm();
     try {
       await Promise.resolve();
-      setStage("verifying");
       const key = await withLocalUnlockTimeout(beginUnlockAttempt(password));
       rememberUnlockedXmtpKey(key, keepUnlocked);
       setStage("syncing");
@@ -177,15 +187,16 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
         ) : (
           <Lock size={18} strokeWidth={1.9} />
         )}
-        <span>{creating ? "给你的私密房间上把锁" : "打开这把房间锁"}</span>
+        <span>{creating ? "给你的私密房间上把锁" : "这个房间已在本机上锁"}</span>
       </h3>
       <p className="unlock-desc">
         {migrating
           ? "现有房间锁会安全迁移，你仍能打开原来的房间。口令只留在当前浏览器，平台看不到你的聊天内容。"
           : creating
             ? "这把锁保护房间里的私密聊天。口令只留在当前浏览器，平台看不到，也不能替你找回。"
-            : "输入口令后，这台浏览器才能读懂房间里的加密聊天。口令只留在当前浏览器，平台看不到你的聊天内容。"}
+            : "输入口令后只在这台设备解开。"}
       </p>
+      {!creating && draftPreserved && <p className="unlock-draft-cue">草稿已安全保留</p>}
       <form onSubmit={(event) => void handleSubmit(event)} onMouseEnter={startPrewarm} onTouchStart={startPrewarm}>
         <div className="unlock-field">
           <label htmlFor="xmtp-unlock-password">{creating ? "设置口令" : "加密口令"}</label>
@@ -213,6 +224,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
               {showPassword ? <EyeOff size={16} strokeWidth={1.9} /> : <Eye size={16} strokeWidth={1.9} />}
             </button>
           </div>
+          {!creating && <p className="unlock-local-mark"><ShieldCheck size={13} strokeWidth={2} aria-hidden="true" />只在这台设备解开</p>}
         </div>
 
         {creating && (
@@ -246,12 +258,12 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
         <p className="unlock-help">{keepUnlocked ? KEEP_UNLOCKED_HELP : MEMORY_ONLY_HELP}</p>
 
         {pending && stage && (
-          <ol className="unlock-progress" aria-live="polite" style={{ margin: "8px 0", paddingLeft: 20, fontSize: 12, color: "var(--text-2)" }}>
+          <ol className="unlock-progress" aria-live="polite">
             {UNLOCK_STAGES.map((item) => {
               const current = item.id === stage;
               const done = UNLOCK_STAGES.findIndex((candidate) => candidate.id === item.id) < UNLOCK_STAGES.findIndex((candidate) => candidate.id === stage);
               return (
-                <li key={item.id} aria-current={current ? "step" : undefined} style={{ color: current ? "var(--text-1)" : undefined, fontWeight: current ? 600 : 400 }}>
+                <li key={item.id} aria-current={current ? "step" : undefined} className={done ? "unlock-progress__done" : current ? "unlock-progress__current" : undefined}>
                   {done ? "✓ " : current ? "● " : "○ "}{item.label}
                 </li>
               );

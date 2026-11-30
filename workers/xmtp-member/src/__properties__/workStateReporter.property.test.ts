@@ -56,6 +56,7 @@ test("property: work-state HTTP bodies stay zero-plaintext and every hub failure
           credentials: () => ({ hubOrigin: "https://hub.example/", helperToken: token }),
           fetchImpl,
           dedupeMs: 0,
+          debounceMs: 0,
           refreshMs: 60_000,
           timeoutMs: 5,
           scheduleTimer: () => () => {},

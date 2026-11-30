@@ -46,6 +46,7 @@ export async function onInboundText(input: OnInboundTextInput): Promise<LocalLoo
       action = "sent";
     }
   } else if (result.outbound !== null) {
+    input.onWorkState?.("working");
     const teamBlock = teamConfigPromptBlock(input.teamConfigMarkdown);
     const complete =
       input.complete && teamBlock
@@ -76,6 +77,8 @@ export async function onInboundText(input: OnInboundTextInput): Promise<LocalLoo
         blockReason = "unapproved_day";
         input.onWorkState?.("blocked");
       }
+    } else {
+      input.onWorkState?.("idle");
     }
   }
 

@@ -101,6 +101,8 @@
   --dur-4: 360ms;  /* 抽屉 / 底部表单 */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet */
+  --dur-lock-exit: 160ms;
+  --ease-lock-out: cubic-bezier(0.3, 0, 0.8, 0.4);
 
   /* ---- 布局 ---- */
   --rail-w: 236px; --inspector-w: 340px; --header-h: 56px; --composer-max: 760px; --content-max: 1180px;
@@ -167,6 +169,98 @@
     --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4); --sh-2: 0 1px 2px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.3);
     --sh-3: 0 2px 6px rgba(0,0,0,.4), 0 12px 28px -6px rgba(0,0,0,.5);
     --sh-pop: 0 0 0 1px var(--border-2), 0 16px 48px -10px rgba(0, 0, 0, 0.7);
+  }
+}
+
+body.parlor-room-locking .wb-stream,
+body.parlor-room-locking .wb-composer-slot,
+body.parlor-room-locking .wb-checklist-card,
+body.parlor-room-locking .wb-assistant-strip {
+  opacity: 0.18;
+  filter: blur(5px);
+  transform: scale(0.995);
+  transition: opacity var(--dur-lock-exit) var(--ease-lock-out), filter var(--dur-lock-exit) var(--ease-lock-out), transform var(--dur-lock-exit) var(--ease-lock-out);
+  pointer-events: none;
+}
+
+.wb-encryption__lock-button {
+  min-height: 40px;
+  transition: transform var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+.wb-encryption__lock-button:active,
+.wb-encryption__lock-button--sealing {
+  transform: scale(0.96);
+}
+
+.wb-encryption__lock-button--sealing {
+  box-shadow: inset 0 0 0 1px var(--border-2);
+}
+
+.unlock-local-mark,
+.unlock-draft-cue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.unlock-local-mark {
+  margin-top: 5px;
+}
+
+.unlock-local-mark svg {
+  flex: none;
+  color: var(--text-1);
+}
+
+.unlock-draft-cue {
+  width: fit-content;
+  margin-top: 10px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+}
+
+.unlock-progress {
+  display: grid;
+  gap: 7px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  list-style: none;
+}
+
+.unlock-progress__current {
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
+}
+
+.unlock-progress__done {
+  color: var(--text-2);
+}
+
+@media (max-width: 767px) {
+  .wb-encryption__lock-button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.parlor-room-locking .wb-stream,
+  body.parlor-room-locking .wb-composer-slot,
+  body.parlor-room-locking .wb-checklist-card,
+  body.parlor-room-locking .wb-assistant-strip,
+  .wb-encryption__lock-button {
+    transition: none;
   }
 }
 
