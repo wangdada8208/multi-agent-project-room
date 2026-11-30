@@ -187,6 +187,98 @@ for attempt in {1..20}; do
 done
 [[ "$healthy" == true ]] || { echo 'Readiness check failed' >&2; false; }
 trap - ERR
+
+prune_old_backups() (
+  shopt -s nullglob dotglob
+  local target_dir=${1:-}
+  while [[ "$target_dir" != / && "$target_dir" == */ ]]; do
+    target_dir=${target_dir%/}
+  done
+  local backup_root="$target_dir/backups"
+  local -a backup_dirs=()
+  local unsafe_name=false
+  local unsafe_seen=false
+  local pruned=0
+  local kept=0
+  local total newest_first old_dir old_name available
+
+  collect_backup_dirs() {
+    backup_dirs=()
+    unsafe_name=false
+    local candidate
+    for candidate in "$backup_root"/*; do
+      if [[ -d "$candidate" && ! -L "$candidate" ]]; then
+        [[ "$candidate" != *$'\n'* ]] || unsafe_name=true
+        backup_dirs+=("$candidate/")
+      fi
+    done
+  }
+
+  print_cleanup_summary() {
+    available=$(df -h / 2>/dev/null | awk 'NR==2 {print $4}' || true)
+    echo "Post-deploy cleanup: pruned_backups=$pruned kept_backups=$kept root_available=${available:-unknown}"
+  }
+
+  if [[ -z "$target_dir" || "$target_dir" != /* || "$target_dir" == / || "$target_dir" == *$'\n'* ]]; then
+    echo 'Post-deploy cleanup: refusing an unsafe deployment target; no backups pruned' >&2
+    print_cleanup_summary
+    return 1
+  fi
+
+  if [[ ! -e "$backup_root" && ! -L "$backup_root" ]]; then
+    print_cleanup_summary
+    return 0
+  fi
+
+  if [[ ! -d "$backup_root" || ! -r "$backup_root" || ! -x "$backup_root" || -L "$backup_root" ]] ||
+     [[ "$(realpath -e -- "$backup_root" 2>/dev/null)" != "$backup_root" ]]; then
+    echo 'Post-deploy cleanup: refusing an unsafe backups directory; no backups pruned' >&2
+    print_cleanup_summary
+    return 1
+  fi
+
+  collect_backup_dirs
+  total=${#backup_dirs[@]}
+  kept=$total
+  if [[ "$unsafe_name" == true ]]; then
+    echo 'Post-deploy cleanup: refusing a backup directory name containing a newline; no backups pruned' >&2
+    print_cleanup_summary
+    return 1
+  fi
+
+  if (( total > 5 )); then
+    if ! newest_first=$(ls -1dt --quoting-style=literal -- "${backup_dirs[@]}" 2>/dev/null); then
+      echo 'Post-deploy cleanup: could not sort backups; no backups pruned' >&2
+      print_cleanup_summary
+      return 1
+    fi
+    while IFS= read -r old_dir; do
+      old_name=
+      if [[ "$old_dir" == "$backup_root/"* ]]; then
+        old_name=${old_dir#"$backup_root/"}
+        old_name=${old_name%/}
+      fi
+      if [[ -z "$old_name" || "$old_name" == */* ]] ||
+         [[ ! "$old_dir" =~ ^$target_dir/backups/[^/]+/$ ]] ||
+         [[ -L "${old_dir%/}" || ! -d "$old_dir" ]] ||
+         [[ "$(realpath -e -- "${old_dir%/}" 2>/dev/null)" != "${old_dir%/}" ]]; then
+        echo 'Post-deploy cleanup: refusing an unexpected backup path; stopping backup pruning' >&2
+        unsafe_seen=true
+        break
+      fi
+      if rm -rf --one-file-system -- "$old_dir"; then
+        pruned=$((pruned + 1))
+      else
+        echo 'Post-deploy cleanup: could not remove an old backup directory' >&2
+      fi
+    done < <(printf '%s\n' "$newest_first" | tail -n +6)
+    collect_backup_dirs
+    kept=${#backup_dirs[@]}
+  fi
+
+  print_cleanup_summary
+  [[ "$unsafe_seen" == false ]]
+)
 "${dc[@]}" ps
 python3 - "$backup" <<'PYPERM'
 import sys
@@ -194,4 +286,8 @@ from pathlib import Path
 for name in ('database.dump', '.env'):
     print(f'Backup permissions ({name}): {Path(sys.argv[1], name).stat().st_mode & 0o777:o}')
 PYPERM
+docker container prune -f || true
+docker image prune -a -f || true
+docker builder prune -a -f >/dev/null 2>&1 || true
+prune_old_backups "$target" || true
 echo "Deployment healthy. Backup retained at $backup"
