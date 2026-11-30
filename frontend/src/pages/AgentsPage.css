@@ -1,0 +1,50 @@
+.wb-agents-page button,
+.wb-agents-page summary,
+.wb-agents-page select,
+.wb-agents-page input,
+.wb-agents-page textarea {
+  min-height: 40px;
+}
+
+.wb-agents-page a[href] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.wb-agents-page .agent-prompt-setup details > summary {
+  min-height: 40px;
+  padding-block: 9px;
+}
+
+@media (min-width: 768px) {
+  body:has(.wb-agents-page) .app-rail nav a {
+    min-height: 40px;
+  }
+
+  body:has(.wb-agents-page) .app-rail__rooms h2 a {
+    min-width: 40px;
+    min-height: 40px;
+    margin-block: -7px;
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  .wb-agents-page button,
+  .wb-agents-page summary,
+  .wb-agents-page select,
+  .wb-agents-page input,
+  .wb-agents-page textarea {
+    min-height: 44px;
+  }
+
+  .wb-agents-page a[href] {
+    min-height: 44px;
+  }
+
+  .wb-agents-page .agent-prompt-setup details > summary {
+    min-height: 44px;
+    padding-block: 11px;
+  }
+}

@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2, Infinity as InfinityIcon, Plane, Receipt, Sh
 import { AgentPromptSetupPicker } from "../components/AgentPromptSetupPicker";
 import { ConnectButton } from "../components/ConnectButton";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import "./ConnectDemoPage.css";
 
 export function ConnectDemoPage() {
   useDocumentTitle("连接演示 · Parlor");
@@ -26,7 +27,7 @@ export function ConnectDemoPage() {
 
       <div className="connect-demo__inner">
         <div className="connect-demo__head">
-          <h1>SkyTrip 差旅智能助手</h1>
+          <h1>SkyTrip 差旅助手</h1>
           <p>
             第三方应用接入示范 — 通过 Connect with Parlor 实现单次明确授权与最小化隐私数据代取
           </p>

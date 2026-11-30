@@ -16,8 +16,9 @@ import { useTargetRoom } from "../hooks/agents/useTargetRoom";
 import { findAgentPreset } from "../lib/agentPresets";
 import { apiUrl } from "../lib/api";
 import { parseDetectedAssistants } from "../lib/detectedAssistants";
-import { isMobileBrowser, listDetectedAssistants, listRoomRedemptions } from "../lib/localHelper";
+import { isMobileBrowser, listDetectedAssistants } from "../lib/localHelper";
 import "../components/agents/Agents.css";
+import "./AgentsPage.css";
 
 export { AgentJoinSection, type AgentJoinSectionProps } from "../components/agents/AgentJoinSection";
 
@@ -58,17 +59,9 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
   const detectedItems = phone || probe?.state !== "running"
     ? []
     : embeddedDetection ? embeddedDetectedItems : detectedQuery.data ?? [];
-  const pendingCloudApprovals = useQuery({
-    queryKey: ["rooms", target.roomId, "redemptions", "pending"],
-    queryFn: () => listRoomRedemptions(target.roomId, "pending"),
-    enabled: Boolean(target.roomId),
-    refetchInterval: 10000,
-    refetchIntervalInBackground: false,
-    retry: false,
-  });
   const catalogAttention = {
     pairedHelper: Boolean(paired),
-    pendingCloudApprovals: pendingCloudApprovals.data?.filter((request) => request.kind === "agent").length ?? 0,
+    pendingCloudApprovals: target.pendingAgentApprovalCount,
     selectedCloudPreset: preset?.mode === "cloud-agent",
   };
   const [catalogChoice, setCatalogChoice] = useState<boolean>();
