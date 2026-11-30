@@ -81,7 +81,10 @@ class SeatWorkStateRecord:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "work_state", _validate_work_state(self.work_state))
-        if self.updated_at is not None and (type(self.updated_at) is not int or self.updated_at <= 0):
+        if self.work_state == "idle":
+            if self.updated_at is not None:
+                raise ValueError("idle records do not carry updated_at")
+        elif type(self.updated_at) is not int or self.updated_at <= 0:
             raise ValueError("invalid updated_at")
 
 

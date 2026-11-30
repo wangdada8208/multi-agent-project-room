@@ -346,6 +346,8 @@ _WIRE_PAYLOAD = st.one_of(
 )
 
 
+@example(payload={"work_state": "working", "updated_at": FIXED_NOW_NS})
+@example(payload={"work_state": "idle", "updated_at": 1})
 @given(payload=_WIRE_PAYLOAD)
 @settings(max_examples=100, deadline=None)
 def test_work_state_wire_shape_is_strict_whitelist_and_never_echoes_free_text(payload):
@@ -366,10 +368,12 @@ def test_work_state_wire_shape_is_strict_whitelist_and_never_echoes_free_text(pa
         assert parsed is None
 
     if parsed is not None:
-        view = helper_service._seat_work_state_view(
-            "seat-public",
-            SeatWorkStateRecord(parsed.work_state, parsed.updated_at),
+        public_record = (
+            SeatWorkStateRecord("idle", None)
+            if parsed.work_state == "idle"
+            else SeatWorkStateRecord(parsed.work_state, parsed.updated_at)
         )
+        view = helper_service._seat_work_state_view("seat-public", public_record)
         wire = view.model_dump(mode="json")
         assert set(wire) == {"seat_id", "work_state", "updated_at"}
         assert wire["work_state"] in VALID_STATES
@@ -391,6 +395,21 @@ def test_work_state_wire_shape_is_strict_whitelist_and_never_echoes_free_text(pa
     else:
         assert valid_update
         assert update.model_dump() == {"work_state": payload["work_state"]}
+
+    if isinstance(payload, dict) and "work_state" in payload:
+        candidate_state = payload["work_state"]
+        candidate_updated_at = payload.get("updated_at")
+        invalid_pairing = (
+            candidate_state not in VALID_STATES
+            or (candidate_state == "idle" and candidate_updated_at is not None)
+            or (
+                candidate_state in NON_IDLE_STATES
+                and (type(candidate_updated_at) is not int or candidate_updated_at <= 0)
+            )
+        )
+        if invalid_pairing:
+            with pytest.raises(ValueError):
+                SeatWorkStateRecord(candidate_state, candidate_updated_at)
 
 
 @example(state="working", age_ns=work_state._WORK_STATE_TTL_NS, extra_ns=0)
