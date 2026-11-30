@@ -166,6 +166,15 @@
   .wb-auth-mode__btn { min-height: 44px; }
 }
 
+@media (max-width: 767px) {
+  .wb-auth-input { min-height: 44px; }
+  .wb-auth-password__toggle { min-width: 44px; min-height: 44px; }
+  .wb-auth-submit,
+  .wb-auth-mode__btn,
+  .wb-auth-link-btn,
+  .wb-auth-google__fallback { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wb-auth-form { animation: none; }
 }
