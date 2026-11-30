@@ -356,7 +356,14 @@
       "id": "m6.lock.finish-clears-class",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "the tactile finish path removes the interaction-blocking class before the workspace lock callback",
+      "meaning": "the tactile finish path removes the interaction-blocking class before the latest workspace lock callback",
+      "found": true
+    },
+    {
+      "id": "m6.lock.finish-idempotent",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/components/room/E2eeBadge.tsx",
+      "meaning": "the tactile finish path consumes a sealing episode once before invoking the lock callback",
       "found": true
     },
     {
@@ -377,7 +384,7 @@
       "id": "m6.lock.unmount-cleanup",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "unmount cleanup clears the timer and body class",
+      "meaning": "unmount cleanup reuses the finish path, so pending locks settle while timer and body class are cleared",
       "found": true
     },
     {
@@ -671,32 +678,27 @@
       "model": "tactile-lock-convergence",
       "invariant": "parlor-room-locking never survives after the 170ms timer or unmount cleanup",
       "status": "proved",
-      "states_explored": 7,
-      "transitions_explored": 10,
-      "max_depth": 3,
+      "states_explored": 5,
+      "transitions_explored": 8,
+      "max_depth": 2,
       "expected": "proved"
     },
     {
       "model": "tactile-lock-convergence",
       "invariant": "every tactile lock request converges to locked zero-plaintext even across unmount",
-      "status": "counterexample",
-      "states_explored": 6,
+      "status": "proved",
+      "states_explored": 5,
       "transitions_explored": 8,
       "max_depth": 2,
-      "shortest_counterexample": "1. user requests lock with full motion; 170ms exit timer starts  →  mounted=True, identityLocked=False, plaintextVisible=True, lockRequested=True, timerPending=True, lockingClass=True, lockCallback=False\n2. room component unmounts before any pending tactile timer completes  →  mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=False\nviolation-state: mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=False",
-      "counterexample_actions": [
-        "user requests lock with full motion; 170ms exit timer starts",
-        "room component unmounts before any pending tactile timer completes"
-      ],
-      "expected": "counterexample"
+      "expected": "proved"
     },
     {
       "model": "tactile-lock-convergence",
       "invariant": "a locked identity never leaves decrypted room plaintext visible",
       "status": "proved",
-      "states_explored": 7,
-      "transitions_explored": 10,
-      "max_depth": 3,
+      "states_explored": 5,
+      "transitions_explored": 8,
+      "max_depth": 2,
       "expected": "proved"
     },
     {
