@@ -59,6 +59,16 @@ def require_dark(expected, label):
     return rows
 
 
+def low_visible(rows):
+    return [row for row in rows if row.get("visible") and row.get("ratio", 0) < 4.5]
+
+
+def weak_contrast_summary(result):
+    rows = result.get("footerWeak", []) + result.get("templateWeak", [])
+    visible = [row for row in rows if row.get("visible")]
+    return rows, visible, low_visible(rows)
+
+
 def tablet_viewport(enabled):
     if enabled:
         cdp("Emulation.setDeviceMetricsOverride", width=768, height=1024, deviceScaleFactor=1, mobile=True)
@@ -73,6 +83,7 @@ def landing_viewport(width, height, mobile=False, scale=1):
 LANDING_MEASURE_JS = r"""(() => {
 const rgba = (color) => {
   const parts = (color.match(/[0-9.]+/g) || []).map(Number);
+  if (color.startsWith('color(srgb')) return [(parts[0] || 0) * 255, (parts[1] || 0) * 255, (parts[2] || 0) * 255, parts.length > 3 ? parts[3] : 1];
   return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts.length > 3 ? parts[3] : 1];
 };
 const channel = (value) => {
@@ -149,6 +160,22 @@ const roomCaptions = [...document.querySelectorAll('.lp-product-rooms .lp-room-r
       visible: element.checkVisibility(),
     };
   });
+const weakRows = (selector, kind) => [...document.querySelectorAll(selector)]
+  .map((element) => {
+    const style = getComputedStyle(element);
+    const background = effectiveBackground(element);
+    const foreground = composite(rgba(style.color), background);
+    return {
+      kind,
+      text: element.textContent.replace(/\s+/g, ' ').trim().slice(0, 70),
+      ratio: contrast(foreground, background),
+      color: style.color,
+      background: `rgb(${background.slice(0, 3).map(Math.round).join(' ')}`,
+      visible: element.checkVisibility(),
+    };
+  });
+const footerWeak = weakRows('.lp-foot span, .lp-foot a', 'footer');
+const templateWeak = weakRows('.lp-templates__head p, .lp-template-row__copy small, .lp-template-row__meta, .lp-template-detail p, .lp-template-detail ol', 'template');
 return {
   missing:false,
   theme:document.documentElement.dataset.theme||'',
@@ -161,6 +188,8 @@ return {
   buttons,
   mentions,
   roomCaptions,
+  footerWeak,
+  templateWeak,
   diffCount:((document.body?.textContent||'').match(/\bdiff\b/gi)||[]).length,
 };
 })()"""
@@ -183,11 +212,13 @@ try:
     light_landing = js(LANDING_MEASURE_JS)
     light_captions = light_landing.get("roomCaptions", [])
     low_captions = [row for row in light_captions if row["ratio"] < 4.5 or not row["visible"]]
-    if light_landing.get("missing") or light_landing["background"] != "rgb(247, 247, 244)" or light_landing.get("diffCount") != 0 or not light_captions or low_captions:
-        raise RuntimeError("light landing plain-language/sidebar contrast failed: " + json.dumps({"result": light_landing, "lowCaptions": low_captions}, ensure_ascii=False)[:1600])
+    weak_rows, visible_weak, low_weak = weak_contrast_summary(light_landing)
+    if light_landing.get("missing") or light_landing["background"] != "rgb(247, 247, 244)" or light_landing.get("diffCount") != 0 or not light_captions or low_captions or not visible_weak or low_weak:
+        raise RuntimeError("light landing plain-language/sidebar/weak-text contrast failed: " + json.dumps({"result": light_landing, "lowCaptions": low_captions, "lowWeak": low_weak}, ensure_ascii=False)[:1800])
     shot("07-light-landing.png")
-    (proof / "07-light-landing.json").write_text(json.dumps({"background": light_landing["background"], "diffCount": light_landing["diffCount"], "roomCaptions": light_captions}, ensure_ascii=False, indent=2) + "\n")
+    (proof / "07-light-landing.json").write_text(json.dumps({"background": light_landing["background"], "diffCount": light_landing["diffCount"], "roomCaptions": light_captions, "weakText": weak_rows}, ensure_ascii=False, indent=2) + "\n")
     emit("light-landing-wave26c", "light landing contained zero engineering word diff and every visible room-sidebar caption measured at least 4.5:1 contrast", diffCount=light_landing["diffCount"], captionCount=len(light_captions), minCaptionContrast=min(row["ratio"] for row in light_captions))
+    emit("landing-weak-text-contrast", "landing footer and template weak text measured at least 4.5:1 contrast", theme="light", viewport=1440, weakCount=len(visible_weak), minWeakContrast=min(row["ratio"] for row in visible_weak), footerCount=len([row for row in visible_weak if row["kind"] == "footer"]), templateCount=len([row for row in visible_weak if row["kind"] == "template"]))
 
     cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark"}])
     landing_results = []
@@ -205,11 +236,13 @@ try:
         mentions = result.get("mentions", [])
         claude_mention = next((row for row in mentions if row["text"] == "@Claude Code"), None)
         low_mentions = [row for row in mentions if row["ratio"] < 4.5 or not row["visible"]]
-        if result.get("missing") or result["theme"] != "dark" or result["background"] != "rgb(9, 10, 9)" or result["pageLuminance"] >= 0.25 or not hero or low_contrast or not claude_mention or low_mentions or result["scrollWidth"] > result["clientWidth"] or result["innerWidth"] != width:
-            raise RuntimeError(f"{width}px dark landing failed: " + json.dumps({"result": result, "hero": hero, "lowContrast": low_contrast, "claudeMention": claude_mention, "lowMentions": low_mentions}, ensure_ascii=False))
+        weak_rows, visible_weak, low_weak = weak_contrast_summary(result)
+        if result.get("missing") or result["theme"] != "dark" or result["background"] != "rgb(9, 10, 9)" or result["pageLuminance"] >= 0.25 or not hero or low_contrast or not claude_mention or low_mentions or not visible_weak or low_weak or result["scrollWidth"] > result["clientWidth"] or result["innerWidth"] != width:
+            raise RuntimeError(f"{width}px dark landing failed: " + json.dumps({"result": result, "hero": hero, "lowContrast": low_contrast, "claudeMention": claude_mention, "lowMentions": low_mentions, "lowWeak": low_weak}, ensure_ascii=False)[:1800])
         shot(shot_name)
-        landing_results.append({"width": width, "background": result["background"], "heroContrast": round(hero["ratio"], 2), "primaryCount": len(result["buttons"]), "mentionContrast": round(claude_mention["ratio"], 2), "mentionCount": len(mentions), "scrollWidth": result["scrollWidth"], "clientWidth": result["clientWidth"]})
+        landing_results.append({"width": width, "background": result["background"], "heroContrast": round(hero["ratio"], 2), "primaryCount": len(result["buttons"]), "mentionContrast": round(claude_mention["ratio"], 2), "mentionCount": len(mentions), "minWeakContrast": round(min(row["ratio"] for row in visible_weak), 2), "scrollWidth": result["scrollWidth"], "clientWidth": result["clientWidth"]})
         emit("dark-landing", "real Chromium dark landing had a dark canvas, WCAG AA primary CTA and mention-chip contrast, and no horizontal overflow", viewport=width, background=result["background"], heroContrast=hero["ratio"], primaryCount=len(result["buttons"]), mentionContrast=claude_mention["ratio"], mentionCount=len(mentions), scrollWidth=result["scrollWidth"])
+        emit("landing-weak-text-contrast", "landing footer and template weak text measured at least 4.5:1 contrast", theme="dark", viewport=width, weakCount=len(visible_weak), minWeakContrast=min(row["ratio"] for row in visible_weak), footerCount=len([row for row in visible_weak if row["kind"] == "footer"]), templateCount=len([row for row in visible_weak if row["kind"] == "template"]))
     cdp("Emulation.clearDeviceMetricsOverride")
     (proof / "07-dark-landing.json").write_text(json.dumps(landing_results, ensure_ascii=False, indent=2) + "\n")
 

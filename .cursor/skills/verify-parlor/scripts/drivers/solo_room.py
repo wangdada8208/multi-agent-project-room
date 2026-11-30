@@ -77,6 +77,101 @@ def phone_viewport(enabled):
         cdp("Emulation.clearDeviceMetricsOverride")
 
 
+def measure_empty_home_mobile():
+    return js(r"""(()=>{
+const rgba=(color)=>{
+ const parts=(color.match(/[0-9.]+/g)||[]).map(Number);
+ if(color.startsWith('color(srgb')) return [(parts[0]||0)*255,(parts[1]||0)*255,(parts[2]||0)*255,parts.length>3?parts[3]:1];
+ return [parts[0]??0,parts[1]??0,parts[2]??0,parts.length>3?parts[3]:1];
+};
+const channel=(value)=>{const scaled=value/255; return scaled<=0.04045?scaled/12.92:Math.pow((scaled+0.055)/1.055,2.4)};
+const luminance=(color)=>0.2126*channel(color[0])+0.7152*channel(color[1])+0.0722*channel(color[2]);
+const composite=(foreground,background)=>{
+ const alpha=foreground[3]??1;
+ if(alpha>=1) return foreground;
+ return [foreground[0]*alpha+background[0]*(1-alpha),foreground[1]*alpha+background[1]*(1-alpha),foreground[2]*alpha+background[2]*(1-alpha),1];
+};
+const contrast=(foreground,background)=>{const first=luminance(foreground),second=luminance(background); return (Math.max(first,second)+0.05)/(Math.min(first,second)+0.05)};
+const effectiveBackground=(element)=>{
+ let background=rgba(getComputedStyle(document.body).backgroundColor);
+ const chain=[];
+ for(let node=element;node&&node!==document.documentElement;node=node.parentElement) chain.unshift(node);
+ for(const item of chain){
+  const color=rgba(getComputedStyle(item).backgroundColor);
+  if((color[3]??1)>0) background=composite(color,background);
+ }
+ return background;
+};
+const controlRows=[...document.querySelectorAll('button,input,select,summary,a[href]')]
+ .filter(el=>el.checkVisibility() && getComputedStyle(el).opacity !== '0')
+ .map(el=>{
+  const rect=el.getBoundingClientRect();
+  const cls=String(el.className||'').replace(/\s+/g,'.');
+  return {key:el.tagName.toLowerCase()+(cls?'.'+cls:''),text:(el.textContent||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,48),width:rect.width,height:rect.height,left:rect.left,right:rect.right,disabled:Boolean(el.disabled)};
+ })
+ .filter(row=>row.width>0&&row.height>0);
+const steps=[...document.querySelectorAll('.wb-onb-progress__step')].map(step=>{
+ const index=step.querySelector('.wb-onb-progress__index');
+ if(!index) return {missing:true,label:(step.textContent||'').replace(/\s+/g,' ').trim()};
+ const style=getComputedStyle(index);
+ const background=effectiveBackground(index);
+ const foreground=composite(rgba(style.color),background);
+ return {
+  missing:false,
+  label:(step.textContent||'').replace(/\s+/g,' ').trim(),
+  state:step.classList.contains('wb-onb-progress__step--active')?'active':step.classList.contains('wb-onb-progress__step--done')?'done':'inactive',
+  color:style.color,
+  background:`rgb(${background.slice(0,3).map(Math.round).join(' ')}`,
+  ratio:contrast(foreground,background),
+  visible:index.checkVisibility(),
+ };
+});
+return {
+ innerWidth,
+ clientWidth:document.documentElement.clientWidth,
+ documentScrollWidth:document.documentElement.scrollWidth,
+ bodyScrollWidth:document.body.scrollWidth,
+ horizontalOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth||document.body.scrollWidth>document.documentElement.clientWidth,
+ controls:controlRows,
+ smallControls:controlRows.filter(row=>row.height<43.5||row.width<43.5),
+ steps,
+};
+})()""")
+
+
+def measure_create_drawer_mobile():
+    return js(r"""(()=>{
+const drawer=document.querySelector('dialog.wb-create-drawer');
+if(!drawer) return {missing:true};
+const measure=(el)=>{const rect=el?.getBoundingClientRect(); return rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height,bottom:rect.bottom,top:rect.top,visible:Boolean(el.checkVisibility())}:null};
+const controls=[...drawer.querySelectorAll('button,input,select,summary')]
+ .filter(el=>el.checkVisibility() && getComputedStyle(el).opacity !== '0')
+ .map(el=>{
+  const rect=el.getBoundingClientRect();
+  const cls=String(el.className||'').replace(/\s+/g,'.');
+  return {key:el.tagName.toLowerCase()+(cls?'.'+cls:''),text:(el.textContent||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,48),width:rect.width,height:rect.height,left:rect.left,right:rect.right,disabled:Boolean(el.disabled)};
+ })
+ .filter(row=>row.width>0&&row.height>0);
+const footer=drawer.querySelector('.wb-create-drawer__foot');
+const scroll=drawer.querySelector('.wb-create-drawer__scroll');
+const submit=[...drawer.querySelectorAll('button')].find(el=>(el.textContent||'').includes('创建并进入'));
+return {
+ missing:false,
+ innerWidth,
+ clientWidth:document.documentElement.clientWidth,
+ documentScrollWidth:document.documentElement.scrollWidth,
+ bodyScrollWidth:document.body.scrollWidth,
+ horizontalOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth||document.body.scrollWidth>document.documentElement.clientWidth,
+ controls,
+ smallControls:controls.filter(row=>row.height<43.5||row.width<43.5),
+ drawerRect:measure(drawer),
+ footer:{...measure(footer),position:footer?getComputedStyle(footer).position:''},
+ scrollArea:{...measure(scroll),scrollHeight:scroll?.scrollHeight||0,clientHeight:scroll?.clientHeight||0},
+ submit:{...measure(submit),text:submit?.textContent.trim()||''},
+};
+})()""")
+
+
 tab = new_tab(web + "/home")
 try:
     activate_tab(tab)
@@ -88,17 +183,56 @@ try:
     if js("Boolean(document.querySelector('.wb-home-status'))"):
         raise RuntimeError("zero-room first-run home must not render the cross-room status strip")
     emit("home-zero-status", "zero-room first-run home did not render the cross-room status strip")
-    if body_has("用模板开第一个房间"):
-        click_button("用模板开第一个房间")
-        emit("onboarding", "zero-room home focuses on one primary template action")
-    else:
-        click_button("新建房间")
-    wait(lambda: js("Boolean(document.querySelector('#wb-create-room-name'))"), "create-room drawer")
-    wait(lambda: js("Boolean([...document.querySelectorAll('.wb-tpl-opt')].find(b=>b.textContent.includes('空白房间')))"), "blank-room template")
-    js("[...document.querySelectorAll('.wb-tpl-opt')].find(b=>b.textContent.includes('空白房间')).click()")
-    set_input("#wb-create-room-name", room_name)
-    click_button("创建并进入")
-    wait(lambda: js("location.pathname.startsWith('/rooms/')"), "room route")
+    phone_viewport(True)
+    try:
+        wait(lambda: js("innerWidth===390"), "390px empty home viewport", 15)
+        js("document.documentElement.dataset.theme='light'")
+        time.sleep(0.15)
+        home_light = measure_empty_home_mobile()
+        js("document.documentElement.dataset.theme='dark'")
+        time.sleep(0.15)
+        home_dark = measure_empty_home_mobile()
+        js("document.documentElement.dataset.theme='light'")
+        time.sleep(0.15)
+        step_rows = home_light["steps"] + home_dark["steps"]
+        low_steps = [row for row in step_rows if row.get("missing") or not row.get("visible") or row.get("ratio", 0) < 4.5]
+        inactive = [row for row in step_rows if row.get("state") == "inactive"]
+        if home_light["horizontalOverflow"] or home_light["smallControls"] or len(home_light["steps"]) != 3 or not inactive or low_steps:
+            raise RuntimeError("390px empty-home touch/contrast invariant failed: " + json.dumps({"light": home_light, "darkSteps": home_dark["steps"], "lowSteps": low_steps}, ensure_ascii=False)[:1800])
+        shot("02-mobile-empty-home.png")
+        (proof / "02-mobile-empty-home.json").write_text(json.dumps({"light": home_light, "darkSteps": home_dark["steps"]}, ensure_ascii=False, indent=2) + "\n")
+        emit("wave29b-empty-home-touch-contrast", "390px empty home kept every visible interactive control at least 44px square and all onboarding step numbers at least 4.5:1 in light and dark", controlCount=len(home_light["controls"]), minStepContrast=min(row["ratio"] for row in step_rows), inactiveStepContrast=min(row["ratio"] for row in inactive))
+
+        if body_has("用模板开第一个房间"):
+            click_button("用模板开第一个房间")
+            emit("onboarding", "zero-room home focuses on one primary template action")
+        else:
+            click_button("新建房间")
+        wait(lambda: js("Boolean(document.querySelector('#wb-create-room-name'))"), "create-room drawer")
+        wait(lambda: js("Boolean([...document.querySelectorAll('.wb-tpl-opt')].find(b=>b.textContent.includes('空白房间')))"), "blank-room template")
+        drawer_metrics = measure_create_drawer_mobile()
+        footer = drawer_metrics["footer"]
+        drawer_rect = drawer_metrics["drawerRect"]
+        scroll_area = drawer_metrics["scrollArea"]
+        submit = drawer_metrics["submit"]
+        drawer_geometry_bad = (
+            drawer_metrics.get("missing") or drawer_metrics["horizontalOverflow"] or drawer_metrics["smallControls"]
+            or footer.get("position") != "sticky" or abs(footer.get("bottom", -999) - drawer_rect.get("bottom", 999)) > 1.5
+            or abs(scroll_area.get("bottom", -999) - footer.get("top", 999)) > 1.5
+            or not submit.get("visible") or submit.get("height", 0) < 43.5
+        )
+        if drawer_geometry_bad:
+            raise RuntimeError("390px create-room drawer touch/sticky-footer invariant failed: " + json.dumps(drawer_metrics, ensure_ascii=False)[:1800])
+        shot("02-mobile-create-drawer.png")
+        (proof / "02-mobile-create-drawer.json").write_text(json.dumps(drawer_metrics, ensure_ascii=False, indent=2) + "\n")
+        emit("wave29b-create-drawer-mobile", "390px create-room drawer kept controls at least 44px square and the submit footer sticky at the drawer bottom with no horizontal overflow", controlCount=len(drawer_metrics["controls"]), submitHeight=submit["height"], footerPosition=footer["position"])
+
+        js("[...document.querySelectorAll('.wb-tpl-opt')].find(b=>b.textContent.includes('空白房间')).click()")
+        set_input("#wb-create-room-name", room_name)
+        click_button("创建并进入")
+        wait(lambda: js("location.pathname.startsWith('/rooms/')"), "room route")
+    finally:
+        phone_viewport(False)
     room_id = js("location.pathname.split('/').filter(Boolean)[1]")
     (proof / "02-room.json").write_text(json.dumps({"room_id": room_id, "room_name": room_name, "token": token}, ensure_ascii=False, indent=2) + "\n")
     emit("create", "blank room created from the browser and opened directly", room_id=room_id)
@@ -122,6 +256,11 @@ try:
         raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
     wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\\\"输入消息\\\"]'))"), "ready composer")
     emit("encryption", "first unlock opted into session restore; owner automatic group binding completed")
+    first_step = "1. 接入电脑端或云端助手，或直接发消息交代任务"
+    second_step = "2. 需要协作时随时点右上角「邀请」拉同事入房"
+    if not body_has(first_step) or not body_has(second_step):
+        raise RuntimeError("unlocked empty room did not show the two plain-Chinese numbered next steps: " + js("document.body.innerText.slice(0,900)"))
+    emit("empty-room-next-steps", "unlocked empty room displayed both plain-Chinese numbered next steps before any message was sent", steps=[first_step, second_step])
     shot("02-encryption-ready.png")
 
     wait(lambda: js("(()=>{const b=document.querySelector('button[aria-label=发送]'); return Boolean(b && b.disabled && b.dataset.state === 'empty')})()"), "empty send state before paste", 10)
@@ -189,8 +328,31 @@ check();
     code_state = js("""(()=>({blocks:document.querySelectorAll('.wb-code').length,copyButtons:[...document.querySelectorAll('.wb-code-copy')].length,rawScripts:document.querySelectorAll('.wb-code script').length}))()""")
     if code_state["blocks"] < 1 or code_state["copyButtons"] < 1 or code_state["rawScripts"]:
         raise RuntimeError("safe code block render failed: " + json.dumps(code_state))
-    copy_rect = js("(()=>{const el=[...document.querySelectorAll('.wb-code-copy')].at(-1); el.scrollIntoView({block:'center'}); const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}})()")
-    click_at_xy(copy_rect["x"], copy_rect["y"])
+    js("(()=>{const el=[...document.querySelectorAll('.wb-code-copy')].at(-1); el.scrollIntoView({block:'center',behavior:'instant'}); return true})()")
+
+    def copy_target_rect():
+        return js("(()=>{const el=[...document.querySelectorAll('.wb-code-copy')].at(-1); if(!el) return null; const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height}})()")
+
+    copy_rect = copy_target_rect()
+    stable_frames = 0
+    for _attempt in range(40):
+        time.sleep(0.1)
+        next_rect = copy_target_rect()
+        if copy_rect and next_rect and max(abs(next_rect["x"] - copy_rect["x"]), abs(next_rect["y"] - copy_rect["y"])) <= 0.5:
+            stable_frames += 1
+        else:
+            stable_frames = 0
+        copy_rect = next_rect
+        if copy_rect and stable_frames >= 2:
+            break
+    if not copy_rect or stable_frames < 2 or copy_rect["width"] < 1 or copy_rect["height"] < 1:
+        raise RuntimeError("code copy target never became spatially stable: " + json.dumps(copy_rect))
+    hit_target = js("(()=>{const el=document.elementFromPoint(%f,%f); return {tag:el?.tagName||'',cls:String(el?.className||''),insideCopy:Boolean(el?.closest?.('.wb-code-copy'))}})()" % (copy_rect["x"], copy_rect["y"]))
+    if not hit_target["insideCopy"]:
+        raise RuntimeError("code copy target is obscured at the measured pointer position: " + json.dumps({"rect": copy_rect, "hit": hit_target}, ensure_ascii=False))
+    js("(()=>{const el=[...document.querySelectorAll('.wb-code-copy')].at(-1); el.focus(); return document.activeElement===el})()")
+    wait(lambda: js("document.activeElement===[...document.querySelectorAll('.wb-code-copy')].at(-1)"), "code copy focus", 5)
+    press_key("Enter")
     wait(lambda: js("Boolean([...document.querySelectorAll('.wb-code-copy')].at(-1)?.classList.contains('wb-code-copy--copied'))"), "code copy feedback", 10)
     emit("codeblock", "fenced code rendered inside a safe code block and its copy control showed copied feedback", dom=code_state)
     shot("02-codeblock.png")

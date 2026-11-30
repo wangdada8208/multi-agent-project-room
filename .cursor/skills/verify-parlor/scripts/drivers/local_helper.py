@@ -187,6 +187,7 @@ return {
  missing:false,
  text:root.innerText||'',
  stepButtons:[...root.querySelectorAll('.helper-intro__step')].map(b=>({text:(b.innerText||'').replace(/\s+/g,' ').trim(),current:b.getAttribute('aria-current')==='step'})),
+ stepTargets:[...root.querySelectorAll('.helper-intro__step,.helper-intro__play')].map(b=>{const r=b.getBoundingClientRect(); return {text:(b.innerText||'').replace(/\s+/g,' ').trim(),width:r.width,height:r.height,visible:b.checkVisibility()}}),
  playText:[...root.querySelectorAll('.helper-intro__play')].map(b=>(b.innerText||'').trim()).join(' '),
  note:root.querySelector('.helper-intro__motion-note')?.textContent||'',
  sceneStep:root.querySelector('.helper-intro__scene')?.getAttribute('data-step')||'',
@@ -209,6 +210,9 @@ return {
         raise RuntimeError("HelperIntroDemo step controls failed: " + json.dumps(demo, ensure_ascii=False))
     if demo["jargon"] or demo["vendoredStageshow"] or demo["badColors"]:
         raise RuntimeError("HelperIntroDemo plain-language/monochrome invariant failed: " + json.dumps({"jargon": demo["jargon"], "vendored": demo["vendoredStageshow"], "badColors": demo["badColors"]}, ensure_ascii=False))
+    small_targets = [row for row in demo.get("stepTargets", []) if row["visible"] and (row["height"] < 40 or row["width"] < 40)]
+    if small_targets:
+        raise RuntimeError("HelperIntroDemo desktop touch-target floor failed: " + json.dumps(small_targets, ensure_ascii=False))
     click_demo_step("发现")
     wait(lambda: body_has("找到电脑上的助手"), "helper intro discover copy", 10)
     click_demo_step("协作")
@@ -216,7 +220,21 @@ return {
     click_demo_step("发现")
     wait(lambda: body_has("找到电脑上的助手"), "helper intro discover copy", 10)
     shot("03-helper-intro-demo.png")
-    emit("helper-intro-demo", "HelperIntroDemo rendered the rebuilt monochrome three-step card with 1 发现 / 2 配对 / 3 协作, plain-language copy, no vendored stageshow DOM, and no engineering jargon", steps=actual_steps, maxColorSpread=demo["maxColorSpread"])
+    emit("helper-intro-demo", "HelperIntroDemo rendered the rebuilt monochrome three-step card with 1 发现 / 2 配对 / 3 协作, plain-language copy, no vendored stageshow DOM, no engineering jargon, and desktop controls at least 40px square", steps=actual_steps, maxColorSpread=demo["maxColorSpread"], minTargetHeight=min(row["height"] for row in demo["stepTargets"]), minTargetWidth=min(row["width"] for row in demo["stepTargets"]))
+    scan_cases = js(r"""(()=>{
+const scan=(text)=>(String(text).match(/XMTP|MCP|Webhook|(?<![A-Za-z])Hub(?![A-Za-z])|0x|vault|diff/giu)||[]);
+return {
+ github:scan('GitHub'),
+ hub:scan('Hub'),
+ hubApi:scan('Hub API'),
+ lowerHub:scan('使用 hub 服务'),
+ mixed:scan('GitHub 与 Hub API'),
+};
+})()""")
+    scan_ok = scan_cases["github"] == [] and scan_cases["hub"] == ["Hub"] and scan_cases["hubApi"] == ["Hub"] and scan_cases["lowerHub"] == ["hub"] and scan_cases["mixed"] == ["Hub"]
+    if not scan_ok:
+        raise RuntimeError("ASCII word-boundary Hub scanner self-test failed: " + json.dumps(scan_cases, ensure_ascii=False))
+    emit("helper-intro-hub-scan-boundary", "the plain-language scanner allows the GitHub brand while still catching standalone Hub, Hub API, and lowercase hub", cases={key: len(value) for key, value in scan_cases.items()})
 
     cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
     cdp("Page.reload", ignoreCache=True)

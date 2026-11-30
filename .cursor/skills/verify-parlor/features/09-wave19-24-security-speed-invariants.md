@@ -1,12 +1,13 @@
-# Wave 19B–26C assistant, checklist, security, and speed invariants
+# Wave 19B–29C assistant, checklist, security, and speed invariants
 
-One composite live journey covering the room-level assistant work states, assistant quick-start cards, encrypted acceptance checklist, direct immediate-lock zero-plaintext boundary, `/home` fanout elimination, bounded `/agents` backend fanout, calm `/agents` polling, mobile touch targets, and clean landing boundary shipped through Wave 26C.
+One composite live journey covering the room-level assistant work states, assistant quick-start cards, encrypted acceptance checklist, direct immediate-lock zero-plaintext boundary, `/home` fanout elimination, bounded `/agents` backend fanout, calm `/agents` polling, mobile touch targets, and clean landing boundary shipped through Wave 29C.
 
 ## Sub-features
 
 - `home-summary-single-request` requires `/home` to render through exactly one `GET /api/v1/home-summary` resource request, with zero legacy `GET /api/v1/rooms` list calls and zero per-room seats/activity/permissions/redemptions or work-state-summary fanout.
 - `landing-footer-clean` requires the public landing page and its links not to expose a `hub.*` host.
-- `agents-bounded-backend-requests` requires `/agents` to stay within four Hub API requests after load and allows a redemptions request only for the selected room; per-room `/redemptions` fanout across non-selected rooms is a failure.
+- `agents-bounded-backend-requests` requires `/agents` to stay within three Hub API requests after load, make zero `/api/v1/rooms` list calls, and allow a redemptions request only for the selected room; per-room `/redemptions` fanout across non-selected rooms is a failure.
+- `agents-desktop-touch-floor` requires visible `/agents` buttons, inputs, selects, disclosures, and button-styled links to measure at least 40px square on desktop.
 - `agents-target-select-mobile-touch` requires the 390px target-room `<select>` to measure at least 44px high without horizontal overflow.
 - `agents-calm-polling` watches foreground `/api/status` probes for five seconds and fails tight-loop polling; the product contract is a 25-second foreground interval with failure backoff and no background interval.
 - `work-badge-live-states` puts the real helper seat into `working`, `blocked`, and `needs_review` through the owner API and requires the member panel to show **正在干活**, **卡住了等你**, and **做完了等你验收**.
@@ -16,8 +17,10 @@ One composite live journey covering the room-level assistant work states, assist
 - `message-add-to-checklist` sends a real encrypted message and uses the message action **记为待办** as the second entry point, with the same zero-plaintext network proof.
 - `immediate-lock-topbar-direct` requires an unlocked encrypted room to render **立即锁定** directly in the room top bar before anyone opens the encryption explanation.
 - `immediate-lock-zero-plaintext` performs the real browser chain unlock → encrypted send → direct **立即锁定**. Decrypted messages, encrypted search results/UI, reply quote, composer draft, and checklist plaintext must disappear immediately; the same synthetic plaintext must then be absent from `localStorage`, `sessionStorage`, and every reachable IndexedDB value/key. The checklist must return to **解锁后可见**.
+- `locked-room-bottom-bar-copy` requires the locked composer notice to say **解锁这把房间锁后就能发消息**.
+- `same-passphrase-reunlock-ready` re-unlocks with the same passphrase after immediate lock and requires encrypted readiness within 15 seconds.
 - `xmtp-wasm-deferred-prewarm` requires the encryption WASM resource to be absent before the password field is focused and to load after that explicit unlock intent.
-- `xmtp-timeout-source-invariant` pins the live build's shared 15-second client/create/sync deadline constants and plain-Chinese **重试连接** recovery copy. Exact timeout behavior is owned by the product's fake-timer component tests because a browser cannot reliably make the real XMTP network hang without depending on external network timing.
+- `xmtp-timeout-source-invariant` pins the live build's shared 15-second client/create/sync deadline constants, fresh `restartListener` budget, unified connection deadman, close-once lock cleanup, bounded late group sync, and plain-Chinese **重试连接** recovery copy. Exact timeout behavior is owned by the product's fake-timer component tests because a browser cannot reliably make the real XMTP network hang without depending on external network timing.
 
 ## How to get to it (user POV)
 
