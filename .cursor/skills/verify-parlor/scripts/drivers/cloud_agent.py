@@ -140,7 +140,7 @@ try:
     goto_url(web + "/approvals")
     wait(lambda: body_has("待审批"), "approvals center title", 25)
     wait(lambda: body_has("Grok Bot"), "cloud request in approvals center", 25)
-    wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='批准'))"), "desktop approval button", 25)
+    wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='同意'))"), "desktop approval button", 25)
     shot("04-approvals-desktop.png")
     emit("approvals-desktop", "desktop approvals center grouped the pending cloud assistant with an approve control")
 
@@ -157,10 +157,10 @@ try:
         wait(lambda: body_has("Grok Bot"), "mobile pending cloud request", 25)
         shot("04-approvals-mobile.png")
         emit("approvals-mobile", "390px bottom navigation exposed four primary items and opened the same approvals center")
-        click_button("批准")
+        click_button("同意")
     finally:
         phone_viewport(False)
-    wait(lambda: body_has("已批准") or body_has("目前没有需要你处理的审批"), "approval completion", 25)
+    wait(lambda: body_has("已同意接入") or body_has("目前没有需要你处理的审批"), "approval completion", 25)
     emit("approval", "owner approved the cloud agent from the cross-room approvals center")
     goto_url(web + "/rooms/" + room_id)
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room after approval")
@@ -204,10 +204,23 @@ try:
     reject_url = f"{web}/rooms/{room_id}?invite={reject_token}"
     proc2, log2, state2 = start_bridge(reject_url, "cloud-reject")
     wait_log(log2, "等待房主审批", 60)
-    wait(lambda: body_has("拒绝"), "room rejection control", 30)
-    click_button("拒绝")
+    wait(lambda: js("Boolean(document.querySelector('.wb-stream__inner .wb-decision-card'))"), "inline cloud rejection card", 30)
+    rejection_card = js("""(()=>({
+text:document.querySelector('.wb-stream__inner .wb-decision-card')?.innerText||'',
+path:location.pathname+location.search,
+banner:Boolean(document.querySelector('.wb-pending'))
+}))()""")
+    if "想使用助手席位" not in rejection_card["text"] or "等你拍板" not in rejection_card["text"] or "云端助手" not in rejection_card["text"] or "同意后" not in rejection_card["text"] or rejection_card["banner"]:
+        raise RuntimeError("cloud rejection did not render as a clean inline decision card: " + json.dumps(rejection_card, ensure_ascii=False))
+    before_reject_path = rejection_card["path"]
+    click_expr = """(()=>{const card=document.querySelector('.wb-stream__inner .wb-decision-card'); const b=card&&[...card.querySelectorAll('button')].find(x=>x.textContent.trim()==='拒绝'); if(!b) return false; b.click(); return true})()"""
+    wait(lambda: js(click_expr), "inline cloud rejection control", 15)
+    time.sleep(1)
+    after_reject_path = js("location.pathname + location.search")
+    if after_reject_path != before_reject_path:
+        raise RuntimeError("inline rejection navigated away from the room: " + before_reject_path + " -> " + after_reject_path)
     wait_log(log2, "HTTP 409", 60)
-    emit("rejection", "owner denial made the second bridge fail closed with HTTP 409 and no approved seat")
+    emit("rejection-inline", "owner rejected the second cloud request through the inline card without a page jump; the bridge failed closed with HTTP 409 and no approved seat", path=after_reject_path)
 finally:
     for proc, fh, log, state in processes:
         try:

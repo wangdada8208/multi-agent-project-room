@@ -288,7 +288,7 @@ return {innerWidth,railWidth:railRect.width,railVisible:railRect.width>0&&getCom
     shot("07-dark-home.png")
     emit("dark-home", "dark theme used Wave 13B semantic dark surfaces on the shell, rail, main canvas, and room cards", surfaces=home_rows)
 
-    goto_url(web + "/rooms/" + room_id)
+    goto_url(web + "/rooms/" + room_id + "?panel=members")
     wait_for_load()
     wait(lambda: js("document.documentElement.dataset.theme==='dark' && Boolean(document.querySelector('.wb-room'))"), "dark themed room", 25)
     room_expected = {
@@ -298,8 +298,8 @@ return {innerWidth,railWidth:railRect.width,railVisible:railRect.width>0&&getCom
         ".wb-room-head": dark_surface,
         ".wb-chat": dark_surface,
     }
-    if js("Boolean(document.querySelector('.wb-inspector'))"):
-        room_expected[".wb-inspector"] = dark_canvas
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "intentionally opened focus inspector for dark-surface measurement", 20)
+    room_expected[".wb-inspector"] = dark_canvas
     room_rows = require_dark(room_expected, "room")
     shot("07-dark-room.png")
     emit("dark-room", "dark theme used Wave 13B semantic dark surfaces in the room canvas, header, chat, rail, and inspector", surfaces=room_rows)
