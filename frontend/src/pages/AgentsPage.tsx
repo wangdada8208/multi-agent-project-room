@@ -40,7 +40,7 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
   const target = useTargetRoom({ selectedRoomId: params.get("room") ?? undefined, onSelect: (id) => setParam("room", id) });
   const homeSummaryQuery = useQuery({ queryKey: ["home-summary"], queryFn: getHomeSummary, retry: false });
   const pendingAgentApprovalCount = target.roomId
-    ? (homeSummaryQuery.data?.room_summaries[target.roomId]?.pending_redemptions ?? []).filter((row) => row.kind === "agent").length
+    ? (homeSummaryQuery.data?.room_summaries?.[target.roomId]?.pending_redemptions ?? []).filter((row) => row.kind === "agent").length
     : 0;
   const hubOrigin = new URL(apiUrl(""), window.location.href).origin;
   const local = useLocalAgents({ roomId: target.roomId, hubOrigin, legacyMobile: false });
