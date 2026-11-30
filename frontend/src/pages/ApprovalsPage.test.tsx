@@ -218,10 +218,10 @@ describe("ApprovalsPage", () => {
     const roomLink = cardContaining("想加入房间").querySelector<HTMLAnchorElement>("a");
     expect(roomLink?.getAttribute("href")).toBe("/rooms/room-a?panel=members");
 
-    await act(async () => buttonIn(cardContaining("想加入房间"), "批准").click());
+    await act(async () => buttonIn(cardContaining("想加入房间"), "同意").click());
     await flushQueries();
     expect(approveRedemption).toHaveBeenCalledWith("room-a", "join-1");
-    expect(container.textContent).toContain("已批准加入");
+    expect(container.textContent).toContain("已同意加入");
     await flushDecisionExit();
     expect(container.textContent).not.toContain("想加入房间");
     expect([...container.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
@@ -250,7 +250,7 @@ describe("ApprovalsPage", () => {
     await renderApp();
 
     const card = cardContaining("想加入房间");
-    const approve = buttonIn(card, "批准");
+    const approve = buttonIn(card, "同意");
     await act(async () => {
       approve.click();
       approve.click();
@@ -260,13 +260,13 @@ describe("ApprovalsPage", () => {
     });
 
     expect(approveRedemption).toHaveBeenCalledTimes(1);
-    expect(buttonIn(card, "批准").disabled).toBe(true);
-    expect(buttonIn(card, "批准").getAttribute("aria-busy")).toBe("true");
+    expect(buttonIn(card, "同意").disabled).toBe(true);
+    expect(buttonIn(card, "同意").getAttribute("aria-busy")).toBe("true");
     expect(card.querySelector(".ui-spinner")).not.toBeNull();
 
     releaseDecision();
     await flushQueries();
-    expect(container.textContent).toContain("已批准加入");
+    expect(container.textContent).toContain("已同意加入");
     await flushDecisionExit();
     expect(container.textContent).toContain("目前没有需要你处理的审批");
   });
