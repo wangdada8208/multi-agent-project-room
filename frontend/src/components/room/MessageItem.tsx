@@ -1,13 +1,17 @@
 import { Check, ClipboardPlus, Copy, LockKeyhole, MoreHorizontal, Reply } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
+import type { PendingRequest } from "../../lib/domain/pendingRequests";
+import type { AssistantStatusRow, StreamItem } from "../../lib/domain/streamItems";
 import { localizeSystemMessageText } from "../../lib/domain/systemMessageText";
 import { detectConflicts } from "../ChatMessage";
 import { Avatar } from "../ui/Avatar";
 import { IconButton } from "../ui/IconButton";
 import { Tag } from "../ui/Tag";
+import { AssistantStatusStrip } from "./AssistantStatusStrip";
 import { ConclusionCard } from "./ConclusionCard";
+import { InlineDecisionCard } from "./InlineDecisionCard";
 import { MarkdownLite } from "./MarkdownLite";
 import "./MessageStream.css";
 
@@ -63,7 +67,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   const createdAt = new Date(message.created_at);
   const time = createdAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
   const fullTime = createdAt.toLocaleString("zh-CN", { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" });
-  if (message.msg_type === "system") return <div className="wb-system"><LockKeyhole size={13} />{localizeSystemMessageText(message.content)} · {time}</div>;
+  if (message.msg_type === "system") return <div className="wb-system" data-message-id={message.id}><LockKeyhole size={13} />{localizeSystemMessageText(message.content)} · {time}</div>;
   const name = message.sender_name || message.sender_id.slice(0, 8);
   const conclusion = message.msg_type === "consensus" || message.msg_type === "report"
     || (message.sender_type === "agent" && /^\s*\[CONSENSUS\]/iu.test(message.content));
@@ -71,6 +75,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
 
   return (
     <article className={`wb-message wb-message--${message.actor}${continued ? " wb-message--continued" : ""}${menu ? " wb-message--actions-open" : ""}`}
+      data-message-id={message.id}
       onContextMenu={(event) => { event.preventDefault(); setMenu(true); }}
       onPointerDown={(event) => {
         if (event.pointerType !== "touch") return;
@@ -108,4 +113,31 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
       </div>
     </article>
   );
+}
+
+export interface StreamItemDecisionActions {
+  busy: boolean;
+  encrypted: boolean;
+  error?: string;
+  onDecide: (request: PendingRequest, allow: boolean) => void;
+}
+
+type MessageActionProps = Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued">;
+
+export function StreamItemView({ item, continued, replyTo, decisionActions, onAssistantStatusSelect, ...messageActions }: MessageActionProps & {
+  item: StreamItem;
+  continued: boolean;
+  replyTo?: DisplayMessage;
+  decisionActions?: StreamItemDecisionActions;
+  onAssistantStatusSelect?: (row: AssistantStatusRow) => void;
+}) {
+  if (item.type === "message") {
+    return <MessageItem message={item.message} continued={continued} replyTo={replyTo} {...messageActions} />;
+  }
+  if (item.type === "decision") {
+    return <InlineDecisionCard request={item.request} canDecide={item.canDecide} syncingName={item.syncingName}
+      busy={decisionActions?.busy ?? false} encrypted={decisionActions?.encrypted ?? false}
+      error={decisionActions?.error ?? ""} onDecide={decisionActions?.onDecide ?? (() => {})} />;
+  }
+  return <AssistantStatusStrip rows={item.rows} onSelect={onAssistantStatusSelect ?? (() => {})} />;
 }

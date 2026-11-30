@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import { AppShell } from "../layout/AppShell";
 import "./RoomShell.css";
 
-export function RoomShell({ roomId, pendingCount, header, banner, search, messages, composer, inspector }: {
+export function RoomShell({ roomId, pendingCount, header, banner, search, messages, status, composer, inspector }: {
   roomId: string;
   pendingCount: number;
   header: ReactNode;
   banner?: ReactNode;
   search?: ReactNode;
   messages: ReactNode;
+  status?: ReactNode;
   composer: ReactNode;
   inspector?: ReactNode;
 }) {
@@ -20,6 +21,7 @@ export function RoomShell({ roomId, pendingCount, header, banner, search, messag
           {banner}
           {search}
           {messages}
+          {status}
           {composer}
         </section>
         {inspector}

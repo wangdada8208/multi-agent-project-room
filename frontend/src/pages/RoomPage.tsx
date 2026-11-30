@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, Clock3, Infinity as InfinityIcon, RefreshCw, X } from "lucide-react";
@@ -7,10 +7,10 @@ import { toast } from "../components/ui/Toast";
 import { IconButton } from "../components/ui/IconButton";
 import { Composer } from "../components/room/Composer";
 import { MessageList } from "../components/room/MessageList";
-import { PendingRequestBanner } from "../components/room/PendingRequestBanner";
 import { RoomHeader } from "../components/room/RoomHeader";
-import { inspectorTab, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
+import { inspectorTab, InspectorStatusPill, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
 import { RoomChecklistCard } from "../components/room/RoomChecklistCard";
+import { AssistantStatusStrip } from "../components/room/AssistantStatusStrip";
 import { RoomSearch } from "../components/room/RoomSearch";
 import { SeatGuardNotice } from "../components/room/SeatGuardNotice";
 import { RoomShell } from "../components/room/RoomShell";
@@ -27,6 +27,15 @@ import { useRoomWorkspace } from "../hooks/room/useRoomWorkspace";
 import { useSeatWorkStates } from "../hooks/room/useSeatWorkStates";
 import { apiJson } from "../lib/apiError";
 import { checklistDraftFromMessage } from "../lib/domain/roomChecklist";
+import type { PendingRequest } from "../lib/domain/pendingRequests";
+import {
+  activeAssistantStatusRows,
+  checklistSummaryFrom,
+  inspectorStatusText,
+  mergeMessagesByCreatedAt,
+  streamItemsWithDecisions,
+  type InspectorLevel,
+} from "../lib/domain/streamItems";
 import type { DisplayMessage } from "../lib/domain/displayMessages";
 import { useAuthStore } from "../stores/authStore";
 
@@ -209,18 +218,50 @@ export function RoomPage() {
     workspace.lock();
   };
   const workStates = useSeatWorkStates(roomId, workspace.roomLoaded);
+  const [peekOpen, setPeekOpen] = useState(false);
+  const [checklistFocusSignal, setChecklistFocusSignal] = useState(0);
   const tabParam = params.get("panel");
   const panel = inspectorTab(tabParam);
   const tab = panel ?? "members";
-  const showInspector = Boolean(panel || (tabParam !== "closed" && width >= 1024));
-  function openInspector(next: InspectorTab | "closed") {
+  const inspectorLevel: InspectorLevel = panel ? "focus" : peekOpen ? "peek" : "status";
+  const showInspector = inspectorLevel !== "status";
+
+  function openFocus(next: InspectorTab) {
+    setPeekOpen(false);
     setParams((previous) => {
       const url = new URLSearchParams(previous);
       url.set("panel", next);
       return url;
     }, { replace: true });
   }
-  const closeInspector = () => openInspector("closed");
+
+  function openPeek() {
+    setPeekOpen(true);
+    setParams((previous) => {
+      const url = new URLSearchParams(previous);
+      url.delete("panel");
+      return url;
+    }, { replace: true });
+  }
+
+  function closeInspector() {
+    setPeekOpen(false);
+    setParams((previous) => {
+      const url = new URLSearchParams(previous);
+      url.set("panel", "closed");
+      return url;
+    }, { replace: true });
+  }
+
+  function focusChecklist() {
+    closeInspector();
+    setChecklistFocusSignal((current) => current + 1);
+  }
+
+  const knownPendingRequests = useRef(new Map<string, PendingRequest>());
+  useEffect(() => {
+    for (const request of pending) knownPendingRequests.current.set(request.displayName, request);
+  }, [pending]);
 
   const deleteRoom = useMutation({
     mutationFn: () => apiJson(`/api/v1/rooms/${encodeURIComponent(roomId)}`, { method: "DELETE" }),
@@ -299,15 +340,41 @@ export function RoomPage() {
     content: `${request.displayName} 已加入房间`, sender_type: "system" as const, msg_type: "system" as const,
     actor: "human" as const, sourceSubtitle: "", created_at: request.decided_at || new Date().toISOString(),
   }));
-  const renderedMessages = [...workspace.displayMessages, ...approvedMessages];
+  const renderedMessages = mergeMessagesByCreatedAt(workspace.displayMessages, approvedMessages);
+  const syncingRequest = requests.syncing ? knownPendingRequests.current.get(requests.syncing) : undefined;
+  const streamItems = streamItemsWithDecisions({
+    messages: renderedMessages,
+    requests: pending,
+    canDecide: isOwner,
+    ...(requests.syncing ? { syncingName: requests.syncing } : {}),
+    ...(syncingRequest ? { syncingRequest } : {}),
+  });
+  const assistantRows = activeAssistantStatusRows(seats, workStates.states);
+  const checklistSummary = checklist.state === "ready" ? checklistSummaryFrom(checklist.items) : null;
+  const onlineMembers = [...new Set(workspace.participants
+    .filter((participant) => participant.sender_type === "human")
+    .map((participant) => participant.sender_name.trim() || participant.sender_id.slice(0, 8)))];
+  const statusText = inspectorStatusText({ pendingCount: pending.length, assistantRows });
+  const peekModel = {
+    pendingCount: pending.length,
+    pendingNames: pending.map((request) => request.displayName),
+    assistantRows,
+    checklist: checklistSummary,
+    onlineMembers,
+  };
+
+  function handleAssistantStatusSelect(row: (typeof assistantRows)[number]) {
+    if (row.workState === "needs_review") focusChecklist();
+    else openPeek();
+  }
 
   function jumpToMessage(messageId: string) {
-    const messageIndex = renderedMessages.findIndex((message) => message.id === messageId);
-    if (messageIndex < 0) return;
+    if (!renderedMessages.some((message) => message.id === messageId)) return;
     const inner = document.querySelector<HTMLElement>(".wb-stream__inner");
     if (!inner) return;
-    const target = inner.children.item(inner.children.length - renderedMessages.length + messageIndex);
-    if (!(target instanceof HTMLElement)) return;
+    const target = [...inner.querySelectorAll<HTMLElement>("[data-message-id]")]
+      .find((element) => element.dataset.messageId === messageId);
+    if (!target) return;
     document.querySelectorAll(".wb-search-hit").forEach((node) => node.classList.remove("wb-search-hit"));
     target.scrollIntoView({ behavior: "smooth", block: "center" });
     target.classList.add("wb-search-hit");
@@ -316,21 +383,25 @@ export function RoomPage() {
 
   return (
     <RoomShell roomId={roomId} pendingCount={pending.length}
-      header={<RoomHeader name={room?.name ?? "加载中…"} template={workspace.template}
-        encryption={encryption ? { ...encryption, humans: humans.length, agents: agents.length } : undefined}
-        avatars={avatars} pending={pending.length} inspector={showInspector} searchOpen={search.showSearch} notifications={workspace.notifEnabled}
-        onSearch={() => search.showSearch ? search.closeSearch() : search.setShowSearch(true)}
-        onNotify={() => void workspace.toggleNotifications().catch(() => toast("无法更新通知设置。", "danger"))}
-        onInvite={() => openInspector("invite")} onMembers={() => openInspector("members")}
-        onInspector={() => showInspector ? closeInspector() : openInspector("members")} />}
-      banner={<>
-        {(!checklistLocked || checklist.state === "locked") && <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel={user?.display_name || user?.username || "我"} />}
-        <PendingRequestBanner isOwner={isOwner} requests={pending} {...requests} onOpen={() => openInspector("members")} />
-      </>}
+      header={<div className="wb-room-head-wrap">
+        <RoomHeader name={room?.name ?? "加载中…"} template={workspace.template}
+          encryption={encryption ? { ...encryption, humans: humans.length, agents: agents.length } : undefined}
+          avatars={avatars} pending={pending.length} inspector={showInspector} searchOpen={search.showSearch} notifications={workspace.notifEnabled}
+          onSearch={() => search.showSearch ? search.closeSearch() : search.setShowSearch(true)}
+          onNotify={() => void workspace.toggleNotifications().catch(() => toast("无法更新通知设置。", "danger"))}
+          onInvite={() => openFocus("invite")} onMembers={() => openFocus("members")}
+          onInspector={() => showInspector ? closeInspector() : openPeek()} />
+        <InspectorStatusPill text={statusText} onOpen={openPeek} />
+      </div>}
+      banner={(!checklistLocked || checklist.state === "locked")
+        ? <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel={user?.display_name || user?.username || "我"} focusSignal={checklistFocusSignal} />
+        : null}
       search={!isEncrypted || workspace.xmtpPlaintextVisible
         ? <RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} />
         : null}
-      messages={<MessageList messages={renderedMessages} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
+      messages={<MessageList messages={renderedMessages} items={streamItems} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
+        decisionActions={{ busy: requests.busy, encrypted: isEncrypted, error: requests.error, onDecide: requests.onDecide }}
+        onAssistantStatusSelect={handleAssistantStatusSelect}
         onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onReply={isEncrypted && !workspace.isObserver ? (message) => workspace.setReplyTarget({
           id: message.id, senderInboxId: message.xmtpSenderInboxId,
           senderName: message.sender_name || message.sender_id.slice(0, 8),
@@ -348,7 +419,7 @@ export function RoomPage() {
             accepted={workspace.invite.kind === "accepted"} binding={workspace.bindingGroup} canBind={Boolean(workspace.xmtpClient)}
             onUnlock={workspace.setUnlockedKey} onBind={() => void workspace.handleQuickBindGroup()} onReconnect={workspace.reconnect}
             onRetryInvite={workspace.invite.kind === "redeemFailed" && workspace.invite.retryable ? workspace.retryInvite : undefined}
-            onInvite={() => openInspector("invite")} starters={workspace.starterChips} onStarter={onPrefill} />}
+            onInvite={() => openFocus("invite")} starters={workspace.starterChips} onStarter={onPrefill} />}
           {!isEncrypted && workspace.messagesQuery.isLoading && <p className="wb-status" role="status">加载消息…</p>}
           {!isEncrypted && workspace.messagesQuery.isError && <div className="wb-status wb-error" role="alert">
             <span>消息加载失败，请检查网络后重试。</span>
@@ -358,6 +429,7 @@ export function RoomPage() {
           </div>}
           {!isEncrypted && workspace.messagesQuery.isSuccess && !workspace.displayMessages.length && <p className="wb-status">对话已就绪</p>}
         </>} />}
+      status={<AssistantStatusStrip rows={assistantRows} onSelect={handleAssistantStatusSelect} />}
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>
         : <div className="wb-composer-slot">
           {!workspace.canSendNow && <div className="wb-composer-notice">{composerNotice}</div>}
@@ -369,10 +441,11 @@ export function RoomPage() {
               replyTarget={workspace.replyTarget} onCancelReply={() => workspace.setReplyTarget(null)} />
           </div>}
         </div>}
-      inspector={<RoomInspector open={showInspector} tab={tab} pending={pending.length} onTab={openInspector} onClose={closeInspector}>
+      inspector={<RoomInspector level={inspectorLevel} tab={tab} pending={pending.length} peek={peekModel}
+        onTab={openFocus} onClose={closeInspector} onChecklist={focusChecklist}>
         {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requests}
           seats={seats} localSeats={workspace.localSeats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}
-          online={new Set(workspace.participants.map((participant) => participant.sender_id))} onInvite={() => openInspector("invite")}
+          online={new Set(workspace.participants.map((participant) => participant.sender_id))} onInvite={() => openFocus("invite")}
           seatWorkStates={workStates.bySeatId} updatingWorkSeatId={workStates.updatingSeatId} workStateError={workStates.updateError}
           onMarkWorkIdle={(seatId) => void workStates.markSeatIdle(seatId)} onPrefill={onPrefill} />}
         {tab === "invite" && <InviteTab permissions={permissions} />}
