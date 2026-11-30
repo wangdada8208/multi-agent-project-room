@@ -22,6 +22,12 @@ describe("useGlobalShortcuts", () => {
       openCreateRoom: vi.fn<GlobalShortcutActions["openCreateRoom"]>(),
       closeTopLayer: vi.fn<GlobalShortcutActions["closeTopLayer"]>().mockReturnValue(true),
       showShortcutHelp: vi.fn<GlobalShortcutActions["showShortcutHelp"]>(),
+      goHome: vi.fn<GlobalShortcutActions["goHome"]>(),
+      goApprovals: vi.fn<GlobalShortcutActions["goApprovals"]>(),
+      goAgents: vi.fn<GlobalShortcutActions["goAgents"]>(),
+      goFirstAttention: vi.fn<GlobalShortcutActions["goFirstAttention"]>(),
+      goPreviousRoom: vi.fn<GlobalShortcutActions["goPreviousRoom"]>(),
+      goNextRoom: vi.fn<GlobalShortcutActions["goNextRoom"]>(),
     };
     host = document.createElement("div");
     document.body.appendChild(host);
@@ -33,6 +39,7 @@ describe("useGlobalShortcuts", () => {
     act(() => root.unmount());
     host.remove();
     document.body.innerHTML = "";
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -69,6 +76,77 @@ describe("useGlobalShortcuts", () => {
     expect(actions.toggleCommandPalette).toHaveBeenCalledTimes(1);
   });
 
+  it("runs the four G sequences inside one quick window", () => {
+    press("g", {}, document.body);
+    const home = press("h", {}, document.body);
+    expect(actions.goHome).toHaveBeenCalledTimes(1);
+    expect(home.defaultPrevented).toBe(true);
+
+    press("g", {}, document.body);
+    press("p", {}, document.body);
+    expect(actions.goApprovals).toHaveBeenCalledTimes(1);
+
+    press("g", {}, document.body);
+    press("a", {}, document.body);
+    expect(actions.goAgents).toHaveBeenCalledTimes(1);
+
+    press("g", {}, document.body);
+    press("u", {}, document.body);
+    expect(actions.goFirstAttention).toHaveBeenCalledTimes(1);
+  });
+
+  it("expires the G sequence after 800 milliseconds", () => {
+    vi.useFakeTimers();
+    press("g", {}, document.body);
+    act(() => {
+      vi.advanceTimersByTime(801);
+    });
+    press("h", {}, document.body);
+
+    expect(actions.goHome).not.toHaveBeenCalled();
+  });
+
+  it("drops an unknown G sequence and still lets the second key do its own work", () => {
+    press("g", {}, document.body);
+    press("n", {}, document.body);
+
+    expect(actions.goHome).not.toHaveBeenCalled();
+    expect(actions.openCreateRoom).toHaveBeenCalledTimes(1);
+  });
+
+  it("moves between rooms with Alt arrows, brackets, and J or K", () => {
+    const altDown = press("ArrowDown", { altKey: true }, document.body);
+    const altUp = press("ArrowUp", { altKey: true }, document.body);
+    expect(actions.goNextRoom).toHaveBeenCalledTimes(1);
+    expect(actions.goPreviousRoom).toHaveBeenCalledTimes(1);
+    expect(altDown.defaultPrevented).toBe(true);
+    expect(altUp.defaultPrevented).toBe(true);
+
+    press("]", {}, document.body);
+    press("j", {}, document.body);
+    press("[", {}, document.body);
+    press("k", {}, document.body);
+    expect(actions.goNextRoom).toHaveBeenCalledTimes(3);
+    expect(actions.goPreviousRoom).toHaveBeenCalledTimes(3);
+  });
+
+  it("uses plain arrow keys only when focus is inside the left rail", () => {
+    const railLink = document.createElement("a");
+    railLink.className = "rail-link";
+    const rail = document.createElement("nav");
+    rail.className = "app-rail";
+    rail.appendChild(railLink);
+    document.body.appendChild(rail);
+
+    press("ArrowDown", {}, document.body);
+    expect(actions.goNextRoom).not.toHaveBeenCalled();
+
+    press("ArrowDown", {}, railLink);
+    press("ArrowUp", {}, railLink);
+    expect(actions.goNextRoom).toHaveBeenCalledTimes(1);
+    expect(actions.goPreviousRoom).toHaveBeenCalledTimes(1);
+  });
+
   it("does not fire single-key shortcuts while typing in inputs, textareas, selects, or editable content", () => {
     const input = document.createElement("input");
     const textarea = document.createElement("textarea");
@@ -82,10 +160,18 @@ describe("useGlobalShortcuts", () => {
     press("n", {}, textarea);
     press("?", {}, select);
     press("/", {}, editable);
+    press("g", {}, input);
+    press("h", {}, input);
+    press("[", {}, input);
+    press("]", {}, textarea);
+    press("ArrowDown", { altKey: true }, input);
 
     expect(actions.focusRoomSearch).not.toHaveBeenCalled();
     expect(actions.openCreateRoom).not.toHaveBeenCalled();
     expect(actions.showShortcutHelp).not.toHaveBeenCalled();
+    expect(actions.goHome).not.toHaveBeenCalled();
+    expect(actions.goPreviousRoom).not.toHaveBeenCalled();
+    expect(actions.goNextRoom).not.toHaveBeenCalled();
   });
 
   it("keeps Ctrl+K available inside an input but ignores modified single-letter keys", () => {
@@ -96,11 +182,40 @@ describe("useGlobalShortcuts", () => {
     press("n", { ctrlKey: true }, document.body);
     press("/", { altKey: true }, document.body);
     press("?", { metaKey: true }, document.body);
+    press("g", { ctrlKey: true }, document.body);
+    press("[", { metaKey: true }, document.body);
 
     expect(actions.toggleCommandPalette).toHaveBeenCalledTimes(1);
     expect(actions.openCreateRoom).not.toHaveBeenCalled();
     expect(actions.focusRoomSearch).not.toHaveBeenCalled();
     expect(actions.showShortcutHelp).not.toHaveBeenCalled();
+    expect(actions.goPreviousRoom).not.toHaveBeenCalled();
+  });
+
+  it("ignores composing input-method key events", () => {
+    press("g", { isComposing: true }, document.body);
+    press("h", {}, document.body);
+    press("]", { isComposing: true }, document.body);
+    press("?", { isComposing: true }, document.body);
+
+    expect(actions.goHome).not.toHaveBeenCalled();
+    expect(actions.goNextRoom).not.toHaveBeenCalled();
+    expect(actions.showShortcutHelp).not.toHaveBeenCalled();
+  });
+
+  it("does not navigate while a modal layer is open", () => {
+    const modal = document.createElement("section");
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    document.body.appendChild(modal);
+
+    press("g", {}, document.body);
+    press("h", {}, document.body);
+    press("]", {}, document.body);
+    press("ArrowDown", { altKey: true }, document.body);
+
+    expect(actions.goHome).not.toHaveBeenCalled();
+    expect(actions.goNextRoom).not.toHaveBeenCalled();
   });
 
   it("lets Escape continue to local dialogs when no palette layer is open", () => {
