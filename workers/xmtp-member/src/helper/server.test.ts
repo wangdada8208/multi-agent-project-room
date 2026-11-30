@@ -8,12 +8,12 @@ import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
 import { HubError, type HubClient } from "./hubClient.ts";
+import { HELPER_PAGE_HTML } from "./pageHtml.ts";
 import { createSeatStore, createSeatSupervisor, SEAT_PORT_BASE, type SeatStore, type SeatSupervisor } from "./seats.ts";
 import {
   createHelperServer,
   handleCreateSeat,
   HelperHttpError,
-  HELPER_PAGE_HTML,
   type HelperServerDeps,
 } from "./server.ts";
 import type { HelperConfig, LocalAgent, SeatGrant, SeatRecord, SeatView } from "./types.ts";

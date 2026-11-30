@@ -4,13 +4,10 @@ import { access, chmod, constants as fsConstants, mkdir, readFile, rm, stat, wri
 import os from "node:os";
 import path from "node:path";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
-import { activityEventId, buildSafeActivityEvent, isSignedLedgerCheckpoint, ledgerEntryStatus } from "../activity.ts";
-import { isAllowedOpenAiBaseUrl, openAiCompatibleEngine, webhookEngine } from "../engines/httpEngines.ts";
 import type { EngineConfig, ReplyEngine } from "../engines/types.ts";
-import type { HubSafeActivityEvent } from "../hubContracts.generated.ts";
-import { readLedger } from "../ledger.ts";
 import { writeJsonSecure } from "../secureFile.ts";
-import { createHubClient, HubError, type HubClient } from "./hubClient.ts";
+import { HubError } from "./hubError.ts";
+import type { HubClient } from "./hubClient.ts";
 import {
   defaultAssistantDetectDeps,
   detectAssistants,
@@ -127,88 +124,18 @@ async function syncRoomSettings(rootDir: string, store: SeatStore, rooms: Heartb
   }
 }
 
-export interface ActivitySyncProgress {
-  checkpointSeq: Map<string, number>;
-  activitySeq: Map<string, number>;
-}
+import type { ActivitySyncProgress } from "./activitySync.ts";
 
-const MAX_ACTIVITY_EVENTS_PER_SEAT = 50;
+export type { ActivitySyncProgress };
 
-/**
- * WP4：把各席位本机账本里的安全元数据事件与签名检查点增量上报给 Hub。
- * 严格只发白名单元数据与签名链头（绝不带 params/正文/params_hash）；
- * 单个席位报错不阻断其它席位或心跳，只有上传成功才推进游标。
- */
 export async function syncSeatActivityToHub(
   rootDir: string,
   store: SeatStore,
   client: HubClient,
   progress: ActivitySyncProgress
 ): Promise<void> {
-  const seats = await store.list();
-  for (const rec of seats) {
-    if (!rec.roomId || rec.roomId.length > 36 || !SEAT_ID_RE.test(rec.seatId)) continue;
-    const stateDir = path.join(rootDir, "seats", rec.seatId, "state");
-
-    try {
-      const rawCp = JSON.parse(await readFile(path.join(stateDir, "ledger-checkpoint.json"), "utf8"));
-      if (
-        isSignedLedgerCheckpoint(rawCp) &&
-        rawCp.room_id === rec.roomId &&
-        rawCp.stream_id.length > 0 &&
-        rawCp.stream_id.length <= 64
-      ) {
-        const prevSeq = progress.checkpointSeq.get(rec.seatId) ?? -1;
-        if (rawCp.head_seq > prevSeq) {
-          await client.reportCheckpoints([rawCp]);
-          progress.checkpointSeq.set(rec.seatId, rawCp.head_seq);
-        }
-      }
-    } catch {
-      // 检查点文件缺失、损坏或网络/Hub 暂不可用不打断心跳，下次继续对齐。
-    }
-
-    try {
-      const entries = await readLedger(path.join(stateDir, "ledger.jsonl"));
-      const lastSeq = progress.activitySeq.get(rec.seatId) ?? 0;
-      const fresh = entries
-        .filter(
-          (e): e is typeof e & { seq: number; entry_hash: string } =>
-            typeof e.seq === "number" &&
-            Number.isInteger(e.seq) &&
-            e.seq > lastSeq &&
-            typeof e.entry_hash === "string" &&
-            e.entry_hash.length > 0
-        )
-        .sort((a, b) => a.seq - b.seq)
-        .slice(0, MAX_ACTIVITY_EVENTS_PER_SEAT);
-
-      if (fresh.length > 0) {
-        const actorId = (rec.xmtpAddress || rec.seatId).slice(0, 128);
-        const batch: HubSafeActivityEvent[] = fresh.map((entry) => {
-          const parsedMs = Date.parse(entry.at);
-          const safe = buildSafeActivityEvent({
-            id: activityEventId(rec.seatId, entry.seq, entry.entry_hash),
-            room_id: rec.roomId,
-            actor_kind: "agent",
-            actor_id: actorId,
-            kind: entry.kind,
-            status: ledgerEntryStatus(entry),
-            subject_id:
-              typeof entry.request_id === "string" && entry.request_id.length > 0
-                ? entry.request_id.slice(0, 64)
-                : null,
-            now: Number.isFinite(parsedMs) ? new Date(parsedMs) : new Date(0),
-          });
-          return { ...safe, stream_seq: entry.seq };
-        });
-        await client.reportActivity(batch);
-        progress.activitySeq.set(rec.seatId, fresh[fresh.length - 1].seq);
-      }
-    } catch {
-      // 账本不存在或上传失败时不推进 activitySeq，下一轮幂等重传。
-    }
-  }
+  const { syncSeatActivityToHub: implementation } = await import("./activitySync.ts");
+  return implementation(rootDir, store, client, progress);
 }
 
 /**
@@ -308,7 +235,11 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   const runtimePlatform = options.platform ?? process.platform;
   const fetchImpl = options.fetchImpl ?? fetch;
   const isExecutable = options.checkExecutable ?? defaultCheckExecutable;
-  const makeHub = options.hubClientFactory ?? createHubClient;
+  const makeHub = async (origin: string, token: string | null): Promise<HubClient> => {
+    if (options.hubClientFactory) return options.hubClientFactory(origin, token);
+    const { createHubClient } = await import("./hubClient.ts");
+    return createHubClient(origin, token);
+  };
 
   await mkdir(rootDir, { recursive: true, mode: 0o700 });
   await chmod(rootDir, 0o700);
@@ -331,7 +262,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     config = c;
   }
 
-  let hub: HubClient | null = config?.helperToken ? makeHub(config.hubOrigin, config.helperToken) : null;
+  let hub: HubClient | null = config?.helperToken ? await makeHub(config.hubOrigin, config.helperToken) : null;
   const detectDeps = options.detectDeps ?? defaultDetectDeps();
   const agentScanCache = createAgentScanCache({
     scan: () => detectLocalAgents(detectDeps, config),
@@ -353,7 +284,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
 
   const doPair = async (code: string): Promise<HelperConfig> => {
     // 配对这一步本身不带令牌：配对码就是授权。
-    const res = await makeHub(options.hubOrigin, null).pair(
+    const res = await (await makeHub(options.hubOrigin, null)).pair(
       code,
       os.hostname() || "mapr-helper",
       runtimePlatform
@@ -369,7 +300,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       manualAgents: config?.manualAgents ?? [],
     };
     await writeConfig(next);
-    hub = makeHub(next.hubOrigin, next.helperToken);
+    hub = await makeHub(next.hubOrigin, next.helperToken);
     return next;
   };
 
@@ -460,6 +391,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   };
 
   const addManualAgent = async (input: unknown): Promise<LocalAgent> => {
+    const { isAllowedOpenAiBaseUrl } = await import("../engines/httpEngines.ts");
     const cfg = config;
     if (!cfg?.helperToken) throw new HelperHttpError(409, "not_paired");
     const b = (input ?? {}) as Record<string, unknown>;
@@ -590,6 +522,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
         detail: preview ? `连接正常，返回：${preview}` : "连接正常（返回空内容）",
       };
     };
+    const { openAiCompatibleEngine, webhookEngine } = await import("../engines/httpEngines.ts");
     try {
       const dummySeat: SeatRecord = {
         seatId: "test-probe",
