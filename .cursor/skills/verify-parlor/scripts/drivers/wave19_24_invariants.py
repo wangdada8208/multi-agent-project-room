@@ -162,6 +162,7 @@ const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name
 const redemptions=rows.filter(r=>/^\/api\/v1\/rooms\/[^/]+\/redemptions$/.test(r.path));
 return {
  total:rows.length,
+ roomsList:rows.filter(r=>r.path==='/api/v1/rooms').length,
  paths:rows.map(r=>r.path+':'+r.status),
  redemptions,
  nonSelectedRedemptions:redemptions.filter(r=>r.path!==%s),
@@ -273,9 +274,21 @@ try:
     wait(lambda: js(f"document.querySelector('select[aria-label=\"目标房间\"]')?.value === {json.dumps(room_id)}"), "agents target room selected", 20)
     time.sleep(1.0)
     agents_requests = agents_backend_api_counts(room_id)
-    if agents_requests["total"] > 4 or len(agents_requests["redemptions"]) > 1 or agents_requests["nonSelectedRedemptions"]:
+    if agents_requests["total"] > 3 or agents_requests["roomsList"] != 0 or len(agents_requests["redemptions"]) > 1 or agents_requests["nonSelectedRedemptions"]:
         raise RuntimeError("/agents backend request fanout invariant failed: " + json.dumps(agents_requests, ensure_ascii=False))
-    emit("agents-bounded-backend-requests", "/agents stayed within four Hub API requests and queried redemptions only for the selected room", total=agents_requests["total"], paths=agents_requests["paths"])
+    emit("agents-bounded-backend-requests", "/agents stayed within three Hub API requests, made zero /api/v1/rooms list calls, and queried redemptions only for the selected room", total=agents_requests["total"], roomsList=agents_requests["roomsList"], paths=agents_requests["paths"])
+
+    agents_touch = js(r"""(()=>{
+const root=document.querySelector('.wb-agents-page')||document.body;
+const rows=[...root.querySelectorAll('button,input,select,summary,a.ui-button,a.wb-pairing__link')]
+ .filter(el=>el.checkVisibility())
+ .map(el=>{const r=el.getBoundingClientRect(); return {tag:el.tagName.toLowerCase(),cls:String(el.className||'').slice(0,70),text:(el.textContent||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,42),width:r.width,height:r.height,disabled:Boolean(el.disabled)}})
+ .filter(row=>row.width>0&&row.height>0);
+return {rows,small:rows.filter(row=>row.width<39.5||row.height<39.5)};
+})()""")
+    if agents_touch["small"]:
+        raise RuntimeError("desktop /agents shared touch-floor invariant failed: " + json.dumps(agents_touch["small"], ensure_ascii=False))
+    emit("agents-desktop-touch-floor", "desktop /agents visible buttons, inputs, selects, disclosures, and button-styled links measured at least 40px square", controlCount=len(agents_touch["rows"]), minHeight=min(row["height"] for row in agents_touch["rows"]), minWidth=min(row["width"] for row in agents_touch["rows"]))
     js("""(()=>{
 window.__wave25StatusRequests=[];
 const original=window.fetch.bind(window);
@@ -426,8 +439,14 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
     shot("09-before-immediate-lock.png")
 
     wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "direct immediate lock button before lock", 10)
+    lock_started = time.monotonic()
     js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
     wait(lambda: body_has("加密未解锁") or body_has("解锁后可见"), "locked state after immediate lock", 15)
+    lock_seconds = time.monotonic() - lock_started
+    composer_notice = js("document.querySelector('.wb-composer-notice')?.textContent.trim() || ''")
+    if "解锁这把房间锁后就能发消息" not in composer_notice:
+        raise RuntimeError("locked room bottom bar did not show the Wave 27A plain-Chinese unlock explanation: " + composer_notice)
+    emit("locked-room-bottom-bar-copy", "locked room bottom bar showed 解锁这把房间锁后就能发消息 immediately after direct lock", seconds=round(lock_seconds, 3), copy=composer_notice)
     time.sleep(0.5)
     dom_state = js(f"""(()=>{{
 const text=document.body.innerText||'';
@@ -474,15 +493,36 @@ return {
         cdp("Emulation.clearDeviceMetricsOverride")
 
     shot("09-after-immediate-lock.png")
-    emit("immediate-lock-zero-plaintext", "real browser unlock → encrypted send → direct 立即锁定 left zero plaintext copies in the DOM, closed search/reply surfaces, localStorage, sessionStorage, and IndexedDB", cleared=["messages", "search", "reply", "composer", "checklist", "web-storage", "indexeddb"], scannedValues=storage_scan["scannedValues"])
+    emit("immediate-lock-zero-plaintext", "real browser unlock → encrypted send → direct 立即锁定 left zero plaintext copies in the DOM, closed search/reply surfaces, localStorage, sessionStorage, and IndexedDB", cleared=["messages", "search", "reply", "composer", "checklist", "web-storage", "indexeddb"], scannedValues=storage_scan["scannedValues"], lockSeconds=round(lock_seconds, 3))
+
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card for same-passphrase re-unlock", 15)
+    set_input("#xmtp-unlock-password", password)
+    if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+        set_input("#xmtp-unlock-confirm", password)
+    click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
+    reunlock_started = time.monotonic()
+    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "same-passphrase re-unlock ready state", 15)
+    reunlock_seconds = time.monotonic() - reunlock_started
+    emit("same-passphrase-reunlock-ready", "the same passphrase re-unlocked the room after immediate lock and reached encrypted ready within 15 seconds", seconds=round(reunlock_seconds, 3))
+    shot("09-reunlock-ready.png")
 
     timeout_source = Path("frontend/src/hooks/room/useXmtpSession.ts").read_text()
     identity_source = Path("frontend/src/lib/xmtpLocalIdentity.ts").read_text()
+    group_sync_source = Path("frontend/src/hooks/room/useGroupSync.ts").read_text()
+    restart_start = timeout_source.find("const restartListener")
+    restart_end = timeout_source.find("  const reconnect", restart_start)
+    restart_source = timeout_source[restart_start:restart_end if restart_end != -1 else None]
     if "XMTP_SYNC_TIMEOUT_MS = 15_000" not in timeout_source or "XMTP_CLIENT_CREATE_TIMEOUT_MS = 15_000" not in identity_source or "重试连接" not in identity_source:
         raise RuntimeError("15-second XMTP bounded-recovery constants or plain-Chinese retry copy are missing")
     if "const deadline = createXmtpDeadline()" not in timeout_source or "rememberXmtpClientDeadline(result, deadline)" not in timeout_source or "withXmtpDeadline(client.conversations.createGroup" not in timeout_source:
         raise RuntimeError("XMTP connection and first-sync work no longer share the bounded deadline")
-    emit("xmtp-timeout-source-invariant", "the live build source retains one shared 15-second client/create/sync deadline and plain-Chinese 重试连接 recovery copy; exact timeout behavior is covered by the product fake-timer tests")
+    if "const deadline = createXmtpDeadline();" not in restart_source or "rememberXmtpClientDeadline(client, deadline)" not in restart_source or "armConnectionDeadline(deadline)" not in restart_source:
+        raise RuntimeError("restartListener no longer creates and arms a fresh 15-second budget")
+    if 'stateRef.current.kind !== "connecting"' not in timeout_source or "closeXmtpClientOnce(client)" not in timeout_source:
+        raise RuntimeError("the unified connection deadman or close-once cleanup is missing")
+    if "createXmtpDeadline()" not in group_sync_source or "withXmtpDeadline(client.conversations.syncAll(), deadline)" not in group_sync_source:
+        raise RuntimeError("late group synchronization no longer uses the bounded 15-second budget")
+    emit("xmtp-timeout-source-invariant", "the live build source retains bounded 15-second client/create/sync deadlines, a fresh restartListener budget, close-once lock cleanup, and plain-Chinese 重试连接 recovery copy; exact timeout behavior is covered by the product fake-timer tests")
 finally:
     try:
         close_tab(tab)

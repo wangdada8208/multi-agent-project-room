@@ -25,7 +25,7 @@ Preconditions: a bound XMTP group, a synthetic owner, and independent browser co
 .cursor/skills/verify-parlor/scripts/drive-team.sh "$PARLOR_RUN"
 ```
 
-The driver creates isolated Chromium browser contexts with `Target.createBrowserContext`, registers invited users through the login-preserving invite path, verifies the compact generated-invite card and real clipboard copy of the complete link, verifies the branded pre-approval waiting page, confirms the owner `/approvals` row shows the invitee display name plus `@username` rather than the generic **协作者** fallback, exercises the visible owner approval control, lets the invitee unlock/register encryption after approval, alternates back to the visible unlocked owner room for XMTP synchronization, verifies member sending, verifies observer read-only mode and decryption of post-join room traffic, and exercises rejection/revocation boundaries. Contexts are disposed afterward.
+The driver creates isolated Chromium browser contexts with `Target.createBrowserContext`, registers invited users through the login-preserving invite path, verifies the compact generated-invite card and real clipboard copy of the complete link, verifies the branded pre-approval waiting page, confirms the owner `/approvals` row shows the invitee display name plus `@username` rather than the generic **协作者** fallback, exercises the visible owner approval control, lets the invitee unlock/register encryption after approval, alternates back to the visible unlocked owner room for XMTP synchronization, verifies member sending without the driver using **重试连接**, verifies observer readiness under the same zero-manual-retry rule, verifies observer read-only mode and decryption of post-join room traffic, and exercises rejection/revocation boundaries. Contexts are disposed afterward.
 
 Expected correct flow for an approval-required human invite: after accepting the invite, the invitee sees a branded Parlor waiting page headed **已提交加入申请**, room-context guidance, **正在自动检查状态**, **立即检查**, and safe **回到我的房间** paths instead of a no-access dead end. The page softly rechecks about every five seconds. After the owner approves, the invitee is allowed into the room, unlocks/creates the local encryption identity, and the signed-address redemption completes. If the room instead shows only **你没有这个房间的访问权限** or no coherent waiting state, record that as a product gap; do not encode it as desired behavior.
 
@@ -51,3 +51,7 @@ The invite-generation proof now fails if the complete invite URL or token is vis
 ## Wave 16C live regression additions
 
 The invalid-invite boundary copy (`邀请链接不存在或已失效`, HTTP 404, no bare English fallback) is asserted against the live API in feature 08's composite driver, because that driver already owns an authenticated browser session and avoids spending this feature's registration rate-limit budget. The pure whitespace/invisible-character name boundaries for rooms and assistant display names are asserted there for the same reason.
+
+## Wave 29A live regression additions
+
+The member and observer encrypted-readiness proofs now record readiness time and fail if the bounded **重试连接** error remains visible at readiness. The driver never clicks that recovery control in the successful path; a successful suite run is therefore a zero-manual-retry proof, not a retry-loop proof.

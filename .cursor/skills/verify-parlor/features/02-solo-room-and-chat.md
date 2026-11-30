@@ -5,10 +5,12 @@ A signed-in human can create a room alone, unlock or create the browser encrypti
 ## Sub-features
 
 - `solo-create` creates a blank or templated room from the workbench, onboarding, `n`, or command palette.
-- `solo-encrypt` verifies dual-passphrase first-time creation, optional browser-session unlock, owner automatic group binding, manual lock, and reload behavior.
+- `solo-encrypt` verifies dual-passphrase first-time creation, optional browser-session unlock, owner automatic group binding, manual lock and reload behavior. The same-passphrase re-unlock budget is asserted in feature 09 after the immediate-lock zero-plaintext proof.
 - `solo-chat` sends XMTP messages and proves safe Markdown rendering, including headings, quotes, tables, and safe links.
 - `solo-search` searches locally synchronized encrypted messages and discloses the local-only boundary.
 - `hub-plaintext-boundary` proves encrypted room bodies are absent from Hub history, search, database rows, and logs.
+- `empty-room-next-steps` requires the unlocked empty room to show the two plain-Chinese numbered next steps: **1. 接入电脑端或云端助手，或直接发消息交代任务** and **2. 需要协作时随时点右上角「邀请」拉同事入房**.
+- `wave29b-mobile-create` requires the 390px empty home and create-room drawer to keep visible interactive controls at least 44px square, onboarding step numbers at least 4.5:1 in light and dark, and the drawer submit footer sticky at the bottom without horizontal overflow.
 - `owner-lock-reset-recovery` verifies exact-word destructive-reset confirmation, honest lock state, and the sole-owner recovery exit.
 
 ## How to get to it (user POV)
@@ -28,7 +30,7 @@ Run:
 .cursor/skills/verify-parlor/scripts/drive-solo-room.sh "$PARLOR_RUN"
 ```
 
-The driver creates a blank room, uses the in-room lock card, proves the unchecked and checked session-restore explanations, opts into session restore, waits for automatic owner binding, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, sends a real rich message with a heading, quote, wide table, and safe external link, reloads, and searches the locally synchronized history. At 390px it proves the table scrolls inside its own container without page horizontal overflow and that the room sheet is titled **房间信息**, never **房间检查器**. It also checks authenticated Hub history/search (`body_not_on_hub`), zero Hub `messages` rows, and absence of the synthetic plaintext from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
+The driver first measures the 390px empty home and create-room drawer against the Wave 29B touch/contrast/sticky-footer invariants. It creates a blank room, uses the in-room lock card, proves the unchecked and checked session-restore explanations, opts into session restore, waits for automatic owner binding, proves the two plain-Chinese numbered next steps in the still-empty room, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, sends a real rich message with a heading, quote, wide table, and safe external link, reloads, and searches the locally synchronized history. At 390px it proves the table scrolls inside its own container without page horizontal overflow and that the room sheet is titled **房间信息**, never **房间检查器**. It also checks authenticated Hub history/search (`body_not_on_hub`), zero Hub `messages` rows, and absence of the synthetic plaintext from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
 
 Manual or debugging passes should additionally verify: passphrase mismatch error, wrong-password error, manual **立即锁定**, logout clearing the session unlock, encrypted draft restoration, template-preview plain-language summaries, and bind/network retry copy. `/setup/<roomId>` is a secondary legacy/full-wizard path, not the primary new-room path; if it loses the unlocked session, record that as a product gap.
 

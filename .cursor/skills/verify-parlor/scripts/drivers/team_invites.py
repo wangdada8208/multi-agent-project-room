@@ -156,7 +156,7 @@ const toggle=[...document.querySelectorAll('button')].find(b=>b.textContent.trim
 const card=toggle?.parentElement;
 const el=card?[...card.querySelectorAll('button')].find(b=>['复制邀请链接','再次复制'].includes(b.textContent.trim())):null;
 if(!el) return null;
-el.scrollIntoView({block:'center'});
+el.scrollIntoView({block:'center',behavior:'instant'});
 const r=el.getBoundingClientRect();
 return {x:r.left+r.width/2,y:r.top+r.height/2};
 })()""")
@@ -288,6 +288,7 @@ return {
     unlock_current_user("member")
     # The owner browser must be visible for XMTP group synchronization.
     member_ready = False
+    member_wait_started = time.monotonic()
     for _cycle in range(8):
         switch_tab(owner_tab)
         activate_tab(owner_tab)
@@ -299,6 +300,10 @@ return {
     activate_tab(member_tab)
     if not member_ready:
         raise RuntimeError("member encrypted readiness missing after owner synchronization: " + js("document.body.innerText.slice(0,700)"))
+    member_ready_seconds = time.monotonic() - member_wait_started
+    if body_has("重试连接"):
+        raise RuntimeError("member reached readiness only after a bounded retry error remained visible; this run is not a zero-retry proof")
+    emit("member-ready-no-retry", "approved member reached encrypted readiness through owner synchronization without the driver using 重试连接", seconds=round(member_ready_seconds, 3), manualRetryClicks=0)
     member_text = "parlor-member-check-" + token_run
     send_and_wait(member_text, "member")
     emit("member-message", "approved member joined XMTP and sent a browser message")
@@ -309,6 +314,7 @@ return {
     observer_tab = register_invited(observer_invite, observer_user, "Wave6B Viewer")
     unlock_current_user("viewer")
     viewer_state = False
+    viewer_wait_started = time.monotonic()
     for _cycle in range(8):
         switch_tab(owner_tab)
         activate_tab(owner_tab)
@@ -320,6 +326,10 @@ return {
     activate_tab(observer_tab)
     if not viewer_state:
         raise RuntimeError("viewer encrypted readiness missing after owner synchronization: " + js("document.body.innerText.slice(0,700)"))
+    viewer_ready_seconds = time.monotonic() - viewer_wait_started
+    if body_has("重试连接"):
+        raise RuntimeError("viewer reached readiness only after a bounded retry error remained visible; this run is not a zero-retry proof")
+    emit("viewer-ready-no-retry", "observer reached encrypted readiness through owner synchronization without the driver using 重试连接", seconds=round(viewer_ready_seconds, 3), manualRetryClicks=0)
     if not body_has("当前为只读观察者模式"):
         raise RuntimeError("viewer composer was not replaced by read-only notice")
     viewer_live_text = member_text + "-after-viewer-join"

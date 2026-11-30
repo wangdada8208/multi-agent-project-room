@@ -6,7 +6,7 @@ An owner pairs a computer, joins a detected local Agent seat to a room, lets the
 
 - `helper-pair` links the verification account to a disposable helper on fixed loopback port 8790.
 - `pairing-recovery` verifies countdown, elapsed wait, manual recheck, expiry/regeneration, and the 75-second troubleshooting card.
-- `helper-intro-demo` requires the rebuilt monochrome `HelperIntroDemo` inside the pairing guide: step controls **1 发现 / 2 配对 / 3 协作**, plain-language copy with no engineering jargon, no vendored stageshow DOM, and a reduced-motion path that directly renders the final collaboration state.
+- `helper-intro-demo` requires the rebuilt monochrome `HelperIntroDemo` inside the pairing guide: step controls **1 发现 / 2 配对 / 3 协作**, plain-language copy with no engineering jargon, no vendored stageshow DOM, desktop step/play controls at least 40px square, and a reduced-motion path that directly renders the final collaboration state. Its jargon scanner uses ASCII word boundaries for `Hub`, so `GitHub` is allowed while standalone `Hub`, `Hub API`, and lowercase `hub` still fail.
 - `helper-join` creates a seat through the browser ticket path and confirms real encrypted-message membership, not only process status.
 - `mcp-read` inspects status, room, inbox, wait/peek, and acknowledgement.
 - `mcp-watch` receives summaries without invoking an Agent engine.
