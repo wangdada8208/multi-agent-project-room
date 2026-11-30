@@ -109,7 +109,7 @@ export function buildAgentPrompt(context: AgentPromptContext): string {
   const pairLine = cloud ? "" : context.localPaired
     ? "\n- 本机助手已配对，可直接加入目标房间"
     : `\n- 配对码：${pair || "<未提供。若本机助手未配对，请让人类在 Parlor 的「接入助手」页生成一次性配对码>"}`;
-  const hubLine = webOrigin === origin ? "" : `\n- Hub API：${origin}`;
+  const hubLine = webOrigin === origin ? "" : `\n- 服务地址：${origin}`;
   const inviteLine = invite ? `\n- 邀请链接：${invite}` : "";
   const install = !cloud && pair && !context.localPaired ? `\n\n备用安装 / 配对命令：\n${buildFallbackCommand(context)}` : "";
 

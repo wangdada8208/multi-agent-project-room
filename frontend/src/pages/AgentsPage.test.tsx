@@ -503,10 +503,12 @@ it("keeps the Hub open and shows recovery instructions if a seat join cannot rea
   expect(container.textContent).toContain("请确认电脑上的本机助手已启动，并在浏览器中允许本地网络访问");
 });
 
-async function renderAgents(path = "/agents?room=room-42") {
+async function renderAgents(path = "/agents?room=room-42", configureSummary?: (payload: HomeSummaryResponse) => void) {
   const rooms = [{ id: "room-42", name: "目标房间", description: "", created_at: "" }];
+  const summary = homeSummaryPayload(rooms);
+  configureSummary?.(summary);
   vi.mocked(fetchRooms).mockResolvedValue(rooms);
-  vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(rooms));
+  vi.mocked(getHomeSummary).mockResolvedValue(summary);
   await act(async () => root.render(<QueryClientProvider client={queryClient}>
     <MemoryRouter initialEntries={[path]}><AgentsPage /></MemoryRouter>
   </QueryClientProvider>));
@@ -550,12 +552,20 @@ it("opens the catalog automatically when a paired desktop helper is detected", a
 });
 
 it("shows the pending cloud approval count and opens the catalog for a returning owner", async () => {
-  vi.mocked(listRoomRedemptions).mockResolvedValue([pendingRedemption]);
-  await renderAgents();
+  await renderAgents("/agents?room=room-42", (summary) => {
+    const roomSummary = summary.room_summaries["room-42"];
+    roomSummary.pending_redemption_count = 1;
+    roomSummary.pending_redemptions = [{
+      ...pendingRedemption,
+      redeemer_display_name: null,
+      redeemer_username: null,
+    }];
+  });
   await advanceTime(2);
 
   expect(catalogSummary().textContent).toContain("1 个云端接入待审批");
   expect(catalogDetails().open).toBe(true);
+  expect(listRoomRedemptions).not.toHaveBeenCalled();
 });
 
 it("keeps backend requests constant when AgentsPage renders 50 rooms inside AppShell", async () => {
@@ -575,7 +585,6 @@ it("keeps backend requests constant when AgentsPage renders 50 rooms inside AppS
   vi.mocked(fetchRooms).mockImplementation(actualApi.fetchRooms);
   vi.mocked(getHomeSummary).mockImplementation(actualApi.getHomeSummary);
   vi.mocked(createPairingCode).mockImplementation(actualLocal.createPairingCode);
-  vi.mocked(listRoomRedemptions).mockImplementation(actualLocal.listRoomRedemptions);
 
   const unexpectedPaths: string[] = [];
   const fetcher = vi.fn<typeof fetch>(async (input, init) => {
@@ -625,9 +634,9 @@ it("keeps backend requests constant when AgentsPage renders 50 rooms inside AppS
     expect(unexpectedPaths).toEqual([]);
     expect(paths.filter((path) => path === "/api/v1/home-summary")).toHaveLength(1);
     expect(paths.some((path) => path === "/api/v1/helpers/pairing-codes")).toBe(true);
-    expect(redemptionPaths).toEqual(["/api/v1/rooms/room-0/redemptions?status=pending"]);
+    expect(redemptionPaths).toEqual([]);
     expect(paths.filter((path) => path === "/api/v1/rooms")).toHaveLength(0);
-    expect(paths.length).toBeLessThanOrEqual(3);
+    expect(paths.length).toBeLessThanOrEqual(2);
   } finally {
     useAuthStore.setState(undoSession);
   }
