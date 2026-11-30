@@ -9,21 +9,40 @@ import {
   unlockOrCreateInboxKey,
   xmtpIdentityErrorMessage,
 } from "../lib/xmtpLocalIdentity";
+import {
+  isXmtpUnlockHandoff,
+  type XmtpUnlockHandoff,
+  type XmtpUnlockHandoffResult,
+} from "../lib/xmtpUnlockSession";
 import { Button } from "./ui/Button";
 
-type UnlockStage = "unlocking" | "syncing";
+type UnlockStage = "unlocking" | "connecting" | "syncing";
+type UnlockWorkState =
+  | { kind: "idle" }
+  | { kind: "working"; stage: UnlockStage; offerRecovery: boolean }
+  | { kind: "failed"; stage: UnlockStage; message: string };
+
+type UnlockHandoffWait =
+  | { kind: "settled"; result: XmtpUnlockHandoffResult }
+  | { kind: "timeout" };
 
 const RESET_CONFIRMATION_WORD = "重设";
 
 const UNLOCK_STAGES: Array<{ id: UnlockStage; label: string }> = [
-  { id: "unlocking", label: "正在解开" },
+  { id: "unlocking", label: "正在解开本机锁" },
+  { id: "connecting", label: "正在连接加密通道" },
   { id: "syncing", label: "正在把错过的消息带到这台设备" },
 ];
 
 const KEEP_UNLOCKED_HELP = "已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。";
 const MEMORY_ONLY_HELP = "不勾选：刷新页面或关闭标签页后需要重新输入口令。";
 const LOCAL_UNLOCK_TIMEOUT_MS = 3_000;
-const LOCAL_UNLOCK_TIMEOUT_MESSAGE = "这台浏览器处理口令超时。已保存的加密内容还在。请再试一次；如果多次失败，刷新页面后再试。";
+const HANDOFF_RECOVERY_HINT_MS = 8_000;
+const HANDOFF_TIMEOUT_MS = 10_000;
+const LOCAL_UNLOCK_TIMEOUT_MESSAGE = "这台浏览器处理口令超时。已保存的加密内容还在。请重新尝试，或取消并返回锁屏。";
+const HANDOFF_TIMEOUT_MESSAGE = "这次连接没有及时完成。你的口令和已加密的草稿还在。可以重新尝试，或取消并返回锁屏。";
+const HANDOFF_FAILURE_MESSAGE = "这次连接没有完成。你的口令和已加密的草稿还在。可以重新尝试，或取消并返回锁屏。";
+const UNLOCK_CANCELLED_MESSAGE = "已取消。口令仍只留在这台设备；要进入房间，请再次解锁。";
 
 class LocalUnlockTimeoutError extends Error {
   constructor() {
@@ -49,10 +68,24 @@ type UnlockAttempt = {
   settled: boolean;
 };
 
-function nextPaint(): Promise<void> {
+function waitForUnlockHandoff(handoff: XmtpUnlockHandoff, onSlow: () => void): Promise<UnlockHandoffWait> {
   return new Promise((resolve) => {
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
-    else setTimeout(resolve, 20);
+    let finished = false;
+    const slowTimer = window.setTimeout(() => {
+      if (!finished) onSlow();
+    }, HANDOFF_RECOVERY_HINT_MS);
+    const timeoutTimer = window.setTimeout(() => finish({ kind: "timeout" }), HANDOFF_TIMEOUT_MS);
+    function finish(result: UnlockHandoffWait) {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(slowTimer);
+      window.clearTimeout(timeoutTimer);
+      resolve(result);
+    }
+    handoff.done.then(
+      (result) => finish({ kind: "settled", result }),
+      () => finish({ kind: "settled", result: { kind: "failed", message: HANDOFF_FAILURE_MESSAGE } }),
+    );
   });
 }
 
@@ -68,7 +101,7 @@ function hasEncryptedDraftCiphertext(): boolean {
 }
 
 export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unlockOrCreateInboxKey }: {
-  onUnlock: (key: string) => void;
+  onUnlock: (key: string) => void | XmtpUnlockHandoff;
   prewarm?: () => Promise<void>;
   unlock?: (password: string) => Promise<string>;
 }) {
@@ -79,15 +112,20 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
   const [keepUnlocked, setKeepUnlocked] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [resetConfirmation, setResetConfirmation] = useState("");
-  const [pending, setPending] = useState(false);
+  const [workState, setWorkState] = useState<UnlockWorkState>({ kind: "idle" });
   const [error, setError] = useState("");
-  const [stage, setStage] = useState<UnlockStage | null>(null);
+  const [notice, setNotice] = useState("");
   const [draftPreserved] = useState(() => hasEncryptedDraftCiphertext());
   const creating = !vaultExists;
   const migrating = creating && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
+  const pending = workState.kind === "working";
+  const failureMessage = workState.kind === "failed" ? workState.message : "";
+  const showRecoveryActions = (workState.kind === "working" && workState.offerRecovery) || workState.kind === "failed";
 
   const prewarmStarted = useRef(false);
   const unlockAttempt = useRef<UnlockAttempt | null>(null);
+  const attemptSequence = useRef(0);
+  const activeHandoffCancel = useRef<(() => void) | null>(null);
   const startPrewarm = useCallback(() => {
     if (prewarmStarted.current) return;
     prewarmStarted.current = true;
@@ -115,6 +153,12 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
     };
   }, [startPrewarm]);
 
+  useEffect(() => () => {
+    attemptSequence.current += 1;
+    activeHandoffCancel.current?.();
+    activeHandoffCancel.current = null;
+  }, []);
+
   function beginUnlockAttempt(secret: string): Promise<string> {
     const existing = unlockAttempt.current;
     if (existing && !existing.settled) return existing.promise;
@@ -130,8 +174,83 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
     return attempt.promise;
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function performUnlock() {
+    const attemptId = attemptSequence.current + 1;
+    attemptSequence.current = attemptId;
+    const isCurrent = () => attemptSequence.current === attemptId;
+    let handoffStarted = false;
+    setNotice("");
+    setError("");
+    setWorkState({ kind: "working", stage: "unlocking", offerRecovery: false });
+    startPrewarm();
+    try {
+      await Promise.resolve();
+      const key = await withLocalUnlockTimeout(beginUnlockAttempt(password));
+      if (!isCurrent()) return;
+      rememberUnlockedXmtpKey(key, keepUnlocked);
+      setWorkState({ kind: "working", stage: "connecting", offerRecovery: false });
+      handoffStarted = true;
+      const handoff = onUnlock(key);
+      if (!isCurrent()) return;
+      if (!isXmtpUnlockHandoff(handoff)) {
+        setPassword("");
+        setConfirmation("");
+        setWorkState({ kind: "idle" });
+        return;
+      }
+
+      let handoffStage: UnlockStage = "connecting";
+      activeHandoffCancel.current = handoff.cancel;
+      const unsubscribe = handoff.subscribeStage((stage) => {
+        handoffStage = stage;
+        if (!isCurrent()) return;
+        setWorkState((current) => current.kind === "working" ? { ...current, stage } : current);
+      });
+      const wait = await waitForUnlockHandoff(handoff, () => {
+        if (!isCurrent()) return;
+        setWorkState((current) => current.kind === "working" ? { ...current, offerRecovery: true } : current);
+      });
+      unsubscribe();
+      activeHandoffCancel.current = null;
+      if (!isCurrent()) return;
+
+      if (wait.kind === "timeout") {
+        handoff.cancel();
+        setWorkState({ kind: "failed", stage: handoffStage, message: HANDOFF_TIMEOUT_MESSAGE });
+        return;
+      }
+      if (wait.result.kind === "ready") {
+        setPassword("");
+        setConfirmation("");
+        setWorkState({ kind: "idle" });
+        return;
+      }
+      if (wait.result.kind === "cancelled") {
+        setWorkState({ kind: "idle" });
+        setNotice(UNLOCK_CANCELLED_MESSAGE);
+        return;
+      }
+      setWorkState({ kind: "failed", stage: handoffStage, message: HANDOFF_FAILURE_MESSAGE });
+    } catch (err) {
+      if (!isCurrent()) return;
+      activeHandoffCancel.current?.();
+      activeHandoffCancel.current = null;
+      if (err instanceof LocalUnlockTimeoutError) {
+        setWorkState({ kind: "failed", stage: "unlocking", message: LOCAL_UNLOCK_TIMEOUT_MESSAGE });
+        return;
+      }
+      if (handoffStarted) {
+        setWorkState({ kind: "failed", stage: "connecting", message: HANDOFF_FAILURE_MESSAGE });
+        return;
+      }
+      setError(xmtpIdentityErrorMessage(err));
+      setWorkState({ kind: "idle" });
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     if (creating && password.length < 10) {
       setError("新口令至少需要 10 个字符");
       return;
@@ -140,25 +259,22 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
       setError("两次输入的口令不一致，请重新输入");
       return;
     }
-    setPending(true);
+    void performUnlock();
+  }
+
+  function retryUnlock() {
+    activeHandoffCancel.current?.();
+    activeHandoffCancel.current = null;
+    void performUnlock();
+  }
+
+  function cancelUnlock() {
+    attemptSequence.current += 1;
+    activeHandoffCancel.current?.();
+    activeHandoffCancel.current = null;
     setError("");
-    setStage("unlocking");
-    startPrewarm();
-    try {
-      await Promise.resolve();
-      const key = await withLocalUnlockTimeout(beginUnlockAttempt(password));
-      rememberUnlockedXmtpKey(key, keepUnlocked);
-      setStage("syncing");
-      await nextPaint();
-      setPassword("");
-      setConfirmation("");
-      onUnlock(key);
-    } catch (err) {
-      setError(err instanceof LocalUnlockTimeoutError ? LOCAL_UNLOCK_TIMEOUT_MESSAGE : xmtpIdentityErrorMessage(err));
-    } finally {
-      setPending(false);
-      setStage(null);
-    }
+    setWorkState({ kind: "idle" });
+    setNotice(UNLOCK_CANCELLED_MESSAGE);
   }
 
   function cancelReset() {
@@ -178,6 +294,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
   }
 
   const passwordType = showPassword ? "text" : "password";
+  const activeStage = workState.kind === "working" ? workState.stage : null;
+  const visibleError = error || failureMessage;
 
   return (
     <div className="card unlock-card">
@@ -257,11 +375,11 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
         </label>
         <p className="unlock-help">{keepUnlocked ? KEEP_UNLOCKED_HELP : MEMORY_ONLY_HELP}</p>
 
-        {pending && stage && (
+        {workState.kind === "working" && activeStage && (
           <ol className="unlock-progress" aria-live="polite">
             {UNLOCK_STAGES.map((item) => {
-              const current = item.id === stage;
-              const done = UNLOCK_STAGES.findIndex((candidate) => candidate.id === item.id) < UNLOCK_STAGES.findIndex((candidate) => candidate.id === stage);
+              const current = item.id === activeStage;
+              const done = UNLOCK_STAGES.findIndex((candidate) => candidate.id === item.id) < UNLOCK_STAGES.findIndex((candidate) => candidate.id === activeStage);
               return (
                 <li key={item.id} aria-current={current ? "step" : undefined} className={done ? "unlock-progress__done" : current ? "unlock-progress__current" : undefined}>
                   {done ? "✓ " : current ? "● " : "○ "}{item.label}
@@ -271,10 +389,21 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
           </ol>
         )}
 
-        {error && (
+        {visibleError && (
           <p className="error-text" role="alert">
-            {error}
+            {visibleError}
           </p>
+        )}
+        {notice && !visibleError && (
+          <p className="unlock-desc" role="status">
+            {notice}
+          </p>
+        )}
+        {showRecoveryActions && (
+          <div className="ui-confirm__actions">
+            <Button variant="secondary" size="sm" onClick={retryUnlock}>重新尝试</Button>
+            <Button variant="ghost" size="sm" onClick={cancelUnlock}>取消并返回锁屏</Button>
+          </div>
         )}
 
         {!creating && !confirmingReset && (
@@ -316,7 +445,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unl
         )}
 
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? (stage ? UNLOCK_STAGES.find((item) => item.id === stage)?.label : creating ? "正在保存…" : "正在解锁…") : creating ? "保存并进入" : "解锁"}
+          {pending ? (activeStage ? UNLOCK_STAGES.find((item) => item.id === activeStage)?.label : creating ? "正在保存…" : "正在解锁…") : creating ? "保存并进入" : "解锁"}
         </button>
       </form>
     </div>
