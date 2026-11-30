@@ -1,0 +1,22 @@
+.wb-decision-card .wb-decision-card__eyebrow {
+  color: var(--text-2);
+}
+
+.wb-decision-card .wb-decision-card__copy p,
+.wb-decision-card .wb-decision-card__waiting {
+  color: var(--text-2);
+}
+
+.wb-decision-card .wb-decision-card__copy small {
+  color: var(--text-2);
+}
+
+.wb-decision-card .wb-decision-card__actions .ui-button {
+  min-height: 40px;
+}
+
+@media (max-width: 767px) {
+  .wb-decision-card .wb-decision-card__actions .ui-button {
+    min-height: 44px;
+  }
+}
