@@ -1,0 +1,27 @@
+.wb-setup-page button,
+.wb-setup-page summary,
+.wb-setup-page select,
+.wb-setup-page input,
+.wb-setup-page textarea {
+  min-height: 40px;
+}
+
+.wb-setup-page a[href] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+@media (max-width: 767px) {
+  .wb-setup-page button,
+  .wb-setup-page summary,
+  .wb-setup-page select,
+  .wb-setup-page input,
+  .wb-setup-page textarea {
+    min-height: 44px;
+  }
+
+  .wb-setup-page a[href] {
+    min-height: 44px;
+  }
+}

@@ -63,6 +63,7 @@ describe("AgentPromptSetupPicker", () => {
       expect(prompt).toContain("Parlor 站点：https://parlor.example");
       expect(prompt).toContain("目标房间：发布冲刺（room-42）");
       expect(prompt).toContain("配对码：mpc_test_code");
+      expect(prompt).not.toContain("Hub API");
       expect(prompt).toContain("https://parlor.example/prompts/claude-code.md");
       expect(prompt).toContain("https://parlor.example/agents/skill.md");
 

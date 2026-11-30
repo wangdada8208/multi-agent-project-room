@@ -153,7 +153,7 @@
 
 .agent-prompt-setup__detail-head .copy-btn {
   flex: none;
-  min-height: 34px;
+  min-height: 40px;
   padding-inline: var(--s-3);
   color: var(--accent-fg);
   background: var(--accent);
@@ -304,5 +304,32 @@
   .agent-prompt-setup__next-step {
     animation: none;
     transition: none;
+  }
+}
+
+.agent-prompt-setup .copy-btn {
+  min-height: 40px;
+}
+
+.agent-prompt-setup details > summary {
+  min-height: 40px;
+  padding-block: 9px;
+}
+
+.agent-prompt-setup__doclinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+@media (max-width: 767px) {
+  .agent-prompt-setup .copy-btn,
+  .agent-prompt-setup details > summary,
+  .agent-prompt-setup__doclinks a {
+    min-height: 44px;
+  }
+
+  .agent-prompt-setup details > summary {
+    padding-block: 11px;
   }
 }
