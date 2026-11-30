@@ -103,6 +103,9 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
   const binding = useRef(false);
   const lockVersion = useRef(0);
   const connectionDeadline = useRef<XmtpDeadline | null>(null);
+  const stateRef = useRef(state);
+  const clientRef = useRef<RoomXmtpClient | null>(null);
+  const groupIdRef = useRef(groupId);
   const autoBindAttempt = useRef<{ roomId: string; client: RoomXmtpClient } | null>(null);
   const [bindingGroup, setBindingGroup] = useState(false);
 
@@ -111,6 +114,29 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     const restored = currentUnlockedXmtpKey();
     if (restored) setKeyState(restored);
   }, [enabled, key]);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
+    clientRef.current = client;
+  }, [client]);
+
+  useEffect(() => {
+    groupIdRef.current = groupId;
+  }, [groupId]);
+
+  const armConnectionDeadline = (deadline: XmtpDeadline) => {
+    const remaining = deadline.remainingMs();
+    if (remaining <= 0) return;
+    window.setTimeout(() => {
+      if (connectionDeadline.current !== deadline || stateRef.current.kind !== "connecting") return;
+      const activeClient = clientRef.current;
+      if (activeClient) closeXmtpClientOnce(activeClient);
+      dispatch({ type: "failed", message: connectionFailureMessage(Boolean(groupIdRef.current), true), reason: "connect" });
+    }, Math.max(1, Math.ceil(remaining)));
+  };
 
   const setUnlockedKey = useCallback((nextKey: string) => {
     setUnlockedXmtpKey(nextKey);
@@ -140,6 +166,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     let opened: RoomXmtpClient | undefined;
     const deadline = createXmtpDeadline();
     connectionDeadline.current = deadline;
+    armConnectionDeadline(deadline);
     dispatch({ type: "connect" });
     const creationTimeout = Math.min(XMTP_CLIENT_CREATE_TIMEOUT_MS, Math.max(1, Math.ceil(deadline.remainingMs())));
     const creation = createLocalXmtpClientTask(key, creationTimeout, createLocalXmtpClient);
@@ -183,6 +210,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
       const deadline = createXmtpDeadline();
       connectionDeadline.current = deadline;
       rememberXmtpClientDeadline(client, deadline);
+      armConnectionDeadline(deadline);
     }
     dispatch({ type: "connect" });
     setListenRetry((n) => n + 1);
@@ -203,6 +231,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     if (freshBudget || !deadline) {
       deadline = createXmtpDeadline();
       connectionDeadline.current = deadline;
+      armConnectionDeadline(deadline);
     }
     rememberXmtpClientDeadline(client, deadline);
     binding.current = true;

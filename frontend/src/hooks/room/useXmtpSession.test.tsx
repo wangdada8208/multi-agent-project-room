@@ -605,4 +605,33 @@ describe("useXmtpSession", () => {
     expect(message).toContain("重试连接");
   });
 
+
+  it("falls back to a bounded error if no connecting phase starts", async () => {
+    vi.useFakeTimers();
+    const client = { close: vi.fn() };
+    mocks.createClient.mockImplementation(async () => client);
+    rememberUnlockedXmtpKey(key, true);
+
+    await act(async () => root.render(<Probe roomId="room" groupId="group" enabled refreshRoom={vi.fn(async () => undefined)} />));
+    for (let index = 0; index < 5; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    expect(latest.xmtpClient).toBe(client);
+    expect(latest.session.kind).toBe("connecting");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_999);
+    });
+    expect(latest.session.kind).toBe("connecting");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(latest.session).toMatchObject({ kind: "error", reason: "connect" });
+    expect(client.close).toHaveBeenCalledTimes(1);
+    const message = latest.session.kind === "error" ? latest.session.message : "";
+    expect(message).toContain("重试连接");
+  });
+
 });
