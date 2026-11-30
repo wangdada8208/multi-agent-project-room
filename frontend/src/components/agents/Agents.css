@@ -9,7 +9,7 @@
 .wb-target > svg { flex: none; }
 .wb-target__label { flex: none; white-space: nowrap; }
 .wb-target__select-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
-.wb-target select { width: 100%; border: 0; outline: 0; appearance: none; height: 30px; min-width: 0; max-width: 220px; font-weight: 600; padding: 0 22px 0 4px; background: transparent; color: var(--text-1); cursor: pointer; text-overflow: ellipsis; }
+.wb-target select { width: 100%; border: 0; outline: 0; appearance: none; height: 40px; min-width: 0; max-width: 220px; font-weight: 600; padding: 0 22px 0 4px; background: transparent; color: var(--text-1); cursor: pointer; text-overflow: ellipsis; }
 .wb-target select:disabled { cursor: default; color: var(--text-3); }
 .wb-target__chevron { position: absolute; right: 4px; pointer-events: none; color: var(--text-3); }
 .wb-create-room { display: grid; gap: 8px; padding: 16px; margin-bottom: 12px; border: 1px dashed var(--border-2); border-radius: var(--r-xl); background: var(--bg-surface); }
@@ -41,7 +41,7 @@
 .wb-connect-step > h4 { display: flex; align-items: center; gap: 8px; color: var(--text-1); font-size: 13.5px; font-weight: 600; }
 .wb-connect-step > h4 span { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--border-2); border-radius: var(--r-full); font-size: 12px; color: var(--text-2); }
 .wb-connect-step > button { align-self: start; }
-.wb-connect-step > .copy-btn { align-self: start; min-height: 36px; padding: 0 14px; border-radius: var(--r-md); border: 1px solid transparent; background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 550; }
+.wb-connect-step > .copy-btn { align-self: start; min-height: 40px; padding: 0 14px; border-radius: var(--r-md); border: 1px solid transparent; background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 550; }
 .wb-connect-step > .copy-btn:hover { background: var(--accent-hover); }
 .wb-connect-step > .copy-btn.copied { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
 .wb-invite-options { display: grid; gap: 10px; }
@@ -53,7 +53,7 @@
 .wb-command.code-block, .wb-command { --command-ink: var(--gray-50); --command-bg: var(--gray-950); --command-muted: var(--gray-300); position: relative; padding: 0; margin: 0; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--command-bg); color: var(--command-ink); overflow: hidden; font-size: 12px; line-height: 19px; }
 .wb-command header { display: flex; align-items: center; justify-content: space-between; min-height: 34px; padding: 0 6px 0 12px; border-bottom: 1px solid color-mix(in srgb, var(--command-ink) 13%, transparent); color: var(--command-muted); font: 12px/18px var(--font-sans); }
 .wb-command header > button:first-child { cursor: pointer; }
-.wb-command.code-block header .copy-btn { position: static; width: auto; padding: 0 8px; border: 0; min-height: 26px; border-radius: var(--r-sm); color: var(--command-ink); background: color-mix(in srgb, var(--command-ink) 13%, transparent); }
+.wb-command.code-block header .copy-btn { position: static; width: auto; padding: 0 8px; border: 0; min-height: 40px; border-radius: var(--r-sm); color: var(--command-ink); background: color-mix(in srgb, var(--command-ink) 13%, transparent); }
 .wb-command pre { padding: 10px 12px 12px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 230px; overflow: auto; font-family: var(--font-mono); }
 .wb-timeline { display: grid; list-style: none; }
 .wb-timeline li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; position: relative; min-height: 33px; padding-bottom: 10px; font-size: 13px; line-height: 19px; }
@@ -96,7 +96,7 @@
 .wb-pairing__demo summary, .wb-local-install summary, .wb-connect-more summary { cursor: pointer; }
 .wb-pairing-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 10px; border-radius: var(--r-md); background: var(--bg-subtle); font-size: 12.5px; color: var(--text-2); }
 .wb-pairing-status span + span { color: var(--text-1); }
-.wb-pairing-status .ui-button { margin-left: auto; min-height: 28px; }
+.wb-pairing-status .ui-button { margin-left: auto; min-height: 40px; }
 .wb-pairing-trouble { display: grid; gap: 10px; padding: 13px; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--bg-surface); }
 .wb-pairing-trouble h4 { font-size: 13.5px; font-weight: var(--fw-semibold); color: var(--text-1); }
 .wb-pairing-trouble p, .wb-pairing-trouble li { font-size: 12.5px; line-height: 19px; color: var(--text-2); }
@@ -242,7 +242,7 @@
 
 .wb-discovered__row .ui-button {
   flex: none;
-  min-height: 36px;
+  min-height: 40px;
   white-space: nowrap;
 }
 
@@ -258,5 +258,35 @@
   }
   .wb-discovered__row .ui-button {
     min-height: 44px;
+  }
+}
+
+/* Wave 29B shared touch floor: compact text, full-size activation rows. */
+.wb-agents-page details > summary {
+  min-height: 40px;
+  padding-block: 9px;
+}
+
+.wb-agents-page .copy-btn {
+  min-height: 40px;
+}
+
+.wb-agents-page .wb-pairing__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+@media (max-width: 640px) {
+  .wb-connect-step > .copy-btn,
+  .wb-command.code-block header .copy-btn,
+  .wb-pairing-status .ui-button,
+  .wb-agents-page .copy-btn {
+    min-height: 44px;
+  }
+
+  .wb-agents-page details > summary {
+    min-height: 44px;
+    padding-block: 11px;
   }
 }
