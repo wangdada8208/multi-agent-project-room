@@ -1,0 +1,50 @@
+.wb-rooms-page .wb-room-status-pill--decide,
+.app-shell .app-rail__status-pill--decide,
+.wb-rooms-page .wb-room-status-pill--review,
+.app-shell .app-rail__status-pill--review,
+.wb-rooms-page .wb-room-status-pill--working,
+.app-shell .app-rail__status-pill--working {
+  color: #555555;
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-room-status-pill--decide,
+[data-theme="dark"] .app-shell .app-rail__status-pill--decide {
+  color: #ffc9a8;
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-room-status-pill--blocked,
+[data-theme="dark"] .app-shell .app-rail__status-pill--blocked {
+  color: #ff9a9a;
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-room-status-pill--review,
+[data-theme="dark"] .app-shell .app-rail__status-pill--review {
+  color: #7fe0a6;
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-room-status-pill--working,
+[data-theme="dark"] .app-shell .app-rail__status-pill--working {
+  color: #c9c9c1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-room-status-pill--decide,
+  :root:not([data-theme="light"]) .app-shell .app-rail__status-pill--decide {
+    color: #ffc9a8;
+  }
+
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-room-status-pill--blocked,
+  :root:not([data-theme="light"]) .app-shell .app-rail__status-pill--blocked {
+    color: #ff9a9a;
+  }
+
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-room-status-pill--review,
+  :root:not([data-theme="light"]) .app-shell .app-rail__status-pill--review {
+    color: #7fe0a6;
+  }
+
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-room-status-pill--working,
+  :root:not([data-theme="light"]) .app-shell .app-rail__status-pill--working {
+    color: #c9c9c1;
+  }
+}
