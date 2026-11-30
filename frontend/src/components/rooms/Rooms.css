@@ -1666,7 +1666,6 @@
   }
 }
 
-/* Wave 29B: readable inactive onboarding numbers in both color schemes. */
 .wb-onb-progress__step:not(.wb-onb-progress__step--active):not(.wb-onb-progress__step--done) .wb-onb-progress__index {
   color: color-mix(in srgb, var(--text-2) 80%, var(--text-1));
 }
@@ -1681,7 +1680,6 @@
   }
 }
 
-/* Wave 29B mobile floor and bottom-sheet ergonomics. */
 @media (max-width: 640px) {
   .wb-rooms-search__input,
   .wb-onb-invite__input,
