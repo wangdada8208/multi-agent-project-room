@@ -18,8 +18,6 @@ export const LEGACY_STORAGE_KEY = "mapr-xmtp-inbox-key";
 export const VAULT_STORAGE_KEY = "mapr-xmtp-vault";
 export const DEFAULT_PBKDF2_ITERATIONS = 310000;
 export const XMTP_NETWORK_ERROR_MESSAGE = "暂时连不上加密网络，请稍后重试。";
-export const XMTP_RECOVERY_ERROR_MESSAGE = "加密连接没有及时恢复。请点“重试连接”。如果仍失败，点右上角加密标志，选择“立即锁定”后重新输入口令。";
-export const XMTP_BIND_ERROR_MESSAGE = "暂时无法开启端到端加密，请稍后重试。";
 export const XMTP_CLIENT_CREATE_TIMEOUT_MS = 15_000;
 
 const identityErrorMessages = {
@@ -54,12 +52,6 @@ export interface EncryptedKeyVault {
   iv: string;
   ciphertext: string;
   iterations: number;
-}
-
-export function hubSafeIdentity(input: { privateKey: string; address: string }): {
-  address: string;
-} {
-  return { address: input.address };
 }
 
 export async function unlockOrCreateInboxKey(
@@ -375,17 +367,6 @@ export function resetLocalXmtpIdentity(
   storage?.removeItem(VAULT_STORAGE_KEY);
   storage?.removeItem(LEGACY_STORAGE_KEY);
   lockXmtpIdentity();
-}
-
-/** 已解锁身份的以太坊地址；未解锁或密钥损坏时返回 null。 */
-export function unlockedXmtpAddress(): string | null {
-  const privateKey = currentUnlockedXmtpKey();
-  if (!privateKey) return null;
-  try {
-    return inboxAddress(privateKey);
-  } catch {
-    return null;
-  }
 }
 
 /**

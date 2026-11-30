@@ -135,12 +135,6 @@ export function extractComposerCommand(input: string): ComposerCommandMatch | nu
   return null;
 }
 
-export function parseComposerCommand(input: string): ComposerCommand {
-  const match = extractComposerCommand(input);
-  if (match) return match.command;
-  return { type: "send", text: input, intent: "chat", recipients: [] };
-}
-
 export function isStandaloneComposerCommand(input: string, match: ComposerCommandMatch): boolean {
   return !input.slice(0, match.start).trim() && !input.slice(match.end).trim();
 }

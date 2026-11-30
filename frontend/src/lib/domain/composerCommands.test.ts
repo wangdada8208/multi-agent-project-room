@@ -3,65 +3,17 @@ import {
   extractComposerCommand,
   filterComposerCommandActions,
   isStandaloneComposerCommand,
-  parseComposerCommand,
   removeComposerCommandLine,
   parseComposerActionQuery,
   serializeComposerSubmission,
 } from "./composerCommands";
 
-describe("parseComposerCommand", () => {
-  it("parses a todo with optional assignee at the start of input", () => {
-    expect(parseComposerCommand("/待办 记住还要确认价格")).toEqual({
-      type: "checklist.add",
-      title: "记住还要确认价格",
-    });
-    expect(parseComposerCommand("/待办 @小林 确认价格")).toEqual({
-      type: "checklist.add",
-      title: "确认价格",
-      assignee: "小林",
-    });
-  });
-
-  it("keeps an empty todo explicit so the caller can focus the checklist instead of saving nothing", () => {
-    expect(parseComposerCommand("/待办")).toEqual({ type: "checklist.add", title: "" });
-  });
-
-  it("parses room search with and without a query", () => {
-    expect(parseComposerCommand("/搜索 价格")).toEqual({ type: "room.search", query: "价格" });
-    expect(parseComposerCommand("/搜索")).toEqual({ type: "room.search" });
-  });
-
-  it("parses invite lock and handoff only as exact actions", () => {
-    expect(parseComposerCommand("/邀请")).toEqual({ type: "room.invite" });
-    expect(parseComposerCommand("/锁定")).toEqual({ type: "room.lock" });
-    expect(parseComposerCommand("/交办")).toEqual({ type: "intent.handoff" });
-    expect(parseComposerCommand("/锁定 现在")).toEqual({
-      type: "send",
-      text: "/锁定 现在",
-      intent: "chat",
-      recipients: [],
-    });
-  });
-
-  it("never swallows unknown actions URLs dates or ordinary slashes", () => {
-    for (const text of [
-      "/foo 不要丢",
-      "请看 https://example.com/a/b",
-      "2026/11/30 前确认",
-      "这句话里有/斜线",
-      "请 /锁定 一下",
-      "/未知\n第二行",
-    ]) {
-      expect(parseComposerCommand(text)).toEqual({ type: "send", text, intent: "chat", recipients: [] });
-    }
-  });
-
+describe("extractComposerCommand", () => {
   it("recognizes a known action at a new line while marking mixed input as not standalone", () => {
     const input = "先保留这段草稿\n/锁定";
     const match = extractComposerCommand(input);
     expect(match?.command).toEqual({ type: "room.lock" });
     expect(match && isStandaloneComposerCommand(input, match)).toBe(false);
-    expect(parseComposerCommand(input)).toEqual({ type: "room.lock" });
   });
 
   it("treats whitespace around one command as standalone", () => {

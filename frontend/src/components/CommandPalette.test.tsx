@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HomePendingRedemption, HomeRoomSummary, HomeSummaryResponse, HomeSummaryRoom } from "../lib/api";
 import type { SeatView } from "../hubContracts.generated";
 import type { Room } from "../types/chat";
-import { CommandPalette, ShortcutHelp } from "./CommandPalette";
+import { CommandPalette } from "./CommandPalette";
 
 const fallbackRooms: Room[] = [
   { id: "legacy-room", name: "旧入口房间", description: "只在没有缓存时兜底", created_at: "2026-11-28T00:00:00Z" },
@@ -345,28 +345,5 @@ describe("CommandPalette", () => {
     expect(host.textContent).toContain("没有找到匹配操作");
     await press("Escape");
     expect(onClose).toHaveBeenCalled();
-  });
-});
-
-describe("ShortcutHelp", () => {
-  it("lists exactly the five shortcuts that really work", () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
-    act(() => root.render(<ShortcutHelp open onClose={() => undefined} />));
-
-    const items = [...host.querySelectorAll("li")];
-    expect(items).toHaveLength(5);
-    expect(host.textContent).toContain("打开命令面板");
-    expect(host.textContent).toContain("聚焦房间搜索");
-    expect(host.textContent).toContain("新建房间");
-    expect(host.textContent).toContain("关闭当前弹层");
-    expect(host.textContent).toContain("打开快捷键帮助");
-    expect(host.textContent).toContain("输入框聚焦时");
-
-    act(() => root.unmount());
-    host.remove();
-    vi.unstubAllGlobals();
   });
 });

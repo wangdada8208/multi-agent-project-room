@@ -30,8 +30,6 @@ export type AgentPresetItem = CloudAgentPreset | (PresetDescription & (
     }
 ));
 
-export type AgentPresetId = AgentPresetItem["id"];
-
 export const AGENT_PRESETS: readonly AgentPresetItem[] = [
   {
     id: "grok",

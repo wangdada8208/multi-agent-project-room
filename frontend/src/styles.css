@@ -137,11 +137,6 @@ a:hover {
   background: var(--danger-bg);
 }
 
-.btn-lg {
-  padding: 11px 20px;
-  font-size: 15px;
-  border-radius: 10px;
-}
 
 .btn-sm {
   padding: 5px 10px;
@@ -693,11 +688,6 @@ a:hover {
   gap: 12px;
 }
 
-.panel-heading {
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
-  color: var(--text-2);
-}
 
 .panel-empty {
   font-size: var(--fs-sm);
@@ -725,45 +715,11 @@ a:hover {
   color: var(--text-1);
 }
 
-.member-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
-  padding: 6px 8px;
-  border-radius: var(--r-md);
-  color: var(--text-1);
-}
 
-.member-row:hover {
-  background: var(--bg-hover);
-}
 
-.member-row--card {
-  padding: 8px 10px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-lg);
-  background: var(--bg-surface);
-}
 
-.collaborator-seat-badge {
-  font-size: 11px;
-  font-weight: var(--fw-medium);
-  color: var(--text-2);
-  margin-left: 4px;
-}
 
-.member-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: var(--r-full);
-  background: var(--presence-online);
-  flex-shrink: 0;
-}
 
-.member-dot--agent {
-  background: var(--actor-local);
-}
 
 .trust-badge,
 .tier-badge {
