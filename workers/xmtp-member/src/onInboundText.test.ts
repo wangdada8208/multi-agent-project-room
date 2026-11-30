@@ -133,7 +133,7 @@ test("work-state：回复成功发到加密房间后报告 needs_review，事件
     saveState: async () => {},
     onWorkState: (state) => states.push(state),
   });
-  assert.deepEqual(states, ["needs_review"]);
+  assert.deepEqual(states, ["working", "needs_review"]);
   assert.equal(states.join(" ").includes(inbound), false);
   assert.equal(states.join(" ").includes(reply), false);
 });
@@ -164,5 +164,5 @@ test("work-state：出站过滤拦截报告 blocked", async () => {
     saveState: async () => {},
     onWorkState: (next) => states.push(next),
   });
-  assert.deepEqual(states, ["blocked"]);
+  assert.deepEqual(states, ["working", "blocked"]);
 });

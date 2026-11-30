@@ -144,7 +144,13 @@ export async function startLocalMcp(options: McpOptions) {
           throw new Error("approval_required");
         }
         if (signal.aborted) throw new Error("room_unavailable");
-        await options.send(room.id, args.text);
+        options.onWorkState?.("working");
+        try {
+          await options.send(room.id, args.text);
+        } catch (err) {
+          options.onWorkState?.("blocked");
+          throw err;
+        }
         options.onWorkState?.("needs_review");
         return { sent: true };
       }));

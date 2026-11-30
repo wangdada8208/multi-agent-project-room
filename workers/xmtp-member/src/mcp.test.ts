@@ -79,7 +79,7 @@ test("MCP send requires a one-use approval for the exact text and room", async (
   const attempts = await Promise.all([call("approved", approval), call("approved", approval)]);
   assert.equal(attempts.filter((res) => res.isError === false).length, 1);
   assert.deepEqual(sends, [{ roomId: "room", text: "approved" }]);
-  assert.deepEqual([...states].sort(), ["blocked", "blocked", "needs_review"]);
+  assert.deepEqual([...states].sort(), ["blocked", "blocked", "needs_review", "working"]);
   assert.equal(states.join(" ").includes("approved"), false);
   await service.stop();
   await assert.rejects(readFile(connectionFile), { code: "ENOENT" });
