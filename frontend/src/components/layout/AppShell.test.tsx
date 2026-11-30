@@ -480,6 +480,14 @@ describe("visual accessibility CSS guards", () => {
     }
   });
 
+  it("keeps desktop rail controls at least 40px tall", async () => {
+    const appShell = await cssSource("./AppShell.css");
+    expect(appShell).toMatch(/\.app-rail nav a \{[^}]*min-height:\s*40px/);
+    expect(appShell).toMatch(/\.app-rail__rooms h2 a \{[^}]*width:\s*40px/);
+    expect(appShell).toMatch(/\.app-rail__rooms h2 a \{[^}]*height:\s*40px/);
+    expect(appShell).toMatch(/\.app-account summary \{[^}]*min-height:\s*40px/);
+  });
+
   it("keeps tablet navigation readable, touch-sized, and focusable", async () => {
     const appShell = await cssSource("./AppShell.css");
     const roomShell = await cssSource("../room/RoomShell.css");

@@ -3,8 +3,8 @@
 .wb-room-head__title { min-width: 0; display: flex; align-items: center; gap: 10px; }
 .wb-room-head__title h1 { font-size: 15.5px; font-weight: 650; letter-spacing: var(--tracking-tight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wb-room-head__actions { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
-.wb-room-head__actions .ui-icon-button { width: 34px; min-height: 34px; }
-.wb-head-members { display: flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 6px; cursor: pointer; border-radius: var(--r-md); margin-right: 4px; }
+.wb-room-head__actions .ui-icon-button { width: 40px; min-height: 40px; }
+.wb-head-members { display: flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 6px; cursor: pointer; border-radius: var(--r-md); margin-right: 4px; }
 .wb-head-members:hover, .wb-mention-trigger:hover { background: var(--bg-hover); }
 .wb-room-head .wb-mobile { display: none; }
 .wb-room-body { flex: 1; min-height: 0; display: flex; }
