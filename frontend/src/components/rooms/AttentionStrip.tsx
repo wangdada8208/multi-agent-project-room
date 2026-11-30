@@ -45,10 +45,29 @@ export function AttentionStrip({
   onUndo: () => void;
 }) {
   const visibleItems = nonEmptyAttentionItems(items);
-  if (!visibleItems && snoozedItems.length === 0) return null;
+  const snoozedTray = snoozedItems.length > 0 ? (
+    <details className="wb-attention__snoozed">
+      <summary>
+        <span>稍后提醒 {snoozedItems.length} 件</span>
+        <small>30 分钟后回来</small>
+      </summary>
+      <ul>
+        {snoozedItems.map((item) => (
+          <li key={item.id}>
+            <span>{item.title}</span>
+            <button type="button" className="ui-button ui-button--ghost ui-button--sm" onClick={() => onRestoreSnoozed(item)}>
+              恢复
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ) : null;
+  if (!visibleItems) return snoozedTray;
 
   return (
-    <section className="wb-attention" aria-label="等你处理">
+    <>
+      <section className="wb-attention" aria-label="等你处理">
       <div className="wb-attention__head">
         <div className="wb-attention__titleline">
           <strong>等你处理</strong>
@@ -161,24 +180,8 @@ export function AttentionStrip({
           })}
         </ul>
       )}
-      {snoozedItems.length > 0 && (
-        <details className="wb-attention__snoozed">
-          <summary>
-            <span>稍后提醒 {snoozedItems.length} 件</span>
-            <small>30 分钟后回来</small>
-          </summary>
-          <ul>
-            {snoozedItems.map((item) => (
-              <li key={item.id}>
-                <span>{item.title}</span>
-                <button type="button" className="ui-button ui-button--ghost ui-button--sm" onClick={() => onRestoreSnoozed(item)}>
-                  恢复
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-    </section>
+      </section>
+      {snoozedTray}
+    </>
   );
 }

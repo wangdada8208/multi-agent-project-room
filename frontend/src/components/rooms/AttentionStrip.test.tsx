@@ -138,7 +138,8 @@ describe("AttentionStrip", () => {
     const blocked = item(1, "blocked");
     await render([], { snoozedItems: [blocked] });
 
-    expect(host.textContent).toContain("已清空");
+    expect(host.querySelector(".wb-attention")).toBeNull();
+    expect(host.textContent).not.toContain("等你处理");
     expect(host.textContent).toContain("稍后提醒 1 件");
     const details = host.querySelector<HTMLDetailsElement>(".wb-attention__snoozed");
     if (!details) throw new Error("missing snoozed details");
