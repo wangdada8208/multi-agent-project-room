@@ -375,13 +375,60 @@ return {text:root?.innerText||'',choices:[...document.querySelectorAll('.wb-assi
     wait(lambda: js("document.querySelector('textarea[aria-label=\\\"输入消息\\\"]')?.value.includes('@Grok Bot 帮我多想几个解决办法')"), "starter command prefilled composer", 10)
     emit("quickstart-prefill", "selecting every persona exposed its real skill copy, and one starter command prefilled the composer with @Grok Bot without sending")
 
-    # Encrypted checklist: manual add, status transitions, ciphertext-only local persistence,
-    # and proof that no plaintext was sent in a Hub request body.
+    # Encrypted checklist: slash-command add, manual add, status transitions,
+    # ciphertext-only local persistence, and proof that no plaintext was sent in a Hub request body.
     js("""(()=>{
 window.__wave25ChecklistRequests=[];
 const original=window.fetch.bind(window);
 window.fetch=(input,init)=>{try{window.__wave25ChecklistRequests.push({url:String(typeof input==='string'?input:(input&&input.url)||''),body:String(init&&init.body||'')});}catch{} return original(input,init);};
 })()""")
+
+    slash_title = "斜杠待办" + hashlib.sha256(os.urandom(8)).hexdigest()[:10]
+    slash_command = "/待办 " + slash_title
+    set_input('textarea[aria-label="输入消息"]', "")
+    set_input('textarea[aria-label="输入消息"]', slash_command)
+    wait(lambda: js("(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='发送'); return Boolean(b && !b.disabled)})()"), "enabled send button for slash todo", 20)
+    js("(()=>{[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='发送').click()})()")
+    wait(lambda: body_has(slash_title) and body_has("进行中"), "slash checklist item visible", 15)
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value === ''"), "slash todo command removed from composer", 10)
+    time.sleep(0.8)
+    slash_message_echoes = js(f"""(()=>[...document.querySelectorAll('article.wb-message')].filter(x=>x.innerText.includes({json.dumps(slash_title)})||x.innerText.includes({json.dumps(slash_command)})).length)()""")
+    if slash_message_echoes:
+        raise RuntimeError("/待办 was incorrectly sent as a chat message")
+    slash_leaks = js(f"(()=>window.__wave25ChecklistRequests.filter(r=>r.body.includes({json.dumps(slash_title)})||r.url.includes('checklist')))()")
+    if slash_leaks:
+        raise RuntimeError("/待办 plaintext leaked toward Hub: " + json.dumps(slash_leaks, ensure_ascii=False))
+    slash_stored = js(f"""(()=>{{
+const keys=Object.keys(localStorage).filter(k=>k.startsWith('mapr-room-checklist-v1:{room_id}:'));
+return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JSON.parse(localStorage.getItem(k))}}}}catch{{return {{key:k,value:localStorage.getItem(k),parseError:true}}}}}});
+}})()""")
+    if len(slash_stored) != 1:
+        raise RuntimeError("expected exactly one encrypted checklist storage record after /待办: " + json.dumps(slash_stored, ensure_ascii=False)[:800])
+    slash_record = slash_stored[0]
+    slash_parsed = slash_record.get("parsed") or {}
+    if set(slash_parsed.keys()) != {"v", "iv", "ct"} or slash_title in slash_record.get("value", "") or slash_command in slash_record.get("value", ""):
+        raise RuntimeError("/待办 local persistence is not AES-GCM envelope-only: " + json.dumps(slash_stored, ensure_ascii=False)[:800])
+    emit("composer-slash-todo-encrypted", "/待办 added a visible checklist item without sending a chat message; localStorage held only the v/iv/ct AES-GCM envelope and no Hub request body or checklist URL carried plaintext")
+
+    click_expr = "(()=>{const b=document.querySelector('button[aria-label=\"切换侧栏\"]'); if(!b) return false; b.click(); return true})()"
+    wait(lambda: js(click_expr), "close focus inspector before peek proof", 15)
+    wait(lambda: not js("Boolean(document.querySelector('.wb-inspector'))"), "focus inspector closed", 15)
+    wait(lambda: js(click_expr), "open peek inspector for shared checklist proof", 15)
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "peek inspector with shared checklist", 15)
+    shared_checklist = js(f"""(()=>{{
+return {{
+cardVisible:Boolean([...document.querySelectorAll('.wb-checklist-card')].find(x=>x.innerText.includes({json.dumps(slash_title)}))),
+peekText:document.querySelector('.wb-inspector--peek')?.innerText||'',
+cardText:[...document.querySelectorAll('.wb-checklist-card')].map(x=>x.innerText).join('\\n')
+}};
+}})()""")
+    if not shared_checklist["cardVisible"] or "1 进行中" not in shared_checklist["peekText"]:
+        raise RuntimeError("slash checklist item did not synchronize across the card and inspector subscribers: " + json.dumps(shared_checklist, ensure_ascii=False)[:900])
+    emit("checklist-scope-shared-sync", "the same encrypted checklist scope synchronized the /待办 item into both the visible checklist card and the independent inspector peek summary")
+    close_peek = "(()=>{const b=document.querySelector('button[aria-label=\"关闭现在概览\"]'); if(!b) return false; b.click(); return true})()"
+    wait(lambda: js(close_peek), "close peek inspector", 15)
+    wait(lambda: not js("Boolean(document.querySelector('.wb-inspector'))"), "peek inspector closed", 15)
+
     click_button("记一笔")
     manual_title = "验收清单手写" + str(int(time.time()))
     set_input("input[aria-label='新待办内容']", manual_title)

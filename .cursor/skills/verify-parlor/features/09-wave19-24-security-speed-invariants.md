@@ -13,7 +13,9 @@ One composite live journey covering the room-level assistant work states, assist
 - `work-badge-live-states` puts the real helper seat into `working`, `blocked`, and `needs_review` through the owner API and requires the member panel to show **正在干活**, **卡住了等你**, and **做完了等你验收**.
 - `work-badge-one-click` requires the owner-only **恢复空闲** and **已验收** buttons to return the seat to `idle`, verified by API readback rather than only DOM copy.
 - `quickstart-seven-personas` creates seven synthetic pending seat records through the real helper API and requires the member panel section **不知道怎么开口？** to expose Claude Code, Codex, Gemini CLI, Cursor, Devin, OpenCode, and Grok Bot choices, each with its own skill copy. A starter command must prefill the composer as `@<assistant> <prompt>` without sending.
-- `checklist-manual-encrypted` adds a manual item through **记一笔**, requires **进行中 → 等你验收 → 已通过** transitions, requires the sole `mapr-room-checklist-v1:<room>:<identity>` localStorage value to contain only `{v, iv, ct}`, and fails if any Hub request body or checklist URL carries plaintext.
+- `composer-slash-todo-encrypted` submits `/待办 <title>` in the real composer, requires the item to appear in the room checklist without any chat-message echo, requires the sole `mapr-room-checklist-v1:<room>:<identity>` localStorage value to contain only the AES-GCM `{v, iv, ct}` envelope, and fails if any Hub request body or checklist URL carries plaintext.
+- `checklist-scope-shared-sync` requires the `/待办` item written through one checklist subscriber to appear in both the visible checklist card and the independent inspector **现在** summary.
+- `checklist-manual-encrypted` adds a manual item through **记一笔**, requires **进行中 → 等你验收 → 已通过** transitions, requires the same ciphertext-only localStorage shape, and fails if any Hub request body or checklist URL carries plaintext.
 - `message-add-to-checklist` sends a real encrypted message and uses the message action **记为待办** as the second entry point, with the same zero-plaintext network proof.
 - `immediate-lock-topbar-direct` requires an unlocked encrypted room to render **立即锁定** directly in the room top bar before anyone opens the encryption explanation.
 - `immediate-lock-zero-plaintext` performs the real browser chain unlock → encrypted send → direct **立即锁定**. Decrypted messages, encrypted search results/UI, reply quote, composer draft, and checklist plaintext must disappear immediately; the same synthetic plaintext must then be absent from `localStorage`, `sessionStorage`, and every reachable IndexedDB value/key. The checklist must return to **解锁后可见**.
@@ -37,7 +39,7 @@ Preconditions: features 01–03 have created the owner account, encrypted room, 
 .cursor/skills/verify-parlor/scripts/drive-wave19-24.sh "$PARLOR_RUN"
 ```
 
-The driver uses the real browser session and helper token only inside the disposable run. It never writes either token to evidence. Synthetic persona seats use validly shaped but unregistered XMTP addresses; they remain pending and are display fixtures only. They are created through the production `POST /api/v1/helpers/me/seats` endpoint rather than database mutation.
+The driver uses the real browser session and helper token only inside the disposable run. It never writes either token to evidence. Synthetic persona seats use validly shaped but unregistered XMTP addresses; they remain pending and are display fixtures only. They are created through the production `POST /api/v1/helpers/me/seats` endpoint rather than database mutation. Before the manual checklist proof it submits a real `/待办` composer command, proves no XMTP chat echo or Hub plaintext request exists, inspects the ciphertext-only localStorage envelope, and opens the inspector **现在** overview to prove the shared `(roomId, identityAddress)` checklist scope synchronizes across subscribers.
 
 ## Gotchas
 
