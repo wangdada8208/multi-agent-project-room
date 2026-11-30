@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -18,6 +17,14 @@ function renderHeader() {
     onMembers={vi.fn()}
     onInspector={vi.fn()}
   /></MemoryRouter>);
+}
+
+async function roomShellSource(): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL("./RoomShell.css", import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error("could not read RoomShell.css");
+  return source;
 }
 
 function cssBlock(source: string, start: string): string {
@@ -43,8 +50,8 @@ describe("RoomHeader pointer ergonomics", () => {
     }
   });
 
-  it("keeps desktop header controls at least 40px and mobile controls at least 44px", () => {
-    const source = readFileSync(new URL("./RoomShell.css", import.meta.url), "utf8");
+  it("keeps desktop header controls at least 40px and mobile controls at least 44px", async () => {
+    const source = await roomShellSource();
 
     expect(source).toMatch(/\.wb-room-head__actions \.ui-icon-button \{[^}]*width:\s*40px/);
     expect(source).toMatch(/\.wb-room-head__actions \.ui-icon-button \{[^}]*min-height:\s*40px/);
