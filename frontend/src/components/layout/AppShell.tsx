@@ -2,7 +2,9 @@ import { Bot, Check, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut
 import { useCallback, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { roomTemplateKey } from "../../lib/roomTemplate";
+import { roomAttentionRank, type RoomAttentionVm } from "../../lib/domain/attentionQueue";
 import { useApprovalCenter } from "../../hooks/useApprovalCenter";
+import { useWorkspaceAttention } from "../../hooks/useWorkspaceAttention";
 import { getThemePreference, setThemePreference, type ThemePreference } from "../../lib/theme";
 import { useGlobalShortcuts } from "../../hooks/useGlobalShortcuts";
 import { useAuthStore } from "../../stores/authStore";
@@ -20,6 +22,16 @@ const themes = [
   { value: "system", label: "跟随系统", icon: Monitor },
 ] as const satisfies readonly { value: ThemePreference; label: string; icon: typeof Sun }[];
 
+function RailStatusPill({ attention }: { attention: RoomAttentionVm }) {
+  if (attention.kind === "idle" || !attention.label) return null;
+  return (
+    <em className={`app-rail__status-pill app-rail__status-pill--${attention.kind}`}>
+      <i aria-hidden="true" />
+      <span>{attention.label}</span>
+    </em>
+  );
+}
+
 export function AppShell({ children, roomId, pending }: { children: ReactNode; roomId?: string; pending?: number }) {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
@@ -29,6 +41,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
     currentRoomPendingCount: pending,
     metadataOnly: location.pathname !== "/approvals",
   });
+  const workspaceAttention = useWorkspaceAttention();
   const pendingRoomIds = new Set(pendingGroups.map((group) => group.room.id));
   if (roomId && pending !== undefined) {
     pendingRoomIds.delete(roomId);
@@ -75,6 +88,27 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
     },
   });
 
+  const roomsWithAttention = rooms.map((room, index) => {
+    const cached = workspaceAttention.byRoomId.get(room.id);
+    let attention = cached && cached.kind !== "idle" ? cached : undefined;
+    if (!attention && pendingRoomIds.has(room.id)) {
+      const groupCount = roomId === room.id && pending !== undefined
+        ? pending
+        : pendingGroups.find((group) => group.room.id === room.id)?.items.length ?? 1;
+      attention = {
+        roomId: room.id,
+        kind: "decide",
+        label: "等你拍板",
+        count: Math.max(1, groupCount),
+      };
+    }
+    return { room, attention, index };
+  }).sort((left, right) => {
+    const rankDiff = roomAttentionRank(left.attention?.kind ?? "idle")
+      - roomAttentionRank(right.attention?.kind ?? "idle");
+    return rankDiff || left.index - right.index;
+  });
+
   const account = (mobile: boolean) => (
     <details className={mobile ? "app-account app-account--mobile" : "app-account"}>
       <summary title={name}>
@@ -114,11 +148,11 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
         </nav>
         <nav className="app-rail__rooms" aria-label="我的房间">
           <h2>我的房间 <Link to="/setup" aria-label="创建房间" title="创建房间"><Plus size={16} /></Link></h2>
-          {rooms.map((room) => {
+          {roomsWithAttention.map(({ room, attention }) => {
             const Icon = roomIcons.get(roomTemplateKey(room) ?? "") ?? Folder;
             return <NavLink key={room.id} to={`/rooms/${encodeURIComponent(room.id)}`} title={room.name}>
               <span><Icon size={13} /></span><strong>{room.name}</strong>
-              {pendingRoomIds.has(room.id) && <i className="app-rail__pending-dot" aria-label="有待审批申请" />}
+              {attention && <RailStatusPill attention={attention} />}
             </NavLink>;
           })}
         </nav>

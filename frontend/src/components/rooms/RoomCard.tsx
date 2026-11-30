@@ -1,5 +1,6 @@
 import { KeyRound, Lock, Trash2 } from "lucide-react";
 import type { HubActivityFeed } from "../../lib/activityApi";
+import type { RoomAttentionVm } from "../../lib/domain/attentionQueue";
 import type { HubSeatView } from "../../lib/localHelper";
 import { trustTierOf } from "../../lib/localHelper";
 import { roomTemplateKey } from "../../lib/roomTemplate";
@@ -15,6 +16,7 @@ export interface RoomCardProps {
   currentUserId?: string | null;
   currentUserName: string;
   pendingCount: number;
+  attention?: RoomAttentionVm;
   seats?: readonly HubSeatView[];
   activity?: HubActivityFeed | null;
   confirmingDelete: boolean;
@@ -54,11 +56,22 @@ function safeActivitySummary(room: Room, activity?: HubActivityFeed | null): { t
   return { text: "加密对话已就绪，点击进入。", at: room.created_at };
 }
 
+function RoomStatusPill({ attention }: { attention: RoomAttentionVm }) {
+  if (attention.kind === "idle" || !attention.label) return null;
+  return (
+    <span className={`wb-room-status-pill wb-room-status-pill--${attention.kind}`}>
+      <i aria-hidden="true" />
+      <span>{attention.label}{attention.count > 1 ? ` ${attention.count}` : ""}</span>
+    </span>
+  );
+}
+
 export function RoomCard({
   room,
   currentUserId,
   currentUserName,
   pendingCount,
+  attention,
   seats = [],
   activity,
   confirmingDelete,
@@ -73,6 +86,11 @@ export function RoomCard({
   const isEncrypted = (room.transport ?? "xmtp") === "xmtp";
   const isGroupReady = Boolean(room.xmtp_group_id);
   const liveSeats = seats.filter((s) => s.group_status !== "removed");
+  const visibleAttention = attention && attention.kind !== "idle"
+    ? attention
+    : pendingCount > 0
+      ? { roomId: room.id, kind: "decide" as const, label: "等你拍板" as const, count: pendingCount }
+      : undefined;
 
   // 人类圆形头像在前，Agent 圆角方形头像在后（§5.3）
   const avatars: (AvatarProps & { id: string })[] = [
@@ -130,11 +148,8 @@ export function RoomCard({
           </div>
         </div>
         <div className="wb-room-card__badges">
-          {pendingCount > 0 ? (
-            <Tag tone="warn">
-              <span className="wb-room-card__pending-dot" aria-hidden="true" />
-              {pendingCount} 待审批
-            </Tag>
+          {visibleAttention ? (
+            <RoomStatusPill attention={visibleAttention} />
           ) : isEncrypted && !isGroupReady ? (
             <Tag tone="neutral">
               <KeyRound size={11} strokeWidth={2} className="wb-room-card__tag-icon" aria-hidden="true" />

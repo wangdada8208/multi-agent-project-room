@@ -296,6 +296,14 @@ export interface HomeWorkStateSummary {
   needs_review: number;
 }
 
+export type HomeSeatWorkState = "idle" | "working" | "blocked" | "needs_review";
+
+export interface HomeSeatWorkStateView {
+  seatId: string;
+  workState: HomeSeatWorkState;
+  updatedAt: string | null;
+}
+
 export interface HomePendingRedemption {
   id: string;
   kind: string;
@@ -334,6 +342,7 @@ export interface HomeRoomSummary {
   };
   paused_seat_count: number;
   work_state_summary: HomeWorkStateSummary | null;
+  workStates?: HomeSeatWorkStateView[];
   pending_redemption_count: number;
   pending_redemptions: HomePendingRedemption[];
   activity_summary: HomeActivitySummary;
@@ -358,13 +367,60 @@ export function roomsFromHomeSummary(summary: HomeSummaryResponse): Room[] {
   }));
 }
 
+type HomeRoomSummaryWire = Omit<HomeRoomSummary, "workStates"> & { work_states?: unknown };
+type HomeSummaryResponseWire = Omit<HomeSummaryResponse, "room_summaries"> & {
+  room_summaries: Record<string, HomeRoomSummaryWire>;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isHomeSeatWorkState(value: unknown): value is HomeSeatWorkState {
+  return value === "idle" || value === "working" || value === "blocked" || value === "needs_review";
+}
+
+function parseHomeSeatWorkState(row: unknown): HomeSeatWorkStateView {
+  if (!isRecord(row) || typeof row.seat_id !== "string" || !row.seat_id) {
+    throw new Error("invalid home seat work state");
+  }
+  if (!isHomeSeatWorkState(row.work_state)) {
+    throw new Error("invalid home seat work state");
+  }
+  if (row.updated_at !== null && typeof row.updated_at !== "string") {
+    throw new Error("invalid home seat work state");
+  }
+  return { seatId: row.seat_id, workState: row.work_state, updatedAt: row.updated_at };
+}
+
+function parseHomeSummaryResponse(value: unknown): HomeSummaryResponse {
+  if (!isRecord(value) || !Array.isArray(value.rooms) || !isRecord(value.room_summaries)) {
+    throw new Error("invalid home summary");
+  }
+  const wire = value as unknown as HomeSummaryResponseWire;
+  const roomSummaries: Record<string, HomeRoomSummary> = {};
+  for (const [roomId, summary] of Object.entries(wire.room_summaries)) {
+    const { work_states: workStates, ...summaryWithoutWireStates } = summary;
+    if (workStates === undefined) {
+      roomSummaries[roomId] = summaryWithoutWireStates;
+      continue;
+    }
+    if (!Array.isArray(workStates)) throw new Error("invalid home seat work states");
+    roomSummaries[roomId] = {
+      ...summaryWithoutWireStates,
+      workStates: workStates.map(parseHomeSeatWorkState),
+    };
+  }
+  return { ...wire, room_summaries: roomSummaries };
+}
+
 export async function getHomeSummary(): Promise<HomeSummaryResponse | null> {
   const response = await apiFetch("/api/v1/home-summary", { cache: "no-store" });
   if (response.status === 404) return null;
   if (!response.ok) {
     throw new Error("Failed to load home summary");
   }
-  return response.json() as Promise<HomeSummaryResponse>;
+  return parseHomeSummaryResponse(await response.json());
 }
 
 export async function createRoom(name: string, description?: string): Promise<Room> {
