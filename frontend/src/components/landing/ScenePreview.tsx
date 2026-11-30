@@ -38,7 +38,7 @@ const SCENARIO_KEYS = ["solo", "team"] as const;
 const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
   solo: {
     label: "单人工作台",
-    caption: "一个人 1 分钟开干",
+    caption: "一个人先把场子开起来",
     roomTitle: "个人发布冲刺",
     roomMeta: "1 位主人 · 3 个助手 · 端到端加密已开启",
     systemLine: "你的 3 个助手已就位 · 密钥留在本机",
@@ -73,7 +73,7 @@ const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
       { name: "支付回调评审", meta: "Claude Code · Codex", active: true },
       { name: "移动端发布检查", meta: "Grok Bot · 2 人", active: false },
       { name: "官网文案打磨", meta: "Muse · 林溪", active: false },
-      { name: "数据迁移演练", meta: "Gemini · 3 人", active: false },
+      { name: "数据迁移演练", meta: "Gemini CLI · 3 人", active: false },
     ],
     members: [
       { actor: "me", name: "王达", state: "房主", online: true },
