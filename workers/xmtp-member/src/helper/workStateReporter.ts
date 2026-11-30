@@ -45,6 +45,8 @@ export interface WorkStateReporterOptions {
 
 type WorkStateRequestBody = {
   work_state: SeatWorkState;
+  seq: number;
+  epoch: number;
 };
 
 type PostOutcome =
@@ -116,7 +118,7 @@ function outcomeFromError(err: unknown): PostOutcome {
  * 临时网络故障按有界退避重试最新状态；较新的状态会中止较旧的在飞请求，
  * 避免过期 working 在故障恢复后覆盖明确的 idle。
  *
- * 零明文边界在序列化点收紧：body 的静态类型只有 `work_state` 一个键，
+ * 零明文边界在序列化点收紧：body 的静态类型只有 `work_state`、`seq`、`epoch` 三个键，
  * 房间号与席位号只进 URL，helper 令牌只进 Authorization 头。
  * 旧版 Hub（404）、授权失败、网络抖动与超时都安静降级；调用方不 await 也能继续收发加密消息。
  */
@@ -130,6 +132,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
   const retryBaseMs = options.retryBaseMs ?? DEFAULT_RETRY_BASE_MS;
   const retryMaxMs = options.retryMaxMs ?? DEFAULT_RETRY_MAX_MS;
   const scheduleTimer = options.scheduleTimer ?? defaultScheduleTimer;
+  const epoch = Math.max(1, Math.floor(now()));
   const entries = new Map<string, Entry>();
 
   const entryFor = (target: SeatWorkStateTarget): Entry => {
@@ -168,14 +171,14 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
     entry.cancelRefresh = null;
   };
 
-  async function post(target: SeatWorkStateTarget, state: SeatWorkState, abort: AbortSignal): Promise<void> {
+  async function post(target: SeatWorkStateTarget, record: PendingReport, abort: AbortSignal): Promise<void> {
     const credentials = options.credentials();
     if (!credentials) throw new WorkStatePostError(false);
     const origin = credentials.hubOrigin.replace(/\/+$/, "");
     const path =
       `/api/v1/rooms/${encodeURIComponent(target.roomId)}` +
       `/seats/${encodeURIComponent(target.seatId)}/work-state`;
-    const body: WorkStateRequestBody = { work_state: state };
+    const body: WorkStateRequestBody = { work_state: record.state, seq: record.sequence, epoch };
     const response = await fetchImpl(`${origin}${path}`, {
       method: "POST",
       headers: {
@@ -307,7 +310,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
 
       let outcome: PostOutcome;
       try {
-        await post(target, candidate.state, abort.signal);
+        await post(target, candidate, abort.signal);
         outcome = { kind: "success" };
       } catch (err) {
         outcome = outcomeFromError(err);

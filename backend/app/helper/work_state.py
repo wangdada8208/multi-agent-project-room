@@ -12,10 +12,12 @@ import logging
 import math
 import time
 from collections import OrderedDict
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from typing import Any, Literal, cast
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.auth import redis_settings
 
@@ -32,15 +34,33 @@ _STATE_CLOSED = "closed"
 _STATE_OPEN = "open"
 _STATE_HALF_OPEN = "half-open"
 
-# Compare updated_at as a digit string: time_ns exceeds Lua's exact integer range.
+# Compare integer strings lexicographically only after comparing length:
+# time_ns exceeds Lua's exact integer range, while epoch/seq have no fixed width.
 _WRITE_IF_NEWER_LUA = """
+local function numstr_lt(left, right)
+  if #left == #right then
+    return left < right
+  end
+  return #left < #right
+end
+
 local current = redis.call('GET', KEYS[1])
 if current then
   local remote_updated_at = string.match(current, '"updated_at":(%d+)')
+  local remote_epoch = string.match(current, '"epoch":(%d+)')
+  local remote_seq = string.match(current, '"seq":(%d+)')
   local candidate_updated_at = ARGV[1]
-  if remote_updated_at then
-    if #remote_updated_at > #candidate_updated_at
-      or (#remote_updated_at == #candidate_updated_at and remote_updated_at > candidate_updated_at) then
+  local candidate_epoch = ARGV[4]
+  local candidate_seq = ARGV[5]
+  if candidate_epoch ~= '' and candidate_seq ~= '' and remote_epoch and remote_seq then
+    if numstr_lt(candidate_epoch, remote_epoch) then
+      return 0
+    end
+    if candidate_epoch == remote_epoch and not numstr_lt(remote_seq, candidate_seq) then
+      return 0
+    end
+  elseif remote_updated_at then
+    if numstr_lt(candidate_updated_at, remote_updated_at) then
       return 0
     end
   end
@@ -50,12 +70,47 @@ return 1
 """
 
 
+@dataclass(frozen=True)
+class WorkStateOrdering:
+    """Client-supplied monotone ordering for one reporter epoch and seat lane."""
+
+    epoch: int
+    seq: int
+
+    def __post_init__(self) -> None:
+        if type(self.epoch) is not int or self.epoch <= 0:
+            raise ValueError("invalid epoch")
+        if type(self.seq) is not int or self.seq <= 0:
+            raise ValueError("invalid seq")
+
+
 class WorkStateUpdate(BaseModel):
     """Write payload. extra='forbid' is part of the zero-plaintext contract."""
 
     model_config = ConfigDict(extra="forbid")
 
     work_state: WorkState
+    epoch: int | None = None
+    seq: int | None = None
+
+    @field_validator("epoch", "seq", mode="before")
+    @classmethod
+    def _positive_integer(cls, value: object) -> object:
+        if type(value) is not int or value <= 0:
+            raise ValueError("invalid ordering integer")
+        return value
+
+    @model_validator(mode="after")
+    def _ordering_is_paired(self) -> "WorkStateUpdate":
+        if (self.epoch is None) != (self.seq is None):
+            raise ValueError("epoch and seq must be supplied together")
+        return self
+
+    @property
+    def ordering(self) -> WorkStateOrdering | None:
+        if self.epoch is None or self.seq is None:
+            return None
+        return WorkStateOrdering(epoch=self.epoch, seq=self.seq)
 
 
 class SeatWorkStateView(BaseModel):
@@ -92,6 +147,7 @@ class SeatWorkStateRecord:
 class _StoredRecord:
     work_state: WorkState
     updated_at: int
+    ordering: WorkStateOrdering | None = None
     # dirty means this process has not confirmed the write in Redis.  Clean
     # mirror entries are only an outage cache; they must never be written back
     # over Redis' authoritative absence after another process clears a state.
@@ -114,10 +170,24 @@ class _BoundedMirror(OrderedDict[str, _StoredRecord]):
 
 
 _fallback: _BoundedMirror = _BoundedMirror()
+_write_ordering_context: ContextVar[WorkStateOrdering | None] = ContextVar(
+    "seat_work_state_write_ordering",
+    default=None,
+)
 _redis_async_client: Any = None
 _redis_async_loop: Any = None
 _redis_state: str = _STATE_CLOSED
 _redis_opened_at = 0.0
+
+
+@contextmanager
+def use_work_state_ordering(ordering: WorkStateOrdering | None):
+    """Carry boundary-validated ordering through the unmodified authorization layer."""
+    token = _write_ordering_context.set(ordering)
+    try:
+        yield
+    finally:
+        _write_ordering_context.reset(token)
 
 
 def _validate_work_state(work_state: str) -> WorkState:
@@ -139,33 +209,57 @@ def _now_ns() -> int:
 
 
 def _serialize(record: _StoredRecord) -> str:
-    return json.dumps(
-        {"work_state": record.work_state, "updated_at": record.updated_at},
-        separators=(",", ":"),
-    )
+    data: dict[str, int | str] = {"work_state": record.work_state, "updated_at": record.updated_at}
+    if record.ordering is not None:
+        data["epoch"] = record.ordering.epoch
+        data["seq"] = record.ordering.seq
+    return json.dumps(data, separators=(",", ":"))
 
 
 def _parse_stored(raw: object) -> _StoredRecord | None:
-    """Parse the exact two-field stored shape; anything else is ignored."""
+    """Parse only the exact legacy or ordered stored shapes; anything else is ignored."""
     try:
         if isinstance(raw, bytes):
             raw = raw.decode("utf-8")
         if not isinstance(raw, str):
             return None
         data = json.loads(raw)
-        if not isinstance(data, dict) or set(data) != {"work_state", "updated_at"}:
+        if not isinstance(data, dict):
+            return None
+        keys = set(data)
+        if keys not in ({"work_state", "updated_at"}, {"work_state", "updated_at", "epoch", "seq"}):
             return None
         state = _validate_work_state(data["work_state"])
         updated_at = data["updated_at"]
         if type(updated_at) is not int or updated_at <= 0:
             return None
-        return _StoredRecord(state, updated_at)
+        ordering = None
+        if "epoch" in data:
+            ordering = WorkStateOrdering(epoch=data["epoch"], seq=data["seq"])
+        return _StoredRecord(state, updated_at, ordering=ordering)
     except (TypeError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
         return None
 
 
 def _is_live(record: _StoredRecord, now_ns: int) -> bool:
     return record.updated_at + _WORK_STATE_TTL_NS >= now_ns
+
+
+def _write_accepted(candidate: _StoredRecord, current: _StoredRecord) -> bool:
+    """Return whether candidate may replace current under the ordering contract."""
+    if candidate.ordering is not None and current.ordering is not None:
+        if candidate.ordering.epoch != current.ordering.epoch:
+            return candidate.ordering.epoch > current.ordering.epoch
+        return candidate.ordering.seq > current.ordering.seq
+    return candidate.updated_at >= current.updated_at
+
+
+def _record_is_newer(candidate: _StoredRecord, current: _StoredRecord) -> bool:
+    if candidate.ordering is not None and current.ordering is not None:
+        candidate_key = (candidate.ordering.epoch, candidate.ordering.seq)
+        current_key = (current.ordering.epoch, current.ordering.seq)
+        return candidate_key > current_key
+    return candidate.updated_at > current.updated_at
 
 
 def _mirror_live(key: str, now_ns: int) -> _StoredRecord | None:
@@ -267,6 +361,7 @@ async def _write_entry_to_redis(
     ttl = _remaining_ttl_seconds(record, now_ns)
     eval_script = getattr(client, "eval", None)
     if callable(eval_script):
+        ordering = record.ordering
         result = await eval_script(
             _WRITE_IF_NEWER_LUA,
             1,
@@ -274,6 +369,8 @@ async def _write_entry_to_redis(
             str(record.updated_at),
             serialized,
             ttl,
+            str(ordering.epoch) if ordering is not None else "",
+            str(ordering.seq) if ordering is not None else "",
         )
         return bool(result)
 
@@ -281,7 +378,7 @@ async def _write_entry_to_redis(
         remote = _parse_stored(await client.get(key))
     else:
         remote = remote_hint
-    if remote is not None and _is_live(remote, now_ns) and remote.updated_at > record.updated_at:
+    if remote is not None and _is_live(remote, now_ns) and not _write_accepted(record, remote):
         return False
     await client.set(key, serialized, ex=ttl)
     return True
@@ -303,7 +400,7 @@ async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None
         current = _mirror_live(key, now_ns)
         if current != mirrored:
             continue
-        if remote is not None and _is_live(remote, now_ns) and remote.updated_at > mirrored.updated_at:
+        if remote is not None and _is_live(remote, now_ns) and not _write_accepted(mirrored, remote):
             _fallback[key] = replace(remote, dirty=False)
             continue
         written = await _write_entry_to_redis(client, key, mirrored, now_ns, remote)
@@ -333,7 +430,7 @@ def _select_record(
         mirrored = None
 
     latest = mirrored
-    if remote is not None and (latest is None or remote.updated_at > latest.updated_at):
+    if remote is not None and (latest is None or _record_is_newer(remote, latest)):
         latest = remote
         _fallback[key] = replace(remote, dirty=False)
     if latest is None or latest.work_state == "idle":
@@ -341,12 +438,22 @@ def _select_record(
     return SeatWorkStateRecord(latest.work_state, latest.updated_at)
 
 
-async def set_seat_work_state(room_id: str, seat_id: str, work_state: WorkState) -> None:
-    """Write one state; public reads still map every idle tombstone to plain idle."""
+async def set_seat_work_state(
+    room_id: str,
+    seat_id: str,
+    work_state: WorkState,
+    ordering: WorkStateOrdering | None = None,
+) -> None:
+    """Write one state; stale ordered writes are idempotently ignored."""
     state = _validate_work_state(work_state)
+    if ordering is None:
+        ordering = _write_ordering_context.get()
     now_ns = _now_ns()
     key = _key(room_id, seat_id)
-    record = _StoredRecord(state, now_ns, dirty=True)
+    record = _StoredRecord(state, now_ns, ordering=ordering, dirty=True)
+    previous = _mirror_live(key, now_ns)
+    if previous is not None and not _write_accepted(record, previous):
+        return
     _fallback[key] = record
 
     client = await _get_redis_async()
@@ -356,10 +463,14 @@ async def set_seat_work_state(room_id: str, seat_id: str, work_state: WorkState)
         written = await _write_entry_to_redis(client, key, record, now_ns)
         if not written:
             remote = _parse_stored(await client.get(key))
-            if remote is not None and _is_live(remote, now_ns):
-                current = _mirror_live(key, _now_ns())
-                if current == record:
+            current = _mirror_live(key, _now_ns())
+            if current == record:
+                if remote is not None and _is_live(remote, now_ns):
                     _fallback[key] = replace(remote, dirty=False)
+                elif previous is not None and _is_live(previous, now_ns):
+                    _fallback[key] = previous
+                else:
+                    _fallback.pop(key, None)
             return
     except Exception:
         await _trip_breaker_async(client)

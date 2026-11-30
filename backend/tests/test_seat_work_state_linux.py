@@ -192,6 +192,44 @@ async def test_four_states_roundtrip_and_idle_writes_a_tombstone(client, room_se
 
 
 @pytest.mark.asyncio
+async def test_ordered_writes_ignore_stale_seq_and_old_epoch_without_error(client, room_setup, fake_redis):
+    paired = await paired_helper(client, room_setup.owner)
+    grant = await create_local_seat(client, paired, room_setup.room.id)
+    path = write_path(room_setup.room.id, grant["seat_id"])
+    key = f"parlor:seat:work_state:{room_setup.room.id}:{grant['seat_id']}"
+
+    async def write(state, epoch, seq):
+        resp = await client.post(
+            path,
+            headers=helper_headers(paired),
+            json={"work_state": state, "epoch": epoch, "seq": seq},
+        )
+        assert resp.status_code == 204, resp.text
+
+    await write("working", 100, 1)
+    await write("idle", 100, 2)
+    await write("working", 100, 1)
+    await write("blocked", 99, 99)
+    states = (await client.get(read_path(room_setup.room.id), headers=headers(room_setup.member))).json()
+    assert states[0]["work_state"] == "idle"
+
+    await write("needs_review", 101, 1)
+    await write("working", 101, 1)
+    states = (await client.get(read_path(room_setup.room.id), headers=headers(room_setup.member))).json()
+    assert states[0]["work_state"] == "needs_review"
+    stored = json.loads(fake_redis.data[key])
+    assert set(stored) == {"work_state", "updated_at", "epoch", "seq"}
+    assert stored["epoch"] == 101
+    assert stored["seq"] == 1
+
+    legacy = await client.post(path, headers=helper_headers(paired), json={"work_state": "working"})
+    assert legacy.status_code == 204, legacy.text
+    states = (await client.get(read_path(room_setup.room.id), headers=headers(room_setup.member))).json()
+    assert states[0]["work_state"] == "working"
+    assert set(json.loads(fake_redis.data[key])) == {"work_state", "updated_at"}
+
+
+@pytest.mark.asyncio
 async def test_write_rejects_unknown_state_free_text_and_extra_plaintext(client, room_setup, fake_redis):
     paired = await paired_helper(client, room_setup.owner)
     grant = await create_local_seat(client, paired, room_setup.room.id)
@@ -202,6 +240,10 @@ async def test_write_rejects_unknown_state_free_text_and_extra_plaintext(client,
         {"work_state": "helping with the migration"},
         {"work_state": "working", "note": plaintext},
         {"work_state": plaintext},
+        {"work_state": "working", "epoch": 100},
+        {"work_state": "working", "seq": 1},
+        {"work_state": "working", "epoch": 0, "seq": 1},
+        {"work_state": "working", "epoch": 100, "seq": "1"},
         {},
     ]
     for payload in bad_payloads:
