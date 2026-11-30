@@ -513,18 +513,23 @@ export function HomePage() {
       setHighlightedAttentionId(activeAttentionItems[nextIndex].id);
     }
 
+    function markHandled(event: KeyboardEvent) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.isComposing || event.keyCode === 229) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isEditableShortcutTarget(event.target) || homeDialogIsOpen()) return;
       const key = event.key.toLowerCase();
       if (key === "u") {
-        if (undoLatestTriageAction()) event.preventDefault();
+        if (undoLatestTriageAction()) markHandled(event);
         return;
       }
       if (activeAttentionItems.length === 0) return;
       if (key === "j" || key === "k") {
-        event.preventDefault();
+        markHandled(event);
         moveHighlight(key === "j" ? 1 : -1);
         return;
       }
@@ -532,19 +537,19 @@ export function HomePage() {
         ?? activeAttentionItems[0];
       if (key === "enter") {
         if (interactiveEnterTarget(event.target)) return;
-        event.preventDefault();
+        markHandled(event);
         navigate(item.href);
       } else if (item.kind === "approval" && (key === "a" || key === "r")) {
-        event.preventDefault();
+        markHandled(event);
         queueAttentionDecision(item, key === "a" ? "approve" : "deny");
       } else if (item.kind !== "approval" && key === "s") {
-        event.preventDefault();
+        markHandled(event);
         snoozeAttentionItem(item);
       }
     }
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [activeAttentionItems, highlightedAttentionId, attentionDecisionStates, attentionSnoozes, navigate]);
 
   useEffect(() => () => {
