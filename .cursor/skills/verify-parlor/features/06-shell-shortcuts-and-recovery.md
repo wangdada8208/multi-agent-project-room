@@ -4,10 +4,10 @@ A signed-in human can move around the shell with keyboard shortcuts, keep single
 
 ## Sub-features
 
-- `command-palette` opens with `Cmd/Ctrl+K`, focuses its search box, lists room and action entries, and executes navigation actions.
-- `shortcut-help` opens with `?`, explains the supported keys, and closes with `Esc`.
+- `command-palette` opens with `Cmd/Ctrl+K`, focuses its search box, lists room, action, and theme entries, and executes navigation or theme actions.
+- `shortcut-help` opens with `?`, shows the three Chinese groups **全局跳转 / 快速切房 / 房内指挥**, and closes with `Esc`.
 - `editable-suppression` keeps `/`, `n`, and `?` as ordinary text while an input or textarea is focused; `Cmd/Ctrl+K` remains available.
-- `creation-shortcut` opens the new-room drawer with `n` when focus is not editable.
+- `creation-shortcut` opens the new-room drawer with `n` when focus is not editable; `G H/P/A/U` navigates the shell and `[`/`]` tour rooms in rail order.
 - `dynamic-title` reflects the landing, room-list, agents, setup, and open-room context in `document.title`.
 - `error-boundary` renders refresh, home, copy-details, and technical-details recovery controls instead of a blank page when a render error reaches the application boundary.
 
@@ -27,7 +27,7 @@ Preconditions: a signed-in account with at least one room, normally the room lef
 .cursor/skills/verify-parlor/scripts/drive-shell.sh "$PARLOR_RUN"
 ```
 
-The driver uses real key events for `Ctrl+K`, `?`, `/`, `n`, text-entry suppression, and palette navigation. It closes the create-room drawer through its visible close control. It asserts the room-list, agents, and room document titles. Because no healthy user path intentionally crashes, it then mounts the real shipped `ErrorBoundary` component in live Chromium with a throwing probe child and verifies the user-facing recovery card; that component proof does not claim a product-path crash.
+The driver uses real key events for `Ctrl+K`, `?`, `/`, `n`, `G` sequences, bracket room touring, text-entry suppression, and palette navigation. It creates a second synthetic room fixture so ordered cycling is real, selects **深色模式** then **跟随系统** through the palette, and requires the shell account menu radio state, stored preference, and document theme to update immediately. It closes the create-room drawer through its visible close control. It asserts the room-list, agents, and room document titles. Because no healthy user path intentionally crashes, it then mounts the real shipped `ErrorBoundary` component in live Chromium with a throwing probe child and verifies the user-facing recovery card; that component proof does not claim a product-path crash.
 
 ## Gotchas
 

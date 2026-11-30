@@ -141,6 +141,16 @@ try:
     wait(lambda: body_has("待审批"), "approvals center title", 25)
     wait(lambda: body_has("Grok Bot"), "cloud request in approvals center", 25)
     wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='同意'))"), "desktop approval button", 25)
+    approval_facts = js("""(()=>{
+const row=[...document.querySelectorAll('.approval-item')].find(row=>row.innerText.includes('Grok Bot'));
+return {text:row?.innerText||'',facts:row?.querySelector('.approval-facts')?.innerText||'',detail:row?.querySelector('.approval-item__details')?.innerText||''};
+})()""")
+    for expected in ("谁要来", "同意后", "拒绝后", "Grok Bot · 云端助手 · 通过邀请链接", "同意后，Grok Bot可以进入这个房间", "拒绝后，这位云端助手不会进入房间"):
+        if expected not in approval_facts["facts"]:
+            raise RuntimeError("approvals decision desk missing consequence answer " + expected + ": " + json.dumps(approval_facts, ensure_ascii=False))
+    if "做决定前看一眼" not in approval_facts["detail"]:
+        raise RuntimeError("approvals decision desk missing pre-decision detail disclosure: " + json.dumps(approval_facts, ensure_ascii=False))
+    emit("approvals-three-questions", "desktop approvals decision desk showed who is coming, what approval allows, what rejection prevents, and a pre-decision detail disclosure")
     shot("04-approvals-desktop.png")
     emit("approvals-desktop", "desktop approvals center grouped the pending cloud assistant with an approve control")
 
@@ -158,10 +168,25 @@ try:
         shot("04-approvals-mobile.png")
         emit("approvals-mobile", "390px bottom navigation exposed four primary items and opened the same approvals center")
         click_button("同意")
+        wait(lambda: body_has("即将同意") and body_has("5 秒内可撤销"), "five-second approval undo bar", 10)
+        undo_state = js("""(()=>({
+text:document.body.innerText,
+undoButtons:[...document.querySelectorAll('button')].filter(b=>['撤销','立即执行'].includes(b.textContent.trim())).map(b=>b.textContent.trim())
+}))()""")
+        if "撤销" not in undo_state["undoButtons"] or "立即执行" not in undo_state["undoButtons"]:
+            raise RuntimeError("approval undo bar missing 撤销 or 立即执行: " + json.dumps(undo_state, ensure_ascii=False)[:700])
+        emit("approval-undo-window", "clicking 同意 opened the five-second undo state with 撤销 and 立即执行 instead of submitting immediately")
+        click_exact_button("立即执行")
     finally:
         phone_viewport(False)
-    wait(lambda: body_has("已同意接入") or body_has("目前没有需要你处理的审批"), "approval completion", 25)
-    emit("approval", "owner approved the cloud agent from the cross-room approvals center")
+    wait(lambda: body_has("已同意") or body_has("目前没有需要你处理的审批"), "approval completion", 25)
+    emit("approval", "owner flushed the approval immediately and the cloud agent decision completed from the cross-room approvals center")
+    goto_url(web + "/home")
+    wait(lambda: js("Boolean(document.querySelector('.wb-home-status'))"), "home status strip after approval flush", 25)
+    wait(lambda: js("document.querySelector('.wb-home-status__metric--link')?.getAttribute('aria-label')?.startsWith('等你处理 0')"), "home attention count refreshed to zero", 25)
+    if js("Boolean(document.querySelector('.wb-attention'))"):
+        raise RuntimeError("home attention queue still rendered after the flushed cloud approval")
+    emit("approval-home-refresh", "returning home after 立即执行 showed the waiting count refreshed to zero with no leftover approval queue")
     goto_url(web + "/rooms/" + room_id)
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room after approval")
     activate_tab(owner_tab)

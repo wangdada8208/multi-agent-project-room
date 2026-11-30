@@ -1,0 +1,37 @@
+.connect-demo-page button,
+.connect-demo-page summary,
+.connect-demo-page select,
+.connect-demo-page input,
+.connect-demo-page textarea {
+  min-height: 40px;
+}
+
+.connect-demo-page a[href] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.connect-demo-page .agent-prompt-setup details > summary {
+  min-height: 40px;
+  padding-block: 9px;
+}
+
+@media (max-width: 767px) {
+  .connect-demo-page button,
+  .connect-demo-page summary,
+  .connect-demo-page select,
+  .connect-demo-page input,
+  .connect-demo-page textarea {
+    min-height: 44px;
+  }
+
+  .connect-demo-page a[href] {
+    min-height: 44px;
+  }
+
+  .connect-demo-page .agent-prompt-setup details > summary {
+    min-height: 44px;
+    padding-block: 11px;
+  }
+}
