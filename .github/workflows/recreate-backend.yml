@@ -38,47 +38,86 @@ jobs:
             fi
           done
           [[ -n "$DOCKER_BIN" ]] || fail 'Docker executable was not found.'
-          if "$DOCKER_BIN" info >/dev/null 2>&1; then
-            docker_cmd=("$DOCKER_BIN")
-          elif sudo -n "$DOCKER_BIN" info >/dev/null 2>&1; then
-            docker_cmd=(sudo -n "$DOCKER_BIN")
-          else
-            fail 'Docker daemon is unreachable.'
+          sudo_cmd=()
+          if ! "$DOCKER_BIN" info >/dev/null 2>&1; then
+            sudo_cmd=(sudo -n)
+            "${sudo_cmd[@]}" "$DOCKER_BIN" info >/dev/null 2>&1 || fail 'Docker daemon is unreachable.'
           fi
-          compose=("${docker_cmd[@]}" compose)
-          "${compose[@]}" version >/dev/null 2>&1 || fail 'Docker Compose is unavailable.'
+          docker_cmd=("${sudo_cmd[@]}" "$DOCKER_BIN")
+          compose_env=()
+          run_compose() {
+            "${sudo_cmd[@]}" env "${compose_env[@]}" "${compose_cmd[@]}" "$@"
+          }
+          compose_cmd=("$DOCKER_BIN" compose)
+          if ! run_compose version >/dev/null 2>&1; then
+            compose_cmd=()
+            for candidate in "$(command -v docker-compose 2>/dev/null || true)" \
+                             /usr/bin/docker-compose /usr/local/bin/docker-compose /snap/bin/docker-compose; do
+              if [[ "$candidate" == /* && -x "$candidate" ]] &&
+                "${sudo_cmd[@]}" env "$candidate" version >/dev/null 2>&1; then
+                compose_cmd=("$candidate")
+                break
+              fi
+            done
+            (( ${#compose_cmd[@]} > 0 )) || fail 'Docker Compose is unavailable.'
+          fi
 
           cd /opt/multi-agent-project-room
           [[ -f .env && -f docker-compose.yml ]] || fail 'Production Compose configuration is missing.'
-          compose+=(-f docker-compose.yml --env-file .env)
-          backend_id=$("${compose[@]}" ps -q backend 2>/dev/null) || fail 'Could not locate the running backend.'
-          frontend_id=$("${compose[@]}" ps -q frontend 2>/dev/null) || fail 'Could not locate the running frontend.'
+          compose_cmd+=(-f docker-compose.yml)
+          if [[ ! -d frontend ]]; then
+            # Compose v1 validates build paths even when the release never builds.
+            overlay=$(mktemp)
+            trap 'rm -f -- "$overlay"' EXIT
+            printf '%s\n' 'services:' '  frontend:' '    build:' '      context: .' > "$overlay"
+            compose_cmd+=(-f "$overlay")
+          fi
+          backend_id=$(run_compose ps -q backend 2>/dev/null) || fail 'Could not locate the running backend.'
+          frontend_id=$(run_compose ps -q frontend 2>/dev/null) || fail 'Could not locate the running frontend.'
           [[ -n "$backend_id" && -n "$frontend_id" ]] || fail 'Both backend and frontend must be running.'
+          for container_id in "$backend_id" "$frontend_id"; do
+            running=$("${docker_cmd[@]}" inspect --format '{{.State.Running}}' "$container_id" 2>/dev/null) || fail 'Could not inspect container state.'
+            [[ "$running" == true ]] || fail 'Both backend and frontend must be running.'
+          done
 
           image=$("${docker_cmd[@]}" inspect --format '{{.Config.Image}}' "$backend_id" 2>/dev/null) || fail 'Could not inspect the backend image.'
           tag="${image##*:}"
           [[ "$tag" =~ ^[a-f0-9]{40}$ ]] || fail 'The running backend must have an immutable release tag.'
           frontend_port=$("${docker_cmd[@]}" inspect --format '{{range (index .HostConfig.PortBindings "80/tcp")}}{{println .HostPort}}{{end}}' "$frontend_id" 2>/dev/null) || fail 'Could not inspect the frontend port.'
           [[ "$frontend_port" =~ ^[1-9][0-9]{0,4}$ && "$frontend_port" -le 65535 ]] || fail 'Expected exactly one published frontend HTTP port.'
-          export IMAGE_TAG="$tag" MAPR_FRONTEND_PORT="$frontend_port"
+          compose_env=("IMAGE_TAG=$tag" "MAPR_FRONTEND_PORT=$frontend_port")
 
-          # A second env file carries the overrides even when sudo resets the shell environment.
-          overrides=$(mktemp)
-          trap 'rm -f -- "$overrides"' EXIT
-          printf 'IMAGE_TAG=%s\nMAPR_FRONTEND_PORT=%s\n' "$IMAGE_TAG" "$MAPR_FRONTEND_PORT" > "$overrides"
-          compose+=(--env-file "$overrides")
-
-          configured_image=$("${compose[@]}" config --format json backend 2>/dev/null |
-            python3 -c 'import json, sys; print(json.load(sys.stdin)["services"]["backend"]["image"])' 2>/dev/null) ||
+          # Both Compose versions render services and their fields at fixed indentation.
+          configured_image=$(run_compose config 2>/dev/null | awk '
+            /^[^[:space:]]/ { services = ($0 == "services:"); backend = 0 }
+            services && /^  [^[:space:]]/ { backend = ($0 == "  backend:") }
+            backend && /^    image:[[:space:]]/ { print $2 }
+          ') ||
             fail 'Could not resolve the Compose backend image.'
           [[ "$configured_image" == "$image" ]] || fail 'Compose backend image differs from the running image.'
           running_image_id=$("${docker_cmd[@]}" inspect --format '{{.Image}}' "$backend_id" 2>/dev/null) || fail 'Could not inspect the running image ID.'
           local_image_id=$("${docker_cmd[@]}" image inspect --format '{{.Id}}' "$image" 2>/dev/null) || fail 'The backend image tag is unavailable locally.'
           [[ "$local_image_id" == "$running_image_id" ]] || fail 'The local tag points to a different backend image.'
 
-          "${compose[@]}" up -d --no-deps --force-recreate --no-build --pull never --wait --wait-timeout 30 backend >/dev/null 2>&1 ||
-            fail 'Backend recreation or its 30-second health check failed.'
-          "${compose[@]}" exec -T frontend nginx -s reload >/dev/null 2>&1 || fail 'Frontend nginx reload failed.'
+          run_compose up -d --no-deps --force-recreate --no-build backend >/dev/null 2>&1 || fail 'Backend recreation failed.'
+          new_backend_id=$(run_compose ps -q backend 2>/dev/null) || fail 'Could not locate the recreated backend.'
+          [[ -n "$new_backend_id" && "$new_backend_id" != "$backend_id" ]] || fail 'Backend container was not replaced.'
+          deadline=$(( SECONDS + 30 ))
+          while true; do
+            remaining=$(( deadline - SECONDS ))
+            (( remaining > 0 )) || fail 'Backend health check timed out after 30 seconds.'
+            health=$(timeout "${remaining}s" "${docker_cmd[@]}" inspect --format '{{.State.Health.Status}}' "$new_backend_id" 2>/dev/null) || health=""
+            [[ "$health" != healthy ]] || break
+            sleep 1
+          done
+
+          for attempt in {1..5}; do
+            if run_compose exec -T frontend nginx -s reload >/dev/null 2>&1; then
+              break
+            fi
+            (( attempt < 5 )) || fail 'Frontend nginx reload failed.'
+            sleep 1
+          done
 
           base_url="http://127.0.0.1:${frontend_port}"
           for attempt in {1..15}; do
