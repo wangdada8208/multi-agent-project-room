@@ -46,6 +46,12 @@ export function E2eeBadge({ humans, agents, ...details }: EncryptionDetailsProps
   const id = useId();
   const label = encryptionStatusLabel(details);
   return <div className="wb-encryption">
+    {details.address && details.onLock && <Button
+      variant="secondary"
+      size="sm"
+      aria-label="立即锁定并清除本机解密内容"
+      onClick={details.onLock}
+    >立即锁定</Button>}
     <button type="button" popoverTarget={id} className="wb-encryption__badge">
       <LockKeyhole size={12} />
       <span className="wb-desktop">{label}</span>

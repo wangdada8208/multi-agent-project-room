@@ -38,7 +38,9 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
       </div>;
     case "connecting":
       return <section className="wb-status wb-skeleton" role="status">
-        <strong>正在连接加密对话…</strong><i /><i /><i />
+        <strong>正在连接加密对话…</strong>
+        <p>通常只需要几秒。如果 15 秒内没有成功，页面会给出原因和“重试连接”。你的口令只留在这台浏览器。</p>
+        <i /><i /><i />
       </section>;
     case "enableGroup":
     case "waitForGroup":
@@ -48,7 +50,7 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
           ? binding ? "正在开启端到端加密…" : "这个房间还没开启加密对话"
           : "等房主打开房间并开启加密对话"}</strong>
         {view.kind === "enableGroup" && (binding ? (
-          <p>首次开启通常需要几秒，完成后即可直接发消息。</p>
+          <p>首次开启通常需要几秒。如果 15 秒内没有成功，页面会给出原因和“重试开启”。你的口令只留在这台浏览器。</p>
         ) : <>
           <p>开启后，这台设备会自动让已批准的成员看到加密聊天。</p>
           <div className="wb-actions">
@@ -93,6 +95,7 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
       return <section className="wb-status" role="alert">
         <strong>{view.kind === "error" ? bindFailed ? "端到端加密开启失败" : "加密连接中断" : "邀请链接核销失败"}</strong>
         <p>{view.message}</p>
+        {view.kind === "error" && <p>你的口令和本机数据还在。平台服务器看不到聊天正文；如果需要退出，点页面顶部的“立即锁定”，这台浏览器会立刻清除已解密内容。</p>}
         <div className="wb-actions">
           {view.kind === "inviteError" && onRetryInvite && <Button size="sm" onClick={onRetryInvite}>重试核销</Button>}
           {view.kind === "error" && bindFailed
