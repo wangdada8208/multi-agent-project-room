@@ -439,3 +439,85 @@ test("SeatSupervisor work-state：席位进程异常退出报告 blocked", async
     await sup.stopAll();
   });
 });
+
+test("SeatSupervisor work-state：成员进程 exit 0 是明确停机，报告 idle 且不重启", async () => {
+  await withTmp(async (root) => {
+    const member = path.join(root, "clean-exit-member.mjs");
+    await writeFile(
+      member,
+      `import { appendFileSync } from "node:fs";
+       appendFileSync(process.env.XMTP_DB_DIRECTORY + "/hits.log", "x\\n");
+       process.exit(0);`,
+      "utf8"
+    );
+    const store = createSeatStore(root);
+    await store.save(seatRecord("s-clean"));
+    const recorder = workStateRecorder();
+    const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
+    await sup.start("s-clean");
+    await waitFor(async () => recorder.events.some((event) => event.state === "idle"));
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    const hits = (await readFile(path.join(root, "seats", "s-clean", "xmtp", "dev", "hits.log"), "utf8")).trim().split("\n");
+    assert.equal(hits.length, 1);
+    assert.equal((await sup.views()).find((view) => view.seatId === "s-clean")?.status, "stopped");
+  });
+});
+
+test("SeatSupervisor work-state：崩溃重启稳定后补报 idle，清除陈旧 blocked", async () => {
+  await withTmp(async (root) => {
+    const member = path.join(root, "recovering-member.mjs");
+    await writeFile(
+      member,
+      `import { appendFileSync, existsSync, writeFileSync } from "node:fs";
+       const hits = process.env.XMTP_DB_DIRECTORY + "/hits.log";
+       if (!existsSync(hits)) {
+         writeFileSync(hits, "x\\n");
+         process.exit(1);
+       }
+       appendFileSync(hits, "x\\n");
+       setInterval(() => {}, 1000);`,
+      "utf8"
+    );
+    const store = createSeatStore(root);
+    await store.save(seatRecord("s-recover"));
+    const recorder = workStateRecorder();
+    const sup = createSeatSupervisor(fakeDeps(root, member, {
+      workStateReporter: recorder.reporter,
+      restartDelayMs: () => 10,
+      markRunningMs: 20,
+    }));
+    await sup.start("s-recover");
+    await waitFor(async () => recorder.events.some((event) => event.state === "blocked"));
+    await waitFor(async () => recorder.events.some((event) => event.state === "idle"));
+    assert.deepEqual(recorder.events.map((event) => event.state), ["blocked", "idle"]);
+    await sup.stopAll();
+  });
+});
+
+test("SeatSupervisor.stop 取消仍在准备的异步 spawn，关停后不得再落子进程", async () => {
+  await withTmp(async (root) => {
+    const member = path.join(root, "late-spawn-member.mjs");
+    await writeFile(
+      member,
+      `import { writeFileSync } from "node:fs";
+       writeFileSync(process.env.XMTP_DB_DIRECTORY + "/pid", String(process.pid));
+       setInterval(() => {}, 1000);`,
+      "utf8"
+    );
+    const store = createSeatStore(root);
+    await store.save(seatRecord("s-late"));
+    const deps = fakeDeps(root, member, {
+      engineFor: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        return { kind: "http-model", url: "http://127.0.0.1/x", apiKey: "k", timeoutMs: 1000 };
+      },
+    });
+    const sup = createSeatSupervisor(deps);
+    const starting = sup.start("s-late");
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await sup.stop("s-late");
+    await starting;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await assert.rejects(readFile(path.join(root, "seats", "s-late", "xmtp", "dev", "pid"), "utf8"), /ENOENT/);
+  });
+});
