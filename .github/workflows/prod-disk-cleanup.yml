@@ -1,0 +1,136 @@
+name: Production Disk Cleanup (Safe Prune)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type PRUNE-PROD-DISK to safely prune unused Docker images/caches and old backups beyond the 3 newest"
+        required: true
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup-disk:
+    runs-on: [self-hosted, multi-agent]
+    timeout-minutes: 10
+    steps:
+      - name: Prune unused Docker resources and old backups, then verify production
+        shell: bash
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          fail() {
+            echo "$1" >&2
+            exit 1
+          }
+          [[ "$CONFIRM" == PRUNE-PROD-DISK ]] || fail 'Confirmation must be PRUNE-PROD-DISK.'
+
+          DOCKER_BIN=""
+          for candidate in "$(command -v docker 2>/dev/null || true)" \
+                           /usr/bin/docker /usr/local/bin/docker /snap/bin/docker; do
+            if [[ "$candidate" == /* && -x "$candidate" ]]; then
+              DOCKER_BIN="$candidate"
+              break
+            fi
+          done
+          [[ -n "$DOCKER_BIN" ]] || fail 'Docker executable was not found.'
+          sudo_cmd=()
+          if ! "$DOCKER_BIN" info >/dev/null 2>&1; then
+            sudo_cmd=(sudo -n)
+            "${sudo_cmd[@]}" "$DOCKER_BIN" info >/dev/null 2>&1 || fail 'Docker daemon is unreachable.'
+          fi
+          docker_cmd=("${sudo_cmd[@]}" "$DOCKER_BIN")
+
+          project_dir=/opt/multi-agent-project-room
+          backup_dir="$project_dir/backups"
+          shopt -s nullglob dotglob
+
+          check_running_services() {
+            local service container_id
+            for service in postgres redis backend frontend; do
+              container_id=$("${docker_cmd[@]}" ps --quiet --filter status=running \
+                --filter "label=com.docker.compose.project.working_dir=$project_dir" \
+                --filter "label=com.docker.compose.service=$service") || fail "Could not locate production $service."
+              [[ "$container_id" =~ ^[a-f0-9]{12,64}$ ]] || fail "Expected one running production $service container."
+            done
+            frontend_id=$container_id
+          }
+
+          collect_backups() {
+            backup_dirs=()
+            if [[ -e "$backup_dir" || -L "$backup_dir" ]]; then
+              [[ -d "$backup_dir" && -r "$backup_dir" && -x "$backup_dir" &&
+                 "$(realpath -e -- "$backup_dir")" == "$backup_dir" ]] || fail 'Cannot safely list the production backups directory.'
+              local path
+              for path in "$backup_dir"/*; do
+                if [[ -d "$path" && ! -L "$path" ]]; then
+                  [[ "$path" != *$'\n'* ]] || fail 'A backup directory name contains a newline.'
+                  backup_dirs+=("$path/")
+                fi
+              done
+            fi
+          }
+
+          echo '=== BEFORE ==='
+          df -h /
+          "${docker_cmd[@]}" system df
+          du -sh /opt/multi-agent-project-room/backups 2>/dev/null || true
+          collect_backups
+          echo "Backup directories: ${#backup_dirs[@]}"
+          check_running_services
+
+          "${docker_cmd[@]}" container prune -f || true
+          "${docker_cmd[@]}" image prune -a -f || true
+          "${docker_cmd[@]}" builder prune -a -f >/dev/null 2>&1 || true
+
+          if [[ -n "${GITHUB_WORKSPACE:-}" && "$GITHUB_WORKSPACE" == /* && "$GITHUB_WORKSPACE" != / &&
+                "$(realpath -e -- "$GITHUB_WORKSPACE")" == "$GITHUB_WORKSPACE" ]]; then
+            archive_dir="$GITHUB_WORKSPACE/release-images"
+            if [[ -d "$archive_dir" && ! -L "$archive_dir" ]]; then
+              rm -rf --one-file-system -- "$archive_dir" || true
+            fi
+          fi
+          if [[ -n "${RUNNER_TEMP:-}" && "$RUNNER_TEMP" == /* && "$RUNNER_TEMP" != / &&
+                "$(realpath -e -- "$RUNNER_TEMP")" == "$RUNNER_TEMP" ]]; then
+            find -P "$RUNNER_TEMP" -mindepth 1 -maxdepth 2 -xdev -name 'release-images*' \
+              \( -type d -o -type f \) -prune -exec rm -rf --one-file-system -- {} + || true
+          fi
+
+          pruned=0
+          kept=${#backup_dirs[@]}
+          if (( kept > 3 )); then
+            kept=3
+            newest_first=$(ls -1dt --quoting-style=literal -- "${backup_dirs[@]}") || fail 'Could not sort production backups.'
+            while IFS= read -r old_dir; do
+              [[ "$old_dir" =~ ^/opt/multi-agent-project-room/backups/[^/]+/$ &&
+                 ! -L "${old_dir%/}" && -d "$old_dir" &&
+                 "$(realpath -e -- "${old_dir%/}")" == "${old_dir%/}" ]] || fail 'Refusing to remove an unexpected backup path.'
+              "${sudo_cmd[@]}" rm -rf --one-file-system -- "$old_dir"
+              pruned=$(( pruned + 1 ))
+            done < <(printf '%s\n' "$newest_first" | tail -n +4)
+          fi
+          echo "Old backup directories pruned: $pruned. Newest backup directories kept: $kept."
+
+          if sudo -n journalctl --version >/dev/null 2>&1; then
+            sudo -n journalctl --vacuum-size=200M || true
+          fi
+          find -P /tmp -mindepth 1 -maxdepth 1 -xdev -name 'release-images*' \
+            \( -type d -o -type f \) -prune -exec rm -rf --one-file-system -- {} + || true
+
+          echo '=== AFTER ==='
+          df -h /
+          "${docker_cmd[@]}" system df
+          collect_backups
+          echo "Backup directories remaining: ${#backup_dirs[@]}"
+
+          check_running_services
+          frontend_port=$("${docker_cmd[@]}" inspect --format '{{range (index .HostConfig.PortBindings "80/tcp")}}{{println .HostPort}}{{end}}' "$frontend_id" 2>/dev/null) || fail 'Could not inspect the frontend port.'
+          [[ "$frontend_port" =~ ^[1-9][0-9]{0,4}$ && "$frontend_port" -le 65535 ]] || fail 'Expected exactly one published frontend HTTP port.'
+          health_status=$(curl --fail --silent --max-time 5 --noproxy '*' --output /dev/null \
+            --write-out '%{http_code}' "http://127.0.0.1:${frontend_port}/health") || fail 'Health check through nginx failed.'
+          [[ "$health_status" == 200 ]] || fail 'Expected HTTP 200 from the frontend health endpoint.'
+          echo 'Production postgres, redis, backend, and frontend are running. Frontend health returned HTTP 200.'
