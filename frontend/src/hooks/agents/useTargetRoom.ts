@@ -21,6 +21,7 @@ export function useTargetRoom({ fixedRoomId, selectedRoomId, onSelect }: {
     mutationFn: (name: string) => createRoom(name),
     onSuccess: (room) => {
       client.setQueryData(["rooms"], [room, ...rooms.filter(({ id }) => id !== room.id)]);
+      void client.invalidateQueries({ queryKey: ["home-summary"] });
       selectRoom(room.id);
     },
   });
