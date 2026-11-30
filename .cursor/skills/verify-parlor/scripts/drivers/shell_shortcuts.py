@@ -45,6 +45,12 @@ def click_button_text(text):
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)})).click()")
 
 
+def click_palette_option(text):
+    predicate = "Boolean([...document.querySelectorAll('.command-palette [role=option]')].find(b=>b.textContent.includes(%s)))" % json.dumps(text)
+    wait(lambda: js(predicate), "command palette option " + text)
+    js("[...document.querySelectorAll('.command-palette [role=option]')].find(b=>b.textContent.includes(%s)).click()" % json.dumps(text))
+
+
 def set_input(selector, value):
     expr = """(()=>{const el=document.querySelector(%s); if(!el) return false;
 const proto=el instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
@@ -98,14 +104,44 @@ try:
     wait(lambda: js("document.title==='房间 · Parlor'"), "home document title")
     emit("title-home", "document title is 房间 · Parlor on the room list")
 
+    touring_room_name = "Wave36E 巡房 " + str(int(time.time()))
+    created_touring = evalp("""fetch('/api/v1/rooms',{method:'POST',headers:{Authorization:'Bearer '+localStorage.getItem('mapr-auth-token'),'Content-Type':'application/json'},body:JSON.stringify({name:%s,description:'验证键盘巡房的临时房间'})}).then(async r=>({status:r.status,body:await r.json().catch(()=>null)}))""" % json.dumps(touring_room_name))
+    touring_room_id = ((created_touring or {}).get("body") or {}).get("room", {}).get("id")
+    if created_touring.get("status") != 200 or not touring_room_id:
+        raise RuntimeError("could not create the second room fixture for keyboard room touring: " + json.dumps(created_touring)[:500])
+    (proof / "06-touring-room.json").write_text(json.dumps({"room_id": touring_room_id, "room_name": touring_room_name}, ensure_ascii=False, indent=2) + "\n")
+    cdp("Page.reload", ignoreCache=True)
+    wait_for_load()
+    wait(lambda: body_has(touring_room_name) and body_has(room_name), "home with two room-touring fixtures", 25)
+    emit("room-touring-fixture", "created a second synthetic room through the real API so [ and ] can prove ordered room cycling", roomId=touring_room_id)
+
     open_palette()
     palette_text = js("document.querySelector('.command-palette')?.innerText || ''")
-    for expected in ("新建房间", "去接入助手", "去待审批", "查看快捷键", room_name):
+    for expected in ("新建房间", "去接入助手", "去待审批", "查看快捷键", room_name, "浅色模式", "深色模式", "跟随系统"):
         if expected not in palette_text:
             raise RuntimeError("command palette missing " + expected + ": " + palette_text)
-    emit("palette-open", "Ctrl+K opened the command palette with room and action entries")
+    emit("palette-open", "Ctrl+K opened the command palette with room, action, and theme entries")
     shot("06-command-palette.png")
     close_palette()
+
+    open_palette()
+    click_palette_option("深色模式")
+    wait(lambda: not selector_exists(".command-palette") and js("localStorage.getItem('mapr-theme')==='dark' && document.documentElement.dataset.theme==='dark'"), "palette switched dark theme", 8)
+    theme_sync = js("""(()=>({
+ dark:[...document.querySelectorAll('.app-account__theme-choice')].find(b=>b.textContent.includes('深色模式'))?.getAttribute('aria-checked'),
+ light:[...document.querySelectorAll('.app-account__theme-choice')].find(b=>b.textContent.includes('浅色模式'))?.getAttribute('aria-checked'),
+ system:[...document.querySelectorAll('.app-account__theme-choice')].find(b=>b.textContent.includes('跟随系统'))?.getAttribute('aria-checked'),
+ dataset:document.documentElement.dataset.theme,
+ stored:localStorage.getItem('mapr-theme')
+}))()""")
+    if theme_sync["dark"] != "true" or theme_sync["light"] != "false" or theme_sync["system"] != "false":
+        raise RuntimeError("shell theme menu did not synchronize immediately after Cmd+K dark selection: " + json.dumps(theme_sync, ensure_ascii=False))
+    emit("palette-theme-shell-sync", "choosing 深色模式 in the command palette immediately updated the shell menu radio check, local preference, and document theme")
+    open_palette()
+    click_palette_option("跟随系统")
+    wait(lambda: not selector_exists(".command-palette") and js("localStorage.getItem('mapr-theme')==='system'"), "palette restored system theme", 8)
+    wait(lambda: js("[...document.querySelectorAll('.app-account__theme-choice')].find(b=>b.textContent.includes('跟随系统'))?.getAttribute('aria-checked')==='true'"), "shell menu restored system check", 8)
+    emit("palette-theme-system-restore", "the same palette path restored 跟随系统 so later visual journeys start from the default shell state")
 
     open_palette()
     arrow_until_selected("去接入助手")
@@ -127,10 +163,17 @@ try:
     press_key("?")
     wait(lambda: selector_exists(".shortcut-help"), "shortcut help", 8)
     help_text = js("document.querySelector('.shortcut-help')?.innerText || ''")
-    for expected in ("快捷键", "打开命令面板", "聚焦房间搜索", "新建房间", "输入框聚焦时，单键 /、n、? 不会误触"):
+    for expected in ("快捷键", "全局跳转", "快速切房", "房内指挥", "G 然后 H", "G 然后 P", "G 然后 A", "G 然后 U", "J 或 ]", "K 或 [", "Alt + ↓", "⌘ / Ctrl + K", "正在打字或中文输入过程中，单键快捷键不会抢键盘。"):
         if expected not in help_text:
             raise RuntimeError("shortcut help missing " + expected + ": " + help_text)
-    emit("shortcut-help", "? opened the plain-language keyboard shortcut help")
+    help_groups = js("""(()=>({
+count:document.querySelectorAll('.shortcut-help section[aria-label]').length,
+labels:[...document.querySelectorAll('.shortcut-help section[aria-label]')].map(x=>x.getAttribute('aria-label')),
+columns:getComputedStyle(document.querySelector('.shortcut-help section[aria-label]')?.parentElement).gridTemplateColumns
+}))()""")
+    if help_groups["count"] != 3 or help_groups["labels"] != ["全局跳转", "快速切房", "房内指挥"] or len([part for part in help_groups["columns"].split() if part and part != "none"]) < 3:
+        raise RuntimeError("shortcut help did not render the three Chinese shortcut groups in three desktop columns: " + json.dumps(help_groups, ensure_ascii=False))
+    emit("shortcut-help", "? opened the three-column plain-Chinese shortcut card covering G navigation, room touring, and in-room commands")
     shot("06-shortcut-help.png")
     press_key("Escape")
     wait(lambda: not selector_exists(".shortcut-help"), "shortcut help closed", 8)
@@ -155,6 +198,46 @@ try:
     emit("palette-in-editable", "Ctrl+K still opened the command palette while a text input was focused")
     close_palette()
 
+    js("document.activeElement?.blur()")
+    press_key("g")
+    press_key("p")
+    wait(lambda: js("location.pathname==='/approvals'"), "G then P approvals navigation", 8)
+    emit("g-navigation-approvals", "G then P navigated directly to /approvals")
+    press_key("g")
+    press_key("a")
+    wait(lambda: js("location.pathname==='/agents'"), "G then A agents navigation", 8)
+    emit("g-navigation-agents", "G then A navigated directly to /agents")
+    press_key("g")
+    press_key("u")
+    wait(lambda: js("location.pathname==='/home'"), "G then U first-attention fallback navigation", 8)
+    emit("g-navigation-attention", "G then U followed the first-attention target; with a calm queue it returned to /home")
+    press_key("g")
+    press_key("h")
+    wait(lambda: js("location.pathname==='/home'"), "G then H home navigation", 8)
+    emit("g-navigation-home", "G then H navigated directly back to /home")
+
+    wait(lambda: js("document.querySelectorAll('.app-rail__rooms a').length>=2"), "two rooms in rail for touring", 10)
+    rail_order = js("[...document.querySelectorAll('.app-rail__rooms a')].filter(a=>new URL(a.href).pathname.startsWith('/rooms/')).slice(0,2).map(a=>decodeURIComponent(new URL(a.href).pathname.split('/')[2]))")
+    if len(rail_order) != 2 or rail_order[0] == rail_order[1]:
+        raise RuntimeError("rail did not expose two ordered rooms for touring: " + json.dumps(rail_order))
+    js("document.activeElement?.blur()")
+    press_key("]")
+    wait(lambda: js("location.pathname===('/rooms/'+encodeURIComponent(%s))" % json.dumps(rail_order[0])), "] first room navigation", 10)
+    emit("room-tour-next-first", "] moved from home into the first rail room", roomId=rail_order[0])
+    time.sleep(0.5)
+    js("document.activeElement?.blur()")
+    press_key("]")
+    wait(lambda: js("location.pathname===('/rooms/'+encodeURIComponent(%s))" % json.dumps(rail_order[1])), "] second room navigation", 10)
+    emit("room-tour-next-second", "a second ] moved to the next rail room rather than staying in place", roomId=rail_order[1])
+    time.sleep(0.5)
+    js("document.activeElement?.blur()")
+    press_key("[")
+    wait(lambda: js("location.pathname===('/rooms/'+encodeURIComponent(%s))" % json.dumps(rail_order[0])), "[ previous room navigation", 10)
+    emit("room-tour-previous", "[ moved back to the previous rail room", roomId=rail_order[0])
+
+    goto_url(web + "/home")
+    wait_for_load()
+    wait(lambda: body_has("房间"), "home after room touring", 15)
     js("document.activeElement?.blur()")
     press_key("n")
     wait(lambda: js("Boolean(document.querySelector('dialog.wb-create-drawer')?.open)"), "create-room drawer opened by n", 8)

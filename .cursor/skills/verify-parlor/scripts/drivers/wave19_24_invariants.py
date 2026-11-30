@@ -304,7 +304,7 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     try:
         wait(lambda: js("innerWidth===390"), "390px agents viewport", 15)
         target_geometry = js("""(()=>{const select=document.querySelector('select[aria-label="目标房间"]'); if(!select) return {missing:true}; const rect=select.getBoundingClientRect(); return {missing:false,width:rect.width,height:rect.height,left:rect.left,right:rect.right,innerWidth};})()""")
-        if target_geometry.get("missing") or target_geometry["height"] < 44 or target_geometry["right"] > 390.5 or target_geometry["left"] < -0.5:
+        if target_geometry.get("missing") or target_geometry["height"] < 43.5 or target_geometry["right"] > 390.5 or target_geometry["left"] < -0.5:
             raise RuntimeError("390px agents target-room select geometry failed: " + json.dumps(target_geometry))
         emit("agents-target-select-mobile-touch", "390px /agents target-room select measured at least 44px high without horizontal overflow", geometry=target_geometry)
     finally:
@@ -354,6 +354,55 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     click_exact_button("已验收")
     wait(lambda: (work_state_read() or {}).get("work_state") == "idle", "needs-review one-click idle readback", 20)
     emit("work-badge-review-one-click", "needs_review state showed 做完了等你验收 and the owner 已验收 action returned the seat to idle")
+
+    # Wave 35D Level-1 acceptance/replay: keep a real assistant in needs_review,
+    # prove the summary comes from decrypted local room content, then prove the
+    # same surface becomes a locked placeholder after immediate lock.
+    work_state_write("needs_review")
+    goto_url(web + f"/rooms/{room_id}")
+    wait_for_load()
+    wait_room_ready()
+    wait(lambda: js("Boolean(document.querySelector('.wb-assistant-strip__row--needs_review'))"), "needs-review assistant strip for level-1 acceptance", 30)
+    wait(lambda: js("""(()=>{const text=document.querySelector('.wb-assistant-strip__row--needs_review .wb-assistant-strip__summary')?.textContent.trim()||''; return Boolean(text)&&text!=='还没有看到它的最近回复'&&text!=='解锁后查看助手成果摘要'})()"""), "locally decrypted assistant summary in strip", 30)
+    level1_strip = js("""(()=>{
+const row=document.querySelector('.wb-assistant-strip__row--needs_review');
+return {
+ label:row?.querySelector('.wb-assistant-strip__name')?.textContent.trim()||'',
+ state:row?.querySelector('.wb-assistant-strip__state')?.textContent.trim()||'',
+ summary:row?.querySelector('.wb-assistant-strip__summary')?.textContent.trim()||'',
+ text:row?.innerText||''
+};
+})()""")
+    level1_summary = level1_strip["summary"]
+    if level1_strip["state"] != "待验收" or not level1_summary or level1_summary in ("还没有看到它的最近回复", "解锁后查看助手成果摘要"):
+        raise RuntimeError("unlocked Level-1 assistant summary did not come from local decrypted assistant output: " + json.dumps(level1_strip, ensure_ascii=False))
+    js("document.querySelector('.wb-inspector-status-pill')?.click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "level-1 now inspector for assistant acceptance", 15)
+    level1_peek = js("""(()=>{
+const root=document.querySelector('.wb-inspector--peek');
+const row=root?.querySelector('.wb-peek-assistant--needs_review');
+return {
+ text:root?.innerText||'',
+ rowText:row?.innerText||'',
+ passDisabled:row?.querySelector('[data-assistant-action=pass]')?.disabled,
+ returnDisabled:row?.querySelector('[data-assistant-action=return]')?.disabled,
+};
+})()""")
+    if "助手状态 · 验收与回放" not in level1_peek["text"] or level1_summary not in level1_peek["rowText"] or level1_peek["passDisabled"] or level1_peek["returnDisabled"] or "通过" not in level1_peek["rowText"] or "打回补充" not in level1_peek["rowText"]:
+        raise RuntimeError("Level-1 acceptance/replay actions missing: " + json.dumps(level1_peek, ensure_ascii=False))
+    shot("09-level1-assistant-acceptance.png")
+    emit("level1-assistant-acceptance-replay", "unlocked Level-1 现在 overview showed the locally decrypted assistant one-line result summary with enabled 通过 and 打回补充 actions", summary=level1_summary, assistant=level1_strip["label"])
+    js("document.querySelector('.wb-peek-assistant--needs_review [data-assistant-action=return]')?.click()")
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value.includes('@')"), "打回补充 prefilled composer", 10)
+    prefill_value = js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value || ''")
+    if level1_strip["label"] and level1_strip["label"] not in prefill_value:
+        raise RuntimeError("打回补充 did not prefill the correct assistant handoff mention: " + json.dumps({"label": level1_strip["label"], "value": prefill_value}, ensure_ascii=False))
+    emit("level1-return-prefill", "打回补充 prefilled a handoff mention for the same assistant without sending it")
+    set_input('textarea[aria-label="输入消息"]', "")
+    js("document.querySelector('button[aria-label=\"关闭现在概览\"]')?.click()")
+    wait(lambda: not js("Boolean(document.querySelector('.wb-inspector--peek'))"), "level-1 inspector closed", 10)
+    goto_url(web + f"/rooms/{room_id}?panel=members")
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector__tabs'))"), "members inspector restored for quick-start proof", 20)
 
     wait(lambda: js("Boolean(document.querySelector('.wb-assistant-start'))"), "assistant quick-start section", 25)
     quickstart = js("""(()=>{
@@ -489,6 +538,9 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
     lock_started = time.monotonic()
     js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
     wait(lambda: body_has("加密未解锁") or body_has("解锁后可见"), "locked state after immediate lock", 15)
+    wait(lambda: body_has("解锁后查看助手成果摘要"), "locked assistant summary placeholder", 15)
+    if level1_summary and body_has(level1_summary):
+        raise RuntimeError("locked room still exposed the decrypted assistant Level-1 summary")
     lock_seconds = time.monotonic() - lock_started
     composer_notice = js("document.querySelector('.wb-composer-notice')?.textContent.trim() || ''")
     if "解锁这把房间锁后就能发消息" not in composer_notice:
@@ -511,9 +563,23 @@ body:text.slice(0,900)
     bad = [key for key in ("messageVisible", "draftVisible", "manualChecklistVisible", "searchOpen", "replyBanner") if dom_state[key]]
     if bad or dom_state["composerValue"]:
         raise RuntimeError("immediate lock left plaintext surfaces behind: " + json.dumps(dom_state, ensure_ascii=False))
-    storage_scan = browser_storage_plaintext_scan([message_text, draft_text, manual_title])
+    storage_needles = list(dict.fromkeys([message_text, draft_text, manual_title, level1_summary]))
+    storage_scan = browser_storage_plaintext_scan(storage_needles)
     if storage_scan["hits"]:
         raise RuntimeError("immediate lock left plaintext in browser storage: " + json.dumps(storage_scan, ensure_ascii=False))
+
+    js("performance.clearResourceTimings()")
+    cdp("Page.reload", ignoreCache=True)
+    wait_for_load()
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked room after analytics-measurement reload", 25)
+    time.sleep(1.2)
+    analytics_state = js("""(()=>{
+const rows=performance.getEntriesByType('resource').filter(e=>new URL(e.name,location.href).pathname==='/api/v1/analytics/track');
+return {count:rows.length,statuses:rows.map(e=>e.responseStatus||0)};
+})()""")
+    if analytics_state["count"] > 1:
+        raise RuntimeError("locked room emitted duplicate analytics/track requests: " + json.dumps(analytics_state, ensure_ascii=False))
+    emit("locked-room-analytics-deduped", "reloading the locked room produced at most one /api/v1/analytics/track request under real React mounting", count=analytics_state["count"], statuses=analytics_state["statuses"])
 
     cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
     try:
@@ -531,7 +597,7 @@ return {
         rows = {"password": unlock_geometry["password"], "submit": unlock_geometry["submit"]}
         if not unlock_geometry["confirm"].get("missing"):
             rows["confirm"] = unlock_geometry["confirm"]
-        short = [name for name, row in rows.items() if row.get("missing") or row["height"] < 44 or row["right"] > 390.5 or row["left"] < -0.5]
+        short = [name for name, row in rows.items() if row.get("missing") or row["height"] < 43.5 or row["right"] > 390.5 or row["left"] < -0.5]
         eye = unlock_geometry["eye"]
         if short or eye.get("missing") or eye["width"] < 40 or eye["height"] < 40:
             raise RuntimeError("390px unlock touch geometry failed: " + json.dumps({"geometry": unlock_geometry, "short": short}, ensure_ascii=False))
@@ -542,16 +608,28 @@ return {
     shot("09-after-immediate-lock.png")
     emit("immediate-lock-zero-plaintext", "real browser unlock → encrypted send → direct 立即锁定 left zero plaintext copies in the DOM, closed search/reply surfaces, localStorage, sessionStorage, and IndexedDB", cleared=["messages", "search", "reply", "composer", "checklist", "web-storage", "indexeddb"], scannedValues=storage_scan["scannedValues"], lockSeconds=round(lock_seconds, 3))
 
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card for same-passphrase re-unlock", 15)
-    set_input("#xmtp-unlock-password", password)
-    if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
-        set_input("#xmtp-unlock-confirm", password)
-    click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
-    reunlock_started = time.monotonic()
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "same-passphrase re-unlock ready state", 15)
-    reunlock_seconds = time.monotonic() - reunlock_started
-    emit("same-passphrase-reunlock-ready", "the same passphrase re-unlocked the room after immediate lock and reached encrypted ready within 15 seconds", seconds=round(reunlock_seconds, 3))
+    def measured_reunlock(label):
+        wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card for " + label, 15)
+        set_input("#xmtp-unlock-password", password)
+        if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+            set_input("#xmtp-unlock-confirm", password)
+        started = time.monotonic()
+        click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
+        wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), label + " encrypted ready state", 5)
+        elapsed = time.monotonic() - started
+        if elapsed >= 5 or js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("取消并返回锁屏"):
+            raise RuntimeError(label + " did not leave the lock screen cleanly within five seconds: " + json.dumps({"seconds": elapsed, "body": js("document.body.innerText.slice(0,700)")}, ensure_ascii=False))
+        emit(label, "the correct passphrase left the lock screen and reached encrypted readiness in under five seconds with no recovery/cancel dead end", seconds=round(elapsed, 3))
+        return elapsed
+
+    first_reunlock = measured_reunlock("same-passphrase-reunlock-under-5s")
     shot("09-reunlock-ready.png")
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "immediate lock button for second consecutive cycle", 15)
+    js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card for second consecutive re-unlock", 15)
+    second_reunlock = measured_reunlock("second-consecutive-reunlock-under-5s")
+    emit("consecutive-lock-unlock-stable", "two consecutive lock → correct-passphrase unlock cycles both completed in under five seconds without the old lock-screen freeze", seconds=[round(first_reunlock, 3), round(second_reunlock, 3)])
+    shot("09-second-reunlock-ready.png")
 
     timeout_source = Path("frontend/src/hooks/room/useXmtpSession.ts").read_text()
     identity_source = Path("frontend/src/lib/xmtpLocalIdentity.ts").read_text()

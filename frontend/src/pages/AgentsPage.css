@@ -1,0 +1,37 @@
+.wb-agents-page button,
+.wb-agents-page summary,
+.wb-agents-page select,
+.wb-agents-page input,
+.wb-agents-page textarea {
+  min-height: 40px;
+}
+
+.wb-agents-page a[href] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.wb-agents-page .agent-prompt-setup details > summary {
+  min-height: 40px;
+  padding-block: 9px;
+}
+
+@media (max-width: 767px) {
+  .wb-agents-page button,
+  .wb-agents-page summary,
+  .wb-agents-page select,
+  .wb-agents-page input,
+  .wb-agents-page textarea {
+    min-height: 44px;
+  }
+
+  .wb-agents-page a[href] {
+    min-height: 44px;
+  }
+
+  .wb-agents-page .agent-prompt-setup details > summary {
+    min-height: 44px;
+    padding-block: 11px;
+  }
+}

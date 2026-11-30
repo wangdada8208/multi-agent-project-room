@@ -14,6 +14,7 @@ import {
 } from "../lib/xmtpLocalIdentity";
 import type { Room } from "../types/chat";
 import "../components/rooms/Rooms.css";
+import "./SetupPage.css";
 
 type StepState = "idle" | "running" | "done" | "failed";
 
