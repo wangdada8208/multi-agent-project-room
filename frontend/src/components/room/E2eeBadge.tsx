@@ -1,7 +1,8 @@
 import { Check, LockKeyhole, ShieldCheck } from "lucide-react";
-import { useId } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { CopyButton } from "../CopyButton";
 import { Button } from "../ui/Button";
+import { toast } from "../ui/Toast";
 
 type EncryptionReadyState =
   | { ready: true; connecting?: never }
@@ -13,10 +14,75 @@ export type EncryptionDetailsProps = EncryptionReadyState & {
   onLock?: () => void;
 };
 
+const LOCK_EXIT_MS = 170;
+const LOCKING_CLASS = "parlor-room-locking";
+const DRAFT_KEY_PREFIX = "mapr-draft-v1:";
+
 function encryptionStatusLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
   if (ready) return "已端到端加密";
   if (connecting) return "正在连接加密…";
   return "加密未解锁";
+}
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function hasEncryptedDraftForIdentity(address: string | undefined): boolean {
+  if (!address) return false;
+  const suffix = `:${address.toLowerCase()}`;
+  try {
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key?.startsWith(DRAFT_KEY_PREFIX) && key.endsWith(suffix)) return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+function lockToastMessage(address: string | undefined): string {
+  const base = "已上锁，这台设备上的聊天内容已收起";
+  return hasEncryptedDraftForIdentity(address) ? `${base}。草稿已安全保留` : base;
+}
+
+function useTactileLock(onLock: (() => void) | undefined, address: string | undefined) {
+  const [sealing, setSealing] = useState(false);
+  const sealingRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+
+  const finishLock = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    document.body.classList.remove(LOCKING_CLASS);
+    sealingRef.current = false;
+    setSealing(false);
+    onLock?.();
+    toast(lockToastMessage(address), "ok");
+  }, [address, onLock]);
+
+  const beginLock = useCallback(() => {
+    if (!onLock || sealingRef.current) return;
+    sealingRef.current = true;
+    setSealing(true);
+    if (prefersReducedMotion()) {
+      finishLock();
+      return;
+    }
+    document.body.classList.add(LOCKING_CLASS);
+    timerRef.current = window.setTimeout(finishLock, LOCK_EXIT_MS);
+  }, [finishLock, onLock]);
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    document.body.classList.remove(LOCKING_CLASS);
+  }, []);
+
+  return { beginLock, sealing };
 }
 
 export function EncryptionDetails({ ready, connecting, groupId, address, onLock }: EncryptionDetailsProps) {
@@ -31,12 +97,11 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
       <span>本机加密身份已解锁</span>
       <Button variant="secondary" size="sm" onClick={onLock}>立即锁定</Button>
     </div>}
-    <details><summary>技术详情</summary>
+    <details><summary>本机入场信息</summary>
       <dl>
-        <dt>协议</dt><dd>XMTP · MLS 群组</dd>
-        <dt>群 ID</dt><dd>{groupId || "尚未绑定"}</dd>
-        <dt>我的加密身份</dt><dd>{address || "尚未解锁"} {address && <CopyButton text={address} label="复制身份" />}</dd>
-        <dt>正文存储</dt><dd>XMTP 网络仅保存密文</dd>
+        <dt>房间编号</dt><dd>{groupId || "尚未绑定"}</dd>
+        <dt>我的入场地址</dt><dd>{address || "尚未解锁"} {address && <CopyButton text={address} label="复制身份" />}</dd>
+        <dt>正文保存</dt><dd>聊天内容只以加密形式离开这台设备</dd>
       </dl>
     </details>
   </div>;
@@ -45,20 +110,47 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
 export function E2eeBadge({ humans, agents, ...details }: EncryptionDetailsProps & { humans: number; agents: number }) {
   const id = useId();
   const label = encryptionStatusLabel(details);
+  const { beginLock, sealing } = useTactileLock(details.onLock, details.address);
+  const beginLockRef = useRef(beginLock);
+  const canLockRef = useRef(Boolean(details.onLock));
+
+  useEffect(() => {
+    beginLockRef.current = beginLock;
+    canLockRef.current = Boolean(details.onLock);
+  }, [beginLock, details.onLock]);
+
+  useEffect(() => {
+    const listener = (event: Event) => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      if (!detail || typeof detail !== "object") return;
+      if ((detail as { type?: unknown }).type !== "room.lock" || !canLockRef.current) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      beginLockRef.current();
+    };
+    window.addEventListener("parlor:room-command", listener, true);
+    return () => window.removeEventListener("parlor:room-command", listener, true);
+  }, []);
+
+  const lockDetails = details.onLock ? { ...details, onLock: beginLock } : details;
+
   return <div className="wb-encryption">
     {details.address && details.onLock && <Button
       variant="secondary"
       size="sm"
+      className={sealing ? "wb-encryption__lock-button wb-encryption__lock-button--sealing" : "wb-encryption__lock-button"}
       aria-label="立即锁定并清除本机解密内容"
-      onClick={details.onLock}
-    >立即锁定</Button>}
+      aria-busy={sealing || undefined}
+      disabled={sealing}
+      onClick={beginLock}
+    >{sealing ? "正在上锁" : "立即锁定"}</Button>}
     <button type="button" popoverTarget={id} className="wb-encryption__badge">
       <LockKeyhole size={12} />
       <span className="wb-desktop">{label}</span>
       <span className="wb-mobile">{label}&nbsp; <i>· {humans} 人 · {agents} 个助手</i></span>
     </button>
     <div popover="auto" id={id} role="region" aria-label="加密说明" className="wb-encryption__popover">
-      <EncryptionDetails {...details} />
+      <EncryptionDetails {...lockDetails} />
     </div>
   </div>;
 }

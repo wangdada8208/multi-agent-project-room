@@ -90,6 +90,29 @@
   box-shadow: inset 0 0 0 1px var(--border-2);
 }
 
+
+.command-palette__item--attention .command-palette__icon {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.command-palette__item--blocked .command-palette__icon {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.command-palette__item--needsReview .command-palette__icon {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.parlor-command-focus {
+  box-shadow: var(--focus-ring) !important;
+}
+
 .command-palette__item--active .command-palette__icon {
   border-color: var(--border-2);
   color: var(--text-1);
@@ -199,6 +222,24 @@
 @media (max-width: 640px) {
   .command-palette-backdrop {
     padding-top: calc(var(--s-8) + var(--safe-top));
+  }
+
+  .command-palette__item {
+    min-height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .command-palette-backdrop,
+  .command-palette,
+  .shortcut-help,
+  .command-palette__item {
+    animation: none;
+    transition: none;
+  }
+
+  .command-palette__item:active {
+    transform: none;
   }
 }
 

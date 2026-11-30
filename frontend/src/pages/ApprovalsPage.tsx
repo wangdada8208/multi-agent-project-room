@@ -79,8 +79,8 @@ function ApprovalRow({ item, decidingAction, disabled, leaving, onDecide }: {
         <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
       </div>
       <div className="approval-item__actions">
-        <Button variant="secondary" loading={decidingAction === "reject"} disabled={disabled} onClick={() => onDecide(item, false)}>拒绝</Button>
-        <Button loading={decidingAction === "approve"} disabled={disabled} onClick={() => onDecide(item, true)}>同意</Button>
+        <Button variant="secondary" aria-label={`拒绝${item.displayName}加入`} loading={decidingAction === "reject"} disabled={disabled} onClick={() => onDecide(item, false)}>拒绝</Button>
+        <Button aria-label={`同意${item.displayName}加入`} loading={decidingAction === "approve"} disabled={disabled} onClick={() => onDecide(item, true)}>同意</Button>
       </div>
     </article>
   );

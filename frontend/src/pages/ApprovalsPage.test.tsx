@@ -306,6 +306,21 @@ describe("ApprovalsPage", () => {
     expect(container.textContent).toContain("目前没有需要你处理的审批");
   });
 
+
+  it("names the applicant in approve and reject controls for fast accessible triage", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "join-accessible",
+      token: "invite-accessible",
+      redeemer_display_name: "林小满",
+      redeemer_username: "joiner_lin",
+    })]);
+    await renderApp();
+
+    const card = cardContaining("林小满");
+    expect(buttonIn(card, "同意").getAttribute("aria-label")).toBe("同意林小满加入");
+    expect(buttonIn(card, "拒绝").getAttribute("aria-label")).toBe("拒绝林小满加入");
+  });
+
   it("keeps the empty state on /approvals with a clear way back to rooms", async () => {
     await renderApp();
 
