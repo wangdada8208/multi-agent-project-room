@@ -21,6 +21,15 @@ npm ci --prefix frontend
 npm ci --prefix workers/xmtp-member
 ```
 
+If the host Python was built without `ensurepip` (common on minimal Debian images), use the pinned `uv` equivalent instead; it still creates the same `.venv` and installs the same lockfiles:
+
+```bash
+uv venv --python python3.13 .venv
+uv pip install --python .venv/bin/python -r backend/requirements.txt
+npm ci --prefix frontend
+npm ci --prefix workers/xmtp-member
+```
+
 In the launch terminal, keep the supervisor in the foreground:
 
 ```bash
@@ -39,7 +48,7 @@ set -o pipefail
 .cursor/skills/verify-parlor/scripts/stack.py doctor "$PARLOR_RUN" | tee "$PARLOR_RUN/evidence/doctor.json"
 ```
 
-Require exit 0, the current checkout revision, owned listeners, Hub readiness with the Alembic revision, at least one system template through the Vite proxy, and HTTP 401 for anonymous `/api/v1/auth/me`. For an authenticated run, require the browser's `GET /api/v1/rooms` to return HTTP 200 after login.
+Require exit 0, the current checkout revision, owned listeners, Hub readiness with the Alembic revision, at least one system template through the Vite proxy, and HTTP 401 for anonymous `/api/v1/auth/me`. For an authenticated run, require the browser's single `GET /api/v1/home-summary` to return HTTP 200 after login; `/home` must not fan out to the legacy rooms list plus per-room seats/activity/permissions/redemptions requests.
 
 ## Drive
 
@@ -97,6 +106,11 @@ Use Ctrl+C in the launch terminal if startup failed before `instance.json` appea
 | Visual accessibility journey | `.cursor/skills/verify-parlor/scripts/drive-visual-accessibility.sh "$PARLOR_RUN"` |
 | Owner lock-reset recovery journey | `.cursor/skills/verify-parlor/scripts/drive-owner-recovery.sh "$PARLOR_RUN"` |
 | Wave 18 boundary/work-state journey | `.cursor/skills/verify-parlor/scripts/drive-wave18.sh "$PARLOR_RUN"` |
+| Wave 19B–24 security/speed invariant journey | `.cursor/skills/verify-parlor/scripts/drive-wave19-24.sh "$PARLOR_RUN"` |
 | Cleanup | `.cursor/skills/verify-parlor/scripts/stack.py cleanup "$PARLOR_RUN"` |
+
+## Companion formal checks
+
+This skill owns executable user journeys only. The small exhaustive/invariant models live in the separate companion skill `.cursor/skills/verify-parlor-formal/SKILL.md`; from the repository root run `./formal/check.sh` and require exit 0 with `formal checks completed`. Do not duplicate those model-checking rules here; use both gates for changes that touch both user behavior and safety invariants.
 
 Use `/maintain-verification-skill` to re-run the map and update its journeys when the product changes.
