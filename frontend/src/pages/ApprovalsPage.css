@@ -288,14 +288,21 @@
   }
 
   .approvals-room,
-  .approval-item {
+  .approval-item,
+  .approval-item__actions .ui-button {
     transition: none;
+  }
+
+  .approval-item__actions .ui-button:active:not(:disabled) {
+    transform: none;
   }
 }
 
 @media (max-width: 767px) {
   .approvals-page {
-    padding: calc(22px + var(--safe-top)) 16px 40px;
+    min-width: 0;
+    padding: calc(18px + var(--safe-top)) 12px 40px;
+    overflow-x: clip;
   }
 
   .approvals-head {
@@ -306,18 +313,47 @@
   }
 
   .approvals-head h1 {
-    font-size: 28px;
-    line-height: 36px;
+    font-size: 27px;
+    line-height: 34px;
+  }
+
+  .approvals-head p {
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .approvals-head__count {
-    padding-bottom: 0;
+    padding: 4px 9px;
+    border: 1px solid var(--border-1);
+    border-radius: var(--r-full);
+    background: var(--bg-subtle);
+    color: var(--text-1);
+  }
+
+  .approvals-list {
+    display: grid;
+    gap: 12px;
+    border-top: 0;
+  }
+
+  .approvals-room {
+    min-width: 0;
+    padding: 14px 10px 6px;
+    border: 1px solid var(--border-1);
+    border-radius: var(--r-2xl);
+    background: var(--bg-surface);
+    box-shadow: var(--sh-1);
+  }
+
+  .approvals-room__head {
+    padding-inline: 4px;
   }
 
   .approval-item {
+    min-width: 0;
     grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 10px;
-    padding: 14px 6px;
+    row-gap: 8px;
+    padding: 13px 4px;
   }
 
   .approval-item .ui-avatar {
@@ -328,12 +364,22 @@
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
   }
 
   .approval-item__actions .ui-button {
     width: 100%;
     min-height: 44px;
     padding-inline: 10px;
+  }
+
+  .approval-item__actions .ui-button:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .approvals-empty__button,
+  .approvals-error-state .ui-button {
+    min-height: 44px;
   }
 
   .approval-item__username {
@@ -346,6 +392,8 @@
 
   .approvals-empty,
   .approvals-error-state {
+    width: 100%;
+    box-sizing: border-box;
     padding: 58px 12px;
   }
 }
