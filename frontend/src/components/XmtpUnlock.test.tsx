@@ -237,6 +237,52 @@ describe("XmtpUnlock", () => {
     expect(host.textContent).toContain("给你的私密房间上把锁");
     expect(host.querySelector<HTMLInputElement>('input[aria-label="确认口令"]')).not.toBeNull();
   });
+  it("bounds a stuck local unlock without starting a competing vault write on retry", async () => {
+    vi.useFakeTimers();
+    act(() => root.unmount());
+    let resolveUnlock!: (key: string) => void;
+    const unlock = vi.fn(() => new Promise<string>((resolve) => {
+      resolveUnlock = resolve;
+    }));
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(unlock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_999);
+    });
+    expect(host.textContent).not.toContain("处理口令超时");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(host.textContent).toContain("这台浏览器处理口令超时");
+    expect(host.textContent).toContain("已保存的加密内容还在");
+
+    await act(async () => buttonByText(host, "保存并进入").click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(unlock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveUnlock(sampleKey);
+      await vi.advanceTimersByTimeAsync(30);
+    });
+    expect(onUnlock).toHaveBeenCalledTimes(1);
+    expect(onUnlock).toHaveBeenCalledWith(sampleKey);
+  });
+
   it("shows plain staged progress while creating the local lock", async () => {
     await act(async () => {
       setNativeValue(inputByLabel(host, "设置口令"), goodPassword);

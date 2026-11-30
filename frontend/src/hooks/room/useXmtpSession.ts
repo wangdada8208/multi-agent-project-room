@@ -8,9 +8,7 @@ import {
   inboxAddress,
   lockXmtpIdentity,
   setUnlockedXmtpKey,
-  XMTP_BIND_ERROR_MESSAGE,
   XMTP_CLIENT_CREATE_TIMEOUT_MS,
-  XMTP_RECOVERY_ERROR_MESSAGE,
 } from "../../lib/xmtpLocalIdentity";
 
 export type RoomXmtpClient = Awaited<ReturnType<typeof createLocalXmtpClient>>;
@@ -46,6 +44,35 @@ export async function withXmtpDeadline<T>(work: Promise<T>, deadline: XmtpDeadli
   }
 }
 
+const xmtpClientDeadlines = new WeakMap<RoomXmtpClient, XmtpDeadline>();
+
+function rememberXmtpClientDeadline(client: RoomXmtpClient, deadline: XmtpDeadline): void {
+  xmtpClientDeadlines.set(client, deadline);
+}
+
+function forgetXmtpClientDeadline(client: RoomXmtpClient): void {
+  xmtpClientDeadlines.delete(client);
+}
+
+export function xmtpDeadlineForClient(client: RoomXmtpClient): XmtpDeadline | null {
+  return xmtpClientDeadlines.get(client) ?? null;
+}
+
+function connectionFailureMessage(hasExistingGroup: boolean, timedOut: boolean): string {
+  const action = hasExistingGroup ? "重新打开这间房间的加密连接" : "第一次准备这间房间的加密连接";
+  if (timedOut) {
+    return `加密网络没有及时回应，${action}超时。你的口令和本机数据还在。请点“重试连接”；如果需要退出，点页面顶部的“立即锁定”。`;
+  }
+  return `加密网络连接不上或连接中断，${action}没有成功。你的口令和本机数据还在。请点“重试连接”；如果需要退出，点页面顶部的“立即锁定”。`;
+}
+
+function bindFailureMessage(error: unknown): string {
+  if (error instanceof XmtpTimeoutError) {
+    return "第一次开启端到端加密超时。加密网络或房间保存服务没有及时回应；你的口令和本机数据还在。请点“重试开启”；如果需要退出，点页面顶部的“立即锁定”。";
+  }
+  return "第一次开启端到端加密没有成功。你的口令和本机数据还在。请点“重试开启”；如果需要退出，点页面顶部的“立即锁定”。";
+}
+
 function refreshedGroupId(result: unknown): string | null {
   if (!result || typeof result !== "object") return null;
   const container = result as { data?: unknown; xmtp_group_id?: unknown };
@@ -67,6 +94,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
   const [listenRetry, setListenRetry] = useState(0);
   const binding = useRef(false);
   const lockVersion = useRef(0);
+  const connectionDeadline = useRef<XmtpDeadline | null>(null);
   const autoBindAttempt = useRef<{ roomId: string; client: RoomXmtpClient } | null>(null);
   const [bindingGroup, setBindingGroup] = useState(false);
 
@@ -98,14 +126,17 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     let active = true;
     let finished = false;
     let opened: RoomXmtpClient | undefined;
+    const deadline = createXmtpDeadline();
+    connectionDeadline.current = deadline;
     dispatch({ type: "connect" });
-    const creation = createLocalXmtpClientTask(key, XMTP_CLIENT_CREATE_TIMEOUT_MS, createLocalXmtpClient);
+    const creationTimeout = Math.min(XMTP_CLIENT_CREATE_TIMEOUT_MS, Math.max(1, Math.ceil(deadline.remainingMs())));
+    const creation = createLocalXmtpClientTask(key, creationTimeout, createLocalXmtpClient);
     const timer = window.setTimeout(() => {
       if (!active || finished) return;
       finished = true;
       creation.cancel();
-      dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "connect" });
-    }, XMTP_CLIENT_CREATE_TIMEOUT_MS);
+      dispatch({ type: "failed", message: connectionFailureMessage(Boolean(groupId), true), reason: "connect" });
+    }, creationTimeout);
     void creation.promise.then((result) => {
       if (!active || finished) {
         result.close();
@@ -113,18 +144,23 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
       }
       finished = true;
       opened = result;
+      rememberXmtpClientDeadline(result, deadline);
       setClient(result);
     }, () => {
       if (!active || finished) return;
       finished = true;
       creation.cancel();
-      dispatch({ type: "failed", message: XMTP_RECOVERY_ERROR_MESSAGE, reason: "connect" });
+      dispatch({ type: "failed", message: connectionFailureMessage(Boolean(groupId), deadline.remainingMs() <= 0), reason: "connect" });
     });
     return () => {
       active = false;
       window.clearTimeout(timer);
       creation.cancel();
-      opened?.close();
+      if (opened) {
+        forgetXmtpClientDeadline(opened);
+        opened.close();
+      }
+      if (connectionDeadline.current === deadline) connectionDeadline.current = null;
       setClient(null);
     };
   }, [enabled, key, clientRetry]);
@@ -144,31 +180,37 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     setClientRetry((n) => n + 1);
   };
 
-  const bindGroup = useCallback(async () => {
+  const runBind = useCallback(async (freshBudget: boolean) => {
     if (!client || groupId || binding.current) return;
     const version = lockVersion.current;
+    let deadline = connectionDeadline.current;
+    if (freshBudget || !deadline) {
+      deadline = createXmtpDeadline();
+      connectionDeadline.current = deadline;
+    }
+    rememberXmtpClientDeadline(client, deadline);
     binding.current = true;
     setBindingGroup(true);
     dispatch({ type: "groupMissing" });
     try {
-      const alreadyBound = refreshedGroupId(await refreshRoom());
+      const alreadyBound = refreshedGroupId(await withXmtpDeadline(refreshRoom(), deadline));
       if (lockVersion.current !== version) return;
       if (!alreadyBound) {
-        const group = await client.conversations.createGroup([]);
+        const group = await withXmtpDeadline(client.conversations.createGroup([]), deadline);
         if (lockVersion.current !== version) return;
-        await bindXmtpGroup(roomId, group.id);
+        await withXmtpDeadline(bindXmtpGroup(roomId, group.id), deadline);
         if (lockVersion.current !== version) return;
-        await refreshRoom();
+        await withXmtpDeadline(refreshRoom(), deadline);
       }
-    } catch {
+    } catch (error) {
       let recovered: string | null = null;
       try {
-        recovered = refreshedGroupId(await refreshRoom());
+        recovered = refreshedGroupId(await withXmtpDeadline(refreshRoom(), deadline));
       } catch {
         recovered = null;
       }
       if (lockVersion.current === version && !recovered) {
-        dispatch({ type: "failed", message: XMTP_BIND_ERROR_MESSAGE, reason: "bind" });
+        dispatch({ type: "failed", message: bindFailureMessage(error), reason: "bind" });
       }
     } finally {
       binding.current = false;
@@ -176,13 +218,15 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     }
   }, [client, groupId, roomId, refreshRoom]);
 
+  const bindGroup = useCallback(() => runBind(true), [runBind]);
+
   useEffect(() => {
     if (!autoBind || !enabled || !key || !client || groupId || binding.current) return;
     const attempted = autoBindAttempt.current;
     if (attempted?.roomId === roomId && attempted.client === client) return;
     autoBindAttempt.current = { roomId, client };
-    void bindGroup();
-  }, [autoBind, enabled, key, client, groupId, roomId, bindGroup]);
+    void runBind(false);
+  }, [autoBind, enabled, key, client, groupId, roomId, runBind]);
 
   let session: XmtpSession = state;
   if (!key || !enabled) session = lockedXmtpSession;
