@@ -100,3 +100,63 @@ describe("MessageList bottom control", () => {
     }
   });
 });
+
+describe("MessageList stream items", () => {
+  it("renders decision cards after the latest message without treating them as grouped messages", () => {
+    const messages = [
+      message({ id: "m1", createdAt: "2026-11-29T10:00:00.000Z", content: "第一段" }),
+      message({ id: "m2", createdAt: "2026-11-29T10:03:00.000Z", content: "第二段" }),
+    ];
+    const pending = {
+      id: "request-1", token: "invite", kind: "human", status: "pending", displayName: "林溪",
+      redeemer_user_id: null, redeemer_address: null, agent_user_id: null, seat_id: null,
+      approved_scopes: null, decided_by: null, decided_at: null, deny_reason: null, expires_at: null, created_at: null,
+    };
+    const html = renderToStaticMarkup(<MessageList messages={messages} byId={byId(messages)}
+      items={[
+        { type: "message", id: "m1", message: messages[0] },
+        { type: "message", id: "m2", message: messages[1] },
+        { type: "decision", id: "decision-request-1", request: pending, canDecide: true },
+      ]}
+      decisionActions={{ busy: false, encrypted: false, error: "", onDecide: () => {} }} />);
+
+    expect(html.indexOf("第二段")).toBeLessThan(html.indexOf("林溪 想加入房间"));
+    expect(html.match(/wb-message--continued/gu) ?? []).toHaveLength(1);
+    expect(html).toContain("等你拍板");
+    expect(html).toContain("同意");
+  });
+
+  it("adds pending decisions to the compact bottom jump label when the reader is away", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const messages = [message({ id: "m1", createdAt: "2026-11-29T10:00:00.000Z" })];
+    const pending = {
+      id: "request-1", token: "invite", kind: "human", status: "pending", displayName: "林溪",
+      redeemer_user_id: null, redeemer_address: null, agent_user_id: null, seat_id: null,
+      approved_scopes: null, decided_by: null, decided_at: null, deny_reason: null, expires_at: null, created_at: null,
+    };
+
+    try {
+      act(() => root.render(<MessageList messages={messages} byId={byId(messages)}
+        items={[
+          { type: "message", id: "m1", message: messages[0] },
+          { type: "decision", id: "decision-request-1", request: pending, canDecide: true },
+        ]}
+        decisionActions={{ busy: false, encrypted: false, error: "", onDecide: () => {} }} />));
+      const stream = host.querySelector<HTMLDivElement>(".wb-stream");
+      if (!stream) throw new Error("Missing message stream");
+      Object.defineProperty(stream, "scrollHeight", { configurable: true, value: 1000 });
+      Object.defineProperty(stream, "clientHeight", { configurable: true, value: 400 });
+      stream.scrollTop = 100;
+      act(() => stream.dispatchEvent(new Event("scroll", { bubbles: true })));
+
+      expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("1 件等你拍板");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+});

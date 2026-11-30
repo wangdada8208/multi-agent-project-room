@@ -39,12 +39,14 @@ function summaryText(items: readonly RoomChecklistItem[]): string {
     .join(" · ");
 }
 
-export function RoomChecklistCard({ roomId, checklist, currentUserLabel }: {
+export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSignal = 0 }: {
   roomId: string;
   checklist: RoomChecklistController;
   currentUserLabel: string;
+  focusSignal?: number;
 }) {
   const bodyId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
   const manualInputRef = useRef<HTMLInputElement>(null);
   const editInputRef = useRef<HTMLInputElement>(null);
   const [openChoice, setOpenChoice] = useState<boolean | null>(null);
@@ -69,10 +71,25 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel }: {
     if (editingId) editInputRef.current?.focus();
   }, [editingId]);
 
+  useEffect(() => {
+    if (!focusSignal) return;
+    setOpenChoice(true);
+    const frame = window.requestAnimationFrame(() => {
+      const element = sectionRef.current;
+      if (!element) return;
+      const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (typeof element.scrollIntoView === "function") {
+        element.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      }
+      element.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusSignal]);
+
   if (checklist.state === "unavailable" || checklist.state === "loading") return null;
 
   if (checklist.state === "locked") {
-    return <section className="wb-checklist-card wb-checklist-card--quiet" aria-label="验收清单">
+    return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card wb-checklist-card--quiet" aria-label="验收清单">
       <div className="wb-checklist-card__head">
         <div className="wb-checklist-card__summary wb-checklist-card__summary--static">
           <ClipboardCheck size={16} strokeWidth={1.9} />
@@ -112,7 +129,7 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel }: {
     setEditingTitle("");
   };
 
-  return <section className="wb-checklist-card" aria-label="验收清单">
+  return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card" aria-label="验收清单">
     <div className="wb-checklist-card__head">
       <button type="button" className="wb-checklist-card__summary" aria-expanded={open} aria-controls={bodyId}
         onClick={() => setOpenChoice(!open)}>

@@ -24,6 +24,8 @@ let roomStatusCode: number;
 let roomErrorBody: Record<string, unknown>;
 let messageStatusCode: number;
 let seatRows: Record<string, unknown>[];
+let redemptionRows: Record<string, unknown>[];
+let workStateRows: Record<string, unknown>[];
 let root: Root;
 let container: HTMLDivElement;
 let client: QueryClient;
@@ -59,6 +61,8 @@ beforeEach(() => {
   roomErrorBody = {};
   messageStatusCode = 200;
   seatRows = [];
+  redemptionRows = [];
+  workStateRows = [];
   useAuthStore.setState({ user: { id: "owner", username: "owner", display_name: "Owner", user_type: "human" } });
   client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   container = document.createElement("div");
@@ -84,6 +88,14 @@ beforeEach(() => {
   }));
   fetcher.mockReset().mockImplementation(async (input) => {
     const url = new URL(String(input), window.location.origin);
+    const decision = url.pathname.match(/^\/api\/v1\/rooms\/room\/redemptions\/([^/]+)\/(approve|deny)$/u);
+    if (decision) {
+      const status = decision[2] === "approve" ? "approved" : "denied";
+      const decidedAt = new Date().toISOString();
+      redemptionRows = redemptionRows.map((item) => item.id === decision[1] ? { ...item, status, decided_at: decidedAt } : item);
+      const row = redemptionRows.find((item) => item.id === decision[1]) ?? { id: decision[1], kind: "human", status, decided_at: decidedAt };
+      return Response.json({ redemption: row });
+    }
     switch (url.pathname) {
       case "/api/v1/rooms/room":
         if (roomStatusCode !== 200) return Response.json(roomErrorBody, { status: roomStatusCode });
@@ -91,7 +103,8 @@ beforeEach(() => {
       case "/api/v1/rooms/room/permissions":
         return Response.json({ members: [{ user_id: "owner", role: roomRole }] });
       case "/api/v1/rooms/room/invites": return Response.json({ invites: [] });
-      case "/api/v1/rooms/room/redemptions": return Response.json({ redemptions: [] });
+      case "/api/v1/rooms/room/redemptions": return Response.json({ redemptions: redemptionRows });
+      case "/api/v1/rooms/room/seat-work-states": return Response.json(workStateRows);
       case "/api/v1/rooms/room/tasks": return Response.json({ tasks: [] });
       case "/api/v1/rooms/room/messages":
         if (messageStatusCode !== 200) return Response.json({}, { status: messageStatusCode });
@@ -150,6 +163,28 @@ async function clickImmediateLock() {
 
 function calls(path: string) {
   return fetcher.mock.calls.filter(([url]) => new URL(String(url), window.location.origin).pathname === path);
+}
+
+function pendingRedemption(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id: "redemption-1",
+    token: "invite-token",
+    kind: "human",
+    status: "pending",
+    redeemer_user_id: "user-linxi",
+    redeemer_address: null,
+    redeemer_display_name: "林溪",
+    redeemer_username: "linxi",
+    agent_user_id: null,
+    seat_id: null,
+    approved_scopes: null,
+    decided_by: null,
+    decided_at: null,
+    deny_reason: null,
+    expires_at: null,
+    created_at: "2026-11-29T10:00:00.000Z",
+    ...overrides,
+  };
 }
 
 describe("room security and state integration", () => {
@@ -451,4 +486,76 @@ describe("room security and state integration", () => {
     expect(calls("/api/v1/rooms/room/redemptions").filter(([url]) => !String(url).includes("?")).length).toBeGreaterThan(1);
     expect(calls("/api/v1/rooms/room/permissions")).toHaveLength(1);
   });
+  it("keeps the wide desktop inspector at status level by default and opens the focus panel from a deep link", async () => {
+    roomTransport = "hub";
+    await renderRoom();
+    expect(container.textContent).toContain("对话已就绪");
+    expect(container.querySelector(".wb-inspector")).toBeNull();
+    expect(container.querySelector(".wb-inspector-status-pill")).toBeNull();
+  });
+
+  it("keeps panel deep links on the full focus inspector", async () => {
+    roomTransport = "hub";
+    await renderRoom("/rooms/room?panel=invite");
+    await advance();
+
+    expect(container.querySelector(".wb-inspector")).not.toBeNull();
+    expect(container.querySelector(".wb-inspector__tabs")).not.toBeNull();
+    expect(container.textContent).toContain("快速接入云端助手");
+  });
+
+  it("renders an inline owner decision card, opens peek from the status pill, and approves without navigation", async () => {
+    roomTransport = "hub";
+    redemptionRows = [pendingRedemption()];
+    await renderRoom();
+    await advance();
+    await advance();
+
+    const card = container.querySelector(".wb-stream__inner .wb-decision-card");
+    expect(card?.textContent).toContain("林溪 想加入房间");
+    expect(card?.textContent).toContain("同意后，林溪可以进入这个房间一起协作。拒绝后，对方不会进入。");
+    expect(container.querySelector(".wb-pending")).toBeNull();
+    expect(container.querySelector(".wb-inspector-status-pill")?.textContent).toContain("1 件等你处理");
+
+    await act(async () => container.querySelector<HTMLButtonElement>(".wb-inspector-status-pill")?.click());
+    await advance();
+    expect(container.querySelector(".wb-inspector--peek")?.textContent).toContain("等你拍板");
+    expect(container.querySelector(".wb-inspector--peek")?.textContent).toContain("林溪");
+
+    const approve = [...container.querySelectorAll<HTMLButtonElement>(".wb-decision-card button")]
+      .find((button) => button.textContent === "同意");
+    expect(approve).toBeDefined();
+    await act(async () => approve?.click());
+    await advance();
+    await advance();
+
+    expect(calls("/api/v1/rooms/room/redemptions/redemption-1/approve")).toHaveLength(1);
+    expect(container.querySelector(".wb-decision-card")).toBeNull();
+  });
+
+  it("shows a one-line assistant status strip and opens peek without task details", async () => {
+    seatRows = [{
+      seat_id: "seat-1", room_id: "room", agent_user_id: "agent-user", agent_display_name: "小林",
+      owner_user_id: "owner", kind: "cloud-agent", trust_tier: "cloud-api", xmtp_address: "",
+      group_status: "added", source: "invite", paused_at: null,
+    }];
+    workStateRows = [{ seat_id: "seat-1", work_state: "working", updated_at: "2026-11-29T10:00:00.000Z" }];
+    await renderRoom();
+    await advance();
+    await advance();
+
+    const strip = container.querySelector(".wb-assistant-strip");
+    expect(strip?.textContent).toContain("小林");
+    expect(strip?.textContent).toContain("正在干活");
+    expect(strip?.textContent).not.toMatch(/query|payload|http|stack|\/tmp/iu);
+
+    const row = container.querySelector<HTMLButtonElement>(".wb-assistant-strip__row");
+    await act(async () => row?.click());
+    await advance();
+    const peek = container.querySelector(".wb-inspector--peek");
+    expect(peek?.textContent).toContain("助手状态");
+    expect(peek?.textContent).toContain("小林");
+    expect(peek?.textContent).toContain("完整管理");
+  });
+
 });
