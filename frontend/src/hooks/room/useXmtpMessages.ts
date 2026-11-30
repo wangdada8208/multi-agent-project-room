@@ -9,6 +9,7 @@ import {
   withXmtpDeadline,
   XmtpTimeoutError,
   xmtpDeadlineForClient,
+  closeXmtpClientOnce,
   type RoomXmtpClient,
 } from "./useXmtpSession";
 import type { DecodedMessage } from "@xmtp/browser-sdk";
@@ -163,13 +164,13 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
         }
         if (isCurrent()) {
           active = false;
-          listeningClient.close();
+          closeXmtpClientOnce(listeningClient);
           dispatch({ type: "failed", message: streamFailureMessage(undefined), reason: "stream" });
         }
       } catch (error) {
         if (isCurrent()) {
           active = false;
-          listeningClient.close();
+          closeXmtpClientOnce(listeningClient);
           dispatch({ type: "failed", message: streamFailureMessage(error), reason: "stream" });
         }
       } finally {

@@ -108,7 +108,8 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
     case "ready":
       return <section className="wb-status">
         <ShieldCheck size={24} /><strong>端到端加密对话已就绪</strong>
-        <p>先接入一个助手，或邀请同事一起开始。</p>
+        <p>1. 接入电脑端或云端助手，或直接发消息交代任务</p>
+        <p>2. 需要协作时随时点右上角「邀请」拉同事入房</p>
         <div className="wb-actions wb-status__first-actions">
           <Link className="ui-button ui-button--primary" to={`/agents?room=${encodeURIComponent(roomId)}`}>接入助手</Link>
           <Button variant="secondary" onClick={onInvite}>邀请同事</Button>

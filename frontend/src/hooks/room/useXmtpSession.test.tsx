@@ -68,6 +68,24 @@ function clientWithGroup(createGroup: ReturnType<typeof vi.fn>) {
   };
 }
 
+function idleStream() {
+  return {
+    next: vi.fn(() => new Promise(() => {})),
+    return: vi.fn(async () => ({ done: true })),
+    [Symbol.asyncIterator]() {
+      return this;
+    },
+  };
+}
+
+function readyGroup() {
+  return {
+    sync: vi.fn(async () => {}),
+    messages: vi.fn(async () => []),
+    members: vi.fn(async () => []),
+  };
+}
+
 describe("useXmtpSession", () => {
   let host: HTMLDivElement;
   let root: Root;
@@ -413,4 +431,207 @@ describe("useXmtpSession", () => {
     expect(createGroup).toHaveBeenCalledTimes(2);
     expect(mocks.bindGroup).toHaveBeenCalledWith("room", "retry-group");
   });
+
+  it("gives a late group listener restart a fresh bounded budget", async () => {
+    vi.useFakeTimers();
+    let groupVisible = false;
+    const group = readyGroup();
+    const stream = idleStream();
+    const client = {
+      close: vi.fn(),
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        syncAll: vi.fn(async () => {}),
+        getConversationById: vi.fn(async () => groupVisible ? group : null),
+        streamAllMessages: vi.fn(async () => stream),
+      },
+    };
+    mocks.createClient.mockImplementation(async () => client);
+    rememberUnlockedXmtpKey(key, true);
+
+    await act(async () => root.render(<CombinedProbe
+      roomId="room"
+      groupId="group"
+      enabled
+      refreshRoom={vi.fn(async () => undefined)}
+    />));
+    for (let index = 0; index < 10; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    expect(latest.session).toMatchObject({ kind: "notInGroup", groupId: "group" });
+    expect(client.conversations.syncAll).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(16_000);
+    });
+    expect(latest.session.kind).toBe("notInGroup");
+
+    groupVisible = true;
+    await act(async () => {
+      latest.restartListener();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    for (let index = 0; index < 10; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+
+    expect(client.conversations.syncAll).toHaveBeenCalledTimes(2);
+    expect(latest.session).toMatchObject({ kind: "ready", groupId: "group" });
+    expect(client.close).not.toHaveBeenCalled();
+  });
+
+  it("closes the old client on lock and reaches ready again after re-unlock", async () => {
+    vi.useFakeTimers();
+    const firstStream = idleStream();
+    const secondStream = idleStream();
+    const makeClient = (stream: ReturnType<typeof idleStream>) => ({
+      close: vi.fn(),
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        syncAll: vi.fn(async () => {}),
+        getConversationById: vi.fn(async () => readyGroup()),
+        streamAllMessages: vi.fn(async () => stream),
+      },
+    });
+    const firstClient = makeClient(firstStream);
+    const secondClient = makeClient(secondStream);
+    mocks.createClient
+      .mockImplementationOnce(async () => firstClient)
+      .mockImplementationOnce(async () => secondClient);
+    rememberUnlockedXmtpKey(key, true);
+
+    await act(async () => root.render(<CombinedProbe
+      roomId="room"
+      groupId="group"
+      enabled
+      refreshRoom={vi.fn(async () => undefined)}
+    />));
+    for (let index = 0; index < 10; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    expect(latest.session).toMatchObject({ kind: "ready", groupId: "group" });
+
+    await act(async () => latest.lock());
+    expect(firstClient.close).toHaveBeenCalledTimes(1);
+    expect(latest.session.kind).toBe("locked");
+    expect(latest.xmtpClient).toBeNull();
+
+    await act(async () => latest.setUnlockedKey(key));
+    for (let index = 0; index < 12; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+
+    expect(mocks.createClientTask).toHaveBeenCalledTimes(2);
+    expect(latest.xmtpClient).toBe(secondClient);
+    expect(latest.session).toMatchObject({ kind: "ready", groupId: "group" });
+    expect(firstClient.close).toHaveBeenCalledTimes(1);
+    expect(secondClient.close).not.toHaveBeenCalled();
+  });
+
+  it("times out a hung sync within 15 seconds after lock and re-unlock", async () => {
+    vi.useFakeTimers();
+    const firstGroup = readyGroup();
+    const firstClient = {
+      close: vi.fn(),
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        syncAll: vi.fn(async () => {}),
+        getConversationById: vi.fn(async () => firstGroup),
+        streamAllMessages: vi.fn(async () => idleStream()),
+      },
+    };
+    const stalledClient = {
+      close: vi.fn(),
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        syncAll: vi.fn(() => new Promise(() => {})),
+        getConversationById: vi.fn(async () => firstGroup),
+        streamAllMessages: vi.fn(async () => idleStream()),
+      },
+    };
+    mocks.createClient
+      .mockImplementationOnce(async () => firstClient)
+      .mockImplementationOnce(async () => stalledClient);
+    rememberUnlockedXmtpKey(key, true);
+
+    await act(async () => root.render(<CombinedProbe
+      roomId="room"
+      groupId="group"
+      enabled
+      refreshRoom={vi.fn(async () => undefined)}
+    />));
+    for (let index = 0; index < 10; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    expect(latest.session.kind).toBe("ready");
+    await act(async () => latest.lock());
+    expect(firstClient.close).toHaveBeenCalledTimes(1);
+
+    await act(async () => latest.setUnlockedKey(key));
+    for (let index = 0; index < 8; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    expect(stalledClient.conversations.syncAll).toHaveBeenCalledTimes(1);
+    expect(latest.session.kind).toBe("connecting");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_999);
+    });
+    expect(latest.session.kind).toBe("connecting");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(latest.session).toMatchObject({ kind: "error", reason: "stream" });
+    expect(stalledClient.close).toHaveBeenCalledTimes(1);
+    const message = latest.session.kind === "error" ? latest.session.message : "";
+    expect(message).toContain("重试连接");
+  });
+
+
+  it("falls back to a bounded error if no connecting phase starts", async () => {
+    vi.useFakeTimers();
+    const client = { close: vi.fn() };
+    mocks.createClient.mockImplementation(async () => client);
+    rememberUnlockedXmtpKey(key, true);
+
+    await act(async () => root.render(<Probe roomId="room" groupId="group" enabled refreshRoom={vi.fn(async () => undefined)} />));
+    for (let index = 0; index < 5; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    expect(latest.xmtpClient).toBe(client);
+    expect(latest.session.kind).toBe("connecting");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_999);
+    });
+    expect(latest.session.kind).toBe("connecting");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(latest.session).toMatchObject({ kind: "error", reason: "connect" });
+    expect(client.close).toHaveBeenCalledTimes(1);
+    const message = latest.session.kind === "error" ? latest.session.message : "";
+    expect(message).toContain("重试连接");
+  });
+
 });
