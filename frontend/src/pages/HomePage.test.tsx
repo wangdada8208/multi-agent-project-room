@@ -737,6 +737,39 @@ describe("Wave 35C home keyboard triage", () => {
     expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).not.toBeNull();
   });
 
+  it("restores multiple snoozed rows in reverse order with repeated u presses", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+      summary.seats = [
+        seat({ seat_id: "seat-blocked", agent_display_name: "Muse", group_status: "added" }),
+        seat({ seat_id: "seat-review", agent_display_name: "Codex", group_status: "added" }),
+      ];
+      summary.workStates = [
+        { seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" },
+        { seatId: "seat-review", workState: "needs_review", updatedAt: "2026-11-28T12:10:00Z" },
+      ];
+    });
+    await renderHome();
+    await flushQueries();
+
+    await pressKey("j");
+    expect(activeRowId()).toBe("blocked:seat-blocked");
+    await pressKey("s");
+    await pressKey("j");
+    expect(activeRowId()).toBe("review:room-1");
+    await pressKey("s");
+    expect(container.querySelector(".wb-attention")).not.toBeNull();
+    expect(container.querySelectorAll(".wb-attention__item")).toHaveLength(1);
+
+    await pressKey("u");
+    expect(container.querySelector('[data-attention-item-id="review:room-1"]')).not.toBeNull();
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).toBeNull();
+    await pressKey("u");
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).not.toBeNull();
+  });
+
   it("keeps an approval unsubmitted when u is pressed inside the five-second buffer", async () => {
     localStorage.setItem("mapr-onboarding-dismissed", "1");
     mockHome([room], (summary) => {

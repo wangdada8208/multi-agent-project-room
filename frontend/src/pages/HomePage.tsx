@@ -402,14 +402,8 @@ export function HomePage() {
   function undoLatestTriageAction(): boolean {
     while (undoStackRef.current.length > 0) {
       const action = undoStackRef.current[undoStackRef.current.length - 1];
-      if (action.type === "decision" && cancelPendingDecision(action.itemId)) {
-        undoStackRef.current.pop();
-        return true;
-      }
-      if (action.type === "snooze" && restoreSnoozedItem(action.itemId)) {
-        undoStackRef.current.pop();
-        return true;
-      }
+      if (action.type === "decision" && cancelPendingDecision(action.itemId)) return true;
+      if (action.type === "snooze" && restoreSnoozedItem(action.itemId)) return true;
       undoStackRef.current.pop();
     }
     return false;
