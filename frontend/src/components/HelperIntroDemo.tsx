@@ -1,220 +1,232 @@
-// 本机助手演示（stageshow）：给「本机助手没装 / 被浏览器拦住」空状态看的
-// 假产品动画 —— 本机助手窗口探测到 Claude Code 和 Codex，点「加入」，Agent
-// 飞进加密房间的成员列表。循环播放；减弱动态时显示海报帧。
-// 用 kit 的 Stage/Window/Row/Button/Collapse/Fly；不画真实 Agent 的商标。
+import { Check, Lock, Pause, Play, SquareTerminal } from "lucide-react";
+import { useEffect, useState } from "react";
+import "./HelperIntroDemo.css";
 
-import { Check, Cloud, Lock, SquareTerminal } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { Badge, Bar, Button, Collapse, Fly, Row, Stage, Text, Window, type Act, type Layout, type Rect } from '../lib/stageshow'
-import './HelperIntroDemo.css'
+type DemoStepId = "discover" | "pair" | "collaborate";
 
-type Join = 'idle' | 'busy' | 'done'
-type Flight = { which: 'a' | 'b'; from: Rect; to: Rect; go: boolean }
+type DemoStep = {
+  id: DemoStepId;
+  label: string;
+  title: string;
+  body: string;
+  durationMs: number;
+};
 
-interface S {
-  joinA: Join // Claude Code
-  joinB: Join // Codex
-  inRoomA: boolean // 成员列表里给它开出行位
-  inRoomB: boolean
-  landedA: boolean // 飞行结束，真实成员行显示出来
-  landedB: boolean
-  fly: Flight | null
-}
-
-const INITIAL: S = { joinA: 'idle', joinB: 'idle', inRoomA: false, inRoomB: false, landedA: false, landedB: false, fly: null }
-// 海报帧：一个 Agent 已经坐进房间 —— 结果一眼即懂
-const POSTER: S = { ...INITIAL, joinA: 'done', inRoomA: true, landedA: true }
-
-// 两个设计共用一套 target 名，脚本量出来的就是当前布局下的位置
-const GEO = {
-  wide: {
-    agents: { left: 18, top: 14, width: 368, height: 388 },
-    room: { left: 412, top: 42, width: 230 },
-    rest: { x: 210, y: 318 },
+const DEMO_STEPS: readonly [DemoStep, DemoStep, DemoStep] = [
+  {
+    id: "discover",
+    label: "发现",
+    title: "找到电脑上的助手",
+    body: "Parlor 会先查看这台电脑，自动找到已经装好的 Claude Code、Codex 和 Gemini CLI。",
+    durationMs: 4200,
   },
-  compact: {
-    agents: { left: 12, top: 12, width: 316, height: 286 },
-    room: { left: 12, top: 310, width: 316 },
-    rest: { x: 168, y: 262 },
+  {
+    id: "pair",
+    label: "配对",
+    title: "点一下加入加密房间",
+    body: "确认配对后，助手就能进入你选好的房间。不需要手动复制钥匙或房间地址。",
+    durationMs: 3600,
   },
-} as const
+  {
+    id: "collaborate",
+    label: "协作",
+    title: "在房间里一起协作",
+    body: "助手会在房间里接任务、回消息、互相补位。聊天内容经过加密，只给房间成员看。",
+    durationMs: 5200,
+  },
+];
 
-async function script(a: Act<S>) {
-  const join = async (which: 'a' | 'b') => {
-    const btn = `join-${which}`
-    const mid = `mid-${which}`
-    const joinKey = which === 'a' ? 'joinA' : 'joinB'
-    const roomKey = which === 'a' ? 'inRoomA' : 'inRoomB'
-    const landedKey = which === 'a' ? 'landedA' : 'landedB'
+const ASSISTANTS = ["Claude Code", "Codex", "Gemini CLI"] as const;
 
-    a.mark(btn)
-    await a.click({ at: btn, x: 0.8, y: 0.5 })
-    await a.set({ [joinKey]: 'busy' } as Partial<S>)
-    await a.wait(700)
+const HUMAN_MEMBERS = ["我", "林蔚"] as const;
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-    // 终点：成员列表第一行里那个人的名字格（此时行还合着，量的是布局位）
-    const to = a.rect(mid, { layout: true })
-    const src = a.rect(btn)
-    const from = {
-      x: src.x + src.width / 2 - to.width / 2,
-      y: src.y + src.height / 2 - to.height / 2,
-      width: to.width,
-      height: to.height,
-    }
-    await a.set({ fly: { which, from, to, go: false } })
-    await a.wait(220)
-    // 同一帧：行位展开 + 名字条飞过去
-    await a.set((s) => ({ [roomKey]: true, fly: s.fly && { ...s.fly, go: true } } as Partial<S>))
-    await a.wait(950)
-    await a.set({ fly: null, [landedKey]: true, [joinKey]: 'done' } as Partial<S>)
-  }
+const ASSISTANT_STATUS: Record<DemoStepId, string> = {
+  discover: "已发现",
+  pair: "正在配对",
+  collaborate: "已加入",
+};
 
-  await a.wait(900)
-  await join('a')
-  await a.wait(1500)
-  await join('b')
-  await a.wait(2200) // 收获帧：两个 Agent 都在房间里
-
-  // 收口：后进的先退，按钮退回「加入」，光标回休息点 —— 接得上循环开头
-  a.mark('reset')
-  await a.move({ wide: GEO.wide.rest, compact: GEO.compact.rest })
-  await a.set({ joinB: 'idle', inRoomB: false, landedB: false })
-  await a.wait(140)
-  await a.set({ joinA: 'idle', inRoomA: false, landedA: false })
-  await a.wait(900)
+function readReducedMotion() {
+  return typeof window !== "undefined"
+    && typeof window.matchMedia === "function"
+    && window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
-function JoinButton({ target, state }: { target: string; state: Join }) {
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(readReducedMotion);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia(REDUCED_MOTION_QUERY);
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  return reduced;
+}
+
+function stepAfter(step: DemoStep) {
+  const index = DEMO_STEPS.indexOf(step);
+  return DEMO_STEPS[(index + 1) % DEMO_STEPS.length];
+}
+
+function DevicePane({ step }: { step: DemoStep }) {
   return (
-    <Button
-      variant="primary"
-      size="small"
-      icon={state === 'done' ? <Check size={11} strokeWidth={3} /> : undefined}
-      data-target={target}
-      data-state={state}
-      className="hid-join"
-    >
-      {state === 'done' ? '已加入' : state === 'busy' ? '加入中…' : '加入'}
-    </Button>
-  )
+    <section className="helper-intro__panel helper-intro__device">
+      <header className="helper-intro__panel-head">
+        <span className="helper-intro__panel-title">
+          <SquareTerminal size={14} strokeWidth={1.8} />
+          这台电脑
+        </span>
+        <span className="helper-intro__panel-meta">自动发现</span>
+      </header>
+      <div className="helper-intro__assistant-list">
+        {ASSISTANTS.map((assistant) => (
+          <div className="helper-intro__assistant-row" key={assistant}>
+            <span className="helper-intro__assistant-icon"><SquareTerminal size={15} strokeWidth={1.8} /></span>
+            <span className="helper-intro__assistant-copy">
+              <strong>{assistant}</strong>
+              <small>在这台电脑上</small>
+            </span>
+            <span className="helper-intro__assistant-status">
+              {step.id === "collaborate" && <Check size={11} strokeWidth={2.4} />}
+              {ASSISTANT_STATUS[step.id]}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="helper-intro__mock-action">
+        {step.id === "collaborate" && <Check size={13} strokeWidth={2.2} />}
+        {step.id === "collaborate" ? `${ASSISTANTS.length} 位助手已加入` : "一键加入加密房间"}
+      </div>
+    </section>
+  );
 }
 
-function AgentRow({ icon, name, meta, button }: { icon: ReactNode; name: string; meta: string; button: ReactNode }) {
+function RoomPane({ step }: { step: DemoStep }) {
+  const memberCount = HUMAN_MEMBERS.length + (step.id === "collaborate" ? ASSISTANTS.length : 0);
+
   return (
-    <Row
-      pad={10}
-      lead={<span className="hid-ico">{icon}</span>}
-      title={<Text>{name}</Text>}
-      subtitle={<Text className="hid-sub">{meta}</Text>}
-    >
-      {button}
-    </Row>
-  )
+    <section className="helper-intro__panel helper-intro__room">
+      <header className="helper-intro__panel-head">
+        <span className="helper-intro__panel-title">
+          <Lock size={13} strokeWidth={2} />
+          项目讨论
+        </span>
+        <span className="helper-intro__panel-meta">加密房间 · {memberCount} 位成员</span>
+      </header>
+      <div className="helper-intro__members">
+        {HUMAN_MEMBERS.map((name) => (
+          <div className="helper-intro__member" key={name}>
+            <span className={`helper-intro__member-avatar${name === "我" ? " helper-intro__member-avatar--me" : ""}`}>{name.slice(0, 1)}</span>
+            <span>{name}</span>
+          </div>
+        ))}
+        {ASSISTANTS.map((assistant) => (
+          <div className="helper-intro__member helper-intro__member--assistant" key={assistant}>
+            <span className="helper-intro__member-avatar helper-intro__member-avatar--assistant">
+              <SquareTerminal size={10} strokeWidth={2} />
+            </span>
+            <span>{assistant}</span>
+          </div>
+        ))}
+      </div>
+      <div className="helper-intro__room-footer">
+        <div className="helper-intro__waiting">
+          <span>助手加入后，会在这里回复和协作</span>
+        </div>
+        <div className="helper-intro__chat">
+          <p>
+            <strong>Claude Code</strong>
+            <span>我先整理方案。</span>
+          </p>
+          <p>
+            <strong>Codex</strong>
+            <span>我来检查遗漏。</span>
+          </p>
+          <div className="helper-intro__privacy">
+            <Lock size={11} strokeWidth={2} />
+            聊天内容只给房间成员看
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
 
-// 房间成员行里的「名字块」：点 + 名 + Agent 小牌。飞行克隆的是同一整块，
-// 落地后真实成员行里的同一块接棒显示（data-landed 才出现）。
-function MemberId({ name, target, landed }: { name: string; target?: string; landed?: boolean }) {
-  return (
-    <span className="hid-mid" data-target={target} data-landed={target === undefined || landed || undefined}>
-      <i className="hid-dot" data-kind={target === undefined ? 'human' : 'agent'} />
-      <b>{name}</b>
-      {target !== undefined && <i className="hid-tag">Agent</i>}
-    </span>
-  )
-}
+export function HelperIntroDemo() {
+  const reducedMotion = useReducedMotion();
+  const [activeStep, setActiveStep] = useState<DemoStep>(() => reducedMotion ? DEMO_STEPS[2] : DEMO_STEPS[0]);
+  const [playing, setPlaying] = useState(() => !reducedMotion);
 
-export function HelperIntroDemo({ accent = '#0071e3' }: { accent?: string } = {}) {
+  useEffect(() => {
+    if (!reducedMotion) return;
+    setActiveStep(DEMO_STEPS[2]);
+    setPlaying(false);
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    if (!playing || reducedMotion) return;
+    const timer = window.setTimeout(() => {
+      setActiveStep((current) => stepAfter(current));
+    }, activeStep.durationMs);
+    return () => window.clearTimeout(timer);
+  }, [activeStep, playing, reducedMotion]);
+
   return (
     <div className="helper-intro">
-      <Stage<S>
-        width={660}
-        height={340}
-        compact={{ below: 560, width: 340, height: 470 }}
-        initial={INITIAL}
-        poster={POSTER}
-        script={script}
-        accent={accent}
-        tokens={{ '--ss-success': '#1d8348', '--ss-surface': '#ffffff' }}
-        cursor={{ at: { wide: GEO.wide.rest, compact: GEO.compact.rest }, style: 'real', ripple: true }}
-        className="hid"
-      >
-        {(s, _rect, layout: Layout) => {
-          const g = layout === 'compact' ? GEO.compact : GEO.wide
-          return (
-            <>
-              {/* 本机助手窗口：探测到的 Agent 列表 */}
-              <Window title="本机助手" className="hid-agents" style={{ left: g.agents.left, top: g.agents.top, width: g.agents.width, height: g.agents.height }}>
-                <div className="hid-agents__head">
-                  <Text className="hid-sec">这台电脑上的 Agent</Text>
-                  <Badge tone="success" dot>
-                    在线
-                  </Badge>
-                </div>
-                <div className="hid-agents__list">
-                  <AgentRow
-                    icon={<SquareTerminal size={14} strokeWidth={1.75} />}
-                    name="Claude Code"
-                    meta="2.1.325 · claude-code"
-                    button={<JoinButton target="join-a" state={s.joinA} />}
-                  />
-                  <AgentRow
-                    icon={<SquareTerminal size={14} strokeWidth={1.75} />}
-                    name="Codex"
-                    meta="0.166.0 · codex"
-                    button={<JoinButton target="join-b" state={s.joinB} />}
-                  />
-                  <AgentRow
-                    icon={<Cloud size={14} strokeWidth={1.75} />}
-                    name="Grok"
-                    meta="云端接口 · grok"
-                    button={
-                      <Button variant="secondary" size="small">
-                        加入
-                      </Button>
-                    }
-                  />
-                  <Row pad={10} lead={<Bar w={26} h={26} r={7} shrink={false} tone={2} />} title={<Bar w={96} />} subtitle={<Bar w={140} />} />
-                  <Row pad={10} lead={<Bar w={26} h={26} r={7} shrink={false} tone={2} />} title={<Bar w={118} />} subtitle={<Bar w={104} />} />
-                  <Row pad={10} lead={<Bar w={26} h={26} r={7} shrink={false} tone={2} />} title={<Bar w={84} />} subtitle={<Bar w={128} />} />
-                </div>
-              </Window>
+      <div className="helper-intro__card">
+        <div className="helper-intro__copy" aria-live="polite">
+          <div className="helper-intro__copy-text" key={activeStep.id}>
+            <h4>{activeStep.title}</h4>
+            <p>{activeStep.body}</p>
+          </div>
+        </div>
 
-              {/* 加密房间的成员列表：加入的 Agent 落在这里 */}
-              <div className="hid-card" style={{ left: g.room.left, top: g.room.top, width: g.room.width }}>
-                <div className="hid-card__head">
-                  <Lock size={11} strokeWidth={2} className="hid-lock" />
-                  <Text className="hid-room-name">项目讨论</Text>
-                  <span className="hid-room-side">成员</span>
-                </div>
-                <div className="hid-card__list">
-                  <Collapse open={s.inRoomB}>
-                    <Row pad={7} title={<MemberId name="Codex" target="mid-b" landed={s.landedB} />} />
-                  </Collapse>
-                  <Collapse open={s.inRoomA}>
-                    <Row pad={7} title={<MemberId name="Claude Code" target="mid-a" landed={s.landedA} />} />
-                  </Collapse>
-                  <Row pad={7} title={<MemberId name="我" />} />
-                  <Row pad={7} title={<MemberId name="林蔚" />} />
-                  <Row pad={7} title={<MemberId name="周舟" />} />
-                  <Row pad={7} title={<Bar w={72} />} />
-                </div>
-              </div>
+        <div className="helper-intro__scene" data-step={activeStep.id} aria-hidden="true">
+          <DevicePane step={activeStep} />
+          <div className="helper-intro__connector">
+            <span className="helper-intro__connector-dot" />
+          </div>
+          <RoomPane step={activeStep} />
+        </div>
 
-              {/* 飞行中的「名字块」：从被按下的按钮上长出来，飞进成员行 */}
-              {s.fly && (
-                <Fly from={s.fly.from} to={s.fly.to} go={s.fly.go} held duration={760}>
-                  <span className="hid-mid hid-mid--fly" data-landed>
-                    <i className="hid-dot" data-kind="agent" />
-                    <b>{s.fly.which === 'a' ? 'Claude Code' : 'Codex'}</b>
-                    <i className="hid-tag">Agent</i>
-                  </span>
-                </Fly>
-              )}
-            </>
-          )
-        }}
-      </Stage>
+        <div className="helper-intro__controls">
+          <div className="helper-intro__steps" role="group" aria-label="选择演示步骤">
+            {DEMO_STEPS.map((step, index) => (
+              <button
+                aria-current={step.id === activeStep.id ? "step" : undefined}
+                aria-label={`查看第 ${index + 1} 步：${step.title}`}
+                className="helper-intro__step"
+                key={step.id}
+                onClick={() => {
+                  setActiveStep(step);
+                  setPlaying(false);
+                }}
+                type="button"
+              >
+                <span className="helper-intro__step-number" aria-hidden="true">{index + 1}</span>
+                <span>{step.label}</span>
+              </button>
+            ))}
+          </div>
+          {reducedMotion ? (
+            <p className="helper-intro__motion-note">已按系统设置直接显示最终结果</p>
+          ) : (
+            <button
+              className="helper-intro__play"
+              onClick={() => setPlaying((current) => !current)}
+              type="button"
+            >
+              {playing ? <Pause size={13} strokeWidth={2.2} /> : <Play size={13} strokeWidth={2.2} />}
+              {playing ? "暂停演示" : "播放演示"}
+            </button>
+          )}
+        </div>
+      </div>
     </div>
-  )
+  );
 }

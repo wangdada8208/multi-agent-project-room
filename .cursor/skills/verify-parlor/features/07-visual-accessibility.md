@@ -37,3 +37,7 @@ The landing proof is part of the live browser journey rather than the repository
 ## Wave 16B live regression additions
 
 The dark-landing measurement also collects every `.lp-mention` preview chip (including `@Claude Code`) and requires each to be visible with at least WCAG AA 4.5:1 contrast between its computed foreground and chip background at both 1440px and 390px. The measured chip contrast is recorded in `07-dark-landing.json` alongside the CTA measurements.
+
+## Wave 20B cross-reference
+
+The dark 390px/768px contrast, horizontal-overflow, visible-label, and 44px row measurements in this journey are the executable owners of the Wave 20B mobile/tablet accessibility invariant. Landing footer `hub.*` cleanliness and calm `/agents` polling are network/copy invariants verified in feature 09.

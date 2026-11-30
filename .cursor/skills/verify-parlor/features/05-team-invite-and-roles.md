@@ -46,7 +46,7 @@ The observer proof must wait for the encrypted ready state before the member sen
 
 ## Wave 16A live regression additions
 
-The invite-generation proof now fails if the complete invite URL or token is visible before **查看完整链接** is chosen. It uses a real pointer click on the primary copy control and compares the clipboard API payload with the explicitly expanded complete room invite; retained evidence records only invocation counts and the last four link characters. The waiting-page proof requires the Parlor brand header, automatic checking status, explanation copy, immediate-check action, and `/home` return links. The owner approval proof navigates to `/approvals` and requires the pending human row to contain the registered display name and exact `@username`; a row falling back to **协作者** is a failure even if approval itself still works.
+The invite-generation proof now fails if the complete invite URL or token is visible before **查看完整链接** is chosen. It uses a real pointer click on the primary copy control and compares the clipboard API payload with the explicitly expanded complete room invite; retained evidence records only invocation counts and the last four link characters. The waiting-page proof requires the Parlor brand header, automatic checking status, explanation copy, immediate-check action, and `/home` return links. The owner approval proof navigates to `/approvals` and requires the pending human row to contain the registered display name and exact `@username`; a row falling back to **协作者** is a failure even if approval itself still works. Before clicking **批准入房**, it also requires the room-top pending banner to show the same real display name rather than the generic collaborator fallback.
 
 ## Wave 16C live regression additions
 
