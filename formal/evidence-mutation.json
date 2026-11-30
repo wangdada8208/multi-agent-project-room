@@ -295,6 +295,216 @@
       "path": "backend/app/api/rooms.py",
       "meaning": "only validated settings are stored verbatim",
       "found": true
+    },
+    {
+      "id": "m5.summary.membership-scoped-rooms",
+      "model": "attention-queue-isolation",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary starts only from rooms tied to the requester's permission row",
+      "found": true
+    },
+    {
+      "id": "m5.summary.member-work-states",
+      "model": "attention-queue-isolation",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "work-state rows are collected only for owner/member rooms",
+      "found": true
+    },
+    {
+      "id": "m5.summary.owner-only-redemptions",
+      "model": "attention-queue-isolation",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "pending approvals are queried only for owner rooms",
+      "found": true
+    },
+    {
+      "id": "m5.frontend.owner-only-approvals",
+      "model": "attention-queue-isolation",
+      "path": "frontend/src/lib/domain/attentionQueue.ts",
+      "meaning": "the frontend drops approval rows for every non-owner role",
+      "found": true
+    },
+    {
+      "id": "m5.frontend.viewer-work-filter",
+      "model": "attention-queue-isolation",
+      "path": "frontend/src/lib/domain/attentionQueue.ts",
+      "meaning": "the frontend drops work-state rows for viewers",
+      "found": true
+    },
+    {
+      "id": "m5.frontend.priority-order",
+      "model": "attention-queue-isolation",
+      "path": "frontend/src/lib/domain/attentionQueue.ts",
+      "meaning": "decide/blocked/review/working/idle are a total priority order",
+      "found": true
+    },
+    {
+      "id": "m5.frontend.working-quiet-count",
+      "model": "attention-queue-isolation",
+      "path": "frontend/src/lib/domain/attentionQueue.ts",
+      "meaning": "ordinary working is counted only for the quiet room pill input",
+      "found": true
+    },
+    {
+      "id": "m5.strip.empty-hidden",
+      "model": "attention-queue-isolation",
+      "path": "frontend/src/components/rooms/AttentionStrip.tsx",
+      "meaning": "an empty attention queue hides the whole container",
+      "found": true
+    },
+    {
+      "id": "m6.lock.finish-clears-class",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/components/room/E2eeBadge.tsx",
+      "meaning": "the tactile finish path removes the interaction-blocking class before the workspace lock callback",
+      "found": true
+    },
+    {
+      "id": "m6.lock.reduced-motion-immediate",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/components/room/E2eeBadge.tsx",
+      "meaning": "reduced motion takes the immediate lock path",
+      "found": true
+    },
+    {
+      "id": "m6.lock.full-motion-timer",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/components/room/E2eeBadge.tsx",
+      "meaning": "full motion converges through the 170ms finish timer",
+      "found": true
+    },
+    {
+      "id": "m6.lock.unmount-cleanup",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/components/room/E2eeBadge.tsx",
+      "meaning": "unmount cleanup clears the timer and body class",
+      "found": true
+    },
+    {
+      "id": "m6.identity.module-session-key",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "the unlocked private key survives room-component unmount in module/session state",
+      "found": true
+    },
+    {
+      "id": "m6.identity.lock-clears-key",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "the real lock boundary clears both module and session key copies",
+      "found": true
+    },
+    {
+      "id": "m6.checklist.locked-save-rejected",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "a checklist save without key material is rejected before storage",
+      "found": true
+    },
+    {
+      "id": "m6.checklist.cipher-record",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "checklist persistence serializes exactly the AES-GCM v/iv/ct record",
+      "found": true
+    },
+    {
+      "id": "m6.checklist.storage-write",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "only the serialized ciphertext record reaches browser storage",
+      "found": true
+    },
+    {
+      "id": "m6.checklist.no-network-in-storage-module",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/lib/encryptedRoomChecklist.ts",
+      "meaning": "the checklist storage module has no network or Hub call",
+      "found": true
+    },
+    {
+      "id": "m6.checklist.no-network-in-hook",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/hooks/room/useRoomChecklist.ts",
+      "meaning": "the checklist hook has no network or Hub call",
+      "found": true
+    },
+    {
+      "id": "m6.checklist.hook-lock",
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "path": "frontend/src/hooks/room/useRoomChecklist.ts",
+      "meaning": "loss of key material locks the checklist scope",
+      "found": true
+    },
+    {
+      "id": "m7.reporter.sequence-increment",
+      "model": "work-state-lane-ordering",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "each accepted state advances the per-seat lane sequence",
+      "found": true
+    },
+    {
+      "id": "m7.reporter.abort-stale-inflight",
+      "model": "work-state-lane-ordering",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "a different newer state aborts the older in-flight request",
+      "found": true
+    },
+    {
+      "id": "m7.reporter.retry-sequence-guard",
+      "model": "work-state-lane-ordering",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "retry callbacks discard stopped, stale, or superseded records",
+      "found": true
+    },
+    {
+      "id": "m7.reporter.retry-latest-only",
+      "model": "work-state-lane-ordering",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "only a still-latest retryable failure schedules backoff",
+      "found": true
+    },
+    {
+      "id": "m7.reporter.stop-cleanup",
+      "model": "work-state-lane-ordering",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "stop cancels retry/refresh timers and aborts in-flight work",
+      "found": true
+    },
+    {
+      "id": "m7.reporter.body-type-whitelist",
+      "model": "work-state-lane-ordering",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "the request body type contains exactly one enum key",
+      "found": true
+    },
+    {
+      "id": "m7.reporter.body-serialization",
+      "model": "work-state-lane-ordering",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "serialization uses only the typed one-key body",
+      "found": true
+    },
+    {
+      "id": "m7.seats.explicit-idle-stop",
+      "model": "work-state-lane-ordering",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat shutdown paths report explicit idle",
+      "found": true
+    },
+    {
+      "id": "m7.hub.update-schema",
+      "model": "work-state-lane-ordering",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "the Hub write schema forbids every key except the work_state enum",
+      "found": true
+    },
+    {
+      "id": "m7.hub.server-timestamp",
+      "model": "work-state-lane-ordering",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "Hub write order is assigned at server processing time, not client sequence time",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -482,6 +692,197 @@
       "shortest_counterexample": "1. mutation: helper schema guard removed; plaintext key material is accepted in Hub  →  {chatPlain=False, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=False, checklistPlain=False, checklistCipher=False, helperPlain=True, helperSafeEnum=False}\nviolation-state: {chatPlain=False, taskPlain=False, fileDocPlain=False, approvalPlain=False, activityPlain=False, settingsPlain=False, checklistPlain=False, checklistCipher=False, helperPlain=True, helperSafeEnum=False}",
       "counterexample_actions": [
         "mutation: helper schema guard removed; plaintext key material is accepted in Hub"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attention-queue-isolation",
+      "invariant": "observers and non-members receive no work-state or pending-approval rows",
+      "status": "counterexample",
+      "states_explored": 637,
+      "transitions_explored": 636,
+      "max_depth": 9,
+      "shortest_counterexample": "1. requester role is member  →  role=member, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n2. room fact pending=present  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n3. room fact blocked=absent  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n4. room fact review=absent  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n5. room fact working=absent  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n6. room fact idle=absent  →  role=member, phase=project, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n7. mutation: backend flattens role filtering in home-summary  →  role=member, phase=derive, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False\n8. mutation: frontend promotes quiet states and reverses priority  →  role=member, phase=render, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False\n9. homepage renders AttentionStrip only when the queue is non-empty  →  role=member, phase=rendered, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False\nviolation-state: role=member, phase=rendered, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False",
+      "counterexample_actions": [
+        "requester role is member",
+        "room fact pending=present",
+        "room fact blocked=absent",
+        "room fact review=absent",
+        "room fact working=absent",
+        "room fact idle=absent",
+        "mutation: backend flattens role filtering in home-summary",
+        "mutation: frontend promotes quiet states and reverses priority",
+        "homepage renders AttentionStrip only when the queue is non-empty"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attention-queue-isolation",
+      "invariant": "idle and ordinary working never enter the homepage queue, and an empty queue is hidden",
+      "status": "counterexample",
+      "states_explored": 637,
+      "transitions_explored": 636,
+      "max_depth": 9,
+      "shortest_counterexample": "1. requester role is owner  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n2. room fact pending=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n3. room fact blocked=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n4. room fact review=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n5. room fact working=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n6. room fact idle=present  →  role=owner, phase=project, facts=idle, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n7. mutation: backend flattens role filtering in home-summary  →  role=owner, phase=derive, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n8. mutation: frontend promotes quiet states and reverses priority  →  role=owner, phase=render, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle',), pill=idle, stripVisible=False\n9. homepage renders AttentionStrip only when the queue is non-empty  →  role=owner, phase=rendered, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle',), pill=idle, stripVisible=True\nviolation-state: role=owner, phase=rendered, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle',), pill=idle, stripVisible=True",
+      "counterexample_actions": [
+        "requester role is owner",
+        "room fact pending=absent",
+        "room fact blocked=absent",
+        "room fact review=absent",
+        "room fact working=absent",
+        "room fact idle=present",
+        "mutation: backend flattens role filtering in home-summary",
+        "mutation: frontend promotes quiet states and reverses priority",
+        "homepage renders AttentionStrip only when the queue is non-empty"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "attention-queue-isolation",
+      "invariant": "needs_decision > blocked > needs_review > working > idle is the applied total priority order",
+      "status": "counterexample",
+      "states_explored": 637,
+      "transitions_explored": 636,
+      "max_depth": 9,
+      "shortest_counterexample": "1. requester role is owner  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n2. room fact pending=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n3. room fact blocked=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n4. room fact review=present  →  role=owner, phase=choose-facts, facts=review, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n5. room fact working=absent  →  role=owner, phase=choose-facts, facts=review, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n6. room fact idle=present  →  role=owner, phase=project, facts=review,idle, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n7. mutation: backend flattens role filtering in home-summary  →  role=owner, phase=derive, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n8. mutation: frontend promotes quiet states and reverses priority  →  role=owner, phase=render, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle', 'needs_review'), pill=needs_review, stripVisible=False\n9. homepage renders AttentionStrip only when the queue is non-empty  →  role=owner, phase=rendered, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle', 'needs_review'), pill=needs_review, stripVisible=True\nviolation-state: role=owner, phase=rendered, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle', 'needs_review'), pill=needs_review, stripVisible=True",
+      "counterexample_actions": [
+        "requester role is owner",
+        "room fact pending=absent",
+        "room fact blocked=absent",
+        "room fact review=present",
+        "room fact working=absent",
+        "room fact idle=present",
+        "mutation: backend flattens role filtering in home-summary",
+        "mutation: frontend promotes quiet states and reverses priority",
+        "homepage renders AttentionStrip only when the queue is non-empty"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "tactile-lock-convergence",
+      "invariant": "parlor-room-locking never survives after the 170ms timer or unmount cleanup",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 8,
+      "max_depth": 3,
+      "shortest_counterexample": "1. user requests lock with full motion; 170ms exit timer starts  →  mounted=True, identityLocked=False, plaintextVisible=True, lockRequested=True, timerPending=True, lockingClass=True, lockCallback=False\n2. room component unmounts before any pending tactile timer completes  →  mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False\nviolation-state: mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False",
+      "counterexample_actions": [
+        "user requests lock with full motion; 170ms exit timer starts",
+        "room component unmounts before any pending tactile timer completes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "tactile-lock-convergence",
+      "invariant": "every tactile lock request converges to locked zero-plaintext even across unmount",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "shortest_counterexample": "1. user requests lock with reduced motion; finish runs synchronously  →  mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\nviolation-state: mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True",
+      "counterexample_actions": [
+        "user requests lock with reduced motion; finish runs synchronously"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "tactile-lock-convergence",
+      "invariant": "a locked identity never leaves decrypted room plaintext visible",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "shortest_counterexample": "1. user requests lock with reduced motion; finish runs synchronously  →  mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\nviolation-state: mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True",
+      "counterexample_actions": [
+        "user requests lock with reduced motion; finish runs synchronously"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "invariant": "encrypted checklist storage is exactly ct/iv/v ciphertext and no checklist plaintext reaches Hub",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "shortest_counterexample": "1. user unlocks the room identity; key material exists only in memory  →  keyUnlocked=True, memoryPlaintext=False, storageKeys=None, hubKeys=None, lockedWrite=False\n2. user writes a plaintext checklist item in live memory  →  keyUnlocked=True, memoryPlaintext=True, storageKeys=None, hubKeys=None, lockedWrite=False\n3. mutation: checklist writes plaintext beside the ciphertext fields  →  keyUnlocked=True, memoryPlaintext=True, storageKeys=('ct', 'plaintext', 'v'), hubKeys=None, lockedWrite=False\nviolation-state: keyUnlocked=True, memoryPlaintext=True, storageKeys=('ct', 'plaintext', 'v'), hubKeys=None, lockedWrite=False",
+      "counterexample_actions": [
+        "user unlocks the room identity; key material exists only in memory",
+        "user writes a plaintext checklist item in live memory",
+        "mutation: checklist writes plaintext beside the ciphertext fields"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "invariant": "a locked checklist cannot perform a successful write",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: locked checklist save succeeds  →  keyUnlocked=False, memoryPlaintext=False, storageKeys=('ct', 'iv', 'v'), hubKeys=None, lockedWrite=True\nviolation-state: keyUnlocked=False, memoryPlaintext=False, storageKeys=('ct', 'iv', 'v'), hubKeys=None, lockedWrite=True",
+      "counterexample_actions": [
+        "mutation: locked checklist save succeeds"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "tactile-lock-and-checklist-zero-plaintext",
+      "invariant": "locking the identity clears live checklist plaintext and key material",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 16,
+      "max_depth": 4,
+      "shortest_counterexample": "1. user unlocks the room identity; key material exists only in memory  →  keyUnlocked=True, memoryPlaintext=False, storageKeys=None, hubKeys=None, lockedWrite=False\n2. user writes a plaintext checklist item in live memory  →  keyUnlocked=True, memoryPlaintext=True, storageKeys=None, hubKeys=None, lockedWrite=False\n3. identity locks; the checklist scope drops key material and live plaintext  →  keyUnlocked=False, memoryPlaintext=True, storageKeys=None, hubKeys=None, lockedWrite=False\nviolation-state: keyUnlocked=False, memoryPlaintext=True, storageKeys=None, hubKeys=None, lockedWrite=False",
+      "counterexample_actions": [
+        "user unlocks the room identity; key material exists only in memory",
+        "user writes a plaintext checklist item in live memory",
+        "identity locks; the checklist scope drops key material and live plaintext"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "work-state-lane-ordering",
+      "invariant": "after explicit idle, stale working cannot re-enter the lane unaborted or restart from an old retry",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. explicit idle is accepted; retry/refresh cancel and stale in-flight working is aborted  →  latest=2, idleAccepted=True, idleSequence=2, pending=(2, 'idle'), inflight=(1, 'working', False), retryTimer=None, refreshTimer=None, stopped=False, posts=1, network=((1, 'working'),), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=False\nviolation-state: latest=2, idleAccepted=True, idleSequence=2, pending=(2, 'idle'), inflight=(1, 'working', False), retryTimer=None, refreshTimer=None, stopped=False, posts=1, network=((1, 'working'),), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=False",
+      "counterexample_actions": [
+        "explicit idle is accepted; retry/refresh cancel and stale in-flight working is aborted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "work-state-lane-ordering",
+      "invariant": "every serialized POST body contains only the whitelisted work_state enum",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 72,
+      "max_depth": 3,
+      "shortest_counterexample": "1. explicit idle is accepted; retry/refresh cancel and stale in-flight working is aborted  →  latest=2, idleAccepted=True, idleSequence=2, pending=(2, 'idle'), inflight=None, retryTimer=(1, 'working', False), refreshTimer=None, stopped=False, posts=1, network=(), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=False\n2. pump starts the coalesced POST with the serialized work_state body  →  latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=(2, 'idle', False), retryTimer=(1, 'working', False), refreshTimer=None, stopped=False, posts=2, network=((2, 'idle'),), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=True\nviolation-state: latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=(2, 'idle', False), retryTimer=(1, 'working', False), refreshTimer=None, stopped=False, posts=2, network=((2, 'idle'),), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=True",
+      "counterexample_actions": [
+        "explicit idle is accepted; retry/refresh cancel and stale in-flight working is aborted",
+        "pump starts the coalesced POST with the serialized work_state body"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "work-state-lane-ordering",
+      "invariant": "once explicit idle reaches Hub, a stale working request cannot be the final Hub state",
+      "status": "counterexample",
+      "states_explored": 499,
+      "transitions_explored": 935,
+      "max_depth": 7,
+      "shortest_counterexample": "1. explicit idle is accepted; retry/refresh cancel and stale in-flight working is aborted  →  latest=2, idleAccepted=True, idleSequence=2, pending=(2, 'idle'), inflight=(1, 'working', False), retryTimer=None, refreshTimer=None, stopped=False, posts=1, network=((1, 'working'),), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=False\n2. in-flight POST fails permanently and is not retried  →  latest=2, idleAccepted=True, idleSequence=2, pending=(2, 'idle'), inflight=None, retryTimer=None, refreshTimer=None, stopped=False, posts=1, network=((1, 'working'),), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=False\n3. pump starts the coalesced POST with the serialized work_state body  →  latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=(2, 'idle', False), retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=((1, 'working'), (2, 'idle')), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=True\n4. network delivers seq2 idle; Hub timestamp order makes it the latest write  →  latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=(2, 'idle', False), retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=((1, 'working'),), delivered=((2, 'idle'),), hub=idle, stalePost=False, sequenceRegression=False, plaintextBody=True\n5. network delivers seq1 working; Hub timestamp order makes it the latest write  →  latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=(2, 'idle', False), retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=(), delivered=((2, 'idle'), (1, 'working')), hub=working, stalePost=False, sequenceRegression=False, plaintextBody=True\n6. in-flight POST completes successfully after Hub processing  →  latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=None, retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=(), delivered=((2, 'idle'), (1, 'working')), hub=working, stalePost=False, sequenceRegression=False, plaintextBody=True\nviolation-state: latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=None, retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=(), delivered=((2, 'idle'), (1, 'working')), hub=working, stalePost=False, sequenceRegression=False, plaintextBody=True",
+      "counterexample_actions": [
+        "explicit idle is accepted; retry/refresh cancel and stale in-flight working is aborted",
+        "in-flight POST fails permanently and is not retried",
+        "pump starts the coalesced POST with the serialized work_state body",
+        "network delivers seq2 idle; Hub timestamp order makes it the latest write",
+        "network delivers seq1 working; Hub timestamp order makes it the latest write",
+        "in-flight POST completes successfully after Hub processing"
       ],
       "expected": "counterexample"
     }

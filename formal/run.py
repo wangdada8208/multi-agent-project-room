@@ -21,6 +21,9 @@ import model1_room_membership as m1  # noqa: E402
 import model2_rate_limit_work_state as m2  # noqa: E402
 import model3_xmtp_frontend as m3  # noqa: E402
 import model4_zero_plaintext as m4  # noqa: E402
+import model5_attention_queue as m5  # noqa: E402
+import model6_tactile_lock_checklist as m6  # noqa: E402
+import model7_work_state_lane as m7  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -47,6 +50,9 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m2.run_checks(mutate=mutate))
     checks.extend(m3.run_checks(mutate=mutate))
     checks.extend(m4.run_checks(mutate=mutate))
+    checks.extend(m5.run_checks(mutate=mutate))
+    checks.extend(m6.run_checks(mutate=mutate))
+    checks.extend(m7.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
