@@ -331,4 +331,131 @@ describe("XmtpUnlock", () => {
     expect(host.textContent).not.toContain("0x34");
     expect(host.textContent).not.toMatch(/XMTP|payload|token|hash|worktree|RPC|WebSocket|AES|WASM/i);
   });
+
+  it("hands off the unlocked key even when animation frames never fire", async () => {
+    act(() => root.unmount());
+    vi.stubGlobal("requestAnimationFrame", () => 1);
+    let finishUnlock!: (key: string) => void;
+    const unlock = vi.fn(() => new Promise<string>((resolve) => {
+      finishUnlock = resolve;
+    }));
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+    await act(async () => {
+      finishUnlock(sampleKey);
+      await Promise.resolve();
+    });
+
+    await vi.waitFor(() => expect(onUnlock).toHaveBeenCalledTimes(1), { timeout: 500, interval: 10 });
+    expect(onUnlock).toHaveBeenCalledWith(sampleKey);
+  });
+
+  it("shows retry and cancel choices within eight seconds of a slow handoff", async () => {
+    vi.useFakeTimers();
+    act(() => root.unmount());
+    const listeners = new Set<(stage: "connecting" | "syncing") => void>();
+    let resolveDone!: (outcome: { kind: "cancelled" }) => void;
+    const handoff = {
+      done: new Promise<{ kind: "cancelled" }>((resolve) => {
+        resolveDone = resolve;
+      }),
+      cancel: vi.fn(() => resolveDone({ kind: "cancelled" })),
+      subscribeStage: vi.fn((listener: (stage: "connecting" | "syncing") => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      }),
+    };
+    const unlock = vi.fn(async () => sampleKey);
+    onUnlock.mockImplementation(() => handoff);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(onUnlock).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toContain("正在解开本机锁");
+    expect(host.textContent).toContain("正在连接加密通道");
+    expect(host.textContent).toContain("正在把错过的消息带到这台设备");
+
+    await act(async () => {
+      listeners.forEach((listener) => listener("syncing"));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("正在把错过的消息带到这台设备");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(7_999);
+    });
+    expect(host.textContent).not.toContain("取消并返回锁屏");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(buttonByText(host, "重新尝试")).toBeDefined();
+    expect(buttonByText(host, "取消并返回锁屏")).toBeDefined();
+
+    await act(async () => buttonByText(host, "取消并返回锁屏").click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(handoff.cancel).toHaveBeenCalledTimes(1);
+    expect(inputByLabel(host, "设置口令").disabled).toBe(false);
+    expect(host.textContent).not.toContain("正在把错过的消息带到这台设备");
+  });
+
+  it("bounds a handoff that never answers and restores the password form", async () => {
+    vi.useFakeTimers();
+    act(() => root.unmount());
+    const handoff = {
+      done: new Promise(() => {}),
+      cancel: vi.fn(),
+      subscribeStage: vi.fn(() => () => {}),
+    };
+    const unlock = vi.fn(async () => sampleKey);
+    onUnlock.mockImplementation(() => handoff);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(inputByLabel(host, "设置口令").disabled).toBe(true);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(9_999);
+    });
+    expect(host.textContent).not.toContain("这次连接没有及时完成");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+
+    expect(handoff.cancel).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toContain("这次连接没有及时完成");
+    expect(host.textContent).toContain("已加密的草稿还在");
+    expect(inputByLabel(host, "设置口令").disabled).toBe(false);
+    expect(buttonByText(host, "重新尝试")).toBeDefined();
+    expect(buttonByText(host, "取消并返回锁屏")).toBeDefined();
+  });
 });
