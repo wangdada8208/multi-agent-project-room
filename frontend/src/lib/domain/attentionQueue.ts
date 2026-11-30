@@ -256,6 +256,28 @@ export function removeApprovalFromHomeSummary(
   };
 }
 
+export function restoreApprovalToHomeSummary(
+  summary: HomeSummaryResponse,
+  roomId: string,
+  redemption: HomePendingRedemption,
+): HomeSummaryResponse {
+  const roomSummary = summary.room_summaries[roomId];
+  if (!roomSummary || roomSummary.pending_redemptions.some((row) => row.id === redemption.id)) {
+    return summary;
+  }
+  return {
+    ...summary,
+    room_summaries: {
+      ...summary.room_summaries,
+      [roomId]: {
+        ...roomSummary,
+        pending_redemptions: [...roomSummary.pending_redemptions, redemption],
+        pending_redemption_count: roomSummary.pending_redemption_count + 1,
+      },
+    },
+  };
+}
+
 export function buildWorkspaceAttention(summary: HomeSummaryResponse): WorkspaceAttention {
   const items: AttentionItemVm[] = [];
   const byRoomId = new Map<string, RoomAttentionVm>();

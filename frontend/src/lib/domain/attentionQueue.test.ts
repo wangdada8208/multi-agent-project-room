@@ -8,6 +8,7 @@ import {
   createAttentionSnooze,
   parseAttentionSnoozeRecords,
   removeApprovalFromHomeSummary,
+  restoreApprovalToHomeSummary,
   roomAttentionRank,
   serializeAttentionSnoozeRecords,
   splitAttentionItems,
@@ -270,5 +271,23 @@ describe("attention triage local state", () => {
     expect(next.room_summaries.roomA.pending_redemption_count).toBe(1);
     expect(payload.room_summaries.roomA.pending_redemptions).toHaveLength(2);
     expect(removeApprovalFromHomeSummary(payload, "roomA", "missing")).toBe(payload);
+  });
+
+  it("restores only the failed approval so another optimistic decision is not revived", () => {
+    const payload = summary({
+      roomA: {
+        pending_redemption_count: 2,
+        pending_redemptions: [redemption("join-1"), redemption("join-2")],
+      },
+    });
+    const failedRedemption = payload.room_summaries.roomA.pending_redemptions[0];
+    const withoutFirst = removeApprovalFromHomeSummary(payload, "roomA", "join-1");
+    const withoutBoth = removeApprovalFromHomeSummary(withoutFirst, "roomA", "join-2");
+    const restored = restoreApprovalToHomeSummary(withoutBoth, "roomA", failedRedemption);
+
+    expect(restored.room_summaries.roomA.pending_redemptions.map((row) => row.id)).toEqual(["join-1"]);
+    expect(restored.room_summaries.roomA.pending_redemption_count).toBe(1);
+    expect(restored.room_summaries.roomA.pending_redemptions.some((row) => row.id === "join-2")).toBe(false);
+    expect(restoreApprovalToHomeSummary(restored, "roomA", failedRedemption)).toBe(restored);
   });
 });

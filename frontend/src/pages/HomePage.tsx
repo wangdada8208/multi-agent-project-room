@@ -33,6 +33,7 @@ import {
   parseAttentionSnoozeRecords,
   pruneAttentionSnoozes,
   removeApprovalFromHomeSummary,
+  restoreApprovalToHomeSummary,
   roomAttentionRank,
   serializeAttentionSnoozeRecords,
   splitAttentionItems,
@@ -420,6 +421,9 @@ export function HomePage() {
     setDecisionState(item.id, { status: "submitting", decision });
     await queryClient.cancelQueries({ queryKey: HOME_SUMMARY_QUERY_KEY });
     const previousSummary = queryClient.getQueryData<HomeSummaryResponse | null>(HOME_SUMMARY_QUERY_KEY);
+    const redemptionSnapshot = previousSummary?.room_summaries[item.roomId]?.pending_redemptions.find(
+      (redemption) => redemption.id === item.redemptionId,
+    );
     if (previousSummary) {
       queryClient.setQueryData(
         HOME_SUMMARY_QUERY_KEY,
@@ -431,7 +435,12 @@ export function HomePage() {
       if (decision === "approve") await approveRedemption(item.roomId, item.redemptionId);
       else await denyRedemption(item.roomId, item.redemptionId);
     } catch (error) {
-      if (previousSummary !== undefined) {
+      if (redemptionSnapshot) {
+        queryClient.setQueryData<HomeSummaryResponse | null>(
+          HOME_SUMMARY_QUERY_KEY,
+          (current) => current ? restoreApprovalToHomeSummary(current, item.roomId, redemptionSnapshot) : current,
+        );
+      } else if (previousSummary !== undefined) {
         queryClient.setQueryData(HOME_SUMMARY_QUERY_KEY, previousSummary);
       }
       setDecisionState(item.id, {
