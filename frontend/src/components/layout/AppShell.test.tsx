@@ -143,11 +143,11 @@ describe("AppShell approvals navigation", () => {
     vi.unstubAllGlobals();
   });
 
-  async function renderShell() {
+  async function renderShell(path = "/home") {
     await act(async () => {
       root.render(
         <QueryClientProvider client={queryClient}>
-          <MemoryRouter initialEntries={["/home"]}>
+          <MemoryRouter initialEntries={[path]}>
             <AppShell><div>内容</div></AppShell>
             <LocationProbe />
           </MemoryRouter>
@@ -212,6 +212,49 @@ describe("AppShell approvals navigation", () => {
     expect([...host.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
     expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
     expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+  });
+
+  it.each(["/agents", "/rooms/room-1"])("uses home-summary metadata outside the approvals queue: %s", async (path) => {
+    vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(1));
+    await renderShell(path);
+
+    expect([...host.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
+    expect(vi.mocked(getHomeSummary)).toHaveBeenCalled();
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+  });
+
+  it("keeps full redemption queries available on the approvals queue", async () => {
+    vi.mocked(listRoomRedemptions).mockResolvedValue([{
+      id: "join-1",
+      token: "invite-1",
+      kind: "human",
+      status: "pending",
+      redeemer_user_id: "user-2",
+      redeemer_address: null,
+      agent_user_id: null,
+      seat_id: null,
+      approved_scopes: null,
+      decided_by: null,
+      decided_at: null,
+      deny_reason: null,
+      expires_at: null,
+      created_at: "2026-11-28T12:00:00Z",
+    }]);
+    await renderShell("/approvals");
+
+    expect([...host.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
+    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
+    expect(vi.mocked(fetchRooms)).toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).toHaveBeenCalledWith("room-1", "pending");
+  });
+
+  it("falls back to rooms and redemptions when home-summary is malformed", async () => {
+    vi.mocked(getHomeSummary).mockResolvedValue({} as HomeSummaryResponse);
+    await renderShell("/agents");
+
+    expect(vi.mocked(fetchRooms)).toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).toHaveBeenCalledWith("room-1", "pending");
   });
 
   it("falls back to rooms and redemptions when home-summary is absent on an older Hub", async () => {

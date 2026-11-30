@@ -4,6 +4,7 @@ import {
   getHomeSummary,
   roomsFromHomeSummary,
   type HomePendingRedemption,
+  type HomeSummaryResponse,
 } from "../lib/api";
 import { cloudInviteName } from "../lib/domain/cloudInvite";
 import {
@@ -55,6 +56,14 @@ function cleanIdentityText(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const cleaned = value.trim();
   return cleaned || null;
+}
+
+function isHomeSummaryResponse(value: unknown): value is HomeSummaryResponse {
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value as { rooms?: unknown; room_summaries?: unknown };
+  return Array.isArray(candidate.rooms)
+    && typeof candidate.room_summaries === "object"
+    && candidate.room_summaries !== null;
 }
 
 function redemptionFromSummary(row: HomePendingRedemption): RedemptionWithApplicantIdentity {
@@ -122,9 +131,10 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
     refetchIntervalInBackground: false,
     retry: false,
   });
-  const homeSummary = metadataOnly ? homeSummaryQuery.data : undefined;
+  const rawHomeSummary = metadataOnly ? homeSummaryQuery.data : undefined;
+  const homeSummary = isHomeSummaryResponse(rawHomeSummary) ? rawHomeSummary : undefined;
   const useSummary = Boolean(homeSummary);
-  const useLegacy = !metadataOnly || homeSummary === null;
+  const useLegacy = !metadataOnly || (rawHomeSummary !== undefined && !useSummary);
   const roomsQuery = useQuery({
     queryKey: ["rooms"],
     queryFn: fetchRooms,
