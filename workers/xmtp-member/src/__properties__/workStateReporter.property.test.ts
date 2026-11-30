@@ -71,8 +71,12 @@ test("property: work-state HTTP bodies stay zero-plaintext and every hub failure
         assert.equal(calls.length, operations.length);
         for (const [index, call] of calls.entries()) {
           const parsed = JSON.parse(call.rawBody) as Record<string, unknown>;
-          assert.deepEqual(Object.keys(parsed), ["work_state"]);
+          assert.deepEqual(Object.keys(parsed), ["work_state", "seq", "epoch"]);
           assert.equal(parsed.work_state, operations[index].state);
+          assert.equal(parsed.seq, index + 1);
+          assert.equal(Number.isSafeInteger(parsed.epoch), true);
+          assert.equal(typeof parsed.epoch === "number" && parsed.epoch > 0, true);
+          assert.equal(parsed.epoch, (JSON.parse(calls[0].rawBody) as Record<string, unknown>).epoch);
           assert.ok((SEAT_WORK_STATES as readonly string[]).includes(String(parsed.work_state)));
           assert.equal(call.rawBody.includes(roomCanary), false);
           assert.equal(call.rawBody.includes(seatCanary), false);

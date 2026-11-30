@@ -7,6 +7,10 @@ const HUB = "https://hub.example";
 const TOKEN = "mhp_helper.secret";
 const TARGET = { roomId: "room-1", seatId: "seat-1" };
 
+function expectedRawBody(state: SeatWorkState, sequence: number, epoch = 1_000): string {
+  return JSON.stringify({ work_state: state, seq: sequence, epoch });
+}
+
 type FetchCall = {
   url: string;
   rawBody: string;
@@ -83,15 +87,17 @@ function harness(
   };
 }
 
-test("workStateReporter：POST 鉴权正确，JSON body 硬编码只有 work_state 一个键", async () => {
+test("workStateReporter：POST 鉴权正确，JSON body 硬编码只有三个白名单键", async () => {
   const h = harness();
   await h.reporter.report(TARGET, "working");
 
   assert.equal(h.calls.length, 1);
   assert.equal(h.calls[0].url, `${HUB}/api/v1/rooms/room-1/seats/seat-1/work-state`);
   assert.equal(h.calls[0].auth, `Bearer ${TOKEN}`);
-  assert.equal(h.calls[0].rawBody, `{"work_state":"working"}`);
-  assert.deepEqual(Object.keys(h.calls[0].body), ["work_state"]);
+  assert.equal(h.calls[0].rawBody, expectedRawBody("working", 1));
+  assert.deepEqual(Object.keys(h.calls[0].body), ["work_state", "seq", "epoch"]);
+  assert.equal(h.calls[0].body.seq, 1);
+  assert.equal(h.calls[0].body.epoch, 1_000);
   assert.equal(h.calls[0].rawBody.includes("房间明文"), false);
   assert.equal(h.calls[0].rawBody.includes("/home/user/private"), false);
   assert.equal(h.calls[0].rawBody.includes(TOKEN), false);
@@ -105,7 +111,50 @@ test("workStateReporter：四种状态都按原枚举发送，房间与席位只
   }
   assert.deepEqual(h.calls.map((call) => call.body.work_state), ["idle", "working", "blocked", "needs_review"]);
   assert.equal(h.calls[0].url, `${HUB}/api/v1/rooms/room%2F%E6%98%8E%E6%96%87/seats/seat%2F%E9%94%99%E8%AF%AF/work-state`);
-  for (const call of h.calls) assert.deepEqual(Object.keys(call.body), ["work_state"]);
+  for (const [index, call] of h.calls.entries()) {
+    assert.deepEqual(Object.keys(call.body), ["work_state", "seq", "epoch"]);
+    assert.equal(call.body.seq, index + 1);
+    assert.equal(call.body.epoch, 1_000);
+  }
+});
+
+test("workStateReporter：epoch 固定在 reporter 启动时，seq 按房间席位通道各自单调", async () => {
+  const calls: Record<string, unknown>[] = [];
+  let currentTime = 1_234;
+  const fetchImpl = (async (_input: any, init: any) => {
+    calls.push(JSON.parse(String(init.body)));
+    return new Response(null, { status: 204 });
+  }) as typeof fetch;
+  const first = createWorkStateReporter({
+    credentials: () => ({ hubOrigin: HUB, helperToken: TOKEN }),
+    fetchImpl,
+    now: () => currentTime,
+    dedupeMs: 0,
+    debounceMs: 0,
+    scheduleTimer: () => () => {},
+  });
+  const targetB = { roomId: "room-1", seatId: "seat-2" };
+  await first.report(TARGET, "working");
+  await first.report(targetB, "blocked");
+  await first.report(TARGET, "idle");
+
+  currentTime = 1_235;
+  const restarted = createWorkStateReporter({
+    credentials: () => ({ hubOrigin: HUB, helperToken: TOKEN }),
+    fetchImpl,
+    now: () => currentTime,
+    dedupeMs: 0,
+    debounceMs: 0,
+    scheduleTimer: () => () => {},
+  });
+  await restarted.report(TARGET, "working");
+
+  assert.deepEqual(calls.map((body) => [body.epoch, body.seq, body.work_state]), [
+    [1_234, 1, "working"],
+    [1_234, 1, "blocked"],
+    [1_234, 2, "idle"],
+    [1_235, 1, "working"],
+  ]);
 });
 
 test("workStateReporter：同状态短时间去重，不同状态转换按顺序送达", async () => {
@@ -207,7 +256,7 @@ test("workStateReporter：新状态取消仍在飞的旧状态请求", async () 
   await Promise.all([stale, fresh]);
 
   assert.deepEqual(aborts, [true]);
-  assert.deepEqual(calls, [`{"work_state":"working"}`, `{"work_state":"idle"}`]);
+  assert.deepEqual(calls, [expectedRawBody("working", 1), expectedRawBody("idle", 2)]);
 });
 
 test("workStateReporter：working 超过约 10 分钟温和续期，stop 后不再续期", async () => {
@@ -221,7 +270,7 @@ test("workStateReporter：working 超过约 10 分钟温和续期，stop 后不�
   h.fire(600_000);
   await h.reporter.flush();
   assert.equal(h.calls.length, 2);
-  assert.equal(h.calls[1].rawBody, `{"work_state":"working"}`);
+  assert.equal(h.calls[1].rawBody, expectedRawBody("working", 2));
 
   h.reporter.stop();
   assert.equal(h.timers.at(-1)?.cancelled, true);
@@ -238,7 +287,7 @@ test("workStateReporter：旧版 Hub 404、500 与网络错误都静默降级，
     await h.reporter.report(TARGET, state);
   }
   assert.equal(h.calls.length, 3);
-  assert.deepEqual(h.calls.map((call) => Object.keys(call.body)), states.map(() => ["work_state"]));
+  assert.deepEqual(h.calls.map((call) => Object.keys(call.body)), states.map(() => ["work_state", "seq", "epoch"]));
 });
 
 test("workStateReporter：未配对时安静丢弃，不发出任何请求", async () => {
@@ -261,6 +310,7 @@ test("workStateReporter：请求超时也安静降级，主调用正常返回", 
   let aborted = false;
   const reporter = createWorkStateReporter({
     credentials: () => ({ hubOrigin: HUB, helperToken: TOKEN }),
+    now: () => 1_000,
     timeoutMs: 5,
     debounceMs: 0,
     fetchImpl: (async (_input: any, init: any) => {
@@ -280,7 +330,7 @@ test("workStateReporter：请求超时也安静降级，主调用正常返回", 
 
   await reporter.report(TARGET, "working");
   assert.equal(aborted, true);
-  assert.deepEqual(calls, [`{"work_state":"working"}`]);
+  assert.deepEqual(calls, [expectedRawBody("working", 1)]);
 });
 
 test("workStateReporter：stop 中止在飞请求，关停不会被慢网络卡住", async () => {
