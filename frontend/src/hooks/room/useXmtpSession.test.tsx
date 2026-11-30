@@ -581,7 +581,10 @@ describe("useXmtpSession", () => {
     await act(async () => latest.lock());
     expect(firstClient.close).toHaveBeenCalledTimes(1);
 
-    await act(async () => latest.setUnlockedKey(key));
+    let handoff!: ReturnType<HookResult["setUnlockedKey"]>;
+    await act(async () => {
+      handoff = latest.setUnlockedKey(key);
+    });
     for (let index = 0; index < 8; index += 1) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(0);
@@ -599,6 +602,7 @@ describe("useXmtpSession", () => {
       await vi.advanceTimersByTimeAsync(0);
     });
 
+    await expect(handoff.done).resolves.toMatchObject({ kind: "failed" });
     expect(latest.session).toMatchObject({ kind: "error", reason: "stream" });
     expect(stalledClient.close).toHaveBeenCalledTimes(1);
     const message = latest.session.kind === "error" ? latest.session.message : "";
@@ -632,6 +636,222 @@ describe("useXmtpSession", () => {
     expect(client.close).toHaveBeenCalledTimes(1);
     const message = latest.session.kind === "error" ? latest.session.message : "";
     expect(message).toContain("重试连接");
+  });
+
+  it("keeps an interactive unlock on the lock screen until the first sync reaches a visible result", async () => {
+    vi.useFakeTimers();
+    const stream = idleStream();
+    let resolveSync!: () => void;
+    const group = {
+      ...readyGroup(),
+      sync: vi.fn(() => new Promise<void>((resolve) => {
+        resolveSync = resolve;
+      })),
+    };
+    const client = {
+      close: vi.fn(),
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        syncAll: vi.fn(async () => {}),
+        getConversationById: vi.fn(async () => group),
+        streamAllMessages: vi.fn(async () => stream),
+      },
+    };
+    let resolveClient!: (value: typeof client) => void;
+    mocks.createClient.mockImplementation(() => new Promise((resolve) => {
+      resolveClient = resolve;
+    }));
+
+    await act(async () => root.render(<CombinedProbe
+      roomId="room"
+      groupId="group"
+      enabled
+      refreshRoom={vi.fn(async () => undefined)}
+    />));
+    let handoff!: ReturnType<HookResult["setUnlockedKey"]>;
+    const stages: string[] = [];
+    let unsubscribe = () => {};
+    await act(async () => {
+      handoff = latest.setUnlockedKey(key);
+      unsubscribe = handoff.subscribeStage((stage) => stages.push(stage));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(latest.session.kind).toBe("locked");
+    expect(stages).toContain("connecting");
+
+    await act(async () => {
+      resolveClient(client);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    for (let index = 0; index < 8; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    expect(latest.xmtpClient).toBe(client);
+    expect(group.sync).toHaveBeenCalled();
+    expect(latest.session.kind).toBe("locked");
+    expect(stages).toContain("syncing");
+
+    await act(async () => {
+      resolveSync();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    for (let index = 0; index < 8; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    await expect(handoff.done).resolves.toEqual({ kind: "ready" });
+    expect(latest.session).toMatchObject({ kind: "ready", groupId: "group" });
+    unsubscribe();
+  });
+
+  it("canceling an interactive unlock closes the client, clears the key, and allows a clean re-unlock", async () => {
+    vi.useFakeTimers();
+    const firstStream = idleStream();
+    const secondStream = idleStream();
+    const makeClient = (stream: ReturnType<typeof idleStream>, syncAll: () => Promise<void>) => ({
+      close: vi.fn(),
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        syncAll: vi.fn(syncAll),
+        getConversationById: vi.fn(async () => readyGroup()),
+        streamAllMessages: vi.fn(async () => stream),
+      },
+    });
+    const firstClient = makeClient(firstStream, () => new Promise(() => {}));
+    const secondClient = makeClient(secondStream, async () => {});
+    mocks.createClient
+      .mockImplementationOnce(async () => firstClient)
+      .mockImplementationOnce(async () => secondClient);
+
+    await act(async () => root.render(<CombinedProbe
+      roomId="room"
+      groupId="group"
+      enabled
+      refreshRoom={vi.fn(async () => undefined)}
+    />));
+    let firstHandoff!: ReturnType<HookResult["setUnlockedKey"]>;
+    await act(async () => {
+      firstHandoff = latest.setUnlockedKey(key);
+      firstHandoff.subscribeStage(() => {});
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    for (let index = 0; index < 4; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    expect(firstClient.conversations.syncAll).toHaveBeenCalledTimes(1);
+    expect(latest.session.kind).toBe("locked");
+
+    await act(async () => {
+      firstHandoff.cancel();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await expect(firstHandoff.done).resolves.toEqual({ kind: "cancelled" });
+    expect(firstClient.close).toHaveBeenCalledTimes(1);
+    expect(hasUnlockedXmtpKey()).toBe(false);
+    expect(latest.session.kind).toBe("locked");
+    expect(latest.xmtpClient).toBeNull();
+
+    let secondHandoff!: ReturnType<HookResult["setUnlockedKey"]>;
+    await act(async () => {
+      secondHandoff = latest.setUnlockedKey(key);
+      secondHandoff.subscribeStage(() => {});
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    for (let index = 0; index < 11; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+    await expect(secondHandoff.done).resolves.toEqual({ kind: "ready" });
+    expect(latest.xmtpClient).toBe(secondClient);
+    expect(latest.session).toMatchObject({ kind: "ready", groupId: "group" });
+    expect(secondClient.close).not.toHaveBeenCalled();
+  });
+
+  it("rolls an interactive unlock back without hanging when the network is offline", async () => {
+    vi.useFakeTimers();
+    let rejectCreation!: (error: Error) => void;
+    const cancelCreation = vi.fn();
+    mocks.createClientTask.mockReset().mockImplementationOnce(() => ({
+      promise: new Promise((_resolve, reject) => {
+        rejectCreation = reject;
+      }),
+      cancel: cancelCreation,
+    }));
+
+    await act(async () => root.render(<Probe
+      roomId="room"
+      groupId="group"
+      enabled
+      refreshRoom={vi.fn(async () => undefined)}
+    />));
+    let handoff!: ReturnType<HookResult["setUnlockedKey"]>;
+    await act(async () => {
+      handoff = latest.setUnlockedKey(key);
+      handoff.subscribeStage(() => {});
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(latest.session.kind).toBe("locked");
+
+    await act(async () => {
+      rejectCreation(new Error("network exploded upstream"));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    for (let index = 0; index < 4; index += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+
+    const result = await handoff.done;
+    expect(result.kind).toBe("failed");
+    expect(result.kind === "failed" ? result.message : "").toContain("加密网络连接不上或连接中断");
+    expect(result.kind === "failed" ? result.message : "").not.toContain("network exploded");
+    expect(cancelCreation).toHaveBeenCalled();
+    expect(hasUnlockedXmtpKey()).toBe(false);
+    expect(latest.session.kind).toBe("locked");
+    expect(latest.xmtpClient).toBeNull();
+  });
+
+  it("rolls an interactive unlock back to locked input when the bounded connection fails", async () => {
+    vi.useFakeTimers();
+    const cancelCreation = vi.fn();
+    mocks.createClientTask.mockReset().mockImplementationOnce(() => ({
+      promise: new Promise(() => {}),
+      cancel: cancelCreation,
+    }));
+
+    await act(async () => root.render(<Probe
+      roomId="room"
+      groupId="group"
+      enabled
+      refreshRoom={vi.fn(async () => undefined)}
+    />));
+    let handoff!: ReturnType<HookResult["setUnlockedKey"]>;
+    await act(async () => {
+      handoff = latest.setUnlockedKey(key);
+      handoff.subscribeStage(() => {});
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(latest.session.kind).toBe("locked");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15_000);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    await expect(handoff.done).resolves.toMatchObject({ kind: "failed" });
+    expect(cancelCreation).toHaveBeenCalled();
+    expect(hasUnlockedXmtpKey()).toBe(false);
+    expect(latest.session.kind).toBe("locked");
+    expect(latest.xmtpClient).toBeNull();
   });
 
 });
