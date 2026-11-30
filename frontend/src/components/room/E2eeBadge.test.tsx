@@ -56,6 +56,24 @@ describe("EncryptionDetails", () => {
     act(() => root.unmount());
   });
 
+  it("keeps a visible immediate-lock exit available while encryption is still connecting", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const onLock = vi.fn();
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => root.render(
+      <E2eeBadge ready={false} connecting humans={1} agents={0} address="0x1111111111111111111111111111111111111111" onLock={onLock} />,
+    ));
+
+    const directLock = host.querySelector<HTMLButtonElement>('button[aria-label="立即锁定并清除本机解密内容"]');
+    expect(directLock).not.toBeNull();
+    expect(directLock?.textContent).toContain("立即锁定");
+    await act(async () => directLock?.click());
+    expect(onLock).toHaveBeenCalledTimes(1);
+    act(() => root.unmount());
+  });
+
   it("states connecting encryption as in progress on mobile and desktop", async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");

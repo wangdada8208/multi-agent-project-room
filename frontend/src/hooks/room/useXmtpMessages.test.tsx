@@ -352,4 +352,44 @@ describe("useXmtpMessages history catch-up", () => {
     expect(failure.message).toContain("重试连接");
     expect(failure.message).not.toMatch(/XMTP|WASM|OPFS|Hub|0x/i);
   });
+
+  it.each([
+    "syncAll",
+    "getConversationById",
+    "streamAllMessages",
+    "group.sync",
+    "group.messages",
+    "group.members",
+  ] as const)("times out a never-settling startup stage: %s", async (stage) => {
+    const pending = () => new Promise(() => {});
+    const group = {
+      sync: vi.fn(stage === "group.sync" ? pending : async () => {}),
+      members: vi.fn(stage === "group.members" ? pending : async () => []),
+      messages: vi.fn(stage === "group.messages" ? pending : async () => []),
+    };
+    const client = {
+      close: vi.fn(),
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        streamAllMessages: vi.fn(stage === "streamAllMessages" ? pending : async () => controlledStream().stream),
+        syncAll: vi.fn(stage === "syncAll" ? pending : async () => {}),
+        getConversationById: vi.fn(stage === "getConversationById" ? pending : async () => group),
+      },
+    };
+    const dispatch = vi.fn();
+    await act(async () => root.render(<Probe client={client} dispatch={dispatch} />));
+    await flush();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_999);
+    });
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "failed" }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(client.close).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "failed", reason: "stream" }));
+  });
 });

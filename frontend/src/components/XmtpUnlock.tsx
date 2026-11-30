@@ -23,6 +23,32 @@ const UNLOCK_STAGES: Array<{ id: UnlockStage; label: string }> = [
 
 const KEEP_UNLOCKED_HELP = "已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。";
 const MEMORY_ONLY_HELP = "不勾选：刷新页面或关闭标签页后需要重新输入口令。";
+const LOCAL_UNLOCK_TIMEOUT_MS = 3_000;
+const LOCAL_UNLOCK_TIMEOUT_MESSAGE = "这台浏览器处理口令超时。已保存的加密内容还在。请再试一次；如果多次失败，刷新页面后再试。";
+
+class LocalUnlockTimeoutError extends Error {
+  constructor() {
+    super("local unlock timed out");
+    this.name = "LocalUnlockTimeoutError";
+  }
+}
+
+async function withLocalUnlockTimeout<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new LocalUnlockTimeoutError()), LOCAL_UNLOCK_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([work, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+type UnlockAttempt = {
+  promise: Promise<string>;
+  settled: boolean;
+};
 
 function nextPaint(): Promise<void> {
   return new Promise((resolve) => {
@@ -31,9 +57,10 @@ function nextPaint(): Promise<void> {
   });
 }
 
-export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
+export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule, unlock = unlockOrCreateInboxKey }: {
   onUnlock: (key: string) => void;
   prewarm?: () => Promise<void>;
+  unlock?: (password: string) => Promise<string>;
 }) {
   const [vaultExists, setVaultExists] = useState(() => hasEncryptedVault());
   const [password, setPassword] = useState("");
@@ -49,6 +76,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
   const migrating = creating && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
 
   const prewarmStarted = useRef(false);
+  const unlockAttempt = useRef<UnlockAttempt | null>(null);
   const startPrewarm = useCallback(() => {
     if (prewarmStarted.current) return;
     prewarmStarted.current = true;
@@ -76,6 +104,21 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
     };
   }, [startPrewarm]);
 
+  function beginUnlockAttempt(secret: string): Promise<string> {
+    const existing = unlockAttempt.current;
+    if (existing && !existing.settled) return existing.promise;
+    const attempt: UnlockAttempt = {
+      promise: Promise.resolve().then(() => unlock(secret)),
+      settled: false,
+    };
+    attempt.promise.then(
+      () => { attempt.settled = true; },
+      () => { attempt.settled = true; },
+    );
+    unlockAttempt.current = attempt;
+    return attempt.promise;
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (creating && password.length < 10) {
@@ -93,7 +136,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
     try {
       await Promise.resolve();
       setStage("verifying");
-      const key = await unlockOrCreateInboxKey(password);
+      const key = await withLocalUnlockTimeout(beginUnlockAttempt(password));
       rememberUnlockedXmtpKey(key, keepUnlocked);
       setStage("syncing");
       await nextPaint();
@@ -101,7 +144,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModule }: {
       setConfirmation("");
       onUnlock(key);
     } catch (err) {
-      setError(xmtpIdentityErrorMessage(err));
+      setError(err instanceof LocalUnlockTimeoutError ? LOCAL_UNLOCK_TIMEOUT_MESSAGE : xmtpIdentityErrorMessage(err));
     } finally {
       setPending(false);
       setStage(null);

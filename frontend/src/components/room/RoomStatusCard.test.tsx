@@ -66,6 +66,24 @@ describe("RoomStatusCard encryption states", () => {
     expect(onBind).toHaveBeenCalledTimes(1);
   });
 
+  it("explains that the connecting state is bounded and will end in a retryable result", () => {
+    renderCard({ view: { kind: "connecting" } });
+
+    expect(host.textContent).toContain("正在连接加密对话");
+    expect(host.textContent).toContain("15 秒");
+    expect(host.textContent).toContain("重试连接");
+    expect(host.textContent).toContain("口令只留在这台浏览器");
+  });
+
+  it("assures the user that a connection failure leaves local data safe and names the lock exit", () => {
+    renderCard({ view: { kind: "error", message: XMTP_NETWORK_ERROR_MESSAGE, reason: "connect" } });
+
+    expect(host.textContent).toContain("重试连接");
+    expect(host.textContent).toContain("本机数据还在");
+    expect(host.textContent).toContain("页面顶部");
+    expect(host.textContent).toContain("立即锁定");
+  });
+
   it("uses the Chinese network failure copy with a retry action", () => {
     renderCard({ view: { kind: "error", message: XMTP_NETWORK_ERROR_MESSAGE, reason: "connect" } });
 
