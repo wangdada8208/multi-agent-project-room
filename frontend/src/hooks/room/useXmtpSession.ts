@@ -10,6 +10,11 @@ import {
   setUnlockedXmtpKey,
   XMTP_CLIENT_CREATE_TIMEOUT_MS,
 } from "../../lib/xmtpLocalIdentity";
+import type {
+  XmtpUnlockHandoff,
+  XmtpUnlockHandoffResult,
+  XmtpUnlockHandoffStage,
+} from "../../lib/xmtpUnlockSession";
 
 export type RoomXmtpClient = Awaited<ReturnType<typeof createLocalXmtpClient>>;
 export const XMTP_SYNC_TIMEOUT_MS = 15_000;
@@ -24,6 +29,14 @@ export class XmtpTimeoutError extends Error {
 export interface XmtpDeadline {
   remainingMs: () => number;
 }
+
+type ActiveUnlockHandoff = {
+  settled: boolean;
+  stage: XmtpUnlockHandoffStage;
+  interactive: boolean;
+  listeners: Set<(stage: XmtpUnlockHandoffStage) => void>;
+  resolve: (result: XmtpUnlockHandoffResult) => void;
+};
 
 export function createXmtpDeadline(timeoutMs = XMTP_SYNC_TIMEOUT_MS): XmtpDeadline {
   const end = Date.now() + timeoutMs;
@@ -107,6 +120,8 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
   const clientRef = useRef<RoomXmtpClient | null>(null);
   const groupIdRef = useRef(groupId);
   const autoBindAttempt = useRef<{ roomId: string; client: RoomXmtpClient } | null>(null);
+  const unlockHandoffRef = useRef<ActiveUnlockHandoff | null>(null);
+  const [unlockHandoffActive, setUnlockHandoffActive] = useState(false);
   const [bindingGroup, setBindingGroup] = useState(false);
 
   useEffect(() => {
@@ -138,12 +153,69 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     }, Math.max(1, Math.ceil(remaining)));
   };
 
-  const setUnlockedKey = useCallback((nextKey: string) => {
-    setUnlockedXmtpKey(nextKey);
-    setKeyState(nextKey);
+  const settleUnlockHandoff = useCallback((active: ActiveUnlockHandoff, result: XmtpUnlockHandoffResult) => {
+    if (unlockHandoffRef.current !== active || active.settled) return;
+    active.settled = true;
+    unlockHandoffRef.current = null;
+    setUnlockHandoffActive(false);
+    active.listeners.clear();
+    active.resolve(result);
   }, []);
 
+  const rollbackUnlockHandoff = useCallback((active: ActiveUnlockHandoff, result: XmtpUnlockHandoffResult) => {
+    if (unlockHandoffRef.current !== active || active.settled) return;
+    lockVersion.current += 1;
+    const activeClient = clientRef.current;
+    if (activeClient) closeXmtpClientOnce(activeClient);
+    setClient(null);
+    lockXmtpIdentity();
+    setKeyState(null);
+    dispatch({ type: "lock" });
+    settleUnlockHandoff(active, result);
+  }, [settleUnlockHandoff]);
+
+  const emitUnlockHandoffStage = useCallback((active: ActiveUnlockHandoff, stage: XmtpUnlockHandoffStage) => {
+    if (unlockHandoffRef.current !== active || active.settled || active.stage === stage) return;
+    active.stage = stage;
+    for (const listener of active.listeners) listener(stage);
+  }, []);
+
+  const setUnlockedKey = useCallback((nextKey: string): XmtpUnlockHandoff => {
+    const previous = unlockHandoffRef.current;
+    if (previous) rollbackUnlockHandoff(previous, { kind: "cancelled" });
+    const listeners = new Set<(stage: XmtpUnlockHandoffStage) => void>();
+    let resolveDone!: (result: XmtpUnlockHandoffResult) => void;
+    const done = new Promise<XmtpUnlockHandoffResult>((resolve) => {
+      resolveDone = resolve;
+    });
+    const active: ActiveUnlockHandoff = {
+      settled: false,
+      stage: "connecting",
+      interactive: false,
+      listeners,
+      resolve: resolveDone,
+    };
+    unlockHandoffRef.current = active;
+    setUnlockedXmtpKey(nextKey);
+    setKeyState(nextKey);
+    return {
+      done,
+      cancel: () => rollbackUnlockHandoff(active, { kind: "cancelled" }),
+      subscribeStage: (listener) => {
+        if (unlockHandoffRef.current !== active || active.settled) return () => {};
+        active.listeners.add(listener);
+        active.interactive = true;
+        setUnlockHandoffActive(true);
+        listener(active.stage);
+        return () => {
+          active.listeners.delete(listener);
+        };
+      },
+    };
+  }, [rollbackUnlockHandoff]);
+
   const lock = useCallback(() => {
+    const activeUnlock = unlockHandoffRef.current;
     lockVersion.current += 1;
     if (client) {
       closeXmtpClientOnce(client);
@@ -152,7 +224,8 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     lockXmtpIdentity();
     setKeyState(null);
     dispatch({ type: "lock" });
-  }, [client]);
+    if (activeUnlock) settleUnlockHandoff(activeUnlock, { kind: "cancelled" });
+  }, [client, settleUnlockHandoff]);
 
   useEffect(() => {
     if (!enabled || !key) return;
@@ -204,6 +277,25 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
   useEffect(() => {
     if (client && !groupId) dispatch({ type: "groupMissing" });
   }, [client, groupId]);
+
+  useEffect(() => {
+    const active = unlockHandoffRef.current;
+    if (!active || !client) return;
+    emitUnlockHandoffStage(active, "syncing");
+  }, [client, emitUnlockHandoffStage]);
+
+  useEffect(() => {
+    const active = unlockHandoffRef.current;
+    if (!active) return;
+    if (state.kind === "ready" || state.kind === "notInGroup" || state.kind === "noGroup") {
+      settleUnlockHandoff(active, { kind: "ready" });
+      return;
+    }
+    if (state.kind === "error") {
+      if (active.interactive) rollbackUnlockHandoff(active, { kind: "failed", message: state.message });
+      else settleUnlockHandoff(active, { kind: "failed", message: state.message });
+    }
+  }, [state, settleUnlockHandoff, rollbackUnlockHandoff]);
 
   const restartListener = useCallback(() => {
     if (client) {
@@ -277,6 +369,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
   if (!key || !enabled) session = lockedXmtpSession;
   else if (state.kind === "locked" || ("groupId" in state && state.groupId !== groupId)) session = { kind: "connecting" };
   if (enabled && client && !groupId && session.kind !== "error") session = { kind: "noGroup" };
+  if (unlockHandoffActive) session = lockedXmtpSession;
 
   const myXmtpAddress = useMemo(() => enabled && key ? inboxAddress(key) : "", [enabled, key]);
   return {
