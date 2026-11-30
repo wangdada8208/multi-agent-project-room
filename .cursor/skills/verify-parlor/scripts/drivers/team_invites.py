@@ -1,15 +1,22 @@
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
 import time
+import urllib.error
+import urllib.request
 
 web = os.environ["PARLOR_WEB_URL"]
 proof = Path(os.environ["PARLOR_RUN"]) / "evidence"
 token_run = os.environ.get("PARLOR_TEAM_TOKEN") or str(int(time.time()))
 password = "wave6b-test-passphrase"
 room_id = json.loads((proof / "02-room.json").read_text())["room_id"]
-helper_seat_id = json.loads((proof / "03-seat.json").read_text())["seatId"]
+helper_runtime = json.loads((proof / "03-helper-runtime.json").read_text())
+helper_config_path = Path(helper_runtime["helper_dir"]) / "helper.json"
+helper_token = json.loads(helper_config_path.read_text()).get("helperToken", "") if helper_config_path.exists() else ""
+if not helper_token:
+    raise RuntimeError("paired helper config has no helper token")
 contexts = []
 
 
@@ -78,8 +85,7 @@ def open_context(url):
 def register_invited(invite_url, username, display):
     target = open_context(invite_url)
     wait(lambda: js("location.pathname==='/login'"), "invite login redirect")
-    if not body_has("登录后将自动回到邀请房间"):
-        raise RuntimeError("invite return-path copy missing")
+    wait(lambda: body_has("登录后将自动回到邀请房间"), "invite return-path copy", 10)
     click_button("注册账号")
     set_input("#auth-username", username)
     set_input("#auth-user-display-name", display)
@@ -87,6 +93,26 @@ def register_invited(invite_url, username, display):
     click_button("创建账户并继续")
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "return to invited room", 20)
     return target
+
+
+def helper_http(path, method="GET", body=None):
+    req = urllib.request.Request(web + path, method=method)
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        req.add_header("Content-Type", "application/json")
+    req.add_header("Authorization", "Bearer " + helper_token)
+    try:
+        with urllib.request.urlopen(req, data=data, timeout=10) as response:
+            raw = response.read()
+            return response.status, json.loads(raw or b"null"), raw.decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        raw = error.read()
+        try:
+            payload = json.loads(raw or b"null")
+        except Exception:
+            payload = None
+        return error.code, payload, raw.decode("utf-8", "replace")
 
 
 def owner_api(path, method="GET", body=None):
@@ -262,12 +288,20 @@ return {
     shot("05-approvals-identity.png")
     emit("approval-identity", "owner approvals center showed the invitee real display name and @username instead of the generic 协作者 fallback", username=member_user)
 
-    seats_result = owner_api(f"/api/v1/rooms/{room_id}/seats")
-    seat_rows = seats_result.get("body") if isinstance(seats_result.get("body"), list) else ((seats_result.get("body") or {}).get("seats") or [])
-    cloud_seat = next((row for row in seat_rows if row.get("seat_id") != helper_seat_id and row.get("kind") == "cloud-agent"), None)
-    if not cloud_seat:
-        raise RuntimeError("could not find the approved cloud seat for attention-state fixtures: " + json.dumps(seat_rows, ensure_ascii=False)[:700])
-    cloud_seat_id = cloud_seat["seat_id"]
+    def create_attention_fixture(label, display, kind):
+        digest = hashlib.sha256((label + room_id + token_run).encode()).hexdigest()[:40]
+        payload = {
+            "via": "local", "room_id": room_id, "agent_key": "wave33a-" + label + "-" + token_run[-6:],
+            "kind": kind, "display_name": display, "xmtp_address": "0x" + digest,
+        }
+        status, body, raw = helper_http("/api/v1/helpers/me/seats", "POST", payload)
+        if status != 201 or not isinstance(body, dict) or not body.get("seat_id"):
+            raise RuntimeError(f"attention fixture seat creation failed for {display}: {status} {raw[:400]}")
+        return body["seat_id"]
+
+    helper_seat_id = create_attention_fixture("blocked", "验证卡住助手", "cli-agent")
+    cloud_seat_id = create_attention_fixture("review", "验证验收助手", "cloud-agent")
+    emit("attention-fixture-seats", "created two synthetic helper-owned seats through the production API so live Wave 33B worker state reporting cannot overwrite the attention fixtures")
 
     def write_work_state(seat, state):
         result = owner_api(f"/api/v1/rooms/{room_id}/seats/{seat}/work-state", "POST", {"work_state": state})
@@ -282,7 +316,7 @@ return {
     attention_state = js("""(()=>{
 const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0}));
 const queue=document.querySelector('.wb-attention');
-const fanout=rows.filter(r=>/^\/api\/v1\/rooms\/[^/]+\/(seats|activity-summary|permissions|redemptions)/.test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
+const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
 return {
  actions:[...document.querySelectorAll('.wb-attention__action')].map(x=>x.textContent.trim()),
  itemCount:document.querySelectorAll('.wb-attention__item').length,
@@ -356,7 +390,7 @@ return {
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector__tabs'))"), "focus inspector four-tab panel", 15)
     focus_state = js("""(()=>({
 search:location.search,
-labels:[...document.querySelectorAll('.wb-inspector__tabs button')].map(b=>b.textContent.replace(/\d+/g,'').trim()),
+labels:[...document.querySelectorAll('.wb-inspector__tabs button')].map(b=>b.textContent.replace(/[0-9]+/g,'').trim()),
 peek:Boolean(document.querySelector('.wb-inspector--peek'))
 }))()""")
     if focus_state["labels"] != ["成员", "邀请", "规则", "动态"] or focus_state["peek"] or "panel=members" not in focus_state["search"]:
@@ -469,7 +503,7 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     time.sleep(0.5)
     calm_state = js("""(()=>{
 const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0}));
-const fanout=rows.filter(r=>/^\/api\/v1\/rooms\/[^/]+\/(seats|activity-summary|permissions|redemptions)/.test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
+const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
 return {
  attention:Boolean(document.querySelector('.wb-attention')),
  attentionText:document.querySelector('.wb-attention')?.innerText||'',
