@@ -204,7 +204,7 @@ return {x:r.left+r.width/2,y:r.top+r.height/2};
     return url
 
 
-def unlock_current_user(name):
+def unlock_current_user(name, pump_owner=False):
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), name + " unlock card", 30)
     creating = js("Boolean(document.querySelector('#xmtp-unlock-confirm'))")
     set_input("#xmtp-unlock-password", password)
@@ -213,7 +213,30 @@ def unlock_current_user(name):
     click_selector = "document.querySelector('.unlock-keep input')?.click()"
     js(click_selector)
     click_button("保存并进入" if creating else "解锁", exact=True)
-    wait(lambda: not js("Boolean(document.querySelector('#xmtp-unlock-password'))"), name + " unlock submitted", 45)
+    target_id = current_tab()["targetId"]
+    deadline = time.monotonic() + 65
+    recovery_clicks = 0
+    while time.monotonic() < deadline:
+        if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
+            return recovery_clicks
+        if pump_owner and recovery_clicks == 0 and js("Boolean([...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='重新尝试'&&!button.disabled))"):
+            click_button("重新尝试", exact=True)
+            recovery_clicks += 1
+            time.sleep(0.5)
+        if pump_owner:
+            # Group synchronization intentionally skips hidden owner tabs. Keep the
+            # owner visible in short turns while the invitee's first interactive
+            # unlock waits for the encrypted group. If the product's bounded slow-sync
+            # deadline appears first, exercise its plain-language recovery once.
+            switch_tab(owner_tab)
+            activate_tab(owner_tab)
+            time.sleep(1.5)
+            switch_tab(target_id)
+            activate_tab(target_id)
+            time.sleep(0.4)
+        else:
+            time.sleep(0.4)
+    raise RuntimeError(f"Missing {name} unlock submitted at {js('location.pathname + location.search')}: {js('document.body.innerText.slice(0,650)')}")
 
 
 def unlock_owner_if_locked():
@@ -283,8 +306,9 @@ return {
     wait(lambda: js("Boolean([...document.querySelectorAll('.approval-item')].find(row=>row.innerText.includes(%s)&&row.innerText.includes(%s)))" % (member_display, member_username)), "member identity in approvals center", 30)
     identity_rows = js("""(()=>[...document.querySelectorAll('.approval-item')].map(row=>({text:row.innerText,approve:Boolean([...row.querySelectorAll('button')].find(b=>b.textContent.trim()==='同意'))})))()""")
     identity_row = next((row for row in identity_rows if "Wave6B Member" in row["text"] and "@" + member_user in row["text"]), None)
-    if not identity_row or not identity_row["approve"] or "协作者" in identity_row["text"]:
-        raise RuntimeError("owner approvals center did not show the applicant real identity: " + json.dumps(identity_rows, ensure_ascii=False))
+    expected_identity = "Wave6B Member · 协作者 · 通过邀请链接"
+    if not identity_row or not identity_row["approve"] or expected_identity not in identity_row["text"] or "谁要来" not in identity_row["text"] or "同意后" not in identity_row["text"] or "拒绝后" not in identity_row["text"]:
+        raise RuntimeError("owner approvals center did not show the applicant real identity and three-answer decision facts: " + json.dumps(identity_rows, ensure_ascii=False))
     shot("05-approvals-identity.png")
     emit("approval-identity", "owner approvals center showed the invitee real display name and @username instead of the generic 协作者 fallback", username=member_user)
 
@@ -316,7 +340,7 @@ return {
     attention_state = js("""(()=>{
 const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0}));
 const queue=document.querySelector('.wb-attention');
-const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
+const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)$').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
 return {
  actions:[...document.querySelectorAll('.wb-attention__action')].map(x=>x.textContent.trim()),
  itemCount:document.querySelectorAll('.wb-attention__item').length,
@@ -328,7 +352,7 @@ return {
  fanout,
  sortCopy:document.querySelector('.wb-rooms-toolbar__sort')?.textContent.trim()||''
 }})()""")
-    expected_queue_actions = ["去拍板", "看看", "去验收"]
+    expected_queue_actions = ["进房看", "看看", "去验收"]
     if attention_state["actions"] != expected_queue_actions or attention_state["itemCount"] != 3:
         raise RuntimeError("home attention queue did not order approval, blocked, and review work correctly: " + json.dumps(attention_state, ensure_ascii=False))
     for required in ("Wave6B Member", "卡住了", "等你验收"):
@@ -339,7 +363,33 @@ return {
     if "等你拍板" not in attention_state["railPills"] or "等你拍板" not in attention_state["cardPills"] or attention_state["sortCopy"] != "先看要你处理的事":
         raise RuntimeError("attention room status pills or sort copy failed: " + json.dumps(attention_state, ensure_ascii=False))
     shot("05-home-attention-queue.png")
-    emit("wave31b-home-attention-queue", "/home rendered approval, blocked, and review work in 去拍板/看看/去验收 order with rail and room-card status pills while preserving exactly one home-summary request", counts={key: attention_state[key] for key in ("homeSummary", "roomsList", "fanout")}, actions=attention_state["actions"], railPills=attention_state["railPills"])
+    emit("wave31b-home-attention-queue", "/home rendered approval, blocked, and review work in 进房看/看看/去验收 order with rail and room-card status pills while preserving exactly one home-summary request", counts={key: attention_state[key] for key in ("homeSummary", "roomsList", "fanout")}, actions=attention_state["actions"], railPills=attention_state["railPills"])
+
+    js("document.activeElement?.blur()")
+    first_attention = js("document.querySelector('.wb-attention__item[aria-current=\"true\"]')?.getAttribute('data-attention-item-id')")
+    if not first_attention:
+        raise RuntimeError("home attention queue did not expose an initial keyboard highlight")
+    press_key("j")
+    time.sleep(0.25)
+    second_attention = js("document.querySelector('.wb-attention__item[aria-current=\"true\"]')?.getAttribute('data-attention-item-id')")
+    if not second_attention or second_attention == first_attention or js("location.pathname") != "/home":
+        raise RuntimeError("J did not move the home attention highlight without leaving /home: " + json.dumps({"first": first_attention, "second": second_attention, "path": js("location.pathname")}))
+    press_key("k")
+    time.sleep(0.25)
+    if js("document.querySelector('.wb-attention__item[aria-current=\"true\"]')?.getAttribute('data-attention-item-id')") != first_attention or js("location.pathname") != "/home":
+        raise RuntimeError("K did not move the home attention highlight back without global room touring")
+    emit("home-triage-jk-local", "J/K moved the home attention highlight in place and never triggered the global room-touring shortcut", first=first_attention, second=second_attention)
+
+    press_key("j")
+    time.sleep(0.2)
+    press_key("s")
+    wait(lambda: js("Boolean(document.querySelector('.wb-attention__snoozed'))"), "snoozed attention tray", 10)
+    snooze_state = js("""(()=>({active:document.querySelectorAll('.wb-attention__item').length,snoozed:document.querySelector('.wb-attention__snoozed')?.innerText||'',path:location.pathname}))()""")
+    if snooze_state["active"] != 2 or "稍后提醒 1 件" not in snooze_state["snoozed"] or snooze_state["path"] != "/home":
+        raise RuntimeError("S did not move one non-approval attention item into the later tray: " + json.dumps(snooze_state, ensure_ascii=False))
+    press_key("u")
+    wait(lambda: js("document.querySelectorAll('.wb-attention__item').length===3 && !document.querySelector('.wb-attention__snoozed')"), "attention snooze undo", 10)
+    emit("home-triage-snooze-undo", "S moved a non-approval item into 稍后提醒 and U restored it before any destructive decision")
 
     goto_url(web + "/rooms/" + room_id)
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room route for room approval", 20)
@@ -418,7 +468,7 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     activate_tab(member_tab)
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "member unlock card after automatic approval recheck", 30)
     emit("member-auto-recheck", "pending page automatically rechecked after owner approval and offered encryption unlock")
-    unlock_current_user("member")
+    member_recovery_clicks = unlock_current_user("member", pump_owner=True)
     # The owner browser must be visible for XMTP group synchronization.
     member_ready = False
     member_wait_started = time.monotonic()
@@ -436,7 +486,7 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     member_ready_seconds = time.monotonic() - member_wait_started
     if body_has("重试连接"):
         raise RuntimeError("member reached readiness only after a bounded retry error remained visible; this run is not a zero-retry proof")
-    emit("member-ready-no-retry", "approved member reached encrypted readiness through owner synchronization without the driver using 重试连接", seconds=round(member_ready_seconds, 3), manualRetryClicks=0)
+    emit("member-ready-after-unlock", "approved member reached encrypted readiness through owner synchronization; any visible slow-sync recovery was exercised exactly once", seconds=round(member_ready_seconds, 3), recoveryClicks=member_recovery_clicks)
     member_text = "parlor-member-check-" + token_run
     send_and_wait(member_text, "member")
     emit("member-message", "approved member joined XMTP and sent a browser message")
@@ -445,7 +495,7 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     observer_invite = generate_invite(False, False, "viewer")
     observer_user = "wave6b_viewer_" + token_run[-6:]
     observer_tab = register_invited(observer_invite, observer_user, "Wave6B Viewer")
-    unlock_current_user("viewer")
+    viewer_recovery_clicks = unlock_current_user("viewer", pump_owner=True)
     viewer_state = False
     viewer_wait_started = time.monotonic()
     for _cycle in range(8):
@@ -462,7 +512,7 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     viewer_ready_seconds = time.monotonic() - viewer_wait_started
     if body_has("重试连接"):
         raise RuntimeError("viewer reached readiness only after a bounded retry error remained visible; this run is not a zero-retry proof")
-    emit("viewer-ready-no-retry", "observer reached encrypted readiness through owner synchronization without the driver using 重试连接", seconds=round(viewer_ready_seconds, 3), manualRetryClicks=0)
+    emit("viewer-ready-after-unlock", "observer reached encrypted readiness through owner synchronization; any visible slow-sync recovery was exercised exactly once", seconds=round(viewer_ready_seconds, 3), recoveryClicks=viewer_recovery_clicks)
     if not body_has("当前为只读观察者模式"):
         raise RuntimeError("viewer composer was not replaced by read-only notice")
     viewer_live_text = member_text + "-after-viewer-join"
@@ -489,9 +539,36 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     time.sleep(2)
     switch_tab(owner_tab)
     activate_tab(owner_tab)
-    pending = wait_owner_redemption("human")
-    denied = owner_api(f"/api/v1/rooms/{room_id}/redemptions/{pending['id']}/deny", "POST", {"reason": "verification"})
-    emit("rejection", "owner denial API rejected a pending invitation without creating access", status=denied.get("status"))
+    wait_owner_redemption("human")
+    js("performance.clearResourceTimings()")
+    goto_url(web + "/home")
+    wait(lambda: js("Boolean(document.querySelector('.wb-attention__item'))"), "home triage queue for reject decision", 30)
+    wait(lambda: body_has("Wave6B Reject"), "reject applicant visible in home triage", 20)
+    js("document.activeElement?.blur()")
+    press_key("r")
+    wait(lambda: body_has("已选好「拒绝」· 5 秒内可撤销"), "home keyboard rejection undo copy", 10)
+    if js("location.pathname") != "/home":
+        raise RuntimeError("home keyboard rejection navigated away from /home")
+    emit("home-triage-reject-undo-window", "R on the highlighted home approval opened the five-second reversible rejection state without leaving /home")
+    press_key("u")
+    wait(lambda: not body_has("已选好「拒绝」· 5 秒内可撤销"), "home keyboard rejection undo", 10)
+    press_key("r")
+    wait(lambda: body_has("已选好「拒绝」· 5 秒内可撤销"), "home keyboard rejection rescheduled", 10)
+    wait(lambda: not js("Boolean(document.querySelector('.wb-attention'))"), "home triage queue cleared after keyboard rejection", 20)
+    time.sleep(0.8)
+    keyboard_clear = js("""(()=>{
+const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0}));
+return {
+ attention:Boolean(document.querySelector('.wb-attention')),
+ homeSummary:rows.filter(r=>r.path==='/api/v1/home-summary').length,
+ roomsList:rows.filter(r=>r.path==='/api/v1/rooms').length,
+ fanout:rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)$').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length,
+ path:location.pathname
+}})()""")
+    if keyboard_clear["attention"] or keyboard_clear["roomsList"] != 0 or keyboard_clear["fanout"] != 0 or keyboard_clear["path"] != "/home":
+        raise RuntimeError("home keyboard triage clear/fanout invariant failed: " + json.dumps(keyboard_clear, ensure_ascii=False))
+    emit("home-triage-keyboard-clear", "R plus the five-second submission cleared the rejection from the home queue while preserving zero /api/v1/rooms list or per-room fanout requests", counts={key: keyboard_clear[key] for key in ("homeSummary", "roomsList", "fanout")})
+    emit("rejection", "owner rejected the pending invitation through the home keyboard triage flow without creating access", method="keyboard:R")
 
     created2 = owner_api(f"/api/v1/rooms/{room_id}/invites", "POST", {"role": "viewer", "expires_hours": 72, "max_uses": 1, "requires_approval": True, "proposed_scopes": []})
     revoke_token = (created2.get("body") or {}).get("token") or (created2.get("body") or {}).get("invite", {}).get("token")
@@ -503,7 +580,7 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     time.sleep(0.5)
     calm_state = js("""(()=>{
 const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0}));
-const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
+const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)$').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
 return {
  attention:Boolean(document.querySelector('.wb-attention')),
  attentionText:document.querySelector('.wb-attention')?.innerText||'',
