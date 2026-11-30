@@ -6,6 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/attentionQueue";
 import { AttentionStrip } from "./AttentionStrip";
 
+async function textSource(path: string): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read text source ${path}`);
+  return source;
+}
+
 function item(index: number, kind: AttentionItemVm["kind"] = "approval"): AttentionItemVm {
   const base = {
     id: `${kind}-${index}`,
@@ -106,6 +114,16 @@ describe("AttentionStrip", () => {
 
     expect(host.querySelectorAll(".wb-attention__item")).toHaveLength(7);
     expect(host.querySelector(".wb-attention__more")).toBeNull();
+  });
+
+  it("hides desktop keyboard hints on small or touch screens without removing them from desktop markup", async () => {
+    await render([item(1)]);
+
+    expect(host.querySelector(".wb-attention__keys")).not.toBeNull();
+    const css = await textSource("./AttentionStrip.css");
+    const media = /@media\s+\(max-width:\s*767px\),\s*\(hover:\s*none\)\s*\{(?<body>[\s\S]*?)\n\}/u.exec(css)?.groups?.body;
+    expect(media).toContain(".wb-rooms-page .wb-attention__keys");
+    expect(media).toMatch(/display:\s*none/u);
   });
 
   it("offers quiet snoozing for blocked and review items without offering it on approvals", async () => {

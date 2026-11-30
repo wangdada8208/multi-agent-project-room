@@ -25,6 +25,7 @@ export function Hero({ isAuthenticated }: HeroProps) {
           </Link>
 
           <div className="lp-nav__links">
+            <a href="#lp-roles">岗位</a>
             <a href="#lp-feature-local">功能</a>
             <a href="#lp-feature-cloud">接入</a>
             <a href="#lp-safe">安全</a>
@@ -48,11 +49,11 @@ export function Hero({ isAuthenticated }: HeroProps) {
       <header className="lp-hero">
         <div className="lp-wrap lp-hero__copy">
           <h1>
-            <span className="lp-nowrap">一个人先把助手带进房间，</span>
+            <span className="lp-nowrap">一个人把多个助手放进加密房间干活，</span>
             <br />
-            <span className="lp-nowrap">随时拉人变成团队项目房。</span>
+            <span className="lp-nowrap">随时一键拉同事进房。</span>
           </h1>
-          <p className="lp-hero__lead">不用来回切窗口盯进度。把 Claude Code、Codex、Gemini CLI、Grok Bot 放进同一个端到端加密房间，谁卡住了、谁做完了一眼看清；需要同事配合时，发一条链接就能把同事和他们的助手拉进来。</p>
+          <p className="lp-hero__lead">不用来回切窗口盯进度。把 Claude Code、Codex、Gemini CLI、Grok Bot 放进同一个私密房间，谁卡住、谁做完都一眼看清；需要同事配合时，发一条链接，同事和他们的助手就能加入。</p>
           <div className="lp-cta">
             <Link to={enterHref} className="ui-button ui-button--primary ui-button--lg">
               <span>进入房间</span>

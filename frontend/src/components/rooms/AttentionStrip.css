@@ -40,6 +40,12 @@
   line-height: 1;
 }
 
+@media (max-width: 767px), (hover: none) {
+  .wb-rooms-page .wb-attention__keys {
+    display: none;
+  }
+}
+
 .wb-rooms-page .wb-attention__undo {
   display: inline-flex;
   align-items: center;

@@ -192,6 +192,7 @@
 .lp-brand {
   justify-self: start;
   display: inline-flex;
+  min-height: 40px;
   align-items: center;
   gap: 8px;
   color: #141413;
@@ -224,9 +225,11 @@
 }
 
 .lp-nav__links a {
+  min-width: 40px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding-inline: 8px;
 }
 
@@ -245,9 +248,11 @@
 }
 
 .lp-nav__login {
+  min-width: 40px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding: 7px 6px;
   color: #3e3e3b;
 }
@@ -943,6 +948,89 @@
   flex: none;
 }
 
+.lp-roles {
+  margin-top: 76px;
+  scroll-margin-top: 84px;
+}
+
+.lp-section-head {
+  max-width: 680px;
+}
+
+.lp-section-kicker {
+  margin: 0 0 10px;
+  color: var(--lp-muted);
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.055em;
+}
+
+.lp-section-head h2 {
+  margin: 0;
+  color: var(--lp-ink);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 2.6vw, 36px);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.lp-section-head > p:last-child {
+  margin: 12px 0 0;
+  color: var(--lp-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.lp-role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.lp-role-card {
+  min-height: 198px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 38px;
+  padding: 26px;
+  border: 1px solid var(--lp-border);
+  border-radius: 8px;
+  background: var(--lp-surface);
+}
+
+.lp-role-card__head {
+  display: grid;
+  gap: 8px;
+}
+
+.lp-role-card__head h3 {
+  margin: 0;
+  color: var(--lp-ink);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.lp-role-card__head p {
+  margin: 0;
+  color: var(--lp-faint);
+  font-size: 11.5px;
+  line-height: 16px;
+  letter-spacing: 0.025em;
+}
+
+.lp-role-card__work {
+  margin: 0;
+  color: var(--lp-body);
+  font-size: 14.5px;
+  line-height: 1.65;
+  letter-spacing: -0.006em;
+}
+
 /* ---- Alternating editorial feature sections ---- */
 .lp-feature-shell {
   margin-top: 94px;
@@ -999,6 +1087,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 40px;
   margin-top: 28px;
   color: #555555;
   font-size: 14px;
@@ -1206,7 +1295,7 @@
 }
 
 .lp-phone-card button {
-  min-height: 30px;
+  min-height: 40px;
   margin-top: 5px;
   border: 0;
   border-radius: 9999px;
@@ -1495,6 +1584,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 40px;
   margin-top: auto;
   padding-top: 24px;
   color: #555555;
@@ -1554,6 +1644,12 @@
 
 .lp-foot__inner {
   justify-content: space-between;
+}
+
+.lp-foot a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .lp-foot a:hover {
@@ -1677,6 +1773,9 @@
   .lp-phone-card {
     display: none;
   }
+  .lp-role-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .lp-template-shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1689,6 +1788,9 @@
 }
 
 @media (max-width: 560px) {
+  .lp-brand {
+    min-height: 44px;
+  }
   .lp-nav {
     height: calc(56px + var(--safe-top));
   }
@@ -1766,10 +1868,19 @@
     height: 64px;
     font-size: 12px;
   }
+  .lp-roles,
   .lp-feature-shell,
   .lp-templates,
   .lp-final {
     margin-top: 56px;
+  }
+  .lp-role-grid {
+    margin-top: 24px;
+  }
+  .lp-role-card {
+    min-height: 0;
+    gap: 30px;
+    padding: 22px;
   }
   .lp-feature {
     min-height: 0;
@@ -1788,6 +1899,11 @@
   }
   .lp-template-detail {
     padding: 20px;
+  }
+  .lp-feature__copy a,
+  .lp-template-detail a,
+  .lp-foot a {
+    min-height: 44px;
   }
   .lp-foot__inner {
     align-items: flex-start;

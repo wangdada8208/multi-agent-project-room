@@ -7,6 +7,7 @@ import { useAuthStore } from "../stores/authStore";
 import { LandingPage } from "./LandingPage";
 
 const ENGINEERING_JARGON = /(?<![A-Za-z])(?:Hub|XMTP|MCP|Webhook|diff)(?![A-Za-z])/iu;
+const FORBIDDEN_VISIBLE_JARGON = /XMTP|MCP|Webhook|Hub API|scope|0x|vault|API Key|diff|payload|token|智能体|智能助手/iu;
 
 async function textSource(path: string): Promise<string> {
   const nodeFsSpecifier = ["node", "fs"].join(":");
@@ -62,17 +63,38 @@ describe("LandingPage", () => {
   it("renders hero, both Agent kinds, safety grid, templates, and keeps agents.txt in footer", () => {
     const { host, unmount } = mountLanding();
     try {
-      expect(host.textContent).toContain("一个人先把助手带进房间，");
-      expect(host.textContent).toContain("随时拉人变成团队项目房。");
+      expect(host.textContent).toContain("一个人把多个助手放进加密房间干活，");
+      expect(host.textContent).toContain("随时一键拉同事进房。");
       expect(host.textContent).toContain("不用来回切窗口盯进度");
-      expect(host.textContent).toContain("谁卡住了、谁做完了一眼看清");
+      expect(host.textContent).toContain("谁卡住、谁做完都一眼看清");
       expect(host.textContent).toContain("谁在做、谁等你批准、谁已经完成");
       expect(host.textContent).toContain("单人工作台");
       expect(host.textContent).toContain("团队项目房");
-      expect(host.textContent).toContain("手机上也能直接叫醒云端助手");
+      expect(host.textContent).toContain("离开电脑，也能指挥云端助手");
       expect(host.textContent).toContain("电脑端助手在你的电脑上运行");
       expect(host.textContent).toContain("谁能进房，你说了算");
       expect(host.textContent).toContain("常用场景模板");
+      expect(host.textContent).not.toContain("1 分钟开干");
+      expect(host.textContent).not.toContain("一分钟建好房间");
+
+      const ecosystem = host.querySelector(".lp-ecosystem")!;
+      expect(ecosystem.textContent).toContain("Claude Code");
+      expect(ecosystem.textContent).toContain("Codex");
+      expect(ecosystem.textContent).toContain("Gemini CLI");
+      expect(ecosystem.textContent).toContain("Grok Bot");
+
+      expect(host.textContent).toContain("助手越多，越要先把岗位说清楚。");
+      const roleCards = [...host.querySelectorAll(".lp-role-card")];
+      expect(roleCards).toHaveLength(3);
+      expect(roleCards[0]?.textContent).toContain("代码助手");
+      expect(roleCards[0]?.textContent).toContain("Claude Code · Codex");
+      expect(roleCards[0]?.textContent).toContain("修缺陷、补测试、跑回归");
+      expect(roleCards[1]?.textContent).toContain("设计与审阅助手");
+      expect(roleCards[1]?.textContent).toContain("Gemini CLI");
+      expect(roleCards[1]?.textContent).toContain("看界面、审方案、找遗漏");
+      expect(roleCards[2]?.textContent).toContain("调研与文案助手");
+      expect(roleCards[2]?.textContent).toContain("Grok Bot");
+      expect(roleCards[2]?.textContent).toContain("查资料、理结论、写初稿");
 
       const hero = host.querySelector(".lp-hero")!;
       expect(hero.querySelector('a[href="/agents.txt"]')).toBeNull();
@@ -90,6 +112,7 @@ describe("LandingPage", () => {
       expect(host.textContent).not.toContain("mapr agents pair");
       expect(host.textContent).not.toContain("输入指令，按 Enter 继续");
       expect(host.textContent).not.toContain("Parlor CLI");
+      expect(host.textContent).not.toMatch(FORBIDDEN_VISIBLE_JARGON);
       expect(host.textContent).toContain("助手已连接房间");
       expect(host.textContent).toContain("Grok Bot 已连接云端");
       const lazyImages = [...host.querySelectorAll<HTMLImageElement>(".lp-feature-art > img")];
