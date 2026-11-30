@@ -1,15 +1,16 @@
 import { Bot, Check, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { roomTemplateKey } from "../../lib/roomTemplate";
 import { roomAttentionRank, type RoomAttentionVm } from "../../lib/domain/attentionQueue";
 import { useApprovalCenter } from "../../hooks/useApprovalCenter";
 import { useWorkspaceAttention } from "../../hooks/useWorkspaceAttention";
-import { getThemePreference, setThemePreference, type ThemePreference } from "../../lib/theme";
+import { setThemePreference, useThemePreference, type ThemePreference } from "../../lib/theme";
 import { useGlobalShortcuts } from "../../hooks/useGlobalShortcuts";
 import { useAuthStore } from "../../stores/authStore";
 import { useWorkspaceUiStore } from "../../stores/workspaceUiStore";
-import { CommandPalette, ShortcutHelp } from "../CommandPalette";
+import { CommandPalette } from "../CommandPalette";
+import { ShortcutHelpModal } from "../ShortcutHelpModal";
 import { CreateRoomDrawer } from "../rooms/CreateRoomDrawer";
 import { Avatar } from "../ui/Avatar";
 import "./AppShell.css";
@@ -21,6 +22,16 @@ const themes = [
   { value: "dark", label: "深色模式", icon: Moon },
   { value: "system", label: "跟随系统", icon: Monitor },
 ] as const satisfies readonly { value: ThemePreference; label: string; icon: typeof Sun }[];
+
+function roomIdFromPath(pathname: string): string | null {
+  const match = /^\/rooms\/([^/]+)/.exec(pathname);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
 
 function RailStatusPill({ attention }: { attention: RoomAttentionVm }) {
   if (attention.kind === "idle" || !attention.label) return null;
@@ -36,6 +47,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const location = useLocation();
+  const navigate = useNavigate();
   const { rooms, groups: pendingGroups, totalCount: count } = useApprovalCenter({
     currentRoomId: roomId,
     currentRoomPendingCount: pending,
@@ -47,13 +59,34 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
     pendingRoomIds.delete(roomId);
     if (pending > 0) pendingRoomIds.add(roomId);
   }
-  const [theme, setTheme] = useState(getThemePreference);
+  const theme = useThemePreference();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const createRoomOpen = useWorkspaceUiStore((state) => state.createRoomOpen);
   const openCreateRoom = useWorkspaceUiStore((state) => state.openCreateRoom);
   const closeCreateRoom = useWorkspaceUiStore((state) => state.closeCreateRoom);
   const name = user?.display_name || user?.username || "我的账号";
+
+  const roomsWithAttention = rooms.map((room, index) => {
+    const cached = workspaceAttention.byRoomId.get(room.id);
+    let attention = cached && cached.kind !== "idle" ? cached : undefined;
+    if (!attention && pendingRoomIds.has(room.id)) {
+      const groupCount = roomId === room.id && pending !== undefined
+        ? pending
+        : pendingGroups.find((group) => group.room.id === room.id)?.items.length ?? 1;
+      attention = {
+        roomId: room.id,
+        kind: "decide",
+        label: "等你拍板",
+        count: Math.max(1, groupCount),
+      };
+    }
+    return { room, attention, index };
+  }).sort((left, right) => {
+    const rankDiff = roomAttentionRank(left.attention?.kind ?? "idle")
+      - roomAttentionRank(right.attention?.kind ?? "idle");
+    return rankDiff || left.index - right.index;
+  });
 
   const focusRoomSearch = useCallback(() => {
     const input = document.querySelector<HTMLInputElement>("[data-shortcut-room-search]");
@@ -77,6 +110,16 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
     return false;
   }, [paletteOpen, shortcutsOpen]);
 
+  function goRoom(direction: -1 | 1) {
+    if (roomsWithAttention.length === 0) return;
+    const currentId = roomId ?? roomIdFromPath(location.pathname);
+    const currentIndex = roomsWithAttention.findIndex(({ room }) => room.id === currentId);
+    const nextIndex = currentIndex >= 0
+      ? (currentIndex + direction + roomsWithAttention.length) % roomsWithAttention.length
+      : direction === 1 ? 0 : roomsWithAttention.length - 1;
+    navigate(`/rooms/${encodeURIComponent(roomsWithAttention[nextIndex].room.id)}`);
+  }
+
   useGlobalShortcuts({
     toggleCommandPalette: () => setPaletteOpen((open) => !open),
     focusRoomSearch,
@@ -86,27 +129,12 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       setPaletteOpen(false);
       setShortcutsOpen(true);
     },
-  });
-
-  const roomsWithAttention = rooms.map((room, index) => {
-    const cached = workspaceAttention.byRoomId.get(room.id);
-    let attention = cached && cached.kind !== "idle" ? cached : undefined;
-    if (!attention && pendingRoomIds.has(room.id)) {
-      const groupCount = roomId === room.id && pending !== undefined
-        ? pending
-        : pendingGroups.find((group) => group.room.id === room.id)?.items.length ?? 1;
-      attention = {
-        roomId: room.id,
-        kind: "decide",
-        label: "等你拍板",
-        count: Math.max(1, groupCount),
-      };
-    }
-    return { room, attention, index };
-  }).sort((left, right) => {
-    const rankDiff = roomAttentionRank(left.attention?.kind ?? "idle")
-      - roomAttentionRank(right.attention?.kind ?? "idle");
-    return rankDiff || left.index - right.index;
+    goHome: () => navigate("/home"),
+    goApprovals: () => navigate("/approvals"),
+    goAgents: () => navigate("/agents"),
+    goFirstAttention: () => navigate(workspaceAttention.items[0]?.href ?? "/home"),
+    goPreviousRoom: () => goRoom(-1),
+    goNextRoom: () => goRoom(1),
   });
 
   const account = (mobile: boolean) => (
@@ -116,19 +144,18 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
         <span>{mobile ? "我的" : <>{name}{user?.email && <small>{user.email}</small>}</>}</span>
         {!mobile && <SlidersHorizontal size={16} />}
       </summary>
-      <div className="app-account__menu">
+      <div className="app-account__menu" role="menu" aria-label="账号和外观">
         <span>外观</span>
         {themes.map(({ label, value, icon: ThemeIcon }) => (
-          <button key={value} type="button" className="app-account__theme-choice" aria-pressed={theme === value} onClick={() => {
+          <button key={value} type="button" role="menuitemradio" className="app-account__theme-choice" aria-checked={theme === value} onClick={() => {
             setThemePreference(value);
-            setTheme(value);
           }}>
             <ThemeIcon size={14} strokeWidth={1.9} aria-hidden="true" />
             <span className="app-account__theme-label">{label}</span>
             {theme === value && <Check size={14} strokeWidth={2.1} className="app-account__theme-check" aria-hidden="true" />}
           </button>
         ))}
-        <button type="button" onClick={logout}><LogOut size={14} />退出登录</button>
+        <button type="button" role="menuitem" onClick={logout}><LogOut size={14} />退出登录</button>
       </div>
     </details>
   );
@@ -169,7 +196,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
           setShortcutsOpen(true);
         }}
       />
-      <ShortcutHelp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <ShortcutHelpModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} />
       {!roomId && <nav className="app-mobile-tabs" aria-label="主导航">
         <NavLink to="/home"><LayoutGrid size={20} />房间</NavLink>
