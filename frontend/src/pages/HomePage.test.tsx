@@ -407,6 +407,73 @@ it("summarizes waiting work, active rooms and assistants across rooms", async ()
   expect(strip?.querySelector('a[href="/agents"]')).not.toBeNull();
 });
 
+describe("Wave 31B attention queue and outcome-first rooms", () => {
+  it("shows approval, blocked and review work in triage order while working stays out of the queue", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+      summary.seats = [
+        seat({ seat_id: "seat-blocked", agent_display_name: "Muse", group_status: "added" }),
+        seat({ seat_id: "seat-review", agent_display_name: "Codex", group_status: "added" }),
+        seat({ seat_id: "seat-working", agent_display_name: "Gemini", group_status: "added" }),
+      ];
+      summary.workStates = [
+        { seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" },
+        { seatId: "seat-review", workState: "needs_review", updatedAt: "2026-11-28T12:10:00Z" },
+        { seatId: "seat-working", workState: "working", updatedAt: "2026-11-28T12:20:00Z" },
+      ];
+    });
+    await renderHome();
+    await flushQueries();
+
+    const queue = container.querySelector(".wb-attention");
+    expect(queue?.textContent).toContain("林小满想进入「第一个房间」");
+    expect(queue?.textContent).toContain("「第一个房间」里的Muse卡住了");
+    expect(queue?.textContent).toContain("「第一个房间」里有 1 项等你验收");
+    expect(queue?.textContent).not.toContain("Gemini");
+    const actions = [...(queue?.querySelectorAll(".wb-attention__action") ?? [])].map((node) => node.textContent);
+    expect(actions).toEqual(["去拍板", "看看", "去验收"]);
+  });
+
+  it("removes the whole queue container when every room is idle", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.workStates = [{ seatId: "seat-1", workState: "idle", updatedAt: null }];
+    });
+    await renderHome();
+    await flushQueries();
+
+    expect(container.querySelector(".wb-attention")).toBeNull();
+    expect(container.textContent).not.toContain("去拍板");
+  });
+
+  it("sorts rooms needing action before quieter recent rooms and shows the same status on the card", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    const quietRoom: Room = {
+      ...room,
+      id: "room-quiet",
+      name: "安静房间",
+      created_at: "2026-11-29T00:00:00Z",
+    };
+    mockHome([quietRoom, room], (summary, input) => {
+      if (input.id !== room.id) {
+        summary.workStates = [{ seatId: "seat-quiet", workState: "idle", updatedAt: null }];
+        return;
+      }
+      summary.workStates = [{ seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" }];
+    });
+    await renderHome();
+    await flushQueries();
+
+    expect(container.textContent).toContain("先看要你处理的事");
+    const titles = [...container.querySelectorAll(".wb-room-card__title")].map((node) => node.textContent);
+    expect(titles.slice(0, 2)).toEqual(["第一个房间", "安静房间"]);
+    const firstCard = container.querySelector("article.wb-room-card");
+    expect(firstCard?.querySelector(".wb-room-status-pill")?.textContent).toBe("卡住了");
+  });
+});
+
 describe("Wave 10B home search and loading states", () => {
   it("shows soft skeleton cards instead of a plain loading line", async () => {
     let resolveHome: (payload: HomeSummaryResponse) => void = () => {};
@@ -474,6 +541,26 @@ describe("home-summary migration", () => {
     fetcher.mockImplementation(async () => new Response("not found", { status: 404 }));
 
     await expect(actualApi.getHomeSummary()).resolves.toBeNull();
+  });
+
+  it("parses additive snake_case work state rows into the frontend domain shape", async () => {
+    const actualApi = await vi.importActual<typeof import("../lib/api")>("../lib/api");
+    const wirePayload = JSON.parse(JSON.stringify(homeSummaryPayload([room])));
+    wirePayload.room_summaries[room.id].work_states = [{
+      seat_id: "seat-1",
+      work_state: "blocked",
+      updated_at: "2026-11-28T12:00:00Z",
+    }];
+    fetcher.mockImplementation(async () => Response.json(wirePayload));
+
+    const parsed = await actualApi.getHomeSummary();
+
+    expect(parsed?.room_summaries[room.id].workStates).toEqual([{
+      seatId: "seat-1",
+      workState: "blocked",
+      updatedAt: "2026-11-28T12:00:00Z",
+    }]);
+    expect(parsed?.room_summaries[room.id]).not.toHaveProperty("work_states");
   });
 
   it("deletes a room through the batched home view and refreshes the summary", async () => {

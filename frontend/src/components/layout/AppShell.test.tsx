@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchRooms, getHomeSummary, type HomeSummaryResponse } from "../../lib/api";
+import { fetchRooms, getHomeSummary, type HomeRoomSummary, type HomeSummaryResponse } from "../../lib/api";
 import { listRoomRedemptions } from "../../lib/localHelper";
 import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
@@ -52,7 +52,7 @@ const room: Room = {
   created_at: "2026-11-28T00:00:00Z",
 };
 
-function homeSummaryPayload(pendingCount = 0): HomeSummaryResponse {
+function homeSummaryPayload(pendingCount = 0, workStates: HomeRoomSummary["workStates"] = []): HomeSummaryResponse {
   const pendingRedemptions = Array.from({ length: pendingCount }, (_, index) => ({
     id: `join-${index + 1}`,
     kind: "human",
@@ -93,6 +93,7 @@ function homeSummaryPayload(pendingCount = 0): HomeSummaryResponse {
         seat_status_counts: { pending: 0, added: 0, removed: 0 },
         paused_seat_count: 0,
         work_state_summary: { working: 0, blocked: 0, needs_review: 0 },
+        workStates,
         pending_redemption_count: pendingRedemptions.length,
         pending_redemptions: pendingRedemptions,
         activity_summary: { room_id: room.id, items: [], count: 0 },
@@ -212,6 +213,52 @@ describe("AppShell approvals navigation", () => {
     expect([...host.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
     expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
     expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+  });
+
+  it("keeps idle rail rows completely clean", async () => {
+    vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(0, [
+      { seatId: "seat-1", workState: "idle", updatedAt: null },
+    ]));
+    await renderShell();
+
+    expect(host.querySelector(".app-rail__status-pill")).toBeNull();
+    expect(host.querySelector(".app-rail__pending-dot")).toBeNull();
+  });
+
+  it("shows a quiet text status pill for a blocked room", async () => {
+    vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(0, [
+      { seatId: "seat-1", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" },
+    ]));
+    await renderShell();
+
+    const pill = host.querySelector(".app-rail__status-pill");
+    expect(pill?.textContent).toBe("卡住了");
+    expect(pill?.className).toContain("app-rail__status-pill--blocked");
+    expect(host.querySelector(".app-rail__pending-dot")).toBeNull();
+  });
+
+  it("sorts actionable rail rooms ahead of quiet rooms without changing their link order noise", async () => {
+    const payload = homeSummaryPayload(0, [
+      { seatId: "seat-1", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" },
+    ]);
+    const quietRoom = {
+      ...payload.rooms[0],
+      id: "room-quiet",
+      name: "安静房间",
+    };
+    payload.rooms = [quietRoom, payload.rooms[0]];
+    payload.room_summaries[quietRoom.id] = {
+      ...payload.room_summaries[room.id],
+      room_id: quietRoom.id,
+      workStates: [{ seatId: "seat-quiet", workState: "idle", updatedAt: null }],
+    };
+    vi.mocked(getHomeSummary).mockResolvedValue(payload);
+    await renderShell();
+
+    const railRoomLinks = [...host.querySelectorAll(".app-rail__rooms > a")];
+    expect(railRoomLinks[0]?.textContent).toContain("产品讨论");
+    expect(railRoomLinks[1]?.textContent).toContain("安静房间");
+    expect(railRoomLinks[1]?.querySelector(".app-rail__status-pill")).toBeNull();
   });
 
   it.each(["/agents", "/rooms/room-1"])("uses home-summary metadata outside the approvals queue: %s", async (path) => {

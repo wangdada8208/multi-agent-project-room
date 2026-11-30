@@ -275,6 +275,15 @@ async def test_home_summary_constant_sql_for_5_and_25_rooms_and_zero_xmtp_plaint
     assert sample["pending_redemptions"][0]["redeemer_display_name"] == "Real Applicant speedlarge"
     assert sample["activity_summary"]["count"] >= 1
     assert sample["work_state_summary"] == {"working": 0, "blocked": 0, "needs_review": 0}
+    assert sample["work_states"] == [{
+        "seat_id": large.seats[1].id,
+        "work_state": "idle",
+        "updated_at": None,
+    }]
+    for summary in body["room_summaries"].values():
+        for seat_state in summary["work_states"]:
+            assert set(seat_state) == {"seat_id", "work_state", "updated_at"}
+            assert seat_state["work_state"] in {"idle", "working", "blocked", "needs_review"}
 
     # The batched summary is a faithful tail of the existing per-room merged feed
     # for both a hub-cleartext room and an XMTP room.
@@ -318,6 +327,7 @@ async def test_home_summary_enforces_room_work_state_and_redemption_boundaries(c
     assert viewer_body["work_state_summary"] == {"working": 0, "blocked": 0, "needs_review": 0}
     viewer_summary = viewer_body["room_summaries"][fixture.rooms[0].id]
     assert viewer_summary["work_state_summary"] is None
+    assert viewer_summary["work_states"] is None
     assert viewer_summary["pending_redemption_count"] == 0
     assert viewer_summary["pending_redemptions"] == []
     assert viewer_summary["seat_count"] == 1
@@ -331,11 +341,21 @@ async def test_home_summary_enforces_room_work_state_and_redemption_boundaries(c
     assert member_body["room_summaries"][fixture.rooms[1].id]["work_state_summary"] == {
         "working": 0, "blocked": 1, "needs_review": 0
     }
+    member_states = member_body["room_summaries"][fixture.rooms[1].id]["work_states"]
+    assert len(member_states) == 1
+    assert member_states[0]["seat_id"] == fixture.seats[1].id
+    assert member_states[0]["work_state"] == "blocked"
+    assert isinstance(member_states[0]["updated_at"], str)
     assert member_body["room_summaries"][fixture.rooms[1].id]["human_member_count"] == 2
 
     owner_response = await client.get("/api/v1/home-summary", headers=auth_headers(fixture.owner))
     assert owner_response.status_code == 200, owner_response.text
-    assert owner_response.json()["work_state_summary"] == {"working": 1, "blocked": 1, "needs_review": 1}
+    owner_body = owner_response.json()
+    assert owner_body["work_state_summary"] == {"working": 1, "blocked": 1, "needs_review": 1}
+    assert [
+        owner_body["room_summaries"][room.id]["work_states"][0]["work_state"]
+        for room in fixture.rooms
+    ] == ["working", "blocked", "needs_review"]
 
     outsider_response = await client.get("/api/v1/home-summary", headers=auth_headers(outsider))
     assert outsider_response.status_code == 200, outsider_response.text
