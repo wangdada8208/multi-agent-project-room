@@ -6,6 +6,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../stores/authStore";
 import { LandingPage } from "./LandingPage";
 
+const ENGINEERING_JARGON = /(?<![A-Za-z])(?:Hub|XMTP|MCP|Webhook|diff)(?![A-Za-z])/iu;
+
+async function textSource(path: string): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read text source ${path}`);
+  return source;
+}
+
+function luminance(hex: string): number {
+  const channels = [0, 2, 4].map((offset) => parseInt(hex.slice(offset + 1, offset + 3), 16) / 255);
+  const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrast(foreground: string, background: string): number {
+  const high = Math.max(luminance(foreground), luminance(background));
+  const low = Math.min(luminance(foreground), luminance(background));
+  return (high + 0.05) / (low + 0.05);
+}
 
 describe("LandingPage", () => {
   beforeEach(() => {
@@ -176,6 +197,36 @@ describe("LandingPage", () => {
       expect(heroCta.getAttribute("href")).toBe("/home");
     } finally {
       second.unmount();
+    }
+  });
+
+  it("keeps weak landing text on AA semantic tokens without hardcoded faint gray", async () => {
+    const css = await textSource("../components/landing/Landing.css");
+    expect(css).not.toContain("#8c8a84");
+    expect(css).not.toMatch(/(?:^|[;{])\s*color:\s*#6e6e6e\b/iu);
+    expect(css).not.toMatch(/color:#6e6e6e\b/iu);
+
+    const faint = Array.from(css.matchAll(/--lp-faint:\s*(#[0-9a-f]{6})/giu), (match) => match[1]);
+    expect(faint.length).toBeGreaterThanOrEqual(2);
+    expect(contrast(faint[0], "#f7f7f4")).toBeGreaterThanOrEqual(4.5);
+    for (const darkFaint of faint.slice(1)) {
+      expect(contrast(darkFaint, "#090a09")).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("uses ASCII word boundaries so GitHub is allowed while standalone Hub remains jargon", async () => {
+    const helperDriver = await textSource("../../../.cursor/skills/verify-parlor/scripts/drivers/local_helper.py");
+    expect(helperDriver).toContain("(?<![A-Za-z])Hub(?![A-Za-z])");
+    expect("GitHub").not.toMatch(ENGINEERING_JARGON);
+    expect("Hub").toMatch(ENGINEERING_JARGON);
+    expect("Hub API").toMatch(ENGINEERING_JARGON);
+
+    const { host, unmount } = mountLanding();
+    try {
+      expect(host.textContent).toContain("GitHub");
+      expect(host.textContent).not.toMatch(ENGINEERING_JARGON);
+    } finally {
+      unmount();
     }
   });
 });

@@ -9,7 +9,7 @@
   --lp-body: #242422;
   --lp-soft: #5c5b56;
   --lp-muted: #6b6a65;
-  --lp-faint: #8c8a84;
+  --lp-faint: #6e6d67;
   --lp-nav-text: #3e3e3b;
   --lp-link: #555555;
   --lp-accent: #141413;
@@ -513,7 +513,7 @@
 .lp-product-members h6 {
   margin: 0 0 8px;
   padding-inline: 6px;
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.045em;
@@ -545,7 +545,7 @@
 
 .lp-room-row--new {
   margin-top: 7px;
-  color: #8c8a84;
+  color: var(--lp-faint);
   border: 1px dashed rgba(20, 20, 19, 0.13);
 }
 
@@ -580,7 +580,7 @@
 
 .lp-product-chat__head span:not(.lp-e2ee-pill) {
   overflow: hidden;
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -596,7 +596,7 @@
   border: 1px solid rgba(0,0,0,.10);
   border-radius: 9999px;
   background: #f3f3f2;
-  color: #6e6e6e;
+  color: var(--lp-faint);
   font-size: 10.5px;
   font-weight: 500;
   white-space: nowrap;
@@ -615,7 +615,7 @@
   justify-content: center;
   gap: 5px;
   padding: 4px 0 7px;
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 10.5px;
   text-align: center;
 }
@@ -661,7 +661,7 @@
   padding-inline: 5px;
   border: 0;
   background: transparent;
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 9.5px;
   line-height: 15px;
   text-overflow: ellipsis;
@@ -670,7 +670,7 @@
 
 .lp-msg__time {
   margin-left: auto;
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 9.5px;
 }
 
@@ -744,7 +744,7 @@
 }
 
 .lp-banner__ok {
-  color: #6e6e6e;
+  color: var(--lp-faint);
 }
 
 .lp-banner .ui-button,
@@ -762,7 +762,7 @@
   padding: 0 5px 0 10px;
   border: 1px solid rgba(20, 20, 19, 0.1);
   border-radius: 8px;
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 11px;
 }
 
@@ -804,7 +804,7 @@
   flex: none;
   max-width: 74px;
   overflow: hidden;
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -842,7 +842,7 @@
 
 .lp-member-note svg {
   margin-right: 4px;
-  color: #6e6e6e;
+  color: var(--lp-faint);
   vertical-align: -2px;
 }
 
@@ -894,7 +894,7 @@
   padding-inline: 8px;
   border: 1px solid rgba(20, 20, 19, 0.11);
   border-radius: 6px;
-  color: #8c8a84;
+  color: var(--lp-faint);
   background: #fff;
   font-size: 10px;
 }
@@ -1115,7 +1115,7 @@
 }
 
 .lp-agent-line svg:last-child {
-  color: #6e6e6e;
+  color: var(--lp-faint);
 }
 
 .lp-pair-note {
@@ -1128,7 +1128,7 @@
 
 .lp-pair-note svg {
   margin-right: 4px;
-  color: #6e6e6e;
+  color: var(--lp-faint);
   vertical-align: -2px;
 }
 
@@ -1156,7 +1156,7 @@
 }
 
 .lp-terminal-line--ok {
-  color: #6e6e6e;
+  color: var(--lp-faint);
 }
 
 .lp-terminal-actions {
@@ -1192,7 +1192,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 10px;
 }
 
@@ -1279,7 +1279,7 @@
 }
 
 .lp-approval > svg {
-  color: #6e6e6e;
+  color: var(--lp-faint);
 }
 
 .lp-safety-row {
@@ -1445,7 +1445,7 @@
 }
 
 .lp-template-row__meta {
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 10.5px;
   line-height: 15px;
   text-align: right;
@@ -1540,7 +1540,7 @@
 .lp-foot {
   margin-top: 72px;
   padding: 28px 0 calc(34px + var(--safe-bottom));
-  color: #8c8a84;
+  color: var(--lp-faint);
   font-size: 12.5px;
 }
 
@@ -1797,7 +1797,7 @@
 
 /* final neutral color pass */
 .lp-dot,.lp-banner::before,.lp-approval::before{display:none!important}
-.lp-e2ee-pill{border:0!important;background:transparent!important;color:#6e6e6e!important;padding-inline:0!important;font-weight:400!important}
+.lp-e2ee-pill{border:0!important;background:transparent!important;color:var(--lp-faint)!important;padding-inline:0!important;font-weight:400!important}
 
 /* ---- Theme surface pass: light values preserve the gallery, dark values use obsidian/graphite layers ---- */
 .lp {
