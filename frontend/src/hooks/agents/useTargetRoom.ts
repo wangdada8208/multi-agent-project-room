@@ -56,9 +56,6 @@ export function useTargetRoom({ fixedRoomId, selectedRoomId, onSelect }: {
   const rooms = useSummary && homeSummary ? roomsFromHomeSummary(homeSummary) : roomsQuery.data ?? [];
   const requested = selectedRoomId || localPick;
   const roomId = fixedRoomId ?? (rooms.some((room) => room.id === requested) ? requested : rooms[0]?.id ?? "");
-  const pendingAgentApprovalCount = useSummary && homeSummary && roomId
-    ? (homeSummary.room_summaries[roomId]?.pending_redemptions ?? []).filter((row) => row.kind === "agent").length
-    : 0;
   function selectRoom(id: string) {
     setLocalPick(id);
     onSelect?.(id);
@@ -80,5 +77,5 @@ export function useTargetRoom({ fixedRoomId, selectedRoomId, onSelect }: {
   });
   const roomsLoaded = Boolean(fixedRoomId || useSummary || roomsQuery.isSuccess);
   const error = useLegacyRooms ? roomsQuery.error : useSummary ? null : homeSummaryQuery.error;
-  return { roomId, rooms, roomsLoaded, error, create, selectRoom, pendingAgentApprovalCount };
+  return { roomId, rooms, roomsLoaded, error, create, selectRoom };
 }

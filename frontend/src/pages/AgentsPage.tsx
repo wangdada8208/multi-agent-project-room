@@ -14,7 +14,7 @@ import { useViewportWidth } from "../hooks/useViewportWidth";
 import { PairingCodeContext, useLocalAgents, usePairingCode } from "../hooks/agents/useLocalAgents";
 import { useTargetRoom } from "../hooks/agents/useTargetRoom";
 import { findAgentPreset } from "../lib/agentPresets";
-import { apiUrl } from "../lib/api";
+import { apiUrl, getHomeSummary } from "../lib/api";
 import { parseDetectedAssistants } from "../lib/detectedAssistants";
 import { isMobileBrowser, listDetectedAssistants } from "../lib/localHelper";
 import "../components/agents/Agents.css";
@@ -38,6 +38,10 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
   const phone = useViewportWidth() < 768 || isMobileBrowser();
   const preset = findAgentPreset(params.get("agent") ?? "");
   const target = useTargetRoom({ selectedRoomId: params.get("room") ?? undefined, onSelect: (id) => setParam("room", id) });
+  const homeSummaryQuery = useQuery({ queryKey: ["home-summary"], queryFn: getHomeSummary, retry: false });
+  const pendingAgentApprovalCount = target.roomId
+    ? (homeSummaryQuery.data?.room_summaries[target.roomId]?.pending_redemptions ?? []).filter((row) => row.kind === "agent").length
+    : 0;
   const hubOrigin = new URL(apiUrl(""), window.location.href).origin;
   const local = useLocalAgents({ roomId: target.roomId, hubOrigin, legacyMobile: false });
   const probe = local.probe;
@@ -61,7 +65,7 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
     : embeddedDetection ? embeddedDetectedItems : detectedQuery.data ?? [];
   const catalogAttention = {
     pairedHelper: Boolean(paired),
-    pendingCloudApprovals: target.pendingAgentApprovalCount,
+    pendingCloudApprovals: pendingAgentApprovalCount,
     selectedCloudPreset: preset?.mode === "cloud-agent",
   };
   const [catalogChoice, setCatalogChoice] = useState<boolean>();
