@@ -1,0 +1,246 @@
+import { randomBytes } from "node:crypto";
+import { HelperHttpError } from "./helperHttpError.ts";
+import { HubError } from "./hubError.ts";
+import type { HelperServerDeps } from "./server.ts";
+import type {
+  CreateSeatRequest,
+  SeatRecord,
+  SeatResponseMode,
+  SeatStatus,
+  SeatView,
+} from "./types.ts";
+
+function httpError(status: number, reason: string): never {
+  throw new HelperHttpError(status, reason);
+}
+
+function responseModeOf(deps: HelperServerDeps, rec: SeatRecord): SeatResponseMode {
+  return rec.responseMode ?? deps.defaultResponseMode ?? "active";
+}
+
+function viewOfRecord(deps: HelperServerDeps, rec: SeatRecord, status: SeatStatus, lastError: string | null): SeatView {
+  return {
+    seatId: rec.seatId,
+    agentKey: rec.agentKey,
+    roomId: rec.roomId,
+    roomName: rec.roomName,
+    xmtpAddress: rec.xmtpAddress,
+    consolePort: rec.consolePort,
+    status,
+    lastError,
+    pausedAt: rec.pausedAt ?? null,
+    responseMode: responseModeOf(deps, rec),
+    loopGuardPaused: false,
+    consecutiveAgentTurns: 0,
+    loopGuardLimit: 6,
+  };
+}
+
+async function seatViewOf(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  const found = (await deps.supervisor.views()).find((v) => v.seatId === seatId);
+  if (found) return found;
+  const rec = await deps.store.get(seatId);
+  if (!rec) throw new HelperHttpError(404, "seat_not_found");
+  return viewOfRecord(deps, rec, "stopped", null);
+}
+
+function messageOf(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+/**
+ * POST /api/seats 的完整流程（重复运行也不会出问题：同一 agentKey + roomId 已有席位时直接返回它）：
+ * 1. 生成新的 XMTP 私钥与本地库密钥，推出地址。
+ * 2. 调 hub.createSeat（ticket 或 local 两种来源），拿到 SeatGrant。
+ * 3. 分配端口，写 seat.json，启动成员进程。
+ * 4. 返回 SeatView。之后由房主的浏览器（或同一房间里本机的其他席位）把新地址加入加密群。
+ * 第 2 步失败时不写任何文件；第 3 步失败时保留 seat.json 并把状态记为 crashed，如实返回错误。
+ *
+ * 幂等细节：via=local 时 roomId 已知，先查本地，有席位直接返回（顺手清掉 Hub 侧已移除的）。
+ * via=ticket 时 roomId 只有 Hub 知道，必须先核销票据；Hub 按 (helper, agent_key, room)
+ * 上行更新成我们刚发的新地址，所以本地旧席位记录要用新密钥覆盖并重启成员进程，
+ * 否则运行中的进程还拿着 Hub 已不认识的旧地址。
+ */
+export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): Promise<unknown> {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const via = b.via;
+  if (via !== "ticket" && via !== "local") httpError(400, "invalid_via");
+  const agentKey = typeof b.agent_key === "string" ? b.agent_key.trim() : "";
+  if (!agentKey) httpError(400, "agent_key_required");
+  const hub = deps.hub();
+  if (!hub) httpError(409, "not_paired");
+  const agent = (await deps.agents()).find((a) => a.key === agentKey);
+  if (!agent) httpError(404, "agent_not_found");
+  const roomId = via === "local" && typeof b.room_id === "string" ? b.room_id.trim() : "";
+
+  if (via === "local") {
+    if (!roomId) httpError(400, "room_id_required");
+    const existing = (await deps.store.list()).find((s) => s.agentKey === agentKey && s.roomId === roomId);
+    if (existing) {
+      let gone = false;
+      try {
+        const st = await hub.getSeat(existing.seatId);
+        if (st.group_status === "removed") {
+          gone = true;
+        } else if (!existing.xmtpGroupId && st.xmtp_group_id) {
+          // 房主晚于入座才建群：把新群号写回记录，下次重启成员进程时生效。
+          existing.xmtpGroupId = st.xmtp_group_id;
+          await deps.store.save(existing);
+        }
+      } catch (err) {
+        gone = err instanceof HubError && err.status === 404;
+      }
+      if (gone) {
+        await deps.supervisor.stop(existing.seatId);
+        await deps.store.remove(existing.seatId);
+      } else {
+        await deps.supervisor.start(existing.seatId);
+        return await seatViewOf(deps, existing.seatId);
+      }
+    }
+  }
+
+  const ticket = via === "ticket" && typeof b.ticket === "string" ? b.ticket.trim() : "";
+  if (via === "ticket" && !ticket) httpError(400, "ticket_required");
+
+  const { generatePrivateKey, privateKeyToAccount } = await import("viem/accounts");
+  const walletKey = generatePrivateKey();
+  const xmtpAddress = privateKeyToAccount(walletKey).address.toLowerCase();
+  const xmtpDbEncryptionKey = "0x" + randomBytes(32).toString("hex");
+
+  const reqBody: CreateSeatRequest =
+    via === "ticket"
+      ? {
+          via: "ticket",
+          ticket,
+          agent_key: agentKey,
+          kind: agent.kind,
+          display_name: agent.displayName,
+          xmtp_address: xmtpAddress,
+        }
+      : {
+          via: "local",
+          room_id: roomId,
+          agent_key: agentKey,
+          kind: agent.kind,
+          display_name: agent.displayName,
+          xmtp_address: xmtpAddress,
+        };
+  // Hub 失败直接向上抛：此时本地还没有任何落盘。
+  const grant = await hub.createSeat(reqBody);
+
+  // 同一 (agentKey, roomId) 下 seatId 不同的记录是陈旧副本（换 helper 重配对留下的），
+  // Hub 行已被这次调用覆盖，本地副本留着只会误导，清掉。
+  for (const s of await deps.store.list()) {
+    if (s.seatId !== grant.seat_id && s.agentKey === agentKey && s.roomId === grant.room_id) {
+      await deps.supervisor.stop(s.seatId);
+      await deps.store.remove(s.seatId);
+    }
+  }
+  const prev = await deps.store.get(grant.seat_id);
+  // seatId 相同 = Hub 同一行的重新加入：Hub 已把地址换成新的，旧进程拿旧地址会失联，
+  // 必须停掉后用新密钥重启。
+  if (prev) await deps.supervisor.stop(grant.seat_id);
+
+  const record: SeatRecord = {
+    seatId: grant.seat_id,
+    agentKey,
+    roomId: grant.room_id,
+    roomName: grant.room_name,
+    agentUsername: grant.agent_username,
+    xmtpWalletKey: walletKey,
+    xmtpDbEncryptionKey,
+    xmtpAddress,
+    xmtpGroupId: grant.xmtp_group_id,
+    allowedSenders: grant.allowed_senders ?? [],
+    ...(via === "ticket" && grant.allowed_senders?.length === 1
+      ? { ownerXmtpAddress: grant.allowed_senders[0] } : {}),
+    responseMode: prev?.responseMode ?? deps.defaultResponseMode ?? "active",
+    agentToken: grant.agent_token,
+    consolePort: prev?.consolePort ?? (await deps.store.nextFreePort()),
+    createdAt: prev?.createdAt ?? new Date().toISOString(),
+  };
+  await deps.store.save(record);
+
+  try {
+    await deps.supervisor.start(grant.seat_id);
+  } catch (err) {
+    // 进程起不来不能假报成功：seat.json 保留（下次 start 可重试），状态如实记 crashed。
+    return viewOfRecord(deps, record, "crashed", `member process failed to start: ${messageOf(err)}`);
+  }
+  return await seatViewOf(deps, grant.seat_id);
+}
+
+export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const mode = b.mode;
+  if (mode !== "active" && mode !== "watch") throw new HelperHttpError(400, "invalid_response_mode");
+  const rec = await deps.store.get(seatId);
+  if (!rec) throw new HelperHttpError(404, "seat_not_found");
+
+  if (rec.responseMode !== mode) {
+    rec.responseMode = mode;
+    await deps.store.save(rec);
+    const current = (await deps.supervisor.views()).find((view) => view.seatId === seatId);
+    const shouldRestart = !rec.pausedAt && current && current.status !== "stopped" && current.status !== "revoked";
+    if (shouldRestart) {
+      await deps.supervisor.stop(seatId);
+      try {
+        await deps.supervisor.start(seatId);
+      } catch {
+        // 起不来不假报成功：下面的视图会如实呈现 crashed/stopped。
+      }
+    }
+  }
+  return seatViewOf(deps, seatId);
+}
+
+export async function pauseSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  const rec = await deps.store.get(seatId);
+  if (!rec) throw new HelperHttpError(404, "seat_not_found");
+  if (!rec.pausedAt) {
+    rec.pausedAt = new Date().toISOString();
+    rec.pausedSource = "local";
+    await deps.store.save(rec);
+  }
+  await deps.supervisor.stop(seatId);
+  return seatViewOf(deps, seatId);
+}
+
+export async function resumeSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  const rec = await deps.store.get(seatId);
+  if (!rec) throw new HelperHttpError(404, "seat_not_found");
+  if (rec.pausedAt || rec.pausedSource) {
+    rec.pausedAt = null;
+    rec.pausedSource = null;
+    await deps.store.save(rec);
+  }
+  try {
+    await deps.supervisor.start(seatId);
+  } catch {
+    // 起不来不假报成功：seatViewOf 会如实返回 crashed/stopped 视图。
+  }
+  return seatViewOf(deps, seatId);
+}
+
+export async function deleteSeat(deps: HelperServerDeps, seatId: string): Promise<void> {
+  const rec = await deps.store.get(seatId);
+  if (!rec) throw new HelperHttpError(404, "seat_not_found");
+  await deps.supervisor.stop(seatId);
+  const hub = deps.hub();
+  if (hub) {
+    try {
+      await hub.deleteSeat(seatId);
+    } catch (err) {
+      if (!(err instanceof HubError && err.status === 404)) {
+        // Hub 侧没删掉就保留本地记录，主人可以重试；直接删会留下 Hub 侧孤儿席位。
+        throw new HelperHttpError(502, "hub_delete_failed");
+      }
+    }
+  }
+  if (deps.removeSeat) {
+    await deps.removeSeat(seatId);
+  } else {
+    await deps.store.remove(seatId);
+  }
+}

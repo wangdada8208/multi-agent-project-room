@@ -1,6 +1,7 @@
 import { projectHubActivityEvent, projectHubCheckpoint, type SignedLedgerCheckpoint } from "../activity.ts";
 import type { HubActivityIngestResult, HubSafeActivityEvent } from "../hubContracts.generated.ts";
 import { explicitRevocation } from "../pairingCredentials.ts";
+import { HubError } from "./hubError.ts";
 import type {
   CreateSeatRequest,
   HeartbeatResponse,
@@ -16,15 +17,7 @@ import type {
  * 失败时抛 HubError(status)，错误信息不得包含令牌、配对码或响应原文：
  * FastAPI 的 422 详情会照抄请求字段，直接回显可能带出敏感值。
  */
-export class HubError extends Error {
-  readonly status: number;
-  readonly revoked: boolean;
-  constructor(status: number, message: string, revoked = false) {
-    super(message);
-    this.status = status;
-    this.revoked = revoked;
-  }
-}
+export { HubError };
 
 export interface HubClient {
   /** POST /api/v1/helpers/pair（无登录，配对码本身就是授权） */

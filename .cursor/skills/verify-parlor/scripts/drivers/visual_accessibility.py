@@ -126,6 +126,29 @@ const mentions = [...document.querySelectorAll('.lp-mention')]
       visible: element.checkVisibility(),
     };
   });
+const effectiveBackground = (element) => {
+  let background = pageBg;
+  const chain = [];
+  for (let node = element; node && node !== document.documentElement; node = node.parentElement) chain.unshift(node);
+  for (const item of chain) {
+    const color = rgba(getComputedStyle(item).backgroundColor);
+    if ((color[3] ?? 1) > 0) background = composite(color, background);
+  }
+  return background;
+};
+const roomCaptions = [...document.querySelectorAll('.lp-product-rooms .lp-room-row span')]
+  .map((element) => {
+    const style = getComputedStyle(element);
+    const background = effectiveBackground(element);
+    const foreground = composite(rgba(style.color), background);
+    return {
+      text: element.textContent.replace(/\s+/g, ' ').trim(),
+      ratio: contrast(foreground, background),
+      color: style.color,
+      background: `rgb(${background.slice(0, 3).map(Math.round).join(' ')}`,
+      visible: element.checkVisibility(),
+    };
+  });
 return {
   missing:false,
   theme:document.documentElement.dataset.theme||'',
@@ -137,6 +160,8 @@ return {
   innerWidth,
   buttons,
   mentions,
+  roomCaptions,
+  diffCount:((document.body?.textContent||'').match(/\bdiff\b/gi)||[]).length,
 };
 })()"""
 
@@ -150,6 +175,20 @@ try:
     activate_tab(tab)
     wait_for_load()
     js("localStorage.removeItem('mapr-theme')")
+    cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "light"}])
+    landing_viewport(1440, 900, False, 1)
+    goto_url(web + "/")
+    wait_for_load()
+    wait(lambda: js("Boolean(document.querySelector('.lp-hero-stage'))"), "light landing at 1440px", 20)
+    light_landing = js(LANDING_MEASURE_JS)
+    light_captions = light_landing.get("roomCaptions", [])
+    low_captions = [row for row in light_captions if row["ratio"] < 4.5 or not row["visible"]]
+    if light_landing.get("missing") or light_landing["background"] != "rgb(247, 247, 244)" or light_landing.get("diffCount") != 0 or not light_captions or low_captions:
+        raise RuntimeError("light landing plain-language/sidebar contrast failed: " + json.dumps({"result": light_landing, "lowCaptions": low_captions}, ensure_ascii=False)[:1600])
+    shot("07-light-landing.png")
+    (proof / "07-light-landing.json").write_text(json.dumps({"background": light_landing["background"], "diffCount": light_landing["diffCount"], "roomCaptions": light_captions}, ensure_ascii=False, indent=2) + "\n")
+    emit("light-landing-wave26c", "light landing contained zero engineering word diff and every visible room-sidebar caption measured at least 4.5:1 contrast", diffCount=light_landing["diffCount"], captionCount=len(light_captions), minCaptionContrast=min(row["ratio"] for row in light_captions))
+
     cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark"}])
     landing_results = []
     for width, height, mobile, scale, shot_name in (
