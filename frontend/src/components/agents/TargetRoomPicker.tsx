@@ -30,7 +30,7 @@ export function CreateTargetRoom({ target }: { target: Target }) {
     if (name.trim() && !target.create.isPending) target.create.mutate(name.trim(), { onSuccess: () => setName("") });
   }}>
     <strong>先创建一个房间</strong>
-    <p>创建后即可邀请智能体加入。</p>
+    <p>创建后即可邀请助手加入。</p>
     <div>
       <input className="input" value={name} aria-label="房间名称" placeholder="例如：产品迭代协作间" onChange={(event) => setName(event.target.value)} />
       <Button type="submit" loading={target.create.isPending} disabled={!name.trim()}><Plus size={15} />先创建一个房间</Button>
