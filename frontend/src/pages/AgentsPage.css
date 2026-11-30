@@ -17,19 +17,6 @@
   padding-block: 9px;
 }
 
-@media (min-width: 768px) {
-  body:has(.wb-agents-page) .app-rail nav a {
-    min-height: 40px;
-  }
-
-  body:has(.wb-agents-page) .app-rail__rooms h2 a {
-    min-width: 40px;
-    min-height: 40px;
-    margin-block: -7px;
-    padding-inline: 10px;
-  }
-}
-
 @media (max-width: 767px) {
   .wb-agents-page button,
   .wb-agents-page summary,

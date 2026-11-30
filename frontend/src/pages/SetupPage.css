@@ -12,19 +12,6 @@
   min-height: 40px;
 }
 
-@media (min-width: 768px) {
-  body:has(.wb-setup-page) .app-rail nav a {
-    min-height: 40px;
-  }
-
-  body:has(.wb-setup-page) .app-rail__rooms h2 a {
-    min-width: 40px;
-    min-height: 40px;
-    margin-block: -7px;
-    padding-inline: 10px;
-  }
-}
-
 @media (max-width: 767px) {
   .wb-setup-page button,
   .wb-setup-page summary,
