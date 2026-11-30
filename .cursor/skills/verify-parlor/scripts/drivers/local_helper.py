@@ -28,6 +28,19 @@ def wait(check, description, timeout=30):
     raise RuntimeError(f"Missing {description} at {js('location.pathname + location.search')}: {js('document.body.innerText.slice(0,700)')}")
 
 
+def wait_for_reload_ready(timeout=30):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            if js("document.readyState") == "complete":
+                return
+        except RuntimeError as error:
+            if "Inspected target navigated or closed" not in str(error):
+                raise
+        time.sleep(0.25)
+    raise RuntimeError("page did not finish reloading")
+
+
 def emit(step, result, **extra):
     print(json.dumps({"feature": "03", "step": step, "result": result, **extra}, ensure_ascii=False), flush=True)
 
@@ -238,7 +251,7 @@ return {
 
     cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
     cdp("Page.reload", ignoreCache=True)
-    wait_for_load()
+    wait_for_reload_ready()
     open_pairing_demo()
     reduced_demo = helper_intro_state()
     if reduced_demo.get("sceneStep") != "collaborate" or "协作" not in reduced_demo.get("text", "") or "已按系统设置直接显示最终结果" not in reduced_demo.get("text", "") or reduced_demo.get("playText"):
@@ -325,6 +338,11 @@ return {
     click_any("a", "进入房间")
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room for seat sync")
     activate_tab(owner_tab)
+    wait(lambda: js("Boolean(document.querySelector('button[aria-label=\\\"打开成员\\\"]'))"), "desktop members button", 20)
+    if not js("Boolean(document.querySelector('.wb-inspector'))"):
+        js("document.querySelector('button[aria-label=\\\"打开成员\\\"]').click()")
+        wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "focus members inspector for seat sync", 20)
+    emit("inspector-focus-entry", "opened the full members inspector intentionally; the desktop room itself stays collapsed by default")
     auth_token = js("localStorage.getItem('mapr-auth-token')") or ""
     deadline = time.monotonic() + 120
     added = False
@@ -362,11 +380,49 @@ return {visible:Boolean(box),groups,activeDescendant:document.querySelector('tex
     wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.getAttribute('aria-activedescendant')") != initial_descendant, "keyboard mention selection moved", 10)
     press_key("Enter")
     wait(lambda: not js("Boolean(document.querySelector('.wb-mentions[role=listbox]'))"), "mention picker closed after Enter", 10)
-    chosen_text = js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value || ''")
-    if not chosen_text.startswith("@") or chosen_text.startswith("@全体") or len(chosen_text) < 4:
-        raise RuntimeError("keyboard mention insertion did not choose an assistant candidate: " + chosen_text)
-    emit("mention-picker", "@ assistant picker exposed 44px minimum rows and ArrowDown plus Enter inserted a real assistant mention", optionCount=len(all_options), assistantCount=len(assistant_options), heights=[round(row["height"], 1) for row in all_options])
+    pill_state = js("""(()=>({
+pill:[...document.querySelectorAll('.composer-pill__label')].map(x=>x.textContent.trim()),
+textarea:document.querySelector('textarea[aria-label="输入消息"]')?.value||'',
+removeCount:document.querySelectorAll('.composer-pill__remove').length
+}))()""")
+    if not pill_state["pill"] or not pill_state["pill"][0].startswith("给 ") or "全体" in pill_state["pill"][0] or pill_state["textarea"].startswith("@"):
+        raise RuntimeError("keyboard mention selection did not become an assistant recipient pill: " + json.dumps(pill_state, ensure_ascii=False))
+    wait(lambda: js("document.activeElement===document.querySelector('textarea[aria-label=\"输入消息\"]')"), "composer focused after recipient selection", 10)
+    press_key("Backspace")
+    wait(lambda: not js("Boolean(document.querySelector('.composer-pill'))"), "recipient pill removed with Backspace", 10)
+    emit("mention-recipient-pill", "@ assistant picker exposed 44px minimum rows; ArrowDown plus Enter created a removable 给 assistant recipient pill instead of leaving raw mention text", optionCount=len(all_options), assistantCount=len(assistant_options), heights=[round(row["height"], 1) for row in all_options], pill=pill_state["pill"][0])
     set_input('textarea[aria-label="输入消息"]', "")
+
+    set_input('textarea[aria-label="输入消息"]', "/")
+    wait(lambda: js("Boolean(document.querySelector('.composer-command-menu[role=listbox]'))"), "slash action menu", 10)
+    command_menu = js("""(()=>{
+const menu=document.querySelector('.composer-command-menu[role=listbox]');
+const rows=[...document.querySelectorAll('.composer-command-menu [role=option]')].map(row=>{const r=row.getBoundingClientRect();return {label:row.querySelector('strong')?.textContent.trim()||'',hint:row.querySelector('small')?.textContent.trim()||'',height:r.height,selected:row.getAttribute('aria-selected')==='true'}});
+return {labels:rows.map(row=>row.label),rows,footer:menu?.querySelector('footer')?.textContent.trim()||''};
+})()""")
+    expected_actions = ["记为待办", "搜索聊天", "邀请成员或助手", "立即锁定", "切换交办模式"]
+    if command_menu["labels"] != expected_actions or any(row["height"] < 43.5 for row in command_menu["rows"]):
+        raise RuntimeError("plain-Chinese slash action menu failed: " + json.dumps(command_menu, ensure_ascii=False))
+    shot("03-composer-slash-menu.png")
+    emit("composer-slash-menu", "typing / opened the five plain-Chinese everyday actions with keyboard help and 44px minimum rows", labels=command_menu["labels"], heights=[round(row["height"], 1) for row in command_menu["rows"]])
+    set_input('textarea[aria-label="输入消息"]', "")
+    wait(lambda: not js("Boolean(document.querySelector('.composer-command-menu'))"), "slash action menu closed after clearing", 10)
+
+    js("document.querySelector('textarea[aria-label=\"输入消息\"]').focus()")
+    wait(lambda: js("document.activeElement===document.querySelector('textarea[aria-label=\"输入消息\"]')"), "composer focused for Shift+Tab", 10)
+    press_key("Tab", modifiers=8)
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder==='说清要助手做成什么样…'"), "Shift+Tab handoff mode", 10)
+    handoff_state = js("""(()=>({
+pressed:[...document.querySelectorAll('.composer-intent button')].map(b=>({text:b.textContent.trim(),pressed:b.getAttribute('aria-pressed')})),
+sendLabel:document.querySelector('button.wb-send')?.getAttribute('aria-label')||'',
+live:document.querySelector('.composer-sr-only')?.textContent||''
+}))()""")
+    if handoff_state["sendLabel"] != "交办" or "当前是交办方式" not in handoff_state["live"] or not any(row["text"] == "交办" and row["pressed"] == "true" for row in handoff_state["pressed"]):
+        raise RuntimeError("Shift+Tab did not enter handoff mode: " + json.dumps(handoff_state, ensure_ascii=False))
+    press_key("Tab", modifiers=8)
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder.includes('发消息')"), "Shift+Tab returned to chat mode", 10)
+    emit("composer-shift-tab-handoff", "Shift+Tab toggled the composer between 聊天 and 交办 and exposed the pressed state, live text, placeholder, and handoff send label")
+    shot("03-composer2-pills-actions.png")
 
     conn = helper_dir / "seats" / seat_id / "state" / "mcp.json"
     wait(lambda: conn.exists(), "current seat mcp.json", 90)

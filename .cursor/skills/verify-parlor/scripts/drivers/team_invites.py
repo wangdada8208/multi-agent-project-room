@@ -1,14 +1,22 @@
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
 import time
+import urllib.error
+import urllib.request
 
 web = os.environ["PARLOR_WEB_URL"]
 proof = Path(os.environ["PARLOR_RUN"]) / "evidence"
 token_run = os.environ.get("PARLOR_TEAM_TOKEN") or str(int(time.time()))
 password = "wave6b-test-passphrase"
 room_id = json.loads((proof / "02-room.json").read_text())["room_id"]
+helper_runtime = json.loads((proof / "03-helper-runtime.json").read_text())
+helper_config_path = Path(helper_runtime["helper_dir"]) / "helper.json"
+helper_token = json.loads(helper_config_path.read_text()).get("helperToken", "") if helper_config_path.exists() else ""
+if not helper_token:
+    raise RuntimeError("paired helper config has no helper token")
 contexts = []
 
 
@@ -77,8 +85,7 @@ def open_context(url):
 def register_invited(invite_url, username, display):
     target = open_context(invite_url)
     wait(lambda: js("location.pathname==='/login'"), "invite login redirect")
-    if not body_has("登录后将自动回到邀请房间"):
-        raise RuntimeError("invite return-path copy missing")
+    wait(lambda: body_has("登录后将自动回到邀请房间"), "invite return-path copy", 10)
     click_button("注册账号")
     set_input("#auth-username", username)
     set_input("#auth-user-display-name", display)
@@ -86,6 +93,26 @@ def register_invited(invite_url, username, display):
     click_button("创建账户并继续")
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "return to invited room", 20)
     return target
+
+
+def helper_http(path, method="GET", body=None):
+    req = urllib.request.Request(web + path, method=method)
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        req.add_header("Content-Type", "application/json")
+    req.add_header("Authorization", "Bearer " + helper_token)
+    try:
+        with urllib.request.urlopen(req, data=data, timeout=10) as response:
+            raw = response.read()
+            return response.status, json.loads(raw or b"null"), raw.decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        raw = error.read()
+        try:
+            payload = json.loads(raw or b"null")
+        except Exception:
+            payload = None
+        return error.code, payload, raw.decode("utf-8", "replace")
 
 
 def owner_api(path, method="GET", body=None):
@@ -254,32 +281,138 @@ return {
     member_display = json.dumps("Wave6B Member")
     member_username = json.dumps("@" + member_user)
     wait(lambda: js("Boolean([...document.querySelectorAll('.approval-item')].find(row=>row.innerText.includes(%s)&&row.innerText.includes(%s)))" % (member_display, member_username)), "member identity in approvals center", 30)
-    identity_rows = js("""(()=>[...document.querySelectorAll('.approval-item')].map(row=>({text:row.innerText,approve:Boolean([...row.querySelectorAll('button')].find(b=>b.textContent.trim()==='批准'))})))()""")
+    identity_rows = js("""(()=>[...document.querySelectorAll('.approval-item')].map(row=>({text:row.innerText,approve:Boolean([...row.querySelectorAll('button')].find(b=>b.textContent.trim()==='同意'))})))()""")
     identity_row = next((row for row in identity_rows if "Wave6B Member" in row["text"] and "@" + member_user in row["text"]), None)
     if not identity_row or not identity_row["approve"] or "协作者" in identity_row["text"]:
         raise RuntimeError("owner approvals center did not show the applicant real identity: " + json.dumps(identity_rows, ensure_ascii=False))
     shot("05-approvals-identity.png")
     emit("approval-identity", "owner approvals center showed the invitee real display name and @username instead of the generic 协作者 fallback", username=member_user)
 
+    def create_attention_fixture(label, display, kind):
+        digest = hashlib.sha256((label + room_id + token_run).encode()).hexdigest()[:40]
+        payload = {
+            "via": "local", "room_id": room_id, "agent_key": "wave33a-" + label + "-" + token_run[-6:],
+            "kind": kind, "display_name": display, "xmtp_address": "0x" + digest,
+        }
+        status, body, raw = helper_http("/api/v1/helpers/me/seats", "POST", payload)
+        if status != 201 or not isinstance(body, dict) or not body.get("seat_id"):
+            raise RuntimeError(f"attention fixture seat creation failed for {display}: {status} {raw[:400]}")
+        return body["seat_id"]
+
+    helper_seat_id = create_attention_fixture("blocked", "验证卡住助手", "cli-agent")
+    cloud_seat_id = create_attention_fixture("review", "验证验收助手", "cloud-agent")
+    emit("attention-fixture-seats", "created two synthetic helper-owned seats through the production API so live Wave 33B worker state reporting cannot overwrite the attention fixtures")
+
+    def write_work_state(seat, state):
+        result = owner_api(f"/api/v1/rooms/{room_id}/seats/{seat}/work-state", "POST", {"work_state": state})
+        if result.get("status") != 204:
+            raise RuntimeError(f"work-state fixture write {state} failed for {seat}: " + json.dumps(result)[:400])
+
+    write_work_state(helper_seat_id, "blocked")
+    write_work_state(cloud_seat_id, "needs_review")
+
+    goto_url(web + "/home")
+    wait(lambda: js("Boolean(document.querySelector('.wb-attention'))"), "home attention queue with approval blocked and review work", 30)
+    attention_state = js("""(()=>{
+const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0}));
+const queue=document.querySelector('.wb-attention');
+const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
+return {
+ actions:[...document.querySelectorAll('.wb-attention__action')].map(x=>x.textContent.trim()),
+ itemCount:document.querySelectorAll('.wb-attention__item').length,
+ queueText:queue?.innerText||'',
+ railPills:[...document.querySelectorAll('.app-rail__status-pill')].map(x=>x.textContent.trim()),
+ cardPills:[...document.querySelectorAll('.wb-room-status-pill')].map(x=>x.textContent.trim()),
+ homeSummary:rows.filter(r=>r.path==='/api/v1/home-summary').length,
+ roomsList:rows.filter(r=>r.path==='/api/v1/rooms').length,
+ fanout,
+ sortCopy:document.querySelector('.wb-rooms-toolbar__sort')?.textContent.trim()||''
+}})()""")
+    expected_queue_actions = ["去拍板", "看看", "去验收"]
+    if attention_state["actions"] != expected_queue_actions or attention_state["itemCount"] != 3:
+        raise RuntimeError("home attention queue did not order approval, blocked, and review work correctly: " + json.dumps(attention_state, ensure_ascii=False))
+    for required in ("Wave6B Member", "卡住了", "等你验收"):
+        if required not in attention_state["queueText"]:
+            raise RuntimeError("home attention queue missing " + required + ": " + attention_state["queueText"])
+    if attention_state["homeSummary"] != 1 or attention_state["roomsList"] != 0 or attention_state["fanout"] != 0:
+        raise RuntimeError("attention /home fanout invariant failed: " + json.dumps(attention_state, ensure_ascii=False))
+    if "等你拍板" not in attention_state["railPills"] or "等你拍板" not in attention_state["cardPills"] or attention_state["sortCopy"] != "先看要你处理的事":
+        raise RuntimeError("attention room status pills or sort copy failed: " + json.dumps(attention_state, ensure_ascii=False))
+    shot("05-home-attention-queue.png")
+    emit("wave31b-home-attention-queue", "/home rendered approval, blocked, and review work in 去拍板/看看/去验收 order with rail and room-card status pills while preserving exactly one home-summary request", counts={key: attention_state[key] for key in ("homeSummary", "roomsList", "fanout")}, actions=attention_state["actions"], railPills=attention_state["railPills"])
+
     goto_url(web + "/rooms/" + room_id)
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room route for room approval", 20)
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlock or ready state before room approval", 45)
     unlock_owner_if_locked()
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready before room approval", 60)
-    wait(lambda: js("Boolean(document.querySelector('.wb-pending'))"), "room-top pending approval banner", 25)
-    banner_text = js("document.querySelector('.wb-pending')?.innerText || ''")
-    if "Wave6B Member" not in banner_text or "协作者 申请加入房间" in banner_text:
-        raise RuntimeError("room-top approval banner did not show the real applicant display name: " + banner_text)
-    shot("05-room-banner-identity.png")
-    emit("room-banner-identity", "room-top approval banner showed the real applicant display name rather than the generic collaborator fallback")
-    # The owner approval is exercised through the visible room approval control when it appears.
-    click_selector_exists = "Boolean(document.querySelector('button[aria-label=\"打开成员\"]'))"
-    wait(lambda: js(click_selector_exists), "members button")
-    js("document.querySelector('button[aria-label=\"打开成员\"]').click()")
-    wait(lambda: body_has("批准入房"), "owner approval button", 25)
-    click_button("批准入房")
-    emit("member-approval", "owner approved the pending member request in the room UI")
+    wait(lambda: js("Boolean(document.querySelector('.wb-stream__inner .wb-decision-card'))"), "inline pending decision card", 25)
+    wait(lambda: js("Boolean(document.querySelector('.wb-assistant-strip'))"), "non-idle assistant status strip", 25)
+    wave32_initial = js("""(()=>{
+const card=document.querySelector('.wb-stream__inner .wb-decision-card');
+const strip=document.querySelector('.wb-assistant-strip');
+return {
+ cardText:card?.innerText||'',
+ pendingBanner:Boolean(document.querySelector('.wb-pending')),
+ statusPill:document.querySelector('.wb-inspector-status-pill')?.textContent.trim()||'',
+ inspectorOpen:Boolean(document.querySelector('.wb-inspector')),
+ stripText:strip?.innerText||'',
+ stripRows:document.querySelectorAll('.wb-assistant-strip__row').length,
+ stripOverflow:document.querySelectorAll('.wb-assistant-strip__more').length,
+ stripHeight:strip?.getBoundingClientRect().height||0,
+ path:location.pathname+location.search
+}})()""")
+    if "Wave6B Member" not in wave32_initial["cardText"] or "等你拍板" not in wave32_initial["cardText"] or "想加入房间" not in wave32_initial["cardText"] or "同意后" not in wave32_initial["cardText"]:
+        raise RuntimeError("inline decision card did not show the real applicant and consequences: " + json.dumps(wave32_initial, ensure_ascii=False))
+    if wave32_initial["pendingBanner"] or wave32_initial["inspectorOpen"] or "1 件等你处理" not in wave32_initial["statusPill"]:
+        raise RuntimeError("desktop inspector did not stay collapsed to the status pill: " + json.dumps(wave32_initial, ensure_ascii=False))
+    if wave32_initial["stripRows"] != 2 or wave32_initial["stripHeight"] > 50 or "卡住了" not in wave32_initial["stripText"] or "待验收" not in wave32_initial["stripText"]:
+        raise RuntimeError("assistant status strip did not compress the two non-idle seats into one low-noise line: " + json.dumps(wave32_initial, ensure_ascii=False))
+    if any(word in wave32_initial["stripText"] for word in ("query", "payload", "http", "stack", "/tmp", "XMTP", "MCP", "任务原文")):
+        raise RuntimeError("assistant status strip leaked engineering detail: " + wave32_initial["stripText"])
+    shot("05-inline-decision-assistant-strip.png")
+    emit("wave32a-inline-card-and-status-strip", "room rendered the real applicant as an inline 等你拍板 card with no duplicate banner, while non-idle assistants used one low-noise status line and the desktop inspector stayed collapsed to a status pill", stripRows=wave32_initial["stripRows"], stripHeight=round(wave32_initial["stripHeight"], 1))
+
+    js("document.querySelector('.wb-inspector-status-pill').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "peek inspector drawer", 15)
+    peek_state = js("""(()=>{
+const peek=document.querySelector('.wb-inspector--peek');
+return {
+ title:document.querySelector('.wb-inspector--peek')?.closest('.wb-inspector')?.getAttribute('aria-label')||document.querySelector('.wb-inspector-peek__head h2')?.textContent.trim()||'',
+ text:peek?.innerText||'',
+ manageLabels:[...document.querySelectorAll('.wb-peek-manage button')].map(x=>x.textContent.trim())
+}})()""")
+    if "现在" not in peek_state["title"] or "等你拍板" not in peek_state["text"] or "Wave6B Member" not in peek_state["text"] or "助手状态" not in peek_state["text"] or "在线成员" not in peek_state["text"] or peek_state["manageLabels"] != ["成员", "邀请", "规则", "动态"]:
+        raise RuntimeError("peek inspector did not show the expected now overview and full-management entries: " + json.dumps(peek_state, ensure_ascii=False))
+    shot("05-inspector-peek-now.png")
+    emit("wave32a-peek-inspector", "clicking the status pill opened the level-1 现在 drawer with pending decisions, assistant states, online members, and four full-management entries")
+    js("[...document.querySelectorAll('.wb-peek-manage button')].find(b=>b.textContent.trim()==='成员').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector__tabs'))"), "focus inspector four-tab panel", 15)
+    focus_state = js("""(()=>({
+search:location.search,
+labels:[...document.querySelectorAll('.wb-inspector__tabs button')].map(b=>b.textContent.replace(/[0-9]+/g,'').trim()),
+peek:Boolean(document.querySelector('.wb-inspector--peek'))
+}))()""")
+    if focus_state["labels"] != ["成员", "邀请", "规则", "动态"] or focus_state["peek"] or "panel=members" not in focus_state["search"]:
+        raise RuntimeError("focus inspector did not open the four-tab members panel: " + json.dumps(focus_state, ensure_ascii=False))
+    emit("wave32a-focus-inspector", "the level-1 full-management member entry opened the level-2 four-tab focus inspector at panel=members")
+
+    goto_url(web + "/rooms/" + room_id)
+    wait(lambda: js("Boolean(document.querySelector('.wb-stream__inner .wb-decision-card'))"), "inline decision card after returning to collapsed room", 30)
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector-status-pill')) && !document.querySelector('.wb-inspector')"), "desktop inspector collapsed again", 20)
+    write_work_state(helper_seat_id, "idle")
+    write_work_state(cloud_seat_id, "idle")
+    emit("wave31b-attention-fixtures-reset", "blocked and review work-state fixtures returned to idle before the calm-home proof")
+    before_path = js("location.pathname + location.search")
+    click_expr = """(()=>{const card=document.querySelector('.wb-stream__inner .wb-decision-card'); const b=card&&[...card.querySelectorAll('button')].find(x=>x.textContent.trim()==='同意'); if(!b) return false; b.click(); return true})()"""
+    wait(lambda: js(click_expr), "inline approve control", 15)
     time.sleep(1)
+    after_path = js("location.pathname + location.search")
+    if after_path != before_path:
+        raise RuntimeError("inline approval navigated away from the room: " + before_path + " -> " + after_path)
+    wait(lambda: js("Boolean(document.querySelector('.wb-decision-card--syncing'))") or not js("Boolean(document.querySelector('.wb-decision-card'))"), "inline approval syncing or completion state", 20)
+    shot("05-inline-decision-approve.png")
+    emit("member-approval-inline", "owner approved the pending member through the inline card and the room URL never changed", path=after_path)
 
     switch_tab(member_tab)
     activate_tab(member_tab)
@@ -364,6 +497,28 @@ return {
     revoke_token = (created2.get("body") or {}).get("token") or (created2.get("body") or {}).get("invite", {}).get("token")
     revoked = owner_api(f"/api/v1/rooms/{room_id}/invites/{revoke_token}", "DELETE")
     emit("revocation", "owner revoked an unused invitation", status=revoked.get("status"))
+
+    goto_url(web + "/home")
+    wait(lambda: js("Boolean(document.querySelector('.wb-rooms-grid'))"), "calm home room grid", 30)
+    time.sleep(0.5)
+    calm_state = js("""(()=>{
+const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0}));
+const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
+return {
+ attention:Boolean(document.querySelector('.wb-attention')),
+ attentionText:document.querySelector('.wb-attention')?.innerText||'',
+ railPills:document.querySelectorAll('.app-rail__status-pill').length,
+ cardPills:document.querySelectorAll('.wb-room-status-pill').length,
+ homeSummary:rows.filter(r=>r.path==='/api/v1/home-summary').length,
+ roomsList:rows.filter(r=>r.path==='/api/v1/rooms').length,
+ fanout
+}})()""")
+    if calm_state["attention"] or calm_state["railPills"] or calm_state["cardPills"]:
+        raise RuntimeError("calm home still rendered attention or status pills: " + json.dumps(calm_state, ensure_ascii=False))
+    if calm_state["homeSummary"] != 1 or calm_state["roomsList"] != 0 or calm_state["fanout"] != 0:
+        raise RuntimeError("calm /home fanout invariant failed: " + json.dumps(calm_state, ensure_ascii=False))
+    shot("05-home-calm-no-pills.png")
+    emit("wave31b-home-calm", "once approval and work states were resolved the entire attention queue and every left-rail/room-card status pill disappeared while /home still used exactly one home-summary request", counts={key: calm_state[key] for key in ("homeSummary", "roomsList", "fanout")})
     (proof / "05-team-results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
 finally:
     for ctx in contexts:

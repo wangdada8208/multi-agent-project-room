@@ -76,6 +76,15 @@ def open_palette():
     wait(lambda: js("document.activeElement?.getAttribute('aria-label')==='搜索房间或命令'"), "command palette input focus", 8)
 
 
+def arrow_until_selected(text, limit=10):
+    for _ in range(limit):
+        press_key("ArrowDown")
+        time.sleep(0.15)
+        if js("document.querySelector('.command-palette [role=option][aria-selected=true]')?.textContent.includes(%s)" % json.dumps(text)):
+            return
+    raise RuntimeError("keyboard selection did not reach " + text + ": " + js("document.querySelector('.command-palette')?.innerText || ''"))
+
+
 def close_palette():
     press_key("Escape")
     wait(lambda: not selector_exists(".command-palette"), "command palette closed", 8)
@@ -99,17 +108,14 @@ try:
     close_palette()
 
     open_palette()
-    press_key("ArrowDown")
-    wait(lambda: js("document.querySelector('.command-palette [role=option][aria-selected=true]')?.textContent.includes('去接入助手')"), "keyboard-selected agents action", 8)
+    arrow_until_selected("去接入助手")
     press_key("Enter")
     wait(lambda: js("location.pathname==='/agents'"), "agents route from command palette")
     wait(lambda: js("document.title==='接入助手 · Parlor'"), "agents document title")
     emit("palette-keyboard-navigation", "ArrowDown and Enter navigated from the command palette to /agents and updated the document title")
 
     open_palette()
-    press_key("ArrowDown")
-    press_key("ArrowDown")
-    wait(lambda: js("document.querySelector('.command-palette [role=option][aria-selected=true]')?.textContent.includes('去待审批')"), "keyboard-selected approvals action", 8)
+    arrow_until_selected("去待审批")
     press_key("Enter")
     wait(lambda: js("location.pathname==='/approvals'"), "approvals route from command palette")
     wait(lambda: js("document.title==='待审批 · Parlor'"), "approvals document title")

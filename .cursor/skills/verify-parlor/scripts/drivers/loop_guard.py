@@ -182,7 +182,7 @@ try:
         wait(lambda: body_has(prefix + "5"), "sixth consecutive cloud message", 90)
         wait(lambda: loop_state(loop_file).get("agentChain") >= 6, "six-turn local loop state", 45)
         state = loop_state(loop_file)
-        wait(lambda: body_has("助手已暂时停止主动发言") or body_has("暂时停止主动发言"), "visible loop guard notice", 35)
+        wait(lambda: body_has("已自动暂停发言") or body_has("已自动暂停发言"), "visible loop guard notice", 35)
         emit("guard-visible", "six consecutive cloud assistant turns paused the local assistant and the room showed the guard notice", state={"agentChain": state.get("agentChain"), "guardLimit": 6})
         shot("03-loop-guard.png")
 
@@ -190,7 +190,7 @@ try:
         send_browser_message(human_text)
         wait(lambda: body_has(human_text), "human reset message", 40)
         wait(lambda: loop_state(loop_file).get("agentChain") == 0, "loop guard reset state", 45)
-        wait(lambda: not body_has("助手已暂时停止主动发言"), "loop guard notice cleared", 35)
+        wait(lambda: not body_has("已自动暂停发言"), "loop guard notice cleared", 35)
         emit("guard-reset", "one human browser message reset the six-turn guard and cleared the room notice")
     finally:
         try:
