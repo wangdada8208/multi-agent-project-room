@@ -170,14 +170,14 @@ class SeatWorkStateMachine(RuleBasedStateMachine):
             expected_state = "idle"
         else:
             written_state, written_at = self.last_write
-            live = written_at + work_state._WORK_STATE_TTL_NS > self.now_ns
+            live = written_at + work_state._WORK_STATE_TTL_NS >= self.now_ns
             expected_state = written_state if live else "idle"
         assert actual.work_state == expected_state
         if expected_state == "idle":
             assert actual.updated_at is None
         else:
             assert actual.updated_at == self.last_write[1]
-            assert actual.updated_at + work_state._WORK_STATE_TTL_NS > self.now_ns
+            assert actual.updated_at + work_state._WORK_STATE_TTL_NS >= self.now_ns
 
     @invariant()
     def stored_payload_never_contains_anything_but_state_and_timestamp(self):

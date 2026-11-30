@@ -79,6 +79,11 @@ class SeatWorkStateRecord:
     work_state: WorkState
     updated_at: int | None
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "work_state", _validate_work_state(self.work_state))
+        if self.updated_at is not None and (type(self.updated_at) is not int or self.updated_at <= 0):
+            raise ValueError("invalid updated_at")
+
 
 @dataclass(frozen=True)
 class _StoredRecord:
@@ -157,7 +162,7 @@ def _parse_stored(raw: object) -> _StoredRecord | None:
 
 
 def _is_live(record: _StoredRecord, now_ns: int) -> bool:
-    return record.updated_at + _WORK_STATE_TTL_NS > now_ns
+    return record.updated_at + _WORK_STATE_TTL_NS >= now_ns
 
 
 def _mirror_live(key: str, now_ns: int) -> _StoredRecord | None:

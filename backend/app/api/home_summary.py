@@ -6,7 +6,8 @@ for XMTP rooms approval titles are suppressed as well.
 """
 from __future__ import annotations
 
-from typing import Literal, Optional
+from dataclasses import dataclass
+from typing import Literal, Mapping, Optional
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
@@ -20,7 +21,7 @@ from app.core.security import get_current_user
 from app.helper import service as helper_service
 from app.helper.models import AgentSeat, HelperDevice
 from app.helper.schemas import SeatView
-from app.helper.work_state import SeatWorkStateView, WorkStateSummary
+from app.helper.work_state import SeatWorkStateRecord, SeatWorkStateView, WorkStateSummary
 from app.models.room import Room
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
@@ -56,6 +57,7 @@ class SeatStatusCounts(_StrictOut):
 
 class HomePendingRedemption(_StrictOut):
     id: str
+    redemption_id: str
     kind: str
     status: str
     redeemer_user_id: Optional[str]
@@ -102,6 +104,38 @@ class HomeSummaryResponse(_StrictOut):
 
 def _zero_work_counts() -> dict[str, int]:
     return {"working": 0, "blocked": 0, "needs_review": 0}
+
+
+@dataclass(frozen=True)
+class _WorkStateAggregation:
+    states_by_room: dict[str, list[SeatWorkStateView]]
+    counts_by_room: dict[str, dict[str, int]]
+    total_counts: dict[str, int]
+
+
+def _aggregate_seat_work_states(
+    seat_refs: list[tuple[str, str]],
+    records: Mapping[tuple[str, str], SeatWorkStateRecord],
+    member_room_ids: list[str],
+) -> _WorkStateAggregation:
+    """Aggregate by canonical seat order, never by storage return order."""
+    states_by_room: dict[str, list[SeatWorkStateView]] = {
+        room_id: [] for room_id in member_room_ids
+    }
+    counts_by_room: dict[str, dict[str, int]] = {
+        room_id: _zero_work_counts() for room_id in member_room_ids
+    }
+    total_counts = _zero_work_counts()
+    idle = SeatWorkStateRecord("idle", None)
+    for room_id, seat_id in dict.fromkeys(seat_refs):
+        if room_id not in states_by_room:
+            continue
+        record = records.get((room_id, seat_id), idle)
+        states_by_room[room_id].append(helper_service._seat_work_state_view(seat_id, record))
+        if record.work_state in total_counts:
+            counts_by_room[room_id][record.work_state] += 1
+            total_counts[record.work_state] += 1
+    return _WorkStateAggregation(states_by_room, counts_by_room, total_counts)
 
 
 @router.get("/api/v1/home-summary", response_model=HomeSummaryResponse)
@@ -169,21 +203,10 @@ async def home_summary(
         for ref in live_refs_by_room.get(room_id, [])
     ]
     work_records = await helper_service.get_seat_work_states_batch(work_refs)
-    work_counts_by_room: dict[str, dict[str, int]] = {
-        room_id: _zero_work_counts() for room_id in member_room_ids
-    }
-    work_states_by_room: dict[str, list[SeatWorkStateView]] = {
-        room_id: [] for room_id in member_room_ids
-    }
-    total_work_counts = _zero_work_counts()
-    for (room_id, seat_id), record in work_records.items():
-        if room_id in work_states_by_room:
-            work_states_by_room[room_id].append(helper_service._seat_work_state_view(seat_id, record))
-        if record.work_state not in total_work_counts:
-            continue
-        total_work_counts[record.work_state] += 1
-        if room_id in work_counts_by_room:
-            work_counts_by_room[room_id][record.work_state] += 1
+    work_aggregation = _aggregate_seat_work_states(work_refs, work_records, member_room_ids)
+    work_counts_by_room = work_aggregation.counts_by_room
+    work_states_by_room = work_aggregation.states_by_room
+    total_work_counts = work_aggregation.total_counts
 
     owned_room_ids = [room_id for room_id in room_ids if role_by_room[room_id] == "owner"]
     redemptions_by_room: dict[str, list[HomePendingRedemption]] = {
