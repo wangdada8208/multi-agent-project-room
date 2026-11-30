@@ -113,4 +113,28 @@ describe("InlineDecisionCard", () => {
       host.remove();
     }
   });
+
+  it("uses redemption_id before legacy id or displayName for syncing identity", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const first = { ...request({ id: "legacy-1", displayName: "同名申请人" }), redemption_id: "red-1" };
+    const second = { ...request({ id: "legacy-2", displayName: "同名申请人" }), redemption_id: "red-2" };
+
+    try {
+      act(() => root.render(<InlineDecisionCard request={first} canDecide busy={false} encrypted syncingName="red-2" onDecide={() => {}} />));
+      expect(host.textContent).toContain("同名申请人 想加入房间");
+      expect(host.textContent).not.toContain("正在让对方进入加密房间");
+      expect(host.querySelector<HTMLElement>("[data-redemption-key]")?.dataset.redemptionKey).toBe("red-1");
+
+      act(() => root.render(<InlineDecisionCard request={second} canDecide busy={false} encrypted syncingName="red-2" onDecide={() => {}} />));
+      expect(host.textContent).toContain("正在让对方进入加密房间");
+      expect(host.querySelector<HTMLElement>("[data-redemption-key]")?.dataset.redemptionKey).toBe("red-2");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
 });

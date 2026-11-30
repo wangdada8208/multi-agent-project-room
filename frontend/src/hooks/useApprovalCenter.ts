@@ -1,4 +1,5 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fetchRooms,
   getHomeSummary,
@@ -7,6 +8,11 @@ import {
   type HomeSummaryResponse,
 } from "../lib/api";
 import { cloudInviteName } from "../lib/domain/cloudInvite";
+import {
+  APPROVAL_UNDO_WINDOW_MS,
+  type ApprovalActorKind,
+  type ApprovalDecisionAction,
+} from "../lib/domain/pendingRequests";
 import {
   approveRedemption,
   denyRedemption,
@@ -18,7 +24,7 @@ import type { Room } from "../types/chat";
 import { redemptionsKey } from "./room/usePendingRequests";
 import { roomPermissionsKey, roomSeatsKey } from "./room/useRoomData";
 
-export type ApprovalRequestKind = "human" | "agent";
+export type ApprovalRequestKind = ApprovalActorKind;
 
 export interface ApprovalCenterItem {
   id: string;
@@ -47,6 +53,27 @@ export interface ApprovalCenterGroup {
   room: Room;
   items: ApprovalCenterItem[];
 }
+
+export interface ApprovalDecisionInput {
+  roomId: string;
+  redemptionId: string;
+  approved: boolean;
+}
+
+export interface ApprovalDecisionEntry {
+  item: ApprovalCenterItem;
+  action: ApprovalDecisionAction;
+  batchId: string;
+  status: "undo" | "submitting" | "succeeded";
+}
+
+interface ApprovalDecisionPlan {
+  item: ApprovalCenterItem;
+  action: ApprovalDecisionAction;
+}
+
+const APPROVAL_SUCCESS_EXIT_MS = 420;
+const APPROVAL_DECISION_FAILURE_COPY = "刚才的处理没有成功，这条申请已放回列表。请检查网络后重试。";
 
 function isApprovalRequestKind(kind: string): kind is ApprovalRequestKind {
   return kind === "human" || kind === "agent";
@@ -115,6 +142,34 @@ export function approvalCenterItemFrom(
     createdAt: redemption.created_at,
     redemption,
   };
+}
+
+export function homeSummaryWithoutDecisions(
+  summary: HomeSummaryResponse,
+  decisions: readonly ApprovalDecisionInput[],
+): HomeSummaryResponse {
+  const idsByRoom = new Map<string, Set<string>>();
+  for (const decision of decisions) {
+    const ids = idsByRoom.get(decision.roomId) ?? new Set<string>();
+    ids.add(decision.redemptionId);
+    idsByRoom.set(decision.roomId, ids);
+  }
+
+  let changed = false;
+  const roomSummaries = { ...summary.room_summaries };
+  for (const [roomId, ids] of idsByRoom) {
+    const roomSummary = roomSummaries[roomId];
+    if (!roomSummary) continue;
+    const remaining = roomSummary.pending_redemptions.filter((redemption) => !ids.has(redemption.id));
+    if (remaining.length === roomSummary.pending_redemptions.length) continue;
+    changed = true;
+    roomSummaries[roomId] = {
+      ...roomSummary,
+      pending_redemptions: remaining,
+      pending_redemption_count: remaining.length,
+    };
+  }
+  return changed ? { ...summary, room_summaries: roomSummaries } : summary;
 }
 
 export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, metadataOnly = false }: {
@@ -206,13 +261,16 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
   };
 }
 
+async function submitApprovalDecision(input: ApprovalDecisionInput): Promise<RedemptionView> {
+  return input.approved
+    ? approveRedemption(input.roomId, input.redemptionId)
+    : denyRedemption(input.roomId, input.redemptionId);
+}
+
 export function useApprovalDecision() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (input: { roomId: string; redemptionId: string; approved: boolean }) =>
-      input.approved
-        ? approveRedemption(input.roomId, input.redemptionId)
-        : denyRedemption(input.roomId, input.redemptionId),
+  const mutation = useMutation({
+    mutationFn: (input: ApprovalDecisionInput) => submitApprovalDecision(input),
     onSettled: async (_data, _error, input) => {
       if (!input) return;
       await Promise.all([
@@ -222,4 +280,204 @@ export function useApprovalDecision() {
       ]);
     },
   });
+
+  const decideMany = useCallback(async (inputs: readonly ApprovalDecisionInput[]) => {
+    const results = await Promise.allSettled(inputs.map((input) => submitApprovalDecision(input)));
+    const succeeded = inputs.filter((_input, index) => results[index]?.status === "fulfilled");
+    if (succeeded.length === 0) return results;
+
+    queryClient.setQueryData(["home-summary"], (current: unknown) => (
+      isHomeSummaryResponse(current) ? homeSummaryWithoutDecisions(current, succeeded) : current
+    ));
+    await Promise.all([
+      ...succeeded.flatMap((input) => [
+        queryClient.invalidateQueries({ queryKey: redemptionsKey(input.roomId) }),
+        queryClient.invalidateQueries({ queryKey: roomSeatsKey(input.roomId) }),
+        queryClient.invalidateQueries({ queryKey: roomPermissionsKey(input.roomId) }),
+      ]),
+      queryClient.invalidateQueries({ queryKey: ["home-summary"] }),
+    ]);
+    return results;
+  }, [queryClient]);
+
+  return { ...mutation, decideMany };
+}
+
+export function useApprovalDecisionQueue() {
+  const decision = useApprovalDecision();
+  const decideMany = decision.decideMany;
+  const [entries, setEntriesState] = useState<Record<string, ApprovalDecisionEntry>>({});
+  const [errors, setErrorsState] = useState<Record<string, string>>({});
+  const entriesRef = useRef(entries);
+  const errorsRef = useRef(errors);
+  const plansRef = useRef(new Map<string, ApprovalDecisionPlan[]>());
+  const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const successTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const submittingBatchesRef = useRef(new Set<string>());
+  const batchCounterRef = useRef(0);
+  const flushBatchRef = useRef<(batchId: string) => void>(() => {});
+
+  const commitEntries = useCallback((next: Record<string, ApprovalDecisionEntry>) => {
+    entriesRef.current = next;
+    setEntriesState(next);
+  }, []);
+
+  const patchEntries = useCallback((patch: (next: Record<string, ApprovalDecisionEntry>) => void) => {
+    const next = { ...entriesRef.current };
+    patch(next);
+    commitEntries(next);
+  }, [commitEntries]);
+
+  const commitErrors = useCallback((next: Record<string, string>) => {
+    errorsRef.current = next;
+    setErrorsState(next);
+  }, []);
+
+  const patchErrors = useCallback((patch: (next: Record<string, string>) => void) => {
+    const next = { ...errorsRef.current };
+    patch(next);
+    commitErrors(next);
+  }, [commitErrors]);
+
+  const finishSucceeded = useCallback((itemIds: readonly string[]) => {
+    for (const itemId of itemIds) {
+      const existing = successTimersRef.current.get(itemId);
+      if (existing) clearTimeout(existing);
+      successTimersRef.current.set(itemId, setTimeout(() => {
+        successTimersRef.current.delete(itemId);
+        patchEntries((next) => {
+          if (next[itemId]?.status === "succeeded") delete next[itemId];
+        });
+      }, APPROVAL_SUCCESS_EXIT_MS));
+    }
+  }, [patchEntries]);
+
+  const submitBatch = useCallback(async (batchId: string, plans: readonly ApprovalDecisionPlan[]) => {
+    try {
+      const results = await decideMany(plans.map((plan) => ({
+        roomId: plan.item.roomId,
+        redemptionId: plan.item.id,
+        approved: plan.action === "approve",
+      })));
+      const succeededIds: string[] = [];
+      const failedIds: string[] = [];
+      results.forEach((result, index) => {
+        const itemId = plans[index]?.item.id;
+        if (!itemId) return;
+        if (result.status === "fulfilled") succeededIds.push(itemId);
+        else failedIds.push(itemId);
+      });
+
+      patchEntries((next) => {
+        for (const itemId of succeededIds) {
+          const entry = next[itemId];
+          if (entry?.batchId === batchId) next[itemId] = { ...entry, status: "succeeded" };
+        }
+        for (const itemId of failedIds) {
+          if (next[itemId]?.batchId === batchId) delete next[itemId];
+        }
+      });
+      if (failedIds.length > 0) {
+        patchErrors((next) => {
+          for (const itemId of failedIds) next[itemId] = APPROVAL_DECISION_FAILURE_COPY;
+        });
+      }
+      finishSucceeded(succeededIds);
+    } finally {
+      plansRef.current.delete(batchId);
+      submittingBatchesRef.current.delete(batchId);
+    }
+  }, [decideMany, finishSucceeded, patchEntries, patchErrors]);
+
+  const flushBatch = useCallback((batchId: string) => {
+    if (submittingBatchesRef.current.has(batchId)) return;
+    const plans = plansRef.current.get(batchId);
+    if (!plans?.length) return;
+    const timer = timersRef.current.get(batchId);
+    if (timer) clearTimeout(timer);
+    timersRef.current.delete(batchId);
+    submittingBatchesRef.current.add(batchId);
+    patchEntries((next) => {
+      for (const plan of plans) {
+        const entry = next[plan.item.id];
+        if (entry?.batchId === batchId && entry.status === "undo") {
+          next[plan.item.id] = { ...entry, status: "submitting" };
+        }
+      }
+    });
+    void submitBatch(batchId, plans);
+  }, [patchEntries, submitBatch]);
+
+  useEffect(() => {
+    flushBatchRef.current = flushBatch;
+  }, [flushBatch]);
+
+  const scheduleMany = useCallback((items: readonly ApprovalCenterItem[], action: ApprovalDecisionAction) => {
+    const freshItems = items.filter((item) => !entriesRef.current[item.id]);
+    if (freshItems.length === 0) return null;
+    batchCounterRef.current += 1;
+    const batchId = `approval-batch-${batchCounterRef.current}`;
+    plansRef.current.set(batchId, freshItems.map((item) => ({ item, action })));
+    patchEntries((next) => {
+      for (const item of freshItems) {
+        next[item.id] = { item, action, batchId, status: "undo" };
+      }
+    });
+    patchErrors((next) => {
+      for (const item of freshItems) delete next[item.id];
+    });
+    const timer = setTimeout(() => flushBatchRef.current(batchId), APPROVAL_UNDO_WINDOW_MS);
+    timersRef.current.set(batchId, timer);
+    return batchId;
+  }, [patchEntries, patchErrors]);
+
+  const schedule = useCallback((item: ApprovalCenterItem, action: ApprovalDecisionAction) => (
+    scheduleMany([item], action)
+  ), [scheduleMany]);
+
+  const undo = useCallback((batchId: string) => {
+    if (submittingBatchesRef.current.has(batchId)) return;
+    const plans = plansRef.current.get(batchId);
+    if (!plans) return;
+    const timer = timersRef.current.get(batchId);
+    if (timer) clearTimeout(timer);
+    timersRef.current.delete(batchId);
+    plansRef.current.delete(batchId);
+    patchEntries((next) => {
+      for (const plan of plans) {
+        if (next[plan.item.id]?.batchId === batchId && next[plan.item.id]?.status === "undo") {
+          delete next[plan.item.id];
+        }
+      }
+    });
+  }, [patchEntries]);
+
+  useEffect(() => {
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (timersRef.current.size === 0) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeUnload);
+    return () => window.removeEventListener("beforeunload", warnBeforeUnload);
+  }, []);
+
+  useEffect(() => () => {
+    const batchIds = [...plansRef.current.keys()].filter((batchId) => !submittingBatchesRef.current.has(batchId));
+    for (const timer of timersRef.current.values()) clearTimeout(timer);
+    timersRef.current.clear();
+    for (const batchId of batchIds) flushBatchRef.current(batchId);
+    for (const timer of successTimersRef.current.values()) clearTimeout(timer);
+    successTimersRef.current.clear();
+  }, []);
+
+  return {
+    entries,
+    errors,
+    schedule,
+    scheduleMany,
+    undo,
+    flush: flushBatch,
+    undoWindowMs: APPROVAL_UNDO_WINDOW_MS,
+  };
 }

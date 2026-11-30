@@ -1,29 +1,125 @@
-import { assistantWorkStateLabel, type AssistantStatusRow } from "../../lib/domain/streamItems";
+import { useLayoutEffect, useMemo, useState } from "react";
+import {
+  assistantActivitySummaryText,
+  assistantRowsWithActivity,
+  assistantWorkStateActionLabel,
+  assistantWorkStateLabel,
+  latestAssistantActivities,
+  type AssistantStatusRow,
+} from "../../lib/domain/streamItems";
+import type { DisplayMessage } from "../../lib/domain/displayMessages";
+import "./AssistantStatusStrip.css";
+
+type RenderedMessageSnapshot = Pick<DisplayMessage,
+  "id" | "room_id" | "sender_id" | "sender_type" | "sender_name" | "content" | "msg_type" | "created_at" | "actor"
+>;
+
+function encryptedSummariesLocked(doc: Document): boolean {
+  const badge = doc.querySelector(".wb-encryption__badge");
+  if (!badge) return false;
+  const label = badge.textContent ?? "";
+  return doc.body.classList.contains("parlor-room-locking") || !label.includes("已端到端加密");
+}
+
+function snapshotContent(element: Element): string {
+  const content = element.querySelector(".wb-message__content");
+  if (!(content instanceof HTMLElement)) return "";
+  const clone = content.cloneNode(true);
+  if (!(clone instanceof HTMLElement)) return "";
+  clone.querySelectorAll("header, .wb-quote, .ui-tag, button").forEach((node) => node.remove());
+  return (clone.textContent ?? "").replace(/\s+/gu, " ").trim();
+}
+
+function renderedAssistantSnapshots(doc: Document): RenderedMessageSnapshot[] {
+  const snapshots: RenderedMessageSnapshot[] = [];
+  let currentSender = "";
+  for (const element of doc.querySelectorAll(".wb-message[data-message-id]")) {
+    const headerName = element.querySelector("header strong")?.textContent?.trim();
+    if (headerName) currentSender = headerName;
+    const actor = element.classList.contains("wb-message--cloud") ? "cloud" as const
+      : element.classList.contains("wb-message--local") ? "local" as const
+      : null;
+    if (!actor) continue;
+    const id = element instanceof HTMLElement ? element.dataset.messageId ?? "" : "";
+    const content = snapshotContent(element);
+    if (!id || !currentSender || !content) continue;
+    snapshots.push({
+      id,
+      room_id: "rendered-local-room",
+      sender_id: currentSender,
+      sender_type: "agent",
+      sender_name: currentSender,
+      content,
+      msg_type: "text",
+      created_at: element.querySelector("time[datetime]")?.getAttribute("datetime") ?? "",
+      actor,
+    });
+  }
+  return snapshots;
+}
+
+export function useAssistantActivityRows(rows: readonly AssistantStatusRow[]): {
+  rows: AssistantStatusRow[];
+  summariesLocked: boolean;
+} {
+  const [revision, setRevision] = useState(0);
+
+  useLayoutEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const update = () => setRevision((current) => current + 1);
+    const timer = window.setTimeout(update, 0);
+    if (typeof MutationObserver === "undefined") return () => window.clearTimeout(timer);
+    const observer = new MutationObserver(update);
+    const targets = [
+      document.querySelector(".wb-stream__inner"),
+      document.querySelector(".wb-room-head-wrap"),
+    ].filter((target): target is Element => Boolean(target));
+    for (const target of targets) {
+      observer.observe(target, { childList: true, subtree: true, characterData: true });
+    }
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, []);
+
+  return useMemo(() => {
+    if (typeof document === "undefined") return { rows: [...rows], summariesLocked: false };
+    if (encryptedSummariesLocked(document)) {
+      return { rows: rows.map((row) => ({ ...row, activity: undefined })), summariesLocked: true };
+    }
+    const activities = latestAssistantActivities(renderedAssistantSnapshots(document));
+    return { rows: assistantRowsWithActivity(rows, activities), summariesLocked: false };
+  }, [rows, revision]);
+}
 
 export function AssistantStatusStrip({ rows, onSelect }: {
   rows: readonly AssistantStatusRow[];
   onSelect: (row: AssistantStatusRow) => void;
 }) {
-  if (rows.length === 0) return null;
-  const visible = rows.slice(0, 2);
-  const overflow = rows.length - visible.length;
+  const activity = useAssistantActivityRows(rows);
+  if (activity.rows.length === 0) return null;
+  const visible = activity.rows.slice(0, 2);
+  const overflow = activity.rows.length - visible.length;
 
   return <div className="wb-assistant-strip" aria-label="助手状态">
     {visible.map((row) => {
       const stateLabel = assistantWorkStateLabel[row.workState];
-      const actionLabel = row.workState === "needs_review" ? "去看验收" : "打开现在概览";
+      const actionLabel = assistantWorkStateActionLabel[row.workState];
+      const summary = assistantActivitySummaryText(row, activity.summariesLocked);
       return <button key={row.seatId} type="button"
         className={`wb-assistant-strip__row wb-assistant-strip__row--${row.workState}`}
-        aria-label={`${row.label} ${stateLabel}，${actionLabel}`}
+        aria-label={`${row.label} ${stateLabel}，${summary}，${actionLabel}`}
         onClick={() => onSelect(row)}>
         <span className="wb-assistant-strip__mark" aria-hidden="true" />
         <span className="wb-assistant-strip__name">{row.label}</span>
         <span className="wb-assistant-strip__state">{stateLabel}</span>
+        <span className="wb-assistant-strip__summary">{summary}</span>
       </button>;
     })}
     {overflow > 0 && <button type="button" className="wb-assistant-strip__more"
       aria-label={`还有 ${overflow} 位助手，打开现在概览`}
-      onClick={() => onSelect(rows[visible.length] ?? rows[0])}>
+      onClick={() => onSelect(activity.rows[visible.length] ?? activity.rows[0])}>
       还有 {overflow} 位
     </button>}
   </div>;

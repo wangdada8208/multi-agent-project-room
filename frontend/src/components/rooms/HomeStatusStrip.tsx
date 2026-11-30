@@ -2,6 +2,7 @@ import { ArrowRight, Bot, Clock3, MessagesSquare } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { HomeStatusSummary } from "../../lib/domain/homeStatus";
+import "./HomeStatusStrip.css";
 
 function Metric({ icon, label, value, detailText, tone = "neutral" }: {
   icon: ReactNode;
