@@ -118,7 +118,7 @@ class FakeRedis:
 
     async def eval(self, script, numkeys, *keys_and_args):
         self._raise_if_down()
-        key, updated_at, value, ttl = keys_and_args
+        key, updated_at, value, ttl, *_ordering_args = keys_and_args
         raw = self.data.get(key)
         if raw is not None:
             try:

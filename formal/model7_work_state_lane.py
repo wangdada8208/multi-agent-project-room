@@ -3,29 +3,30 @@
 Grounding (current real code):
 - Each seat has one independent lane.  A newly accepted state increments
   ``latestSequence``, replaces the single pending value, and aborts a different
-  in-flight state: workers/xmtp-member/src/helper/workStateReporter.ts:236-273.
+  in-flight state: workers/xmtp-member/src/helper/workStateReporter.ts:239-276.
 - Retry callbacks requeue only when the record sequence is still latest and no
-  newer pending value exists: workStateReporter.ts:224-234 and 327-334.
+  newer pending value exists: workStateReporter.ts:227-237 and 330-337.
 - ``stop`` resolves pending work, cancels retry/refresh timers, wakes the pump,
-  and aborts in-flight requests: workStateReporter.ts:348-357.
-- The serialized request body is exactly ``{"work_state": state}``:
-  workStateReporter.ts:46-49 and 171-188.  The Hub schema also forbids extra
-  keys: backend/app/helper/work_state.py:53-59.
+  and aborts in-flight requests: workStateReporter.ts:351-360.
+- The serialized request body is exactly ``{"work_state": state, "seq": n,
+  "epoch": reporterEpoch}``: workStateReporter.ts:46-51 and 174-194.  The Hub
+  schema admits only those three keys and requires epoch/seq as a positive
+  integer pair: backend/app/helper/work_state.py:87-113.
 - Stop, clean exit, crash recovery, and pause paths report explicit ``idle``
   from the supervisor: workers/xmtp-member/src/helper/seats.ts:430-449,
   543-550, and 576-587.
-- The Hub assigns its timestamp when the request is processed, not when the
-  client generated the state: backend/app/helper/work_state.py:336-349.  Thus
-  aborting a client request cannot retract bytes that already entered the
-  network.  The end-to-end check below models that honestly instead of
-  treating ``AbortController`` as a distributed transaction.
+- The Hub stores ``(epoch, seq)`` with the state and compares it atomically in
+  Redis before replacing the current record: backend/app/helper/work_state.py:39-70
+  and 361-375.  Aborting a client request still cannot retract bytes already in
+  the network, but those stale bytes are now ignored instead of overwritten.
 
 Finite scope: one seat lane, one old ``working`` sequence, one newer explicit
 ``idle`` sequence, at most five started POSTs, and one asynchronous network
-message per started POST.  Two initial shapes are checked together: the old
-working report is either a slow in-flight request or a failed request waiting
-in backoff.  Five POSTs are enough for the shortest stale-overwrite trace while
-keeping the explicit-state graph finite.
+message per started POST.  Three initial shapes are checked together: the old
+working report is a slow in-flight request, a failed request waiting in backoff,
+or an older-epoch sequence left in the network by a restarted reporter.  Five
+POSTs are enough for the shortest stale-overwrite trace while keeping the
+explicit-state graph finite.
 """
 from __future__ import annotations
 
@@ -35,12 +36,14 @@ from typing import Iterable
 from modelcheck import bfs_check
 
 POST_BUDGET = 5
+REPORTER_EPOCH = 2
+OLD_REPORTER_EPOCH = 1
 
 Pending = tuple[int, str]             # sequence, work state
 Inflight = tuple[int, str, bool]      # sequence, work state, abort signaled
 Timer = tuple[int, str, bool]         # sequence, work state, callback still active
-Post = tuple[int, str, str]           # sequence, work state, body kind safe/plaintext
-NetworkMessage = tuple[int, str]      # sequence, work state
+Post = tuple[int, int, str, str]      # epoch, sequence, work state, body kind safe/plaintext
+NetworkMessage = tuple[int, int, str]  # epoch, sequence, work state
 
 
 @dataclass(frozen=True)
@@ -57,7 +60,7 @@ class LaneState:
     posts: tuple[Post, ...]
     network: tuple[NetworkMessage, ...]
     delivered: tuple[NetworkMessage, ...]
-    hub_state: str
+    hub: NetworkMessage | None
     stale_post_after_idle: bool
     sequence_regression: bool
     plaintext_body: bool
@@ -74,10 +77,10 @@ def initial_lane(shape: str) -> LaneState:
         refresh_timer=None,
         confirmed=None,
         stopped=False,
-        posts=((1, "working", "safe"),),
+        posts=((REPORTER_EPOCH, 1, "working", "safe"),),
         network=(),
         delivered=(),
-        hub_state="empty",
+        hub=None,
         stale_post_after_idle=False,
         sequence_regression=False,
         plaintext_body=False,
@@ -86,14 +89,27 @@ def initial_lane(shape: str) -> LaneState:
         return replace(
             base,
             inflight=(1, "working", False),
-            network=((1, "working"),),
+            network=((REPORTER_EPOCH, 1, "working"),),
         )
     if shape == "backoff-retry":
         return replace(base, retry_timer=(1, "working", True))
+    if shape == "restart-stale-working":
+        return replace(
+            base,
+            idle_accepted=True,
+            idle_sequence=1,
+            pending=(1, "idle"),
+            posts=((OLD_REPORTER_EPOCH, 5, "working", "safe"),),
+            network=((OLD_REPORTER_EPOCH, 5, "working"),),
+        )
     raise ValueError(shape)
 
 
-INITIALS = (initial_lane("slow-inflight"), initial_lane("backoff-retry"))
+INITIALS = (
+    initial_lane("slow-inflight"),
+    initial_lane("backoff-retry"),
+    initial_lane("restart-stale-working"),
+)
 
 
 def deactivate(timer: Timer | None) -> Timer | None:
@@ -186,34 +202,44 @@ def successors(state: LaneState, *, mutate: bool = False) -> Iterable[tuple[str,
     ):
         seq, work_state = state.pending
         body_kind = "plaintext" if mutate else "safe"
-        post = (seq, work_state, body_kind)
+        post = (REPORTER_EPOCH, seq, work_state, body_kind)
+        message = (REPORTER_EPOCH, seq, work_state)
         stale_after_idle = state.stale_post_after_idle or (
             state.idle_accepted and (work_state != "idle" or seq < state.idle_sequence)
         )
-        yield "pump starts the coalesced POST with the serialized work_state body", replace(
+        yield "pump starts the coalesced POST with the serialized work_state/seq/epoch body", replace(
             state,
             pending=None,
             inflight=(seq, work_state, False),
             posts=state.posts + (post,),
-            network=state.network + ((seq, work_state),),
+            network=state.network + (message,),
             stale_post_after_idle=stale_after_idle,
             plaintext_body=state.plaintext_body or body_kind != "safe",
         )
 
     # A POST that has started may already be inside the network.  Abort affects
-    # the client response; it cannot prove the server never saw the bytes.
-    for index, (seq, work_state) in enumerate(state.network):
+    # the client response; it cannot prove the server never saw the bytes.  The
+    # real Hub accepts only a lexicographically newer (epoch, seq).  Mutation
+    # removes that guard and reproduces the old server-arrival-order overwrite.
+    for index, message in enumerate(state.network):
+        epoch, seq, work_state = message
         network = state.network[:index] + state.network[index + 1:]
-        yield f"network delivers seq{seq} {work_state}; Hub timestamp order makes it the latest write", replace(
+        if mutate or state.hub is None or (epoch, seq) > state.hub[:2]:
+            hub = message
+            outcome = "accepted by the Hub epoch/seq guard" if not mutate else "accepted because mutation removed the Hub guard"
+        else:
+            hub = state.hub
+            outcome = "silently ignored by the Hub epoch/seq guard"
+        yield f"network delivers epoch{epoch} seq{seq} {work_state}; {outcome}", replace(
             state,
             network=network,
-            delivered=state.delivered + ((seq, work_state),),
-            hub_state=work_state,
+            delivered=state.delivered + (message,),
+            hub=hub,
         )
 
     if state.inflight is not None:
         seq, work_state, aborted = state.inflight
-        delivered_seqs = {item[0] for item in state.delivered}
+        delivered_seqs = {item[1] for item in state.delivered}
         if seq in delivered_seqs:
             refresh_timer = None if work_state == "idle" else (seq, work_state, True)
             yield "in-flight POST completes successfully after Hub processing", replace(
@@ -289,8 +315,12 @@ def quiescent(state: LaneState) -> bool:
 def delivered_idle_is_never_overwritten_by_stale_working(state: LaneState) -> bool:
     if not state.idle_accepted or not quiescent(state):
         return True
-    idle_delivered = any(seq == state.idle_sequence and work_state == "idle" for seq, work_state in state.delivered)
-    return not (idle_delivered and state.hub_state == "working")
+    idle_delivered = any(
+        epoch == REPORTER_EPOCH and seq == state.idle_sequence and work_state == "idle"
+        for epoch, seq, work_state in state.delivered
+    )
+    hub_is_working = state.hub is not None and state.hub[2] == "working"
+    return not (idle_delivered and hub_is_working)
 
 
 def fmt(state: LaneState) -> str:
@@ -298,7 +328,7 @@ def fmt(state: LaneState) -> str:
         f"latest={state.latest}, idleAccepted={state.idle_accepted}, idleSequence={state.idle_sequence}, pending={state.pending}, "
         f"inflight={state.inflight}, retryTimer={state.retry_timer}, refreshTimer={state.refresh_timer}, "
         f"stopped={state.stopped}, posts={len(state.posts)}, network={state.network}, "
-        f"delivered={state.delivered}, hub={state.hub_state}, stalePost={state.stale_post_after_idle}, "
+        f"delivered={state.delivered}, hub={state.hub}, stalePost={state.stale_post_after_idle}, "
         f"sequenceRegression={state.sequence_regression}, plaintextBody={state.plaintext_body}"
     )
 
@@ -311,14 +341,14 @@ def run_checks(*, mutate: bool = False):
             "counterexample" if mutate else "proved",
         ),
         (
-            "every serialized POST body contains only the whitelisted work_state enum",
+            "every serialized POST body contains only the whitelisted work_state, seq and epoch fields",
             request_body_stays_whitelisted,
             "counterexample" if mutate else "proved",
         ),
         (
             "once explicit idle reaches Hub, a stale working request cannot be the final Hub state",
             delivered_idle_is_never_overwritten_by_stale_working,
-            "counterexample",
+            "counterexample" if mutate else "proved",
         ),
     ]
     out = []
