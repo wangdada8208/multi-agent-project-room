@@ -20,6 +20,53 @@ function renderWidth(widthPx: number) {
   return vi.spyOn(window, "innerWidth", "get").mockReturnValue(widthPx);
 }
 
+function appendInspectorMessage({ id, name, content, actor = "cloud" }: {
+  id: string;
+  name: string;
+  content: string;
+  actor?: "cloud" | "local";
+}) {
+  const stream = document.createElement("div");
+  stream.className = "wb-stream__inner";
+  const article = document.createElement("article");
+  article.className = `wb-message wb-message--${actor}`;
+  article.dataset.messageId = id;
+  const contentBox = document.createElement("div");
+  contentBox.className = "wb-message__content";
+  const header = document.createElement("header");
+  const strong = document.createElement("strong");
+  strong.textContent = name;
+  const time = document.createElement("time");
+  time.setAttribute("datetime", "2026-11-29T10:02:00Z");
+  header.append(strong, time);
+  const markdown = document.createElement("div");
+  markdown.className = "wb-markdown";
+  const paragraph = document.createElement("p");
+  paragraph.textContent = content;
+  markdown.append(paragraph);
+  contentBox.append(header, markdown);
+  article.append(contentBox);
+  stream.append(article);
+  document.body.append(stream);
+  return stream;
+}
+
+function appendComposerFixture() {
+  const wrap = document.createElement("div");
+  const input = document.createElement("textarea");
+  input.className = "wb-composer__input";
+  const handoff = document.createElement("button");
+  handoff.type = "button";
+  handoff.textContent = "交办";
+  handoff.addEventListener("click", () => handoff.setAttribute("aria-pressed", "true"));
+  const intent = document.createElement("div");
+  intent.className = "composer-intent";
+  intent.append(handoff);
+  wrap.append(input, intent);
+  document.body.append(wrap);
+  return { wrap, input, handoff };
+}
+
 it("uses the plain-language room information title on the mobile sheet", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const width = renderWidth(390);
@@ -146,6 +193,136 @@ it("peek answers what needs attention without logs and can escalate to focus or 
   } finally {
     act(() => root.unmount());
     host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+
+it("turns peek into an acceptance and replay bench with in-place review actions", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const stream = appendInspectorMessage({ id: "m-review", name: "Muse", content: "已经完成验收稿。细节已附在房间里。" });
+  const composer = appendComposerFixture();
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const passClick = vi.fn();
+  const checklist = document.createElement("section");
+  checklist.className = "wb-checklist-card";
+  checklist.innerHTML = `<button type="button" class="wb-checklist-card__summary" aria-expanded="true">验收清单</button>
+    <div class="wb-checklist-card__body"><ul><li class="wb-checklist-item wb-checklist-item--needs_review">
+      <div class="wb-checklist-item__main"><strong>写报告</strong><small>交给 Muse</small></div>
+      <div class="wb-checklist-item__actions"><button type="button" class="wb-checklist-item__action" aria-label="通过验收：写报告">通过验收</button></div>
+    </li></ul></div>`;
+  checklist.querySelector(".wb-checklist-item__action")?.addEventListener("click", passClick);
+  document.body.append(checklist);
+  const peek: InspectorPeekModel = {
+    ...emptyPeek,
+    assistantRows: [{ seatId: "seat-review", label: "Muse", workState: "needs_review", updatedAt: null }],
+  };
+
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={peek}
+      onTab={() => {}} onClose={() => {}} onChecklist={() => {}}><p>完整内容</p></RoomInspector>));
+
+    expect(host.textContent).toContain("助手状态 · 验收与回放");
+    expect(host.textContent).toContain("已经完成验收稿。");
+    const pass = [...host.querySelectorAll("button")].find((button) => button.textContent === "通过");
+    const sendBack = [...host.querySelectorAll("button")].find((button) => button.textContent === "打回补充");
+    expect(pass).toBeDefined();
+    expect(sendBack).toBeDefined();
+
+    act(() => pass?.click());
+    expect(passClick).toHaveBeenCalledOnce();
+
+    act(() => sendBack?.click());
+    expect(composer.input.value).toBe("@Muse ");
+    expect(composer.handoff.getAttribute("aria-pressed")).toBe("true");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    stream.remove();
+    composer.wrap.remove();
+    checklist.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("offers blocked assistants a direct replay jump and handoff takeover", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const stream = appendInspectorMessage({ id: "m-blocked", name: "Muse", content: "我卡在迁移脚本这里。" });
+  const composer = appendComposerFixture();
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const peek: InspectorPeekModel = {
+    ...emptyPeek,
+    assistantRows: [{ seatId: "seat-blocked", label: "Muse", workState: "blocked", updatedAt: null }],
+  };
+
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={peek}
+      onTab={() => {}} onClose={() => {}}><p>完整内容</p></RoomInspector>));
+
+    expect(host.textContent).toContain("我卡在迁移脚本这里。");
+    const locate = [...host.querySelectorAll("button")].find((button) => button.textContent === "定位到最后一条");
+    const takeover = [...host.querySelectorAll("button")].find((button) => button.textContent === "发指令接手");
+    expect(locate).toBeDefined();
+    expect(takeover).toBeDefined();
+
+    act(() => locate?.click());
+    const target = stream.querySelector('[data-message-id="m-blocked"]');
+    expect(target?.classList.contains("wb-search-hit")).toBe(true);
+
+    act(() => takeover?.click());
+    expect(composer.input.value).toBe("@Muse ");
+    expect(composer.handoff.getAttribute("aria-pressed")).toBe("true");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    stream.remove();
+    composer.wrap.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("keeps Level 1 summaries and write actions locked behind the encrypted-room zero-plaintext boundary", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const stream = appendInspectorMessage({ id: "m-secret", name: "Muse", content: "锁房态绝不能复述这句明文。" });
+  const composer = appendComposerFixture();
+  const badge = document.createElement("div");
+  badge.className = "wb-encryption__badge";
+  badge.textContent = "加密未解锁";
+  document.body.append(badge);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const peek: InspectorPeekModel = {
+    ...emptyPeek,
+    assistantRows: [{ seatId: "seat-review", label: "Muse", workState: "needs_review", updatedAt: null }],
+  };
+
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={peek}
+      onTab={() => {}} onClose={() => {}}><p>完整内容</p></RoomInspector>));
+
+    expect(host.textContent).toContain("解锁后查看助手成果摘要");
+    expect(host.textContent).not.toContain("锁房态绝不能复述");
+    for (const button of [...host.querySelectorAll("button")].filter((item) => ["通过", "打回补充"].includes(item.textContent ?? ""))) {
+      expect(button.disabled).toBe(true);
+    }
+    expect(composer.input.value).toBe("");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    stream.remove();
+    composer.wrap.remove();
+    badge.remove();
     width.mockRestore();
     vi.unstubAllGlobals();
   }

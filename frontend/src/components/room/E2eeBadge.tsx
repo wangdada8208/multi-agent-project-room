@@ -52,8 +52,16 @@ function useTactileLock(onLock: (() => void) | undefined, address: string | unde
   const [sealing, setSealing] = useState(false);
   const sealingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+  const onLockRef = useRef(onLock);
+  const addressRef = useRef(address);
+
+  useEffect(() => {
+    onLockRef.current = onLock;
+    addressRef.current = address;
+  }, [address, onLock]);
 
   const finishLock = useCallback(() => {
+    const wasSealing = sealingRef.current;
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -61,9 +69,10 @@ function useTactileLock(onLock: (() => void) | undefined, address: string | unde
     document.body.classList.remove(LOCKING_CLASS);
     sealingRef.current = false;
     setSealing(false);
-    onLock?.();
-    toast(lockToastMessage(address), "ok");
-  }, [address, onLock]);
+    if (!wasSealing) return;
+    onLockRef.current?.();
+    toast(lockToastMessage(addressRef.current), "ok");
+  }, []);
 
   const beginLock = useCallback(() => {
     if (!onLock || sealingRef.current) return;
@@ -77,10 +86,7 @@ function useTactileLock(onLock: (() => void) | undefined, address: string | unde
     timerRef.current = window.setTimeout(finishLock, LOCK_EXIT_MS);
   }, [finishLock, onLock]);
 
-  useEffect(() => () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    document.body.classList.remove(LOCKING_CLASS);
-  }, []);
+  useEffect(() => () => finishLock(), [finishLock]);
 
   return { beginLock, sealing };
 }
