@@ -68,3 +68,7 @@ The live driver now proves the exact Wave 15C unlock-help states before submit: 
 
 - Before any room exists, the zero-room `/home` must not render `.wb-home-status`; the cross-room strip is only for accounts with rooms (see feature 08 for the populated-strip assertions).
 - After the owner binding completes, the driver writes a long multi-line synthetic text into the real OS clipboard, focuses the composer, and sends a genuine Ctrl+V keystroke. The send control must leave the disabled `empty` state and reach `ready` within 500ms of the paste, with the textarea capped at its maximum height and internal scrolling. The proof uses `02-paste-send-ready.png` plus the measured activation time in the JSONL; a DOM-level `insertText` is not a paste and does not satisfy this assertion.
+
+## Wave 19B–24 cross-reference
+
+The encrypted acceptance checklist, chat-message **记为待办**, immediate-lock DOM clearing, deferred WASM prewarm, and 15-second bounded-recovery invariant are verified in feature 09 because they require the provisioned helper seat and composite network/state fixtures. This feature continues to own the basic unlock, encrypted history, Markdown, search, and Hub zero-plaintext boundaries.

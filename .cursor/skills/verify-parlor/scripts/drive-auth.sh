@@ -84,6 +84,13 @@ def capture(step, action, result, http=None):
 
 tab = new_tab(web)
 try:
+    activate_tab(tab)
+    wait_for_load()
+    # A repaired verification iteration may reuse the same Chromium profile after
+    # a partial earlier attempt. The auth journey itself owns a signed-out start.
+    js("localStorage.clear(); sessionStorage.clear()")
+    goto_url(web)
+    wait_for_load()
     for area in ("nav[aria-label='主导航']", "header", ".lp-final"):
         wait_for_load()
         selector = json.dumps(f"{area} a[href='/login?next=%2Fhome']")
@@ -119,9 +126,9 @@ try:
     at("/home")
     wait(lambda: node("heading", "房间"), "rooms heading after registration")
     response("/api/v1/auth/register", 200)
-    response("/api/v1/rooms", 200)
+    response("/api/v1/home-summary", 200)
     capture("registered", "Submit username registration", "Signed in and viewing rooms",
-            {"POST /api/v1/auth/register": 200, "GET /api/v1/rooms": 200})
+            {"POST /api/v1/auth/register": 200, "GET /api/v1/home-summary": 200})
 
     wait(lambda: js("Boolean(document.querySelector('summary[title=\"Parlor Verify\"]'))"), "account menu")
     js("document.querySelector('summary[title=\"Parlor Verify\"]').focus()")
@@ -152,9 +159,9 @@ try:
     wait_for_load()
     at("/home")
     wait(lambda: node("heading", "房间"), "rooms heading after reload")
-    response("/api/v1/rooms", 200)
+    response("/api/v1/home-summary", 200)
     capture("reload", "Reload the rooms page", "Session survives reload and rooms still load",
-            {"GET /api/v1/rooms": 200})
+            {"GET /api/v1/home-summary": 200})
     try:
         shot = cdp("Page.captureScreenshot", format="png", _response_timeout=5)
         (proof / "01-rooms.png").write_bytes(base64.b64decode(shot["data"]))

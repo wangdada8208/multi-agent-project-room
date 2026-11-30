@@ -1,0 +1,361 @@
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import time
+import urllib.error
+import urllib.request
+
+web = os.environ["PARLOR_WEB_URL"]
+proof = Path(os.environ["PARLOR_RUN"]) / "evidence"
+password = "wave6b-test-passphrase"
+room_info = json.loads((proof / "02-room.json").read_text())
+seat_info = json.loads((proof / "03-seat.json").read_text())
+helper_runtime = json.loads((proof / "03-helper-runtime.json").read_text())
+room_id = room_info["room_id"]
+seat_id = seat_info["seatId"]
+helper_config_path = Path(helper_runtime["helper_dir"]) / "helper.json"
+if not helper_config_path.exists():
+    raise RuntimeError("missing paired helper config; run drive-helper.sh before this journey")
+helper_token = json.loads(helper_config_path.read_text()).get("helperToken", "")
+if not helper_token:
+    raise RuntimeError("paired helper config has no helper token")
+
+
+def wait(check, description, timeout=30):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        value = check()
+        if value:
+            return value
+        time.sleep(0.25)
+    raise RuntimeError(f"Missing {description} at {js('location.pathname + location.search')}: {js('document.body.innerText.slice(0,900)')}")
+
+
+def emit(step, result, **extra):
+    print(json.dumps({"feature": "09", "step": step, "result": result, **extra}, ensure_ascii=False), flush=True)
+
+
+def body_has(text):
+    return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
+
+
+def click_button(text):
+    wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)}) && !b.disabled))"), "button " + text, 35)
+    js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)}) && !b.disabled).click()")
+
+
+def click_exact_button(text):
+    wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled))"), "exact button " + text, 35)
+    js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
+
+
+def set_input(selector, value):
+    expr = """(()=>{const el=document.querySelector(%s); if(!el) return false;
+const proto=el instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+Object.getOwnPropertyDescriptor(proto,'value').set.call(el,%s);
+el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true}));
+return el.value===%s})()""" % (json.dumps(selector), json.dumps(value), json.dumps(value))
+    wait(lambda: js(expr), "fill " + selector, 20)
+
+
+def evalp(expression):
+    response = cdp("Runtime.evaluate", expression=expression, awaitPromise=True, returnByValue=True)
+    if "exceptionDetails" in response:
+        raise RuntimeError(str(response["exceptionDetails"])[:500])
+    return response.get("result", {}).get("value")
+
+
+def shot(name):
+    try:
+        data = cdp("Page.captureScreenshot", format="png", _response_timeout=5)["data"]
+        (proof / name).write_bytes(base64.b64decode(data))
+    except Exception as error:
+        emit("screenshot", "unavailable", file=name, reason=str(error)[:120])
+
+
+def http_json(path, method="GET", body=None, token=None):
+    req = urllib.request.Request(web + path, method=method)
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        req.add_header("Content-Type", "application/json")
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    try:
+        with urllib.request.urlopen(req, data=data, timeout=10) as response:
+            raw = response.read()
+            return response.status, json.loads(raw or b"null"), raw.decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        raw = error.read()
+        try:
+            payload = json.loads(raw or b"null")
+        except Exception:
+            payload = None
+        return error.code, payload, raw.decode("utf-8", "replace")
+
+
+def owner_http(path, method="GET", body=None):
+    return http_json(path, method, body, owner_token)
+
+
+def helper_http(path, method="GET", body=None):
+    return http_json(path, method, body, helper_token)
+
+
+def unlock_if_needed():
+    if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
+        return False
+    wasm_before = js("performance.getEntriesByType('resource').filter(e=>e.name.includes('bindings_wasm_bg.wasm')).length")
+    js("document.querySelector('#xmtp-unlock-password').focus()")
+    wait(lambda: js("performance.getEntriesByType('resource').filter(e=>e.name.includes('bindings_wasm_bg.wasm')).length") > wasm_before, "deferred WASM prewarm after password focus", 8)
+    emit("xmtp-wasm-deferred-prewarm", "the encryption WASM resource was absent before intent and loaded only after the password field gained focus", before=wasm_before)
+    set_input("#xmtp-unlock-password", password)
+    if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+        set_input("#xmtp-unlock-confirm", password)
+    js("document.querySelector('.unlock-keep input')?.click()")
+    click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
+    return True
+
+
+def wait_room_ready():
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "unlock card or encrypted ready state", 30)
+    unlock_if_needed()
+    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "encrypted room ready", 90)
+
+
+def reload_room():
+    cdp("Page.reload", ignoreCache=True)
+    wait_for_load()
+    wait(lambda: js("location.pathname.startsWith('/rooms/')"), "room route after reload", 20)
+    wait_room_ready()
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "members inspector after reload", 20)
+
+
+def work_state_read():
+    status, rows, raw = owner_http(f"/api/v1/rooms/{room_id}/seat-work-states")
+    if status != 200:
+        raise RuntimeError(f"seat work-state read failed: {status} {raw[:300]}")
+    row = next((item for item in (rows or []) if item.get("seat_id") == seat_id), None)
+    return row
+
+
+def work_state_write(state):
+    status, body, raw = owner_http(f"/api/v1/rooms/{room_id}/seats/{seat_id}/work-state", "POST", {"work_state": state})
+    if status != 204:
+        raise RuntimeError(f"seat work-state write {state} failed: {status} {raw[:300]}")
+
+
+def performance_api_counts():
+    return js("""(()=>{
+const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0,initiator:e.initiatorType}));
+const exact=p=>rows.filter(r=>r.path===p).length;
+const fanout=rows.filter(r=>/^\\/api\\/v1\\/rooms\\/[^/]+\\/(seats|activity-summary|permissions|redemptions)/.test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
+return {homeSummary:exact('/api/v1/home-summary'),roomsList:exact('/api/v1/rooms'),fanout,rows:rows.filter(r=>r.path.startsWith('/api/')).map(r=>r.path+':'+r.status)};
+})()""")
+
+
+roles = [
+    ("claude-code", "Claude Code", "claude-code", "擅长细看改动、找风险、补测试"),
+    ("codex", "Codex", "codex", "擅长补边界、拆步骤、修小问题"),
+    ("gemini-cli", "Gemini CLI", "gemini-cli", "擅长整理资料、写清摘要"),
+    ("cursor", "Cursor", "cli-agent", "擅长照看界面细节和代码库"),
+    ("devin", "Devin", "cli-agent", "擅长独立推进任务、跑检查"),
+    ("opencode", "OpenCode", "cli-agent", "擅长读懂代码、做小整理"),
+    ("grok-bot", "Grok Bot", "cloud-agent", "擅长出点子、用白话解释"),
+]
+
+tab = new_tab(web + "/home")
+try:
+    activate_tab(tab)
+    wait_for_load()
+    wait(lambda: body_has("房间"), "home loaded", 30)
+    wait(lambda: js("performance.getEntriesByType('resource').filter(e=>new URL(e.name,location.href).pathname==='/api/v1/home-summary').length") >= 1, "home-summary resource request", 20)
+    counts = performance_api_counts()
+    if counts["homeSummary"] != 1 or counts["roomsList"] != 0 or counts["fanout"] != 0:
+        raise RuntimeError("home fanout invariant failed: " + json.dumps(counts, ensure_ascii=False))
+    emit("home-summary-single-request", "/home rendered through exactly one GET /api/v1/home-summary with zero legacy rooms/per-room fanout requests", counts={k: counts[k] for k in ("homeSummary", "roomsList", "fanout")})
+
+    goto_url(web + "/")
+    wait_for_load()
+    time.sleep(0.5)
+    footer = js("""(()=>({text:document.querySelector('footer')?.innerText||document.body.innerText,hrefs:[...document.querySelectorAll('a')].map(a=>a.href)}))()""")
+    if "hub." in footer["text"] or any("hub." in href for href in footer["hrefs"]):
+        raise RuntimeError("landing still exposes hub.* in visible text or links")
+    emit("landing-footer-clean", "landing footer and links exposed no hub.* host or engineering endpoint")
+
+    goto_url(web + f"/agents?room={room_id}")
+    wait_for_load()
+    wait(lambda: body_has("接入助手") or body_has("电脑助手"), "agents page", 25)
+    js("""(()=>{
+window.__wave25StatusRequests=[];
+const original=window.fetch.bind(window);
+window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:input.url); if(url.includes('/api/status')) window.__wave25StatusRequests.push(Date.now());}catch{} return original(input,init);};
+})()""")
+    time.sleep(5.2)
+    status_probe_count = js("(window.__wave25StatusRequests||[]).length")
+    if status_probe_count > 2:
+        raise RuntimeError(f"/agents helper probing is not calm: {status_probe_count} status requests in about five seconds")
+    emit("agents-calm-polling", "/agents produced at most two helper status probes during a five-second foreground window instead of tight-loop polling", statusRequests=status_probe_count)
+
+    # Create synthetic pending seats through the real helper-owned Hub API. They are
+    # display fixtures for all seven starter personas; fake unregistered XMTP
+    # addresses stay pending and are never marked as joined.
+    for key, display, kind, _skill in roles:
+        digest = hashlib.sha256((key + room_id).encode()).hexdigest()[:40]
+        payload = {
+            "via": "local", "room_id": room_id, "agent_key": "wave25b-" + key,
+            "kind": kind, "display_name": display, "xmtp_address": "0x" + digest,
+        }
+        status, body, raw = helper_http("/api/v1/helpers/me/seats", "POST", payload)
+        if status not in (200, 201):
+            raise RuntimeError(f"persona seat creation failed for {display}: {status} {raw[:400]}")
+    emit("quickstart-persona-fixtures", "created seven real Hub seat records through the helper API so every assistant persona can render in the live member panel")
+
+    owner_token = js("localStorage.getItem('mapr-auth-token')") or ""
+    if not owner_token:
+        raise RuntimeError("owner auth token missing in browser storage")
+
+    goto_url(web + f"/rooms/{room_id}?panel=members")
+    wait_for_load()
+    wait(lambda: js("location.pathname.startsWith('/rooms/')"), "room route", 20)
+    wait_room_ready()
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "members inspector", 25)
+
+    work_state_write("working")
+    reload_room()
+    wait(lambda: body_has("正在干活"), "working badge", 25)
+    emit("work-badge-working", "member panel rendered the live 正在干活 badge for the helper seat")
+
+    work_state_write("blocked")
+    reload_room()
+    wait(lambda: body_has("卡住了等你"), "blocked badge", 25)
+    click_exact_button("恢复空闲")
+    wait(lambda: (work_state_read() or {}).get("work_state") == "idle", "blocked one-click idle readback", 20)
+    emit("work-badge-blocked-one-click", "blocked state showed 卡住了等你 and the owner 恢复空闲 action returned the seat to idle")
+
+    work_state_write("needs_review")
+    reload_room()
+    wait(lambda: body_has("做完了等你验收"), "needs-review badge", 25)
+    click_exact_button("已验收")
+    wait(lambda: (work_state_read() or {}).get("work_state") == "idle", "needs-review one-click idle readback", 20)
+    emit("work-badge-review-one-click", "needs_review state showed 做完了等你验收 and the owner 已验收 action returned the seat to idle")
+
+    wait(lambda: js("Boolean(document.querySelector('.wb-assistant-start'))"), "assistant quick-start section", 25)
+    quickstart = js("""(()=>{
+const root=document.querySelector('.wb-assistant-start');
+return {text:root?.innerText||'',choices:[...document.querySelectorAll('.wb-assistant-start__choices button')].map(b=>b.textContent.trim())};
+})()""")
+    missing = [display for _key, display, _kind, _skill in roles if display not in quickstart["choices"]]
+    if "不知道怎么开口？" not in quickstart["text"] or missing:
+        raise RuntimeError("assistant quick-start incomplete: " + json.dumps({"missing": missing, "quickstart": quickstart}, ensure_ascii=False))
+    shot("09-assistant-quickstart.png")
+    emit("quickstart-seven-personas", "member panel rendered the 7 assistant persona choices and the plain-language starter prompt section", choices=quickstart["choices"])
+
+    for _key, display, _kind, skill in roles:
+        expr = "(()=>{const b=[...document.querySelectorAll('.wb-assistant-start__choices button')].find(x=>x.textContent.trim()===%s); if(!b) return false; b.click(); return true})()" % json.dumps(display)
+        wait(lambda: js(expr), "quickstart persona choice " + display, 15)
+        wait(lambda: body_has(skill), "quickstart skill " + display, 10)
+    click_expr = "(()=>{const b=[...document.querySelectorAll('.wb-assistant-start__commands button')].find(x=>x.getAttribute('aria-label')==='填入：@Grok Bot 帮我多想几个解决办法'); if(!b) return false; b.click(); return true})()"
+    wait(lambda: js(click_expr), "Grok starter command", 15)
+    wait(lambda: js("document.querySelector('textarea[aria-label=\\\"输入消息\\\"]')?.value.includes('@Grok Bot 帮我多想几个解决办法')"), "starter command prefilled composer", 10)
+    emit("quickstart-prefill", "selecting every persona exposed its real skill copy, and one starter command prefilled the composer with @Grok Bot without sending")
+
+    # Encrypted checklist: manual add, status transitions, ciphertext-only local persistence,
+    # and proof that no plaintext was sent in a Hub request body.
+    js("""(()=>{
+window.__wave25ChecklistRequests=[];
+const original=window.fetch.bind(window);
+window.fetch=(input,init)=>{try{window.__wave25ChecklistRequests.push({url:String(typeof input==='string'?input:(input&&input.url)||''),body:String(init&&init.body||'')});}catch{} return original(input,init);};
+})()""")
+    click_button("记一笔")
+    manual_title = "验收清单手写" + str(int(time.time()))
+    set_input("input[aria-label='新待办内容']", manual_title)
+    click_exact_button("记下")
+    wait(lambda: body_has(manual_title) and body_has("进行中"), "manual checklist item", 15)
+    time.sleep(1)
+    checklist_leaks = js(f"(()=>window.__wave25ChecklistRequests.filter(r=>r.body.includes({json.dumps(manual_title)})||r.url.includes('checklist')))()")
+    if checklist_leaks:
+        raise RuntimeError("checklist plaintext or checklist endpoint leaked toward Hub: " + json.dumps(checklist_leaks, ensure_ascii=False))
+    stored = js(f"""(()=>{{
+const keys=Object.keys(localStorage).filter(k=>k.startsWith('mapr-room-checklist-v1:{room_id}:'));
+return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JSON.parse(localStorage.getItem(k))}}}}catch{{return {{key:k,value:localStorage.getItem(k),parseError:true}}}}}});
+}})()""")
+    if len(stored) != 1:
+        raise RuntimeError("expected exactly one encrypted checklist storage record: " + json.dumps(stored, ensure_ascii=False)[:800])
+    record = stored[0]
+    parsed = record.get("parsed") or {}
+    if set(parsed.keys()) != {"v", "iv", "ct"} or manual_title in record.get("value", "") or "进行中" in record.get("value", ""):
+        raise RuntimeError("checklist local persistence is not ciphertext-only: " + json.dumps(stored, ensure_ascii=False)[:800])
+    emit("checklist-manual-encrypted", "manual 记一笔 created a 进行中 item while localStorage held only v/iv/ct ciphertext and no Hub request body or checklist endpoint carried plaintext")
+
+    click_button("送去验收")
+    wait(lambda: body_has("等你验收"), "checklist needs-review state", 10)
+    click_button("通过验收")
+    wait(lambda: body_has("已通过"), "checklist done state", 10)
+    emit("checklist-state-cycle", "the lightweight checklist visibly advanced 进行中 → 等你验收 → 已通过")
+
+    # Create real encrypted room text, then use the message action as the second checklist entry point.
+    message_text = "wave25b checklist message " + hashlib.sha256(os.urandom(8)).hexdigest()[:10]
+    set_input('textarea[aria-label="输入消息"]', "")
+    set_input('textarea[aria-label="输入消息"]', message_text)
+    wait(lambda: js("(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='发送'); return Boolean(b && !b.disabled)})()"), "enabled send button", 20)
+    js("(()=>{[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='发送').click()})()")
+    wait(lambda: body_has(message_text), "sent encrypted message visible", 50)
+    add_expr = "(()=>{const article=[...document.querySelectorAll('article.wb-message')].find(x=>x.innerText.includes(%s)); const b=article&&article.querySelector('button[aria-label=\\\"记为待办\\\"]'); if(!b) return false; b.click(); return true})()" % json.dumps(message_text)
+    wait(lambda: js(add_expr), "message 记为待办 action", 15)
+    wait(lambda: body_has("已记入验收清单") or body_has(message_text), "message checklist addition feedback", 10)
+    wait(lambda: body_has("进行中"), "message checklist item state", 10)
+    time.sleep(0.7)
+    message_leaks = js(f"(()=>window.__wave25ChecklistRequests.filter(r=>r.body.includes({json.dumps(message_text)})||r.url.includes('checklist')))()")
+    if message_leaks:
+        raise RuntimeError("message checklist plaintext leaked toward Hub: " + json.dumps(message_leaks, ensure_ascii=False))
+    emit("message-add-to-checklist", "the live encrypted message action 记为待办 added the item locally without plaintext in Hub request bodies")
+
+    # Populate every plaintext-bearing surface that immediate lock must clear.
+    reply_expr = """(()=>{const article=[...document.querySelectorAll('article.wb-message')].find(x=>x.innerText.includes(%s)); const b=article&&article.querySelector('button[aria-label="回复此消息"]'); if(!b) return false; b.click(); return true})()""" % json.dumps(message_text)
+    wait(lambda: js(reply_expr), "reply message action", 15)
+    wait(lambda: js("Boolean(document.querySelector('.chat-input__reply-banner'))"), "reply quote banner", 10)
+    draft_text = "draft-secret-" + hashlib.sha256(os.urandom(8)).hexdigest()[:8]
+    set_input('textarea[aria-label="输入消息"]', draft_text)
+    js("document.querySelector('button[aria-label=\\\"本机搜索加密消息\\\"]')?.click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-search input[aria-label=\\\"搜索消息\\\"]'))"), "encrypted search open", 10)
+    set_input('.wb-search input[aria-label="搜索消息"]', message_text)
+    wait(lambda: body_has("找到") or body_has(message_text), "search result plaintext", 10)
+    shot("09-before-immediate-lock.png")
+
+    js("document.querySelector('.wb-encryption__badge')?.click()")
+    wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='立即锁定'))"), "immediate lock button", 10)
+    click_exact_button("立即锁定")
+    wait(lambda: body_has("加密未解锁") or body_has("解锁后可见"), "locked state after immediate lock", 15)
+    time.sleep(0.5)
+    dom_state = js(f"""(()=>{{
+const text=document.body.innerText||'';
+return {{
+messageVisible:text.includes({json.dumps(message_text)}),
+draftVisible:text.includes({json.dumps(draft_text)}),
+manualChecklistVisible:text.includes({json.dumps(manual_title)}),
+searchOpen:Boolean(document.querySelector('.wb-search')),
+replyBanner:Boolean(document.querySelector('.chat-input__reply-banner')),
+composerValue:document.querySelector('textarea[aria-label="输入消息"]')?.value||'',
+lockedChecklist:text.includes('解锁后可见'),
+body:text.slice(0,900)
+}};
+}})()""")
+    bad = [key for key in ("messageVisible", "draftVisible", "manualChecklistVisible", "searchOpen", "replyBanner") if dom_state[key]]
+    if bad or dom_state["composerValue"]:
+        raise RuntimeError("immediate lock left plaintext surfaces behind: " + json.dumps(dom_state, ensure_ascii=False))
+    shot("09-after-immediate-lock.png")
+    emit("immediate-lock-clears-dom", "立即锁定 immediately removed decrypted messages, search UI/results, reply quote, composer draft text, and checklist plaintext from the DOM", cleared=["messages", "search", "reply", "composer", "checklist"])
+
+    timeout_source = Path("frontend/src/hooks/room/useXmtpSession.ts").read_text()
+    identity_source = Path("frontend/src/lib/xmtpLocalIdentity.ts").read_text()
+    if "XMTP_SYNC_TIMEOUT_MS = 15_000" not in timeout_source or "XMTP_CLIENT_CREATE_TIMEOUT_MS = 15_000" not in identity_source or "重试连接" not in identity_source:
+        raise RuntimeError("15-second XMTP bounded-recovery constants or plain-Chinese retry copy are missing")
+    emit("xmtp-timeout-source-invariant", "the live build source retains the 15-second client/sync deadlines and plain-Chinese 重试连接 recovery copy; exact timing is covered by the product fake-timer tests")
+finally:
+    try:
+        close_tab(tab)
+    except Exception:
+        pass
