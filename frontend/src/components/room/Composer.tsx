@@ -9,7 +9,21 @@ import {
   setDraftSessionKeyMaterial,
 } from "../../lib/encryptedDrafts";
 import { filterMentionCandidates, parseMentionQuery, type MentionCandidate } from "../../lib/domain/mentions";
-import { MentionPicker, mentionOptionId } from "./MentionPicker";
+import {
+  extractComposerCommand,
+  filterComposerCommandActions,
+  isStandaloneComposerCommand,
+  parseComposerActionQuery,
+  removeComposerCommandLine,
+  serializeComposerSubmission,
+  type ComposerCommandAction,
+  type ComposerCommandMatch,
+  type ComposerIntent,
+  type RecipientRef,
+} from "../../lib/domain/composerCommands";
+import { MentionPicker, mentionOptionId, recipientRefFromMentionCandidate } from "./MentionPicker";
+import { ComposerCommandMenu, composerCommandOptionId } from "./ComposerCommandMenu";
+import "./Composer.css";
 
 export interface ReplyTargetInfo {
   id: string;
@@ -68,6 +82,10 @@ export async function attemptSend(input: {
   }
 }
 
+function removeTextRange(text: string, start: number, end: number): string {
+  return text.slice(0, start) + text.slice(end);
+}
+
 export function Composer({
   disabled,
   onlineAgents,
@@ -84,6 +102,8 @@ export function Composer({
 }: ChatInputProps) {
   const [inputState, setInputState] = useState<InputState>(EMPTY_INPUT);
   const { text, cursor } = inputState;
+  const [intent, setIntent] = useState<ComposerIntent>("chat");
+  const [recipients, setRecipients] = useState<RecipientRef[]>([]);
   const [sending, setSending] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -91,16 +111,23 @@ export function Composer({
   const draftEpochRef = useRef(0);
   const sendInFlight = useRef(false);
   const pickerId = useId();
+  const commandMenuId = useId();
   const [dismissed, setDismissed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [commandDismissed, setCommandDismissed] = useState(false);
+  const [commandActiveIndex, setCommandActiveIndex] = useState(0);
   const roomKey = roomId ?? "";
   const [previousRoomKey, setPreviousRoomKey] = useState(roomKey);
 
   if (previousRoomKey !== roomKey) {
     setPreviousRoomKey(roomKey);
     setInputState(EMPTY_INPUT);
+    setRecipients([]);
+    setIntent("chat");
     setDismissed(false);
     setActiveIndex(0);
+    setCommandDismissed(false);
+    setCommandActiveIndex(0);
     setSendFailed(false);
   }
 
@@ -115,6 +142,11 @@ export function Composer({
   const active = selectable[activeIndex % (selectable.length || 1)];
   const hasPicker = matches.length > 0 && !disabled;
 
+  const actionQuery = commandDismissed ? null : parseComposerActionQuery(text, cursor);
+  const commandMatches = actionQuery ? filterComposerCommandActions(actionQuery.query) : [];
+  const activeCommand = commandMatches[commandActiveIndex % (commandMatches.length || 1)];
+  const hasCommandMenu = Boolean(actionQuery && commandMatches.length > 0 && !disabled);
+
   useEffect(() => {
     if (!prefill) return;
     draftEpochRef.current += 1;
@@ -123,6 +155,7 @@ export function Composer({
       return { text: next, cursor: next.length };
     });
     setDismissed(true);
+    setCommandDismissed(true);
     inputRef.current?.focus();
   }, [prefill]);
 
@@ -143,6 +176,7 @@ export function Composer({
         if (!cancelled && epoch === draftEpochRef.current && draft) {
           setInputState((previous) => previous.text ? previous : { text: draft, cursor: draft.length });
           setDismissed(true);
+          setCommandDismissed(true);
         }
       })
       .catch(() => {})
@@ -181,6 +215,8 @@ export function Composer({
     ));
     setActiveIndex(0);
     setDismissed(false);
+    setCommandActiveIndex(0);
+    setCommandDismissed(false);
   };
 
   const syncInputElement = (element: HTMLTextAreaElement) => {
@@ -200,13 +236,19 @@ export function Composer({
     requestAnimationFrame(() => inputRef.current?.setSelectionRange(position, position));
   };
 
+  const addRecipient = (recipient: RecipientRef) => {
+    setRecipients((previous) => (
+      previous.some((item) => item.key === recipient.key) ? previous : [...previous, recipient]
+    ));
+  };
+
   const choose = (item: MentionCandidate) => {
     if (!mention || item.disabled) return;
-    const token = `@${item.name} `;
-    const end = mention.start + token.length;
-    updateText(text.slice(0, mention.start) + token + text.slice(mention.end), end);
+    addRecipient(recipientRefFromMentionCandidate(item));
+    const next = removeTextRange(text, mention.start, mention.end);
+    updateText(next, mention.start);
     setDismissed(true);
-    focusAt(end);
+    focusAt(mention.start);
   };
 
   const openMentions = () => {
@@ -224,27 +266,111 @@ export function Composer({
 
   const insertMention = (name: string) => {
     draftEpochRef.current += 1;
-    setInputState((previous) => {
-      const token = `@${name}`;
-      if (previous.text.includes(token)) return previous;
-      const prefix = `${token} `;
-      const next = previous.text.trim() ? `${prefix}${previous.text}` : prefix;
-      return { text: next, cursor: prefix.length };
-    });
+    addRecipient({ key: `quick:${name}`, label: name, kind: "assistant" });
     inputRef.current?.focus();
+  };
+
+  const removeRecipient = (key: string) => {
+    setRecipients((previous) => previous.filter((recipient) => recipient.key !== key));
+    inputRef.current?.focus();
+  };
+
+  const cleanupCommandInput = (input: {
+    original: string;
+    start: number;
+    end: number;
+    match?: ComposerCommandMatch;
+  }) => {
+    setInputState((previous) => {
+      if (previous.text !== input.original) return previous;
+      const remaining = input.match
+        ? removeComposerCommandLine(input.original, input.match)
+        : removeTextRange(input.original, input.start, input.end);
+      return { text: remaining, cursor: Math.min(input.start, remaining.length) };
+    });
+    setCommandDismissed(true);
+    focusAt(input.start);
+  };
+
+  const runLocalCommand = (input: {
+    commandText: string;
+    clearDraft: boolean;
+    cleanup: () => void;
+  }) => {
+    if (disabled || sendInFlight.current) return;
+    sendInFlight.current = true;
+    setSending(true);
+    setSendFailed(false);
+    void attemptSend({ text: input.commandText, onSend: (content) => onSend(content, "human") })
+      .then((result) => {
+        if (result === "sent") {
+          draftEpochRef.current += 1;
+          input.cleanup();
+          if (input.clearDraft && roomId && identityAddress) clearEncryptedDraft({ roomId, identityAddress });
+        } else if (result === "failed") {
+          setSendFailed(true);
+        }
+      })
+      .finally(() => { sendInFlight.current = false; setSending(false); });
+  };
+
+  const chooseCommand = (action: ComposerCommandAction) => {
+    if (!actionQuery) return;
+    const replacement = action.insertText;
+    const replaced = text.slice(0, actionQuery.start) + replacement + text.slice(actionQuery.end);
+    const caret = actionQuery.start + replacement.length;
+    updateText(replaced, caret);
+    setCommandDismissed(true);
+    focusAt(caret);
+    if (action.id === "checklist" || action.id === "search") return;
+
+    const end = actionQuery.start + replacement.length;
+    const cleanup = () => cleanupCommandInput({ original: replaced, start: actionQuery.start, end });
+    if (action.id === "handoff") {
+      setIntent("handoff");
+      cleanup();
+      return;
+    }
+    const standalone = !replaced.slice(0, actionQuery.start).trim() && !replaced.slice(end).trim();
+    runLocalCommand({ commandText: replacement, clearDraft: standalone, cleanup });
   };
 
   const submit = () => {
     const visibleText = inputRef.current?.value ?? text;
     if (!visibleText.trim() || disabled || sendInFlight.current) return;
+
+    const commandMatch = extractComposerCommand(visibleText);
+    if (commandMatch) {
+      const commandText = visibleText.slice(commandMatch.start, commandMatch.end);
+      const cleanup = () => cleanupCommandInput({
+        original: visibleText,
+        start: commandMatch.start,
+        end: commandMatch.end,
+        match: commandMatch,
+      });
+      if (commandMatch.command.type === "intent.handoff") {
+        setIntent("handoff");
+        cleanup();
+        return;
+      }
+      runLocalCommand({
+        commandText,
+        clearDraft: isStandaloneComposerCommand(visibleText, commandMatch),
+        cleanup,
+      });
+      return;
+    }
+
     sendInFlight.current = true;
     setSending(true);
     setSendFailed(false);
-    void attemptSend({ text: visibleText, onSend: (content) => onSend(content, "human") })
+    const serialized = serializeComposerSubmission({ text: visibleText.trim(), intent, recipients });
+    void attemptSend({ text: serialized, onSend: (content) => onSend(content, "human") })
       .then((result) => {
         if (result === "sent") {
           draftEpochRef.current += 1;
           setInputState(EMPTY_INPUT);
+          setRecipients([]);
           if (roomId && identityAddress) {
             clearEncryptedDraft({ roomId, identityAddress });
           }
@@ -256,23 +382,52 @@ export function Composer({
   };
 
   const sendState = sending ? "sending" : text.trim() ? "ready" : "empty";
+  const controls = [
+    hasCommandMenu ? commandMenuId : "",
+    hasPicker ? pickerId : "",
+  ].filter(Boolean).join(" ") || undefined;
+  const activeDescendant = hasCommandMenu && activeCommand
+    ? composerCommandOptionId(commandMenuId, activeCommand.id)
+    : hasPicker && active
+      ? mentionOptionId(pickerId, active.id)
+      : undefined;
+  const exactCommand = extractComposerCommand(text);
+  const exactStandaloneCommand = exactCommand && isStandaloneComposerCommand(text, exactCommand);
 
   return (
     <div className="wb-composer-wrap">
-      {replyTarget && (
-        <div className="chat-input__reply-banner">
-          <span className="chat-input__reply-text">
-            回复 {replyTarget.senderName}：{replyTarget.excerpt}
-          </span>
-          <button
-            type="button"
-            className="icon-btn chat-input__reply-cancel"
-            onClick={onCancelReply}
-            title="取消回复"
-            aria-label="取消回复"
-          >
-            <X size={13} strokeWidth={2} />
-          </button>
+      {(recipients.length > 0 || replyTarget) && (
+        <div className="composer-pills" aria-label="这条消息的上下文">
+          {recipients.map((recipient) => (
+            <span className="composer-pill" key={recipient.key}>
+              <span className="composer-pill__label">给 {recipient.label}</span>
+              <button
+                type="button"
+                className="composer-pill__remove"
+                onClick={() => removeRecipient(recipient.key)}
+                aria-label={`不再发给 ${recipient.label}`}
+                disabled={disabled}
+              >
+                <X size={12} strokeWidth={2} />
+              </button>
+            </span>
+          ))}
+          {replyTarget && (
+            <div className="chat-input__reply-banner composer-pill composer-pill--reply">
+              <span className="chat-input__reply-text composer-pill__label">
+                回复 {replyTarget.senderName}：{replyTarget.excerpt}
+              </span>
+              <button
+                type="button"
+                className="icon-btn chat-input__reply-cancel composer-pill__remove"
+                onClick={onCancelReply}
+                title="取消回复"
+                aria-label="取消回复"
+              >
+                <X size={13} strokeWidth={2} />
+              </button>
+            </div>
+          )}
         </div>
       )}
       {sendFailed && (
@@ -324,15 +479,19 @@ export function Composer({
         </div>
       )}
 
-      <div className="wb-composer">
+      <div className={`wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}>
+        {hasCommandMenu && (
+          <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
+        )}
         {hasPicker && <MentionPicker id={pickerId} items={matches} activeId={active?.id} onChoose={choose} />}
         <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
         <textarea
           ref={inputRef}
           className="wb-composer__input"
           aria-label="输入消息"
-          aria-controls={hasPicker ? pickerId : undefined}
-          aria-activedescendant={hasPicker && active ? mentionOptionId(pickerId, active.id) : undefined}
+          aria-controls={controls}
+          aria-activedescendant={activeDescendant}
+          aria-keyshortcuts="Shift+Tab"
           rows={1}
           value={text}
           onInput={(event) => syncInputElement(event.currentTarget)}
@@ -346,9 +505,39 @@ export function Composer({
             const selection = event.currentTarget.selectionStart;
             setInputState((previous) => previous.cursor === selection ? previous : { ...previous, cursor: selection });
           }}
-          onBlur={() => setDismissed(true)}
+          onBlur={() => {
+            setDismissed(true);
+            setCommandDismissed(true);
+          }}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (e.key === "Tab" && e.shiftKey) {
+              e.preventDefault();
+              setIntent((current) => current === "chat" ? "handoff" : "chat");
+              return;
+            }
+            if (hasCommandMenu && e.key === "Escape") {
+              e.preventDefault();
+              setCommandDismissed(true);
+              return;
+            }
+            if (hasCommandMenu && commandMatches.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+              e.preventDefault();
+              const direction = e.key === "ArrowDown" ? 1 : -1;
+              setCommandActiveIndex((commandActiveIndex + direction + commandMatches.length) % commandMatches.length);
+              return;
+            }
+            if (hasCommandMenu && e.key === "Enter" && exactStandaloneCommand) {
+              e.preventDefault();
+              setCommandDismissed(true);
+              submit();
+              return;
+            }
+            if (hasCommandMenu && !e.shiftKey && (e.key === "Enter" || e.key === "Tab")) {
+              if (activeCommand) { e.preventDefault(); chooseCommand(activeCommand); }
+              else if (e.key === "Enter") e.preventDefault();
+              return;
+            }
             if (hasPicker && e.key === "Escape") {
               e.preventDefault();
               setDismissed(true);
@@ -365,27 +554,50 @@ export function Composer({
               else if (e.key === "Enter") e.preventDefault();
               return;
             }
+            if (
+              e.key === "Backspace"
+              && recipients.length > 0
+              && e.currentTarget.selectionStart === 0
+              && e.currentTarget.selectionEnd === 0
+            ) {
+              e.preventDefault();
+              setRecipients((previous) => previous.slice(0, -1));
+              return;
+            }
             if (isSubmitKeyDown(e)) {
               e.preventDefault();
               submit();
             }
           }}
-          placeholder={disabled ? "等待加密连接就绪…" : "发消息，输入 @ 呼叫助手…"}
+          placeholder={disabled
+            ? "等待加密连接就绪…"
+            : intent === "handoff"
+              ? "说清要助手做成什么样…"
+              : "发消息，输入 @ 呼叫助手；输入 / 打开动作…"}
           disabled={disabled}
         />
         <div className="wb-composer__bar">
           <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
+          <div className="composer-intent" role="group" aria-label="选择发送方式">
+            <button type="button" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
+            <button type="button" aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
+          </div>
+          <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
           <span>{encrypted && <><LockKeyhole size={12} />端到端加密 · </>}<kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
           <button
             type="button"
-            className={`wb-send wb-send--${sendState}`}
+            className={`wb-send wb-send--${sendState}${intent === "handoff" ? " wb-send--handoff" : ""}`}
             data-state={sendState}
-            aria-label={sending ? "发送中" : "发送"}
+            aria-label={sending ? "发送中" : intent === "handoff" ? "交办" : "发送"}
             aria-busy={sending || undefined}
             onClick={submit}
             disabled={disabled || sending || !text.trim()}
           >
-            {sending ? <LoaderCircle size={15} strokeWidth={2.2} className="wb-send__spinner wb-spin" /> : <ArrowUp size={15} strokeWidth={2.2} />}
+            {sending
+              ? <LoaderCircle size={15} strokeWidth={2.2} className="wb-send__spinner wb-spin" />
+              : intent === "handoff"
+                ? <span className="wb-send__label">交办</span>
+                : <ArrowUp size={15} strokeWidth={2.2} />}
           </button>
         </div>
       </div>

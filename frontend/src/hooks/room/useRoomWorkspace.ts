@@ -14,8 +14,10 @@ import { useMessageSearch } from "./useMessageSearch";
 import { usePendingRequests } from "./usePendingRequests";
 import { useRoomRequestDecisions } from "./useRoomRequestDecisions";
 import { useSeatActions } from "./useSeatActions";
+import { useRoomChecklist } from "./useRoomChecklist";
 import { deriveDisplayMessages } from "../../lib/domain/displayMessages";
 import { mentionCandidatesFrom } from "../../lib/domain/mentions";
+import { extractComposerCommand, isStandaloneComposerCommand, type ComposerCommand } from "../../lib/domain/composerCommands";
 import { roomTemplateKey } from "../../lib/roomTemplate";
 import { roomStatusView } from "../../lib/domain/roomStatusView";
 import { fetchMessages, fetchAgents, fetchTasks, fetchTemplates } from "../../lib/api";
@@ -25,6 +27,25 @@ import { useAuthStore } from "../../stores/authStore";
 import { useChatStore } from "../../stores/chatStore";
 import type { SenderType } from "../../types/chat";
 import type { ReplyTargetInfo } from "../../components/room/Composer";
+import { toast } from "../../components/ui/Toast";
+
+export type RoomCommandEventDetail =
+  | { type: "room.lock" }
+  | { type: "room.search"; query?: string }
+  | { type: "room.invite" };
+
+function parseRoomCommandEventDetail(detail: unknown): RoomCommandEventDetail | null {
+  if (!detail || typeof detail !== "object") return null;
+  const candidate = detail as { type?: unknown; query?: unknown };
+  if (candidate.type === "room.lock") return { type: "room.lock" };
+  if (candidate.type === "room.invite") return { type: "room.invite" };
+  if (candidate.type === "room.search") {
+    return typeof candidate.query === "string" && candidate.query.trim()
+      ? { type: "room.search", query: candidate.query.trim() }
+      : { type: "room.search" };
+  }
+  return null;
+}
 
 const emptySeats: HubSeatView[] = [];
 
@@ -35,6 +56,7 @@ export function useRoomWorkspace(roomId: string) {
   const inviteAcceptError = invite.kind === "acceptFailed" ? invite.message : null;
   const roomReadyForQueries = Boolean(roomId) && !inviteAccepting;
   const user = useAuthStore((state) => state.user);
+  const authToken = useAuthStore((state) => state.token);
   const { roomQuery, permissionsQuery, roomSeatsQuery, myRoomRole, roomError, isObserver, pendingApproval } =
     useRoomData(roomId, user?.id, roomReadyForQueries);
   const room = roomQuery.data;
@@ -75,12 +97,37 @@ export function useRoomWorkspace(roomId: string) {
     }, { replace: true });
     if (refresh) void refetchPermissions();
   }, [setSearchParams, refetchPermissions]);
+  const openInvitePanel = useCallback(() => {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set("panel", "invite");
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
   const retryInvite = useInviteRedemption({
     invite, urlToken: inviteTokenFromUrl, address: myXmtpAddress, dispatch: dispatchInvite, finish: finishInvite,
   });
   const xmtpConnected = session.kind === "ready";
   const xmtpConnecting = session.kind === "connecting";
   const xmtpLoading = isEncrypted && (session.kind === "locked" || xmtpConnecting);
+
+  const unlockedChecklistIdentity = isEncrypted
+    ? myXmtpAddress
+      || permissionsQuery.data?.members?.find((member) => member.user_id === user?.id)?.xmtp_address
+      || null
+    : null;
+  const [rememberedChecklistIdentity, setRememberedChecklistIdentity] = useState<string | null>(null);
+  useEffect(() => {
+    if (unlockedChecklistIdentity) setRememberedChecklistIdentity(unlockedChecklistIdentity);
+  }, [unlockedChecklistIdentity]);
+  const checklistIdentity = isEncrypted
+    ? draftKeyMaterial ? unlockedChecklistIdentity : rememberedChecklistIdentity
+    : user?.id ?? null;
+  const checklist = useRoomChecklist({
+    roomId,
+    identityAddress: checklistIdentity,
+    keyMaterial: isEncrypted ? draftKeyMaterial : authToken,
+  });
 
   const storedMessages = useChatStore((state) => state.messages);
   const setMessages = useChatStore((state) => state.setMessages);
@@ -218,8 +265,74 @@ export function useRoomWorkspace(roomId: string) {
       rawMessages: rawXmtpMessages, displayById: displayMessageById,
     });
 
+  const lock = useCallback(() => {
+    clearXmtpMessages();
+    setReplyTarget(null);
+    search.closeSearch();
+    lockXmtpSession();
+  }, [clearXmtpMessages, lockXmtpSession, search]);
+
+  const openRoomSearch = useCallback((query?: string) => {
+    if (isEncrypted && !xmtpPlaintextVisible) return;
+    search.setSearchQuery(query ?? "");
+    search.setShowSearch(true);
+  }, [isEncrypted, xmtpPlaintextVisible, search]);
+
+  const focusChecklistEntry = useCallback(() => {
+    window.setTimeout(() => {
+      const add = document.querySelector<HTMLButtonElement>(".wb-checklist-card__add");
+      if (add) {
+        add.click();
+        return;
+      }
+      document.querySelector<HTMLInputElement>('input[aria-label="新待办内容"]')?.focus();
+    }, 0);
+  }, []);
+
+  const runRoomCommand = useCallback((command: Exclude<ComposerCommand, { type: "send" }>): boolean => {
+    switch (command.type) {
+      case "checklist.add": {
+        if (!command.title) {
+          focusChecklistEntry();
+          return true;
+        }
+        const added = checklist.addItem({
+          title: command.title,
+          assigneeLabel: command.assignee ?? user?.display_name ?? user?.username ?? "我",
+        });
+        toast(added ? "已记入验收清单。" : "清单还没有准备好，请稍后再试。", added ? "ok" : "danger");
+        return true;
+      }
+      case "room.search":
+        openRoomSearch(command.query);
+        return true;
+      case "room.invite":
+        openInvitePanel();
+        return true;
+      case "room.lock":
+        lock();
+        toast("已上锁。这台设备上的聊天内容已清空。", "ok");
+        return true;
+      case "intent.handoff":
+        return true;
+    }
+  }, [checklist, user, focusChecklistEntry, openRoomSearch, openInvitePanel, lock]);
+
+  useEffect(() => {
+    const listener = (event: Event) => {
+      const detail = parseRoomCommandEventDetail((event as CustomEvent<unknown>).detail);
+      if (detail) runRoomCommand(detail);
+    };
+    window.addEventListener("parlor:room-command", listener);
+    return () => window.removeEventListener("parlor:room-command", listener);
+  }, [runRoomCommand]);
+
   const canSendNow = !isObserver && (isEncrypted ? xmtpConnected : connectionStatus === "open");
   const handleSend = (content: string, senderType: SenderType = "human") => {
+    const commandMatch = extractComposerCommand(content);
+    if (commandMatch && isStandaloneComposerCommand(content, commandMatch)) {
+      return runRoomCommand(commandMatch.command);
+    }
     if (!room || !canSendNow) return false;
     track("message_send", roomId, { sender_type: senderType });
     const target = isEncrypted ? replyTarget : null;
@@ -253,18 +366,13 @@ export function useRoomWorkspace(roomId: string) {
     void refetchSeats();
     void localSeatsQuery.refetch();
   });
-  const lock = useCallback(() => {
-    clearXmtpMessages();
-    setReplyTarget(null);
-    search.closeSearch();
-    lockXmtpSession();
-  }, [clearXmtpMessages, lockXmtpSession, search]);
 
   return {
     room, user, template, isEncrypted, roomError, roomLoaded: roomQuery.isSuccess, isObserver, myRoomRole, permissionsQuery, roomQuery, pendingApproval,
     invite, inviteAccepting, inviteAcceptError, retryInvite, session, xmtpClient, setUnlockedKey, lock, reconnect,
     myXmtpAddress, draftKeyMaterial, bindingGroup, handleQuickBindGroup, seats, participants, tasks,
     search, displayMessages, displayMessageById, statusView, candidates, onlineAgentNames, starterChips, xmtpPlaintextVisible,
+    checklist, openRoomSearch, openInvitePanel, runRoomCommand,
     notifEnabled, toggleNotifications,
     requests, pending: pendingRequests.requests, seatActions, replyTarget, setReplyTarget, handleSend, canSendNow,
     messagesQuery, showCrashBanner, crashedLocalSeats, localSeats, guardedLocalSeats, dismissCrash: () => setDismissedCrashKey(crashKey),

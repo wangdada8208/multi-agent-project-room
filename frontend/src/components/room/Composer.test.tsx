@@ -368,3 +368,157 @@ describe("Composer input synchronization", () => {
     }
   });
 });
+
+describe("Composer 2.0 pills intents and actions", () => {
+  function key(input: HTMLTextAreaElement, name: string, init: KeyboardEventInit = {}) {
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init }));
+  }
+
+  function renderComposer(send = vi.fn(() => true)) {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => root.render(<Composer disabled={false} onlineAgents={[]} candidates={[
+      { id: "muse", name: "Muse", actor: "cloud", disabled: false },
+      { id: "lin", name: "林溪", actor: "human", disabled: false },
+    ]} onSend={send} />));
+    const input = host.querySelector<HTMLTextAreaElement>("textarea");
+    if (!input) throw new Error("Missing composer textarea");
+    return { host, root, input, send };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("turns selected mentions into removable pills and serializes them as mention prefixes", async () => {
+    const { host, root, input, send } = renderComposer();
+    try {
+      typeText(input, "@");
+      act(() => key(input, "Enter"));
+      expect(input.value).toBe("");
+      expect(host.textContent).toContain("给 Muse");
+
+      typeText(input, "@林");
+      act(() => key(input, "Enter"));
+      expect(host.textContent).toContain("给 林溪");
+
+      act(() => key(input, "Backspace"));
+      expect(host.textContent).not.toContain("给 林溪");
+      const remove = [...host.querySelectorAll<HTMLButtonElement>("button")]
+        .find((button) => button.getAttribute("aria-label") === "不再发给 Muse");
+      act(() => remove?.click());
+      expect(host.textContent).not.toContain("给 Muse");
+
+      typeText(input, "@");
+      act(() => key(input, "Enter"));
+      typeText(input, "请整理成结果");
+      await act(async () => key(input, "Enter"));
+      expect(send).toHaveBeenLastCalledWith("@Muse 请整理成结果", "human");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("toggles chat and handoff with Shift+Tab and sends plain Chinese handoff framing", async () => {
+    const { host, root, input, send } = renderComposer();
+    try {
+      expect(input.placeholder).toContain("发消息");
+      act(() => key(input, "Tab", { shiftKey: true }));
+      expect(input.placeholder).toBe("说清要助手做成什么样…");
+      expect(host.textContent).toContain("当前是交办方式");
+      expect(host.querySelector('button[aria-label="交办"]')).not.toBeNull();
+
+      typeText(input, "请把这三项整理成今天能验收的结果");
+      await act(async () => key(input, "Enter"));
+      expect(send).toHaveBeenCalledWith(
+        "【交办】请把这三项整理成今天能验收的结果。\n完成后请告诉我：做成了什么、还需要我决定什么、下一步是什么。",
+        "human",
+      );
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("opens the plain-Chinese action menu on slash and supports arrows Enter and Escape", async () => {
+    const { host, root, input, send } = renderComposer();
+    try {
+      typeText(input, "/");
+      expect(host.querySelector(".composer-command-menu")?.textContent).toContain("记为待办");
+      expect(host.querySelector(".composer-command-menu")?.textContent).toContain("切换交办模式");
+
+      act(() => key(input, "ArrowDown"));
+      act(() => key(input, "Enter"));
+      expect(input.value).toBe("/搜索 ");
+      expect(host.querySelector(".composer-command-menu")).toBeNull();
+
+      typeText(input, "/");
+      act(() => key(input, "Escape"));
+      expect(host.querySelector(".composer-command-menu")).toBeNull();
+
+      typeText(input, "/");
+      act(() => key(input, "ArrowDown"));
+      act(() => key(input, "ArrowDown"));
+      act(() => key(input, "ArrowDown"));
+      await act(async () => key(input, "Enter"));
+      expect(send).toHaveBeenCalledWith("/锁定", "human");
+      expect(input.value).toBe("");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("passes exact slash actions through and never eats unknown slash text", async () => {
+    const { host, root, input, send } = renderComposer();
+    try {
+      typeText(input, "/待办 确认价格");
+      await act(async () => key(input, "Enter"));
+      expect(send).toHaveBeenCalledWith("/待办 确认价格", "human");
+      expect(input.value).toBe("");
+
+      typeText(input, "/foo 不要丢");
+      await act(async () => key(input, "Enter"));
+      expect(send).toHaveBeenCalledWith("/foo 不要丢", "human");
+
+      typeText(input, "请看 https://example.com/a/b 和 2026/11/30");
+      await act(async () => key(input, "Enter"));
+      expect(send).toHaveBeenCalledWith("请看 https://example.com/a/b 和 2026/11/30", "human");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("switches into handoff mode when the exact handoff action is typed", async () => {
+    const { host, root, input, send } = renderComposer();
+    try {
+      typeText(input, "/交办");
+      await act(async () => key(input, "Enter"));
+      expect(send).not.toHaveBeenCalled();
+      expect(input.value).toBe("");
+      expect(input.placeholder).toBe("说清要助手做成什么样…");
+      expect(host.textContent).toContain("当前是交办方式");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("executes a command on a later line without swallowing the rest of the draft", async () => {
+    const { host, root, input, send } = renderComposer();
+    try {
+      typeText(input, "前面要保留\n/搜索 价格\n后面也要保留");
+      await act(async () => key(input, "Enter"));
+      expect(send).toHaveBeenCalledWith("/搜索 价格", "human");
+      expect(input.value).toBe("前面要保留\n后面也要保留");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+});

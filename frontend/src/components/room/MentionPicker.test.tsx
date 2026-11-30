@@ -28,7 +28,7 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
       trigger?.click();
     });
     expect(input.value).toBe("@");
-    expect([...host.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "人类"]);
+    expect([...host.querySelectorAll('.wb-mentions [role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "人类"]);
     expect(host.querySelector('[role="option"][disabled]')?.textContent).toContain("已暂停");
     for (const jargon of ["Agent", "XMTP", "MCP", "Hub", "scope", "0x"]) {
       expect(host.textContent).not.toContain(jargon);
@@ -38,12 +38,19 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
     expect(send).not.toHaveBeenCalled();
     act(() => { key(input, "ArrowDown"); });
     act(() => { key(input, "Tab"); });
-    expect(input.value).toBe("@林溪 ");
+    expect(input.value).toBe("");
+    expect(host.textContent).toContain("给 林溪");
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+    if (!setter) throw new Error("Missing textarea value setter");
+    act(() => {
+      setter.call(input, "请总结这段讨论");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     expect(host.querySelector(".wb-send")?.getAttribute("data-state")).toBe("ready");
     expect(host.querySelector('[role="listbox"]')).toBeNull();
     expect(send).not.toHaveBeenCalled();
     await act(async () => { key(input, "Enter"); });
-    expect(send).toHaveBeenCalledWith("@林溪", "human");
+    expect(send).toHaveBeenCalledWith("@林溪 请总结这段讨论", "human");
   } finally {
     act(() => root.unmount());
     host.remove();
