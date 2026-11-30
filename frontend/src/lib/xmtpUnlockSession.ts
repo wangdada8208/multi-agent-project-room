@@ -1,5 +1,34 @@
 export const SESSION_UNLOCK_STORAGE_KEY = "mapr-xmtp-session-unlock";
 
+export type XmtpUnlockHandoffStage = "connecting" | "syncing";
+
+export type XmtpUnlockHandoffResult =
+  | { kind: "ready" }
+  | { kind: "failed"; message: string }
+  | { kind: "cancelled" };
+
+export interface XmtpUnlockHandoff {
+  done: Promise<XmtpUnlockHandoffResult>;
+  cancel: () => void;
+  subscribeStage: (listener: (stage: XmtpUnlockHandoffStage) => void) => () => void;
+}
+
+export function isXmtpUnlockHandoff(value: unknown): value is XmtpUnlockHandoff {
+  if (!value || typeof value !== "object") return false;
+  if (!("done" in value) || !("cancel" in value) || !("subscribeStage" in value)) return false;
+  const done = value.done;
+  const cancel = value.cancel;
+  const subscribeStage = value.subscribeStage;
+  return Boolean(
+    done
+    && typeof done === "object"
+    && "then" in done
+    && typeof done.then === "function"
+    && typeof cancel === "function"
+    && typeof subscribeStage === "function",
+  );
+}
+
 let unlockedPrivateKey: string | null = null;
 
 function sessionStorageOrNull(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | null {
