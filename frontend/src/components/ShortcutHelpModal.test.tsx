@@ -1,0 +1,77 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ShortcutHelpModal } from "./ShortcutHelpModal";
+
+describe("ShortcutHelpModal", () => {
+  let host: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function render(open = true, onClose = vi.fn()) {
+    act(() => root.render(<ShortcutHelpModal open={open} onClose={onClose} />));
+    return onClose;
+  }
+
+  it("lists every shortcut in plain Chinese groups", () => {
+    render();
+    const text = host.textContent ?? "";
+
+    expect(text).toContain("全局跳转");
+    expect(text).toContain("快速切房");
+    expect(text).toContain("房内指挥");
+    expect(text).toContain("G 然后 H");
+    expect(text).toContain("G 然后 P");
+    expect(text).toContain("G 然后 A");
+    expect(text).toContain("G 然后 U");
+    expect(text).toContain("J 或 ]");
+    expect(text).toContain("K 或 [");
+    expect(text).toContain("Alt + ↓");
+    expect(text).toContain("左栏里 ↑ / ↓");
+    expect(text).toContain("⌘ / Ctrl + K");
+    expect(text).toContain("Shift + Tab");
+    expect(text).toContain("正在打字或中文输入过程中");
+  });
+
+  it("avoids engineering jargon in the visible copy", () => {
+    render();
+    const text = host.textContent ?? "";
+
+    expect(text).not.toMatch(/cache|hook|storage|fanout|RPC|WebSocket|query|api|前端|后端|缓存|接口|请求去重/iu);
+  });
+
+  it("closes from the button and the backdrop", () => {
+    const onClose = render();
+    const closeButton = host.querySelector<HTMLButtonElement>('button[aria-label="关闭快捷键帮助"]');
+    expect(closeButton).not.toBeNull();
+    act(() => closeButton?.click());
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    const backdrop = host.querySelector<HTMLDivElement>(".command-palette-backdrop");
+    expect(backdrop).not.toBeNull();
+    act(() => {
+      backdrop?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("renders nothing while closed", () => {
+    render(false);
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
+  });
+});

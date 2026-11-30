@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 42 exact source anchors before the models run.  If a covered implementation changes shape, the suite reports missing anchors.  Treat that as a possible modeling error or stale proof, not as a product bug, until the model is resynchronized.
+`formal/source_anchors.py` checks 72 exact source anchors before the models run.  If a covered implementation changes shape, the suite reports missing anchors.  Treat that as a possible modeling error or stale proof, not as a product bug, until the model is resynchronized.
 
 ## Models and finite bounds
 
@@ -31,16 +31,19 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 | rate limiter / seat work state | `model2_rate_limit_work_state.py` | two workers, one fixed rate-limit window, ten request budget, one Redis outage/recovery cycle, one seat |
 | frontend XMTP session | `model3_xmtp_frontend.py` | two rooms, one keyed remount boundary, one retained-history bit, lock/retry/room-switch actions, connecting-cycle analysis |
 | zero-plaintext dataflow | `model4_zero_plaintext.py` | one XMTP room, one of each designated write surface, labels for plaintext/ciphertext/safe enum only |
+| attention queue isolation | `model5_attention_queue.py` | one room, one requester in each owner/member/viewer/non-member role, one item of each attention category |
+| tactile lock / encrypted checklist | `model6_tactile_lock_checklist.py` | one badge lock episode with full/reduced motion and one unmount/remount cycle; one checklist item and write surface |
+| work-state lane ordering | `model7_work_state_lane.py` | one seat lane, one old working report as slow in-flight or backoff retry, one newer explicit idle, at most five POSTs |
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
-## Baseline result at commit `46123459b5232264023a77a2ab3bc8c66ba373d2`
+## Current suite result
 
-- 12 checks total.
-- 9 invariants proved in the finite models.
-- 3 invariants have concrete counterexamples.
-- 42/42 source anchors present.
-- Mutation mode produces the intended failure witness for each of the four model files.
+- 24 checks total.
+- 19 invariants proved in the finite models.
+- 5 invariants have concrete counterexamples.
+- 72/72 source anchors present.
+- Mutation mode produces the intended failure witness for every model file.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
 

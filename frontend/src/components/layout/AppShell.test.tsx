@@ -6,6 +6,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchRooms, getHomeSummary, type HomeRoomSummary, type HomeSummaryResponse } from "../../lib/api";
 import { listRoomRedemptions } from "../../lib/localHelper";
+import { setThemePreference } from "../../lib/theme";
 import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
 import { AppShell } from "./AppShell";
@@ -103,6 +104,20 @@ function homeSummaryPayload(pendingCount = 0, workStates: HomeRoomSummary["workS
   };
 }
 
+function addSummaryRoom(payload: HomeSummaryResponse, id: string, name: string, workStates: HomeRoomSummary["workStates"] = []) {
+  const firstRoom = payload.rooms[0];
+  const firstSummary = payload.room_summaries[room.id];
+  if (!firstRoom || !firstSummary) throw new Error("missing base room summary");
+  payload.rooms.push({ ...firstRoom, id, name });
+  payload.room_summaries[id] = {
+    ...firstSummary,
+    room_id: id,
+    workStates,
+    pending_redemption_count: 0,
+    pending_redemptions: [],
+  };
+}
+
 function LocationProbe() {
   const location = useLocation();
   return <output data-testid="location">{location.pathname}{location.search}</output>;
@@ -163,6 +178,18 @@ describe("AppShell approvals navigation", () => {
     }
   }
 
+  function press(key: string, init: KeyboardEventInit = {}, target: EventTarget = document.body) {
+    const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+    act(() => {
+      target.dispatchEvent(event);
+    });
+    return event;
+  }
+
+  function locationText(): string {
+    return host.querySelector('[data-testid="location"]')?.textContent ?? "";
+  }
+
   it("links desktop and mobile approvals entries directly to /approvals", async () => {
     await renderShell();
 
@@ -195,15 +222,108 @@ describe("AppShell approvals navigation", () => {
     const dark = [...(menu?.querySelectorAll<HTMLButtonElement>("button") ?? [])]
       .find((button) => button.textContent?.includes("深色模式"));
     if (!dark) throw new Error("missing dark theme button");
-    expect(dark.getAttribute("aria-pressed")).toBe("false");
+    expect(dark.getAttribute("aria-checked")).toBe("false");
     await act(async () => dark.click());
 
     expect(localStorage.getItem("mapr-theme")).toBe("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
     const darkAfter = [...(menu?.querySelectorAll<HTMLButtonElement>("button") ?? [])]
       .find((button) => button.textContent?.includes("深色模式"));
-    expect(darkAfter?.getAttribute("aria-pressed")).toBe("true");
+    expect(darkAfter?.getAttribute("aria-checked")).toBe("true");
     expect(darkAfter?.querySelector(".app-account__theme-check")).not.toBeNull();
+  });
+
+  it("syncs the account menu when another caller or tab changes the theme", async () => {
+    await renderShell();
+
+    act(() => setThemePreference("dark"));
+    let dark = [...host.querySelectorAll<HTMLButtonElement>(".app-account__theme-choice")]
+      .find((button) => button.textContent?.includes("深色模式"));
+    expect(dark?.getAttribute("aria-checked")).toBe("true");
+    expect(dark?.querySelector(".app-account__theme-check")).not.toBeNull();
+
+    localStorage.setItem("mapr-theme", "light");
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", {
+        key: "mapr-theme",
+        newValue: "light",
+        storageArea: localStorage,
+      }));
+    });
+
+    dark = [...host.querySelectorAll<HTMLButtonElement>(".app-account__theme-choice")]
+      .find((button) => button.textContent?.includes("深色模式"));
+    const light = [...host.querySelectorAll<HTMLButtonElement>(".app-account__theme-choice")]
+      .find((button) => button.textContent?.includes("浅色模式"));
+    expect(dark?.getAttribute("aria-checked")).toBe("false");
+    expect(light?.getAttribute("aria-checked")).toBe("true");
+    expect(light?.querySelector(".app-account__theme-check")).not.toBeNull();
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("navigates with G sequences without fetching rooms again", async () => {
+    await renderShell("/home");
+    vi.mocked(getHomeSummary).mockClear();
+    vi.mocked(fetchRooms).mockClear();
+    vi.mocked(listRoomRedemptions).mockClear();
+
+    press("g");
+    press("h");
+    expect(locationText()).toBe("/home");
+
+    press("g");
+    press("a");
+    expect(locationText()).toBe("/agents");
+
+    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+  });
+
+  it("uses the cached first attention item for G then U without another metadata request", async () => {
+    vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(1));
+    await renderShell("/home");
+    vi.mocked(getHomeSummary).mockClear();
+    vi.mocked(fetchRooms).mockClear();
+    vi.mocked(listRoomRedemptions).mockClear();
+
+    press("g");
+    press("u");
+
+    expect(locationText()).toBe("/rooms/room-1?panel=members");
+    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+  });
+
+  it("moves through rooms in the same sorted order shown in the left rail", async () => {
+    const payload = homeSummaryPayload(0, [
+      { seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" },
+    ]);
+    addSummaryRoom(payload, "room-quiet", "安静房间", [
+      { seatId: "seat-quiet", workState: "idle", updatedAt: null },
+    ]);
+    addSummaryRoom(payload, "room-review", "验收房间", [
+      { seatId: "seat-review", workState: "needs_review", updatedAt: "2026-11-28T12:30:00Z" },
+    ]);
+    vi.mocked(getHomeSummary).mockResolvedValue(payload);
+    await renderShell("/rooms/room-1");
+    vi.mocked(fetchRooms).mockClear();
+
+    const railRoomLinks = [...host.querySelectorAll(".app-rail__rooms > a")];
+    expect(railRoomLinks[0]?.textContent).toContain("产品讨论");
+    expect(railRoomLinks[1]?.textContent).toContain("验收房间");
+    expect(railRoomLinks[2]?.textContent).toContain("安静房间");
+
+    press("]");
+    expect(locationText()).toBe("/rooms/room-review");
+    press("]");
+    expect(locationText()).toBe("/rooms/room-quiet");
+    press("]");
+    expect(locationText()).toBe("/rooms/room-1");
+    press("[");
+    expect(locationText()).toBe("/rooms/room-quiet");
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
   });
 
   it("shows the same pending count in desktop and mobile badges from home-summary metadata", async () => {
