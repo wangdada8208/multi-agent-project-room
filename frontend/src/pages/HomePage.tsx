@@ -10,6 +10,8 @@ import { Button } from "../components/ui/Button";
 import { Segmented } from "../components/ui/Segmented";
 import { toast } from "../components/ui/Toast";
 import { redemptionsKey } from "../hooks/room/usePendingRequests";
+import { roomPermissionsKey, roomSeatsKey } from "../hooks/room/useRoomData";
+import { isEditableShortcutTarget } from "../hooks/useGlobalShortcuts";
 import type { RoomPermissionMember } from "../hubContracts.generated";
 import { applicantIdentityFrom, type RedemptionApplicantFields } from "../hooks/useApprovalCenter";
 import { fetchHubActivity, type HubActivityFeed } from "../lib/activityApi";
@@ -27,18 +29,35 @@ import { apiJson } from "../lib/apiError";
 import { cloudInviteName } from "../lib/domain/cloudInvite";
 import {
   approvalAttentionItem,
+  createAttentionSnooze,
+  parseAttentionSnoozeRecords,
+  pruneAttentionSnoozes,
+  removeApprovalFromHomeSummary,
   roomAttentionRank,
+  serializeAttentionSnoozeRecords,
+  splitAttentionItems,
+  type AttentionDecision,
+  type AttentionDecisionState,
   type AttentionItemVm,
+  type AttentionSnoozeMap,
   type RoomAttentionVm,
 } from "../lib/domain/attentionQueue";
 import { summarizeHomeStatus, type HomeWorkStateSummaryInput } from "../lib/domain/homeStatus";
 import { pendingRequestsFrom, type PendingRequest } from "../lib/domain/pendingRequests";
-import { listRoomRedemptions, listRoomSeats, type HubSeatView } from "../lib/localHelper";
+import {
+  approveRedemption,
+  denyRedemption,
+  HubHttpError,
+  isNativeConnectivityError,
+  listRoomRedemptions,
+  listRoomSeats,
+  type HubSeatView,
+} from "../lib/localHelper";
 import { fetchSeatWorkStateSummary } from "../lib/seatWorkStates";
 import { seatWorkStateSummaryKey } from "../hooks/room/useSeatWorkStates";
 import { useAuthStore } from "../stores/authStore";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { useWorkspaceAttention } from "../hooks/useWorkspaceAttention";
+import { HOME_SUMMARY_QUERY_KEY, useWorkspaceAttention } from "../hooks/useWorkspaceAttention";
 import { useWorkspaceUiStore } from "../stores/workspaceUiStore";
 import type { Room } from "../types/chat";
 import {
@@ -49,12 +68,50 @@ import {
   type OnboardingProgress,
 } from "./OnboardingPage";
 import "../components/rooms/Rooms.css";
+import "./HomePage.css";
 
 type RoomFilter = "all" | "mine" | "pending";
 
 type RoomPermissionsResponse = {
   members?: Array<Pick<RoomPermissionMember, "user_id" | "user_type">>;
 };
+
+type ApprovalAttentionItem = Extract<AttentionItemVm, { kind: "approval" }>;
+type UndoableTriageAction = { type: "decision" | "snooze"; itemId: string };
+
+const ATTENTION_SNOOZE_STORAGE_KEY = "mapr-home-attention-snoozes-v1";
+const ATTENTION_DECISION_UNDO_MS = 5000;
+
+function readStoredAttentionSnoozes(): AttentionSnoozeMap {
+  try {
+    const raw = window.sessionStorage.getItem(ATTENTION_SNOOZE_STORAGE_KEY);
+    if (!raw) return {};
+    return parseAttentionSnoozeRecords(JSON.parse(raw), Date.now());
+  } catch {
+    return {};
+  }
+}
+
+function homeDialogIsOpen(): boolean {
+  return Boolean(document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]'));
+}
+
+function interactiveEnterTarget(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && Boolean(
+    target.closest('button, a, input, textarea, select, summary, [role="button"], [role="link"]'),
+  );
+}
+
+function decisionErrorMessage(error: unknown, decision: AttentionDecision): string {
+  const label = decision === "approve" ? "同意" : "拒绝";
+  if (error instanceof HubHttpError && /[\u3400-\u9fff]/u.test(error.message)) {
+    return error.message;
+  }
+  if (isNativeConnectivityError(error)) {
+    return "网络暂时连不上。申请还在，检查网络后再试。";
+  }
+  return `暂时不能提交「${label}」。申请还在，请稍后再试。`;
+}
 
 function withRealApplicantName(request: PendingRequest): PendingRequest {
   if (request.kind !== "human") return request;
@@ -141,6 +198,11 @@ export function HomePage() {
   const [onboardingDismissed, setOnboardingDismissed] = useState(isOnboardingDismissed);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const openCreateRoom = useWorkspaceUiStore((state) => state.openCreateRoom);
+  const [attentionDecisionStates, setAttentionDecisionStates] = useState<ReadonlyMap<string, AttentionDecisionState>>(() => new Map());
+  const [attentionSnoozes, setAttentionSnoozes] = useState<AttentionSnoozeMap>(readStoredAttentionSnoozes);
+  const [highlightedAttentionId, setHighlightedAttentionId] = useState<string | null>(null);
+  const attentionDecisionTimers = useRef(new Map<string, number>());
+  const undoStackRef = useRef<UndoableTriageAction[]>([]);
 
   useEffect(() => {
     if (searchParams.get("create") === "1") {
@@ -283,6 +345,223 @@ export function HomePage() {
   }, [ownedRooms, pendingByRoom]);
 
   const attentionItems = homeSummary ? workspaceAttention.items : legacyAttentionItems;
+  const attentionTriage = useMemo(
+    () => splitAttentionItems(attentionItems, attentionSnoozes, Date.now()),
+    [attentionItems, attentionSnoozes],
+  );
+  const activeAttentionItems = attentionTriage.activeItems;
+  const snoozedAttentionItems = attentionTriage.snoozedItems;
+
+  function removeUndoAction(type: UndoableTriageAction["type"], itemId: string) {
+    undoStackRef.current = undoStackRef.current.filter(
+      (action) => action.type !== type || action.itemId !== itemId,
+    );
+  }
+
+  function pushUndoAction(type: UndoableTriageAction["type"], itemId: string) {
+    removeUndoAction(type, itemId);
+    undoStackRef.current.push({ type, itemId });
+  }
+
+  function setDecisionState(itemId: string, state: AttentionDecisionState | null) {
+    setAttentionDecisionStates((current) => {
+      const next = new Map(current);
+      if (state) next.set(itemId, state);
+      else next.delete(itemId);
+      return next;
+    });
+  }
+
+  function clearDecisionTimer(itemId: string) {
+    const timer = attentionDecisionTimers.current.get(itemId);
+    if (timer !== undefined) window.clearTimeout(timer);
+    attentionDecisionTimers.current.delete(itemId);
+  }
+
+  function cancelPendingDecision(itemId: string): boolean {
+    if (attentionDecisionStates.get(itemId)?.status !== "waiting") return false;
+    clearDecisionTimer(itemId);
+    setDecisionState(itemId, null);
+    removeUndoAction("decision", itemId);
+    return true;
+  }
+
+  function restoreSnoozedItem(itemId: string): boolean {
+    if (!attentionSnoozes[itemId]) return false;
+    setAttentionSnoozes((current) => {
+      if (!current[itemId]) return current;
+      const next = { ...current };
+      delete next[itemId];
+      return next;
+    });
+    removeUndoAction("snooze", itemId);
+    return true;
+  }
+
+  function undoLatestTriageAction(): boolean {
+    while (undoStackRef.current.length > 0) {
+      const action = undoStackRef.current[undoStackRef.current.length - 1];
+      if (action.type === "decision" && cancelPendingDecision(action.itemId)) {
+        undoStackRef.current.pop();
+        return true;
+      }
+      if (action.type === "snooze" && restoreSnoozedItem(action.itemId)) {
+        undoStackRef.current.pop();
+        return true;
+      }
+      undoStackRef.current.pop();
+    }
+    return false;
+  }
+
+  async function submitAttentionDecision(item: ApprovalAttentionItem, decision: AttentionDecision) {
+    attentionDecisionTimers.current.delete(item.id);
+    removeUndoAction("decision", item.id);
+    setDecisionState(item.id, { status: "submitting", decision });
+    await queryClient.cancelQueries({ queryKey: HOME_SUMMARY_QUERY_KEY });
+    const previousSummary = queryClient.getQueryData<HomeSummaryResponse | null>(HOME_SUMMARY_QUERY_KEY);
+    if (previousSummary) {
+      queryClient.setQueryData(
+        HOME_SUMMARY_QUERY_KEY,
+        removeApprovalFromHomeSummary(previousSummary, item.roomId, item.redemptionId),
+      );
+    }
+
+    try {
+      if (decision === "approve") await approveRedemption(item.roomId, item.redemptionId);
+      else await denyRedemption(item.roomId, item.redemptionId);
+    } catch (error) {
+      if (previousSummary !== undefined) {
+        queryClient.setQueryData(HOME_SUMMARY_QUERY_KEY, previousSummary);
+      }
+      setDecisionState(item.id, {
+        status: "failed",
+        decision,
+        message: decisionErrorMessage(error, decision),
+      });
+      void queryClient.invalidateQueries({ queryKey: HOME_SUMMARY_QUERY_KEY });
+      return;
+    }
+
+    setDecisionState(item.id, null);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: redemptionsKey(item.roomId) }),
+      queryClient.invalidateQueries({ queryKey: roomSeatsKey(item.roomId) }),
+      queryClient.invalidateQueries({ queryKey: roomPermissionsKey(item.roomId) }),
+    ]);
+    try {
+      await queryClient.refetchQueries({ queryKey: HOME_SUMMARY_QUERY_KEY, type: "active" });
+    } catch {
+      void queryClient.invalidateQueries({ queryKey: HOME_SUMMARY_QUERY_KEY });
+    }
+  }
+
+  function queueAttentionDecision(item: ApprovalAttentionItem, decision: AttentionDecision) {
+    if (attentionDecisionStates.get(item.id)?.status === "submitting") return;
+    clearDecisionTimer(item.id);
+    const timer = window.setTimeout(() => {
+      void submitAttentionDecision(item, decision);
+    }, ATTENTION_DECISION_UNDO_MS);
+    attentionDecisionTimers.current.set(item.id, timer);
+    setAttentionDecisionStates((current) => {
+      const next = new Map(current);
+      next.delete(item.id);
+      next.set(item.id, { status: "waiting", decision });
+      return next;
+    });
+    pushUndoAction("decision", item.id);
+  }
+
+  function snoozeAttentionItem(item: AttentionItemVm) {
+    const record = createAttentionSnooze(item, Date.now());
+    if (!record) return;
+    setAttentionSnoozes((current) => ({ ...current, [item.id]: record }));
+    pushUndoAction("snooze", item.id);
+  }
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(ATTENTION_SNOOZE_STORAGE_KEY, serializeAttentionSnoozeRecords(attentionSnoozes));
+    } catch {
+    }
+  }, [attentionSnoozes]);
+
+  useEffect(() => {
+    const nextRestoreAt = Math.min(...Object.values(attentionSnoozes).map((record) => record.restoreAtMs));
+    if (!Number.isFinite(nextRestoreAt)) return;
+    const timer = window.setTimeout(() => {
+      setAttentionSnoozes((current) => pruneAttentionSnoozes(current, Date.now()));
+    }, Math.max(0, nextRestoreAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [attentionSnoozes]);
+
+  useEffect(() => {
+    setHighlightedAttentionId((current) => (
+      current && activeAttentionItems.some((item) => item.id === current)
+        ? current
+        : activeAttentionItems[0]?.id ?? null
+    ));
+  }, [activeAttentionItems]);
+
+  useEffect(() => {
+    function moveHighlight(delta: 1 | -1) {
+      if (activeAttentionItems.length === 0) return;
+      const currentIndex = activeAttentionItems.findIndex((item) => item.id === highlightedAttentionId);
+      const nextIndex = currentIndex === -1
+        ? (delta === 1 ? 0 : activeAttentionItems.length - 1)
+        : (currentIndex + delta + activeAttentionItems.length) % activeAttentionItems.length;
+      setHighlightedAttentionId(activeAttentionItems[nextIndex].id);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isEditableShortcutTarget(event.target) || homeDialogIsOpen()) return;
+      const key = event.key.toLowerCase();
+      if (key === "u") {
+        if (undoLatestTriageAction()) event.preventDefault();
+        return;
+      }
+      if (activeAttentionItems.length === 0) return;
+      if (key === "j" || key === "k") {
+        event.preventDefault();
+        moveHighlight(key === "j" ? 1 : -1);
+        return;
+      }
+      const item = activeAttentionItems.find((candidate) => candidate.id === highlightedAttentionId)
+        ?? activeAttentionItems[0];
+      if (key === "enter") {
+        if (interactiveEnterTarget(event.target)) return;
+        event.preventDefault();
+        navigate(item.href);
+      } else if (item.kind === "approval" && (key === "a" || key === "r")) {
+        event.preventDefault();
+        queueAttentionDecision(item, key === "a" ? "approve" : "deny");
+      } else if (item.kind !== "approval" && key === "s") {
+        event.preventDefault();
+        snoozeAttentionItem(item);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeAttentionItems, highlightedAttentionId, attentionDecisionStates, attentionSnoozes, navigate]);
+
+  useEffect(() => () => {
+    for (const timer of attentionDecisionTimers.current.values()) window.clearTimeout(timer);
+    attentionDecisionTimers.current.clear();
+  }, []);
+
+  const latestWaitingDecision = useMemo(() => {
+    let latest: { itemId: string; decision: AttentionDecision } | null = null;
+    for (const [itemId, state] of attentionDecisionStates) {
+      if (state.status === "waiting") latest = { itemId, decision: state.decision };
+    }
+    return latest;
+  }, [attentionDecisionStates]);
+  const attentionUndoLabel = latestWaitingDecision
+    ? `已选好「${latestWaitingDecision.decision === "approve" ? "同意" : "拒绝"}」· 5 秒内可撤销`
+    : null;
 
   const roomAttentionById = useMemo(() => {
     const map = new Map<string, RoomAttentionVm>(workspaceAttention.byRoomId);
@@ -453,7 +732,18 @@ export function HomePage() {
           )}
         </header>
 
-        <AttentionStrip items={attentionItems} />
+        <AttentionStrip
+          items={activeAttentionItems}
+          snoozedItems={snoozedAttentionItems}
+          highlightedItemId={highlightedAttentionId}
+          decisionStates={attentionDecisionStates}
+          undoLabel={attentionUndoLabel}
+          onHighlight={setHighlightedAttentionId}
+          onDecide={queueAttentionDecision}
+          onSnooze={snoozeAttentionItem}
+          onRestoreSnoozed={(item) => restoreSnoozedItem(item.id)}
+          onUndo={undoLatestTriageAction}
+        />
         {!roomsLoading && !roomsError && <HomeStatusStrip summary={homeStatusSummary} />}
 
         {actionError && (

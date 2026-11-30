@@ -1,0 +1,19 @@
+.wb-rooms-page .wb-home-status__metric {
+  min-height: 58px;
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-home-status__icon--attention {
+  color: #ffc9a8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-home-status__icon--attention {
+    color: #ffc9a8;
+  }
+}
+
+@media (max-width: 640px) {
+  .wb-rooms-page .wb-home-status__metric {
+    min-height: 56px;
+  }
+}
