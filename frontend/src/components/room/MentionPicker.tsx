@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { AtSign } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
+import type { RecipientRef } from "../../lib/domain/composerCommands";
 import { Avatar } from "../ui/Avatar";
 
 const groups = [
@@ -8,6 +9,14 @@ const groups = [
   { label: "助手", matches: (item: MentionCandidate) => item.actor === "cloud" || item.actor === "local" },
   { label: "人类", matches: (item: MentionCandidate) => item.actor === "human" },
 ];
+
+export function recipientRefFromMentionCandidate(item: MentionCandidate): RecipientRef {
+  return {
+    key: item.id,
+    label: item.name,
+    kind: item.actor === "human" ? "human" : "assistant",
+  };
+}
 
 export function mentionOptionId(pickerId: string, itemId: string): string {
   return `${pickerId}-${encodeURIComponent(itemId)}`;

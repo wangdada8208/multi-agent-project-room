@@ -1,0 +1,268 @@
+.composer-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.composer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 3px 5px 3px 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  color: var(--text-1);
+  font-size: 12.5px;
+  line-height: 20px;
+}
+
+.composer-pill__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-pill__remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.composer-pill__remove:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.composer-pill__remove:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.wb-composer-wrap .chat-input__reply-banner.composer-pill {
+  margin-bottom: 0;
+  border-color: var(--border-1);
+  background: var(--bg-subtle);
+  color: var(--text-1);
+}
+
+.wb-composer-wrap .chat-input__reply-banner.composer-pill .chat-input__reply-text {
+  color: var(--text-2);
+}
+
+.composer-intent {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  height: 40px;
+  padding: 2px;
+  margin-left: 2px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+}
+
+.composer-intent button {
+  min-width: 46px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-full);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.composer-intent button[aria-pressed="true"] {
+  background: var(--bg-surface);
+  color: var(--text-1);
+  box-shadow: var(--sh-1);
+}
+
+.composer-intent button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.composer-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.composer-command-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: var(--z-popover);
+  width: min(360px, 100%);
+  max-height: min(360px, 52dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--border-1);
+  border-radius: 14px;
+  background: var(--bg-raised);
+  box-shadow: var(--sh-pop);
+  color: var(--text-1);
+}
+
+.composer-command-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+}
+
+.composer-command-menu > button:hover:not([aria-selected="true"]) {
+  background: var(--bg-hover);
+}
+
+.composer-command-menu > button[aria-selected="true"] {
+  background: var(--bg-muted);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+}
+
+.composer-command-menu__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+}
+
+.composer-command-menu__copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.composer-command-menu__copy strong {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 13.5px;
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-command-menu__copy small {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-command-menu footer {
+  padding: 8px 10px 5px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border-1);
+  color: var(--text-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.wb-composer .wb-mention-trigger,
+.wb-composer .wb-send {
+  width: 40px;
+  height: 40px;
+}
+
+.wb-composer .wb-send--handoff {
+  width: auto;
+  min-width: 58px;
+  padding: 0 12px;
+  border-radius: var(--r-full);
+}
+
+.wb-send__label {
+  font-size: 13px;
+  font-weight: var(--fw-semibold);
+}
+
+@media (max-width: 767px) {
+  .composer-pills {
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .composer-pill {
+    max-width: calc(100vw - 32px);
+    min-height: 36px;
+  }
+
+  .composer-pill__remove {
+    width: 44px;
+    height: 44px;
+    margin: -6px;
+  }
+
+  .composer-command-menu {
+    right: 0;
+    bottom: calc(100% + 6px);
+    width: auto;
+    max-width: none;
+  }
+
+  .composer-command-menu > button {
+    min-height: 56px;
+  }
+
+  .composer-intent {
+    min-height: 48px;
+    height: auto;
+  }
+
+  .composer-intent button {
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 8px;
+  }
+
+  .wb-composer .wb-mention-trigger,
+  .wb-composer .wb-send {
+    width: 44px;
+    height: 44px;
+  }
+
+  .wb-composer .wb-send--handoff {
+    width: auto;
+    min-width: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-command-menu > button,
+  .composer-pill__remove {
+    transition: none;
+  }
+}

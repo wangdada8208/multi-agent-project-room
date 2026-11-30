@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
   nextRoomChecklistStatus,
   normalizeChecklistTitle,
@@ -9,15 +9,20 @@ import { loadEncryptedRoomChecklist, saveEncryptedRoomChecklist } from "../../li
 
 export type RoomChecklistViewState = "unavailable" | "locked" | "loading" | "ready";
 
-type ChecklistState =
-  | { kind: "unavailable" }
+interface ReadyChecklistState {
+  kind: "ready";
+  items: readonly RoomChecklistItem[];
+  persistenceFailed: boolean;
+}
+
+type SharedChecklistState =
   | { kind: "locked" }
   | { kind: "loading" }
-  | { kind: "ready"; scopeKey: string; items: RoomChecklistItem[] };
+  | ReadyChecklistState;
 
 export interface RoomChecklistController {
   state: RoomChecklistViewState;
-  items: RoomChecklistItem[];
+  items: readonly RoomChecklistItem[];
   persistenceFailed: boolean;
   addItem: (draft: RoomChecklistDraft) => RoomChecklistItem | null;
   renameItem: (id: string, title: string) => boolean;
@@ -25,8 +30,148 @@ export interface RoomChecklistController {
   removeItem: (id: string) => boolean;
 }
 
+interface ChecklistScope {
+  roomId: string;
+  identityAddress: string;
+}
+
+interface ScopeRecord {
+  state: SharedChecklistState;
+  listeners: Set<() => void>;
+  generation: number;
+  writeVersion: number;
+  keyMaterial: string | null;
+}
+
+const LOCKED_STATE: SharedChecklistState = { kind: "locked" };
+const LOADING_STATE: SharedChecklistState = { kind: "loading" };
+const EMPTY_ITEMS: readonly RoomChecklistItem[] = [];
+const records = new Map<string, ScopeRecord>();
+
 function checklistScopeKey(roomId: string, identityAddress: string): string {
+  if (!roomId || !identityAddress) return "";
   return `${roomId}\n${identityAddress.toLowerCase()}`;
+}
+
+function getRecord(scopeKey: string): ScopeRecord {
+  const existing = records.get(scopeKey);
+  if (existing) return existing;
+  const created: ScopeRecord = {
+    state: LOADING_STATE,
+    listeners: new Set(),
+    generation: 0,
+    writeVersion: 0,
+    keyMaterial: null,
+  };
+  records.set(scopeKey, created);
+  return created;
+}
+
+function notify(record: ScopeRecord): void {
+  for (const listener of [...record.listeners]) listener();
+}
+
+function replaceState(record: ScopeRecord, state: SharedChecklistState): void {
+  if (record.state === state) return;
+  record.state = state;
+  notify(record);
+}
+
+function subscribeScope(scopeKey: string, listener: () => void): () => void {
+  if (!scopeKey) return () => {};
+  const record = getRecord(scopeKey);
+  record.listeners.add(listener);
+  return () => {
+    record.listeners.delete(listener);
+    if (record.listeners.size > 0) return;
+    record.generation += 1;
+    record.keyMaterial = null;
+    if (records.get(scopeKey) === record) records.delete(scopeKey);
+  };
+}
+
+function snapshotScope(scopeKey: string): SharedChecklistState {
+  if (!scopeKey) return LOADING_STATE;
+  return records.get(scopeKey)?.state ?? LOADING_STATE;
+}
+
+function scopeKeyMaterialMatches(scopeKey: string, keyMaterial: string): boolean {
+  return Boolean(scopeKey) && records.get(scopeKey)?.keyMaterial === keyMaterial;
+}
+
+function lockScope(scopeKey: string): void {
+  const record = records.get(scopeKey);
+  if (!record) return;
+  record.generation += 1;
+  record.keyMaterial = null;
+  replaceState(record, LOCKED_STATE);
+}
+
+function isCurrentLoad(record: ScopeRecord, scopeKey: string, generation: number, keyMaterial: string): boolean {
+  return records.get(scopeKey) === record
+    && record.generation === generation
+    && record.keyMaterial === keyMaterial;
+}
+
+function ensureScopeLoaded(scopeKey: string, scope: ChecklistScope, keyMaterial: string): void {
+  const record = getRecord(scopeKey);
+  if (record.keyMaterial === keyMaterial && record.state.kind !== "locked") return;
+  const generation = record.generation + 1;
+  record.generation = generation;
+  record.keyMaterial = keyMaterial;
+  replaceState(record, LOADING_STATE);
+  void loadEncryptedRoomChecklist({ ...scope, keyMaterial })
+    .then((items) => {
+      if (!isCurrentLoad(record, scopeKey, generation, keyMaterial)) return;
+      replaceState(record, { kind: "ready", items: items ?? [], persistenceFailed: false });
+    })
+    .catch(() => {
+      if (!isCurrentLoad(record, scopeKey, generation, keyMaterial)) return;
+      replaceState(record, { kind: "ready", items: [], persistenceFailed: false });
+    });
+}
+
+function persistReadyItems(input: {
+  scopeKey: string;
+  scope: ChecklistScope;
+  record: ScopeRecord;
+  keyMaterial: string;
+  items: readonly RoomChecklistItem[];
+}): void {
+  const { scopeKey, scope, record, keyMaterial, items } = input;
+  const generation = record.generation;
+  const writeVersion = record.writeVersion + 1;
+  record.writeVersion = writeVersion;
+  void saveEncryptedRoomChecklist({ ...scope, keyMaterial, items }).then((saved) => {
+    if (!isCurrentLoad(record, scopeKey, generation, keyMaterial)) return;
+    if (record.writeVersion !== writeVersion || record.state.kind !== "ready") return;
+    const persistenceFailed = !saved;
+    if (record.state.persistenceFailed === persistenceFailed) return;
+    replaceState(record, { ...record.state, persistenceFailed });
+  });
+}
+
+function mutateScope(input: {
+  scopeKey: string;
+  scope: ChecklistScope;
+  keyMaterial: string;
+  update: (items: readonly RoomChecklistItem[]) => readonly RoomChecklistItem[];
+}): boolean {
+  const record = records.get(input.scopeKey);
+  if (!record || record.keyMaterial !== input.keyMaterial) return false;
+  const current = record.state;
+  if (current.kind !== "ready") return false;
+  const items = input.update(current.items);
+  if (items === current.items) return true;
+  replaceState(record, { ...current, items });
+  persistReadyItems({
+    scopeKey: input.scopeKey,
+    scope: input.scope,
+    record,
+    keyMaterial: input.keyMaterial,
+    items,
+  });
+  return true;
 }
 
 function newItemId(): string {
@@ -43,56 +188,38 @@ export function useRoomChecklist({ roomId, identityAddress, keyMaterial }: {
 }): RoomChecklistController {
   const identity = identityAddress?.trim() ?? "";
   const scopeKey = useMemo(() => checklistScopeKey(roomId, identity), [roomId, identity]);
-  const [checklist, setChecklist] = useState<ChecklistState>({ kind: "loading" });
-  const [persistenceFailed, setPersistenceFailed] = useState(false);
+  const subscribe = useCallback((listener: () => void) => subscribeScope(scopeKey, listener), [scopeKey]);
+  const getSnapshot = useCallback(() => snapshotScope(scopeKey), [scopeKey]);
+  const storeState = useSyncExternalStore(subscribe, getSnapshot, () => LOADING_STATE);
 
   useEffect(() => {
-    let cancelled = false;
-    setPersistenceFailed(false);
-    if (!roomId || !identity) {
-      setChecklist({ kind: "unavailable" });
-      return () => { cancelled = true; };
-    }
+    if (!scopeKey) return;
     if (!keyMaterial) {
-      setChecklist({ kind: "locked" });
-      return () => { cancelled = true; };
+      lockScope(scopeKey);
+      return;
     }
-    setChecklist({ kind: "loading" });
-    void loadEncryptedRoomChecklist({ roomId, identityAddress: identity, keyMaterial })
-      .then((items) => {
-        if (!cancelled) setChecklist({ kind: "ready", scopeKey, items: items ?? [] });
-      })
-      .catch(() => {
-        if (!cancelled) setChecklist({ kind: "ready", scopeKey, items: [] });
-      });
-    return () => { cancelled = true; };
-  }, [roomId, identity, keyMaterial, scopeKey]);
+    ensureScopeLoaded(scopeKey, { roomId, identityAddress: identity }, keyMaterial);
+  }, [scopeKey, roomId, identity, keyMaterial]);
 
-  const ready = checklist.kind === "ready" && checklist.scopeKey === scopeKey;
+  const unlockedScope = Boolean(keyMaterial) && scopeKeyMaterialMatches(scopeKey, keyMaterial ?? "");
+  const state: RoomChecklistViewState = !roomId || !identity
+    ? "unavailable"
+    : !keyMaterial
+      ? "locked"
+      : !unlockedScope
+        ? "loading"
+        : storeState.kind;
+  const ready = state === "ready" && storeState.kind === "ready" && Boolean(keyMaterial);
 
-  useEffect(() => {
-    if (!ready || checklist.kind !== "ready" || !identity || !keyMaterial) return;
-    let active = true;
-    void saveEncryptedRoomChecklist({
-      roomId,
-      identityAddress: identity,
+  const commitItems = useCallback((update: (items: readonly RoomChecklistItem[]) => readonly RoomChecklistItem[]): boolean => {
+    if (!ready || !keyMaterial) return false;
+    return mutateScope({
+      scopeKey,
+      scope: { roomId, identityAddress: identity },
       keyMaterial,
-      items: checklist.items,
-    }).then((saved) => {
-      if (active) setPersistenceFailed(!saved);
+      update,
     });
-    return () => { active = false; };
-  }, [ready, checklist, roomId, identity, keyMaterial]);
-
-  const commitItems = useCallback((update: (items: readonly RoomChecklistItem[]) => RoomChecklistItem[]): boolean => {
-    if (!ready) return false;
-    setChecklist((current) => {
-      if (current.kind !== "ready" || current.scopeKey !== scopeKey) return current;
-      const items = update(current.items);
-      return items === current.items ? current : { ...current, items };
-    });
-    return true;
-  }, [ready, scopeKey]);
+  }, [ready, keyMaterial, scopeKey, roomId, identity]);
 
   const addItem = useCallback((draft: RoomChecklistDraft): RoomChecklistItem | null => {
     const title = normalizeChecklistTitle(draft.title);
@@ -106,8 +233,7 @@ export function useRoomChecklist({ roomId, identityAddress, keyMaterial }: {
       createdAt: now,
       updatedAt: now,
     };
-    commitItems((items) => [item, ...items]);
-    return item;
+    return commitItems((items) => [item, ...items]) ? item : null;
   }, [commitItems, ready]);
 
   const renameItem = useCallback((id: string, title: string): boolean => {
@@ -131,9 +257,9 @@ export function useRoomChecklist({ roomId, identityAddress, keyMaterial }: {
   ), [commitItems]);
 
   return {
-    state: checklist.kind === "ready" ? (ready ? "ready" : "loading") : checklist.kind,
-    items: ready && checklist.kind === "ready" ? checklist.items : [],
-    persistenceFailed,
+    state,
+    items: ready && storeState.kind === "ready" ? storeState.items : EMPTY_ITEMS,
+    persistenceFailed: ready && storeState.kind === "ready" ? storeState.persistenceFailed : false,
     addItem,
     renameItem,
     advanceItem,
