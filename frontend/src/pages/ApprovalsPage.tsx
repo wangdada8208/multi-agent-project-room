@@ -1,5 +1,5 @@
-import { Hand } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Hand, LoaderCircle } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { formatRelativeTime } from "../components/rooms/templateMeta";
@@ -8,20 +8,17 @@ import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import {
   useApprovalCenter,
-  useApprovalDecision,
+  useApprovalDecisionQueue,
   type ApprovalCenterGroup,
   type ApprovalCenterItem,
+  type ApprovalDecisionEntry,
 } from "../hooks/useApprovalCenter";
+import {
+  approvalDecisionActionLabel,
+  approvalDecisionAnswers,
+  type ApprovalDecisionAction,
+} from "../lib/domain/pendingRequests";
 import "./ApprovalsPage.css";
-
-const DECISION_EXIT_MS = 420;
-
-type DecisionAction = "approve" | "reject";
-
-interface CompletedDecision {
-  item: ApprovalCenterItem;
-  room: ApprovalCenterGroup["room"];
-}
 
 function LoadingSkeleton() {
   return (
@@ -57,31 +54,149 @@ function EmptyState() {
   );
 }
 
-function ApprovalRow({ item, decidingAction, disabled, leaving, onDecide }: {
+function isEncryptedRoom(room: ApprovalCenterGroup["room"]): boolean {
+  return room.transport === "xmtp" || Boolean(room.xmtp_group_id);
+}
+
+function fallbackRoom(item: ApprovalCenterItem): ApprovalCenterGroup["room"] {
+  return {
+    id: item.roomId,
+    name: "房间",
+    description: "",
+    created_at: "",
+  };
+}
+
+function UndoControls({ action, batchId, compact = false, onUndo, onFlush }: {
+  action: ApprovalDecisionAction;
+  batchId: string;
+  compact?: boolean;
+  onUndo: (batchId: string) => void;
+  onFlush: (batchId: string) => void;
+}) {
+  const label = approvalDecisionActionLabel(action);
+  return (
+    <div className={compact ? "approval-undo approval-undo--inline" : "approval-undo"} role="status">
+      <span className="approval-undo__copy">
+        <strong>即将{label}</strong>
+        <small>5 秒内可撤销；现在离开会立即提交。</small>
+      </span>
+      <span className="approval-undo__actions">
+        <Button variant="ghost" size="sm" onClick={() => onUndo(batchId)}>撤销</Button>
+        <Button variant="secondary" size="sm" onClick={() => onFlush(batchId)}>立即执行</Button>
+      </span>
+      <span className="approval-undo__timer" aria-hidden="true" />
+    </div>
+  );
+}
+
+function ApprovalRow({
+  item,
+  encrypted,
+  entry,
+  error,
+  batchMode,
+  selected,
+  batchSize,
+  onToggleSelect,
+  onDecide,
+  onUndo,
+  onFlush,
+}: {
   item: ApprovalCenterItem;
-  decidingAction: DecisionAction | null;
-  disabled: boolean;
-  leaving: boolean;
-  onDecide: (item: ApprovalCenterItem, approved: boolean) => void;
+  encrypted: boolean;
+  entry: ApprovalDecisionEntry | undefined;
+  error: string | undefined;
+  batchMode: boolean;
+  selected: boolean;
+  batchSize: number;
+  onToggleSelect: (item: ApprovalCenterItem) => void;
+  onDecide: (item: ApprovalCenterItem, action: ApprovalDecisionAction) => void;
+  onUndo: (batchId: string) => void;
+  onFlush: (batchId: string) => void;
 }) {
   const when = formatRelativeTime(item.createdAt);
   const roomPath = `/rooms/${encodeURIComponent(item.roomId)}?panel=members`;
+  const answers = approvalDecisionAnswers({ kind: item.kind, displayName: item.displayName, encrypted });
+  const actionWord = item.kind === "agent" ? "接入" : "加入";
+  const inlineUndo = entry?.status === "undo" && batchSize === 1;
+  const batchUndo = entry?.status === "undo" && batchSize > 1;
+  const decisionLabel = entry ? approvalDecisionActionLabel(entry.action) : "";
+  const classes = [
+    "approval-item",
+    batchMode ? "approval-item--selectable" : "",
+    entry?.status === "succeeded" ? "approval-item--leaving" : "",
+    entry?.status === "submitting" ? "approval-item--busy" : "",
+  ].filter(Boolean).join(" ");
+
   return (
-    <article className={leaving ? "approval-item approval-item--leaving" : "approval-item"}>
+    <article className={classes} aria-labelledby={`approval-${item.id}-name`}>
+      {batchMode && (
+        <label className="approval-item__select">
+          <input
+            type="checkbox"
+            checked={selected}
+            disabled={Boolean(entry)}
+            aria-label={`选择${item.displayName}的申请`}
+            onChange={() => onToggleSelect(item)}
+          />
+        </label>
+      )}
       <Avatar actor={item.kind === "agent" ? "cloud" : "human"} name={item.displayName} size="sm" />
       <div className="approval-item__copy">
-        <strong>{item.displayName}</strong>
+        <div className="approval-item__titleline">
+          <strong id={`approval-${item.id}-name`}>{item.displayName}</strong>
+          <span className="approval-item__kind">{item.kind === "agent" ? "云端助手" : "协作者"}</span>
+        </div>
         <small>
           {item.actionLabel}
           {item.username ? <> · <span className="approval-item__username">@{item.username}</span></> : null}
           {when ? ` · ${when}` : ""}
         </small>
+        <dl className="approval-facts">
+          <div>
+            <dt>谁要来</dt>
+            <dd>{answers.who}</dd>
+          </div>
+          <div>
+            <dt>同意后</dt>
+            <dd>{answers.approve}</dd>
+          </div>
+          <div>
+            <dt>拒绝后</dt>
+            <dd>{answers.reject}</dd>
+          </div>
+        </dl>
+        <details className="approval-item__details">
+          <summary>做决定前看一眼</summary>
+          <p>{answers.detail}</p>
+        </details>
         <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
       </div>
       <div className="approval-item__actions">
-        <Button variant="secondary" aria-label={`拒绝${item.displayName}加入`} loading={decidingAction === "reject"} disabled={disabled} onClick={() => onDecide(item, false)}>拒绝</Button>
-        <Button aria-label={`同意${item.displayName}加入`} loading={decidingAction === "approve"} disabled={disabled} onClick={() => onDecide(item, true)}>同意</Button>
+        {!entry && (
+          <>
+            <Button variant="secondary" aria-label={`拒绝${item.displayName}${actionWord}`} onClick={() => onDecide(item, "reject")}>拒绝</Button>
+            <Button aria-label={`同意${item.displayName}${actionWord}`} onClick={() => onDecide(item, "approve")}>同意</Button>
+          </>
+        )}
+        {inlineUndo && entry && (
+          <UndoControls action={entry.action} batchId={entry.batchId} compact onUndo={onUndo} onFlush={onFlush} />
+        )}
+        {batchUndo && (
+          <span className="approval-item__queued" role="status">已加入批量处理 · 将{decisionLabel}</span>
+        )}
+        {entry?.status === "submitting" && (
+          <span className="approval-item__status" role="status">
+            <LoaderCircle className="approval-spin" size={15} aria-hidden="true" />
+            正在提交…
+          </span>
+        )}
+        {entry?.status === "succeeded" && (
+          <span className="approval-item__status approval-item__status--done" role="status">已{decisionLabel}</span>
+        )}
       </div>
+      {error && !entry && <p className="approval-item__error" role="alert">{error}</p>}
     </article>
   );
 }
@@ -89,22 +204,9 @@ function ApprovalRow({ item, decidingAction, disabled, leaving, onDecide }: {
 export function ApprovalsPage() {
   useDocumentTitle("待审批 · Parlor");
   const center = useApprovalCenter();
-  const decision = useApprovalDecision();
-  const [completed, setCompleted] = useState<Record<string, CompletedDecision>>({});
+  const decisionQueue = useApprovalDecisionQueue();
   const [notice, setNotice] = useState<string | null>(null);
-  const pendingDecisionRef = useRef<string | null>(null);
-  const completionTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
-  const decidingId = decision.isPending && decision.variables ? decision.variables.redemptionId : null;
-  const decidingAction: DecisionAction | null = decision.isPending && decision.variables
-    ? decision.variables.approved ? "approve" : "reject"
-    : null;
-
-  useEffect(() => {
-    const timers = completionTimersRef.current;
-    return () => {
-      Object.values(timers).forEach((timer) => clearTimeout(timer));
-    };
-  }, []);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
 
   useEffect(() => {
     if (!notice) return;
@@ -113,53 +215,94 @@ export function ApprovalsPage() {
   }, [notice]);
 
   const visibleGroups = useMemo<ApprovalCenterGroup[]>(() => {
-    const completions = Object.values(completed);
+    const succeeded = Object.values(decisionQueue.entries).filter((entry) => entry.status === "succeeded");
     const groupsWithAdditions = center.groups.map((group) => {
-      const additions = completions
+      const additions = succeeded
         .filter(({ item }) => item.roomId === group.room.id && !group.items.some((existing) => existing.id === item.id))
         .map(({ item }) => item);
       return additions.length ? { ...group, items: [...group.items, ...additions] } : group;
     });
     const visibleIds = new Set(groupsWithAdditions.flatMap((group) => group.items.map((item) => item.id)));
     const extraGroups = new Map<string, ApprovalCenterGroup>();
-    for (const completion of completions) {
-      if (visibleIds.has(completion.item.id)) continue;
-      const room = center.rooms.find(({ id }) => id === completion.item.roomId) ?? completion.room;
+    for (const entry of succeeded) {
+      if (visibleIds.has(entry.item.id)) continue;
+      const room = center.rooms.find(({ id }) => id === entry.item.roomId) ?? fallbackRoom(entry.item);
       const group = extraGroups.get(room.id) ?? { room, items: [] };
-      group.items.push(completion.item);
+      group.items.push(entry.item);
       extraGroups.set(room.id, group);
     }
     return [...groupsWithAdditions, ...extraGroups.values()];
-  }, [center.groups, center.rooms, completed]);
+  }, [center.groups, center.rooms, decisionQueue.entries]);
 
-  function handleDecide(item: ApprovalCenterItem, approved: boolean) {
-    if (pendingDecisionRef.current || decision.isPending) return;
-    pendingDecisionRef.current = item.id;
-    decision.mutate({ roomId: item.roomId, redemptionId: item.id, approved }, {
-      onSuccess: () => {
-        pendingDecisionRef.current = null;
-        const room = center.rooms.find(({ id }) => id === item.roomId) ?? {
-          id: item.roomId,
-          name: "房间",
-          description: "",
-          created_at: "",
-        };
-        setCompleted((current) => ({ ...current, [item.id]: { item, room } }));
-        if (completionTimersRef.current[item.id]) clearTimeout(completionTimersRef.current[item.id]);
-        completionTimersRef.current[item.id] = setTimeout(() => {
-          setCompleted((current) => {
-            const next = { ...current };
-            delete next[item.id];
-            return next;
-          });
-          delete completionTimersRef.current[item.id];
-        }, DECISION_EXIT_MS);
-        setNotice(approved ? (item.kind === "agent" ? "已同意接入" : "已同意加入") : "已拒绝申请");
-      },
-      onError: () => {
-        pendingDecisionRef.current = null;
-        setNotice(null);
-      },
+  const visibleItems = useMemo(() => visibleGroups.flatMap((group) => group.items), [visibleGroups]);
+  const selectableItems = useMemo(() => visibleItems.filter((item) => (
+    !decisionQueue.entries[item.id]
+  )), [decisionQueue.entries, visibleItems]);
+  const batchMode = selectableItems.length >= 2;
+  const selectedItems = useMemo(() => selectableItems.filter((item) => selectedIds.has(item.id)), [selectableItems, selectedIds]);
+
+  useEffect(() => {
+    const selectableIds = new Set(selectableItems.map((item) => item.id));
+    setSelectedIds((current) => {
+      if (!batchMode) return current.size === 0 ? current : new Set();
+      const next = new Set([...current].filter((id) => selectableIds.has(id)));
+      return next.size === current.size ? current : next;
+    });
+  }, [batchMode, selectableItems]);
+
+  const undoBatches = useMemo(() => {
+    const batches = new Map<string, { batchId: string; action: ApprovalDecisionAction; items: ApprovalCenterItem[] }>();
+    for (const entry of Object.values(decisionQueue.entries)) {
+      if (entry.status !== "undo") continue;
+      const batch = batches.get(entry.batchId) ?? { batchId: entry.batchId, action: entry.action, items: [] };
+      batch.items.push(entry.item);
+      batches.set(entry.batchId, batch);
+    }
+    return [...batches.values()];
+  }, [decisionQueue.entries]);
+  const batchSizes = useMemo(() => new Map(undoBatches.map((batch) => [batch.batchId, batch.items.length])), [undoBatches]);
+  const multiUndoBatches = undoBatches.filter((batch) => batch.items.length > 1);
+
+  function handleDecide(item: ApprovalCenterItem, action: ApprovalDecisionAction) {
+    decisionQueue.schedule(item, action);
+  }
+
+  function handleUndo(batchId: string, count: number) {
+    decisionQueue.undo(batchId);
+    setNotice(count === 1 ? "已撤销，未处理这条申请" : `已撤销，未处理这 ${count} 条申请`);
+  }
+
+  function handleBatchDecision(action: ApprovalDecisionAction) {
+    if (selectedItems.length === 0) return;
+    const batchId = decisionQueue.scheduleMany(selectedItems, action);
+    if (batchId) setSelectedIds(new Set());
+  }
+
+  function toggleSelect(item: ApprovalCenterItem) {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(item.id)) next.delete(item.id);
+      else next.add(item.id);
+      return next;
+    });
+  }
+
+  function toggleSelectAll() {
+    const allSelected = selectableItems.length > 0 && selectableItems.every((item) => selectedIds.has(item.id));
+    setSelectedIds(allSelected ? new Set() : new Set(selectableItems.map((item) => item.id)));
+  }
+
+  function toggleSelectRoom(group: ApprovalCenterGroup) {
+    const roomItems = group.items.filter((item) => selectableItems.some((selectable) => selectable.id === item.id));
+    if (roomItems.length === 0) return;
+    const allSelected = roomItems.every((item) => selectedIds.has(item.id));
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      for (const item of roomItems) {
+        if (allSelected) next.delete(item.id);
+        else next.add(item.id);
+      }
+      return next;
     });
   }
 
@@ -169,7 +312,7 @@ export function ApprovalsPage() {
         <header className="approvals-head">
           <div>
             <h1>待审批</h1>
-            <p>这里集中展示需要你同意的事情。同意后，对方才能进入房间或接入助手。</p>
+            <p>先看清楚对方是谁、同意后会发生什么，再做决定。短时间内可以撤销误点。</p>
           </div>
           {!center.isPending && !center.isError && center.totalCount > 0 && (
             <span className="approvals-head__count">{center.totalCount} 条待处理</span>
@@ -178,11 +321,39 @@ export function ApprovalsPage() {
 
         {notice && <p className="approvals-notice" role="status">{notice}</p>}
 
-        {decision.isError && (
-          <p className="approvals-error" role="alert">
-            处理审批失败，请重试。若你刚在别处处理过，这条申请可能已不存在。
-          </p>
+        {batchMode && (
+          <section className="approvals-batch" aria-label="批量处理">
+            <div className="approvals-batch__copy">
+              <strong>批量处理</strong>
+              <span>已选 {selectedItems.length} 条，共 {selectableItems.length} 条可选择</span>
+            </div>
+            <div className="approvals-batch__actions">
+              <Button variant="ghost" size="sm" onClick={toggleSelectAll}>
+                {selectableItems.every((item) => selectedIds.has(item.id)) ? "清空选择" : `全选 ${selectableItems.length} 条`}
+              </Button>
+              <Button variant="secondary" size="sm" disabled={selectedItems.length === 0} onClick={() => handleBatchDecision("reject")}>
+                拒绝所选（{selectedItems.length} 条）
+              </Button>
+              <Button size="sm" disabled={selectedItems.length === 0} onClick={() => handleBatchDecision("approve")}>
+                同意所选（{selectedItems.length} 条）
+              </Button>
+            </div>
+          </section>
         )}
+
+        {multiUndoBatches.map((batch) => (
+          <section className="approvals-undo-batch" key={batch.batchId} aria-label="批量处理撤销">
+            <div className="approvals-undo-batch__copy">
+              <strong>即将{approvalDecisionActionLabel(batch.action)} {batch.items.length} 条申请</strong>
+              <span>5 秒内可撤销；现在离开会立即提交。</span>
+            </div>
+            <div className="approvals-undo-batch__actions">
+              <Button variant="ghost" size="sm" onClick={() => handleUndo(batch.batchId, batch.items.length)}>撤销</Button>
+              <Button variant="secondary" size="sm" onClick={() => decisionQueue.flush(batch.batchId)}>立即执行</Button>
+            </div>
+            <span className="approval-undo__timer" aria-hidden="true" />
+          </section>
+        ))}
 
         {center.isPending ? <LoadingSkeleton /> : center.isError ? (
           <section className="approvals-error-state">
@@ -193,24 +364,41 @@ export function ApprovalsPage() {
         ) : visibleGroups.length === 0 ? <EmptyState /> : (
           <div className="approvals-list">
             {visibleGroups.map((group) => {
-              const leavingCount = group.items.filter((item) => completed[item.id]).length;
-              const roomLeaving = leavingCount > 0 && leavingCount === group.items.length;
+              const encrypted = isEncryptedRoom(group.room);
+              const roomSelectable = group.items.filter((item) => selectableItems.some((selectable) => selectable.id === item.id));
+              const roomAllSelected = roomSelectable.length > 0 && roomSelectable.every((item) => selectedIds.has(item.id));
               return (
-                <section className={roomLeaving ? "approvals-room approvals-room--leaving" : "approvals-room"} key={group.room.id} aria-labelledby={`approvals-room-${group.room.id}`}>
+                <section className="approvals-room" key={group.room.id} aria-labelledby={`approvals-room-${group.room.id}`}>
                   <header className="approvals-room__head">
                     <h2 id={`approvals-room-${group.room.id}`}>{group.room.name}</h2>
-                    <span>{group.items.length} 条</span>
+                    <div className="approvals-room__meta">
+                      {batchMode && roomSelectable.length >= 2 && (
+                        <button className="approvals-room__select" type="button" onClick={() => toggleSelectRoom(group)}>
+                          {roomAllSelected ? "取消本房间" : "选本房间"} · {roomSelectable.length} 条
+                        </button>
+                      )}
+                      <span>{group.items.length} 条</span>
+                    </div>
                   </header>
-                  {group.items.map((item) => (
-                    <ApprovalRow
-                      key={item.id}
-                      item={item}
-                      decidingAction={decidingId === item.id ? decidingAction : null}
-                      disabled={decision.isPending || Boolean(completed[item.id])}
-                      leaving={Boolean(completed[item.id])}
-                      onDecide={handleDecide}
-                    />
-                  ))}
+                  {group.items.map((item) => {
+                    const entry = decisionQueue.entries[item.id];
+                    return (
+                      <ApprovalRow
+                        key={item.id}
+                        item={item}
+                        encrypted={encrypted}
+                        entry={entry}
+                        error={decisionQueue.errors[item.id]}
+                        batchMode={batchMode}
+                        selected={selectedIds.has(item.id)}
+                        batchSize={entry ? batchSizes.get(entry.batchId) ?? 1 : 1}
+                        onToggleSelect={toggleSelect}
+                        onDecide={handleDecide}
+                        onUndo={(batchId) => handleUndo(batchId, 1)}
+                        onFlush={decisionQueue.flush}
+                      />
+                    );
+                  })}
                 </section>
               );
             })}
