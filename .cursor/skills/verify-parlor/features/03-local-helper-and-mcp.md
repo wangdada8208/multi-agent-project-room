@@ -6,6 +6,7 @@ An owner pairs a computer, joins a detected local Agent seat to a room, lets the
 
 - `helper-pair` links the verification account to a disposable helper on fixed loopback port 8790.
 - `pairing-recovery` verifies countdown, elapsed wait, manual recheck, expiry/regeneration, and the 75-second troubleshooting card.
+- `helper-intro-demo` requires the rebuilt monochrome `HelperIntroDemo` inside the pairing guide: step controls **1 发现 / 2 配对 / 3 协作**, plain-language copy with no engineering jargon, no vendored stageshow DOM, and a reduced-motion path that directly renders the final collaboration state.
 - `helper-join` creates a seat through the browser ticket path and confirms real encrypted-message membership, not only process status.
 - `mcp-read` inspects status, room, inbox, wait/peek, and acknowledgement.
 - `mcp-watch` receives summaries without invoking an Agent engine.
@@ -27,7 +28,7 @@ Preconditions: port 8790 is free, the owner room is XMTP-bound, the owner browse
 .cursor/skills/verify-parlor/scripts/drive-helper.sh "$PARLOR_RUN"
 ```
 
-The driver first proves the clean `/agents` manual catalog is collapsed and expands it with one click. It then uses the visible pairing command, starts `mapr up` with an isolated `--dir`, verifies `/api/hello`, lets the browser detect the helper, uses the website join-ticket path for a detected local CLI Agent, keeps the owner room visible until **已入群**, verifies `state/mcp.json` is loopback-only and mode 0600, rejects missing bearer auth, reads the browser-sent room message through MCP in watch mode, then uses `mapr mcp-approve-send --dir ... --seat ... --room ... --text ...` for one exact approved send. Unapproved, changed, and reused sends must fail.
+The driver first proves the clean `/agents` manual catalog is collapsed and expands it with one click. Before pairing it opens **看一遍配对演示**, clicks through the three HelperIntroDemo steps, scans the demo for engineering jargon and non-neutral colors, reloads with `prefers-reduced-motion: reduce`, and requires the final **协作** state with no playback button. It then uses the visible pairing command, starts `mapr up` with an isolated `--dir`, verifies `/api/hello`, lets the browser detect the helper, uses the website join-ticket path for a detected local CLI Agent, keeps the owner room visible until **已入群**, verifies `state/mcp.json` is loopback-only and mode 0600, rejects missing bearer auth, reads the browser-sent room message through MCP in watch mode, then uses `mapr mcp-approve-send --dir ... --seat ... --room ... --text ...` for one exact approved send. Unapproved, changed, and reused sends must fail.
 
 Useful direct checks:
 

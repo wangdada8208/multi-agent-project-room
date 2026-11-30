@@ -156,6 +156,87 @@ return {homeSummary:exact('/api/v1/home-summary'),roomsList:exact('/api/v1/rooms
 })()""")
 
 
+def agents_backend_api_counts(selected_room_id):
+    return js(r"""(()=>{
+const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0})).filter(r=>r.path.startsWith('/api/v1/'));
+const redemptions=rows.filter(r=>/^\/api\/v1\/rooms\/[^/]+\/redemptions$/.test(r.path));
+return {
+ total:rows.length,
+ paths:rows.map(r=>r.path+':'+r.status),
+ redemptions,
+ nonSelectedRedemptions:redemptions.filter(r=>r.path!==%s),
+};
+})()""" % json.dumps("/api/v1/rooms/" + selected_room_id + "/redemptions"))
+
+
+def browser_storage_plaintext_scan(needles):
+    return evalp(r"""(async()=>{
+const needles=%s;
+const encoder=new TextEncoder();
+const byteNeedles=needles.map(text=>encoder.encode(text));
+const hits=[];
+const seen=new Set();
+let scannedValues=0;
+function remember(path,needle){ hits.push({path,needle:needle.slice(0,18)}); }
+function scanText(value,path){
+ if(typeof value!=='string') return;
+ scannedValues+=1;
+ for(const needle of needles) if(value.includes(needle)) remember(path,needle);
+}
+function bytesInclude(bytes,needle){
+ outer: for(let index=0;index+needle.length<=bytes.length;index+=1){
+  for(let offset=0;offset<needle.length;offset+=1) if(bytes[index+offset]!==needle[offset]) continue outer;
+  return true;
+ }
+ return false;
+}
+function scanBytes(bytes,path){
+ scannedValues+=1;
+ byteNeedles.forEach((needle,index)=>{ if(bytesInclude(bytes,needle)) remember(path,needles[index]); });
+}
+async function scanValue(value,path,depth){
+ if(value==null||depth>8) return;
+ if(typeof value==='string') return scanText(value,path);
+ if(value instanceof ArrayBuffer) return scanBytes(new Uint8Array(value),path);
+ if(ArrayBuffer.isView(value)) return scanBytes(new Uint8Array(value.buffer,value.byteOffset,value.byteLength),path);
+ if(typeof Blob!=='undefined'&&value instanceof Blob) return scanBytes(new Uint8Array(await value.arrayBuffer()),path);
+ if(typeof value!=='object'||seen.has(value)) return;
+ seen.add(value);
+ for(const key of Object.keys(value).slice(0,2000)){
+  scanText(key,path+'.<key>');
+  await scanValue(value[key],path+'.'+key,depth+1);
+ }
+}
+function requestValue(request){
+ return new Promise((resolve,reject)=>{ request.onsuccess=()=>resolve(request.result); request.onerror=()=>reject(request.error); });
+}
+for(const [label,storage] of [['localStorage',localStorage],['sessionStorage',sessionStorage]]){
+ for(let index=0;index<storage.length;index+=1){
+  const key=storage.key(index)||'';
+  scanText(key,label+'.'+key+'.<key>');
+  scanText(storage.getItem(key)||'',label+'.'+key);
+ }
+}
+if(typeof indexedDB!=='undefined'&&indexedDB.databases){
+ const databases=await indexedDB.databases();
+ for(const info of databases){
+  if(!info.name) continue;
+  const db=await new Promise((resolve,reject)=>{ const request=indexedDB.open(info.name); request.onsuccess=()=>resolve(request.result); request.onerror=()=>reject(request.error); });
+  for(const storeName of db.objectStoreNames){
+   const tx=db.transaction(storeName,'readonly');
+   const store=tx.objectStore(storeName);
+   const [keys,values]=await Promise.all([requestValue(store.getAllKeys()),requestValue(store.getAll())]);
+   for(const key of keys) await scanValue(key,`indexedDB:${info.name}/${storeName}/<key>`,0);
+   for(const value of values) await scanValue(value,`indexedDB:${info.name}/${storeName}`,0);
+  }
+  db.close();
+ }
+}
+return {hits,scannedValues};
+})()""" % json.dumps(needles))
+
+
+
 roles = [
     ("claude-code", "Claude Code", "claude-code", "擅长细看改动、找风险、补测试"),
     ("codex", "Codex", "codex", "擅长补边界、拆步骤、修小问题"),
@@ -185,9 +266,16 @@ try:
         raise RuntimeError("landing still exposes hub.* in visible text or links")
     emit("landing-footer-clean", "landing footer and links exposed no hub.* host or engineering endpoint")
 
+    js("performance.clearResourceTimings()")
     goto_url(web + f"/agents?room={room_id}")
     wait_for_load()
     wait(lambda: body_has("接入助手") or body_has("电脑助手"), "agents page", 25)
+    wait(lambda: js(f"document.querySelector('select[aria-label=\"目标房间\"]')?.value === {json.dumps(room_id)}"), "agents target room selected", 20)
+    time.sleep(1.0)
+    agents_requests = agents_backend_api_counts(room_id)
+    if agents_requests["total"] > 4 or len(agents_requests["redemptions"]) > 1 or agents_requests["nonSelectedRedemptions"]:
+        raise RuntimeError("/agents backend request fanout invariant failed: " + json.dumps(agents_requests, ensure_ascii=False))
+    emit("agents-bounded-backend-requests", "/agents stayed within four Hub API requests and queried redemptions only for the selected room", total=agents_requests["total"], paths=agents_requests["paths"])
     js("""(()=>{
 window.__wave25StatusRequests=[];
 const original=window.fetch.bind(window);
@@ -198,6 +286,16 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     if status_probe_count > 2:
         raise RuntimeError(f"/agents helper probing is not calm: {status_probe_count} status requests in about five seconds")
     emit("agents-calm-polling", "/agents produced at most two helper status probes during a five-second foreground window instead of tight-loop polling", statusRequests=status_probe_count)
+
+    cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
+    try:
+        wait(lambda: js("innerWidth===390"), "390px agents viewport", 15)
+        target_geometry = js("""(()=>{const select=document.querySelector('select[aria-label="目标房间"]'); if(!select) return {missing:true}; const rect=select.getBoundingClientRect(); return {missing:false,width:rect.width,height:rect.height,left:rect.left,right:rect.right,innerWidth};})()""")
+        if target_geometry.get("missing") or target_geometry["height"] < 44 or target_geometry["right"] > 390.5 or target_geometry["left"] < -0.5:
+            raise RuntimeError("390px agents target-room select geometry failed: " + json.dumps(target_geometry))
+        emit("agents-target-select-mobile-touch", "390px /agents target-room select measured at least 44px high without horizontal overflow", geometry=target_geometry)
+    finally:
+        cdp("Emulation.clearDeviceMetricsOverride")
 
     # Create synthetic pending seats through the real helper-owned Hub API. They are
     # display fixtures for all seven starter personas; fake unregistered XMTP
@@ -222,6 +320,8 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "room route", 20)
     wait_room_ready()
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "members inspector", 25)
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "direct top-bar immediate lock", 15)
+    emit("immediate-lock-topbar-direct", "unlocked encrypted room rendered 立即锁定 directly in the room top bar without opening the encryption explanation first")
 
     work_state_write("working")
     reload_room()
@@ -325,9 +425,8 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
     wait(lambda: body_has("找到") or body_has(message_text), "search result plaintext", 10)
     shot("09-before-immediate-lock.png")
 
-    js("document.querySelector('.wb-encryption__badge')?.click()")
-    wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='立即锁定'))"), "immediate lock button", 10)
-    click_exact_button("立即锁定")
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "direct immediate lock button before lock", 10)
+    js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
     wait(lambda: body_has("加密未解锁") or body_has("解锁后可见"), "locked state after immediate lock", 15)
     time.sleep(0.5)
     dom_state = js(f"""(()=>{{
@@ -346,14 +445,44 @@ body:text.slice(0,900)
     bad = [key for key in ("messageVisible", "draftVisible", "manualChecklistVisible", "searchOpen", "replyBanner") if dom_state[key]]
     if bad or dom_state["composerValue"]:
         raise RuntimeError("immediate lock left plaintext surfaces behind: " + json.dumps(dom_state, ensure_ascii=False))
+    storage_scan = browser_storage_plaintext_scan([message_text, draft_text, manual_title])
+    if storage_scan["hits"]:
+        raise RuntimeError("immediate lock left plaintext in browser storage: " + json.dumps(storage_scan, ensure_ascii=False))
+
+    cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
+    try:
+        wait(lambda: js("innerWidth===390 && Boolean(document.querySelector('#xmtp-unlock-password'))"), "390px locked unlock card", 15)
+        unlock_geometry = js("""(()=>{
+const measure=(selector)=>{const el=document.querySelector(selector); if(!el) return {missing:true}; const r=el.getBoundingClientRect(); return {missing:false,width:r.width,height:r.height,left:r.left,right:r.right};};
+return {
+ password:measure('#xmtp-unlock-password'),
+ confirm:measure('#xmtp-unlock-confirm'),
+ eye:measure('.unlock-eye'),
+ submit:measure('.unlock-card button[type="submit"]'),
+ innerWidth,
+};
+})()""")
+        rows = {"password": unlock_geometry["password"], "submit": unlock_geometry["submit"]}
+        if not unlock_geometry["confirm"].get("missing"):
+            rows["confirm"] = unlock_geometry["confirm"]
+        short = [name for name, row in rows.items() if row.get("missing") or row["height"] < 44 or row["right"] > 390.5 or row["left"] < -0.5]
+        eye = unlock_geometry["eye"]
+        if short or eye.get("missing") or eye["width"] < 40 or eye["height"] < 40:
+            raise RuntimeError("390px unlock touch geometry failed: " + json.dumps({"geometry": unlock_geometry, "short": short}, ensure_ascii=False))
+        emit("unlock-mobile-touch-targets", "390px unlock inputs and primary submit measured at least 44px high and the eye button at least 40×40px", geometry=unlock_geometry)
+    finally:
+        cdp("Emulation.clearDeviceMetricsOverride")
+
     shot("09-after-immediate-lock.png")
-    emit("immediate-lock-clears-dom", "立即锁定 immediately removed decrypted messages, search UI/results, reply quote, composer draft text, and checklist plaintext from the DOM", cleared=["messages", "search", "reply", "composer", "checklist"])
+    emit("immediate-lock-zero-plaintext", "real browser unlock → encrypted send → direct 立即锁定 left zero plaintext copies in the DOM, closed search/reply surfaces, localStorage, sessionStorage, and IndexedDB", cleared=["messages", "search", "reply", "composer", "checklist", "web-storage", "indexeddb"], scannedValues=storage_scan["scannedValues"])
 
     timeout_source = Path("frontend/src/hooks/room/useXmtpSession.ts").read_text()
     identity_source = Path("frontend/src/lib/xmtpLocalIdentity.ts").read_text()
     if "XMTP_SYNC_TIMEOUT_MS = 15_000" not in timeout_source or "XMTP_CLIENT_CREATE_TIMEOUT_MS = 15_000" not in identity_source or "重试连接" not in identity_source:
         raise RuntimeError("15-second XMTP bounded-recovery constants or plain-Chinese retry copy are missing")
-    emit("xmtp-timeout-source-invariant", "the live build source retains the 15-second client/sync deadlines and plain-Chinese 重试连接 recovery copy; exact timing is covered by the product fake-timer tests")
+    if "const deadline = createXmtpDeadline()" not in timeout_source or "rememberXmtpClientDeadline(result, deadline)" not in timeout_source or "withXmtpDeadline(client.conversations.createGroup" not in timeout_source:
+        raise RuntimeError("XMTP connection and first-sync work no longer share the bounded deadline")
+    emit("xmtp-timeout-source-invariant", "the live build source retains one shared 15-second client/create/sync deadline and plain-Chinese 重试连接 recovery copy; exact timeout behavior is covered by the product fake-timer tests")
 finally:
     try:
         close_tab(tab)

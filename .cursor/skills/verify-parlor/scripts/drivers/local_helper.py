@@ -151,10 +151,85 @@ try:
     emit("agents-catalog-collapsed", "first /agents visit kept manual setup and connected-assistant management collapsed by default")
     js("document.querySelector('.wb-local-detail summary').click()")
     wait(lambda: js("document.querySelector('.wb-local-detail')?.open === true"), "manual assistant catalog expanded", 10)
-    wait(lambda: body_has("第 1 步：在电脑「终端」运行配对命令"), "manual assistant catalog visible after expansion", 10)
+    wait(lambda: body_has("在电脑上运行的助手"), "manual assistant catalog visible after expansion", 10)
     shot("03-agents-expanded.png")
     emit("agents-catalog-expand", "one click expanded the manual assistant catalog")
-    wait(lambda: body_has("第 1 步：在电脑「终端」运行配对命令"), "pairing guide", 35)
+
+    def open_pairing_demo():
+        wait(lambda: js("Boolean(document.querySelector('.wb-local-detail summary'))"), "manual assistant catalog summary", 20)
+        if not js("document.querySelector('.wb-local-detail')?.open === true"):
+            js("document.querySelector('.wb-local-detail summary').click()")
+        wait(lambda: js("document.querySelector('.wb-local-detail')?.open === true"), "manual assistant catalog open for demo", 10)
+        wait(lambda: js("Boolean(document.querySelector('.wb-pairing__demo'))"), "pairing demo details", 20)
+        if not js("document.querySelector('.wb-pairing__demo')?.open === true"):
+            js("document.querySelector('.wb-pairing__demo summary').click()")
+        wait(lambda: js("Boolean(document.querySelector('.helper-intro'))"), "helper intro demo", 15)
+
+    def helper_intro_state():
+        return js(r"""(()=>{
+const root=document.querySelector('.helper-intro');
+if(!root) return {missing:true};
+const spread=(color)=>{
+ const parts=(color.match(/[0-9.]+/g)||[]).map(Number);
+ if(parts.length<3||(parts[3]??1)<=0.02) return null;
+ return {value:color,spread:Math.max(parts[0],parts[1],parts[2])-Math.min(parts[0],parts[1],parts[2])};
+};
+const colors=[];
+for(const el of [root,...root.querySelectorAll('*')]){
+ if(!el.checkVisibility()) continue;
+ const style=getComputedStyle(el);
+ for(const prop of ['color','backgroundColor','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor']){
+  const row=spread(style[prop]);
+  if(row) colors.push({...row,prop,tag:el.tagName+'.'+String(el.className).slice(0,60)});
+ }
+}
+return {
+ missing:false,
+ text:root.innerText||'',
+ stepButtons:[...root.querySelectorAll('.helper-intro__step')].map(b=>({text:(b.innerText||'').replace(/\s+/g,' ').trim(),current:b.getAttribute('aria-current')==='step'})),
+ playText:[...root.querySelectorAll('.helper-intro__play')].map(b=>(b.innerText||'').trim()).join(' '),
+ note:root.querySelector('.helper-intro__motion-note')?.textContent||'',
+ sceneStep:root.querySelector('.helper-intro__scene')?.getAttribute('data-step')||'',
+ jargon:(root.innerText||'').match(/XMTP|MCP|Webhook|Hub|0x|vault|\bdiff\b/giu)||[],
+ vendoredStageshow:Boolean(root.querySelector('[class*="ss-"]')),
+ maxColorSpread:colors.length?Math.max(...colors.map(row=>row.spread)):0,
+ badColors:colors.filter(row=>row.spread>12).slice(0,8),
+};
+})()""")
+
+    def click_demo_step(label):
+        expr = "(()=>{const b=[...document.querySelectorAll('.helper-intro__step')].find(x=>(x.innerText||'').includes(%s)); if(!b) return false; b.click(); return true})()" % json.dumps(label)
+        wait(lambda: js(expr), "helper intro step " + label, 10)
+
+    open_pairing_demo()
+    demo = helper_intro_state()
+    expected_steps = ["1 发现", "2 配对", "3 协作"]
+    actual_steps = [row["text"] for row in demo.get("stepButtons", [])]
+    if demo.get("missing") or actual_steps != expected_steps or sum(1 for row in demo["stepButtons"] if row["current"]) != 1:
+        raise RuntimeError("HelperIntroDemo step controls failed: " + json.dumps(demo, ensure_ascii=False))
+    if demo["jargon"] or demo["vendoredStageshow"] or demo["badColors"]:
+        raise RuntimeError("HelperIntroDemo plain-language/monochrome invariant failed: " + json.dumps({"jargon": demo["jargon"], "vendored": demo["vendoredStageshow"], "badColors": demo["badColors"]}, ensure_ascii=False))
+    click_demo_step("发现")
+    wait(lambda: body_has("找到电脑上的助手"), "helper intro discover copy", 10)
+    click_demo_step("协作")
+    wait(lambda: body_has("在房间里一起协作"), "helper intro collaborate copy", 10)
+    click_demo_step("发现")
+    wait(lambda: body_has("找到电脑上的助手"), "helper intro discover copy", 10)
+    shot("03-helper-intro-demo.png")
+    emit("helper-intro-demo", "HelperIntroDemo rendered the rebuilt monochrome three-step card with 1 发现 / 2 配对 / 3 协作, plain-language copy, no vendored stageshow DOM, and no engineering jargon", steps=actual_steps, maxColorSpread=demo["maxColorSpread"])
+
+    cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
+    cdp("Page.reload", ignoreCache=True)
+    wait_for_load()
+    open_pairing_demo()
+    reduced_demo = helper_intro_state()
+    if reduced_demo.get("sceneStep") != "collaborate" or "协作" not in reduced_demo.get("text", "") or "已按系统设置直接显示最终结果" not in reduced_demo.get("text", "") or reduced_demo.get("playText"):
+        raise RuntimeError("reduced-motion HelperIntroDemo did not jump directly to the final state: " + json.dumps(reduced_demo, ensure_ascii=False)[:900])
+    shot("03-helper-intro-reduced-motion.png")
+    emit("helper-intro-reduced-motion", "prefers-reduced-motion rendered the final 协作 state directly with an explanatory note and no playback button")
+    cdp("Emulation.setEmulatedMedia", features=[])
+
+    wait(lambda: body_has("在电脑的终端粘贴配对命令"), "pairing guide", 35)
     wait(lambda: body_has("有效期剩余"), "pairing countdown", 35)
     if not body_has("已等待") or not body_has("立即重新检查"):
         raise RuntimeError("pairing probe elapsed/manual-recheck controls missing: " + js("document.body.innerText.slice(0,900)"))
