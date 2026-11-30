@@ -57,8 +57,9 @@ export function useRoomWorkspace(roomId: string) {
   const roomReadyForQueries = Boolean(roomId) && !inviteAccepting;
   const user = useAuthStore((state) => state.user);
   const authToken = useAuthStore((state) => state.token);
-  const { roomQuery, permissionsQuery, roomSeatsQuery, myRoomRole, roomError, isObserver, pendingApproval } =
+  const { roomQuery, permissionsQuery, roomSeatsQuery, myRoomRole, roomError, isObserver, pendingApproval, roomBootstrapSettled } =
     useRoomData(roomId, user?.id, roomReadyForQueries);
+  const roomBootstrapReady = roomBootstrapSettled ?? true;
   const room = roomQuery.data;
   const isEncrypted = room?.transport === "xmtp";
   const templateKey = roomTemplateKey(room);
@@ -206,7 +207,8 @@ export function useRoomWorkspace(roomId: string) {
   const tasksQuery = useQuery({
     queryKey: ["rooms", roomId, "tasks"],
     queryFn: () => fetchTasks(roomId),
-    enabled: roomReadyForQueries,
+    enabled: roomReadyForQueries && roomBootstrapReady,
+    staleTime: 5_000,
     refetchInterval: 15000,
     refetchIntervalInBackground: false,
   });

@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cloudInviteName } from "../../lib/domain/cloudInvite";
 import { pendingRequestsFrom } from "../../lib/domain/pendingRequests";
 import { approveRedemption, denyRedemption, listRoomRedemptions } from "../../lib/localHelper";
-import { roomPermissionsKey, roomSeatsKey } from "./useRoomData";
+import { redemptionsKey, roomPermissionsKey, roomSeatsKey, ROOM_BOOTSTRAP_CACHE_STALE_MS } from "./useRoomData";
 
-export const redemptionsKey = (roomId: string) => ["rooms", roomId, "redemptions"];
+export { redemptionsKey } from "./useRoomData";
 
 export function usePendingRequests(roomId: string, isOwner: boolean, refetchInterval = 4000) {
   const client = useQueryClient();
@@ -13,6 +13,8 @@ export function usePendingRequests(roomId: string, isOwner: boolean, refetchInte
     queryKey,
     queryFn: () => listRoomRedemptions(roomId, "pending"),
     enabled: Boolean(roomId && isOwner),
+    staleTime: ROOM_BOOTSTRAP_CACHE_STALE_MS,
+    refetchOnMount: false,
     refetchInterval,
     refetchIntervalInBackground: false,
     retry: false,
