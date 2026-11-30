@@ -20,7 +20,7 @@ from app.core.security import get_current_user
 from app.helper import service as helper_service
 from app.helper.models import AgentSeat, HelperDevice
 from app.helper.schemas import SeatView
-from app.helper.work_state import WorkStateSummary
+from app.helper.work_state import SeatWorkStateView, WorkStateSummary
 from app.models.room import Room
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
@@ -88,6 +88,7 @@ class HomeRoomSummary(_StrictOut):
     seat_status_counts: SeatStatusCounts
     paused_seat_count: int = Field(ge=0)
     work_state_summary: Optional[WorkStateSummary]
+    work_states: Optional[list[SeatWorkStateView]]
     pending_redemption_count: int = Field(ge=0)
     pending_redemptions: list[HomePendingRedemption]
     activity_summary: HomeActivitySummary
@@ -171,8 +172,13 @@ async def home_summary(
     work_counts_by_room: dict[str, dict[str, int]] = {
         room_id: _zero_work_counts() for room_id in member_room_ids
     }
+    work_states_by_room: dict[str, list[SeatWorkStateView]] = {
+        room_id: [] for room_id in member_room_ids
+    }
     total_work_counts = _zero_work_counts()
-    for (room_id, _seat_id), record in work_records.items():
+    for (room_id, seat_id), record in work_records.items():
+        if room_id in work_states_by_room:
+            work_states_by_room[room_id].append(helper_service._seat_work_state_view(seat_id, record))
         if record.work_state not in total_work_counts:
             continue
         total_work_counts[record.work_state] += 1
@@ -216,8 +222,10 @@ async def home_summary(
         pending_redemptions = redemptions_by_room.get(room.id, [])
         activity_items = activity_by_room.get(room.id, [])
         work_summary = None
+        work_states = None
         if room.id in work_counts_by_room:
             work_summary = WorkStateSummary(**work_counts_by_room[room.id])
+            work_states = work_states_by_room.get(room.id, [])
         summaries[room.id] = HomeRoomSummary(
             room_id=room.id,
             role=role_by_room[room.id],
@@ -228,6 +236,7 @@ async def home_summary(
             seat_status_counts=SeatStatusCounts(**status_counts),
             paused_seat_count=sum(1 for seat in live_seats if seat.paused_at is not None),
             work_state_summary=work_summary,
+            work_states=work_states,
             pending_redemption_count=len(pending_redemptions),
             pending_redemptions=pending_redemptions,
             activity_summary=HomeActivitySummary(

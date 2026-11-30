@@ -23,7 +23,17 @@
 .app-rail__rooms { flex: 1; min-height: 0; overflow: auto; }
 .app-rail__rooms h2 { display: flex; align-items: center; justify-content: space-between; padding: 14px 10px 4px; font-size: 11px; color: var(--text-3); font-weight: 500; letter-spacing: .01em; }
 .app-rail__rooms a > span { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--border-1); border-radius: var(--r-sm); background: var(--bg-surface); }
-.app-rail__rooms strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
+.app-rail__rooms strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
+.app-rail__status-pill { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 18px; margin-left: auto; padding: 0 5px; border: 1px solid var(--border-1); border-radius: var(--r-full); background: var(--bg-subtle); color: var(--text-2); font-size: 10.5px; font-style: normal; font-weight: var(--fw-medium); line-height: 14px; white-space: nowrap; }
+.app-rail__status-pill i { flex: none; width: 5px; height: 5px; background: currentColor; }
+.app-rail__status-pill--decide { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn); }
+.app-rail__status-pill--decide i { border-radius: 1px; }
+.app-rail__status-pill--blocked { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger); }
+.app-rail__status-pill--blocked i { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.app-rail__status-pill--review { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+.app-rail__status-pill--review i { border-radius: 1px; transform: rotate(45deg); }
+.app-rail__status-pill--working { border-color: var(--border-1); background: transparent; color: var(--text-3); }
+.app-rail__status-pill--working i { width: 7px; height: 2px; border-radius: var(--r-full); }
 .app-account { position: relative; flex: none; }
 .app-account summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 8px; cursor: pointer; border-radius: var(--r-md); }
 .app-account summary::-webkit-details-marker { display: none; }
@@ -59,7 +69,6 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .app-rail__rooms h2 a { min-width: 44px; min-height: 44px; margin-block: -9px; padding-inline: 10px; }
 }
-.app-rail__pending-dot { display: none !important; }
 .app-account:not(.app-account--mobile) { border-top: 1px solid var(--border-1); }
 .app-account:not(.app-account--mobile) summary > span:nth-child(2) { display: grid; }
 .app-account summary small { color: var(--text-3); overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 18px; }

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, ChevronDown, Plus, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
-import { AttentionStrip, type AttentionItem } from "../components/rooms/AttentionStrip";
+import { AttentionStrip } from "../components/rooms/AttentionStrip";
 import { HomeStatusStrip } from "../components/rooms/HomeStatusStrip";
 import { RoomCard } from "../components/rooms/RoomCard";
 import { Button } from "../components/ui/Button";
@@ -25,6 +25,12 @@ import {
 } from "../lib/api";
 import { apiJson } from "../lib/apiError";
 import { cloudInviteName } from "../lib/domain/cloudInvite";
+import {
+  approvalAttentionItem,
+  roomAttentionRank,
+  type AttentionItemVm,
+  type RoomAttentionVm,
+} from "../lib/domain/attentionQueue";
 import { summarizeHomeStatus, type HomeWorkStateSummaryInput } from "../lib/domain/homeStatus";
 import { pendingRequestsFrom, type PendingRequest } from "../lib/domain/pendingRequests";
 import { listRoomRedemptions, listRoomSeats, type HubSeatView } from "../lib/localHelper";
@@ -32,6 +38,7 @@ import { fetchSeatWorkStateSummary } from "../lib/seatWorkStates";
 import { seatWorkStateSummaryKey } from "../hooks/room/useSeatWorkStates";
 import { useAuthStore } from "../stores/authStore";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { useWorkspaceAttention } from "../hooks/useWorkspaceAttention";
 import { useWorkspaceUiStore } from "../stores/workspaceUiStore";
 import type { Room } from "../types/chat";
 import {
@@ -152,6 +159,7 @@ export function HomePage() {
     retry: false,
   });
   const homeSummary = homeSummaryQuery.data;
+  const workspaceAttention = useWorkspaceAttention();
   const useLegacyHome = homeSummary === null;
 
   const legacyRoomsQuery = useQuery({
@@ -258,16 +266,35 @@ export function HomePage() {
     return map;
   }, [ownedRooms, pendingQueries, homeSummary]);
 
-  const attentionItems: AttentionItem[] = useMemo(() => {
-    const list: AttentionItem[] = [];
+  const legacyAttentionItems: AttentionItemVm[] = useMemo(() => {
+    const list: AttentionItemVm[] = [];
     for (const room of ownedRooms) {
       const reqs = pendingByRoom.get(room.id) ?? [];
       for (const req of reqs) {
-        list.push({ room, request: req });
+        list.push(approvalAttentionItem({
+          redemption: req,
+          roomId: room.id,
+          roomName: room.name,
+          applicantName: req.displayName,
+        }));
       }
     }
     return list;
   }, [ownedRooms, pendingByRoom]);
+
+  const attentionItems = homeSummary ? workspaceAttention.items : legacyAttentionItems;
+
+  const roomAttentionById = useMemo(() => {
+    const map = new Map<string, RoomAttentionVm>(workspaceAttention.byRoomId);
+    for (const room of rooms) {
+      const pendingCount = pendingByRoom.get(room.id)?.length ?? 0;
+      const existing = map.get(room.id);
+      if (pendingCount > 0 && (!existing || existing.kind === "idle")) {
+        map.set(room.id, { roomId: room.id, kind: "decide", label: "等你拍板", count: pendingCount });
+      }
+    }
+    return map;
+  }, [workspaceAttention, rooms, pendingByRoom]);
 
   const seatsByRoom = useMemo(() => {
     const map = new Map<string, readonly HubSeatView[] | undefined>();
@@ -327,13 +354,15 @@ export function HomePage() {
     };
   }, [rooms, seatsByRoom, homeSummary, legacyPermissionQueries, useLegacyHome, seatQueries, roomsLoading]);
 
+  const pendingApprovalCount = attentionItems.filter((item) => item.kind === "approval").length;
+
   const homeStatusSummary = useMemo(() => summarizeHomeStatus({
     rooms,
     seatsByRoom,
     activityByRoom,
-    pendingApprovals: attentionItems.length,
+    pendingApprovals: pendingApprovalCount,
     workStateSummary: homeWorkStateSummary,
-  }), [rooms, seatsByRoom, activityByRoom, attentionItems.length, homeWorkStateSummary]);
+  }), [rooms, seatsByRoom, activityByRoom, pendingApprovalCount, homeWorkStateSummary]);
 
   const filteredRooms = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -348,11 +377,15 @@ export function HomePage() {
         );
       })
       .sort((a, b) => {
+        const rankDiff = roomAttentionRank(roomAttentionById.get(a.id)?.kind ?? "idle")
+          - roomAttentionRank(roomAttentionById.get(b.id)?.kind ?? "idle");
+        if (rankDiff !== 0) return rankDiff;
         const aAt = activityByRoom.get(a.id)?.items?.[0]?.created_at ?? a.created_at;
         const bAt = activityByRoom.get(b.id)?.items?.[0]?.created_at ?? b.created_at;
-        return Date.parse(bAt) - Date.parse(aAt);
+        const activityDiff = Date.parse(bAt) - Date.parse(aAt);
+        return activityDiff || a.id.localeCompare(b.id);
       });
-  }, [rooms, filter, search, user?.id, pendingByRoom, activityByRoom]);
+  }, [rooms, filter, search, user?.id, pendingByRoom, activityByRoom, roomAttentionById]);
 
   async function handleDeleteRoom(room: Room) {
     setActionError("");
@@ -382,7 +415,7 @@ export function HomePage() {
     }
   }
 
-  const totalPending = attentionItems.length;
+  const totalPending = pendingApprovalCount;
   const userName = user?.display_name || user?.username || "我";
   const showOnboarding =
     !roomsLoading && !roomsError && !onboardingDismissed && !onboardingProgress.allComplete;
@@ -420,8 +453,8 @@ export function HomePage() {
           )}
         </header>
 
-        {!roomsLoading && !roomsError && <HomeStatusStrip summary={homeStatusSummary} />}
         <AttentionStrip items={attentionItems} />
+        {!roomsLoading && !roomsError && <HomeStatusStrip summary={homeStatusSummary} />}
 
         {actionError && (
           <div className="wb-rooms-alert" role="alert">
@@ -525,7 +558,7 @@ export function HomePage() {
                   { value: "pending", label: totalPending > 0 ? `待审批 (${totalPending})` : "待审批" },
                 ]}
               />
-              <span className="wb-rooms-toolbar__sort">按最近动态排序</span>
+              <span className="wb-rooms-toolbar__sort">先看要你处理的事</span>
             </div>
 
             {filteredRooms.length === 0 ? (
@@ -552,6 +585,7 @@ export function HomePage() {
                     currentUserId={user?.id}
                     currentUserName={userName}
                     pendingCount={pendingByRoom.get(room.id)?.length ?? 0}
+                    attention={roomAttentionById.get(room.id)}
                     seats={seatsByRoom.get(room.id) ?? []}
                     activity={activityByRoom.get(room.id) ?? null}
                     confirmingDelete={confirmDeleteId === room.id}
