@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import fnmatch
 import json
+import uuid
 
 import pytest
 from hypothesis import given, settings, strategies as st
@@ -16,7 +17,7 @@ from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 from pydantic import ValidationError
 
 from app.helper import work_state
-from app.helper.work_state import WorkStateUpdate
+from app.helper.work_state import WorkStateOrdering, WorkStateUpdate
 
 VALID_STATES = ("idle", "working", "blocked", "needs_review")
 
@@ -78,41 +79,101 @@ _JSON_VALUE = st.recursive(
     ),
     max_leaves=12,
 )
+_WORK_STATE_PAYLOAD = st.one_of(
+    st.fixed_dictionaries({"work_state": st.sampled_from(VALID_STATES)}),
+    st.fixed_dictionaries({
+        "work_state": st.sampled_from(VALID_STATES),
+        "epoch": st.integers(min_value=1, max_value=2**40),
+        "seq": st.integers(min_value=1, max_value=2**40),
+    }),
+    st.fixed_dictionaries(
+        {"work_state": st.sampled_from(VALID_STATES)},
+        optional={
+            "epoch": _JSON_SCALAR,
+            "seq": _JSON_SCALAR,
+            "note": st.text(max_size=12),
+        },
+    ),
+    _JSON_VALUE,
+)
+_STORED_WORK_STATE_PAYLOAD = st.one_of(
+    st.fixed_dictionaries({
+        "work_state": st.sampled_from(VALID_STATES),
+        "updated_at": st.integers(min_value=1, max_value=2**62),
+    }),
+    st.fixed_dictionaries({
+        "work_state": st.sampled_from(VALID_STATES),
+        "updated_at": st.integers(min_value=1, max_value=2**62),
+        "epoch": st.integers(min_value=1, max_value=2**40),
+        "seq": st.integers(min_value=1, max_value=2**40),
+    }),
+    st.fixed_dictionaries(
+        {
+            "work_state": st.one_of(st.sampled_from(VALID_STATES), _JSON_SCALAR),
+            "updated_at": _JSON_SCALAR,
+        },
+        optional={"epoch": _JSON_SCALAR, "seq": _JSON_SCALAR, "note": st.text(max_size=12)},
+    ),
+    _JSON_VALUE,
+)
 
 
-@given(_JSON_VALUE)
+@given(_WORK_STATE_PAYLOAD)
 @settings(max_examples=45)
-def test_work_state_payload_accepts_exactly_one_strict_enum_field(payload):
-    valid = (
-        isinstance(payload, dict)
-        and set(payload) == {"work_state"}
-        and payload["work_state"] in VALID_STATES
-    )
+def test_work_state_payload_accepts_only_legacy_or_paired_ordering_fields(payload):
+    if not isinstance(payload, dict) or payload.get("work_state") not in VALID_STATES:
+        valid = False
+    else:
+        keys = set(payload)
+        legacy = keys == {"work_state"}
+        ordered = (
+            keys == {"work_state", "epoch", "seq"}
+            and type(payload["epoch"]) is int
+            and type(payload["seq"]) is int
+            and payload["epoch"] > 0
+            and payload["seq"] > 0
+        )
+        valid = legacy or ordered
     try:
         parsed = WorkStateUpdate.model_validate(payload)
     except ValidationError:
         assert not valid
     else:
         assert valid
-        assert parsed.model_dump() == {"work_state": payload["work_state"]}
+        assert parsed.model_dump(exclude_none=True) == payload
 
 
-@given(_JSON_VALUE)
+@given(_STORED_WORK_STATE_PAYLOAD)
 @settings(max_examples=45)
 def test_stored_work_state_shape_is_never_widened_by_adversarial_json(payload):
     raw = json.dumps(payload, ensure_ascii=False)
     parsed = work_state._parse_stored(raw)
-    valid = (
+    valid_legacy = (
         isinstance(payload, dict)
         and set(payload) == {"work_state", "updated_at"}
         and payload["work_state"] in VALID_STATES
         and type(payload["updated_at"]) is int
         and payload["updated_at"] > 0
     )
-    if valid:
+    valid_ordered = (
+        isinstance(payload, dict)
+        and set(payload) == {"work_state", "updated_at", "epoch", "seq"}
+        and payload["work_state"] in VALID_STATES
+        and type(payload["updated_at"]) is int
+        and payload["updated_at"] > 0
+        and type(payload["epoch"]) is int
+        and payload["epoch"] > 0
+        and type(payload["seq"]) is int
+        and payload["seq"] > 0
+    )
+    if valid_legacy or valid_ordered:
         assert parsed is not None
         assert parsed.work_state == payload["work_state"]
         assert parsed.updated_at == payload["updated_at"]
+        if valid_ordered:
+            assert parsed.ordering == WorkStateOrdering(payload["epoch"], payload["seq"])
+        else:
+            assert parsed.ordering is None
     else:
         assert parsed is None
 
@@ -262,5 +323,45 @@ async def test_dirty_memory_write_is_synced_once_and_then_becomes_clean(state):
         assert second["seat-dirty-pbt"].work_state == "idle"
         assert key not in fake.data
 
+        work_state._fallback.clear()
+        work_state.reset_work_state_circuit_for_tests()
+
+
+@pytest.mark.asyncio
+@given(data=st.data())
+@settings(max_examples=18)
+async def test_out_of_order_ordered_writes_converge_to_the_maximum_seq(data):
+    states = data.draw(st.lists(st.sampled_from(VALID_STATES), min_size=2, max_size=7))
+    order = data.draw(st.permutations(range(len(states))))
+    repeated_stale_seq = data.draw(st.integers(min_value=1, max_value=len(states) - 1))
+    epoch = data.draw(st.integers(min_value=1, max_value=2**40))
+    room_id = f"room-seq-pbt-{uuid.uuid4().hex}"
+    seat_id = "seat-seq-pbt"
+    key = work_state._key(room_id, seat_id)
+
+    work_state._fallback.clear()
+    work_state.reset_work_state_circuit_for_tests()
+    client = await work_state._get_redis_async()
+    assert client is not None, "ordered writeback proof requires the real test Redis"
+    await work_state.flush_work_states_for_tests()
+    try:
+        for index in [*order, repeated_stale_seq - 1]:
+            work_state._fallback.clear()
+            seq = index + 1
+            await work_state.set_seat_work_state(
+                room_id,
+                seat_id,
+                states[index],
+                ordering=WorkStateOrdering(epoch=epoch, seq=seq),
+            )
+
+        work_state._fallback.clear()
+        readback = await work_state.get_room_seat_work_states(room_id, [seat_id])
+        assert readback[seat_id].work_state == states[-1]
+        stored = work_state._fallback.get(key)
+        assert stored is not None
+        assert stored.ordering == WorkStateOrdering(epoch=epoch, seq=len(states))
+    finally:
+        await work_state.flush_work_states_for_tests()
         work_state._fallback.clear()
         work_state.reset_work_state_circuit_for_tests()

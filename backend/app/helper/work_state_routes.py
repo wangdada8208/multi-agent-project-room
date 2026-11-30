@@ -19,7 +19,7 @@ from app.core.database import get_db
 from app.core.security import get_current_user
 from app.helper import service
 from app.helper.models import HelperDevice
-from app.helper.work_state import SeatWorkStateView, WorkStateSummary, WorkStateUpdate
+from app.helper.work_state import SeatWorkStateView, WorkStateSummary, WorkStateUpdate, use_work_state_ordering
 from app.models.user import User
 
 
@@ -85,12 +85,13 @@ async def set_room_seat_work_state(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
 ):
     helper, user = await _work_state_actor(credentials, db)
-    if helper is not None:
-        await service.set_seat_work_state_by_helper(db, helper, room_id, seat_id, payload.work_state)
-        return
-    if user is None:
-        raise HTTPException(401, "Authentication required")
-    await service.set_seat_work_state_by_user(db, user, room_id, seat_id, payload.work_state)
+    with use_work_state_ordering(payload.ordering):
+        if helper is not None:
+            await service.set_seat_work_state_by_helper(db, helper, room_id, seat_id, payload.work_state)
+            return
+        if user is None:
+            raise HTTPException(401, "Authentication required")
+        await service.set_seat_work_state_by_user(db, user, room_id, seat_id, payload.work_state)
 
 
 @router.get("/api/v1/rooms/{room_id}/seat-work-states", response_model=list[SeatWorkStateView])

@@ -118,6 +118,36 @@ try:
     wait(lambda: node("heading", "登录 Parlor"), "login heading")
     capture("gate", "Open /home while signed out", "Login preserves the requested return path")
 
+    cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
+    try:
+        wait(lambda: js("innerWidth===390 && Boolean(document.querySelector('#auth-identifier'))"), "390px username login viewport")
+        mobile_login = js(r"""(()=>{
+const measure=(selector)=>{const el=document.querySelector(selector); if(!el) return {missing:true}; const r=el.getBoundingClientRect(); return {missing:false,width:r.width,height:r.height,left:r.left,right:r.right};};
+return {
+ identifier:measure('#auth-identifier'),
+ password:measure('#auth-password'),
+ toggle:measure('.wb-auth-password__toggle'),
+ submit:measure('form button[type=submit]'),
+ innerWidth,
+ documentScrollWidth:document.documentElement.scrollWidth,
+ bodyScrollWidth:document.body.scrollWidth,
+ horizontalOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth||document.body.scrollWidth>document.documentElement.clientWidth,
+};
+})()""")
+        short = [name for name in ("identifier", "password", "submit") if mobile_login[name].get("missing") or mobile_login[name]["height"] < 43.5 or mobile_login[name]["right"] > 390.5 or mobile_login[name]["left"] < -0.5]
+        toggle = mobile_login["toggle"]
+        if short or mobile_login["horizontalOverflow"] or toggle.get("missing") or toggle["width"] < 44 or toggle["height"] < 43.5:
+            raise RuntimeError("390px login touch geometry failed: " + json.dumps({"metrics": mobile_login, "short": short}, ensure_ascii=False))
+        (proof / "01-mobile-login-390.json").write_text(json.dumps(mobile_login, ensure_ascii=False, indent=2) + "\n")
+        try:
+            shot = cdp("Page.captureScreenshot", format="png", _response_timeout=5)
+            (proof / "01-mobile-login-390.png").write_bytes(base64.b64decode(shot["data"]))
+        except (RuntimeError, TimeoutError) as error:
+            print(json.dumps({"feature": "01", "screenshot": "01-mobile-login-390.png", "result": "unavailable", "reason": str(error)[:120]}, ensure_ascii=False), flush=True)
+        print(json.dumps({"feature": "01", "step": "mobile-login-touch-390", "result": "390px login inputs, submit, and password toggle measured at least 44px without horizontal overflow", "metrics": mobile_login}, ensure_ascii=False), flush=True)
+    finally:
+        cdp("Emulation.clearDeviceMetricsOverride")
+
     click("button", "注册账号")
     fill("auth-username", username)
     fill("auth-user-display-name", display_name)
@@ -131,9 +161,10 @@ try:
             {"POST /api/v1/auth/register": 200, "GET /api/v1/home-summary": 200})
 
     wait(lambda: js("Boolean(document.querySelector('summary[title=\"Parlor Verify\"]'))"), "account menu")
-    js("document.querySelector('summary[title=\"Parlor Verify\"]').focus()")
-    press_key("Enter")
-    click("button", "退出登录")
+    js("document.querySelector('summary[title=\"Parlor Verify\"]').click()")
+    wait(lambda: js("Boolean(document.querySelector('details.app-account[open]'))"), "account menu open")
+    wait(lambda: js("Boolean([...document.querySelectorAll('details.app-account[open] button')].find(b=>b.textContent.includes('退出登录')))"), "logout menu item")
+    js("[...document.querySelectorAll('details.app-account[open] button')].find(b=>b.textContent.includes('退出登录')).click()")
     at("/login?next=%2Fhome")
     wait(lambda: node("heading", "登录 Parlor"), "login heading after logout")
     capture("logout", "Select account menu > 退出登录", "Protected page returned to login")

@@ -97,7 +97,7 @@
       "id": "m2.workstate.server-timestamp",
       "model": "seat-work-state",
       "path": "backend/app/helper/work_state.py",
-      "meaning": "write order is only the server processing timestamp",
+      "meaning": "write order still carries a server processing timestamp",
       "found": true
     },
     {
@@ -111,7 +111,7 @@
       "id": "m2.workstate.write-if-newer",
       "model": "seat-work-state",
       "path": "backend/app/helper/work_state.py",
-      "meaning": "Redis writes are timestamp-compare-and-set so older records cannot overwrite newer ones",
+      "meaning": "Redis writes are atomic compare-and-set writes guarded by epoch/seq when present and timestamp otherwise",
       "found": true
     },
     {
@@ -125,7 +125,7 @@
       "id": "m2.reporter.enum-only",
       "model": "seat-work-state",
       "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
-      "meaning": "helper reports exactly one enum field",
+      "meaning": "helper reports only the enum and its monotone ordering integers",
       "found": true
     },
     {
@@ -482,14 +482,14 @@
       "id": "m7.reporter.body-type-whitelist",
       "model": "work-state-lane-ordering",
       "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
-      "meaning": "the request body type contains exactly one enum key",
+      "meaning": "the request body type contains exactly the enum and two ordering integer keys",
       "found": true
     },
     {
       "id": "m7.reporter.body-serialization",
       "model": "work-state-lane-ordering",
       "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
-      "meaning": "serialization uses only the typed one-key body",
+      "meaning": "serialization uses only the typed three-key body",
       "found": true
     },
     {
@@ -503,14 +503,21 @@
       "id": "m7.hub.update-schema",
       "model": "work-state-lane-ordering",
       "path": "backend/app/helper/work_state.py",
-      "meaning": "the Hub write schema forbids every key except the work_state enum",
+      "meaning": "the Hub write schema admits only the enum and paired positive ordering integers",
       "found": true
     },
     {
-      "id": "m7.hub.server-timestamp",
+      "id": "m7.hub.route-ordering-bridge",
+      "model": "work-state-lane-ordering",
+      "path": "backend/app/helper/work_state_routes.py",
+      "meaning": "the write route carries boundary-validated ordering through authorization without widening the schema",
+      "found": true
+    },
+    {
+      "id": "m7.hub.epoch-seq-guard",
       "model": "work-state-lane-ordering",
       "path": "backend/app/helper/work_state.py",
-      "meaning": "Hub write order is assigned at server processing time, not client sequence time",
+      "meaning": "the Hub atomically ignores same-epoch duplicate/stale seq values and older epochs",
       "found": true
     }
   ],
@@ -732,37 +739,28 @@
       "model": "work-state-lane-ordering",
       "invariant": "after explicit idle, stale working cannot re-enter the lane unaborted or restart from an old retry",
       "status": "proved",
-      "states_explored": 19020,
-      "transitions_explored": 54749,
+      "states_explored": 19440,
+      "transitions_explored": 55956,
       "max_depth": 21,
       "expected": "proved"
     },
     {
       "model": "work-state-lane-ordering",
-      "invariant": "every serialized POST body contains only the whitelisted work_state enum",
+      "invariant": "every serialized POST body contains only the whitelisted work_state, seq and epoch fields",
       "status": "proved",
-      "states_explored": 19020,
-      "transitions_explored": 54749,
+      "states_explored": 19440,
+      "transitions_explored": 55956,
       "max_depth": 21,
       "expected": "proved"
     },
     {
       "model": "work-state-lane-ordering",
       "invariant": "once explicit idle reaches Hub, a stale working request cannot be the final Hub state",
-      "status": "counterexample",
-      "states_explored": 289,
-      "transitions_explored": 573,
-      "max_depth": 7,
-      "shortest_counterexample": "1. explicit idle is accepted; retry/refresh cancel and stale in-flight working is aborted  →  latest=2, idleAccepted=True, idleSequence=2, pending=(2, 'idle'), inflight=(1, 'working', True), retryTimer=None, refreshTimer=None, stopped=False, posts=1, network=((1, 'working'),), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=False\n2. aborted in-flight POST settles as a client failure  →  latest=2, idleAccepted=True, idleSequence=2, pending=(2, 'idle'), inflight=None, retryTimer=None, refreshTimer=None, stopped=False, posts=1, network=((1, 'working'),), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=False\n3. pump starts the coalesced POST with the serialized work_state body  →  latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=(2, 'idle', False), retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=((1, 'working'), (2, 'idle')), delivered=(), hub=empty, stalePost=False, sequenceRegression=False, plaintextBody=False\n4. network delivers seq2 idle; Hub timestamp order makes it the latest write  →  latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=(2, 'idle', False), retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=((1, 'working'),), delivered=((2, 'idle'),), hub=idle, stalePost=False, sequenceRegression=False, plaintextBody=False\n5. network delivers seq1 working; Hub timestamp order makes it the latest write  →  latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=(2, 'idle', False), retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=(), delivered=((2, 'idle'), (1, 'working')), hub=working, stalePost=False, sequenceRegression=False, plaintextBody=False\n6. in-flight POST completes successfully after Hub processing  →  latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=None, retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=(), delivered=((2, 'idle'), (1, 'working')), hub=working, stalePost=False, sequenceRegression=False, plaintextBody=False\nviolation-state: latest=2, idleAccepted=True, idleSequence=2, pending=None, inflight=None, retryTimer=None, refreshTimer=None, stopped=False, posts=2, network=(), delivered=((2, 'idle'), (1, 'working')), hub=working, stalePost=False, sequenceRegression=False, plaintextBody=False",
-      "counterexample_actions": [
-        "explicit idle is accepted; retry/refresh cancel and stale in-flight working is aborted",
-        "aborted in-flight POST settles as a client failure",
-        "pump starts the coalesced POST with the serialized work_state body",
-        "network delivers seq2 idle; Hub timestamp order makes it the latest write",
-        "network delivers seq1 working; Hub timestamp order makes it the latest write",
-        "in-flight POST completes successfully after Hub processing"
-      ],
-      "expected": "counterexample"
+      "status": "proved",
+      "states_explored": 19440,
+      "transitions_explored": 55956,
+      "max_depth": 21,
+      "expected": "proved"
     }
   ]
 }
