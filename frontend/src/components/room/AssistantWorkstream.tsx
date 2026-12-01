@@ -1,0 +1,70 @@
+import { Glass } from "glisse";
+import "../ui/glisseCompat";
+import {
+  assistantWorkstreamLaneView,
+  rhythmStripLanes,
+  workstreamOverviewText,
+  type AssistantWorkstream as AssistantWorkstreamRow,
+} from "../../lib/domain/assistantWorkstream";
+import "./AssistantWorkstream.css";
+
+const MAX_VISIBLE_LANES = 3;
+
+export function AssistantWorkstream({ lanes, onOpenLane, nowMs }: {
+  lanes: readonly AssistantWorkstreamRow[];
+  onOpenLane: (lane: AssistantWorkstreamRow) => void;
+  nowMs?: number;
+}) {
+  const activeLanes = rhythmStripLanes(lanes);
+  if (activeLanes.length === 0) return null;
+  const visible = activeLanes.slice(0, MAX_VISIBLE_LANES);
+  const hidden = activeLanes.slice(MAX_VISIBLE_LANES);
+
+  return <section className="wb-assistant-workstream" aria-label="助手工作流">
+    <Glass variant="regular" className="wb-assistant-workstream__glass" aria-hidden="true" />
+    <div className="wb-assistant-workstream__content">
+      <header className="wb-assistant-workstream__head">
+        <span className="wb-assistant-workstream__eyebrow">助手工作流</span>
+        <strong>{workstreamOverviewText(activeLanes)}</strong>
+      </header>
+      <div className="wb-assistant-workstream__lanes">
+        {visible.map((lane) => {
+          const view = assistantWorkstreamLaneView(lane, nowMs);
+          const directive = view.blockedHelpText ?? `下一步：${view.nextStepText}`;
+          const ariaLabel = [
+            `${view.seatName}，${view.stateLabel}`,
+            `正在做：${view.currentActionText}`,
+            directive,
+            view.relativeUpdatedAt,
+            view.collapsedText,
+            view.ctaLabel,
+          ].filter(Boolean).join("，");
+          return <button key={lane.seatId} type="button"
+            className={`wb-assistant-workstream__lane wb-assistant-workstream__lane--${lane.workState}`}
+            data-state={lane.workState} data-importance={view.importance}
+            aria-label={ariaLabel}
+            onClick={() => onOpenLane(lane)}>
+            <span className="wb-assistant-workstream__topline">
+              <span className="wb-assistant-workstream__mark" aria-hidden="true" />
+              <strong className="wb-assistant-workstream__name">{view.seatName}</strong>
+              <span className="wb-assistant-workstream__state">{view.stateLabel}</span>
+              <span className="wb-assistant-workstream__phase">{view.phaseLabel}</span>
+              <span className="wb-assistant-workstream__time">{view.relativeUpdatedAt}</span>
+            </span>
+            <span className="wb-assistant-workstream__action">正在做：{view.currentActionText}</span>
+            <span className="wb-assistant-workstream__nextline">
+              <span className="wb-assistant-workstream__directive">{directive}</span>
+              {view.collapsedText && <span className="wb-assistant-workstream__collapsed">{view.collapsedText}</span>}
+              <span className="wb-assistant-workstream__cta">{view.ctaLabel} ›</span>
+            </span>
+          </button>;
+        })}
+      </div>
+      {hidden.length > 0 && <button type="button" className="wb-assistant-workstream__more"
+        aria-label={`还有 ${hidden.length} 位助手，打开现在概览`}
+        onClick={() => onOpenLane(hidden[0] ?? activeLanes[0])}>
+        还有 {hidden.length} 位
+      </button>}
+    </div>
+  </section>;
+}
