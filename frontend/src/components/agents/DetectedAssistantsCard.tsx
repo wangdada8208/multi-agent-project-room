@@ -2,6 +2,7 @@ import { ArrowRight, Laptop } from "lucide-react";
 import type { DetectedAssistant } from "../../lib/detectedAssistants";
 import { NamedBrandIcon } from "../ui/BrandIcon";
 import { Button } from "../ui/Button";
+import { AgentGlassBackdrop } from "./GlassBackdrop";
 import { Tag } from "../ui/Tag";
 
 export function DetectedAssistantsCard({
@@ -23,6 +24,7 @@ export function DetectedAssistantsCard({
 
   return (
     <section className="wb-discovered" aria-labelledby="wb-discovered-title">
+      <AgentGlassBackdrop />
       <div className="wb-discovered__head">
         <span className="wb-discovered__icon" aria-hidden="true"><Laptop size={18} strokeWidth={1.9} /></span>
         <div>

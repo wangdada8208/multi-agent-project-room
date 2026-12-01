@@ -15,6 +15,7 @@ import { HelperIntroDemo } from "../HelperIntroDemo";
 import { HelperLink } from "../HelperLink";
 import { Button } from "../ui/Button";
 import { Segmented } from "../ui/Segmented";
+import { AgentGlassBackdrop } from "./GlassBackdrop";
 
 export const PAIRING_TROUBLESHOOT_AFTER_SECONDS = 75;
 
@@ -90,6 +91,7 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
   }
 
   return <section className={`wb-pairing${highlighted ? " step-one-highlight" : ""}`}>
+    <AgentGlassBackdrop />
     <header>
       <div>
         <h3><Terminal size={17} />{helperRunning ? "电脑助手已连接" : secondary ? "连接另一台电脑" : "第 1 步：在电脑「终端」运行配对命令"}</h3>

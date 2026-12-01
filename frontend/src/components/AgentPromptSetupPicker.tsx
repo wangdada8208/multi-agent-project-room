@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { usePairingCode } from "../hooks/agents/useLocalAgents";
 import { helperPackageUrl, PAIRING_EXPIRED, pairingCountdown, powershellInstallCommand, shellInstallCommand } from "../lib/localHelper";
 import { CopyButton } from "./CopyButton";
+import { AgentGlassBackdrop } from "./agents/GlassBackdrop";
 import { Button } from "./ui/Button";
 import "./AgentPromptSetupPicker.css";
 
@@ -281,7 +282,7 @@ export function AgentPromptSetupPicker({
             <a href={skillUrl} target="_blank" rel="noreferrer">安全与协议说明</a>
           </div>
         </details>
-        {(cloud || (!localPaired && !mobile)) && <details className="agent-prompt-setup__fallback" open={!compact}>
+        {(cloud || (!localPaired && !mobile)) && <details className="agent-prompt-setup__fallback" >
           <summary>{cloud ? "备用方式：云端桥接命令" : "备用方式：终端安装 / 配对命令"}</summary>
           {!copyDisabled && <pre>{fallbackCommand}</pre>}
           {copyDisabled ? <Button size="sm" variant="secondary" disabled>复制备用命令</Button>

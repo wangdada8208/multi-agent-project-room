@@ -6,7 +6,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import type { RedemptionWithApplicantIdentity } from "../hooks/useApprovalCenter";
-import { fetchRooms, type HomeRoomSummary, type HomeSummaryResponse } from "../lib/api";
+import { fetchRooms, getHomeSummary, type HomeRoomSummary, type HomeSummaryResponse } from "../lib/api";
 import {
   approveRedemption,
   denyRedemption,
@@ -19,6 +19,7 @@ import type { Room } from "../types/chat";
 vi.mock("../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/api")>(),
   fetchRooms: vi.fn(),
+  getHomeSummary: vi.fn(),
 }));
 
 vi.mock("../lib/localHelper", async (importOriginal) => ({
@@ -148,6 +149,9 @@ describe("ApprovalsPage", () => {
     });
     rowsByRoom = new Map();
     vi.mocked(fetchRooms).mockReset().mockResolvedValue(rooms);
+    vi.mocked(getHomeSummary).mockReset().mockImplementation(async () => (
+      homeSummaryPayload(Object.fromEntries(rowsByRoom) as Record<string, RedemptionWithApplicantIdentity[]>)
+    ));
     vi.mocked(listRoomRedemptions).mockReset().mockImplementation(async (roomId, status) => {
       const rows = rowsByRoom.get(roomId) ?? [];
       return status ? rows.filter((row) => row.status === status) : rows;
@@ -271,8 +275,8 @@ describe("ApprovalsPage", () => {
     expect(humanCard.textContent).toContain("拒绝后，对方不会进入房间");
     expect(humanCard.textContent).toContain("做决定前看一眼");
 
-    const agentCard = cardContaining("Muse");
-    expect(agentCard.textContent).toContain("Muse · 云端助手 · 通过邀请链接");
+    const agentCard = cardContaining("云端助手");
+    expect(agentCard.textContent).toContain("云端助手 · 云端助手 · 通过邀请链接");
     expect(agentCard.textContent).toContain("按你允许的权限读取和发言；它不能进入其他房间");
     expect(agentCard.textContent).toContain("拒绝后，这位云端助手不会进入房间");
   });
@@ -290,7 +294,7 @@ describe("ApprovalsPage", () => {
 
     expect(container.textContent).toContain("产品讨论");
     expect(container.textContent).toContain("发布准备");
-    expect(container.textContent).toContain("Muse");
+    expect(container.textContent).toContain("云端助手");
     expect([...container.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["2", "2"]);
 
     const roomLink = cardContaining("想加入房间").querySelector<HTMLAnchorElement>("a");
@@ -491,7 +495,7 @@ describe("ApprovalsPage", () => {
   });
 
   it("shows a plain-language error state with a reload action", async () => {
-    vi.mocked(fetchRooms).mockRejectedValue(new Error("network failed"));
+    vi.mocked(getHomeSummary).mockRejectedValue(new Error("network failed"));
     await renderApp();
 
     expect(container.textContent).toContain("暂时没能读取审批列表");
@@ -499,7 +503,9 @@ describe("ApprovalsPage", () => {
     const reload = [...container.querySelectorAll<HTMLButtonElement>("button")]
       .find((button) => button.textContent?.trim() === "重新加载");
     expect(reload).toBeDefined();
-    vi.mocked(fetchRooms).mockResolvedValue(rooms);
+    vi.mocked(getHomeSummary).mockImplementation(async () => (
+      homeSummaryPayload(Object.fromEntries(rowsByRoom) as Record<string, RedemptionWithApplicantIdentity[]>)
+    ));
     await act(async () => reload?.click());
     await flushQueries(3);
     expect(container.textContent).toContain("目前没有需要你处理的审批");
