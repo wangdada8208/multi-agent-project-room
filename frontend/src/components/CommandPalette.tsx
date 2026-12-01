@@ -16,6 +16,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
+import { Modal, SearchField } from "glisse";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -26,6 +27,7 @@ import { HOME_SUMMARY_QUERY_KEY } from "../hooks/useWorkspaceAttention";
 import type { RoomCommandEventDetail } from "../hooks/room/useRoomWorkspace";
 import type { Room } from "../types/chat";
 import "./CommandPalette.css";
+import "./ui/glisseCompat";
 
 type PaletteCommandId = "create-room" | "agents" | "approvals" | "needs-you" | "shortcuts";
 type PaletteRoomCommandId = "room-lock" | "room-search" | "room-invite" | "room-rules" | "room-activity";
@@ -59,11 +61,11 @@ function isHomeSummaryResponse(value: unknown): value is HomeSummaryResponse {
   return isRecord(value) && Array.isArray(value.rooms) && isRecord(value.room_summaries);
 }
 
-function useCachedHomeSummary(): HomeSummaryResponse | null {
+function useCachedHomeSummary(enabled: boolean): HomeSummaryResponse | null {
   const queryClient = useQueryClient();
   const subscribe = useCallback(
-    (onStoreChange: () => void) => queryClient.getQueryCache().subscribe(onStoreChange),
-    [queryClient],
+    (onStoreChange: () => void) => enabled ? queryClient.getQueryCache().subscribe(onStoreChange) : () => {},
+    [enabled, queryClient],
   );
   const getSnapshot = useCallback(
     () => queryClient.getQueryData<HomeSummaryResponse | null>(HOME_SUMMARY_QUERY_KEY),
@@ -254,7 +256,7 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const normalizedQuery = query.trim().toLowerCase();
-  const cachedSummary = useCachedHomeSummary();
+  const cachedSummary = useCachedHomeSummary(open);
   const cachedRooms = useMemo(() => cachedSummary ? roomsFromHomeSummary(cachedSummary) : [], [cachedSummary]);
   const paletteRooms = cachedSummary ? cachedRooms : rooms;
   const attentionItems = useMemo(() => cachedSummary ? buildWorkspaceAttention(cachedSummary).items : [], [cachedSummary]);
@@ -398,16 +400,20 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
   const activeOptionId = entries[active] ? `command-palette-option-${active}` : undefined;
 
   return (
-    <div className="command-palette-backdrop" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
-      <section className="command-palette" role="dialog" aria-modal="true" aria-label="命令面板">
+    <Modal
+      open={open}
+      onOpenChange={(next) => { if (!next) onClose(); }}
+      className="command-palette"
+      closeButton={false}
+      size="lg"
+      aria-label="命令面板"
+    >
+      <Modal.Body className="command-palette__body">
         <div className="command-palette__search">
-          <Search size={16} strokeWidth={1.8} aria-hidden="true" />
-          <input
+          <SearchField
             ref={inputRef}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onValueChange={setQuery}
             onKeyDown={handleInputKeyDown}
             placeholder="搜索房间、事项或命令…"
             aria-label="搜索房间或命令"
@@ -416,6 +422,7 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
             aria-expanded="true"
             aria-controls="command-palette-list"
             aria-activedescendant={activeOptionId}
+            size="lg"
           />
           <button type="button" aria-label="关闭命令面板" onClick={onClose}><X size={15} strokeWidth={1.9} /></button>
         </div>
@@ -442,7 +449,6 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
           {entries.length === 0 && <p className="command-palette__empty">没有找到匹配操作</p>}
         </div>
         <footer className="command-palette__footer">↑↓ 选择 · Enter 打开 · Esc 关闭</footer>
-      </section>
-    </div>
-  );
+      </Modal.Body>
+    </Modal>  );
 }

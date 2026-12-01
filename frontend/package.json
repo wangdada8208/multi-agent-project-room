@@ -14,6 +14,7 @@
     "@tanstack/react-query": "^5.90.12",
     "@vitejs/plugin-react": "^5.1.1",
     "@xmtp/browser-sdk": "^7.1.0",
+    "glisse": "1.0.1",
     "lucide-react": "^1.18.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",

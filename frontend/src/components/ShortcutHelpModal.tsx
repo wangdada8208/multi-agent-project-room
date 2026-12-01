@@ -1,5 +1,7 @@
 import { X } from "lucide-react";
+import { Modal } from "glisse";
 import { useEffect, useRef, type CSSProperties } from "react";
+import "./ui/glisseCompat";
 
 const SHORTCUT_GROUPS = [
   {
@@ -81,27 +83,25 @@ export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: (
     if (open) closeButtonRef.current?.focus();
   }, [open]);
 
-  if (!open) return null;
   return (
-    <div className="command-palette-backdrop" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
-      <section
-        className="shortcut-help"
-        style={panelStyle}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="shortcut-help-title"
-      >
-        <header>
-          <div>
-            <h2 id="shortcut-help-title">快捷键</h2>
-            <p>手不离键盘，就能巡房、跳转和指挥助手。</p>
-          </div>
-          <button ref={closeButtonRef} type="button" aria-label="关闭快捷键帮助" onClick={onClose}>
-            <X size={16} strokeWidth={1.9} />
-          </button>
-        </header>
+    <Modal
+      open={open}
+      onOpenChange={(next) => { if (!next) onClose(); }}
+      className="shortcut-help"
+      closeButton={false}
+      size="lg"
+      aria-labelledby="shortcut-help-title"
+    >
+      <Modal.Header className="shortcut-help__header">
+        <div>
+          <Modal.Title id="shortcut-help-title">快捷键</Modal.Title>
+          <p>手不离键盘，就能巡房、跳转和指挥助手。</p>
+        </div>
+        <button ref={closeButtonRef} type="button" aria-label="关闭快捷键帮助" onClick={onClose}>
+          <X size={16} strokeWidth={1.9} />
+        </button>
+      </Modal.Header>
+      <Modal.Body className="shortcut-help__body">
         <div style={groupsStyle}>
           {SHORTCUT_GROUPS.map((group) => (
             <section key={group.title} aria-label={group.title}>
@@ -118,7 +118,7 @@ export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: (
           ))}
         </div>
         <p className="shortcut-help__note">正在打字或中文输入过程中，单键快捷键不会抢键盘。</p>
-      </section>
-    </div>
+      </Modal.Body>
+    </Modal>
   );
 }
