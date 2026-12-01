@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { attemptSend, Composer, isSubmitKeyDown } from "./Composer";
+import { ROOM_CHECKLIST_FOCUS_EVENT } from "./roomChecklistFocus";
 import { draftStorageKey, saveEncryptedDraft, setDraftSessionKeyMaterial } from "../../lib/encryptedDrafts";
 import { rememberFirstUnlockDraft } from "../../lib/xmtpUnlockSession";
 import {
@@ -448,7 +449,7 @@ describe("Composer 2.0 pills intents and actions", () => {
     input.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init }));
   }
 
-  function renderComposer(send = vi.fn(() => true)) {
+  function renderComposer(send = vi.fn(() => true), options: { encrypted?: boolean; roomId?: string } = {}) {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");
     document.body.append(host);
@@ -456,7 +457,7 @@ describe("Composer 2.0 pills intents and actions", () => {
     act(() => root.render(<Composer disabled={false} onlineAgents={[]} candidates={[
       { id: "muse", name: "Muse", actor: "cloud", disabled: false },
       { id: "lin", name: "林溪", actor: "human", disabled: false },
-    ]} onSend={send} />));
+    ]} onSend={send} encrypted={options.encrypted} roomId={options.roomId} />));
     const input = host.querySelector<HTMLTextAreaElement>("textarea");
     if (!input) throw new Error("Missing composer textarea");
     return { host, root, input, send };
@@ -522,10 +523,16 @@ describe("Composer 2.0 pills intents and actions", () => {
     const { host, root, input, send } = renderComposer();
     try {
       typeText(input, "/");
-      expect(host.querySelector(".composer-command-menu")?.textContent).toContain("记为待办");
-      expect(host.querySelector(".composer-command-menu")?.textContent).toContain("切换交办模式");
+      const menuText = host.querySelector(".composer-command-menu")?.textContent ?? "";
+      expect(menuText).toContain("叫所有助手报进度");
+      expect(menuText).toContain("打开核对清单");
+      expect(menuText).toContain("传加密文件");
+      expect(menuText).toContain("切到交办模式");
+      expect(menuText).toContain("记为待办");
+      expect(host.querySelector(".composer-command-menu-shell__glass")).not.toBeNull();
+      expect(menuText).not.toMatch(/slash|command|intent|protocol|XMTP|payload|token|RPC|WebSocket/iu);
 
-      act(() => key(input, "ArrowDown"));
+      for (let index = 0; index < 5; index += 1) act(() => key(input, "ArrowDown"));
       act(() => key(input, "Enter"));
       expect(input.value).toBe("/搜索 ");
       expect(host.querySelector(".composer-command-menu")).toBeNull();
@@ -535,12 +542,72 @@ describe("Composer 2.0 pills intents and actions", () => {
       expect(host.querySelector(".composer-command-menu")).toBeNull();
 
       typeText(input, "/");
-      act(() => key(input, "ArrowDown"));
-      act(() => key(input, "ArrowDown"));
-      act(() => key(input, "ArrowDown"));
+      for (let index = 0; index < 7; index += 1) act(() => key(input, "ArrowDown"));
       await act(async () => key(input, "Enter"));
       expect(send).toHaveBeenCalledWith("/锁定", "human");
       expect(input.value).toBe("");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("sends the all-assistant progress prompt directly from the slash menu", async () => {
+    const { host, root, input, send } = renderComposer();
+    try {
+      typeText(input, "/");
+      await act(async () => key(input, "Enter"));
+      expect(send).toHaveBeenCalledWith("@全体 请用两句话报进度：做完了什么、卡在哪里、下一步是什么。", "human");
+      expect(input.value).toBe("");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+
+  it("opens the checklist and reaches the encrypted attachment picker from slash actions", async () => {
+    const { host, root, input } = renderComposer(vi.fn(() => true), { encrypted: true, roomId: "room-slash" });
+    const focuses: Array<{ roomId?: string; itemId?: string }> = [];
+    const onFocus = (event: Event) => focuses.push((event as CustomEvent).detail);
+    window.addEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onFocus);
+    try {
+      typeText(input, "/清单");
+      const openChecklist = [...host.querySelectorAll<HTMLButtonElement>(".composer-command-menu > button")]
+        .find((button) => button.textContent?.includes("打开核对清单"));
+      await act(async () => openChecklist?.click());
+      expect(input.value).toBe("");
+      expect(focuses).toEqual([{ roomId: "room-slash" }]);
+      expect(host.querySelector(".composer-command-menu")).toBeNull();
+
+      const trigger = host.querySelector<HTMLButtonElement>(".composer-attachment-dock__trigger");
+      const triggerClicks = vi.fn();
+      trigger?.addEventListener("click", triggerClicks);
+      typeText(input, "/文件");
+      const attachment = [...host.querySelectorAll<HTMLButtonElement>(".composer-command-menu > button")]
+        .find((button) => button.textContent?.includes("传加密文件"));
+      await act(async () => attachment?.click());
+      expect(input.value).toBe("");
+      expect(triggerClicks).toHaveBeenCalledTimes(1);
+      expect(host.querySelector(".composer-command-menu")).toBeNull();
+    } finally {
+      window.removeEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onFocus);
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("toggles handoff back to chat from the slash action", async () => {
+    const { host, root, input, send } = renderComposer();
+    try {
+      act(() => key(input, "Tab", { shiftKey: true }));
+      expect(input.placeholder).toBe("说清要助手做成什么样…");
+      typeText(input, "/交办");
+      await act(async () => key(input, "Enter"));
+      expect(send).not.toHaveBeenCalled();
+      expect(input.value).toBe("");
+      expect(input.placeholder).toContain("发消息，输入 @ 呼叫助手");
+      expect(host.textContent).toContain("当前是聊天方式");
     } finally {
       act(() => root.unmount());
       host.remove();

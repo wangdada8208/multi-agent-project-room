@@ -30,8 +30,8 @@ function lane(seatId: string, seatName: string, workState: WorkstreamRow["workSt
   };
 }
 
-function render(lanes: readonly WorkstreamRow[], onOpenLane = vi.fn()) {
-  act(() => root.render(<AssistantWorkstream lanes={lanes} onOpenLane={onOpenLane} nowMs={NOW} />));
+function render(lanes: readonly WorkstreamRow[], onOpenLane = vi.fn(), onAskLane?: (lane: WorkstreamRow) => void) {
+  act(() => root.render(<AssistantWorkstream lanes={lanes} onOpenLane={onOpenLane} onAskLane={onAskLane} nowMs={NOW} />));
   return onOpenLane;
 }
 
@@ -72,6 +72,7 @@ describe("AssistantWorkstream", () => {
     expect(text).toContain("下一步：验收「首页验收」");
     expect(text).toContain("已合并 4 条同类进度");
     expect(text).toContain("2 分钟前");
+    expect(text).toContain("去问一句");
     expect(text).toContain("去验收");
     expect(text).not.toMatch(/analyzing|editing|testing|awaiting_review|blocked_input|heartbeat|workstream/iu);
   });
@@ -85,6 +86,21 @@ describe("AssistantWorkstream", () => {
     expect(button?.getAttribute("aria-label")).toContain("小林，卡住了");
     act(() => button?.click());
     expect(onOpenLane).toHaveBeenCalledWith(blocked);
+  });
+
+
+  it("uses the quiet ask callback for blocked and working lanes when provided", () => {
+    const onOpenLane = vi.fn();
+    const onAskLane = vi.fn();
+    const blocked = lane("seat-blocked", "小林", "blocked", { blockerHint: "等你补一句预算" });
+    render([blocked], onOpenLane, onAskLane);
+
+    const button = host.querySelector<HTMLButtonElement>(".wb-assistant-workstream__lane");
+    expect(button?.textContent).toContain("去问一句");
+    expect(button?.getAttribute("aria-label")).toContain("去问一句");
+    act(() => button?.click());
+    expect(onAskLane).toHaveBeenCalledWith(blocked);
+    expect(onOpenLane).not.toHaveBeenCalled();
   });
 
   it("hides resting lanes and renders nothing when nobody is moving", () => {

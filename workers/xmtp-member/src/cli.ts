@@ -102,17 +102,6 @@ function parseArgs(args: string[]): { command: string; subCommand?: string; flag
   return { command, subCommand, flags, positional };
 }
 
-export async function joinWithInvite(
-  invite: string,
-  flags: Record<string, string>,
-  io: CliIO,
-  deps: JoinDeps = {},
-  outputMode: CliOutputMode = "json"
-): Promise<number> {
-  const { joinWithInvite: implementation } = await import("./cliJoin.ts");
-  return implementation(invite, flags, io, deps, outputMode);
-}
-
 export async function runCli(
   args: string[],
   io: CliIO = { stdout: (m) => console.log(m), stderr: (m) => console.error(m) },

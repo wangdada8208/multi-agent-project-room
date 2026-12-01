@@ -85,10 +85,6 @@ const SCHEMAS: Record<string, ActionParamValidator> = {
   "gmail.send": validateGmailSendParams,
 };
 
-export function hasActionSchema(action: string): boolean {
-  return normalizeScope(action) in SCHEMAS;
-}
-
 /**
  * 动作参数校验：schema 缺失即拒（写动作必须显式登记校验器，不能裸跑任意 params）。
  * action 预期已规范化；这里再 normalize 一次防大小写绕过。
