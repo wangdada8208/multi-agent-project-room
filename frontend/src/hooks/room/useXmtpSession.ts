@@ -15,6 +15,13 @@ import type {
   XmtpUnlockHandoffResult,
   XmtpUnlockHandoffStage,
 } from "../../lib/xmtpUnlockSession";
+import {
+  activateWaitingDraftRoom,
+  clearWaitingDraftRoomSlots,
+  deactivateWaitingDraftRoom,
+  preserveWaitingDraftBeforeRelock,
+  restoreWaitingDraftAfterRelock,
+} from "./waitingDraftRoomSlots";
 
 export type RoomXmtpClient = Awaited<ReturnType<typeof createLocalXmtpClient>>;
 export const XMTP_SYNC_TIMEOUT_MS = 15_000;
@@ -136,6 +143,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
   refreshRoom: () => Promise<unknown>;
   autoBind?: boolean;
 }) {
+  activateWaitingDraftRoom(roomId);
   const [key, setKeyState] = useState<string | null>(() => enabled ? currentUnlockedXmtpKey() : null);
   const [client, setClient] = useState<RoomXmtpClient | null>(null);
   const [state, dispatch] = useReducer(xmtpSessionReducer, lockedXmtpSession);
@@ -171,6 +179,8 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     groupIdRef.current = groupId;
   }, [groupId]);
 
+  useEffect(() => () => deactivateWaitingDraftRoom(roomId), [roomId]);
+
   const armConnectionDeadline = (deadline: XmtpDeadline) => {
     const remaining = deadline.remainingMs();
     if (remaining <= 0) return;
@@ -199,11 +209,13 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
 
   const rollbackUnlockHandoff = useCallback((active: ActiveUnlockHandoff, result: XmtpUnlockHandoffResult) => {
     if (unlockHandoffRef.current !== active || active.settled) return;
+    preserveWaitingDraftBeforeRelock();
     lockVersion.current += 1;
     const activeClient = clientRef.current;
     if (activeClient) closeXmtpClientOnce(activeClient);
     setClient(null);
     lockXmtpIdentity();
+    restoreWaitingDraftAfterRelock();
     setKeyState(null);
     dispatch({ type: "lock" });
     settleUnlockHandoff(active, result);
@@ -257,6 +269,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
       closeXmtpClientOnce(client);
       setClient(null);
     }
+    clearWaitingDraftRoomSlots();
     lockXmtpIdentity();
     setKeyState(null);
     dispatch({ type: "lock" });
