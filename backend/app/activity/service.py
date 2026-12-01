@@ -40,7 +40,7 @@ from app.activity.schemas import (
     SafeActivityEventIn,
     SignedCheckpointIn,
 )
-from app.permissions.service import require_role
+from app.permissions.service import ensure_room_role, get_room_access
 from app.approval.models import Approval
 from app.core.eip191 import normalize_address, recover_signer
 from app.core.tagged_union import tagged_select, union_column_types
@@ -662,140 +662,142 @@ async def merged_activity_feed(
     rooms expose only the approval title (already visible via the approvals
     API to any member); description/query/payload stay out regardless.
     """
-    await require_role(room_id, user, db, min_role="viewer")
-    room = await _active_room(db, room_id)
+    room, permission = await get_room_access(room_id, user, db)
+    ensure_room_role(room, permission, min_role="viewer")
     plaintext_room = room.transport != "xmtp"
     since = as_utc(since)
     until = as_utc(until)
 
-    items: list[ActivityItem] = []
-
-    ev_q = select(ActivityEvent).where(ActivityEvent.room_id == room_id)
+    activity_q = tagged_select(_BATCHED_ACTIVITY_COLUMNS, "activity", {
+        "room_id": ActivityEvent.room_id,
+        "item_id": ActivityEvent.id,
+        "actor_kind": ActivityEvent.actor_kind,
+        "actor_id": ActivityEvent.actor_id,
+        "kind": ActivityEvent.kind,
+        "app": ActivityEvent.app,
+        "status": ActivityEvent.status,
+        "subject_id": ActivityEvent.subject_id,
+        "stream_seq": ActivityEvent.stream_seq,
+        "reported_by": ActivityEvent.reported_by,
+        "created_at": ActivityEvent.created_at,
+    }).select_from(ActivityEvent).where(ActivityEvent.room_id == room_id)
     if since is not None:
-        ev_q = ev_q.where(ActivityEvent.created_at >= since)
+        activity_q = activity_q.where(ActivityEvent.created_at >= since)
     if until is not None:
-        ev_q = ev_q.where(ActivityEvent.created_at <= until)
+        activity_q = activity_q.where(ActivityEvent.created_at <= until)
     if actor:
-        ev_q = ev_q.where(func.lower(ActivityEvent.actor_id) == actor.lower())
+        activity_q = activity_q.where(func.lower(ActivityEvent.actor_id) == actor.lower())
     if app:
-        ev_q = ev_q.where(ActivityEvent.app == app)
+        activity_q = activity_q.where(ActivityEvent.app == app)
     if kinds:
-        ev_q = ev_q.where(ActivityEvent.kind.in_(kinds))
+        activity_q = activity_q.where(ActivityEvent.kind.in_(kinds))
     if statuses:
-        ev_q = ev_q.where(ActivityEvent.status.in_(statuses))
-    ev_rows = (
-        await db.execute(
-            ev_q.order_by(ActivityEvent.created_at.desc(), ActivityEvent.id).limit(limit)
-        )
-    ).scalars().all()
-    for row in ev_rows:
-        items.append(
-            ActivityItem(
-                id=f"evt:{row.id}",
-                source="activity",
-                actor_kind=row.actor_kind,
-                actor_id=row.actor_id,
-                kind=row.kind,
-                app=row.app,
-                status=row.status,
-                subject_id=row.subject_id,
-                stream_seq=row.stream_seq,
-                reported_by=row.reported_by,
-                created_at=_iso(row.created_at),
-            )
-        )
+        activity_q = activity_q.where(ActivityEvent.status.in_(statuses))
+    branches = [activity_q]
 
     # Hub task audit events — payload JSON is never emitted.
-    te_q = (
-        select(
-            TaskEvent.id, TaskEvent.event_type, TaskEvent.event_seq, TaskEvent.created_at,
-            A2ATask.id.label("task_id"), A2ATask.source_agent, A2ATask.status,
-        )
-        .join(A2ATask, TaskEvent.task_id == A2ATask.id)
-        .where(A2ATask.room_id == room_id)
-    )
-    if since is not None:
-        te_q = te_q.where(TaskEvent.created_at >= since)
-    if until is not None:
-        te_q = te_q.where(TaskEvent.created_at <= until)
-    if actor:
-        te_q = te_q.where(func.lower(A2ATask.source_agent) == actor.lower())
-    if kinds:
-        te_q = te_q.where(TaskEvent.event_type.in_(kinds))
-    if statuses:
-        te_q = te_q.where(A2ATask.status.in_(statuses))
     if not app:
-        te_rows = (
-            await db.execute(
-                te_q.order_by(TaskEvent.created_at.desc(), TaskEvent.id).limit(limit)
-            )
-        ).all()
-        for event in te_rows:
-            items.append(
-                ActivityItem(
-                    id=f"task_event:{event.id}",
-                    source="task_event",
-                    actor_kind="agent",
-                    actor_id=event.source_agent,
-                    kind=event.event_type,
-                    status=event.status,
-                    subject_id=event.task_id,
-                    stream_seq=event.event_seq,
-                    created_at=_iso(event.created_at),
-                )
-            )
+        task_q = tagged_select(_BATCHED_ACTIVITY_COLUMNS, "task_event", {
+            "room_id": A2ATask.room_id,
+            "item_id": TaskEvent.id,
+            "actor_kind": literal("agent"),
+            "actor_id": A2ATask.source_agent,
+            "kind": TaskEvent.event_type,
+            "status": A2ATask.status,
+            "subject_id": A2ATask.id,
+            "stream_seq": TaskEvent.event_seq,
+            "created_at": TaskEvent.created_at,
+        }).select_from(TaskEvent).join(A2ATask, TaskEvent.task_id == A2ATask.id).where(
+            A2ATask.room_id == room_id
+        )
+        if since is not None:
+            task_q = task_q.where(TaskEvent.created_at >= since)
+        if until is not None:
+            task_q = task_q.where(TaskEvent.created_at <= until)
+        if actor:
+            task_q = task_q.where(func.lower(A2ATask.source_agent) == actor.lower())
+        if kinds:
+            task_q = task_q.where(TaskEvent.event_type.in_(kinds))
+        if statuses:
+            task_q = task_q.where(A2ATask.status.in_(statuses))
+        branches.append(task_q)
 
     # Hub approvals — description is never emitted; title only for non-XMTP.
     include_approvals = not app and (kinds is None or "approval" in kinds)
     if include_approvals:
-        approval_fields = [
-            Approval.id, Approval.requestor_id, Approval.status, Approval.decided_by,
-            Approval.created_at, User.user_type,
-        ]
+        approval_expressions = {
+            "room_id": Approval.room_id,
+            "item_id": Approval.id,
+            "actor_kind": User.user_type,
+            "actor_id": Approval.requestor_id,
+            "kind": literal("approval"),
+            "status": Approval.status,
+            "subject_id": Approval.id,
+            "reported_by": Approval.decided_by,
+            "created_at": Approval.created_at,
+        }
         if plaintext_room:
-            approval_fields.append(Approval.title)
-        ap_q = (
-            select(*approval_fields)
-            .outerjoin(User, Approval.requestor_id == User.id)
-            .where(Approval.room_id == room_id)
+            approval_expressions["title"] = Approval.title
+        approval_q = tagged_select(
+            _BATCHED_ACTIVITY_COLUMNS, "approval", approval_expressions
+        ).select_from(Approval).outerjoin(User, Approval.requestor_id == User.id).where(
+            Approval.room_id == room_id
         )
         if since is not None:
-            ap_q = ap_q.where(Approval.created_at >= since)
+            approval_q = approval_q.where(Approval.created_at >= since)
         if until is not None:
-            ap_q = ap_q.where(Approval.created_at <= until)
+            approval_q = approval_q.where(Approval.created_at <= until)
         if actor:
             lowered = actor.lower()
-            ap_q = ap_q.where(
+            approval_q = approval_q.where(
                 or_(
                     func.lower(Approval.requestor_id) == lowered,
                     func.lower(Approval.decided_by) == lowered,
                 )
             )
         if statuses:
-            ap_q = ap_q.where(Approval.status.in_(statuses))
-        ap_rows = (
-            await db.execute(
-                ap_q.order_by(Approval.created_at.desc(), Approval.id).limit(limit)
-            )
-        ).all()
-        for approval in ap_rows:
-            items.append(
-                ActivityItem(
-                    id=f"approval:{approval.id}",
-                    source="approval",
-                    actor_kind=approval.user_type or "agent",
-                    actor_id=approval.requestor_id,
-                    kind="approval",
-                    status=approval.status,
-                    subject_id=approval.id,
-                    reported_by=approval.decided_by,
-                    created_at=_iso(approval.created_at),
-                    title=approval.title if plaintext_room else None,
-                )
-            )
+            approval_q = approval_q.where(Approval.status.in_(statuses))
+        branches.append(approval_q)
+
+    merged = branches[0] if len(branches) == 1 else union_all(*branches)
+    combined = merged.subquery("merged_activity_rows")
+    sort_id = case(
+        (combined.c.section == "activity", literal("evt:") + combined.c.item_id),
+        (combined.c.section == "task_event", literal("task_event:") + combined.c.item_id),
+        else_=literal("approval:") + combined.c.item_id,
+    )
+    activity_rows = (await db.execute(
+        select(combined)
+        .order_by(combined.c.created_at.desc(), sort_id.desc())
+        .limit(limit)
+    )).all()
+
+    id_prefix = {"activity": "evt:", "task_event": "task_event:", "approval": "approval:"}
+    items: list[ActivityItem] = []
+    for row in activity_rows:
+        common = {
+            "id": id_prefix[row.section] + row.item_id,
+            "source": row.section,
+            "actor_kind": row.actor_kind or "agent",
+            "actor_id": row.actor_id,
+            "kind": row.kind,
+            "app": row.app,
+            "status": row.status,
+            "subject_id": row.subject_id,
+            "stream_seq": row.stream_seq,
+            "reported_by": row.reported_by,
+            "created_at": _iso(row.created_at),
+        }
+        if row.section == "approval":
+            approval = row
+            items.append(ActivityItem(
+                **common,
+                title=approval.title if plaintext_room else None,
+            ))
+        else:
+            items.append(ActivityItem(**common))
 
     items.sort(key=lambda i: (i.created_at or "", i.id), reverse=True)
-    items = items[:limit]
 
     # Latest verified checkpoint per stream in this room (all streams).
     cp_rows = (

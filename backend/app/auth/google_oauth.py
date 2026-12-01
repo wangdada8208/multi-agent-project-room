@@ -40,13 +40,6 @@ class GoogleIdentity:
     picture: Optional[str]
 
 
-def reset_google_jwks_cache() -> None:
-    """Clear the cached Google JWKS keys (used between tests)."""
-    _jwks_cache["url"] = ""
-    _jwks_cache["keys_by_kid"] = {}
-    _jwks_cache["expires_at"] = 0.0
-    _jwks_cache["last_forced_refresh"] = 0.0
-
 
 async def _fetch_google_jwks(settings: Settings) -> dict[str, dict]:
     jwks_url = (settings.google_jwks_url or "").strip() or "https://www.googleapis.com/oauth2/v3/certs"
