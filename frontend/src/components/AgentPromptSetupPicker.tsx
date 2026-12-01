@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import type { usePairingCode } from "../hooks/agents/useLocalAgents";
 import { helperPackageUrl, PAIRING_EXPIRED, pairingCountdown, powershellInstallCommand, shellInstallCommand } from "../lib/localHelper";
 import { CopyButton } from "./CopyButton";
-import { AgentGlassBackdrop } from "./agents/GlassBackdrop";
 import { Button } from "./ui/Button";
 import "./AgentPromptSetupPicker.css";
 

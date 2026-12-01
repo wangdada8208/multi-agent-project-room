@@ -1,5 +1,5 @@
 import { isMobileBrowser } from "../lib/localHelper";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plug } from "lucide-react";
 import {
   buildConnectUrl,

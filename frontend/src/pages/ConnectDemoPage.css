@@ -36,15 +36,13 @@
   }
 }
 
-.connect-demo__card,
-.agent-prompt-picker {
+.connect-demo__card {
   position: relative;
   overflow: hidden;
   border-radius: var(--r-xl);
 }
 
-.connect-demo__card > :not(.agent-glass-backdrop),
-.agent-prompt-picker > :not(.agent-glass-backdrop) {
+.connect-demo__card > :not(.agent-glass-backdrop) {
   position: relative;
   z-index: 1;
 }
