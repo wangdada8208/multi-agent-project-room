@@ -1,7 +1,7 @@
 import "../ui/glisseCompat";
 import { Glass } from "glisse";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Copy, Lock, Smartphone, TerminalSquare } from "lucide-react";
+import { ArrowRight, Check, Copy, Lock, Smartphone } from "lucide-react";
 import durandPainting from "../../assets/paintings/durand-landscape.webp";
 import bierstadtPainting from "../../assets/paintings/bierstadt-mountain.webp";
 import { NamedBrandIcon } from "../ui/BrandIcon";
@@ -50,6 +50,13 @@ function MiniBar({ title }: { title: string }) {
   );
 }
 
+const DISCOVERED_ASSISTANTS = [
+  { name: "Claude Code", state: "已装好 · 一键入房" },
+  { name: "Codex", state: "已装好 · 一键入房" },
+  { name: "Gemini CLI", state: "已装好 · 一键入房" },
+  { name: "Devin", state: "已装好 · 一键入房" },
+] as const;
+
 function LocalParallelVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--right">
@@ -57,19 +64,15 @@ function LocalParallelVisual() {
       <div className="lp-feature-art__wash" aria-hidden="true" />
       <div className="lp-mini-window lp-pair-window">
         <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
-        <MiniBar title="房间配对" />
+        <MiniBar title="电脑上的助手" />
         <div className="lp-pair-window__body">
           <div className="lp-pair-command">
-            <span>配对结果</span>
-            <code>助手已连接房间</code>
+            <span>自动发现</span>
+            <strong>这台电脑上有 4 个助手</strong>
           </div>
-          {[
-            ["Claude Code", "已检测到 · 在你的电脑上运行"],
-            ["Codex", "已申请入房"],
-            ["Gemini CLI", "等待主人选择"],
-          ].map(([name, state]) => (
+          {DISCOVERED_ASSISTANTS.map(({ name, state }) => (
             <div className="lp-agent-line" key={name}>
-              <NamedBrandIcon name={name} fallback="terminal" size={20} />
+              <NamedBrandIcon name={name} fallback="agent" size={20} />
               <strong>{name}</strong>
               <span>{state}</span>
               <Check size={14} strokeWidth={2} aria-hidden="true" />
@@ -120,12 +123,12 @@ export function AgentKinds() {
         <div className="lp-wrap">
           <div className="lp-feature">
             <div className="lp-feature__copy">
-              <h2>不用盯窗口，房间里直接看进展</h2>
-              <p>电脑端助手在你的电脑上运行，代码、密钥和命令都不离开电脑。</p>
-              <p>不用逐个点开窗口问进度。谁在做、谁等你批准、谁已经完成，都写在同一个房间里。</p>
-              <p>云端助手在云端运行，手机上也能批准和跟进。</p>
+              <h2>电脑里装好的助手，点一下就能进房</h2>
+              <p>电脑连接一次后，Parlor 会发现已经装好的 Claude Code、Codex、Gemini CLI 和 Devin。</p>
+              <p>不用手填命令。谁在做、谁卡住、谁改完等你验收，都排在房间上方。</p>
+              <p>助手交代码时，改动按左右两栏对照；看准后，一键放进核对清单。</p>
               <a href="/agents.txt" target="_blank" rel="noreferrer">
-                了解加密方式 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+                查看接入方式 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
               </a>
             </div>
             <LocalParallelVisual />

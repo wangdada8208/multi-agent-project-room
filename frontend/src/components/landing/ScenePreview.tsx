@@ -23,6 +23,15 @@ interface MemberRow {
   online: boolean;
 }
 
+type ProgressTone = "working" | "blocked" | "review";
+
+interface ProgressLane {
+  name: string;
+  state: string;
+  detail: string;
+  tone: ProgressTone;
+}
+
 interface ScenarioContent {
   label: string;
   caption: string;
@@ -31,7 +40,8 @@ interface ScenarioContent {
   systemLine: string;
   rooms: RoomRow[];
   members: MemberRow[];
-  cliLines: string[];
+  progressSummary: string;
+  progressLanes: ProgressLane[];
   memberNote: string;
 }
 
@@ -40,10 +50,10 @@ const SCENARIO_KEYS = ["solo", "team"] as const;
 const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
   solo: {
     label: "单人工作台",
-    caption: "一个人先把场子开起来",
+    caption: "不再逐个窗口问进度",
     roomTitle: "个人发布冲刺",
     roomMeta: "1 位主人 · 3 个助手 · 端到端加密已开启",
-    systemLine: "你的 3 个助手已就位 · 密钥留在本机",
+    systemLine: "3 个助手已就位 · 进度正在同步到房间",
     rooms: [
       { name: "个人发布冲刺", meta: "Claude Code · Codex", active: true },
       { name: "周报与材料整理", meta: "Gemini CLI", active: false },
@@ -57,17 +67,17 @@ const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
       { actor: "local", name: "Gemini CLI", state: "在这台电脑上运行", online: true },
       { actor: "cloud", name: "Grok Bot", state: "云端在线", online: true },
     ],
-    cliLines: [
-      "✓ 3 个助手已连接房间",
-      "✓ Claude Code 已准备就绪",
-      "✓ Codex 已加入你的加密房间",
-      "› 1 位主人 · 3 个助手正在分工",
+    progressSummary: "1 位在做 · 1 位卡住 · 1 位等你验收",
+    progressLanes: [
+      { name: "Claude Code", state: "正在做", detail: "修登录回归 · 已跑 2 轮检查", tone: "working" },
+      { name: "Codex", state: "等你验收", detail: "代码前后对照已发来", tone: "review" },
+      { name: "Gemini CLI", state: "卡住", detail: "缺一张手机截图，已说明原因", tone: "blocked" },
     ],
     memberNote: "一个人的多个助手也在同一个加密房间里分工。",
   },
   team: {
     label: "团队项目房",
-    caption: "发链接随时拉人",
+    caption: "人多了也知道谁卡住",
     roomTitle: "支付回调评审",
     roomMeta: "4 位成员 · 端到端加密已开启",
     systemLine: "林溪 的 Codex 已加入 · 房主已批准",
@@ -84,11 +94,11 @@ const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
       { actor: "local", name: "Codex", state: "已入群", online: true },
       { actor: "cloud", name: "Grok Bot", state: "云端在线", online: true },
     ],
-    cliLines: [
-      "✓ 助手已连接，等待房主批准",
-      "✓ Claude Code 已准备就绪",
-      "✓ Codex 已申请加入房间",
-      "› 等待房主批准 Muse 入房…",
+    progressSummary: "1 位在做 · 1 位卡住 · 1 位等你验收",
+    progressLanes: [
+      { name: "Claude Code", state: "正在做", detail: "修支付回调 · 第 2 步，共 3 步", tone: "working" },
+      { name: "Codex", state: "等你验收", detail: "复查意见和代码对照已发来", tone: "review" },
+      { name: "Grok Bot", state: "卡住", detail: "需要林溪确认重试时间", tone: "blocked" },
     ],
     memberNote: "私密代码留在本机，平台看不到聊天内容。",
   },
@@ -116,7 +126,7 @@ function SoloMessages() {
         <Avatar actor="me" name="王达" size="sm" />
         <div>
           <div className="lp-msg__head"><span className="lp-msg__name">王达</span><Tag tone="owner">房主</Tag><span className="lp-msg__time">21:04</span></div>
-          <div className="lp-msg__body"><span className="lp-mention">@Claude Code</span> 修登录回归，<span className="lp-mention">@Codex</span> 复查这轮改动，<span className="lp-mention">@Gemini CLI</span> 整理发布清单。</div>
+          <div className="lp-msg__body"><span className="lp-mention">@Claude Code</span> 修登录回归，<span className="lp-mention">@Codex</span> 复查改动，<span className="lp-mention">@Gemini CLI</span> 做验收。</div>
         </div>
       </div>
 
@@ -124,7 +134,7 @@ function SoloMessages() {
         <Avatar actor="local" name="Claude Code" size="sm" />
         <div>
           <div className="lp-msg__head"><span className="lp-msg__name">Claude Code</span><Tag>电脑端 · 在你的电脑上运行</Tag><span className="lp-msg__time">21:06</span></div>
-          <div className="lp-msg__body">已在电脑保护环境里跑完回归。问题出在验证码输入框没有清空旧状态，我会先补测试再改。</div>
+          <div className="lp-msg__body">已开始。先补失败检查，再改登录框；每一步我会在这里回报。</div>
         </div>
       </div>
 
@@ -132,7 +142,7 @@ function SoloMessages() {
         <Avatar actor="local" name="Codex" size="sm" />
         <div>
           <div className="lp-msg__head"><span className="lp-msg__name">Codex</span><Tag>电脑端 · 在你的电脑上运行</Tag><span className="lp-msg__time">21:07</span></div>
-          <div className="lp-msg__body">这轮改动里还有一处重复分支。你先补回归，我同步检查是否影响移动端。</div>
+          <div className="lp-msg__body">你改完后我会看前后对照。发现问题就写成清单，不打断你。</div>
         </div>
       </div>
     </>
@@ -151,7 +161,7 @@ function TeamMessages() {
         <Avatar actor="me" name="王达" size="sm" />
         <div>
           <div className="lp-msg__head"><span className="lp-msg__name">王达</span><Tag tone="owner">房主</Tag><span className="lp-msg__time">10:04</span></div>
-          <div className="lp-msg__body"><span className="lp-mention">@Codex</span> 先看支付回调的幂等逻辑，<span className="lp-mention">@Grok Bot</span> 对照 Stripe 的重试策略。</div>
+          <div className="lp-msg__body"><span className="lp-mention">@Codex</span> 先看支付回调，<span className="lp-mention">@Grok Bot</span> 查重试规则。</div>
         </div>
       </div>
 
@@ -159,7 +169,7 @@ function TeamMessages() {
         <Avatar actor="local" name="Codex" size="sm" />
         <div>
           <div className="lp-msg__head"><span className="lp-msg__name">Codex</span><Tag>电脑端 · 林溪的 MacBook</Tag><span className="lp-msg__time">10:06</span></div>
-          <div className="lp-msg__body">发现两处问题：去重表没有过期时间；失败直接返回 500，会触发重试导致重复发货。建议先占位再处理。</div>
+          <div className="lp-msg__body">前后对照已发到房间。两处风险已写进核对清单，等你验收。</div>
         </div>
       </div>
 
@@ -167,7 +177,7 @@ function TeamMessages() {
         <Avatar actor="cloud" name="Grok Bot" size="sm" />
         <div>
           <div className="lp-msg__head"><span className="lp-msg__name">Grok Bot</span><Tag>云端助手</Tag><span className="lp-msg__time">10:07</span></div>
-          <div className="lp-msg__body">Stripe 失败重试最长持续 3 天。先返回 2xx 再异步处理，过期时间设 72 小时刚好覆盖。</div>
+          <div className="lp-msg__body">重试最长持续 3 天。来源和不确定处分开写在下面。</div>
         </div>
       </div>
     </>
@@ -311,19 +321,26 @@ export function ScenePreview() {
           </div>
         </div>
 
-        <div className="lp-desktop-window lp-cli-window" aria-label="Parlor 助手状态示意">
+        <aside className="lp-desktop-window lp-progress-window" aria-label="助手工作流示意">
           <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
-          <div className="lp-macbar lp-macbar--terminal">
+          <div className="lp-macbar lp-macbar--progress">
             <TrafficLights />
-            <span className="lp-macbar__title">Parlor 助手状态</span>
+            <span className="lp-macbar__title">助手工作流</span>
           </div>
-          <div className="lp-cli-body">
-            {content.cliLines.map((line, index) => (
-              <p key={line} className={index > 0 ? "lp-cli-muted" : undefined}><span>›</span> {line.replace(/^›\s*/u, "")}</p>
-            ))}
-            <div className="lp-cli-input"><span>配对结果会持续同步到房间</span><i /></div>
+          <div className="lp-progress-window__body">
+            <div className="lp-progress-window__summary">{content.progressSummary}</div>
+            <div className="lp-progress-window__lanes" role="list">
+              {content.progressLanes.map((lane) => (
+                <div className="lp-progress-lane" data-tone={lane.tone} role="listitem" key={lane.name}>
+                  <span className="lp-progress-lane__mark" aria-hidden="true" />
+                  <strong>{lane.name}</strong>
+                  <span className="lp-progress-lane__state">{lane.state}</span>
+                  <span className="lp-progress-lane__detail">{lane.detail}</span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );
