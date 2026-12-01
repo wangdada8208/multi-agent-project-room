@@ -1,115 +1,195 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ToastContainer } from "../ui/Toast";
 import { E2eeBadge, EncryptionDetails } from "./E2eeBadge";
 
+const ADDRESS = "0x1111111111111111111111111111111111111111";
+
+function mount() {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  return { host, root };
+}
+
+function unmount(root: Root, host: HTMLElement) {
+  act(() => root.unmount());
+  host.remove();
+}
+
+function badge(host: HTMLElement): HTMLButtonElement {
+  const button = host.querySelector<HTMLButtonElement>(".wb-encryption__badge");
+  expect(button).not.toBeNull();
+  return button as HTMLButtonElement;
+}
+
+async function openPopover(host: HTMLElement) {
+  await act(async () => badge(host).click());
+  expect(host.querySelector(".wb-encryption__popover")).not.toBeNull();
+}
+
+function immediateLock(host: HTMLElement): HTMLButtonElement {
+  const button = [...host.querySelectorAll("button")].find((candidate) => candidate.textContent === "立即锁定");
+  expect(button).toBeDefined();
+  return button as HTMLButtonElement;
+}
+
+function stubMotion(matches: boolean) {
+  const matchMedia = vi.fn(() => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  vi.stubGlobal("matchMedia", matchMedia);
+  return matchMedia;
+}
+
 describe("EncryptionDetails", () => {
   afterEach(() => {
     document.body.innerHTML = "";
+    document.body.classList.remove("parlor-room-locking");
+    localStorage.clear();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
   it("exposes immediate manual locking in the identity area", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const onLock = vi.fn();
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
+    const { host, root } = mount();
     act(() => root.render(
-      <EncryptionDetails ready groupId="group" address="0x1111111111111111111111111111111111111111" onLock={onLock} />,
+      <EncryptionDetails ready groupId="group" address={ADDRESS} onLock={onLock} />,
     ));
 
     expect(host.textContent).toContain("本机加密身份已解锁");
-    const lock = [...host.querySelectorAll("button")].find((button) => button.textContent === "立即锁定");
-    expect(lock).toBeDefined();
-    await act(async () => lock?.click());
+    await act(async () => immediateLock(host).click());
     expect(onLock).toHaveBeenCalledTimes(1);
-    act(() => root.unmount());
+    unmount(root, host);
   });
-  it("uses plain assistant wording in the ready mobile badge", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
-    act(() => root.render(<E2eeBadge ready humans={1} agents={0} />));
 
-    expect(host.querySelector(".wb-mobile")?.textContent).toContain("已端到端加密");
-    expect(host.querySelector(".wb-mobile")?.textContent).toContain("0 个助手");
-    expect(host.querySelector(".wb-desktop")?.textContent).toContain("已端到端加密");
+  it("uses plain encryption wording in the tactile badge", () => {
+    const { host, root } = mount();
+    act(() => root.render(<E2eeBadge ready />));
+
+    expect(badge(host).getAttribute("aria-label")).toBe("已端到端加密，点按查看说明");
+    expect(badge(host).textContent).toContain("已端到端加密");
+    expect(badge(host).textContent).toContain("已加密");
     expect(host.textContent).not.toContain("Agent");
-    act(() => root.unmount());
+    unmount(root, host);
   });
 
-  it("states locked encryption plainly on mobile and desktop instead of implying completion", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
-    act(() => root.render(<E2eeBadge ready={false} humans={2} agents={1} />));
+  it("states locked encryption plainly instead of implying completion", () => {
+    const { host, root } = mount();
+    act(() => root.render(<E2eeBadge ready={false} />));
 
-    expect(host.querySelector(".wb-mobile")?.textContent).toContain("加密未解锁");
-    expect(host.querySelector(".wb-mobile")?.textContent).toContain("2 人 · 1 个助手");
-    expect(host.querySelector(".wb-desktop")?.textContent).toContain("加密未解锁");
-    expect(host.querySelector(".wb-mobile")?.textContent).not.toContain("端到端加密");
-    expect(host.querySelector(".wb-desktop")?.textContent).not.toContain("端到端加密");
-    act(() => root.unmount());
+    expect(badge(host).getAttribute("aria-label")).toBe("加密未解锁，点按查看说明");
+    expect(badge(host).textContent).toContain("加密未解锁");
+    expect(badge(host).textContent).toContain("未解锁");
+    unmount(root, host);
   });
 
-  it("keeps a visible immediate-lock exit available while encryption is still connecting", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  it("states connecting encryption as in progress", () => {
+    const { host, root } = mount();
+    act(() => root.render(<E2eeBadge ready={false} connecting />));
+
+    expect(badge(host).getAttribute("aria-label")).toBe("正在连接加密…，点按查看说明");
+    expect(badge(host).textContent).toContain("正在连接加密…");
+    expect(badge(host).textContent).toContain("连接中");
+    unmount(root, host);
+  });
+
+  it("opens the plain-language card, keeps technical details collapsed, and truncates identifiers", async () => {
+    const { host, root } = mount();
+    const groupId = "room-secret-group-abcdef0123456789";
+    act(() => root.render(<E2eeBadge ready groupId={groupId} address={ADDRESS} onLock={() => {}} />));
+
+    expect(host.querySelector(".wb-encryption__popover")).toBeNull();
+    await openPopover(host);
+    const popover = host.querySelector<HTMLElement>(".wb-encryption__popover");
+    expect(popover?.getAttribute("role")).toBe("dialog");
+    expect(popover?.textContent).toContain("消息与附件均在你的设备上加密后才发出。");
+    expect(popover?.textContent).toContain("平台与中转节点看不到聊天内容。");
+    expect(popover?.textContent).toContain("只有本房间现有成员与已授权助手能解开。");
+    expect(popover?.textContent).not.toContain(groupId);
+    expect(popover?.textContent).not.toContain(ADDRESS);
+    expect(popover?.textContent).not.toMatch(/XMTP|MLS|AES|EIP-191|cipher/iu);
+
+    const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent === "查看技术细节");
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(popover?.textContent).not.toContain("房间加密编号");
+    await act(async () => toggle?.click());
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(popover?.textContent).toContain("房间加密编号");
+    expect(popover?.textContent).toContain("room…6789");
+    expect(popover?.textContent).toContain("0x11…1111");
+    expect(popover?.textContent).not.toContain(groupId);
+    expect(popover?.textContent).not.toContain(ADDRESS);
+    unmount(root, host);
+  });
+
+  it("closes with Escape and returns focus to the badge", async () => {
+    const { host, root } = mount();
+    act(() => root.render(<E2eeBadge ready />));
+    await openPopover(host);
+
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector(".wb-encryption__popover")).toBeNull();
+    expect(document.activeElement).toBe(badge(host));
+    unmount(root, host);
+  });
+
+  it("closes when pressing outside the card", async () => {
+    const { host, root } = mount();
+    act(() => root.render(<E2eeBadge ready />));
+    await openPopover(host);
+
+    await act(async () => {
+      document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector(".wb-encryption__popover")).toBeNull();
+    unmount(root, host);
+  });
+
+  it("keeps a visible immediate-lock exit inside the card while encryption is still connecting", async () => {
     const onLock = vi.fn();
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
+    const { host, root } = mount();
     act(() => root.render(
-      <E2eeBadge ready={false} connecting humans={1} agents={0} address="0x1111111111111111111111111111111111111111" onLock={onLock} />,
+      <E2eeBadge ready={false} connecting address={ADDRESS} onLock={onLock} />,
     ));
 
-    const directLock = host.querySelector<HTMLButtonElement>('button[aria-label="立即锁定并清除本机解密内容"]');
-    expect(directLock).not.toBeNull();
-    expect(directLock?.textContent).toContain("立即锁定");
-    await act(async () => directLock?.click());
+    await openPopover(host);
+    await act(async () => immediateLock(host).click());
     expect(onLock).toHaveBeenCalledTimes(1);
-    act(() => root.unmount());
+    unmount(root, host);
   });
 
-
   it("shows the calm lock toast and preserves only the ciphertext draft cue", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    const address = "0x1111111111111111111111111111111111111111";
-    localStorage.setItem(`mapr-draft-v1:room-1:${address}`, JSON.stringify({ v: 1, iv: "0x12", ct: "0x34" }));
+    localStorage.setItem(`mapr-draft-v1:room-1:${ADDRESS}`, JSON.stringify({ v: 1, iv: "0x12", ct: "0x34" }));
     const onLock = vi.fn();
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
+    const { host, root } = mount();
     act(() => root.render(<>
-      <E2eeBadge ready humans={1} agents={0} address={address} onLock={onLock} />
+      <E2eeBadge ready address={ADDRESS} onLock={onLock} />
       <ToastContainer />
     </>));
 
-    const directLock = host.querySelector<HTMLButtonElement>('button[aria-label="立即锁定并清除本机解密内容"]');
-    await act(async () => directLock?.click());
+    await openPopover(host);
+    await act(async () => immediateLock(host).click());
 
     expect(onLock).toHaveBeenCalledTimes(1);
     expect(host.textContent).toContain("已上锁，这台设备上的聊天内容已收起");
     expect(host.textContent).toContain("草稿已安全保留");
     expect(host.textContent).not.toContain("0x34");
-    act(() => root.unmount());
-    localStorage.clear();
+    unmount(root, host);
   });
 
   it("handles the room lock command before the workspace fallback so the same tactile path is used", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const onLock = vi.fn();
     const fallback = vi.fn();
     window.addEventListener("parlor:room-command", fallback);
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
+    const { host, root } = mount();
     act(() => root.render(
-      <E2eeBadge ready humans={1} agents={0} address="0x1111111111111111111111111111111111111111" onLock={onLock} />,
+      <E2eeBadge ready address={ADDRESS} onLock={onLock} />,
     ));
 
     await act(async () => {
@@ -120,24 +200,20 @@ describe("EncryptionDetails", () => {
     expect(onLock).toHaveBeenCalledTimes(1);
     expect(fallback).not.toHaveBeenCalled();
     window.removeEventListener("parlor:room-command", fallback);
-    act(() => root.unmount());
+    unmount(root, host);
   });
 
   it("waits for one short tactile exit in full motion but locks instantly for reduced motion", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     vi.useFakeTimers();
-    const matchMedia = vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-    vi.stubGlobal("matchMedia", matchMedia);
+    const matchMedia = stubMotion(false);
     const onLock = vi.fn();
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
+    const { host, root } = mount();
     act(() => root.render(
-      <E2eeBadge ready humans={1} agents={0} address="0x1111111111111111111111111111111111111111" onLock={onLock} />,
+      <E2eeBadge ready address={ADDRESS} onLock={onLock} />,
     ));
 
-    const directLock = host.querySelector<HTMLButtonElement>('button[aria-label="立即锁定并清除本机解密内容"]');
-    await act(async () => directLock?.click());
+    await openPopover(host);
+    await act(async () => immediateLock(host).click());
     expect(onLock).not.toHaveBeenCalled();
     expect(document.body.classList.contains("parlor-room-locking")).toBe(true);
     await act(async () => {
@@ -146,43 +222,34 @@ describe("EncryptionDetails", () => {
     });
     expect(onLock).toHaveBeenCalledTimes(1);
     expect(document.body.classList.contains("parlor-room-locking")).toBe(false);
-
-    act(() => root.unmount());
-    host.remove();
+    unmount(root, host);
     vi.useRealTimers();
 
     matchMedia.mockImplementation(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const reducedLock = vi.fn();
-    const reducedHost = document.createElement("div");
-    document.body.appendChild(reducedHost);
-    const reducedRoot = createRoot(reducedHost);
-    act(() => reducedRoot.render(
-      <E2eeBadge ready humans={1} agents={0} address="0x1111111111111111111111111111111111111111" onLock={reducedLock} />,
+    const reduced = mount();
+    act(() => reduced.root.render(
+      <E2eeBadge ready address={ADDRESS} onLock={reducedLock} />,
     ));
-    const reducedButton = reducedHost.querySelector<HTMLButtonElement>('button[aria-label="立即锁定并清除本机解密内容"]');
-    await act(async () => reducedButton?.click());
+    await act(async () => badge(reduced.host).click());
+    await act(async () => immediateLock(reduced.host).click());
     expect(reducedLock).toHaveBeenCalledTimes(1);
     expect(document.body.classList.contains("parlor-room-locking")).toBe(false);
-    act(() => reducedRoot.unmount());
-    reducedHost.remove();
+    unmount(reduced.root, reduced.host);
     vi.useRealTimers();
   });
 
   it("settles exactly one lock when the room unmounts during the tactile exit", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     vi.useFakeTimers();
-    const matchMedia = vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-    vi.stubGlobal("matchMedia", matchMedia);
+    stubMotion(false);
     const onLock = vi.fn();
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
+    const { host, root } = mount();
     act(() => root.render(
-      <E2eeBadge ready humans={1} agents={0} address="0x1111111111111111111111111111111111111111" onLock={onLock} />,
+      <E2eeBadge ready address={ADDRESS} onLock={onLock} />,
     ));
 
-    const directLock = host.querySelector<HTMLButtonElement>('button[aria-label="立即锁定并清除本机解密内容"]');
-    await act(async () => directLock?.click());
+    await openPopover(host);
+    await act(async () => immediateLock(host).click());
     expect(onLock).not.toHaveBeenCalled();
     expect(document.body.classList.contains("parlor-room-locking")).toBe(true);
 
@@ -201,18 +268,5 @@ describe("EncryptionDetails", () => {
     expect(onLock).toHaveBeenCalledTimes(1);
     host.remove();
     vi.useRealTimers();
-  });
-
-  it("states connecting encryption as in progress on mobile and desktop", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const root = createRoot(host);
-    act(() => root.render(<E2eeBadge ready={false} connecting humans={2} agents={1} />));
-
-    expect(host.querySelector(".wb-mobile")?.textContent).toContain("正在连接加密…");
-    expect(host.querySelector(".wb-desktop")?.textContent).toContain("正在连接加密…");
-    expect(host.querySelector(".wb-mobile")?.textContent).not.toContain("端到端加密");
-    act(() => root.unmount());
   });
 });

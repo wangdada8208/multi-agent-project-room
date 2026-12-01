@@ -64,7 +64,7 @@ describe("AssistantWorkstream", () => {
     expect(host.querySelector(".wb-assistant-workstream")).not.toBeNull();
     expect(host.querySelectorAll(".wb-assistant-workstream__glass")).toHaveLength(1);
     expect(host.querySelectorAll(".wb-assistant-workstream__lane")).toHaveLength(3);
-    expect(text).toContain("1 位卡住 · 1 项待验收 · 1 位正在干活");
+    expect(text).toContain("1 位等你拍板 · 1 项等你验收 · 1 位干活中");
     expect(text.indexOf("小林")).toBeLessThan(text.indexOf("Muse"));
     expect(text.indexOf("Muse")).toBeLessThan(text.indexOf("阿澈"));
     expect(text).toContain("正在做：正在整理验收清单");
@@ -83,7 +83,7 @@ describe("AssistantWorkstream", () => {
     render([blocked], onOpenLane);
 
     const button = host.querySelector<HTMLButtonElement>(".wb-assistant-workstream__lane");
-    expect(button?.getAttribute("aria-label")).toContain("小林，卡住了");
+    expect(button?.getAttribute("aria-label")).toContain("小林，等你拍板");
     act(() => button?.click());
     expect(onOpenLane).toHaveBeenCalledWith(blocked);
   });
