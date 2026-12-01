@@ -40,6 +40,7 @@ from app.api.templates import router as templates_router
 from app.api.agent_bindings import router as agent_bindings_router
 from app.api.invites import router as invites_router
 from app.activity.routes import router as activity_router
+from app.activity.workstream_routes import router as workstream_router
 from app.helper.routes import router as helper_router
 from app.helper.work_state_routes import router as work_state_router
 from app.permissions.service import PermissionDenied
@@ -190,6 +191,7 @@ app.include_router(templates_router)   # /api/v1/templates
 app.include_router(helper_router)      # /api/v1/helpers & /api/v1/rooms/{id}/seats
 app.include_router(work_state_router)  # /api/v1/rooms/{id}/seat-work-states
 app.include_router(activity_router)    # /api/v1/helpers/me/activity & /api/v1/rooms/{id}/activity
+app.include_router(workstream_router)  # /api/v1/rooms/{id}/workstreams
 
 # A2A v1.0 — official SDK protocol routes (Agent Card + JSON-RPC)
 mount_a2a(app)
