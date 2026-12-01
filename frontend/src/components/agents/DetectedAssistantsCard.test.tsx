@@ -23,7 +23,7 @@ describe("DetectedAssistantsCard", () => {
     const root = createRoot(host);
     const onJoin = vi.fn();
     await act(async () => root.render(
-      <DetectedAssistantsCard items={items} roomSelected joiningKey={null} seatedKeys={new Set()} onJoin={onJoin} onOpenLocalSetup={() => {}} onRescan={() => {}} {...props} />,
+      <DetectedAssistantsCard items={items} roomSelected joiningKey={null} seatedKeys={new Set()} onJoin={onJoin} onOpenLocalSetup={() => {}} {...props} />,
     ));
     return { host, root, onJoin };
   }
@@ -45,7 +45,7 @@ describe("DetectedAssistantsCard", () => {
   it("keeps a clear next step in place for zero detections", async () => {
     const { host, root } = await renderCard({ items: [] });
     expect(host.textContent).toContain("还没有看到可一键加入的助手");
-    expect(host.textContent).toContain("重新扫描本电脑");
+    expect(host.textContent).toContain("用下面的「重新扫描本电脑」再看一次");
     expect(host.textContent).not.toContain("detected_assistants");
     await act(async () => root.unmount());
   });

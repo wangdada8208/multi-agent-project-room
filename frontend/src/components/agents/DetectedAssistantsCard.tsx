@@ -1,4 +1,4 @@
-import { ArrowRight, Laptop, RefreshCw } from "lucide-react";
+import { ArrowRight, Laptop } from "lucide-react";
 import type { DetectedAssistant } from "../../lib/detectedAssistants";
 import { NamedBrandIcon } from "../ui/BrandIcon";
 import { Button } from "../ui/Button";
@@ -25,7 +25,6 @@ export function DetectedAssistantsCard({
   pendingUnlock = false,
   scanning = false,
   onOpenLocalSetup,
-  onRescan,
   onJoin,
 }: {
   items: readonly DetectedAssistant[];
@@ -39,7 +38,6 @@ export function DetectedAssistantsCard({
   pendingUnlock?: boolean;
   scanning?: boolean;
   onOpenLocalSetup?: () => void;
-  onRescan?: () => void;
   onJoin: (key: string) => void;
 }) {
   const effectiveHelperState: DirectJoinHelperState = helperState ?? (helperPaired ? "paired" : "unpaired");
@@ -50,7 +48,7 @@ export function DetectedAssistantsCard({
   let detail = roomSelected
     ? effectiveHelperState === "paired" ? "选一个加入当前房间，不用手填命令。" : "先完成电脑配对，之后就能一键加入。"
     : "先选择房间，就能一键加入。";
-  let emptyAction: "setup" | "rescan" | null = null;
+  let emptyAction: "setup" | null = null;
 
   if (pendingUnlock) {
     title = "还差一步：设置房间锁密码";
@@ -82,11 +80,9 @@ export function DetectedAssistantsCard({
   } else if (scanning || detectionLoading) {
     title = "正在整理这台电脑上的助手…";
     detail = "第一次扫描可能要多等几秒。";
-    emptyAction = items.length === 0 ? "rescan" : null;
   } else if (items.length === 0) {
     title = "还没有看到可一键加入的助手";
     detail = "如果你刚装好一个助手，用下面的「重新扫描本电脑」再看一次；也可以展开更多方式。";
-    emptyAction = "rescan";
   }
 
   return (
@@ -101,11 +97,6 @@ export function DetectedAssistantsCard({
         {emptyAction === "setup" && onOpenLocalSetup && (
           <Button variant="secondary" size="sm" onClick={onOpenLocalSetup}>
             {pendingUnlock ? "去设置房间锁" : "查看配对方法"}
-          </Button>
-        )}
-        {emptyAction === "rescan" && onRescan && (
-          <Button variant="secondary" size="sm" disabled={scanning} onClick={onRescan} icon={<RefreshCw aria-hidden="true" />}>
-            {scanning ? "正在扫描…" : "重新扫描本电脑"}
           </Button>
         )}
       </div>
