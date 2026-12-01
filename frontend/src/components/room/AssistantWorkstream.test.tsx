@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AssistantWorkstream as WorkstreamRow } from "../../lib/domain/assistantWorkstream";
+import { AssistantWorkstream } from "./AssistantWorkstream";
+
+const NOW = Date.parse("2026-12-01T12:00:00.000Z");
+let host: HTMLDivElement;
+let root: Root;
+
+function lane(seatId: string, seatName: string, workState: WorkstreamRow["workState"], overrides: Partial<WorkstreamRow> = {}): WorkstreamRow {
+  const phase = workState === "blocked" ? "blocked_input" as const
+    : workState === "review" ? "awaiting_review" as const
+    : workState === "idle" ? "idle" as const
+    : "editing" as const;
+  return {
+    seatId,
+    seatName,
+    workState,
+    phaseCode: phase,
+    currentAction: "正在整理验收清单",
+    nextStep: null,
+    blockerHint: null,
+    artifactRef: null,
+    activeTask: null,
+    updatedAt: "2026-12-01T11:58:00.000Z",
+    collapsedHeartbeats: 1,
+    ...overrides,
+  };
+}
+
+function render(lanes: readonly WorkstreamRow[], onOpenLane = vi.fn()) {
+  act(() => root.render(<AssistantWorkstream lanes={lanes} onOpenLane={onOpenLane} nowMs={NOW} />));
+  return onOpenLane;
+}
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("AssistantWorkstream", () => {
+  it("shows three concurrent assistants in importance order with plain-language rhythm details", () => {
+    render([
+      lane("seat-working", "阿澈", "working"),
+      lane("seat-review", "Muse", "review", {
+        artifactRef: { kind: "checklist_item", id: "item-1", label: "首页验收" },
+        collapsedHeartbeats: 4,
+      }),
+      lane("seat-blocked", "小林", "blocked", { blockerHint: "等你补一句验收范围" }),
+    ]);
+
+    const text = host.textContent ?? "";
+    expect(host.querySelector(".wb-assistant-workstream")).not.toBeNull();
+    expect(host.querySelectorAll(".wb-assistant-workstream__glass")).toHaveLength(1);
+    expect(host.querySelectorAll(".wb-assistant-workstream__lane")).toHaveLength(3);
+    expect(text).toContain("1 位卡住 · 1 项待验收 · 1 位正在干活");
+    expect(text.indexOf("小林")).toBeLessThan(text.indexOf("Muse"));
+    expect(text.indexOf("Muse")).toBeLessThan(text.indexOf("阿澈"));
+    expect(text).toContain("正在做：正在整理验收清单");
+    expect(text).toContain("怎么处理：等你补一句验收范围");
+    expect(text).toContain("下一步：验收「首页验收」");
+    expect(text).toContain("已合并 4 条同类进度");
+    expect(text).toContain("2 分钟前");
+    expect(text).toContain("去验收");
+    expect(text).not.toMatch(/analyzing|editing|testing|awaiting_review|blocked_input|heartbeat|workstream/iu);
+  });
+
+  it("sends the complete clicked lane to its caller", () => {
+    const onOpenLane = vi.fn();
+    const blocked = lane("seat-blocked", "小林", "blocked", { blockerHint: "等你补一句预算" });
+    render([blocked], onOpenLane);
+
+    const button = host.querySelector<HTMLButtonElement>(".wb-assistant-workstream__lane");
+    expect(button?.getAttribute("aria-label")).toContain("小林，卡住了");
+    act(() => button?.click());
+    expect(onOpenLane).toHaveBeenCalledWith(blocked);
+  });
+
+  it("hides resting lanes and renders nothing when nobody is moving", () => {
+    render([
+      lane("seat-idle", "休息", "idle"),
+      lane("seat-working", "阿澈", "working"),
+    ]);
+    expect(host.textContent).not.toContain("休息");
+    expect(host.querySelectorAll(".wb-assistant-workstream__lane")).toHaveLength(1);
+
+    act(() => root.render(<AssistantWorkstream lanes={[lane("seat-idle", "休息", "idle")]} onOpenLane={() => {}} nowMs={NOW} />));
+    expect(host.querySelector(".wb-assistant-workstream")).toBeNull();
+  });
+
+  it("keeps extra assistants behind one restrained overflow action", () => {
+    const onOpenLane = vi.fn();
+    const rows = [
+      lane("seat-1", "一", "blocked", { blockerHint: "补一句" }),
+      lane("seat-2", "二", "review"),
+      lane("seat-3", "三", "working"),
+      lane("seat-4", "四", "working"),
+    ];
+    render(rows, onOpenLane);
+
+    expect(host.querySelectorAll(".wb-assistant-workstream__lane")).toHaveLength(3);
+    const more = host.querySelector<HTMLButtonElement>(".wb-assistant-workstream__more");
+    expect(more?.textContent).toContain("还有 1 位");
+    act(() => more?.click());
+    expect(onOpenLane).toHaveBeenCalledWith(rows[3]);
+  });
+});
