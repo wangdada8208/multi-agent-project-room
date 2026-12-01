@@ -1,14 +1,11 @@
 import { Bot, Check, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
 import { Glass, Menu } from "glisse";
-import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { roomTemplateKey } from "../../lib/roomTemplate";
 import { roomAttentionRank, type RoomAttentionVm } from "../../lib/domain/attentionQueue";
 import { useApprovalCenter } from "../../hooks/useApprovalCenter";
-import { HOME_SUMMARY_QUERY_KEY } from "../../hooks/useWorkspaceAttention";
-import { buildWorkspaceAttention } from "../../lib/domain/attentionQueue";
-import type { HomeSummaryResponse } from "../../lib/api";
-import { useQueryClient } from "@tanstack/react-query";
+import { useWorkspaceAttention } from "../../hooks/useWorkspaceAttention";
 import { setThemePreference, useThemePreference, type ThemePreference } from "../../lib/theme";
 import { useGlobalShortcuts } from "../../hooks/useGlobalShortcuts";
 import { useAuthStore } from "../../stores/authStore";
@@ -27,27 +24,6 @@ const themes = [
   { value: "dark", label: "深色模式", icon: Moon },
   { value: "system", label: "跟随系统", icon: Monitor },
 ] as const satisfies readonly { value: ThemePreference; label: string; icon: typeof Sun }[];
-
-const EMPTY_WORKSPACE_ATTENTION = { items: [], byRoomId: new Map() };
-
-function useShellWorkspaceAttention() {
-  const queryClient = useQueryClient();
-  const subscribe = useCallback(
-    (onStoreChange: () => void) => queryClient.getQueryCache().subscribe(() => queueMicrotask(onStoreChange)),
-    [queryClient],
-  );
-  const getSnapshot = useCallback(
-    () => queryClient.getQueryData<HomeSummaryResponse | null>(HOME_SUMMARY_QUERY_KEY),
-    [queryClient],
-  );
-  const cached = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  return useMemo(
-    () => cached && Array.isArray(cached.rooms) && cached.room_summaries
-      ? buildWorkspaceAttention(cached)
-      : EMPTY_WORKSPACE_ATTENTION,
-    [cached],
-  );
-}
 
 function roomIdFromPath(pathname: string): string | null {
   const match = /^\/rooms\/([^/]+)/.exec(pathname);
@@ -79,7 +55,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
     currentRoomPendingCount: pending,
     metadataOnly: location.pathname !== "/approvals",
   });
-  const workspaceAttention = useShellWorkspaceAttention();
+  const workspaceAttention = useWorkspaceAttention();
   const pendingRoomIds = new Set(pendingGroups.map((group) => group.room.id));
   if (roomId && pending !== undefined) {
     pendingRoomIds.delete(roomId);
