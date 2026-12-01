@@ -734,8 +734,6 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
   };
 }
 
-export const createCodexEngine = codexEngine;
-
 export interface GeminiCliEngineDeps {
   runCliImpl?: typeof runCli;
   env?: NodeJS.ProcessEnv;
