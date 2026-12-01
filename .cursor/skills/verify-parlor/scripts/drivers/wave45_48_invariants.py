@@ -185,27 +185,29 @@ def create_r12_fixture():
     if status not in (200, 201):
         raise RuntimeError(f"R12 sidebar room fixture create failed: {status} {raw[:300]}")
     side_room = (room_body.get("room") or room_body)
-    status, invite_body, raw = owner_http(f"/api/v1/rooms/{room_id}/invites", "POST", {
-        "proposed_scopes": [],
-        "expires_hours": 24,
-        "max_uses": 1,
-        "requires_approval": True,
-        "role": "member",
+    status, invite_body, raw = owner_http(f"/api/v1/rooms/{side_room['id']}/invites", "POST", {
+        "proposed_scopes": [], "expires_hours": 24, "max_uses": 1,
+        "requires_approval": True, "role": "member",
     })
     if status not in (200, 201):
         raise RuntimeError(f"R12 approval invite create failed: {status} {raw[:300]}")
     invite_token = (invite_body.get("invite") or invite_body).get("token")
-    username = f"w49r12{suffix}"
-    display = f"Wave49B Joiner {suffix}"
-    status, user_body, raw = http_json("/api/v1/auth/register", "POST", {
-        "username": username,
-        "password": password,
-        "display_name": display,
-        "user_type": "human",
-    })
-    if status not in (200, 201):
-        raise RuntimeError(f"R12 applicant register failed: {status} {raw[:300]}")
-    applicant_token = user_body["access_token"]
+    team_log = proof / "05-team.jsonl"
+    username = ""
+    for line in team_log.read_text().splitlines():
+        try:
+            row = json.loads(line)
+        except Exception:
+            continue
+        if row.get("step") == "approval-identity":
+            username = row.get("username", "")
+    if not username:
+        raise RuntimeError("R12 requires the feature-05 approved member username; run the ordered suite")
+    status, login_body, raw = http_json("/api/v1/auth/login", "POST", {"username": username, "password": password})
+    if status != 200 or not login_body.get("access_token"):
+        raise RuntimeError(f"R12 reused applicant login failed: {status} {raw[:300]}")
+    applicant_token = login_body["access_token"]
+    display = "Wave6B Member"
     status, accept_body, raw = http_json(f"/api/v1/invites/{urllib.parse.quote(invite_token, safe='')}/accept", "POST", {}, applicant_token)
     if status != 200 or accept_body.get("status") != "pending":
         raise RuntimeError(f"R12 applicant did not become pending: {status} {raw[:300]}")
@@ -213,7 +215,7 @@ def create_r12_fixture():
     if status != 200:
         raise RuntimeError(f"R12 global approvals readback failed: {status} {raw[:300]}")
     rows = approvals.get("redemptions") or []
-    if display not in {row.get("redeemer_display_name") for row in rows}:
+    if username not in {row.get("redeemer_username") for row in rows}:
         raise RuntimeError("R12 pending applicant missing from global approvals readback")
     visible_ids = sorted(room.get("id") for room in approvals.get("rooms", []) if room.get("is_active"))
     if room_id not in visible_ids or side_room["id"] not in visible_ids:
