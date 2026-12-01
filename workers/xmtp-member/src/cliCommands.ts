@@ -4,6 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { CliIO, CliOutputMode } from "./cli.ts";
+import type { AssistantDiscoveryReport } from "./helper/discoverAssistants.ts";
 
 export interface CliCommandInput {
   command: string;
@@ -14,10 +15,28 @@ export interface CliCommandInput {
   io: CliIO;
   port: string;
   usageFailure: () => number;
+  discoverAssistants?: () => Promise<AssistantDiscoveryReport>;
 }
 
 export async function runCliCommand(input: CliCommandInput): Promise<number> {
   const { command, subCommand, flags, positional, mode, io, port } = input;
+
+    if (command === "discover" || command === "detect") {
+      const discoveryModule = await import("./helper/discoverAssistants.ts");
+      const discover = input.discoverAssistants ?? discoveryModule.discoverAssistants;
+      let report: AssistantDiscoveryReport;
+      try {
+        report = discoveryModule.sanitizeAssistantDiscoveryReport(await discover(), new Date().toISOString());
+      } catch {
+        const reason = "discover_failed";
+        if (mode === "json") io.stderr(JSON.stringify({ ok: false, reason }));
+        else io.stderr("这次助手探测没有完成，请稍后再试。");
+        return 1;
+      }
+      if (mode === "json") io.stdout(JSON.stringify(report));
+      else io.stdout(discoveryModule.formatAssistantDiscoveryReport(report));
+      return 0;
+    }
 
     if (command === "identity" && subCommand === "create") {
       const dir = flags.dir || ".";
