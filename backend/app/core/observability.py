@@ -23,7 +23,7 @@ import re
 import threading
 import time
 import types
-from collections import OrderedDict, defaultdict, deque
+from collections import OrderedDict, deque
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any

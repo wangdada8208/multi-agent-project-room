@@ -8,7 +8,6 @@ and can never widen a member's local authority.
 """
 from __future__ import annotations
 
-import json
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException

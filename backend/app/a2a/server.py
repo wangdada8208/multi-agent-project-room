@@ -428,7 +428,6 @@ async def _send_to_agent(agent_name: str, prompt: str) -> str:
 
 async def _run_dialogue_loop(dialogue_id: str):
     """Background task that drives the dialogue loop until consensus or max turns."""
-    import asyncio
 
     dialogue = DIALOGUES.get(dialogue_id)
     if not dialogue or dialogue_id in RUNNING_LOOPS:

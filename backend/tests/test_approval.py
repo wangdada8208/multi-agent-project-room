@@ -146,6 +146,9 @@ async def test_approval_service(db: AsyncSession):
     await db.flush()
     room = Room(name="Svc Test")
     db.add(room)
+    await db.flush()
+    permission = RoomPermission(room_id=room.id, user_id="admin", role="owner")
+    db.add(permission)
     await db.commit()
 
     approval = await create_approval(
@@ -158,6 +161,9 @@ async def test_approval_service(db: AsyncSession):
     approvals = await list_approvals(db=db, room_id=room.id)
     assert len(approvals) == 1
 
-    result = await decide_approval(db=db, approval_id=approval.id, decider_id="admin", decision="approved")
+    result = await decide_approval(
+        db=db, approval=approval, decider_id="admin", decision="approved",
+        decider_permission=permission,
+    )
     assert result is not None
     assert result.status == "approved"
