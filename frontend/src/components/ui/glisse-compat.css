@@ -141,3 +141,9 @@
     min-height: 44px;
   }
 }
+
+[data-theme="dark"] .ui-glisse-button.ui-button--danger[data-destructive],
+[data-theme="dark"] .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
+  color: #fff;
+  background-color: color-mix(in srgb, var(--lg-button-fill) 68%, #000);
+}

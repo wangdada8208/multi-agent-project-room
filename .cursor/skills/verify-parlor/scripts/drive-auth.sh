@@ -93,7 +93,7 @@ try:
     wait_for_load()
     for area in ("nav[aria-label='主导航']", "header", ".lp-final"):
         wait_for_load()
-        selector = json.dumps(f"{area} a[href='/login?next=%2Fhome']")
+        selector = json.dumps(f"{area} a[href='/login?next=%2Fhome'], {area} button.lp-nav__primary, {area} .lp-cta .ui-button--primary, {area} > .lp-wrap .ui-button--primary")
         wait(lambda: js(f"Boolean(document.querySelector({selector}))"), f"{area} 进入房间")
         if area.startswith("nav"):
             capture("landing", "Open /", "Parlor landing and entry links rendered")
@@ -105,7 +105,7 @@ try:
         print(json.dumps({"feature": "01", "action": f"Activate 进入房间 in {area}",
                           "result": "/login?next=%2Fhome"}, ensure_ascii=False), flush=True)
         goto_url(web)
-    click("link", "登录")
+    click("button", "登录")
     at("/login")
     print(json.dumps({"feature": "01", "action": "Activate 登录 in main navigation",
                       "result": "/login"}, ensure_ascii=False), flush=True)
@@ -160,11 +160,11 @@ return {
     capture("registered", "Submit username registration", "Signed in and viewing rooms",
             {"POST /api/v1/auth/register": 200, "GET /api/v1/home-summary": 200})
 
-    wait(lambda: js("Boolean(document.querySelector('summary[title=\"Parlor Verify\"]'))"), "account menu")
-    js("document.querySelector('summary[title=\"Parlor Verify\"]').click()")
-    wait(lambda: js("Boolean(document.querySelector('details.app-account[open]'))"), "account menu open")
-    wait(lambda: js("Boolean([...document.querySelectorAll('details.app-account[open] button')].find(b=>b.textContent.includes('退出登录')))"), "logout menu item")
-    js("[...document.querySelectorAll('details.app-account[open] button')].find(b=>b.textContent.includes('退出登录')).click()")
+    wait(lambda: js("Boolean(document.querySelector('.app-account.lg-menu > button'))"), "Glisse account menu")
+    js("document.querySelector('.app-account.lg-menu > button').click()")
+    wait(lambda: js("Boolean(document.querySelector('.lg-menu-card[data-phase=\"open\"]'))"), "Glisse account menu open")
+    wait(lambda: js("Boolean([...document.querySelectorAll('.lg-menu-card .lg-menu-item')].find(b=>b.textContent.includes('退出登录')))"), "logout menu item")
+    js("[...document.querySelectorAll('.lg-menu-card .lg-menu-item')].find(b=>b.textContent.includes('退出登录')).click()")
     at("/login?next=%2Fhome")
     wait(lambda: node("heading", "登录 Parlor"), "login heading after logout")
     capture("logout", "Select account menu > 退出登录", "Protected page returned to login")
