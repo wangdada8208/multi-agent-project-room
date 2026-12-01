@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
+import { resetLocalXmtpIdentity, VAULT_STORAGE_KEY } from "../../lib/xmtpLocalIdentity";
 import {
   currentFirstUnlockDraft,
   lockXmtpIdentity,
@@ -12,6 +13,7 @@ import {
   deactivateWaitingDraftRoom,
   preserveWaitingDraftBeforeRelock,
   restoreWaitingDraftAfterRelock,
+  peekWaitingDraftForRoom,
 } from "./waitingDraftRoomSlots";
 
 const user: AuthUser = {
@@ -111,6 +113,26 @@ describe("waitingDraftRoomSlots", () => {
     clearWaitingDraftRoomSlots();
     activateWaitingDraftRoom("room-a");
 
+    expect(currentFirstUnlockDraft()).toBe("");
+  });
+
+  it("resetting the local encrypted identity destroys inactive waiting drafts before they can be read", () => {
+    localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify({
+      version: 1,
+      salt: "aa",
+      iv: "bb",
+      ciphertext: "cc",
+      iterations: 1,
+    }));
+    activateWaitingDraftRoom("room-a");
+    rememberFirstUnlockDraft("重设房间锁后不能恢复");
+    activateWaitingDraftRoom("room-b");
+    expect(peekWaitingDraftForRoom("room-a")).toBe("重设房间锁后不能恢复");
+
+    resetLocalXmtpIdentity();
+
+    expect(peekWaitingDraftForRoom("room-a")).toBe("");
+    activateWaitingDraftRoom("room-a");
     expect(currentFirstUnlockDraft()).toBe("");
   });
 
