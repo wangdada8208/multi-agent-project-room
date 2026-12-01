@@ -241,6 +241,18 @@ describe("ApprovalsPage", () => {
     return button;
   }
 
+  async function pressKey(keyName: string, target: EventTarget = document.body, init: KeyboardEventInit = {}) {
+    await act(async () => {
+      target.dispatchEvent(new KeyboardEvent("keydown", {
+        key: keyName,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }));
+      await Promise.resolve();
+    });
+  }
+
   it("renders the real /approvals route instead of falling back to Landing", async () => {
     await renderApp();
 
@@ -467,6 +479,105 @@ describe("ApprovalsPage", () => {
     const card = cardContaining("林小满");
     expect(buttonIn(card, "同意").getAttribute("aria-label")).toBe("同意林小满加入");
     expect(buttonIn(card, "拒绝").getAttribute("aria-label")).toBe("拒绝林小满加入");
+  });
+
+  it("moves with J/K or arrows and approves the current card with A without leaving approvals", async () => {
+    rowsByRoom.set("room-a", [
+      redemption({ id: "kbd-1", token: "invite-kbd-1", redeemer_display_name: "林小满" }),
+      redemption({ id: "kbd-2", token: "invite-kbd-2", redeemer_display_name: "阿澄", redeemer_username: "acheng" }),
+    ]);
+    await renderApp();
+
+    expect(container.textContent).toContain("J / K 切换");
+    expect(container.textContent).toContain("A 同意");
+    expect(container.textContent).toContain("R 拒绝");
+    const firstCard = cardContaining("林小满");
+    const secondCard = cardContaining("阿澄");
+    expect(firstCard.textContent).toContain("键盘选中");
+    expect(secondCard.textContent).not.toContain("键盘选中");
+
+    await pressKey("j");
+    expect(document.activeElement).toBe(secondCard);
+    expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
+
+    await pressKey("ArrowUp");
+    expect(document.activeElement).toBe(firstCard);
+
+    await pressKey("ArrowDown");
+    expect(document.activeElement).toBe(secondCard);
+    await pressKey("a");
+
+    expect(secondCard.textContent).toContain("即将同意");
+    expect(approveRedemption).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(firstCard);
+    expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
+  });
+
+  it("focuses the rejection consequence with R and confirms rejection with Enter", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "kbd-reject",
+      token: "invite-kbd-reject",
+      redeemer_display_name: "林小满",
+    })]);
+    await renderApp();
+
+    await pressKey("r");
+    const confirmation = container.querySelector<HTMLElement>('[data-reject-confirm-for="kbd-reject"]');
+    expect(confirmation).not.toBeNull();
+    expect(confirmation?.textContent).toContain("拒绝后，对方不会进入房间");
+    expect(confirmation?.textContent).toContain("Enter 确认");
+    expect(document.activeElement).toBe(confirmation);
+    expect(denyRedemption).not.toHaveBeenCalled();
+
+    await pressKey("Enter", confirmation as HTMLElement);
+    expect(cardContaining("林小满").textContent).toContain("即将拒绝");
+    expect(denyRedemption).not.toHaveBeenCalled();
+  });
+
+  it("cancels the keyboard rejection preview with Escape", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "kbd-reject-cancel",
+      token: "invite-kbd-reject-cancel",
+      redeemer_display_name: "林小满",
+    })]);
+    await renderApp();
+
+    await pressKey("r");
+    expect(container.querySelector('[data-reject-confirm-for="kbd-reject-cancel"]')).not.toBeNull();
+    await pressKey("Escape");
+
+    expect(container.querySelector('[data-reject-confirm-for="kbd-reject-cancel"]')).toBeNull();
+    expect(cardContaining("林小满").textContent).not.toContain("即将拒绝");
+    expect(denyRedemption).not.toHaveBeenCalled();
+  });
+
+  it("never treats J/K/A/R typed inside inputs as approval shortcuts", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "kbd-input",
+      token: "invite-kbd-input",
+      redeemer_display_name: "林小满",
+    })]);
+    await renderApp();
+
+    const input = document.createElement("input");
+    input.setAttribute("aria-label", "测试输入框");
+    document.body.appendChild(input);
+    input.focus();
+    try {
+      for (const keyName of ["j", "k", "a", "r"]) {
+        await pressKey(keyName, input);
+      }
+    } finally {
+      input.remove();
+    }
+
+    const card = cardContaining("林小满");
+    expect(card.textContent).not.toContain("即将同意");
+    expect(card.textContent).not.toContain("即将拒绝");
+    expect(container.querySelector('[data-reject-confirm-for="kbd-input"]')).toBeNull();
+    expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
+    expect(approveRedemption).not.toHaveBeenCalled();
+    expect(denyRedemption).not.toHaveBeenCalled();
   });
 
   it("keeps the empty state on /approvals with a clear way back to rooms", async () => {
