@@ -156,6 +156,26 @@ function fakeDeps(store: SeatStore, supervisor: SeatSupervisor, hub: HubClient |
         summary: "没有在这台电脑找到 Codex。",
       },
     ],
+    discoverAssistants: async () => ({
+      assistants: [
+        {
+          id: "claude",
+          displayName: "Claude Code",
+          installed: true,
+          status: "ready",
+          statusLabel: "已安装，可直接接入",
+          version: "1.2.3",
+        },
+        {
+          id: "codex",
+          displayName: "Codex",
+          installed: false,
+          status: "not_installed",
+          statusLabel: "未安装",
+        },
+      ],
+      checkedAt: "2026-12-02T00:00:00.000Z",
+    }),
     store,
     supervisor,
   };
@@ -443,6 +463,96 @@ test("helper server：GET /api/detected-assistants 是 owner-read，结构固定
         headers: { Origin: "https://evil.example" },
       });
       assert.equal(evil.status, 403);
+    });
+  });
+});
+
+test("helper server：GET /api/discover 是 owner-read，返回固定 schema 且不带路径", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    const deps = fakeDeps(store, sup.supervisor, fakeHub());
+    await withServer(deps, async (port) => {
+      const direct = await rawRequest(port, { path: "/api/discover" });
+      assert.equal(direct.status, 200);
+      assert.deepEqual(Object.keys(direct.body), ["assistants", "checkedAt"]);
+      assert.equal(direct.body.checkedAt, "2026-12-02T00:00:00.000Z");
+      assert.deepEqual(direct.body.assistants.map((item: any) => item.id), ["claude", "codex", "gemini", "devin", "cursor"]);
+      assert.deepEqual(Object.keys(direct.body.assistants[0]), ["id", "displayName", "installed", "status", "statusLabel", "version"]);
+      assert.deepEqual(Object.keys(direct.body.assistants[1]), ["id", "displayName", "installed", "status", "statusLabel"]);
+      assert.equal(direct.body.assistants[0].installed, true);
+      assert.equal(direct.body.assistants[0].status, "ready");
+      assert.equal(direct.body.assistants[0].statusLabel, "已安装，可直接接入");
+      assert.match(direct.body.assistants[0].version, /^\d+\.\d+\.\d+/);
+      assert.equal(direct.body.assistants[1].installed, false);
+      assert.equal(direct.body.assistants[1].status, "not_installed");
+      assert.equal(direct.body.assistants[1].statusLabel, "未安装");
+      assert.equal(JSON.stringify(direct.body).includes("/usr/bin"), false);
+
+      const fromHub = await rawRequest(port, {
+        path: "/api/discover",
+        headers: { Origin: "https://hub.example" },
+      });
+      assert.equal(fromHub.status, 200);
+      assert.equal(fromHub.headers["access-control-allow-origin"], "https://hub.example");
+
+      const evil = await rawRequest(port, {
+        path: "/api/discover",
+        headers: { Origin: "https://evil.example" },
+      });
+      assert.equal(evil.status, 403);
+    });
+  });
+});
+
+test("helper server：/api/discover 在边界重写恶意结果并隐藏探测错误原文", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    const secret = "sk-live-1234567890abcdef";
+    const hostPath = "/home/alice/private";
+    const deps = {
+      ...fakeDeps(store, sup.supervisor, fakeHub()),
+      discoverAssistants: async () => ({
+        assistants: [
+          {
+            id: "claude",
+            displayName: hostPath,
+            installed: true,
+            status: "not_installed",
+            statusLabel: secret,
+            version: `${secret}\n${hostPath}\x00`,
+          },
+        ],
+        checkedAt: `${hostPath}\n${secret}`,
+      }),
+    } as unknown as HelperServerDeps;
+
+    await withServer(deps, async (port) => {
+      const res = await rawRequest(port, { path: "/api/discover" });
+      assert.equal(res.status, 200);
+      assert.deepEqual(res.body.assistants.map((item: any) => item.id), ["claude", "codex", "gemini", "devin", "cursor"]);
+      assert.equal(res.body.assistants[0].displayName, "Claude Code");
+      assert.equal(res.body.assistants[0].status, "ready");
+      assert.equal(res.body.assistants[0].statusLabel, "已安装，可直接接入");
+      assert.match(res.body.checkedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
+      const wire = JSON.stringify(res.body);
+      assert.equal(wire.includes(secret), false);
+      assert.equal(wire.includes(hostPath), false);
+    });
+
+    const failing = {
+      ...fakeDeps(store, sup.supervisor, fakeHub()),
+      discoverAssistants: async () => {
+        throw new Error(`${hostPath} ${secret}`);
+      },
+    } as HelperServerDeps;
+    await withServer(failing, async (port) => {
+      const res = await rawRequest(port, { path: "/api/discover" });
+      assert.equal(res.status, 500);
+      assert.deepEqual(res.body, { ok: false, reason: "discover_failed" });
+      assert.equal(JSON.stringify(res.body).includes(secret), false);
+      assert.equal(JSON.stringify(res.body).includes(hostPath), false);
     });
   });
 });

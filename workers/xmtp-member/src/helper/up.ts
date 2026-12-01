@@ -14,6 +14,11 @@ import {
   formatDetectedAssistantsForCli,
   type AssistantDetectDeps,
 } from "./detectedAssistants.ts";
+import {
+  defaultAssistantDiscoveryDeps,
+  discoverAssistants,
+  type AssistantDiscoveryDeps,
+} from "./discoverAssistants.ts";
 import { createAgentScanCache } from "./agentScanCache.ts";
 import { normalizeDisplayName } from "./displayName.ts";
 import { defaultDetectDeps, detectLocalAgents, type DetectDeps } from "./knownAgents.ts";
@@ -69,6 +74,7 @@ export interface HelperRuntimeOptions {
   access?: MemberAccess;
   detectDeps?: DetectDeps;
   assistantDetectDeps?: AssistantDetectDeps;
+  assistantDiscoveryDeps?: AssistantDiscoveryDeps;
   fetchImpl?: typeof fetch;
   platform?: NodeJS.Platform;
   checkExecutable?: (filePath: string) => Promise<boolean>;
@@ -592,6 +598,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     agents,
     rescan,
     detectedAssistants: () => detectAssistants(options.assistantDetectDeps ?? defaultAssistantDetectDeps()),
+    discoverAssistants: () => discoverAssistants(options.assistantDiscoveryDeps ?? defaultAssistantDiscoveryDeps()),
     store,
     supervisor,
     removeSeat: removeSeatFully,

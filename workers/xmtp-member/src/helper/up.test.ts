@@ -196,6 +196,34 @@ test("createHelperRuntime：detectedAssistants 使用注入的只读扫描边界
   });
 });
 
+test("createHelperRuntime：/api/discover 使用注入的发现边界并返回白名单结果", async () => {
+  await withTmp(async (rootDir) => {
+    const rt = await createHelperRuntime({
+      hubOrigin: "https://hub.example",
+      rootDir,
+      detectDeps: EMPTY_DETECT,
+      assistantDiscoveryDeps: {
+        searchDirs: ["/memory/bin"],
+        platform: "linux",
+        nowIso: () => "2026-12-02T00:00:00.000Z",
+        isExecutable: async (filePath) => filePath === "/memory/bin/codex",
+        readVersion: async () => "codex 2.3.4",
+      },
+    });
+
+    await withHelperServer(rt.deps, async (port) => {
+      const res = await rawJson(port, { path: "/api/discover" });
+      assert.equal(res.status, 200);
+      const body = res.body as any;
+      assert.equal(body.checkedAt, "2026-12-02T00:00:00.000Z");
+      assert.deepEqual(body.assistants.map((item: any) => item.id), ["claude", "codex", "gemini", "devin", "cursor"]);
+      assert.equal(body.assistants[1].installed, true);
+      assert.equal(body.assistants[1].version, "2.3.4");
+      assert.equal(JSON.stringify(body).includes("/memory/bin"), false);
+    });
+  });
+});
+
 test("addManualAgent：允许 HTTPS 与本机回环 HTTP（Ollama/Muse），拒绝公网明文 HTTP，密钥 0600 分离存储", async () => {
   await withTmp(async (rootDir) => {
     await writePairedConfig(rootDir);
