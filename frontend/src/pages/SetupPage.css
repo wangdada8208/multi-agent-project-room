@@ -32,6 +32,10 @@
   border-radius: var(--r-xl);
 }
 
+.wb-setup-page .wb-preview-box__help {
+  color: var(--text-2);
+}
+
 .wb-setup-card > :not(.agent-glass-backdrop) {
   position: relative;
   z-index: 1;

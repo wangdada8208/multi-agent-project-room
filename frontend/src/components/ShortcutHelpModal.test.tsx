@@ -37,6 +37,7 @@ describe("ShortcutHelpModal", () => {
     expect(text).toContain("房内指挥");
     expect(text).toContain("审批分诊");
     expect(text).toContain("G 然后 H");
+    expect(text).toContain("回到房间首页");
     expect(text).toContain("G 然后 P");
     expect(text).toContain("G 然后 A");
     expect(text).toContain("G 然后 U");
