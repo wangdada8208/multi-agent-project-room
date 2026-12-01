@@ -160,6 +160,10 @@
 }
 
 @media (max-width: 767px), (hover: none) {
+  .wb-rooms-page .wb-rooms-head__actions .ui-button {
+    min-height: 46px;
+  }
+
   .wb-rooms-page .wb-rooms-toolbar__keys {
     display: none;
   }
