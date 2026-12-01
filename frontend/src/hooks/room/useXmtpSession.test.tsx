@@ -9,7 +9,7 @@ import {
   rememberUnlockedXmtpKey,
   SESSION_UNLOCK_STORAGE_KEY,
 } from "../../lib/xmtpLocalIdentity";
-import { useXmtpSession } from "./useXmtpSession";
+import { useXmtpSession, wasXmtpGroupCreatedLocally } from "./useXmtpSession";
 import { useXmtpMessages } from "./useXmtpMessages";
 
 const mocks = vi.hoisted(() => ({
@@ -168,6 +168,7 @@ describe("useXmtpSession", () => {
     expect(createGroup).toHaveBeenCalledTimes(1);
     expect(mocks.bindGroup).toHaveBeenCalledTimes(1);
     expect(mocks.bindGroup).toHaveBeenCalledWith("room", "created-group");
+    expect(wasXmtpGroupCreatedLocally(latest.xmtpClient as never, "created-group")).toBe(true);
     expect(refreshRoom).toHaveBeenCalledTimes(2);
     await flush(4);
     expect(createGroup).toHaveBeenCalledTimes(1);
@@ -442,6 +443,7 @@ describe("useXmtpSession", () => {
       inboxId: "mine",
       sendSyncRequest: vi.fn(async () => {}),
       conversations: {
+        sync: vi.fn(async () => {}),
         syncAll: vi.fn(async () => {}),
         getConversationById: vi.fn(async () => groupVisible ? group : null),
         streamAllMessages: vi.fn(async () => stream),
@@ -462,7 +464,8 @@ describe("useXmtpSession", () => {
       });
     }
     expect(latest.session).toMatchObject({ kind: "notInGroup", groupId: "group" });
-    expect(client.conversations.syncAll).toHaveBeenCalledTimes(1);
+    expect(client.conversations.sync).toHaveBeenCalledTimes(1);
+    expect(client.conversations.syncAll).not.toHaveBeenCalled();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(16_000);
@@ -480,7 +483,8 @@ describe("useXmtpSession", () => {
       });
     }
 
-    expect(client.conversations.syncAll).toHaveBeenCalledTimes(2);
+    expect(client.conversations.sync).toHaveBeenCalledTimes(1);
+    expect(client.conversations.syncAll).not.toHaveBeenCalled();
     expect(latest.session).toMatchObject({ kind: "ready", groupId: "group" });
     expect(client.close).not.toHaveBeenCalled();
   });
@@ -551,12 +555,14 @@ describe("useXmtpSession", () => {
         streamAllMessages: vi.fn(async () => idleStream()),
       },
     };
+    let hangGroupSync = false;
+    firstGroup.sync.mockImplementation(() => hangGroupSync ? new Promise(() => {}) : Promise.resolve());
     const stalledClient = {
       close: vi.fn(),
       inboxId: "mine",
       sendSyncRequest: vi.fn(async () => {}),
       conversations: {
-        syncAll: vi.fn(() => new Promise(() => {})),
+        syncAll: vi.fn(async () => {}),
         getConversationById: vi.fn(async () => firstGroup),
         streamAllMessages: vi.fn(async () => idleStream()),
       },
@@ -578,6 +584,7 @@ describe("useXmtpSession", () => {
       });
     }
     expect(latest.session.kind).toBe("ready");
+    hangGroupSync = true;
     await act(async () => latest.lock());
     expect(firstClient.close).toHaveBeenCalledTimes(1);
 
@@ -590,7 +597,8 @@ describe("useXmtpSession", () => {
         await vi.advanceTimersByTimeAsync(0);
       });
     }
-    expect(stalledClient.conversations.syncAll).toHaveBeenCalledTimes(1);
+    expect(firstGroup.sync).toHaveBeenCalled();
+    expect(stalledClient.conversations.syncAll).not.toHaveBeenCalled();
     expect(latest.session.kind).toBe("connecting");
 
     await act(async () => {
@@ -712,16 +720,20 @@ describe("useXmtpSession", () => {
     vi.useFakeTimers();
     const firstStream = idleStream();
     const secondStream = idleStream();
-    const makeClient = (stream: ReturnType<typeof idleStream>, syncAll: () => Promise<void>) => ({
-      close: vi.fn(),
-      inboxId: "mine",
-      sendSyncRequest: vi.fn(async () => {}),
-      conversations: {
-        syncAll: vi.fn(syncAll),
-        getConversationById: vi.fn(async () => readyGroup()),
-        streamAllMessages: vi.fn(async () => stream),
-      },
-    });
+    const makeClient = (stream: ReturnType<typeof idleStream>, groupSync: () => Promise<void>) => {
+      const group = readyGroup();
+      group.sync.mockImplementation(groupSync);
+      return {
+        close: vi.fn(),
+        inboxId: "mine",
+        sendSyncRequest: vi.fn(async () => {}),
+        conversations: {
+          syncAll: vi.fn(async () => {}),
+          getConversationById: vi.fn(async () => group),
+          streamAllMessages: vi.fn(async () => stream),
+        },
+      };
+    };
     const firstClient = makeClient(firstStream, () => new Promise(() => {}));
     const secondClient = makeClient(secondStream, async () => {});
     mocks.createClient
@@ -745,7 +757,8 @@ describe("useXmtpSession", () => {
         await vi.advanceTimersByTimeAsync(0);
       });
     }
-    expect(firstClient.conversations.syncAll).toHaveBeenCalledTimes(1);
+    expect(firstClient.conversations.streamAllMessages).toHaveBeenCalledTimes(1);
+    expect(firstClient.conversations.syncAll).not.toHaveBeenCalled();
     expect(latest.session.kind).toBe("locked");
 
     await act(async () => {

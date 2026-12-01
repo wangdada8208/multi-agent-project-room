@@ -59,6 +59,28 @@ export async function withXmtpDeadline<T>(work: Promise<T>, deadline: XmtpDeadli
 
 const xmtpClientDeadlines = new WeakMap<RoomXmtpClient, XmtpDeadline>();
 const closedXmtpClients = new WeakSet<RoomXmtpClient>();
+const locallyCreatedXmtpGroups = new WeakMap<RoomXmtpClient, Set<string>>();
+const startupSyncedXmtpGroups = new WeakMap<RoomXmtpClient, Map<string, number>>();
+
+export function markXmtpGroupCreatedLocally(client: RoomXmtpClient, groupId: string): void {
+  const groups = locallyCreatedXmtpGroups.get(client) ?? new Set<string>();
+  groups.add(groupId);
+  locallyCreatedXmtpGroups.set(client, groups);
+}
+
+export function wasXmtpGroupCreatedLocally(client: RoomXmtpClient, groupId: string): boolean {
+  return locallyCreatedXmtpGroups.get(client)?.has(groupId) ?? false;
+}
+
+export function markXmtpGroupStartupSynced(client: RoomXmtpClient, groupId: string): void {
+  const groups = startupSyncedXmtpGroups.get(client) ?? new Map<string, number>();
+  groups.set(groupId, Date.now());
+  startupSyncedXmtpGroups.set(client, groups);
+}
+
+export function xmtpGroupStartupSyncedAt(client: RoomXmtpClient, groupId: string): number | null {
+  return startupSyncedXmtpGroups.get(client)?.get(groupId) ?? null;
+}
 
 function rememberXmtpClientDeadline(client: RoomXmtpClient, deadline: XmtpDeadline): void {
   xmtpClientDeadlines.set(client, deadline);
@@ -77,6 +99,12 @@ export function closeXmtpClientOnce(client: RoomXmtpClient): void {
 
 export function xmtpDeadlineForClient(client: RoomXmtpClient): XmtpDeadline | null {
   return xmtpClientDeadlines.get(client) ?? null;
+}
+
+export function syncXmtpConversationList(client: RoomXmtpClient): Promise<unknown> {
+  return typeof client.conversations.sync === "function"
+    ? client.conversations.sync()
+    : client.conversations.syncAll();
 }
 
 function connectionFailureMessage(hasExistingGroup: boolean, timedOut: boolean): string {
@@ -121,6 +149,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
   const groupIdRef = useRef(groupId);
   const autoBindAttempt = useRef<{ roomId: string; client: RoomXmtpClient } | null>(null);
   const unlockHandoffRef = useRef<ActiveUnlockHandoff | null>(null);
+  const unlockHandoffVisibilityOwner = useRef<ActiveUnlockHandoff | null>(null);
   const [unlockHandoffActive, setUnlockHandoffActive] = useState(false);
   const [bindingGroup, setBindingGroup] = useState(false);
 
@@ -157,9 +186,15 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
     if (unlockHandoffRef.current !== active || active.settled) return;
     active.settled = true;
     unlockHandoffRef.current = null;
-    setUnlockHandoffActive(false);
     active.listeners.clear();
     active.resolve(result);
+    if (unlockHandoffVisibilityOwner.current === active) {
+      window.setTimeout(() => {
+        if (unlockHandoffVisibilityOwner.current !== active) return;
+        unlockHandoffVisibilityOwner.current = null;
+        setUnlockHandoffActive(false);
+      }, 0);
+    }
   }, []);
 
   const rollbackUnlockHandoff = useCallback((active: ActiveUnlockHandoff, result: XmtpUnlockHandoffResult) => {
@@ -205,6 +240,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
         if (unlockHandoffRef.current !== active || active.settled) return () => {};
         active.listeners.add(listener);
         active.interactive = true;
+        unlockHandoffVisibilityOwner.current = active;
         setUnlockHandoffActive(true);
         listener(active.stage);
         return () => {
@@ -335,6 +371,7 @@ export function useXmtpSession({ roomId, groupId, enabled, refreshRoom, autoBind
       if (!alreadyBound) {
         const group = await withXmtpDeadline(client.conversations.createGroup([]), deadline);
         if (lockVersion.current !== version) return;
+        markXmtpGroupCreatedLocally(client, group.id);
         await withXmtpDeadline(bindXmtpGroup(roomId, group.id), deadline);
         if (lockVersion.current !== version) return;
         await withXmtpDeadline(refreshRoom(), deadline);
