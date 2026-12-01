@@ -96,6 +96,36 @@ def close_palette():
     wait(lambda: not selector_exists(".command-palette"), "command palette closed", 8)
 
 
+def press_g_sequence(key):
+    def key_event(kind, value):
+        code = "Key" + value.upper()
+        vk = ord(value.upper())
+        cdp("Input.dispatchKeyEvent", type=kind, key=value, code=code, modifiers=0,
+            windowsVirtualKeyCode=vk, nativeVirtualKeyCode=vk)
+    key_event("keyDown", "g")
+    key_event("keyDown", key)
+    key_event("keyUp", "g")
+    key_event("keyUp", key)
+
+
+def room_entry_api_counts(room_id):
+    return js(r"""(()=>{
+const rows=performance.getEntriesByType('resource').map(e=>{
+ const url=new URL(e.name,location.href);
+ return {path:url.pathname,search:url.search,status:e.responseStatus||0};
+}).filter(r=>r.path.startsWith('/api/v1/'));
+const roomPrefix='/api/v1/rooms/'+encodeURIComponent(%s);
+const legacy=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(permissions|seats|redemptions|seat-work-states|tasks)(?:/|$)').test(r.path));
+return {
+ total:rows.length,
+ bootstrap:rows.filter(r=>r.path===roomPrefix+'/bootstrap').length,
+ analytics:rows.filter(r=>r.path==='/api/v1/analytics/track').length,
+ legacy:legacy.length,
+ paths:rows.map(r=>r.path+r.search+':'+r.status),
+};
+})()""" % json.dumps(room_id))
+
+
 tab = new_tab(web + "/home")
 try:
     activate_tab(tab)
@@ -199,20 +229,25 @@ columns:getComputedStyle(document.querySelector('.shortcut-help section[aria-lab
     close_palette()
 
     js("document.activeElement?.blur()")
-    press_key("g")
-    press_key("p")
+    press_g_sequence("p")
     wait(lambda: js("location.pathname==='/approvals'"), "G then P approvals navigation", 8)
     emit("g-navigation-approvals", "G then P navigated directly to /approvals")
-    press_key("g")
-    press_key("a")
+    press_g_sequence("a")
     wait(lambda: js("location.pathname==='/agents'"), "G then A agents navigation", 8)
     emit("g-navigation-agents", "G then A navigated directly to /agents")
-    press_key("g")
-    press_key("u")
-    wait(lambda: js("location.pathname==='/home'"), "G then U first-attention fallback navigation", 8)
+    wait(lambda: selector_exists(".wb-agents-page"), "agents page settled before G then U", 8)
+    time.sleep(0.2)
+    js("document.activeElement?.blur()")
+    js("""window.__parlorShortcutProbe=[];window.addEventListener('keydown',event=>{window.__parlorShortcutProbe.push({key:event.key,target:document.activeElement?.tagName||'',path:location.pathname,t:performance.now()})},true)""")
+    press_g_sequence("u")
+    g_then_u_deadline = time.monotonic() + 8
+    while time.monotonic() < g_then_u_deadline and js("location.pathname") != "/home":
+        time.sleep(0.2)
+    if js("location.pathname") != "/home":
+        shortcut_debug = js("""(()=>({path:location.pathname,keys:window.__parlorShortcutProbe||[],active:document.activeElement?.tagName||'',modal:Boolean(document.querySelector('dialog[open],[role=dialog][aria-modal=true]')),attention:document.querySelector('.wb-attention')?.innerText||''}))()""")
+        raise RuntimeError("Missing G then U first-attention fallback navigation: " + json.dumps(shortcut_debug, ensure_ascii=False))
     emit("g-navigation-attention", "G then U followed the first-attention target; with a calm queue it returned to /home")
-    press_key("g")
-    press_key("h")
+    press_g_sequence("h")
     wait(lambda: js("location.pathname==='/home'"), "G then H home navigation", 8)
     emit("g-navigation-home", "G then H navigated directly back to /home")
 
@@ -221,8 +256,16 @@ columns:getComputedStyle(document.querySelector('.shortcut-help section[aria-lab
     if len(rail_order) != 2 or rail_order[0] == rail_order[1]:
         raise RuntimeError("rail did not expose two ordered rooms for touring: " + json.dumps(rail_order))
     js("document.activeElement?.blur()")
+    js("performance.clearResourceTimings()")
     press_key("]")
     wait(lambda: js("location.pathname===('/rooms/'+encodeURIComponent(%s))" % json.dumps(rail_order[0])), "] first room navigation", 10)
+    wait(lambda: js("performance.getEntriesByType('resource').filter(e=>new URL(e.name,location.href).pathname.endsWith('/bootstrap')).length") >= 1, "first-screen room bootstrap request", 10)
+    wait(lambda: js("performance.getEntriesByType('resource').filter(e=>new URL(e.name,location.href).pathname==='/api/v1/analytics/track').length") >= 1, "room-enter analytics request", 10)
+    time.sleep(1.0)
+    room_entry_counts = room_entry_api_counts(rail_order[0])
+    if room_entry_counts["bootstrap"] != 1 or room_entry_counts["analytics"] != 1 or room_entry_counts["legacy"] != 0 or room_entry_counts["total"] > 3:
+        raise RuntimeError("/home first-screen room bootstrap invariant failed: " + json.dumps(room_entry_counts, ensure_ascii=False))
+    emit("room-entry-bootstrap-ratchet", "entering a cold room from /home used one bootstrap request plus one analytics event, with zero legacy first-screen fanout and at most three Hub API requests", counts={key: room_entry_counts[key] for key in ("total", "bootstrap", "analytics", "legacy")}, roomId=rail_order[0])
     emit("room-tour-next-first", "] moved from home into the first rail room", roomId=rail_order[0])
     time.sleep(0.5)
     js("document.activeElement?.blur()")
@@ -256,12 +299,12 @@ columns:getComputedStyle(document.querySelector('.shortcut-help section[aria-lab
         goto_url(web + path)
         wait_for_load()
         time.sleep(1)
-        hits = js("document.body.innerText.match(/(?:\\bAgent\\b|\\bXMTP\\b|\\bHub\\b|0x[0-9a-fA-F]{8,}|\\bscope\\b)/g) || []")
+        hits = js("document.body.innerText.match(/(?:\\bAgent\\b|\\bXMTP\\b|\\bHub\\b|0x[0-9a-fA-F]{8,}|\\bscope\\b|智能助手)/g) || []")
         if hits:
             jargon_hits[path] = hits[:10]
     if jargon_hits:
-        raise RuntimeError("default visible copy contains engineering terms: " + json.dumps(jargon_hits, ensure_ascii=False))
-    emit("plain-language", "default visible copy on home, agents, approvals, and room contained no bare Agent/XMTP/Hub/0x/scope terms")
+        raise RuntimeError("default visible copy contains engineering terms or stale assistant wording: " + json.dumps(jargon_hits, ensure_ascii=False))
+    emit("plain-language", "default visible copy on home, agents, approvals, and room contained no bare Agent/XMTP/Hub/0x/scope terms or stale 智能助手 wording")
 
     goto_url(web + "/home")
     wait_for_load()
