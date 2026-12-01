@@ -108,16 +108,16 @@ describe("attachment review domain", () => {
   });
 
   it("handles omitted hunk counts, spaced paths, timestamps, and deleted files", () => {
-    const parsed = parseUnifiedDiff(`--- a/src/old name.ts	2026-01-02 03:04:05
-+++ b/src/new name.ts	2026-01-02 03:04:05
+    const parsed = parseUnifiedDiff(`--- a/src/old name.ts 2026-01-02 03:04:05
++++ b/src/new name.ts 2026-01-02 03:04:05
 @@ -1 +1 @@
 -old
 +new
 --- a/src/gone.ts
 +++ /dev/null
 @@ -1 +0,0 @@
-+gone
-`.replace("+gone", "-gone"));
+-gone
+`);
     expect(parsed[0].displayPath).toBe("src/new name.ts");
     expect(parsed[0].hunks[0].oldLines).toBe(1);
     expect(parsed[0].hunks[0].newLines).toBe(1);
