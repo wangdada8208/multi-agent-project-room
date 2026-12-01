@@ -6,7 +6,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import type { RedemptionWithApplicantIdentity } from "../hooks/useApprovalCenter";
-import { fetchRooms, getHomeSummary, type HomeRoomSummary, type HomeSummaryResponse } from "../lib/api";
+import { fetchRooms, getGlobalApprovals, getHomeSummary, type HomeRoomSummary, type HomeSummaryResponse } from "../lib/api";
 import {
   approveRedemption,
   denyRedemption,
@@ -19,6 +19,7 @@ import type { Room } from "../types/chat";
 vi.mock("../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/api")>(),
   fetchRooms: vi.fn(),
+  getGlobalApprovals: vi.fn(),
   getHomeSummary: vi.fn(),
 }));
 
@@ -123,6 +124,32 @@ function homeSummaryPayload(pendingByRoom: Record<string, RedemptionWithApplican
   };
 }
 
+function globalApprovalsPayload(pendingByRoom: Record<string, RedemptionWithApplicantIdentity[]>) {
+  const roomsWithPending = rooms.filter((room) => (pendingByRoom[room.id] ?? []).length > 0);
+  const redemptions = roomsWithPending.flatMap((room) => (pendingByRoom[room.id] ?? []).map((row) => ({
+    ...row,
+    redemption_id: row.id,
+    room_id: room.id,
+    redeemer_display_name: row.redeemer_display_name ?? null,
+    redeemer_username: row.redeemer_username ?? null,
+  })));
+  return {
+    rooms: roomsWithPending.map((room) => ({
+      id: room.id,
+      name: room.name,
+      description: room.description,
+      created_by: room.created_by ?? null,
+      is_active: true,
+      transport: room.transport ?? "xmtp",
+      xmtp_group_id: null,
+      settings_version: 0,
+      created_at: room.created_at,
+    })),
+    redemptions,
+    count: redemptions.length,
+  };
+}
+
 function LocationProbe() {
   const location = useLocation();
   return <output data-testid="location">{location.pathname}{location.search}</output>;
@@ -149,6 +176,9 @@ describe("ApprovalsPage", () => {
     });
     rowsByRoom = new Map();
     vi.mocked(fetchRooms).mockReset().mockResolvedValue(rooms);
+    vi.mocked(getGlobalApprovals).mockReset().mockImplementation(async () => (
+      globalApprovalsPayload(Object.fromEntries(rowsByRoom) as Record<string, RedemptionWithApplicantIdentity[]>)
+    ));
     vi.mocked(getHomeSummary).mockReset().mockImplementation(async () => (
       homeSummaryPayload(Object.fromEntries(rowsByRoom) as Record<string, RedemptionWithApplicantIdentity[]>)
     ));
@@ -606,8 +636,7 @@ describe("ApprovalsPage", () => {
   });
 
   it("shows a plain-language error state with a reload action", async () => {
-    vi.mocked(fetchRooms).mockRejectedValue(new Error("network failed"));
-    vi.mocked(listRoomRedemptions).mockRejectedValue(new Error("network failed"));
+    vi.mocked(getGlobalApprovals).mockRejectedValueOnce(new Error("network failed"));
     await renderApp();
 
     expect(container.textContent).toContain("暂时没能读取审批列表");
@@ -615,13 +644,13 @@ describe("ApprovalsPage", () => {
     const reload = [...container.querySelectorAll<HTMLButtonElement>("button")]
       .find((button) => button.textContent?.trim() === "重新加载");
     expect(reload).toBeDefined();
-    vi.mocked(fetchRooms).mockResolvedValue(rooms);
-    vi.mocked(listRoomRedemptions).mockImplementation(async (roomId, status) => {
-      const rows = rowsByRoom.get(roomId) ?? [];
-      return status ? rows.filter((row) => row.status === status) : rows;
-    });
+    vi.mocked(getGlobalApprovals).mockImplementation(async () => (
+      globalApprovalsPayload(Object.fromEntries(rowsByRoom) as Record<string, RedemptionWithApplicantIdentity[]>)
+    ));
     await act(async () => reload?.click());
     await flushQueries(3);
     expect(container.textContent).toContain("目前没有需要你处理的审批");
+    expect(fetchRooms).not.toHaveBeenCalled();
+    expect(listRoomRedemptions).not.toHaveBeenCalled();
   });
 });

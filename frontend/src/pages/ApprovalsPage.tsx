@@ -10,6 +10,7 @@ import "../components/ui/glisseCompat";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { isEditableShortcutTarget } from "../hooks/useGlobalShortcuts";
 import {
+  ApprovalCenterFeedContext,
   useApprovalCenter,
   useApprovalDecisionQueue,
   type ApprovalCenterGroup,
@@ -312,7 +313,7 @@ function ApprovalRow({
   );
 }
 
-export function ApprovalsPage() {
+function ApprovalsPageContent() {
   useDocumentTitle("待审批 · Parlor");
   const center = useApprovalCenter({ metadataOnly: false });
   const decisionQueue = useApprovalDecisionQueue();
@@ -708,5 +709,13 @@ export function ApprovalsPage() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+export function ApprovalsPage() {
+  return (
+    <ApprovalCenterFeedContext.Provider value="global">
+      <ApprovalsPageContent />
+    </ApprovalCenterFeedContext.Provider>
   );
 }

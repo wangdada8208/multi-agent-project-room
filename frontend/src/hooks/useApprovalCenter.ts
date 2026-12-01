@@ -1,9 +1,13 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   fetchRooms,
+  getGlobalApprovals,
   getHomeSummary,
+  roomsFromGlobalApprovals,
   roomsFromHomeSummary,
+  type GlobalApprovalRedemption,
+  type GlobalApprovalsResponse,
   type HomePendingRedemption,
   type HomeSummaryResponse,
 } from "../lib/api";
@@ -74,6 +78,10 @@ interface ApprovalDecisionPlan {
 
 const APPROVAL_SUCCESS_EXIT_MS = 420;
 const APPROVAL_DECISION_FAILURE_COPY = "刚才的处理没有成功，这条申请已放回列表。请检查网络后重试。";
+
+export const GLOBAL_APPROVALS_QUERY_KEY = ["global-approvals"] as const;
+
+export const ApprovalCenterFeedContext = createContext<"legacy" | "global">("legacy");
 
 function isApprovalRequestKind(kind: string): kind is ApprovalRequestKind {
   return kind === "human" || kind === "agent";
@@ -172,12 +180,33 @@ export function homeSummaryWithoutDecisions(
   return changed ? { ...summary, room_summaries: roomSummaries } : summary;
 }
 
+export function globalApprovalsWithoutDecisions(
+  approvals: GlobalApprovalsResponse,
+  decisions: readonly ApprovalDecisionInput[],
+): GlobalApprovalsResponse {
+  const idsByRoom = new Map<string, Set<string>>();
+  for (const decision of decisions) {
+    const ids = idsByRoom.get(decision.roomId) ?? new Set<string>();
+    ids.add(decision.redemptionId);
+    idsByRoom.set(decision.roomId, ids);
+  }
+
+  const remaining = approvals.redemptions.filter((redemption) => {
+    const ids = idsByRoom.get(redemption.room_id);
+    return !ids?.has(redemption.id);
+  });
+  if (remaining.length === approvals.redemptions.length) return approvals;
+  return { ...approvals, redemptions: remaining, count: remaining.length };
+}
+
 export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, metadataOnly = false }: {
   currentRoomId?: string;
   currentRoomPendingCount?: number;
   metadataOnly?: boolean;
 } = {}) {
   const userId = useAuthStore((state) => state.user?.id);
+  const feed = useContext(ApprovalCenterFeedContext);
+  const useGlobalFeed = !metadataOnly && feed === "global";
   const homeSummaryQuery = useQuery({
     queryKey: ["home-summary"],
     queryFn: getHomeSummary,
@@ -186,10 +215,22 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
     refetchIntervalInBackground: false,
     retry: false,
   });
+  const globalApprovalsQuery = useQuery({
+    queryKey: GLOBAL_APPROVALS_QUERY_KEY,
+    queryFn: getGlobalApprovals,
+    enabled: useGlobalFeed,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
   const rawHomeSummary = metadataOnly ? homeSummaryQuery.data : undefined;
   const homeSummary = isHomeSummaryResponse(rawHomeSummary) ? rawHomeSummary : undefined;
   const useSummary = Boolean(homeSummary);
-  const useLegacy = !metadataOnly || (rawHomeSummary !== undefined && !useSummary);
+  const globalApprovals = useGlobalFeed ? globalApprovalsQuery.data : undefined;
+  const useGlobal = Boolean(globalApprovals);
+  const useLegacy = metadataOnly
+    ? rawHomeSummary !== undefined && !useSummary
+    : !useGlobalFeed || globalApprovals === null;
   const roomsQuery = useQuery({
     queryKey: ["rooms"],
     queryFn: fetchRooms,
@@ -198,7 +239,11 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
     refetchIntervalInBackground: false,
     retry: false,
   });
-  const rooms = useSummary && homeSummary ? roomsFromHomeSummary(homeSummary) : roomsQuery.data ?? [];
+  const rooms = useSummary && homeSummary
+    ? roomsFromHomeSummary(homeSummary)
+    : useGlobal && globalApprovals
+      ? roomsFromGlobalApprovals(globalApprovals)
+      : roomsQuery.data ?? [];
   const ownedRooms = rooms.filter((room) => Boolean(userId && room.created_by === userId));
   const redemptionQueries = useQueries({
     queries: ownedRooms.map((room) => ({
@@ -212,10 +257,21 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
     })),
   });
 
+  const globalRowsByRoom = new Map<string, GlobalApprovalRedemption[]>();
+  if (useGlobal && globalApprovals) {
+    for (const redemption of globalApprovals.redemptions) {
+      const rows = globalRowsByRoom.get(redemption.room_id) ?? [];
+      rows.push(redemption);
+      globalRowsByRoom.set(redemption.room_id, rows);
+    }
+  }
+
   const rowsByRoom = new Map(ownedRooms.map((room, index) => {
     const rows = useSummary && homeSummary
       ? (homeSummary.room_summaries[room.id]?.pending_redemptions ?? []).map(redemptionFromSummary)
-      : redemptionQueries[index]?.data ?? [];
+      : useGlobal
+        ? globalRowsByRoom.get(room.id) ?? []
+        : redemptionQueries[index]?.data ?? [];
     return [room.id, rows] as const;
   }));
 
@@ -247,12 +303,13 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
     totalCount,
     isPending: metadataOnly
       ? homeSummaryQuery.isPending || (useLegacy && legacyPending)
-      : legacyPending,
+      : (useGlobalFeed && globalApprovalsQuery.isPending) || (useLegacy && legacyPending),
     isError: metadataOnly
       ? homeSummaryQuery.isError || (useLegacy && legacyError)
-      : legacyError,
+      : (useGlobalFeed && globalApprovalsQuery.isError) || (useLegacy && legacyError),
     reload: async () => {
       if (metadataOnly) await homeSummaryQuery.refetch();
+      if (useGlobalFeed) await globalApprovalsQuery.refetch();
       if (useLegacy) {
         await roomsQuery.refetch();
         await Promise.all(redemptionQueries.map((query) => query.refetch()));
@@ -277,6 +334,7 @@ export function useApprovalDecision() {
         queryClient.invalidateQueries({ queryKey: redemptionsKey(input.roomId) }),
         queryClient.invalidateQueries({ queryKey: roomSeatsKey(input.roomId) }),
         queryClient.invalidateQueries({ queryKey: roomPermissionsKey(input.roomId) }),
+        queryClient.invalidateQueries({ queryKey: GLOBAL_APPROVALS_QUERY_KEY }),
       ]);
     },
   });
@@ -289,6 +347,9 @@ export function useApprovalDecision() {
     queryClient.setQueryData(["home-summary"], (current: unknown) => (
       isHomeSummaryResponse(current) ? homeSummaryWithoutDecisions(current, succeeded) : current
     ));
+    queryClient.setQueryData<GlobalApprovalsResponse | null>(GLOBAL_APPROVALS_QUERY_KEY, (current) => (
+      current ? globalApprovalsWithoutDecisions(current, succeeded) : current
+    ));
     await Promise.all([
       ...succeeded.flatMap((input) => [
         queryClient.invalidateQueries({ queryKey: redemptionsKey(input.roomId) }),
@@ -296,6 +357,7 @@ export function useApprovalDecision() {
         queryClient.invalidateQueries({ queryKey: roomPermissionsKey(input.roomId) }),
       ]),
       queryClient.invalidateQueries({ queryKey: ["home-summary"] }),
+      queryClient.invalidateQueries({ queryKey: GLOBAL_APPROVALS_QUERY_KEY }),
     ]);
     return results;
   }, [queryClient]);
