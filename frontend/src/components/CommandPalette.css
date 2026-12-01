@@ -5,7 +5,7 @@
   border-radius: 28px;
 }
 .shortcut-help.lg-dialog .lg-dialog-card {
-  width: min(calc(100% - 32px), 660px);
+  width: min(calc(100% - 32px), 760px);
 }
 .command-palette.lg-dialog .lg-modal-body,
 .shortcut-help.lg-dialog .lg-modal-body {
