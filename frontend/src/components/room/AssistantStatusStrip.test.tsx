@@ -332,6 +332,7 @@ describe("AssistantStatusStrip", () => {
     peek.className = "wb-inspector wb-inspector--peek";
     roomRoot.append(peek);
     document.body.append(roomRoot);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const fetcher = vi.fn<typeof fetch>(async () => Response.json(workstreamPayload()));
     vi.stubGlobal("fetch", fetcher);
     const host = document.createElement("div");
@@ -347,7 +348,7 @@ describe("AssistantStatusStrip", () => {
     };
 
     try {
-      act(() => root.render(stripElement([row("a", "小林", "blocked")], () => {})));
+      act(() => root.render(stripElement([row("a", "小林", "blocked")], () => {}, client)));
       await flushTimers();
       expect(fetcher).toHaveBeenCalledTimes(1);
 
@@ -366,6 +367,7 @@ describe("AssistantStatusStrip", () => {
       expect(fetcher).toHaveBeenCalledTimes(2);
     } finally {
       act(() => root.unmount());
+      client.clear();
       host.remove();
       roomRoot.remove();
       window.history.replaceState({}, "", "/");
