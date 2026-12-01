@@ -8,6 +8,7 @@ A signed-in human can move around the shell with keyboard shortcuts, keep single
 - `shortcut-help` opens with `?`, shows the three Chinese groups **全局跳转 / 快速切房 / 房内指挥**, and closes with `Esc`.
 - `editable-suppression` keeps `/`, `n`, and `?` as ordinary text while an input or textarea is focused; `Cmd/Ctrl+K` remains available.
 - `creation-shortcut` opens the new-room drawer with `n` when focus is not editable; `G H/P/A/U` navigates the shell and `[`/`]` tour rooms in rail order.
+- `room-entry-bootstrap-ratchet` requires the first keyboard entry from `/home` into a cold room to use one `bootstrap` request and one `analytics/track` request, with zero legacy first-screen fanout and at most three total Hub API requests.
 - `dynamic-title` reflects the landing, room-list, agents, setup, and open-room context in `document.title`.
 - `error-boundary` renders refresh, home, copy-details, and technical-details recovery controls instead of a blank page when a render error reaches the application boundary.
 
@@ -27,7 +28,7 @@ Preconditions: a signed-in account with at least one room, normally the room lef
 .cursor/skills/verify-parlor/scripts/drive-shell.sh "$PARLOR_RUN"
 ```
 
-The driver uses real key events for `Ctrl+K`, `?`, `/`, `n`, `G` sequences, bracket room touring, text-entry suppression, and palette navigation. It creates a second synthetic room fixture so ordered cycling is real, selects **深色模式** then **跟随系统** through the palette, and requires the shell account menu radio state, stored preference, and document theme to update immediately. It closes the create-room drawer through its visible close control. It asserts the room-list, agents, and room document titles. Because no healthy user path intentionally crashes, it then mounts the real shipped `ErrorBoundary` component in live Chromium with a throwing probe child and verifies the user-facing recovery card; that component proof does not claim a product-path crash.
+The driver uses real key events for `Ctrl+K`, `?`, `/`, `n`, `G` sequences, bracket room touring, text-entry suppression, and palette navigation. It creates a second synthetic room fixture so ordered cycling is real. On the first bracket entry from `/home`, it clears resource timings and requires exactly one room `bootstrap` request, exactly one `analytics/track` request, zero `permissions`, `seats`, `redemptions`, `seat-work-states`, or `tasks` first-screen requests, and no more than three total `/api/v1/` requests. It selects **深色模式** then **跟随系统** through the palette, and requires the shell account menu radio state, stored preference, and document theme to update immediately. It closes the create-room drawer through its visible close control. It asserts the room-list, agents, and room document titles. Because no healthy user path intentionally crashes, it then mounts the real shipped `ErrorBoundary` component in live Chromium with a throwing probe child and verifies the user-facing recovery card; that component proof does not claim a product-path crash.
 
 ## Gotchas
 
@@ -39,4 +40,4 @@ The driver uses real key events for `Ctrl+K`, `?`, `/`, `n`, `G` sequences, brac
 
 ## Wave 12A live regression additions
 
-The live driver now uses real `ArrowDown` plus `Enter` key events in the command palette to open both `/agents` and `/approvals`, and asserts the **接入助手 · Parlor** and **待审批 · Parlor** titles. It also scans the default visible text of `/home`, `/agents`, `/approvals`, and the open room for bare `Agent`, `XMTP`, `Hub`, long `0x` addresses, and `scope`; collapsed technical details are outside this default-visible assertion.
+The live driver now uses real `ArrowDown` plus `Enter` key events in the command palette to open both `/agents` and `/approvals`, and asserts the **接入助手 · Parlor** and **待审批 · Parlor** titles. It also scans the default visible text of `/home`, `/agents`, `/approvals`, and the open room for bare `Agent`, `XMTP`, `Hub`, long `0x` addresses, `scope`, and stale **智能助手** wording; collapsed technical details are outside this default-visible assertion.

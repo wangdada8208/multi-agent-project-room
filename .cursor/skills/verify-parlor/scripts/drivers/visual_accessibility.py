@@ -176,6 +176,13 @@ const weakRows = (selector, kind) => [...document.querySelectorAll(selector)]
   });
 const footerWeak = weakRows('.lp-foot span, .lp-foot a', 'footer');
 const templateWeak = weakRows('.lp-templates__head p, .lp-template-row__copy small, .lp-template-row__meta, .lp-template-detail p, .lp-template-detail ol', 'template');
+const visibleText=document.body?.innerText||'';
+const engineeringPattern=/XMTP|MCP|Webhook|Hub API|scope|0x[0-9a-fA-F]{8,}|vault|API Key|\bdiff\b|\bpayload\b|\btoken\b|WASM|智能体|智能助手/iu;
+const roleCards=[...document.querySelectorAll('.lp-role-card')].map((element)=>({
+  title:element.querySelector('h3')?.textContent.replace(/\s+/g,' ').trim()||'',
+  text:element.innerText.replace(/\s+/g,' ').trim(),
+  visible:element.checkVisibility(),
+}));
 return {
   missing:false,
   theme:document.documentElement.dataset.theme||'',
@@ -190,6 +197,9 @@ return {
   roomCaptions,
   footerWeak,
   templateWeak,
+  rolesKicker:document.querySelector('.lp-roles .lp-section-kicker')?.textContent.replace(/\s+/g,' ').trim()||'',
+  roleCards,
+  visibleEngineering:(visibleText.match(engineeringPattern)||[]).slice(0,20),
   diffCount:((document.body?.textContent||'').match(/\bdiff\b/gi)||[]).length,
 };
 })()"""
@@ -213,11 +223,15 @@ try:
     light_captions = light_landing.get("roomCaptions", [])
     low_captions = [row for row in light_captions if row["ratio"] < 4.5 or not row["visible"]]
     weak_rows, visible_weak, low_weak = weak_contrast_summary(light_landing)
-    if light_landing.get("missing") or light_landing["background"] != "rgb(247, 247, 244)" or light_landing.get("diffCount") != 0 or not light_captions or low_captions or not visible_weak or low_weak:
-        raise RuntimeError("light landing plain-language/sidebar/weak-text contrast failed: " + json.dumps({"result": light_landing, "lowCaptions": low_captions, "lowWeak": low_weak}, ensure_ascii=False)[:1800])
+    light_roles = light_landing.get("roleCards", [])
+    visible_light_roles = [row for row in light_roles if row.get("visible")]
+    engineering_hits = light_landing.get("visibleEngineering", [])
+    if light_landing.get("missing") or light_landing["background"] != "rgb(247, 247, 244)" or light_landing.get("diffCount") != 0 or not light_captions or low_captions or not visible_weak or low_weak or light_landing.get("rolesKicker") != "先分工，再进房" or len(visible_light_roles) != 3 or engineering_hits:
+        raise RuntimeError("light landing plain-language/sidebar/weak-text contrast failed: " + json.dumps({"result": light_landing, "lowCaptions": low_captions, "lowWeak": low_weak, "engineeringHits": engineering_hits}, ensure_ascii=False)[:1800])
     shot("07-light-landing.png")
-    (proof / "07-light-landing.json").write_text(json.dumps({"background": light_landing["background"], "diffCount": light_landing["diffCount"], "roomCaptions": light_captions, "weakText": weak_rows}, ensure_ascii=False, indent=2) + "\n")
+    (proof / "07-light-landing.json").write_text(json.dumps({"background": light_landing["background"], "diffCount": light_landing["diffCount"], "roomCaptions": light_captions, "weakText": weak_rows, "rolesKicker": light_landing["rolesKicker"], "roleCards": light_roles, "visibleEngineering": engineering_hits}, ensure_ascii=False, indent=2) + "\n")
     emit("light-landing-wave26c", "light landing contained zero engineering word diff and every visible room-sidebar caption measured at least 4.5:1 contrast", diffCount=light_landing["diffCount"], captionCount=len(light_captions), minCaptionContrast=min(row["ratio"] for row in light_captions))
+    emit("landing-role-cards-wave37b", "landing showed the 先分工，再进房 section with three visible job cards and zero visible engineering jargon", roleCount=len(visible_light_roles), titles=[row["title"] for row in visible_light_roles], engineeringHits=len(engineering_hits))
     emit("landing-weak-text-contrast", "landing footer and template weak text measured at least 4.5:1 contrast", theme="light", viewport=1440, weakCount=len(visible_weak), minWeakContrast=min(row["ratio"] for row in visible_weak), footerCount=len([row for row in visible_weak if row["kind"] == "footer"]), templateCount=len([row for row in visible_weak if row["kind"] == "template"]))
 
     cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark"}])
@@ -246,9 +260,18 @@ try:
     cdp("Emulation.clearDeviceMetricsOverride")
     (proof / "07-dark-landing.json").write_text(json.dumps(landing_results, ensure_ascii=False, indent=2) + "\n")
 
+    landing_viewport(1280, 900, False, 1)
     goto_url(web + "/home")
     wait_for_load()
     wait(lambda: js("Boolean(document.querySelector('.app-rail'))"), "desktop shell", 20)
+    rail_create_hit = js("""(()=>{
+const el=document.querySelector('.app-rail__rooms h2 a[aria-label="创建房间"]');
+if(!el) return {missing:true};
+const rect=el.getBoundingClientRect();
+return {missing:false,width:rect.width,height:rect.height,visible:el.checkVisibility(),innerWidth};
+})()""")
+    if rail_create_hit.get("missing") or not rail_create_hit["visible"] or rail_create_hit["width"] < 39.5 or rail_create_hit["height"] < 39.5 or rail_create_hit["innerWidth"] < 768:
+        raise RuntimeError("desktop rail create-room hit floor failed: " + json.dumps(rail_create_hit, ensure_ascii=False))
 
     tablet_viewport(True)
     try:
@@ -275,6 +298,7 @@ return {innerWidth,railWidth:railRect.width,railVisible:railRect.width>0&&getCom
     finally:
         tablet_viewport(False)
 
+    landing_viewport(1280, 900, False, 1)
     js("localStorage.setItem('mapr-theme','dark')")
     cdp("Page.reload", ignoreCache=True)
     wait_for_load()
@@ -299,6 +323,16 @@ return {innerWidth,railWidth:railRect.width,railVisible:railRect.width>0&&getCom
         ".wb-chat": dark_surface,
     }
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "intentionally opened focus inspector for dark-surface measurement", 20)
+    room_topbar_hits = js("""(()=>{
+const rows=[...document.querySelectorAll('.wb-room-head__actions .ui-icon-button, .wb-room-head__actions .wb-head-members')]
+ .filter(el=>el.checkVisibility())
+ .map(el=>{const rect=el.getBoundingClientRect(); return {label:el.getAttribute('aria-label')||el.textContent.trim(),width:rect.width,height:rect.height}});
+return {innerWidth,rows,small:rows.filter(row=>row.width<39.5||row.height<39.5)};
+})()""")
+    if room_topbar_hits["innerWidth"] < 768 or len(room_topbar_hits["rows"]) < 3 or room_topbar_hits["small"]:
+        raise RuntimeError("desktop room topbar hit floor failed: " + json.dumps(room_topbar_hits, ensure_ascii=False))
+    (proof / "07-desktop-hit-floor.json").write_text(json.dumps({"railCreate": rail_create_hit, "roomTopbar": room_topbar_hits}, ensure_ascii=False, indent=2) + "\n")
+    emit("desktop-hit-floor-wave36c", "desktop rail create-room button and visible room topbar icons measured at least 40px square", railCreate={"width": rail_create_hit["width"], "height": rail_create_hit["height"]}, roomControlCount=len(room_topbar_hits["rows"]), roomMinWidth=min(row["width"] for row in room_topbar_hits["rows"]), roomMinHeight=min(row["height"] for row in room_topbar_hits["rows"]))
     room_expected[".wb-inspector"] = dark_canvas
     room_rows = require_dark(room_expected, "room")
     shot("07-dark-room.png")
