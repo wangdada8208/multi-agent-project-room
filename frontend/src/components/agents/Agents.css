@@ -346,3 +346,167 @@
     min-height: 44px;
   }
 }
+
+/* ---- Wave 47A: quiet local assistant discovery ---- */
+.wb-local-assistant-scope {
+  --wb-discovery-dot: #147844;
+}
+
+[data-theme="dark"] .wb-local-assistant-scope {
+  --wb-discovery-dot: var(--ok);
+}
+
+.wb-local-discovery {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  margin: 0 0 14px;
+  padding: 8px 10px 8px 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-xl);
+  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+  box-shadow: var(--sh-1);
+}
+
+.wb-local-discovery > :not(.agent-glass-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+.wb-local-discovery__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  color: var(--actor-local);
+  background: var(--actor-local-bg);
+}
+
+.wb-local-discovery__copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+.wb-local-discovery__copy strong {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 13.5px;
+  line-height: 19px;
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-local-discovery__copy small {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-local-discovery .ui-button {
+  flex: none;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.wb-local-assistant-scope[data-discovered-claude="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(1),
+.wb-local-assistant-scope[data-discovered-codex="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(2),
+.wb-local-assistant-scope[data-discovered-gemini="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(3),
+.wb-local-assistant-scope[data-discovered-claude="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(2),
+.wb-local-assistant-scope[data-discovered-codex="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(3),
+.wb-local-assistant-scope[data-discovered-gemini="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(4) {
+  padding-bottom: 31px;
+}
+
+.wb-local-assistant-scope[data-discovered-claude="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(1)::before,
+.wb-local-assistant-scope[data-discovered-codex="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(2)::before,
+.wb-local-assistant-scope[data-discovered-gemini="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(3)::before,
+.wb-local-assistant-scope[data-discovered-claude="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(2)::before,
+.wb-local-assistant-scope[data-discovered-codex="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(3)::before,
+.wb-local-assistant-scope[data-discovered-gemini="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(4)::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  bottom: 14px;
+  left: 17px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--wb-discovery-dot);
+  pointer-events: none;
+}
+
+.wb-local-assistant-scope[data-discovered-claude="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(1)::after,
+.wb-local-assistant-scope[data-discovered-codex="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(2)::after,
+.wb-local-assistant-scope[data-discovered-gemini="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(3)::after,
+.wb-local-assistant-scope[data-discovered-claude="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(2)::after,
+.wb-local-assistant-scope[data-discovered-codex="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(3)::after,
+.wb-local-assistant-scope[data-discovered-gemini="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(4)::after {
+  position: absolute;
+  bottom: 7px;
+  left: 10px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  min-height: 20px;
+  padding: 1px 7px 1px 17px;
+  overflow: hidden;
+  border: 1px solid var(--ok-border);
+  border-radius: var(--r-full);
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-size: 10.5px;
+  font-weight: var(--fw-medium);
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.wb-local-assistant-scope[data-discovered-claude="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(1)::after,
+.wb-local-assistant-scope[data-discovered-claude="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(2)::after {
+  content: var(--wb-discovery-label-claude, "已安装");
+}
+
+.wb-local-assistant-scope[data-discovered-codex="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(2)::after,
+.wb-local-assistant-scope[data-discovered-codex="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(3)::after {
+  content: var(--wb-discovery-label-codex, "已安装");
+}
+
+.wb-local-assistant-scope[data-discovered-gemini="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(3)::after,
+.wb-local-assistant-scope[data-discovered-gemini="true"] .agent-prompt-setup--mobile .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(4)::after {
+  content: var(--wb-discovery-label-gemini, "已安装");
+}
+
+@media (max-width: 767px) {
+  .wb-local-discovery {
+    min-height: 64px;
+    padding: 8px 8px 8px 10px;
+  }
+
+  .wb-local-discovery .ui-button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 390px) {
+  .wb-local-discovery {
+    gap: 8px;
+  }
+
+  .wb-local-discovery__copy strong,
+  .wb-local-discovery__copy small {
+    white-space: normal;
+  }
+}

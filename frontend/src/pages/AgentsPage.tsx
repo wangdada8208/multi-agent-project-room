@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
-import { AgentPromptSetupPicker } from "../components/AgentPromptSetupPicker";
+import { AgentPromptSetupPicker, type AgentPromptClientId } from "../components/AgentPromptSetupPicker";
 import { CloudAgentSection } from "../components/agents/CloudAgentSection";
 import { DetectedAssistantsCard } from "../components/agents/DetectedAssistantsCard";
 import { LocalAgentSectionView } from "../components/agents/LocalAgentSection";
+import { LocalAssistantDiscoveryScope } from "../components/agents/LocalAssistantDiscoveryScope";
+import { installedLocalAssistants, promptClientForLocalAssistant } from "../components/agents/localAssistantDiscovery";
+import { useLocalAssistantDiscovery } from "../components/agents/useLocalAssistantDiscovery";
 import { PairedDevices } from "../components/agents/PairedDevices";
 import { CreateTargetRoom, TargetRoomPicker } from "../components/agents/TargetRoomPicker";
 import { Drawer } from "../components/ui/Drawer";
@@ -61,6 +64,20 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
   const detectedItems = phone || probe?.state !== "running"
     ? []
     : embeddedDetection ? embeddedDetectedItems : detectedQuery.data ?? [];
+  const discovery = useLocalAssistantDiscovery();
+  const [presetPicked, setPresetPicked] = useState(false);
+  const [discoveredDefaultClient, setDiscoveredDefaultClient] = useState<AgentPromptClientId | null>(null);
+  useEffect(() => {
+    if (presetPicked || discoveredDefaultClient) return;
+    for (const assistant of installedLocalAssistants(discovery.report)) {
+      const client = promptClientForLocalAssistant(assistant.id);
+      if (client) {
+        setDiscoveredDefaultClient(client);
+        break;
+      }
+    }
+  }, [discovery.report, presetPicked, discoveredDefaultClient]);
+  const promptDefaultClient = discoveredDefaultClient ?? (phone ? "cloud-webhook" : "claude-code");
   const catalogAttention = {
     pairedHelper: Boolean(paired),
     pendingCloudApprovals: pendingAgentApprovalCount,
@@ -117,10 +134,17 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
         helperPaired={local.isHelperReadyAndPaired}
         onJoin={joinDetectedAssistant}
       />
-      <AgentPromptSetupPicker key={phone ? "phone" : "desktop"} compact mobile={phone}
-        defaultClient={phone ? "cloud-webhook" : "claude-code"} roomId={target.roomId || undefined}
-        roomName={targetRoomName} hubOrigin={hubOrigin} webOrigin={window.location.origin}
-        localPaired={paired} pairing={phone ? undefined : pairing} />
+      <LocalAssistantDiscoveryScope
+        report={discovery.report}
+        checking={discovery.checking}
+        onRefresh={discovery.refresh}
+        onPresetPick={() => setPresetPicked(true)}
+      >
+        <AgentPromptSetupPicker key={`${phone ? "phone" : "desktop"}:${promptDefaultClient}`} compact mobile={phone}
+          defaultClient={promptDefaultClient} roomId={target.roomId || undefined}
+          roomName={targetRoomName} hubOrigin={hubOrigin} webOrigin={window.location.origin}
+          localPaired={paired} pairing={phone ? undefined : pairing} />
+      </LocalAssistantDiscoveryScope>
       <details className="wb-local-detail" open={catalogOpen} onToggle={(event) => setCatalogChoice(event.currentTarget.open)}>
         <summary style={{ cursor: "pointer" }}>
           <strong>更多方式：手动配置与已连接助手管理</strong> <small>{catalogHints || "需要手动配置或管理已连接助手时展开"}</small>
