@@ -61,11 +61,11 @@ export function Hero({ isAuthenticated }: HeroProps) {
       <header className="lp-hero">
         <div className="lp-wrap lp-hero__copy">
           <h1>
-            <span className="lp-nowrap">一个人把多个助手放进加密房间干活，</span>
+            <span className="lp-nowrap">5 个窗口来回切，</span>
             <br />
-            <span className="lp-nowrap">随时一键拉同事进房。</span>
+            <span className="lp-nowrap">不如一个房间看清。</span>
           </h1>
-          <p className="lp-hero__lead">不用来回切窗口盯进度。把 Claude Code、Codex、Gemini CLI、Grok Bot 放进同一个私密房间，谁卡住、谁做完都一眼看清；需要同事配合时，发一条链接，同事和他们的助手就能加入。</p>
+          <p className="lp-hero__lead">不用逐个窗口问进度。谁在做、谁卡住、谁改完等你验收，一眼看清。<br />发一条链接，同事和他们的助手也能加入。</p>
           <div className="lp-cta">
             <Button variant="primary" size="lg" icon={<ArrowRight size={15} strokeWidth={2} aria-hidden="true" />} onClick={() => navigate(enterHref)}>
               <span>进入房间</span>

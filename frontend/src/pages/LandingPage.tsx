@@ -15,6 +15,7 @@ const ECOSYSTEM: Array<{ key: BrandKey; name: string }> = [
   { key: "codex", name: "Codex" },
   { key: "gemini", name: "Gemini CLI" },
   { key: "grok", name: "Grok Bot" },
+  { key: "agent", name: "Devin" },
   { key: "muse", name: "Muse" },
   { key: "ollama", name: "Ollama" },
   { key: "github", name: "GitHub" },
@@ -22,19 +23,28 @@ const ECOSYSTEM: Array<{ key: BrandKey; name: string }> = [
 
 const ASSISTANT_ROLES = [
   {
-    title: "代码助手",
-    tools: "Claude Code · Codex",
-    work: "修缺陷、补测试、跑回归。卡住时停下来说清原因。",
+    title: "前端 / 后端开发",
+    tools: "常派给 Claude Code",
+    assign: "写页面、改后台功能、修缺陷、补检查。",
+    report: "每一步说进度；改完交代码前后对照。",
   },
   {
-    title: "设计与审阅助手",
-    tools: "Gemini CLI",
-    work: "看界面、审方案、找遗漏。不同意见直接摆出来。",
+    title: "代码复查",
+    tools: "常派给 Codex",
+    assign: "看改动有没有漏、有没有风险。",
+    report: "把问题和建议写成清单；卡住时说明缺什么。",
   },
   {
-    title: "调研与文案助手",
-    tools: "Grok Bot",
-    work: "查资料、理结论、写初稿。来源和不确定处分开写。",
+    title: "测试验收",
+    tools: "常派给 Gemini CLI",
+    assign: "跑检查、看截图、核对验收标准。",
+    report: "通过、失败、待你确认，逐条写清。",
+  },
+  {
+    title: "资料整理",
+    tools: "常派给 Grok Bot",
+    assign: "查资料、比方案、整理结论。",
+    report: "来源、能确定和不能确定的地方分开写。",
   },
 ] as const;
 
@@ -65,9 +75,8 @@ export function LandingPage() {
       <section className="lp-roles" id="lp-roles" aria-labelledby="lp-roles-title">
         <div className="lp-wrap">
           <div className="lp-section-head">
-            <p className="lp-section-kicker">先分工，再进房</p>
-            <h2 id="lp-roles-title">助手越多，越要先把岗位说清楚。</h2>
-            <p>进度散在窗口里，就会没人知道谁该做什么。岗位清楚后，你定目标和边界，谁在做、谁卡住、谁完成，都回到同一个房间。</p>
+            <h2 id="lp-roles-title">先给助手一张岗位名片。</h2>
+            <p>你只管派活和验收。助手按岗位回报进度；改动带前后对照，看准后放进核对清单。</p>
           </div>
           <div className="lp-role-grid">
             {ASSISTANT_ROLES.map((role) => (
@@ -76,7 +85,16 @@ export function LandingPage() {
                   <h3>{role.title}</h3>
                   <p>{role.tools}</p>
                 </div>
-                <p className="lp-role-card__work">{role.work}</p>
+                <dl className="lp-role-card__facts">
+                  <div>
+                    <dt>派它</dt>
+                    <dd>{role.assign}</dd>
+                  </div>
+                  <div>
+                    <dt>汇报</dt>
+                    <dd>{role.report}</dd>
+                  </div>
+                </dl>
               </article>
             ))}
           </div>
