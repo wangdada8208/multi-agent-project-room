@@ -74,7 +74,7 @@ import { RoomInbox, routeLiveMessage, type RoomMessage } from "./roomInbox.ts";
 import type { MessageSource } from "./trustFrame.ts";
 import { filterOutbound } from "./outboundFilter.ts";
 import { clearRevokedPairing } from "./pairingCredentials.ts";
-import { completeWithWorkState, emitSeatWorkState, type SeatWorkState } from "./workState.ts";
+import { completeWithWorkState, emitSeatWorkState, type SeatWorkState, type SeatWorkStateEmit } from "./workState.ts";
 
 export interface MemberConfig {
   selfName?: string;
@@ -295,10 +295,10 @@ export async function startMember(): Promise<void> {
   }
 
   let reviewPending = false;
-  const emitWorkState = (state: SeatWorkState): void => {
+  const emitWorkState: SeatWorkStateEmit = (state, event) => {
     if (state === "needs_review") reviewPending = true;
     if (state === "working" || state === "idle") reviewPending = false;
-    emitSeatWorkState(state);
+    emitSeatWorkState(state, undefined, event);
   };
 
   // watch 也要保留响应引擎：它仍不主动接话，但明确点名时需要给出真实回答，不能用占位回复假报处理。
@@ -342,7 +342,7 @@ export async function startMember(): Promise<void> {
         })
       );
     }
-    if (result.deniedRequestIds.length > 0) emitWorkState(consentSettledWorkState());
+    if (result.deniedRequestIds.length > 0) emitConsentSettledWorkState();
     return result;
   }
 
@@ -467,12 +467,29 @@ export async function startMember(): Promise<void> {
   };
   const consentSettledWorkState = (): SeatWorkState =>
     consentWorkState() ?? (reviewPending ? "needs_review" : "idle");
+  const consentWorkstreamEvent = (state: SeatWorkState) => {
+    if (state === "blocked") {
+      const items = queue.list();
+      return items.some((item) => item.status === "pending" || item.status === "approved")
+        ? "owner_confirmation_needed" as const
+        : "approval_execution_blocked" as const;
+    }
+    if (state === "working") return "approval_execution_started" as const;
+    if (state === "needs_review") return "assistant_finished" as const;
+    return "idle" as const;
+  };
+  const emitConsentWorkState = (state: SeatWorkState): void => {
+    emitWorkState(state, consentWorkstreamEvent(state));
+  };
+  const emitConsentSettledWorkState = (): void => {
+    emitConsentWorkState(consentSettledWorkState());
+  };
 
-  emitWorkState(consentWorkState() ?? (recovered.length > 0 ? "blocked" : "idle"));
+  emitConsentWorkState(consentWorkState() ?? (recovered.length > 0 ? "blocked" : "idle"));
 
   const approveWithWorkState = async (id: string) => {
     const wasPending = queue.get(id)?.status === "pending";
-    if (wasPending) emitWorkState("working");
+    if (wasPending) emitWorkState("working", "approval_execution_started");
     const executionBlocked = () => {
       const item = queue.get(id);
       return item?.status === "uncertain" || item?.result_status === "failed" || item?.result_summary === "auth_required";
@@ -481,21 +498,27 @@ export async function startMember(): Promise<void> {
       const result = await approveConsent(id, actionDeps);
       if (wasPending) {
         if (result.ok && executionBlocked()) {
-          emitWorkState("blocked");
+          emitWorkState("blocked", "approval_execution_blocked");
         } else {
-          emitWorkState(consentWorkState() ?? (result.ok ? "needs_review" : "blocked"));
+          const settled = consentWorkState();
+          if (settled) emitConsentWorkState(settled);
+          else emitWorkState(result.ok ? "needs_review" : "blocked", result.ok ? "approval_execution_finished" : "approval_execution_blocked");
         }
       }
       return result;
     } catch (err) {
-      if (wasPending) emitWorkState(consentWorkState() ?? "blocked");
+      if (wasPending) {
+        const settled = consentWorkState();
+        if (settled) emitConsentWorkState(settled);
+        else emitWorkState("blocked", "approval_execution_blocked");
+      }
       throw err;
     }
   };
 
   const denyWithWorkState = async (id: string) => {
     const result = await denyConsent(id, "owner_denied", actionDeps);
-    if (result.ok) emitWorkState(consentSettledWorkState());
+    if (result.ok) emitConsentSettledWorkState();
     return result;
   };
 
@@ -695,7 +718,7 @@ export async function startMember(): Promise<void> {
     } catch (err) {
       console.error("Receipt resend error:", err instanceof Error ? err.message : "unknown error");
     }
-    if (changed > 0 && before !== consentWorkState()) emitWorkState(consentSettledWorkState());
+    if (changed > 0 && before !== consentWorkState()) emitConsentSettledWorkState();
   };
 
   let revocationReady = false;
@@ -805,13 +828,17 @@ export async function startMember(): Promise<void> {
         const outcome = await handleEnvelope({
           envelope, sender, conversationId: ctx.conversation.id, source, verifiedOwner: ownerAddress,
         }, envelopeDeps);
-        if (outcome === "queued" || outcome === "auto_failed") {
-          emitWorkState("blocked");
-        } else if (outcome === "auto_approved" || outcome === "task_executed" || outcome === "verdict_processed") {
-          emitWorkState("needs_review");
+        if (outcome === "queued") {
+          emitWorkState("blocked", "owner_confirmation_needed");
+        } else if (outcome === "auto_failed") {
+          emitWorkState("blocked", "approval_execution_blocked");
+        } else if (outcome === "auto_approved") {
+          emitWorkState("needs_review", "approval_execution_finished");
+        } else if (outcome === "task_executed" || outcome === "verdict_processed") {
+          emitWorkState("needs_review", "assistant_finished");
         }
       } catch {
-        emitWorkState("blocked");
+        emitWorkState("blocked", "processing_failed");
         console.error("[member] envelope processing failed");
       }
       return;
@@ -844,7 +871,7 @@ export async function startMember(): Promise<void> {
         },
       });
     } catch {
-      emitWorkState("blocked");
+      emitWorkState("blocked", "processing_failed");
       console.error("[member] reply processing failed");
     }
   };
@@ -1000,8 +1027,8 @@ export async function startMember(): Promise<void> {
       onPaused: (paused) => {
         const wasPaused = cloudSeatPaused;
         cloudSeatPaused = paused;
-        if (paused && !wasPaused) emitWorkState("idle");
-        if (!paused && wasPaused) emitWorkState(consentSettledWorkState());
+        if (paused && !wasPaused) emitWorkState("idle", "idle");
+        if (!paused && wasPaused) emitConsentSettledWorkState();
       },
       onRemoved: async (confirmed) => {
         console.warn(confirmed ? "[member] cloud seat revoked; pair this seat again" :
@@ -1034,7 +1061,7 @@ export async function startMember(): Promise<void> {
   async function stopTimers() {
     if (stopping) return;
     stopping = true;
-    emitWorkState("idle");
+    emitWorkState("idle", "idle");
     clearInterval(expiryTimer);
     clearInterval(historyTimer);
     triggerEngine.stop();

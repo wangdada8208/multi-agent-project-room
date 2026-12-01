@@ -17,6 +17,7 @@ import type { EngineConfig } from "../engines/types.ts";
 import { createLocalLoop, ingest, saveLoopState } from "../localLoop.ts";
 import type { HelperConfig, LocalAgent, SeatRecord } from "./types.ts";
 import type { WorkStateReporter } from "./workStateReporter.ts";
+import type { WorkstreamHeartbeatReporter } from "./workstreamHeartbeatReporter.ts";
 
 async function withTmp(fn: (dir: string) => Promise<void>): Promise<void> {
   const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-seats-"));
@@ -400,6 +401,18 @@ function workStateRecorder() {
   };
   return { events, reporter };
 }
+function workstreamRecorder() {
+  const events: { roomId: string; seatId: string; kind: string }[] = [];
+  const reporter: WorkstreamHeartbeatReporter = {
+    report: async (target, event) => {
+      events.push({ roomId: target.roomId, seatId: target.seatId, kind: event.kind });
+    },
+    flush: async () => {},
+    stop: () => {},
+  };
+  return { events, reporter };
+}
+
 
 test("SeatSupervisor work-state：成员 IPC 只把四态枚举交给父进程，正常停止补报 idle", async () => {
   await withTmp(async (root) => {
@@ -414,14 +427,23 @@ test("SeatSupervisor work-state：成员 IPC 只把四态枚举交给父进程�
     const store = createSeatStore(root);
     await store.save(seatRecord("s-ipc"));
     const recorder = workStateRecorder();
-    const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
+    const workstream = workstreamRecorder();
+    const sup = createSeatSupervisor(fakeDeps(root, member, {
+      workStateReporter: recorder.reporter,
+      workstreamHeartbeatReporter: workstream.reporter,
+    }));
     await sup.start("s-ipc");
     await waitFor(async () => recorder.events.some((event) => event.state === "needs_review"));
     assert.deepEqual(recorder.events, [{ roomId: "room-1", seatId: "s-ipc", state: "needs_review" }]);
+    await waitFor(async () => workstream.events.some((event) => event.kind === "assistant_finished"));
+    assert.deepEqual(workstream.events, [{ roomId: "room-1", seatId: "s-ipc", kind: "assistant_finished" }]);
+    assert.equal(JSON.stringify(workstream.events).includes("房间明文"), false);
 
     await sup.stop("s-ipc");
     await waitFor(async () => recorder.events.some((event) => event.state === "idle"));
     assert.equal(recorder.events.at(-1)?.state, "idle");
+    await waitFor(async () => workstream.events.some((event) => event.kind === "idle"));
+    assert.equal(workstream.events.at(-1)?.kind, "idle");
   });
 });
 
