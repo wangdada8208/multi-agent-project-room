@@ -53,7 +53,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
   const { rooms, groups: pendingGroups, totalCount: count } = useApprovalCenter({
     currentRoomId: roomId,
     currentRoomPendingCount: pending,
-    metadataOnly: location.pathname !== "/approvals",
+    metadataOnly: true,
   });
   const workspaceAttention = useWorkspaceAttention();
   const pendingRoomIds = new Set(pendingGroups.map((group) => group.room.id));

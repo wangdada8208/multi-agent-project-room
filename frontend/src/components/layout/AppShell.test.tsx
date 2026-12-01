@@ -401,29 +401,14 @@ describe("AppShell approvals navigation", () => {
     expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
   });
 
-  it("keeps full redemption queries available on the approvals queue", async () => {
-    vi.mocked(listRoomRedemptions).mockResolvedValue([{
-      id: "join-1",
-      token: "invite-1",
-      kind: "human",
-      status: "pending",
-      redeemer_user_id: "user-2",
-      redeemer_address: null,
-      agent_user_id: null,
-      seat_id: null,
-      approved_scopes: null,
-      decided_by: null,
-      decided_at: null,
-      deny_reason: null,
-      expires_at: null,
-      created_at: "2026-11-28T12:00:00Z",
-    }]);
+  it("uses home-summary metadata on the approvals queue without legacy fanout", async () => {
+    vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(1));
     await renderShell("/approvals");
 
     expect([...host.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
-    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
-    expect(vi.mocked(fetchRooms)).toHaveBeenCalled();
-    expect(vi.mocked(listRoomRedemptions)).toHaveBeenCalledWith("room-1", "pending");
+    expect(vi.mocked(getHomeSummary)).toHaveBeenCalled();
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
   });
 
   it("falls back to rooms and redemptions when home-summary is malformed", async () => {
