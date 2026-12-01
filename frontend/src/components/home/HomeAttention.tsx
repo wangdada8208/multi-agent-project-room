@@ -4,6 +4,7 @@ import { AlertCircle, ArrowRight, Check, ClipboardCheck, Hand, RotateCcw, X } fr
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/attentionQueue";
+import { homeAttentionItemCopy, homeAttentionItemStatus } from "./plainStatus";
 import { Button } from "../ui/Button";
 import "../rooms/AttentionStrip.css";
 import "./HomeAttention.css";
@@ -117,6 +118,8 @@ export function HomeAttention({
             const Icon = itemIcons[item.kind];
             const decisionState = decisionStates.get(item.id);
             const highlighted = item.id === highlightedItemId;
+            const copy = homeAttentionItemCopy(item);
+            const status = homeAttentionItemStatus(item);
             return (
               <li
                 className={`wb-attention__item wb-attention__item--${item.kind}${highlighted ? " wb-attention__item--active" : ""}`}
@@ -132,9 +135,10 @@ export function HomeAttention({
                   <Icon size={16} strokeWidth={1.9} />
                 </span>
                 <div className="wb-attention__text">
-                  <p>{item.title}</p>
-                  {item.detail && <small>{item.detail}</small>}
+                  <p>{copy.title}</p>
+                  {copy.detail && <small>{copy.detail}</small>}
                 </div>
+                <span className={`wb-attention__state wb-attention__state--${status.kind} wb-attention__state--${item.kind}`}>{status.label}</span>
                 <div className="wb-attention__actions">
                   {item.kind === "approval" ? (
                     <>
@@ -157,7 +161,7 @@ export function HomeAttention({
                             variant="primary"
                             size="sm"
                             className="wb-attention__decide"
-                            aria-label={`${item.title}，同意`}
+                            aria-label={`${copy.title}，同意`}
                             onClick={() => onDecide(item, "approve")}
                           >
                             <Check size={14} strokeWidth={2} aria-hidden="true" />
@@ -167,7 +171,7 @@ export function HomeAttention({
                             variant="secondary"
                             size="sm"
                             className="wb-attention__decide"
-                            aria-label={`${item.title}，拒绝`}
+                            aria-label={`${copy.title}，拒绝`}
                             onClick={() => onDecide(item, "deny")}
                           >
                             <X size={14} strokeWidth={2} aria-hidden="true" />
@@ -190,7 +194,7 @@ export function HomeAttention({
                         variant="ghost"
                         size="sm"
                         className="wb-attention__snooze"
-                        aria-label={`${item.title}，稍后提醒`}
+                        aria-label={`${copy.title}，稍后提醒`}
                         onClick={() => onSnooze(item)}
                       >
                         稍后

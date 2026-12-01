@@ -4,6 +4,7 @@ import { ArrowRight, Bot, Clock3, MessagesSquare } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { HomeStatusSummary } from "../../lib/domain/homeStatus";
+import { homeAssistantsDetail, homeWaitingDetail } from "../home/plainStatus";
 import "./HomeStatusStrip.css";
 
 function Metric({ icon, label, value, detailText, tone = "neutral" }: {
@@ -27,6 +28,8 @@ function Metric({ icon, label, value, detailText, tone = "neutral" }: {
 
 export function HomeStatusStrip({ summary }: { summary: HomeStatusSummary }) {
   if (summary.totalRooms === 0) return null;
+  const waitingDetail = homeWaitingDetail(summary);
+  const assistantsDetail = homeAssistantsDetail(summary);
   const attentionTo = summary.pendingApprovals > 0
     ? "/approvals"
     : summary.firstAttentionRoomId
@@ -39,13 +42,13 @@ export function HomeStatusStrip({ summary }: { summary: HomeStatusSummary }) {
       <Link
         to={attentionTo}
         className={`wb-home-status__metric wb-home-status__metric--link${summary.waitingCount ? " wb-home-status__metric--attention" : ""}`}
-        aria-label={`等你处理 ${summary.waitingCount} 项，${summary.waitingDetail}`}
+        aria-label={`等你处理 ${summary.waitingCount} 项，${waitingDetail}`}
       >
         <Metric
           icon={<Clock3 size={17} strokeWidth={1.9} />}
           label="等你处理"
           value={summary.waitingCount}
-          detailText={summary.waitingDetail}
+          detailText={waitingDetail}
           tone={summary.waitingCount ? "attention" : "neutral"}
         />
         <ArrowRight className="wb-home-status__arrow" size={15} strokeWidth={2} aria-hidden="true" />
@@ -61,13 +64,13 @@ export function HomeStatusStrip({ summary }: { summary: HomeStatusSummary }) {
       <Link
         to="/agents"
         className="wb-home-status__metric wb-home-status__metric--link"
-        aria-label={`协作助手 ${summary.assistantCount} 位，${summary.assistantsDetail}`}
+        aria-label={`协作助手 ${summary.assistantCount} 位，${assistantsDetail}`}
       >
         <Metric
           icon={<Bot size={17} strokeWidth={1.9} />}
           label="协作助手"
           value={summary.assistantCount}
-          detailText={summary.assistantsDetail}
+          detailText={assistantsDetail}
         />
         <ArrowRight className="wb-home-status__arrow" size={15} strokeWidth={2} aria-hidden="true" />
       </Link>

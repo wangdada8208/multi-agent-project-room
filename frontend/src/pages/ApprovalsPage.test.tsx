@@ -289,7 +289,7 @@ describe("ApprovalsPage", () => {
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
     await vi.waitFor(() => expect(document.title).toBe("待审批 · Parlor"), { timeout: 1000, interval: 20 });
     expect(container.textContent).toContain("先看清楚对方是谁、同意后会发生什么");
-    expect(container.textContent).toContain("目前没有需要你处理的审批");
+    expect(container.textContent).toContain("当前没有待审批事项");
   });
 
   it("answers who is coming, what approval means, and what rejection means in plain language", async () => {
@@ -358,7 +358,7 @@ describe("ApprovalsPage", () => {
     expect(denyRedemption).toHaveBeenCalledWith("room-b", "join-2");
     expect(cardContaining("申请接入助手").textContent).toContain("已拒绝");
     await flushDecisionExit();
-    expect(container.textContent).toContain("目前没有需要你处理的审批");
+    expect(container.textContent).toContain("当前没有待审批事项");
   });
 
   it("cancelling the five-second undo sends no request and restores the row", async () => {
@@ -410,7 +410,7 @@ describe("ApprovalsPage", () => {
     expect(cached?.room_summaries["room-a"].pending_redemption_count).toBe(0);
     expect(cached?.room_summaries["room-a"].pending_redemptions).toEqual([]);
     await flushDecisionExit();
-    expect(container.textContent).toContain("目前没有需要你处理的审批");
+    expect(container.textContent).toContain("当前没有待审批事项");
   });
 
   it("rolls a failed submission back into place with a plain-language error", async () => {
@@ -455,7 +455,7 @@ describe("ApprovalsPage", () => {
     expect(approveRedemption).toHaveBeenCalledWith("room-a", "batch-2");
     expect(approveRedemption).toHaveBeenCalledTimes(2);
     await flushDecisionExit();
-    expect(container.textContent).toContain("目前没有需要你处理的审批");
+    expect(container.textContent).toContain("当前没有待审批事项");
   });
 
   it("hides batch controls for a single request", async () => {
@@ -494,7 +494,7 @@ describe("ApprovalsPage", () => {
     await flushQueries();
     expect(card.textContent).toContain("已同意");
     await flushDecisionExit();
-    expect(container.textContent).toContain("目前没有需要你处理的审批");
+    expect(container.textContent).toContain("当前没有待审批事项");
   });
 
   it("names the applicant in approve and reject controls for fast accessible triage", async () => {
@@ -614,7 +614,7 @@ describe("ApprovalsPage", () => {
     await renderApp();
 
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
-    expect(container.textContent).toContain("目前没有需要你处理的审批");
+    expect(container.textContent).toContain("当前没有待审批事项");
     const back = [...container.querySelectorAll<HTMLAnchorElement>("a")]
       .find((link) => link.textContent?.trim() === "回到房间");
     expect(back?.getAttribute("href")).toBe("/home");
@@ -649,7 +649,7 @@ describe("ApprovalsPage", () => {
     ));
     await act(async () => reload?.click());
     await flushQueries(3);
-    expect(container.textContent).toContain("目前没有需要你处理的审批");
+    expect(container.textContent).toContain("当前没有待审批事项");
     expect(fetchRooms).not.toHaveBeenCalled();
     expect(listRoomRedemptions).not.toHaveBeenCalled();
   });

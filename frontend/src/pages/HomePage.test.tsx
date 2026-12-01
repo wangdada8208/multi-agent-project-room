@@ -235,7 +235,8 @@ describe("Q07 homepage onboarding visibility", () => {
     await renderHome();
     await flushQueries();
 
-    expect(container.textContent).toContain("用模板开第一个房间");
+    expect(container.textContent).toContain("新建端到端加密房间");
+    expect(container.textContent).toContain("接入电脑端或云端助手");
     expect(container.querySelector(".agent-prompt-setup")).toBeNull();
   });
 
@@ -244,10 +245,9 @@ describe("Q07 homepage onboarding visibility", () => {
     await renderHome();
     await flushQueries();
 
-    expect(container.querySelector('[aria-label="第 1 步：开第一个房间，已完成"]')).not.toBeNull();
-    expect(container.querySelector('[aria-label="第 2 步：接入一个助手，未完成"]')).not.toBeNull();
-    expect(container.querySelector('[aria-label="第 3 步：邀请一位同事，未完成"]')).not.toBeNull();
-    expect(container.textContent).toContain("去接入助手");
+    expect(container.textContent).toContain("继续完成新手设置 · 两步开始");
+    expect(container.textContent).toContain("新建端到端加密房间");
+    expect(container.textContent).toContain("接入电脑端或云端助手");
     expect(container.querySelector("details.wb-onb-collapsible")).toBeNull();
   });
 
@@ -297,7 +297,7 @@ describe("Q07 homepage onboarding visibility", () => {
     await flushQueries();
 
     expect(container.textContent).not.toContain("继续完成新手设置");
-    expect(container.textContent).not.toContain("用模板开第一个房间");
+    expect(container.textContent).not.toContain("两步开始");
     expect(container.textContent).toContain("第一个房间");
   });
 
@@ -336,8 +336,7 @@ describe("Q07 homepage onboarding visibility", () => {
   it("hides the guide only through the explicit dismiss action", async () => {
     await renderHome();
     await flushQueries();
-    const dismiss = [...container.querySelectorAll<HTMLButtonElement>("button")]
-      .find((button) => button.textContent?.trim() === "我知道了，收起引导");
+    const dismiss = container.querySelector<HTMLButtonElement>('button[aria-label="收起上手卡"]');
     if (!dismiss) throw new Error("missing explicit dismiss button");
     await act(async () => dismiss.click());
     await flushQueries(2);
@@ -411,10 +410,10 @@ it("summarizes waiting work, active rooms and assistants across rooms", async ()
   const strip = container.querySelector('[aria-label="协作状态总览"]');
   expect(strip).not.toBeNull();
   expect(strip?.textContent).toContain("等你处理");
-  expect(strip?.textContent).toContain("1 条审批 · 1 位卡住 · 2 项待验收 · 1 位暂停");
+  expect(strip?.textContent).toContain("3 件等你拍板 · 2 项等你验收");
   expect(strip?.textContent).toContain("活跃房间");
   expect(strip?.textContent).toContain("协作助手");
-  expect(strip?.textContent).toContain("1 位在协作 · 2 位正在干活 · 1 位已暂停");
+  expect(strip?.textContent).toContain("2 位干活中 · 1 位等你拍板 · 2 项等你验收");
   expect(strip?.querySelector('a[href="/approvals"]')).not.toBeNull();
   expect(strip?.querySelector('a[href="/agents"]')).not.toBeNull();
 });
@@ -441,7 +440,9 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
 
     const queue = container.querySelector(".wb-attention");
     expect(queue?.textContent).toContain("林小满想进入「第一个房间」");
-    expect(queue?.textContent).toContain("「第一个房间」里的Muse卡住了");
+    expect(queue?.textContent).toContain("「第一个房间」里的Muse等你拍板");
+    expect(queue?.textContent).toContain("等你拍板");
+    expect(queue?.textContent).toContain("等你验收");
     expect(queue?.textContent).toContain("「第一个房间」里有 1 项等你验收");
     expect(queue?.textContent).not.toContain("Gemini");
     const actions = [...(queue?.querySelectorAll(".wb-attention__action") ?? [])].map((node) => node.textContent);
@@ -482,7 +483,7 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
     const titles = [...container.querySelectorAll(".wb-room-card__title")].map((node) => node.textContent);
     expect(titles.slice(0, 2)).toEqual(["第一个房间", "安静房间"]);
     const firstCard = container.querySelector("article.wb-room-card");
-    expect(firstCard?.querySelector(".wb-room-status-pill")?.textContent).toBe("卡住了");
+    expect(firstCard?.querySelector(".wb-room-status-pill")?.textContent).toBe("等你拍板");
   });
 });
 
@@ -676,7 +677,7 @@ describe("home-summary migration", () => {
     expect(container.textContent).toContain("速度房间 49");
     expect(container.querySelector(".wb-attention")?.textContent).toContain("林小满");
     expect(container.querySelector('[aria-label="协作状态总览"]')?.textContent)
-      .toContain("1 条审批 · 2 位卡住 · 3 项待验收");
+      .toContain("3 件等你拍板 · 3 项等你验收");
     expect(container.querySelector("details.wb-onb-collapsible")).not.toBeNull();
   });
 });
@@ -925,7 +926,7 @@ describe("Wave 44B home snooze undo and recovery", () => {
   }
 
   function snoozeButton(): HTMLButtonElement | null {
-    return container.querySelector<HTMLButtonElement>('button[aria-label="「第一个房间」里的Muse卡住了，稍后提醒"]');
+    return container.querySelector<HTMLButtonElement>('button[aria-label="「第一个房间」里的Muse等你拍板，稍后提醒"]');
   }
 
   it("shows a bottom undo bar after snoozing and restores the reminder from it", async () => {

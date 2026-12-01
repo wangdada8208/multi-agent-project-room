@@ -66,7 +66,8 @@ describe("HomeStatusStrip", () => {
 
     const strip = host.querySelector(".wb-home-status");
     expect(strip?.textContent).toContain("等你处理");
-    expect(strip?.textContent).toContain("1 条审批 · 1 位卡住 · 2 项待验收");
+    expect(strip?.textContent).toContain("2 件等你拍板 · 2 项等你验收");
+    expect(strip?.textContent).toContain("1 位干活中 · 1 位等你拍板 · 2 项等你验收");
     expect(strip?.querySelector('a[href="/approvals"]')).not.toBeNull();
     expect(strip?.querySelector('a[href="/agents"]')).not.toBeNull();
     expect(strip?.textContent).not.toMatch(/XMTP|payload|token|hash|RPC|WebSocket|智能体/u);

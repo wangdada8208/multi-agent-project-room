@@ -2,7 +2,7 @@ import "../ui/glisseCompat";
 import { Glass } from "glisse";
 import { KeyRound, Lock, Trash2 } from "lucide-react";
 import type { HubActivityFeed } from "../../lib/activityApi";
-import type { RoomAttentionVm } from "../../lib/domain/attentionQueue";
+import type { HomeRoomStatusVm } from "../home/plainStatus";
 import type { HubSeatView } from "../../lib/localHelper";
 import { trustTierOf } from "../../lib/localHelper";
 import { roomTemplateKey } from "../../lib/roomTemplate";
@@ -18,7 +18,7 @@ export interface RoomCardProps {
   currentUserId?: string | null;
   currentUserName: string;
   pendingCount: number;
-  attention?: RoomAttentionVm;
+  attention?: HomeRoomStatusVm;
   seats?: readonly HubSeatView[];
   activity?: HubActivityFeed | null;
   confirmingDelete: boolean;
@@ -58,10 +58,9 @@ function safeActivitySummary(room: Room, activity?: HubActivityFeed | null): { t
   return { text: "加密对话已就绪，点击进入。", at: room.created_at };
 }
 
-function RoomStatusPill({ attention }: { attention: RoomAttentionVm }) {
-  if (attention.kind === "idle" || !attention.label) return null;
+function RoomStatusPill({ attention }: { attention: HomeRoomStatusVm }) {
   return (
-    <span className={`wb-room-status-pill wb-room-status-pill--${attention.kind}`}>
+    <span className={`wb-room-status-pill wb-room-status-pill--${attention.kind} wb-room-status-pill--source-${attention.sourceKind}`}>
       <i aria-hidden="true" />
       <span>{attention.label}{attention.count > 1 ? ` ${attention.count}` : ""}</span>
     </span>
@@ -88,11 +87,9 @@ export function RoomCard({
   const isEncrypted = (room.transport ?? "xmtp") === "xmtp";
   const isGroupReady = Boolean(room.xmtp_group_id);
   const liveSeats = seats.filter((s) => s.group_status !== "removed");
-  const visibleAttention = attention && attention.kind !== "idle"
-    ? attention
-    : pendingCount > 0
-      ? { roomId: room.id, kind: "decide" as const, label: "等你拍板" as const, count: pendingCount }
-      : undefined;
+  const visibleAttention = attention ?? (pendingCount > 0
+    ? { roomId: room.id, kind: "decide" as const, sourceKind: "decide" as const, label: "等你拍板" as const, count: pendingCount }
+    : undefined);
 
   // 人类圆形头像在前，Agent 圆角方形头像在后（§5.3）
   const avatars: (AvatarProps & { id: string })[] = [
