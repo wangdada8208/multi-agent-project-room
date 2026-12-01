@@ -127,37 +127,6 @@ async def _get_redis_async(settings: Settings) -> Any:
     return _redis_async_client
 
 
-def reset_email_otp_state() -> None:
-    """Reset in-memory OTP state, outbox, and test-scoped Redis OTP keys."""
-    global _redis_async_client, _redis_async_loop, _redis_sync_client, _redis_open_until
-    _fallback_codes.clear()
-    _fallback_cooldowns.clear()
-    TEST_EMAIL_OUTBOX.clear()
-    _redis_async_client = None
-    _redis_async_loop = None
-    _redis_sync_client = None
-    _redis_open_until = 0.0
-
-    if not redis_settings.can_reset_redis():
-        return
-    try:
-        import redis
-        from app.config import get_settings
-
-        client = redis.Redis.from_url(
-            redis_settings.effective_redis_url(get_settings()),
-            socket_timeout=_REDIS_TIMEOUT_SECONDS,
-            socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
-            decode_responses=True,
-        )
-        client.ping()
-        keys = [k for k in client.scan_iter(match=f"{_KEY_PREFIX}*", count=500)]
-        if keys:
-            client.delete(*keys)
-        client.close()
-    except Exception:
-        pass
-
 
 def normalize_and_validate_email(raw: str) -> tuple[str, str]:
     """Validate an email address and return ``(cleaned_email, normalized_email)``."""

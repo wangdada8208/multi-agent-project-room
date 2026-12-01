@@ -413,10 +413,6 @@ async def create_room_invite(
     """Generate an invite token for an agent to join the room. Owner only."""
     await require_role(room_id, current_user, db, min_role="owner")
 
-    room = await db.get(Room, room_id)
-    if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
-
     scopes = validate_scope_list(payload.proposed_scopes)
 
     token = secrets.token_urlsafe(32)
@@ -436,7 +432,6 @@ async def create_room_invite(
     )
     db.add(invite)
     await db.commit()
-    await db.refresh(invite)
 
     return {"invite": RoomInviteView.model_validate(invite).model_dump()}
 
