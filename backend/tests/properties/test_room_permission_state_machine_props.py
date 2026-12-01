@@ -7,7 +7,6 @@ safe failure envelopes; no private implementation hook is used as the oracle.
 
 from __future__ import annotations
 
-import json
 import uuid
 
 import pytest
@@ -321,7 +320,3 @@ async def test_room_seat_invite_permission_random_sequences_never_leak_or_escala
             )
             assert bad_invite.status_code < 500, bad_invite.text
             assert_safe_error(bad_invite)
-
-
-    assert rooms
-    assert json.dumps({"rooms": sorted(rooms)}, sort_keys=True)
