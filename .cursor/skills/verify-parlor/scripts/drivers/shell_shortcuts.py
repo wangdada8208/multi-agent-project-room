@@ -62,7 +62,7 @@ return el.value===%s})()""" % (json.dumps(selector), json.dumps(value), json.dum
 
 def overlay_state():
     return js("""(()=>({
- palette:Boolean(document.querySelector('.command-palette')),
+ palette:Boolean(document.querySelector('.command-palette')?.checkVisibility()),
  shortcuts:Boolean(document.querySelector('.shortcut-help')?.open),
  createRoom:Boolean(document.querySelector('dialog.wb-create-drawer')?.open)
 }))()""")
@@ -78,7 +78,7 @@ def shot(name):
 
 def open_palette():
     press_key("k", modifiers=2)
-    wait(lambda: selector_exists(".command-palette"), "command palette", 8)
+    wait(lambda: js("Boolean(document.querySelector('.command-palette')?.checkVisibility())"), "command palette", 8)
     wait(lambda: js("document.activeElement?.getAttribute('aria-label')==='搜索房间或命令'"), "command palette input focus", 8)
 
 
@@ -93,7 +93,7 @@ def arrow_until_selected(text, limit=10):
 
 def close_palette():
     press_key("Escape")
-    wait(lambda: not selector_exists(".command-palette"), "command palette closed", 8)
+    wait(lambda: not js("Boolean(document.querySelector('.command-palette')?.checkVisibility())"), "command palette closed", 8)
 
 
 def press_g_sequence(key):
@@ -126,6 +126,25 @@ return {
 })()""" % json.dumps(room_id))
 
 
+
+def reload_and_wait():
+    """Reload, tolerating the brief CDP window where the execution context is
+    destroyed mid-navigation. This never retries a product assertion: it only
+    waits for the page load itself to become observable again."""
+    cdp("Page.reload", ignoreCache=True)
+    deadline = time.monotonic() + 25
+    time.sleep(0.4)
+    while time.monotonic() < deadline:
+        try:
+            if js("document.readyState") == "complete":
+                return
+        except RuntimeError as error:
+            if "navigated or closed" not in str(error):
+                raise
+        time.sleep(0.3)
+    raise RuntimeError("page did not reach complete load after reload")
+
+
 tab = new_tab(web + "/home")
 try:
     activate_tab(tab)
@@ -140,14 +159,13 @@ try:
     if created_touring.get("status") != 200 or not touring_room_id:
         raise RuntimeError("could not create the second room fixture for keyboard room touring: " + json.dumps(created_touring)[:500])
     (proof / "06-touring-room.json").write_text(json.dumps({"room_id": touring_room_id, "room_name": touring_room_name}, ensure_ascii=False, indent=2) + "\n")
-    cdp("Page.reload", ignoreCache=True)
-    wait_for_load()
+    reload_and_wait()
     wait(lambda: body_has(touring_room_name) and body_has(room_name), "home with two room-touring fixtures", 25)
     emit("room-touring-fixture", "created a second synthetic room through the real API so [ and ] can prove ordered room cycling", roomId=touring_room_id)
 
     open_palette()
     palette_text = js("document.querySelector('.command-palette')?.innerText || ''")
-    for expected in ("新建房间", "去接入助手", "去待审批", "查看快捷键", room_name, "浅色模式", "深色模式", "跟随系统"):
+    for expected in ("新建加密房间", "去接入助手", "待我拍板", "查看快捷键说明", "查看需要你处理的事", room_name, "切换到深色外观"):
         if expected not in palette_text:
             raise RuntimeError("command palette missing " + expected + ": " + palette_text)
     emit("palette-open", "Ctrl+K opened the command palette with room, action, and theme entries")
@@ -155,8 +173,9 @@ try:
     close_palette()
 
     open_palette()
+    set_input('input[aria-label="搜索房间或命令"]', "深色")
     click_palette_option("深色模式")
-    wait(lambda: not selector_exists(".command-palette") and js("localStorage.getItem('mapr-theme')==='dark' && document.documentElement.dataset.theme==='dark'"), "palette switched dark theme", 8)
+    wait(lambda: not js("Boolean(document.querySelector('.command-palette')?.checkVisibility())") and js("localStorage.getItem('mapr-theme')==='dark' && document.documentElement.dataset.theme==='dark'"), "palette switched dark theme", 8)
     js("document.querySelector('.app-account.lg-menu > button')?.click()")
     wait(lambda: selector_exists(".app-account__theme-choice"), "open Glisse account theme menu", 8)
     theme_sync = js("""(()=>({
@@ -172,8 +191,9 @@ try:
     press_key("Escape")
     time.sleep(0.3)
     open_palette()
+    set_input('input[aria-label="搜索房间或命令"]', "系统")
     click_palette_option("跟随系统")
-    wait(lambda: not selector_exists(".command-palette") and js("localStorage.getItem('mapr-theme')==='system'"), "palette restored system theme", 8)
+    wait(lambda: not js("Boolean(document.querySelector('.command-palette')?.checkVisibility())") and js("localStorage.getItem('mapr-theme')==='system'"), "palette restored system theme", 8)
     if not selector_exists(".app-account__theme-choice"):
         js("document.querySelector('.app-account.lg-menu > button')?.click()")
     wait(lambda: js("[...document.querySelectorAll('.app-account__theme-choice')].find(b=>b.textContent.includes('跟随系统'))?.getAttribute('aria-checked')==='true'"), "shell menu restored system check", 8)
@@ -189,7 +209,8 @@ try:
     emit("palette-keyboard-navigation", "ArrowDown and Enter navigated from the command palette to /agents and updated the document title")
 
     open_palette()
-    arrow_until_selected("去待审批")
+    set_input('input[aria-label="搜索房间或命令"]', "dwpb")
+    wait(lambda: js("document.querySelector('.command-palette [role=option][aria-selected=true]')?.textContent.includes('待我拍板')"), "dwpb selected approvals command", 8)
     press_key("Enter")
     wait(lambda: js("location.pathname==='/approvals'"), "approvals route from command palette")
     wait(lambda: js("document.title==='待审批 · Parlor'"), "approvals document title")
@@ -209,9 +230,9 @@ count:document.querySelectorAll('.shortcut-help section[aria-label]').length,
 labels:[...document.querySelectorAll('.shortcut-help section[aria-label]')].map(x=>x.getAttribute('aria-label')),
 columns:getComputedStyle(document.querySelector('.shortcut-help section[aria-label]')?.parentElement).gridTemplateColumns
 }))()""")
-    if help_groups["count"] != 3 or help_groups["labels"] != ["全局跳转", "快速切房", "房内指挥"] or len([part for part in help_groups["columns"].split() if part and part != "none"]) < 3:
-        raise RuntimeError("shortcut help did not render the three Chinese shortcut groups in three desktop columns: " + json.dumps(help_groups, ensure_ascii=False))
-    emit("shortcut-help", "? opened the three-column plain-Chinese shortcut card covering G navigation, room touring, and in-room commands")
+    if help_groups["count"] != 4 or help_groups["labels"] != ["全局跳转", "快速切房", "房内指挥", "审批分诊"] or len([part for part in help_groups["columns"].split() if part and part != "none"]) < 2:
+        raise RuntimeError("shortcut help did not render the four Chinese shortcut groups in a multi-column desktop layout: " + json.dumps(help_groups, ensure_ascii=False))
+    emit("shortcut-help", "? opened the plain-Chinese shortcut card covering G navigation, room touring, in-room commands, and approval triage in a multi-column desktop layout")
     shot("06-shortcut-help.png")
     press_key("Escape")
     wait(lambda: js("!document.querySelector('.shortcut-help')?.open && !document.querySelector('.shortcut-help')?.checkVisibility()"), "shortcut help closed", 8)
@@ -232,7 +253,7 @@ columns:getComputedStyle(document.querySelector('.shortcut-help section[aria-lab
     set_input("[data-shortcut-room-search]", "")
 
     press_key("k", modifiers=2)
-    wait(lambda: selector_exists(".command-palette"), "command palette from editable control", 8)
+    wait(lambda: js("Boolean(document.querySelector('.command-palette')?.checkVisibility())"), "command palette from editable control", 8)
     emit("palette-in-editable", "Ctrl+K still opened the command palette while a text input was focused")
     close_palette()
 

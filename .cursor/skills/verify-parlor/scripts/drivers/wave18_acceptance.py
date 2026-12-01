@@ -117,6 +117,12 @@ metricCount:document.querySelectorAll('.wb-home-status__metric').length
     read_path = f"/api/v1/rooms/{room_id}/seat-work-states"
     summary_path = "/api/v1/seat-work-states/summary"
     state_results = []
+    baseline_status, baseline_summary, _ = owner_api(summary_path)
+    if baseline_status != 200 or not isinstance(baseline_summary, dict):
+        raise RuntimeError(f"work-state summary baseline failed: {baseline_status} {baseline_summary}")
+    baseline_counts = {key: int(baseline_summary.get(key) or 0) for key in ("working", "blocked", "needs_review")}
+    expected = dict(baseline_counts)
+    previous_state = None
     for state in ("working", "blocked", "needs_review"):
         status, _, _ = owner_api(write_path, "POST", {"work_state": state})
         if status != 204:
@@ -124,15 +130,18 @@ metricCount:document.querySelectorAll('.wb-home-status__metric').length
         read_status, rows, _ = owner_api(read_path)
         row = next((item for item in (rows or []) if item.get("seat_id") == seat_id), None)
         summary_status, summary, _ = owner_api(summary_path)
-        expected = {"working": 0, "blocked": 0, "needs_review": 0, state: 1}
+        if previous_state:
+            expected[previous_state] -= 1
+        expected[state] += 1
+        previous_state = state
         if read_status != 200 or not row or row.get("work_state") != state or not row.get("updated_at") or summary_status != 200 or summary != expected:
-            raise RuntimeError("work-state roundtrip failed: " + json.dumps({"state": state, "row": row, "summary": summary}, ensure_ascii=False))
+            raise RuntimeError("work-state roundtrip failed: " + json.dumps({"state": state, "row": row, "summary": summary, "expected": expected}, ensure_ascii=False))
         state_results.append({"state": state, "read": True, "summary": summary})
     idle_status, _, _ = owner_api(write_path, "POST", {"work_state": "idle"})
     read_status, rows, _ = owner_api(read_path)
     row = next((item for item in (rows or []) if item.get("seat_id") == seat_id), None)
     summary_status, summary, _ = owner_api(summary_path)
-    if idle_status != 204 or read_status != 200 or not row or row.get("work_state") != "idle" or row.get("updated_at") is not None or summary != {"working": 0, "blocked": 0, "needs_review": 0}:
+    if idle_status != 204 or read_status != 200 or not row or row.get("work_state") != "idle" or row.get("updated_at") is not None or summary != baseline_counts:
         raise RuntimeError("idle work-state delete semantics failed: " + json.dumps({"row": row, "summary": summary}, ensure_ascii=False))
     state_results.append({"state": "idle", "read": True, "summary": summary})
     emit("work-state-roundtrip", "work-state API round-tripped working, blocked, needs_review, and idle with correct room reads and cross-room summary counts", states=state_results)
