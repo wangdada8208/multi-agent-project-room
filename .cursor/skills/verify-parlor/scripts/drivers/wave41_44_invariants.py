@@ -40,6 +40,18 @@ def click_exact_button(text, timeout=25):
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
 
 
+def open_encryption_details():
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "encryption badge", 20)
+    if not js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-expanded')==='true'"):
+        js("document.querySelector('.wb-encryption__badge').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__popover .wb-privacy__lock-action'))"), "immediate lock inside encryption card", 15)
+
+
+def click_immediate_lock():
+    open_encryption_details()
+    js("document.querySelector('.wb-encryption__popover .wb-privacy__lock-action').click()")
+
+
 def click_send_button(timeout=15):
     selector = 'button[aria-label="发送"]:not([disabled])'
     wait(lambda: js("Boolean(document.querySelector(%s))" % json.dumps(selector)), "enabled send button", timeout)
@@ -129,8 +141,7 @@ def ensure_room_unlocked():
 
 
 def lock_now():
-    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "immediate lock button", 15)
-    js("document.querySelector('.wb-privacy__lock-action').click()")
+    click_immediate_lock()
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked state", 20)
 
 

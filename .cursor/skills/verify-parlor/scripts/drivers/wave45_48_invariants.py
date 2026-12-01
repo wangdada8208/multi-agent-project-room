@@ -456,6 +456,7 @@ return {
  heading:document.querySelector('.wb-agents-head h1')?.textContent||'',
  setupCards:document.querySelectorAll('.agent-prompt-setup__client').length,
  discoveryVisible:Boolean(document.querySelector('.wb-local-discovery')&&visible(document.querySelector('.wb-local-discovery'))),
+ discoveryText:(document.querySelector('.wb-local-discovery')?.innerText||'').replace(/\s+/g,' ').trim().slice(0,240),
  visibleAlerts:alerts,
  consoleErrors:window.__wave49ConsoleErrors||[{kind:'missing-recorder',value:'missing'}],
  overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth,document.body.scrollWidth-document.documentElement.clientWidth),
@@ -638,12 +639,16 @@ try:
     configure(1440, 900, False, 1, "dark")
     open_path("/agents", ".wb-agents-page", "agents offline discovery route", 2.2)
     agents_state = agents_offline_state()
+    discovery_graceful = (not agents_state["discoveryVisible"]) or (
+        "还没有连上电脑连接程序" in agents_state.get("discoveryText", "")
+        and "重新扫描本电脑" in agents_state.get("discoveryText", "")
+    )
     if (not agents_state["ready"] or agents_state["heading"] != "接入助手" or agents_state["setupCards"] < 3
-            or agents_state["consoleErrors"] or agents_state["visibleAlerts"] or agents_state["discoveryVisible"]):
+            or agents_state["consoleErrors"] or agents_state["visibleAlerts"] or not discovery_graceful):
         raise RuntimeError("/agents did not degrade quietly when 127.0.0.1:8790 was unreachable: " + json.dumps(agents_state, ensure_ascii=False)[:1400])
-    summary["checks"]["agentsOffline"] = {key: agents_state[key] for key in ("setupCards", "discoveryVisible", "visibleAlerts", "consoleErrors", "overflow")}
+    summary["checks"]["agentsOffline"] = {key: agents_state[key] for key in ("setupCards", "discoveryVisible", "discoveryText", "visibleAlerts", "consoleErrors", "overflow")}
     shot("12-agents-offline-quiet.png")
-    emit("wave47a-agents-offline-zero-console-error", "with 127.0.0.1:8790 unreachable, /agents stayed usable, hid the discovery notice, showed no red error strip, and recorded zero console errors", setupCards=agents_state["setupCards"])
+    emit("wave47a-agents-offline-zero-console-error", "with 127.0.0.1:8790 unreachable, /agents stayed usable, kept local discovery graceful or hidden, showed no red error strip, and recorded zero console errors", setupCards=agents_state["setupCards"])
 
     configure(1440, 900, False, 1, "dark")
     open_path("/approvals", ".approvals-page", "approvals O(1) route", 0.8)

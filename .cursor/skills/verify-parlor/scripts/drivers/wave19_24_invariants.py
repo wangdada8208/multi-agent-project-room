@@ -51,6 +51,18 @@ def click_exact_button(text):
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
 
 
+def open_encryption_details():
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "encryption badge", 20)
+    if not js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-expanded')==='true'"):
+        js("document.querySelector('.wb-encryption__badge').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__popover .wb-privacy__lock-action'))"), "immediate lock inside encryption card", 15)
+
+
+def click_immediate_lock():
+    open_encryption_details()
+    js("document.querySelector('.wb-encryption__popover .wb-privacy__lock-action').click()")
+
+
 def set_input(selector, value):
     expr = """(()=>{const el=document.querySelector(%s); if(!el) return false;
 const proto=el instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
@@ -367,8 +379,13 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "room route", 20)
     wait_room_ready()
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "members inspector", 25)
-    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "direct top-bar immediate lock", 15)
-    emit("immediate-lock-topbar-direct", "unlocked encrypted room rendered 立即锁定 directly in the room top bar without opening the encryption explanation first")
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "tactile encryption badge", 15)
+    if js("Boolean(document.querySelector('.wb-privacy__lock-action'))"):
+        raise RuntimeError("immediate lock was visible before the encryption explanation card opened")
+    open_encryption_details()
+    emit("immediate-lock-encryption-card", "unlocked encrypted room kept 立即锁定 one tap inside the tactile encryption explanation card")
+    press_key("Escape")
+    wait(lambda: not js("Boolean(document.querySelector('.wb-encryption__popover'))"), "encryption card closes with Escape", 10)
 
     work_state_write("working")
     reload_room()
@@ -570,9 +587,8 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
     wait(lambda: body_has("找到") or body_has(message_text), "search result plaintext", 10)
     shot("09-before-immediate-lock.png")
 
-    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "direct immediate lock button before lock", 10)
     lock_started = time.monotonic()
-    js("document.querySelector('.wb-privacy__lock-action').click()")
+    click_immediate_lock()
     wait(lambda: body_has("加密未解锁") or body_has("解锁后可见"), "locked state after immediate lock", 15)
     # Wave 40A: cached workstream lanes keep the rhythm bar visible in a locked room
     # (heartbeat metadata is Hub-visible, not encrypted room plaintext), so the legacy
@@ -664,8 +680,7 @@ return {
 
     first_reunlock = measured_reunlock("same-passphrase-reunlock-under-5s")
     shot("09-reunlock-ready.png")
-    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "immediate lock button for second consecutive cycle", 15)
-    js("document.querySelector('.wb-privacy__lock-action').click()")
+    click_immediate_lock()
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card for second consecutive re-unlock", 15)
     second_reunlock = measured_reunlock("second-consecutive-reunlock-under-5s")
     emit("consecutive-lock-unlock-stable", "two consecutive lock → correct-passphrase unlock cycles both completed in under five seconds without the old lock-screen freeze", seconds=[round(first_reunlock, 3), round(second_reunlock, 3)])

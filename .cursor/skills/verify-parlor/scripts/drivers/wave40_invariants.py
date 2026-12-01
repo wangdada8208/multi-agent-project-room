@@ -42,6 +42,18 @@ def click_exact_button(text):
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
 
 
+def open_encryption_details():
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "encryption badge", 20)
+    if not js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-expanded')==='true'"):
+        js("document.querySelector('.wb-encryption__badge').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__popover .wb-privacy__lock-action'))"), "immediate lock inside encryption card", 15)
+
+
+def click_immediate_lock():
+    open_encryption_details()
+    js("document.querySelector('.wb-encryption__popover .wb-privacy__lock-action').click()")
+
+
 def set_input(selector, value):
     expr = """(()=>{const el=document.querySelector(%s); if(!el) return false;
 const proto=el instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
@@ -108,8 +120,7 @@ def unlock_now():
 
 
 def lock_now():
-    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "immediate lock button", 15)
-    js("document.querySelector('.wb-privacy__lock-action').click()")
+    click_immediate_lock()
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked state", 20)
 
 
@@ -268,7 +279,7 @@ return {
         cdp("Emulation.clearDeviceMetricsOverride")
 
     # ---------- Wave 40C: repeat-unlock ratchet + waiting-period draft recovery ----------
-    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "immediate lock before ratchet", 15)
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "tactile encryption badge before ratchet", 15)
 
     def measure_reunlock(label):
         wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card for " + label, 20)
