@@ -574,7 +574,7 @@ describe("AgentsPage detected assistant card", () => {
     await advanceTime(2);
 
     expect(container.querySelector(".wb-discovered")?.textContent).toContain("还没有看到可一键加入的助手");
-    expect(container.querySelector(".wb-discovered")?.textContent).toContain("重新扫描本电脑");
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("重新扫描本电脑");
     expect(container.textContent).not.toContain("Failed to fetch");
     expect(container.textContent).not.toContain("detected_assistants");
   });

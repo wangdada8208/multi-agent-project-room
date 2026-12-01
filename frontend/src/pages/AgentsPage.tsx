@@ -161,7 +161,6 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
         pendingUnlock={Boolean(local.pendingJoin)}
         scanning={discovery.freshScanning || detectedQuery.isRefetching}
         onOpenLocalSetup={openLocalSetup}
-        onRescan={rescanThisComputer}
         onJoin={joinDetectedAssistant}
       />}
       <LocalAssistantDiscoveryScope
@@ -170,7 +169,7 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
         freshScanning={discovery.freshScanning}
         checked={discovery.checked}
         manualUnavailable={discovery.manualUnavailable}
-        onRefresh={discovery.refresh}
+        onRefresh={rescanThisComputer}
         onPresetPick={() => setPresetPicked(true)}
       >
         <AgentPromptSetupPicker key={`${phone ? "phone" : "desktop"}:${promptDefaultClient}`} compact mobile={phone}

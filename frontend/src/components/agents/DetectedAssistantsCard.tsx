@@ -85,7 +85,7 @@ export function DetectedAssistantsCard({
     emptyAction = items.length === 0 ? "rescan" : null;
   } else if (items.length === 0) {
     title = "还没有看到可一键加入的助手";
-    detail = "如果你刚装好一个助手，重新扫描一次；也可以展开下面的更多方式。";
+    detail = "如果你刚装好一个助手，用下面的「重新扫描本电脑」再看一次；也可以展开更多方式。";
     emptyAction = "rescan";
   }
 
