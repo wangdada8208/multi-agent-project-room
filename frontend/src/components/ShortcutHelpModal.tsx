@@ -1,4 +1,3 @@
-import { X } from "lucide-react";
 import { Modal } from "glisse";
 import { useEffect, useRef, type CSSProperties } from "react";
 import "./ui/glisseCompat";
@@ -36,12 +35,6 @@ const SHORTCUT_GROUPS = [
     ],
   },
 ] as const;
-
-const panelStyle: CSSProperties = {
-  width: "min(100%, 760px)",
-  maxHeight: "calc(100dvh - 96px)",
-  overflowY: "auto",
-};
 
 const groupsStyle: CSSProperties = {
   display: "grid",
@@ -93,13 +86,11 @@ export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: (
       aria-labelledby="shortcut-help-title"
     >
       <Modal.Header className="shortcut-help__header">
-        <div>
-          <Modal.Title id="shortcut-help-title">快捷键</Modal.Title>
-          <p>手不离键盘，就能巡房、跳转和指挥助手。</p>
-        </div>
-        <button ref={closeButtonRef} type="button" aria-label="关闭快捷键帮助" onClick={onClose}>
-          <X size={16} strokeWidth={1.9} />
-        </button>
+        <Modal.Title id="shortcut-help-title" className="shortcut-help__title">
+          <span>快捷键</span>
+          <small>手不离键盘，就能巡房、跳转和指挥助手。</small>
+        </Modal.Title>
+        <Modal.Close ref={closeButtonRef} aria-label="关闭快捷键帮助" />
       </Modal.Header>
       <Modal.Body className="shortcut-help__body">
         <div style={groupsStyle}>

@@ -4,11 +4,10 @@
   max-height: calc(100dvh - 96px);
   border-radius: 28px;
 }
-.shortcut-help.lg-dialog .lg-dialog-card {
-  width: min(calc(100% - 32px), 760px);
+.shortcut-help.lg-dialog .lg-dialog-card.lg-modal-card {
+  width: min(calc(100% - 32px), 660px);
 }
-.command-palette.lg-dialog .lg-modal-body,
-.shortcut-help.lg-dialog .lg-modal-body {
+.command-palette.lg-dialog .lg-modal-body {
   padding: 0;
 }
 .command-palette__search {
@@ -23,8 +22,7 @@
 .command-palette__search .lg-input {
   max-width: none;
 }
-.command-palette__search > button,
-.shortcut-help__header > button {
+.command-palette__search > button {
   display: grid;
   place-items: center;
   flex: none;
@@ -36,8 +34,7 @@
   color: var(--text-2);
   cursor: pointer;
 }
-.command-palette__search > button:hover,
-.shortcut-help__header > button:hover {
+.command-palette__search > button:hover {
   background: var(--lg-hover);
   color: var(--text-1);
 }
@@ -77,10 +74,28 @@
 .command-palette kbd, .shortcut-help kbd { padding: 2px 6px; border: 1px solid var(--border-2); border-radius: var(--r-sm); background: var(--bg-subtle); color: var(--text-2); font: var(--fs-caption)/var(--lh-caption) var(--font-mono); }
 .command-palette__empty { padding: var(--s-6); color: var(--text-2); text-align: center; }
 .command-palette__footer { display: flex; align-items: center; justify-content: center; min-height: var(--s-8); padding-inline: var(--s-4); border-top: 1px solid var(--lg-separator); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); white-space: nowrap; }
-.shortcut-help__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-3); }
-.shortcut-help__header h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--tracking-display); }
-.shortcut-help__header p, .shortcut-help__note { color: var(--text-2); font-size: var(--fs-sm); }
-.shortcut-help__body { padding: 0 var(--s-5) var(--s-5); }
+.shortcut-help.lg-dialog .lg-modal-bar.shortcut-help__header {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px 0 24px;
+}
+.shortcut-help.lg-dialog .shortcut-help__title {
+  grid-column: 1;
+  justify-self: start;
+  display: grid;
+  gap: 2px;
+  overflow: visible;
+  text-align: left;
+  white-space: normal;
+}
+.shortcut-help.lg-dialog .shortcut-help__title > span {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  letter-spacing: var(--tracking-display);
+}
+.shortcut-help.lg-dialog .shortcut-help__title > small,
+.shortcut-help__note { color: var(--text-2); font-size: var(--fs-sm); font-weight: 400; line-height: var(--lh-sm); }
+.shortcut-help.lg-dialog .lg-modal-scroll .lg-modal-body.shortcut-help__body { padding: 72px 24px 24px; }
 .shortcut-help ul { display: grid; gap: var(--s-2); list-style: none; }
 .shortcut-help li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-3); border: 1px solid var(--border-1); border-radius: var(--r-md); background: var(--bg-surface); }
 .shortcut-help li span { color: var(--text-1); }
@@ -88,7 +103,7 @@
 .command-palette button:focus-visible, .shortcut-help button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (max-width: 640px) {
   .command-palette__item { min-height: 52px; }
-  .command-palette__search > button, .shortcut-help__header > button { width: 44px; height: 44px; }
+  .command-palette__search > button, .shortcut-help__header .lg-sheet-close { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .command-palette__item { transition: none; }
