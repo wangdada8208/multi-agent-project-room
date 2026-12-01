@@ -34,6 +34,10 @@ import {
 } from "./server.ts";
 import type { HeartbeatRoom, HelperConfig, LocalAgent, ManualAgent, SeatRecord } from "./types.ts";
 import { createWorkStateReporter, type WorkStateReporter } from "./workStateReporter.ts";
+import {
+  createWorkstreamHeartbeatReporter,
+  type WorkstreamHeartbeatReporter,
+} from "./workstreamHeartbeatReporter.ts";
 
 /**
  * `mapr up` 的入口：一条命令启动本机助手。
@@ -79,6 +83,7 @@ export interface HelperRuntime {
   supervisor: SeatSupervisor;
   heartbeat: () => Promise<void>;
   workStateReporter: WorkStateReporter;
+  workstreamHeartbeatReporter: WorkstreamHeartbeatReporter;
 }
 
 export const DEFAULT_HUB_ORIGIN = "https://hub.wangdada8208.xyz";
@@ -366,6 +371,12 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       : null,
     fetchImpl,
   });
+  const workstreamHeartbeatReporter = createWorkstreamHeartbeatReporter({
+    credentials: () => config?.helperToken
+      ? { hubOrigin: config.hubOrigin, helperToken: config.helperToken }
+      : null,
+    fetchImpl,
+  });
 
   const supervisor: SeatSupervisor = options.supervisor ?? createSeatSupervisor({
     store,
@@ -380,6 +391,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     xmtpEnv,
     access: options.access,
     workStateReporter,
+    workstreamHeartbeatReporter,
   });
 
   /** 停进程、删 seat.json、删沙箱：三种「移除席位」的路径共用一个收口。 */
@@ -677,12 +689,12 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   let reconciling: Promise<void> | undefined;
   const heartbeat = () => reconciling ??= reconcile().finally(() => { reconciling = undefined; });
 
-  return { deps, store, supervisor, heartbeat, workStateReporter };
+  return { deps, store, supervisor, heartbeat, workStateReporter, workstreamHeartbeatReporter };
 }
 
 export async function runHelper(options: UpOptions): Promise<number> {
   const rootDir = options.rootDir;
-  const { deps, store, supervisor, heartbeat, workStateReporter } = await createHelperRuntime({
+  const { deps, store, supervisor, heartbeat, workStateReporter, workstreamHeartbeatReporter } = await createHelperRuntime({
     hubOrigin: options.hubOrigin,
     pairCode: options.pairCode,
     rootDir,
@@ -755,8 +767,15 @@ export async function runHelper(options: UpOptions): Promise<number> {
         const timer = setTimeout(resolve, 2_000);
         timer.unref();
       });
-      await Promise.race([workStateReporter.flush().catch(() => {}), flushTimeout]);
+      await Promise.race([
+        Promise.all([
+          workStateReporter.flush().catch(() => {}),
+          workstreamHeartbeatReporter.flush().catch(() => {}),
+        ]),
+        flushTimeout,
+      ]);
       workStateReporter.stop();
+      workstreamHeartbeatReporter.stop();
       await new Promise<void>((r) => server.close(() => r()));
       resolve(code);
     };

@@ -166,3 +166,44 @@ test("work-state：出站过滤拦截报告 blocked", async () => {
   });
   assert.deepEqual(states, ["working", "blocked"]);
 });
+
+
+test("workstream lifecycle：接单、完成、拦截与护栏都带白名单阶段事件", async () => {
+  const pairs: string[] = [];
+  await onInboundText({
+    state: createLocalLoop({ participants: ["Codex"], selfName: "Codex" }),
+    text: "@Codex 这句房间明文不能上报",
+    complete: async () => "回复明文不能上报",
+    sendText: async () => {},
+    saveState: async () => {},
+    onWorkState: (state, event) => pairs.push(`${state}:${String(event)}`),
+  });
+  assert.deepEqual(pairs, ["working:instruction_received", "needs_review:assistant_finished"]);
+  assert.equal(pairs.join(" ").includes("房间明文"), false);
+  assert.equal(pairs.join(" ").includes("回复明文"), false);
+
+  const blockedPairs: string[] = [];
+  await onInboundText({
+    state: createLocalLoop({ participants: ["Codex"], selfName: "Codex" }),
+    text: "@Codex 约时间",
+    complete: async () => "周五下午可以",
+    approvedDays: ["wed"],
+    sendText: async () => {},
+    saveState: async () => {},
+    onWorkState: (state, event) => blockedPairs.push(`${state}:${String(event)}`),
+  });
+  assert.deepEqual(blockedPairs, ["working:instruction_received", "blocked:reply_blocked"]);
+
+  const guardPairs: string[] = [];
+  const guardState = { ...createLocalLoop({ participants: ["Codex"], selfName: "Codex" }), agentChain: 5 };
+  await onInboundText({
+    state: guardState,
+    text: "@Codex 继续",
+    senderIsAgent: true,
+    guardLimit: 6,
+    sendText: async () => {},
+    saveState: async () => {},
+    onWorkState: (state, event) => guardPairs.push(`${state}:${String(event)}`),
+  });
+  assert.deepEqual(guardPairs, ["blocked:loop_guard_paused"]);
+});
