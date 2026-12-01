@@ -62,10 +62,10 @@ describe("ShortcutHelpModal", () => {
     act(() => closeButton?.click());
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    const backdrop = host.querySelector<HTMLDivElement>(".command-palette-backdrop");
-    expect(backdrop).not.toBeNull();
+    const scrim = host.querySelector<HTMLElement>(".lg-dialog-scrim");
+    expect(scrim).not.toBeNull();
     act(() => {
-      backdrop?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      scrim?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(onClose).toHaveBeenCalledTimes(2);
   });

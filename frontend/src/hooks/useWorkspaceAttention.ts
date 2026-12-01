@@ -21,7 +21,7 @@ function isHomeSummaryResponse(value: unknown): value is HomeSummaryResponse {
 export function useWorkspaceAttention(): WorkspaceAttention {
   const queryClient = useQueryClient();
   const subscribe = useCallback(
-    (onStoreChange: () => void) => queryClient.getQueryCache().subscribe(onStoreChange),
+    (onStoreChange: () => void) => queryClient.getQueryCache().subscribe(() => queueMicrotask(onStoreChange)),
     [queryClient],
   );
   const getSnapshot = useCallback(

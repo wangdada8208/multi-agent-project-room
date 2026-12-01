@@ -190,6 +190,15 @@ describe("AppShell approvals navigation", () => {
     return host.querySelector('[data-testid="location"]')?.textContent ?? "";
   }
 
+  it("marks the scrolling shell content as the glass substrate and keeps navigation accessible", async () => {
+    await renderShell();
+
+    expect(host.querySelector(".app-shell__main")?.getAttribute("data-glisse-backdrop")).toBe("");
+    expect(host.querySelector(".app-rail__nav")?.getAttribute("aria-label")).toBe("主导航");
+    expect(host.querySelector(".app-mobile-tabs")?.getAttribute("aria-label")).toBe("主导航");
+    expect(host.querySelector(".app-account__menu")?.getAttribute("aria-label")).toBe("账号和外观");
+  });
+
   it("links desktop and mobile approvals entries directly to /approvals", async () => {
     await renderShell();
 
@@ -199,7 +208,8 @@ describe("AppShell approvals navigation", () => {
     expect(desktop?.getAttribute("href")).toBe("/approvals");
 
     const mobile = host.querySelector(".app-mobile-tabs");
-    expect(mobile?.children).toHaveLength(4);
+    expect(mobile?.querySelectorAll(":scope > a")).toHaveLength(3);
+    expect(mobile?.querySelector(".app-account--mobile")).not.toBeNull();
     const mobileLink = [...(mobile?.querySelectorAll<HTMLAnchorElement>("a") ?? [])]
       .find((link) => link.textContent?.includes("待审批"));
     expect(mobileLink?.getAttribute("href")).toBe("/approvals");

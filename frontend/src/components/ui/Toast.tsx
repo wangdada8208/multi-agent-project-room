@@ -1,3 +1,5 @@
+import { Glass } from "glisse";
+import "./glisseCompat";
 import { useSyncExternalStore } from "react";
 import { IconButton } from "./IconButton";
 
@@ -42,6 +44,7 @@ export function ToastContainer() {
     <div className="ui-toast-list">
       {items.map((item) => (
         <div key={item.id} className={`ui-toast ui-toast--${item.tone}`}>
+          <Glass variant="regular" className="ui-toast__glass" aria-hidden="true" />
           <span role={item.tone === "danger" ? "alert" : "status"}>{item.message}</span>
           <IconButton label="关闭通知" size="sm" onClick={() => dismiss(item.id)}>×</IconButton>
         </div>

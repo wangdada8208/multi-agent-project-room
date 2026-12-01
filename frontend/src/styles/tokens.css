@@ -30,6 +30,25 @@
   --scroll-thumb: rgba(20, 20, 19, 0.24);
   --scroll-thumb-hover: rgba(20, 20, 19, 0.36);
 
+  /* ---- Glisse 液态玻璃（浅色） ---- */
+  --lg-fill: #171717;
+  --lg-on: #171717;
+  --lg-destructive: #b91c1c;
+  --lg-foreground: #171717;
+  --lg-glass: rgb(255 255 255 / 0.58);
+  --lg-blur: 14px;
+  --lg-rim-shine: 0.22;
+  --lg-glass-dispersion: 0.1;
+  --lg-sidebar-width: 236px;
+  --lg-sidebar-glass: rgb(248 248 246 / 0.58);
+  --lg-sidebar-selection: rgb(20 20 19 / 0.08);
+
+  /* ---- 画廊环境底纹（浅色） ---- */
+  --gallery-canvas: #f7f7f4;
+  --gallery-aura-warm: rgb(232 228 218 / 0.46);
+  --gallery-aura-cool: rgb(218 226 229 / 0.34);
+  --gallery-aura-ink: rgb(206 205 199 / 0.22);
+
   /* ---- 语义：文字 ---- */
   --text-1: #171717;   /* 主墨色 */
   --text-2: #6e6e6e;   /* 次级石灰色 */
@@ -126,6 +145,24 @@
   --code-bg: #121211; --code-border: rgba(255, 255, 250, 0.14); --code-header-bg: #1a1a18;
   --code-inline-bg: #20201e; --code-inline-border: rgba(255, 255, 250, 0.13);
   --scroll-thumb: rgba(255, 255, 250, 0.22); --scroll-thumb-hover: rgba(255, 255, 250, 0.34);
+
+  /* ---- Glisse 液态玻璃（深色） ---- */
+  --lg-fill: #6e6e6e;
+  --lg-on: #ededea;
+  --lg-destructive: #f07171;
+  --lg-foreground: #ededea;
+  --lg-glass: rgb(23 23 22 / 0.62);
+  --lg-blur: 16px;
+  --lg-rim-shine: 0.12;
+  --lg-glass-dispersion: 0.06;
+  --lg-sidebar-glass: rgb(17 17 16 / 0.62);
+  --lg-sidebar-selection: rgb(255 255 250 / 0.12);
+
+  /* ---- 画廊环境底纹（深色） ---- */
+  --gallery-canvas: #0f0f0e;
+  --gallery-aura-warm: rgb(77 69 55 / 0.22);
+  --gallery-aura-cool: rgb(47 62 69 / 0.18);
+  --gallery-aura-ink: rgb(36 36 33 / 0.28);
   --text-1: #ededea; --text-2: #a9a9a1; --text-3: #92928a; --text-inverse: #121211; --text-link: #d8d8d2;
   --border-1: rgba(255, 255, 250, 0.08); --border-2: rgba(255, 255, 250, 0.13); --border-3: rgba(255, 255, 250, 0.22);
   --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 234, 0.56);
@@ -154,6 +191,24 @@
     --code-bg: #121211; --code-border: rgba(255, 255, 250, 0.14); --code-header-bg: #1a1a18;
     --code-inline-bg: #20201e; --code-inline-border: rgba(255, 255, 250, 0.13);
     --scroll-thumb: rgba(255, 255, 250, 0.22); --scroll-thumb-hover: rgba(255, 255, 250, 0.34);
+
+  /* ---- Glisse 液态玻璃（深色） ---- */
+  --lg-fill: #6e6e6e;
+  --lg-on: #ededea;
+  --lg-destructive: #f07171;
+  --lg-foreground: #ededea;
+  --lg-glass: rgb(23 23 22 / 0.62);
+  --lg-blur: 16px;
+  --lg-rim-shine: 0.12;
+  --lg-glass-dispersion: 0.06;
+  --lg-sidebar-glass: rgb(17 17 16 / 0.62);
+  --lg-sidebar-selection: rgb(255 255 250 / 0.12);
+
+  /* ---- 画廊环境底纹（深色） ---- */
+  --gallery-canvas: #0f0f0e;
+  --gallery-aura-warm: rgb(77 69 55 / 0.22);
+  --gallery-aura-cool: rgb(47 62 69 / 0.18);
+  --gallery-aura-ink: rgb(36 36 33 / 0.28);
     --text-1: #ededea; --text-2: #a9a9a1; --text-3: #92928a; --text-inverse: #121211; --text-link: #d8d8d2;
     --border-1: rgba(255, 255, 250, 0.08); --border-2: rgba(255, 255, 250, 0.13); --border-3: rgba(255, 255, 250, 0.22);
     --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(237, 237, 234, 0.56);

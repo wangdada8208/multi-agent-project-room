@@ -13,7 +13,11 @@ body,
 
 body {
   font-family: var(--font-sans);
-  background: var(--bg-canvas);
+  background:
+    radial-gradient(1100px 680px at 12% -10%, var(--gallery-aura-warm), transparent 62%),
+    radial-gradient(980px 720px at 96% 8%, var(--gallery-aura-cool), transparent 58%),
+    radial-gradient(820px 620px at 52% 108%, var(--gallery-aura-ink), transparent 64%),
+    var(--gallery-canvas);
   color: var(--text-1);
   font-size: var(--fs-body);
   line-height: var(--lh-body);

@@ -1,4 +1,6 @@
-import { useId, type ReactNode } from "react";
+import { SegmentedControl } from "glisse";
+import "./glisseCompat";
+import type { ReactNode } from "react";
 
 export function Segmented<T extends string>({ label, options, value, onChange }: {
   label: string;
@@ -6,15 +8,14 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
   value: T;
   onChange: (value: T) => void;
 }) {
-  const name = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="ui-segmented">
-      {options.map((option) => (
-        <label key={option.value}>
-          <input type="radio" name={name} checked={option.value === value} disabled={option.disabled} onChange={() => onChange(option.value)} />
-          <span>{option.label}</span>
-        </label>
-      ))}
-    </div>
+    <SegmentedControl
+      aria-label={label}
+      className="ui-segmented"
+      size="lg"
+      items={options.map((option) => ({ value: option.value, label: option.label }))}
+      value={value}
+      onValueChange={(next) => onChange(next as T)}
+    />
   );
 }
