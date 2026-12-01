@@ -601,7 +601,7 @@ async def test_bootstrap_sql_query_count_is_constant_and_beats_six_request_basel
         f"legacy six requests={legacy_count} bootstrap M=1={counts['M=1']} M=12={counts['M=12']}"
     )
     assert counts["M=1"] == counts["M=12"]
-    assert counts["M=12"] <= 8
+    assert counts["M=12"] <= 4
     assert legacy_count > counts["M=1"]
     assert len(response.json()["seats"]) == 12
     assert len(response.json()["pending_redemptions"]) == 12
