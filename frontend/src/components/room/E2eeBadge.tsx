@@ -1,6 +1,8 @@
 import { Check, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Glass } from "glisse";
 import { CopyButton } from "../CopyButton";
+import "../ui/glisseCompat";
 import { Button } from "../ui/Button";
 import { toast } from "../ui/Toast";
 
@@ -150,11 +152,14 @@ export function E2eeBadge({ humans, agents, ...details }: EncryptionDetailsProps
       disabled={sealing}
       onClick={beginLock}
     >{sealing ? "正在上锁" : "立即锁定"}</Button>}
-    <button type="button" popoverTarget={id} className="wb-encryption__badge">
-      <LockKeyhole size={12} />
-      <span className="wb-desktop">{label}</span>
-      <span className="wb-mobile">{label}&nbsp; <i>· {humans} 人 · {agents} 个助手</i></span>
-    </button>
+    <span className="wb-encryption__capsule">
+      <Glass variant="regular" className="wb-encryption__capsule-glass" aria-hidden />
+      <button type="button" popoverTarget={id} className="wb-encryption__badge">
+        <LockKeyhole size={13} />
+        <span className="wb-desktop">{label}</span>
+        <span className="wb-mobile">{label}&nbsp; <i>· {humans} 人 · {agents} 个助手</i></span>
+      </button>
+    </span>
     <div popover="auto" id={id} role="region" aria-label="加密说明" className="wb-encryption__popover">
       <EncryptionDetails {...lockDetails} />
     </div>

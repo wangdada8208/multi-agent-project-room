@@ -1,0 +1,79 @@
+.wb-mobile-command-deck {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .wb-mobile-command-deck {
+    position: fixed;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    z-index: calc(var(--z-popover, 70) + 2);
+    display: block;
+    pointer-events: none;
+  }
+
+  .wb-mobile-command-deck__glass {
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    pointer-events: none;
+  }
+
+  .wb-mobile-command-deck__button {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 24px;
+    background: transparent;
+    color: var(--text-1);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wb-mobile-command-deck__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent);
+  }
+
+  .wb-mobile-command-deck__copy {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .wb-mobile-command-deck__copy strong {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .wb-mobile-command-deck__copy small {
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wb-mobile-command-deck__button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+}

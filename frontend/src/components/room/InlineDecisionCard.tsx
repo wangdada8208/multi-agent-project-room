@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import { LoaderCircle } from "lucide-react";
+import { Glass } from "glisse";
+import "../ui/glisseCompat";
 import type { PendingRequest } from "../../lib/domain/pendingRequests";
 import {
   clearApprovedDecisionKey,
@@ -48,6 +50,7 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
 
   return <section className={`wb-decision-card${syncing ? " wb-decision-card--syncing" : ""}`}
     aria-label={`${request.displayName}的加入申请`} data-stream-kind="decision" data-redemption-key={redemptionRequestKey(request)}>
+    <Glass variant="regular" className="wb-decision-card__glass" aria-hidden />
     <div className="wb-decision-card__main">
       <Avatar actor={request.kind === "agent" ? "cloud" : "human"} name={request.displayName} />
       <div className="wb-decision-card__copy">
