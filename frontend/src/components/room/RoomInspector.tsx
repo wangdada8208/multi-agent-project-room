@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
+import { Glass } from "glisse";
+import "../ui/glisseCompat";
 import { useViewportWidth } from "../../hooks/useViewportWidth";
 import {
   assistantActivitySummaryText,
@@ -37,11 +39,14 @@ export interface InspectorPeekModel {
 
 export function InspectorStatusPill({ text, onOpen }: { text: string | null; onOpen: () => void }) {
   if (!text) return null;
-  return <button type="button" className="wb-inspector-status-pill" onClick={onOpen}
-    aria-label={`${text}，打开现在概览`}>
-    <span className="wb-inspector-status-pill__mark" aria-hidden="true" />
-    <span>{text}</span>
-  </button>;
+  return <span className="wb-inspector-status-pill-wrap">
+    <Glass variant="regular" className="wb-inspector-status-pill__glass" aria-hidden />
+    <button type="button" className="wb-inspector-status-pill" onClick={onOpen}
+      aria-label={`${text}，打开现在概览`}>
+      <span className="wb-inspector-status-pill__mark" aria-hidden="true" />
+      <span>{text}</span>
+    </button>
+  </span>;
 }
 
 function cleanText(value: string | null | undefined): string {

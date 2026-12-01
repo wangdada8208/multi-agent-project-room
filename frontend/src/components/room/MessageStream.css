@@ -383,3 +383,12 @@
     height: 44px;
   }
 }
+
+/* Wave 39G-4: let encrypted-room content refract under the floating bars */
+.wb-stream-shell .wb-stream[data-glisse-backdrop] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  mask-image: linear-gradient(to bottom, transparent 0, black 54px, black calc(100% - 54px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 54px, black calc(100% - 54px), transparent 100%);
+}

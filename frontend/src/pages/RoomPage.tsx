@@ -7,6 +7,7 @@ import { toast } from "../components/ui/Toast";
 import { IconButton } from "../components/ui/IconButton";
 import { Composer } from "../components/room/Composer";
 import { MessageList } from "../components/room/MessageList";
+import { MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
 import { RoomHeader } from "../components/room/RoomHeader";
 import { inspectorTab, InspectorStatusPill, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
 import { RoomChecklistCard } from "../components/room/RoomChecklistCard";
@@ -381,8 +382,41 @@ export function RoomPage() {
     window.setTimeout(() => target.classList.remove("wb-search-hit"), 1500);
   }
 
+  function focusComposer() {
+    document.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus();
+  }
+
+  function focusFirstDecision() {
+    const card = document.querySelector<HTMLElement>(".wb-decision-card");
+    if (!card) {
+      openFocus("members");
+      return;
+    }
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => card.querySelector<HTMLButtonElement>(".wb-decision-card__actions button")?.focus(), 180);
+  }
+
+  function focusUnlock() {
+    document.querySelector<HTMLInputElement>("#xmtp-unlock-password")?.focus();
+  }
+
+  const reviewRow = assistantRows.find((row) => row.workState === "needs_review");
+  const blockedRow = assistantRows.find((row) => row.workState === "blocked");
+  let mobileCommand: MobileCommandDeckAction | null = null;
+  if (isEncrypted && statusView?.kind === "locked") {
+    mobileCommand = { kind: "unlock", label: "解锁房间", hint: "输入口令后才能阅读加密聊天", onPress: focusUnlock };
+  } else if (isOwner && pending.length > 0) {
+    mobileCommand = { kind: "decide", label: "拍板审批", hint: `${pending.length} 件加入申请等你处理`, onPress: focusFirstDecision };
+  } else if (reviewRow) {
+    mobileCommand = { kind: "review", label: "验收成果", hint: `${reviewRow.label} 的结果等你验收`, onPress: focusChecklist };
+  } else if (blockedRow) {
+    mobileCommand = { kind: "blocked", label: "查看卡住助手", hint: `${blockedRow.label} 需要帮忙`, onPress: () => handleAssistantStatusSelect(blockedRow) };
+  } else if (workspace.canSendNow) {
+    mobileCommand = { kind: "reply", label: "回复消息", hint: "点一下就能开始输入", onPress: focusComposer };
+  }
+
   return (
-    <RoomShell roomId={roomId} pendingCount={pending.length}
+    <RoomShell roomId={roomId} pendingCount={pending.length} mobileDeck={<MobileCommandDeck action={mobileCommand} />}
       header={<div className="wb-room-head-wrap">
         <RoomHeader name={room?.name ?? "加载中…"} template={workspace.template}
           encryption={encryption ? { ...encryption, humans: humans.length, agents: agents.length } : undefined}

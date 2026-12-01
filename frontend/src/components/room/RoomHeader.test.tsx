@@ -64,4 +64,13 @@ describe("RoomHeader pointer ergonomics", () => {
     expect(mobile).toMatch(/\.wb-room-head__actions \.ui-icon-button \{[^}]*width:\s*44px/);
     expect(mobile).toMatch(/\.wb-room-head__actions \.ui-icon-button \{[^}]*min-height:\s*44px/);
   });
+
+  it("keeps the encryption lock capsule and now pill at 40px desktop and 44px mobile", async () => {
+    const source = await roomShellSource();
+
+    expect(source).toMatch(/\.wb-encryption__badge \{[^}]*min-height:\s*40px/);
+    expect(source).toMatch(/\.wb-inspector-status-pill \{[^}]*min-height:\s*40px/);
+    expect(source).toMatch(/\.wb-encryption__badge \{\s*min-height:\s*44px/);
+    expect(source).toMatch(/\.wb-inspector-status-pill \{[^}]*min-height:\s*44px/);
+  });
 });
