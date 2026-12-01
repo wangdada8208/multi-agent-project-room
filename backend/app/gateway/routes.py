@@ -1,8 +1,6 @@
 """Gateway module: health check endpoint."""
-import asyncio
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import check_database_connection, check_database_readiness, get_db

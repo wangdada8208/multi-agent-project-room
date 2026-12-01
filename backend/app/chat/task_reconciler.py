@@ -10,7 +10,7 @@ from sqlalchemy import select, update, func, or_
 from app.a2a.models import A2ATask, TaskEvent
 from app.a2a.task_service import ACTIVE_STATUSES
 from app.chat import delivery_service as ds
-from app.chat.pg_wakeup import PgWakeup, CHANNEL
+from app.chat.pg_wakeup import PgWakeup
 from app.core.observability import metrics
 from app.models.agent_task_delivery import AgentTaskDelivery as Delivery
 

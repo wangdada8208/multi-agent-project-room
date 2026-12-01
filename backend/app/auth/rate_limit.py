@@ -648,27 +648,6 @@ class _Reservation:
     def _redis_attempts_keys(self) -> list[str]:
         return [f"{_KEY_PREFIX}attempts:{key}" for key in self.keys]
 
-    def release_sync(self) -> None:
-        redis_release_lost = False
-        if self.in_redis:
-            client = _get_redis_sync()
-            if client is None:
-                redis_release_lost = True
-            else:
-                try:
-                    client.eval(
-                        LUA_RELEASE_RESERVATION,
-                        len(self.keys),
-                        *self._redis_attempts_keys(),
-                        self.member,
-                    )
-                except Exception:
-                    redis_release_lost = True
-                    _trip_breaker()
-        _fallback_release(self.keys, self.member)
-        if redis_release_lost:
-            _record_pending_release(self.keys, self.member)
-
     async def release(self) -> None:
         redis_release_lost = False
         if self.in_redis:
