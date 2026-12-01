@@ -449,6 +449,19 @@ describe("room security and state integration", () => {
     expect(container.textContent).toContain("快速接入云端助手");
   });
 
+  it("does not float the inspector status pill over the empty encrypted-room onboarding card", async () => {
+    redemptionRows = [pendingRedemption()];
+    sdk.group.mockResolvedValue({
+      sync: async () => {}, members: async () => [], messages: async () => [], addMembersByIdentifiers: vi.fn(),
+    });
+    await renderRoom();
+    await unlock();
+
+    expect(container.textContent).toContain("端到端加密对话已就绪");
+    expect(container.querySelector(".wb-stream__inner .wb-decision-card")?.textContent).toContain("林溪 想加入房间");
+    expect(container.querySelector(".wb-inspector-status-pill")).toBeNull();
+  });
+
   it("offers two starter chips for one online assistant and prefills the composer", async () => {
     seatRows = [{
       seat_id: "seat-1", room_id: "room", agent_user_id: "agent-user", agent_display_name: "助手",
