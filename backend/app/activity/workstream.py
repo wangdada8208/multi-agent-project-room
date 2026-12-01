@@ -696,32 +696,6 @@ async def write_workstream_heartbeat(
     raise StaleHeartbeatError("heartbeat ordering regresses this seat lane")
 
 
-def _decode_key(raw: object) -> str | None:
-    if isinstance(raw, bytes):
-        try:
-            return raw.decode("utf-8")
-        except UnicodeDecodeError:
-            return None
-    return raw if isinstance(raw, str) else None
-
-
-async def flush_workstreams_for_tests() -> None:
-    _fallback.clear()
-    client = await _get_redis_async()
-    if client is None or not redis_settings.can_reset_redis():
-        return
-    keys = []
-    try:
-        async for raw_key in client.scan_iter(match=f"{_KEY_PREFIX}*", count=500):
-            key = _decode_key(raw_key)
-            if key is not None and key.startswith(_KEY_PREFIX):
-                keys.append(key)
-        if keys:
-            await client.delete(*keys)
-    except Exception:
-        await _trip_breaker_async(client)
-
-
 def reset_workstream_circuit_for_tests() -> None:
     global _redis_async_client, _redis_async_loop, _redis_opened_at, _redis_state
     _redis_async_client = None

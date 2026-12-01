@@ -9,7 +9,6 @@ from app.chat import service as chat_service
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.chat.models import Message
-from app.models.room import Room
 from app.models.user import User
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["search"])

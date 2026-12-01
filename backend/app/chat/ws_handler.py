@@ -179,7 +179,6 @@ async def persist_incoming_message(
     parent_id: str | None,
     client_message_id: str | None = None,
 ):
-    from app.chat.plaintext_guard import PlaintextStorageForbidden
 
     async with async_session() as db:
         room = await db.get(Room, room_id)
@@ -646,7 +645,7 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
             room_id,
             {"type": "system", "content": "A participant left the room."},
         )
-    except Exception as e:
+    except Exception:
         participant = connection_manager.disconnect(room_id, websocket)
         logger.error("ws error room=%s; details suppressed", room_id[:8])
         if participant:
