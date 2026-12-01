@@ -155,6 +155,10 @@ async function unlock() {
 }
 
 async function clickImmediateLock() {
+  const badge = container.querySelector<HTMLButtonElement>(".wb-encryption__badge");
+  expect(badge).toBeDefined();
+  await act(async () => badge?.click());
+  await advance();
   const button = [...container.querySelectorAll("button")].find((item) => item.textContent === "立即锁定");
   expect(button).toBeDefined();
   await act(async () => button?.click());
@@ -559,7 +563,7 @@ describe("room security and state integration", () => {
 
     const strip = container.querySelector(".wb-assistant-strip");
     expect(strip?.textContent).toContain("小林");
-    expect(strip?.textContent).toContain("正在干活");
+    expect(strip?.textContent).toContain("干活中");
     expect(strip?.textContent).not.toMatch(/query|payload|http|stack|\/tmp/iu);
 
     const row = container.querySelector<HTMLButtonElement>(".wb-assistant-strip__row");

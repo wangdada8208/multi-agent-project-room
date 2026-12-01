@@ -236,19 +236,19 @@ export async function listAssistantWorkstreams(roomId: string): Promise<Assistan
 
 const stateCopy = {
   blocked: {
-    label: "卡住了",
+    label: "等你拍板",
     cta: "去帮忙",
     fallbackAction: "正在等你补一句",
     fallbackNext: "补一句关键信息，它就能继续",
   },
   review: {
-    label: "待验收",
+    label: "等你验收",
     cta: "去验收",
     fallbackAction: "结果已经放好",
     fallbackNext: "点这里去验收",
   },
   working: {
-    label: "正在干活",
+    label: "干活中",
     cta: "看进展",
     fallbackAction: "正在推进手头任务",
     fallbackNext: "有新进展会及时更新",
@@ -310,9 +310,9 @@ export function workstreamOverviewText(rows: readonly AssistantWorkstream[]): st
   const counts: Record<AssistantWorkstreamState, number> = { blocked: 0, review: 0, working: 0, idle: 0 };
   for (const row of rows) counts[row.workState] += 1;
   const parts = [
-    counts.blocked ? `${counts.blocked} 位卡住` : "",
-    counts.review ? `${counts.review} 项待验收` : "",
-    counts.working ? `${counts.working} 位正在干活` : "",
+    counts.blocked ? `${counts.blocked} 位等你拍板` : "",
+    counts.review ? `${counts.review} 项等你验收` : "",
+    counts.working ? `${counts.working} 位干活中` : "",
   ].filter(Boolean);
   if (parts.length) return parts.join(" · ");
   return counts.idle ? `${counts.idle} 位在休息` : "还没有助手工作";

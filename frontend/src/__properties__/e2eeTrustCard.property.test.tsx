@@ -1,0 +1,122 @@
+// @vitest-environment jsdom
+import * as fc from "fast-check";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import { RoomHeader } from "../components/room/RoomHeader";
+import { ethAddress, PROPERTY_RUNS, printableUnicodeText, unicodeText } from "./propertyTestUtils";
+
+const fixedEncryptionCopy = [
+  "已端到端加密",
+  "正在连接加密…",
+  "加密未解锁",
+  "消息与附件均在你的设备上加密后才发出。",
+  "平台与中转节点看不到聊天内容。",
+  "只有本房间现有成员与已授权助手能解开。",
+  "查看技术细节",
+].join("\n");
+
+const longHex = fc.uint8Array({ minLength: 16, maxLength: 32 })
+  .map((bytes) => [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join(""));
+const metadataText = fc.oneof(unicodeText(0, 100), ethAddress(), longHex);
+const headerProps = {
+  avatars: [],
+  pending: 0,
+  inspector: false,
+  notifications: false,
+  searchOpen: false,
+  onSearch: () => {},
+  onNotify: () => {},
+  onInvite: () => {},
+  onMembers: () => {},
+  onInspector: () => {},
+};
+
+function compact(value: string): string {
+  return value.replace(/\s+/gu, "");
+}
+
+function expectNoJargonOrSecrets(text: string) {
+  expect(text).not.toMatch(/XMTP|MLS|AES|EIP-191|cipher|private key|secret key/iu);
+  expect(text).not.toMatch(/\b0x[0-9a-f]{8,}\b/iu);
+  expect(text).not.toMatch(/\b[0-9a-f]{64}\b/iu);
+}
+
+describe("E2EE trust card plain-language properties", () => {
+  it("arbitrary room names and encryption metadata never leak jargon, identifiers, or key-like strings into the default card", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    fc.assert(
+      fc.property(printableUnicodeText(1, 40), metadataText, metadataText, fc.boolean(), fc.boolean(), (roomName, groupId, address, ready, connectingInput) => {
+        const roomNameInCardRisk = roomName.length >= 6 && fixedEncryptionCopy.includes(roomName);
+        fc.pre(!roomNameInCardRisk);
+        const connecting = ready ? false : connectingInput;
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const root = createRoot(host);
+        try {
+          const encryption = ready
+            ? { ready: true as const, groupId, address, onLock: () => {} }
+            : { ready: false as const, connecting, groupId, address, onLock: () => {} };
+          act(() => root.render(<MemoryRouter><RoomHeader name={roomName} encryption={encryption} {...headerProps} /></MemoryRouter>));
+          const badge = host.querySelector<HTMLButtonElement>(".wb-encryption__badge");
+          expect(badge).not.toBeNull();
+          act(() => badge?.click());
+          const scope = host.querySelector<HTMLElement>(".wb-encryption");
+          expect(scope).not.toBeNull();
+          const text = scope?.textContent ?? "";
+          expectNoJargonOrSecrets(text);
+          expect(text).not.toContain(roomName);
+          for (const value of [groupId, address]) {
+            const compactValue = compact(value);
+            if (compactValue.length >= 6) expect(text).not.toContain(compactValue);
+          }
+          const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")]
+            .find((button) => button.textContent === "查看技术细节");
+          expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+          expect(host.querySelector(".wb-encryption dl")).toBeNull();
+        } finally {
+          act(() => root.unmount());
+          host.remove();
+        }
+      }),
+      { numRuns: PROPERTY_RUNS },
+    );
+    vi.unstubAllGlobals();
+  }, 20000);
+
+  it("opening technical details under arbitrary metadata still shows only truncated metadata and never key-like strings", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    fc.assert(
+      fc.property(metadataText, metadataText, fc.boolean(), fc.boolean(), (groupId, address, ready, connectingInput) => {
+        const connecting = ready ? false : connectingInput;
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const root = createRoot(host);
+        try {
+          const encryption = ready
+            ? { ready: true as const, groupId, address, onLock: () => {} }
+            : { ready: false as const, connecting, groupId, address, onLock: () => {} };
+          act(() => root.render(<MemoryRouter><RoomHeader name="普通房间" encryption={encryption} {...headerProps} /></MemoryRouter>));
+          act(() => host.querySelector<HTMLButtonElement>(".wb-encryption__badge")?.click());
+          const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")]
+            .find((button) => button.textContent === "查看技术细节");
+          expect(toggle).toBeDefined();
+          act(() => toggle?.click());
+          const text = host.querySelector(".wb-encryption")?.textContent ?? "";
+          expect(text).toContain("房间加密编号");
+          expectNoJargonOrSecrets(text);
+          for (const value of [groupId, address]) {
+            const compactValue = compact(value);
+            if (compactValue.length >= 8 && !compactValue.includes("…")) expect(text).not.toContain(compactValue);
+          }
+        } finally {
+          act(() => root.unmount());
+          host.remove();
+        }
+      }),
+      { numRuns: PROPERTY_RUNS },
+    );
+    vi.unstubAllGlobals();
+  }, 20000);
+});

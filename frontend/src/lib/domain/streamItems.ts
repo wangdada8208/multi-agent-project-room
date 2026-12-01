@@ -53,9 +53,9 @@ export interface ChecklistSummary {
 }
 
 export const assistantWorkStateLabel: Record<ActiveSeatWorkState, string> = {
-  working: "正在干活",
-  blocked: "卡住了",
-  needs_review: "待验收",
+  working: "干活中",
+  blocked: "等你拍板",
+  needs_review: "等你验收",
 };
 
 export const assistantWorkStateActionLabel: Record<ActiveSeatWorkState, string> = {
@@ -199,6 +199,31 @@ export function assistantRowsWithActivity(
     }
     return { ...row, activity };
   });
+}
+
+
+export const inspectorAssistantWorkStateLabel: Record<SeatWorkState, string> = {
+  idle: "空闲",
+  working: "干活中",
+  blocked: "等你拍板",
+  needs_review: "等你验收",
+};
+
+export function assistantActivityForSeat(
+  seat: AssistantSeatStatusSource & { agent_display_name?: string | null },
+  activities: readonly AssistantActivity[],
+): AssistantActivity | undefined {
+  const label = typeof seat.agent_display_name === "string" && seat.agent_display_name.trim()
+    ? seat.agent_display_name.trim()
+    : seat.seat_id;
+  const row: AssistantStatusRow = {
+    seatId: seat.seat_id,
+    label,
+    workState: "working",
+    updatedAt: null,
+    identityKeys: preciseSeatIdentityKeys(seat),
+  };
+  return assistantRowsWithActivity([row], activities)[0]?.activity;
 }
 
 function cleanRedemptionValue(value: unknown): string | null {

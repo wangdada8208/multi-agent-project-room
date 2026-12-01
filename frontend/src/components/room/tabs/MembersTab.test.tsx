@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HubSeatView, SeatViewLocal } from "../../../lib/localHelper";
 import type { PendingRequest } from "../../../lib/domain/pendingRequests";
 import type { SeatWorkStateView } from "../../../lib/seatWorkStates";
+import type { AssistantActivity } from "../../../lib/domain/streamItems";
 import { MembersTab } from "./MembersTab";
 
 vi.mock("../../panels/PermissionsPanel", () => ({
@@ -79,7 +80,7 @@ describe("MembersTab assistant response modes and loop guard", () => {
     vi.unstubAllGlobals();
   });
 
-  function render({ seats, locals, actions = makeActions(), requests = [], seatWorkStates, onMarkWorkIdle, onPrefill }: {
+  function render({ seats, locals, actions = makeActions(), requests = [], seatWorkStates, onMarkWorkIdle, onPrefill, assistantActivities, activityLocked }: {
     seats: HubSeatView[];
     locals: SeatViewLocal[];
     actions?: ReturnType<typeof makeActions>;
@@ -87,6 +88,8 @@ describe("MembersTab assistant response modes and loop guard", () => {
     seatWorkStates?: ReadonlyMap<string, SeatWorkStateView>;
     onMarkWorkIdle?: (seatId: string) => void;
     onPrefill?: (text: string) => void;
+    assistantActivities?: readonly AssistantActivity[];
+    activityLocked?: boolean;
   }) {
     act(() => root.render(<MemoryRouter><MembersTab
       requests={requests}
@@ -103,6 +106,8 @@ describe("MembersTab assistant response modes and loop guard", () => {
       workStateError=""
       onMarkWorkIdle={onMarkWorkIdle}
       onPrefill={onPrefill}
+      assistantActivities={assistantActivities}
+      activityLocked={activityLocked}
     /></MemoryRouter>));
     return actions;
   }
@@ -121,9 +126,9 @@ describe("MembersTab assistant response modes and loop guard", () => {
       ],
     });
 
-    expect(host.textContent).toContain("积极发言 · 会主动接话");
-    expect(host.textContent).toContain("安静旁听 · 只看不主动发言，点名才回应");
-    expect(host.textContent).toContain("已停用 · 进程已暂停");
+    expect(host.textContent).toContain("积极发言 · 由你接入");
+    expect(host.textContent).toContain("安静旁听 · 由你接入");
+    expect(host.textContent).toContain("已停用 · 由你接入");
     expect(host.textContent).not.toContain("responseMode");
     expect(host.textContent).not.toContain("active");
   });
@@ -203,9 +208,9 @@ describe("MembersTab assistant response modes and loop guard", () => {
       ]),
     });
 
-    expect(host.textContent).toContain("正在干活");
-    expect(host.textContent).toContain("卡住了等你");
-    expect(host.textContent).toContain("做完了等你验收");
+    expect(host.textContent).toContain("干活中");
+    expect(host.textContent).toContain("等你拍板");
+    expect(host.textContent).toContain("等你验收");
     const review = [...host.querySelectorAll("button")].find((button) => button.textContent === "已验收");
     expect(review).toBeDefined();
     await act(async () => review?.click());
@@ -222,6 +227,26 @@ describe("MembersTab assistant response modes and loop guard", () => {
     expect(command).toBeDefined();
     await act(async () => command?.click());
     expect(onPrefill).toHaveBeenCalledWith("@Codex 帮我补一组边界检查");
+  });
+
+  it("shows the latest assistant activity summary and a plain locked fallback", () => {
+    const seat = hubSeat("s-activity", "小回报");
+    const activity: AssistantActivity = {
+      messageId: "m-activity",
+      senderId: "s-activity",
+      senderName: "小回报",
+      actor: "local",
+      summary: "已经修好登录页，正在等你验收。",
+      createdAt: "2026-11-30T12:00:00.000Z",
+    };
+
+    render({ seats: [seat], locals: [], assistantActivities: [activity] });
+    expect(host.textContent).toContain("空闲");
+    expect(host.textContent).toContain("最近：已经修好登录页，正在等你验收。");
+
+    render({ seats: [seat], locals: [], assistantActivities: [activity], activityLocked: true });
+    expect(host.textContent).toContain("最近：解锁后查看最近摘要");
+    expect(host.textContent).not.toContain("已经修好登录页");
   });
 
 });

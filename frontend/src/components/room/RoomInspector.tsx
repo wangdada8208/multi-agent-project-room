@@ -6,7 +6,7 @@ import { useViewportWidth } from "../../hooks/useViewportWidth";
 import {
   assistantActivitySummaryText,
   assistantWorkStateActionLabel,
-  assistantWorkStateLabel,
+  inspectorAssistantWorkStateLabel,
   checklistSummaryText,
   type AssistantStatusRow,
   type ChecklistSummary,
@@ -142,7 +142,7 @@ function AssistantPeekItem({ row, locked, onTab, onChecklist }: {
   onTab: (tab: InspectorTab) => void;
   onChecklist?: () => void;
 }) {
-  const stateLabel = assistantWorkStateLabel[row.workState];
+  const stateLabel = inspectorAssistantWorkStateLabel[row.workState];
   const actionLabel = assistantWorkStateActionLabel[row.workState];
   const summary = assistantActivitySummaryText(row, locked);
   const review = row.workState === "needs_review";
@@ -203,7 +203,7 @@ function PeekContent({ model, onTab, onChecklist }: {
     </section>}
 
     {assistantRows.length > 0 && <section className="wb-peek-card wb-peek-card--assistants">
-      <h3>助手状态 · 验收与回放</h3>
+      <h3>助手状态</h3>
       <div className="wb-peek-assistant-list">
         {assistantRows.map((row) => <AssistantPeekItem key={row.seatId} row={row}
           locked={activity.summariesLocked} onTab={onTab} onChecklist={onChecklist} />)}

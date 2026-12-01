@@ -101,9 +101,9 @@ describe("AssistantStatusStrip", () => {
       act(() => root.render(stripElement(rows, () => {})));
       const text = host.textContent ?? "";
       expect(text).toContain("小林");
-      expect(text).toContain("正在干活");
+      expect(text).toContain("干活中");
       expect(text).toContain("Muse");
-      expect(text).toContain("卡住了");
+      expect(text).toContain("等你拍板");
       expect(text).toContain("还有 1 位");
       expect(text).not.toContain("Review");
       expect(host.querySelectorAll(".wb-assistant-strip__row")).toHaveLength(2);
@@ -124,7 +124,7 @@ describe("AssistantStatusStrip", () => {
     try {
       act(() => root.render(stripElement([review], onSelect)));
       const button = host.querySelector<HTMLButtonElement>(".wb-assistant-strip__row");
-      expect(button?.textContent).toContain("待验收");
+      expect(button?.textContent).toContain("等你验收");
       act(() => button?.click());
       expect(onSelect).toHaveBeenCalledWith(review);
       expect(host.textContent).not.toMatch(/error|query|http|\/tmp|stack/iu);
@@ -240,7 +240,7 @@ describe("AssistantStatusStrip", () => {
       expect(host.querySelector(".wb-assistant-strip")).toBeNull();
       expect(host.querySelector(".wb-assistant-workstream")).not.toBeNull();
       const text = host.textContent ?? "";
-      expect(text).toContain("1 位卡住 · 1 项待验收 · 1 位正在干活");
+      expect(text).toContain("1 位等你拍板 · 1 项等你验收 · 1 位干活中");
       expect(text).toContain("怎么处理：等你补一句验收范围");
       expect(text).toContain("下一步：验收「首页验收」");
       expect(text).toContain("已合并 4 条同类进度");
