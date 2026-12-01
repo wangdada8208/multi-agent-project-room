@@ -240,9 +240,14 @@ describe("AssistantStatusStrip", () => {
       expect(text).toContain("下一步：验收「首页验收」");
       expect(text).toContain("已合并 4 条同类进度");
 
-      const firstLane = host.querySelector<HTMLButtonElement>(".wb-assistant-workstream__lane");
-      act(() => firstLane?.click());
+      const laneButtons = [...host.querySelectorAll<HTMLButtonElement>(".wb-assistant-workstream__lane")];
+      act(() => laneButtons[0]?.click());
       expect(onSelect).toHaveBeenCalledWith(blocked);
+
+      const review = row("b", "Muse", "needs_review");
+      act(() => laneButtons[1]?.click());
+      expect(onSelect).toHaveBeenLastCalledWith(review);
+      expect(onSelect.mock.calls[1]?.[0]?.workState).toBe("needs_review");
     } finally {
       act(() => root.unmount());
       host.remove();
