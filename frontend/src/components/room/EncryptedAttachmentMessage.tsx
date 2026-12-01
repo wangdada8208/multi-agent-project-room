@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, FileImage, FileText, GitCompareArrows, Paperclip } from "lucide-react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
@@ -15,6 +15,7 @@ import type { CodeChangeRequestContext } from "./CodeChangeReview";
 import type { AttachmentChecklistDraft } from "../../lib/domain/attachmentReview";
 import { focusRoomChecklistItem } from "./roomChecklistFocus";
 import { writeToRoomComposer } from "./roomComposerWrite";
+import { ROOM_ATTACHMENT_FOCUS_EVENT } from "./roomAttachmentFocus";
 import "./EncryptedAttachmentMessage.css";
 
 function attachmentTypeLabel(attachment: XmtpAttachmentTransfer): string {
@@ -47,7 +48,21 @@ export function EncryptedAttachmentMessage({ message, senderLabel }: {
   senderLabel: string;
 }) {
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const attachment = useMemo(() => resolveAttachment(message), [message]);
+
+  useEffect(() => {
+    if (!attachment) return undefined;
+    const onFocus = (event: Event) => {
+      const detail = (event as CustomEvent<{ roomId?: string; attachmentId?: string }>).detail;
+      if (detail?.roomId !== message.room_id || detail.attachmentId !== attachment.id) return;
+      rootRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+      setOpen(true);
+    };
+    window.addEventListener(ROOM_ATTACHMENT_FOCUS_EVENT, onFocus);
+    return () => window.removeEventListener(ROOM_ATTACHMENT_FOCUS_EVENT, onFocus);
+  }, [attachment, message.room_id]);
+
   if (!attachment) return null;
   const typeLabel = attachmentTypeLabel(attachment);
 
@@ -69,7 +84,7 @@ export function EncryptedAttachmentMessage({ message, senderLabel }: {
   };
 
   return (
-    <div className="encrypted-attachment-message">
+    <div ref={rootRef} className="encrypted-attachment-message">
       <Glass
         variant="regular"
         interactive

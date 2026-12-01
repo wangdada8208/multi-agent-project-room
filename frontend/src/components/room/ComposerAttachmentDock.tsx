@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { CircleAlert, Paperclip, X } from "lucide-react";
 import { Progress } from "glisse";
 import "../ui/glisseCompat";
@@ -26,6 +26,7 @@ export interface PreparedEncryptedAttachment {
 interface ComposerAttachmentDockProps {
   disabled?: boolean;
   onReady: (attachment: PreparedEncryptedAttachment) => void;
+  triggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
 type DockState =
@@ -48,7 +49,7 @@ function encryptionErrorMessage(error: unknown): string {
   return "附件加密失败。请再试一次。";
 }
 
-export function ComposerAttachmentDock({ disabled = false, onReady }: ComposerAttachmentDockProps) {
+export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }: ComposerAttachmentDockProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const controllerRef = useRef<AbortController | null>(null);
   const generationRef = useRef(0);
@@ -138,6 +139,7 @@ export function ComposerAttachmentDock({ disabled = false, onReady }: ComposerAt
       />
       <button
         type="button"
+        ref={triggerRef}
         className="composer-attachment-dock__trigger"
         aria-label="添加加密附件"
         title="添加加密附件"
