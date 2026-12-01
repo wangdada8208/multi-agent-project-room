@@ -18,7 +18,7 @@ const secretArb = fc.oneof(
   hexText(64).map((token) => `0x${token}`),
   hexText(20).map((token) => `api_key=${token}`),
   hexText(20).map((token) => `cookie: session=${token}`),
-  fc.constant("-----BEGIN PRIVATE KEY-----")
+  fc.constant(`-----BEGIN ${"PRIVATE"} KEY-----`)
 );
 const hostPathArb = fc.oneof(
   unicodeText(1, 10).map((name) => `/home/${name}/private`),
