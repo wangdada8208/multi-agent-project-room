@@ -4,14 +4,13 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import logging
 
-from sqlalchemy import select, delete
+from sqlalchemy import select
 
 from app.core.database import async_session
 from app.models.agent_card import AgentCardRecord
 from app.a2a.url_policy import (
     validate_agent_card_url,
     safe_probe_agent_url,
-    SSRFValidationError,
 )
 
 logger = logging.getLogger(__name__)
@@ -141,43 +140,6 @@ class AgentDiscovery:
             }
             for r in records
         ]
-
-    @staticmethod
-    async def cleanup_duplicates() -> dict:
-        """Remove duplicate inactive registrations, keeping only the latest active per name."""
-        async with async_session() as db:
-            # Get all records ordered by last_seen desc
-            stmt = select(AgentCardRecord).order_by(
-                AgentCardRecord.agent_name,
-                AgentCardRecord.last_seen_at.desc(),
-                AgentCardRecord.id.desc(),
-            )
-            result = await db.execute(stmt)
-            all_records = result.scalars().all()
-
-            seen_names: set[str] = set()
-            to_remove: list[str] = []
-
-            for rec in all_records:
-                key = rec.agent_name.lower()
-                if rec.is_active and key not in seen_names:
-                    seen_names.add(key)
-                elif rec.is_active and key in seen_names:
-                    # Duplicate active — deactivate
-                    to_remove.append(rec.id)
-                    rec.is_active = False
-                elif not rec.is_active:
-                    # Inactive duplicate — mark for deletion
-                    to_remove.append(rec.id)
-
-            if to_remove:
-                await db.execute(
-                    delete(AgentCardRecord).where(AgentCardRecord.id.in_(to_remove))
-                )
-
-            await db.commit()
-
-        return {"removed": len(to_remove), "kept": len(seen_names)}
 
     @staticmethod
     async def health_check() -> dict:

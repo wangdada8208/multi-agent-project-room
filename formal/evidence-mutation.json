@@ -519,6 +519,230 @@
       "path": "backend/app/helper/work_state.py",
       "meaning": "the Hub atomically ignores same-epoch duplicate/stale seq values and older epochs",
       "found": true
+    },
+    {
+      "id": "m8.reporter.same-phase-dedupe",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "same-fingerprint reports inside the same-phase window are dropped before a POST",
+      "found": true
+    },
+    {
+      "id": "m8.reporter.latest-and-supersede",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "each accepted heartbeat advances sequence and a newer record resolves/replaces older pending work",
+      "found": true
+    },
+    {
+      "id": "m8.reporter.stop-cleanup",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "stop drops pending work and aborts the in-flight heartbeat request",
+      "found": true
+    },
+    {
+      "id": "m8.worker.artifact-whitelist",
+      "model": "workstream-heartbeat-zero-plaintext",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "worker parsing copies only artifact kind/id and drops free-text labels or unknown event keys",
+      "found": true
+    },
+    {
+      "id": "m8.hub.strict-heartbeat-schema",
+      "model": "workstream-heartbeat-zero-plaintext",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "the Hub heartbeat schema is closed and contains only metadata plus paired ordering integers",
+      "found": true
+    },
+    {
+      "id": "m8.hub.fingerprint-excludes-ordering",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "the semantic heartbeat fingerprint excludes epoch and sequence",
+      "found": true
+    },
+    {
+      "id": "m8.hub.consecutive-fold",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "only consecutive matching heartbeat lanes increment the folded count",
+      "found": true
+    },
+    {
+      "id": "m8.hub.stale-and-duplicate",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "stale ordering is rejected while exact duplicates are idempotent",
+      "found": true
+    },
+    {
+      "id": "m8.hub.ttl-fallback",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "expired metadata is not live and the view falls back to bounded base-state metadata",
+      "found": true
+    },
+    {
+      "id": "m8.hub.task-title-null",
+      "model": "workstream-heartbeat-zero-plaintext",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "Hub workstream aggregation never emits task plaintext titles",
+      "found": true
+    },
+    {
+      "id": "m8.frontend.secret-and-title-rejection",
+      "model": "workstream-heartbeat-zero-plaintext",
+      "path": "frontend/src/lib/domain/assistantWorkstream.ts",
+      "meaning": "the frontend parser rejects secret-shaped text and non-null task titles",
+      "found": true
+    },
+    {
+      "id": "m8.frontend.display-cap",
+      "model": "workstream-rhythm-display-bound",
+      "path": "frontend/src/components/room/AssistantWorkstream.tsx",
+      "meaning": "the rhythm strip renders at most three active lanes and preserves the hidden remainder",
+      "found": true
+    },
+    {
+      "id": "m9.aad.position-binding",
+      "model": "encrypted-attachment-aad-integrity",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "chunk AAD binds magic, bucket, chunk index and chunk count",
+      "found": true
+    },
+    {
+      "id": "m9.encrypt.per-chunk-iv",
+      "model": "encrypted-attachment-nonce-uniqueness",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "each chunk derives a distinct IV from the random envelope IV and chunk index",
+      "found": true
+    },
+    {
+      "id": "m9.decrypt.per-chunk-iv-aad",
+      "model": "encrypted-attachment-aad-integrity",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "decryption derives the same position-bound IV and AAD for the expected chunk position",
+      "found": true
+    },
+    {
+      "id": "m9.decrypt.digest-before-chunks",
+      "model": "encrypted-attachment-aad-integrity",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "the outer ciphertext digest is verified before any chunk decryption",
+      "found": true
+    },
+    {
+      "id": "m9.crypto.abort-points",
+      "model": "encrypted-attachment-cancellation",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "progress and chunk loops check cancellation before and after observable steps",
+      "found": true
+    },
+    {
+      "id": "m9.composer.generation-guard",
+      "model": "encrypted-attachment-cancellation",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "a stale or aborted encryption generation returns before exposing ciphertext/key to the composer",
+      "found": true
+    },
+    {
+      "id": "m9.envelope.closed-serializer",
+      "model": "encrypted-attachment-key-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "the envelope serializer emits only metadata, digest, IV and ciphertext fields",
+      "found": true
+    },
+    {
+      "id": "m9.module.no-network",
+      "model": "encrypted-attachment-key-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "the attachment crypto module itself performs no network or Hub call",
+      "found": true
+    },
+    {
+      "id": "m9.transport.closed-transfer-validation",
+      "model": "encrypted-attachment-key-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "the attachment transfer validates envelope/key and bounds the inline XMTP payload",
+      "found": true
+    },
+    {
+      "id": "m9.transport.send-gate-early-return",
+      "model": "encrypted-attachment-send-gate",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the composer sets the send gate before attachment serialization and has early validation returns before the finally release",
+      "found": true
+    },
+    {
+      "id": "m10.session.waiting-draft-clear",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "the real lock boundary clears the module-global waiting draft together with key material",
+      "found": true
+    },
+    {
+      "id": "m10.session.rollback-locks",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "interactive handoff rollback goes through the session lock boundary",
+      "found": true
+    },
+    {
+      "id": "m10.unlock.read-persist-clear",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "successful handoff reads the module draft, persists it, then clears both plaintext copies",
+      "found": true
+    },
+    {
+      "id": "m10.unlock.current-room-at-persist",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "the handoff chooses the room from the current location at persist time",
+      "found": true
+    },
+    {
+      "id": "m10.draft.room-scoped-key",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "encrypted draft storage keys include both room id and normalized identity",
+      "found": true
+    },
+    {
+      "id": "m10.draft.cipher-at-rest",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "waiting drafts are AES-GCM ciphertext records when they reach browser storage",
+      "found": true
+    },
+    {
+      "id": "m10.draft.write-version",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "same-key asynchronous draft writes cannot commit out of order",
+      "found": true
+    },
+    {
+      "id": "m10.composer.epoch-guard",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "a late draft load is ignored unless its epoch is still current",
+      "found": true
+    },
+    {
+      "id": "m10.messages.generation-guard",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "message callbacks compare their captured generation with the current session generation",
+      "found": true
+    },
+    {
+      "id": "m10.route.keyed-remount",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/App.tsx",
+      "meaning": "switching rooms remounts per-room React state instead of reusing it",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -897,6 +1121,290 @@
         "network delivers epoch2 seq1 idle; accepted because mutation removed the Hub guard",
         "network delivers epoch1 seq5 working; accepted because mutation removed the Hub guard",
         "in-flight POST completes successfully after Hub processing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "workstream-heartbeat-aggregation",
+      "invariant": "same-phase heartbeats fold without duplicate POSTs, exact retries stay idempotent, and newer repeats increment one aggregate",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 26,
+      "max_depth": 3,
+      "shortest_counterexample": "1. worker accepts fp-editing as seq1 and starts one whitelisted POST  →  phase=0, latestSeq=1, lastFingerprint=fp-editing, network=((1, 'fp-editing', 'working'),), delivered=(), backend=None, dedupeError=False, foldingError=False, orderingError=False, expiryError=False\n2. worker accepts fp-editing as seq2 and starts one whitelisted POST  →  phase=0, latestSeq=2, lastFingerprint=fp-editing, network=((1, 'fp-editing', 'working'), (2, 'fp-editing', 'working')), delivered=(), backend=None, dedupeError=True, foldingError=False, orderingError=False, expiryError=False\nviolation-state: phase=0, latestSeq=2, lastFingerprint=fp-editing, network=((1, 'fp-editing', 'working'), (2, 'fp-editing', 'working')), delivered=(), backend=None, dedupeError=True, foldingError=False, orderingError=False, expiryError=False",
+      "counterexample_actions": [
+        "worker accepts fp-editing as seq1 and starts one whitelisted POST",
+        "worker accepts fp-editing as seq2 and starts one whitelisted POST"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "workstream-heartbeat-aggregation",
+      "invariant": "stale or conflicting heartbeat ordering never overwrites the newer seat lane",
+      "status": "counterexample",
+      "states_explored": 322,
+      "transitions_explored": 436,
+      "max_depth": 5,
+      "shortest_counterexample": "1. worker accepts fp-editing as seq1 and starts one whitelisted POST  →  phase=0, latestSeq=1, lastFingerprint=fp-editing, network=((1, 'fp-editing', 'working'),), delivered=(), backend=None, dedupeError=False, foldingError=False, orderingError=False, expiryError=False\n2. worker accepts fp-editing as seq2 and starts one whitelisted POST  →  phase=0, latestSeq=2, lastFingerprint=fp-editing, network=((1, 'fp-editing', 'working'), (2, 'fp-editing', 'working')), delivered=(), backend=None, dedupeError=True, foldingError=False, orderingError=False, expiryError=False\n3. mutation: Hub accepts heartbeat in arrival order without compare-and-fold  →  phase=0, latestSeq=2, lastFingerprint=fp-editing, network=((1, 'fp-editing', 'working'),), delivered=((2, 'fp-editing', 'working'),), backend=(2, 'fp-editing', 'working', 1), dedupeError=True, foldingError=False, orderingError=False, expiryError=False\n4. mutation: Hub accepts heartbeat in arrival order without compare-and-fold  →  phase=0, latestSeq=2, lastFingerprint=fp-editing, network=(), delivered=((2, 'fp-editing', 'working'), (1, 'fp-editing', 'working')), backend=(1, 'fp-editing', 'working', 1), dedupeError=True, foldingError=False, orderingError=True, expiryError=False\nviolation-state: phase=0, latestSeq=2, lastFingerprint=fp-editing, network=(), delivered=((2, 'fp-editing', 'working'), (1, 'fp-editing', 'working')), backend=(1, 'fp-editing', 'working', 1), dedupeError=True, foldingError=False, orderingError=True, expiryError=False",
+      "counterexample_actions": [
+        "worker accepts fp-editing as seq1 and starts one whitelisted POST",
+        "worker accepts fp-editing as seq2 and starts one whitelisted POST",
+        "mutation: Hub accepts heartbeat in arrival order without compare-and-fold",
+        "mutation: Hub accepts heartbeat in arrival order without compare-and-fold"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "workstream-heartbeat-aggregation",
+      "invariant": "expired heartbeat metadata decays out of the live projection instead of resurrecting assistant activity",
+      "status": "counterexample",
+      "states_explored": 114,
+      "transitions_explored": 150,
+      "max_depth": 4,
+      "shortest_counterexample": "1. worker accepts fp-editing as seq1 and starts one whitelisted POST  →  phase=0, latestSeq=1, lastFingerprint=fp-editing, network=((1, 'fp-editing', 'working'),), delivered=(), backend=None, dedupeError=False, foldingError=False, orderingError=False, expiryError=False\n2. mutation: Hub accepts heartbeat in arrival order without compare-and-fold  →  phase=0, latestSeq=1, lastFingerprint=fp-editing, network=(), delivered=((1, 'fp-editing', 'working'),), backend=(1, 'fp-editing', 'working', 1), dedupeError=False, foldingError=False, orderingError=False, expiryError=False\n3. 15 minute heartbeat TTL expires  →  phase=2, latestSeq=1, lastFingerprint=fp-editing, network=(), delivered=((1, 'fp-editing', 'working'),), backend=(1, 'fp-editing', 'working', 1), dedupeError=False, foldingError=False, orderingError=False, expiryError=True\nviolation-state: phase=2, latestSeq=1, lastFingerprint=fp-editing, network=(), delivered=((1, 'fp-editing', 'working'),), backend=(1, 'fp-editing', 'working', 1), dedupeError=False, foldingError=False, orderingError=False, expiryError=True",
+      "counterexample_actions": [
+        "worker accepts fp-editing as seq1 and starts one whitelisted POST",
+        "mutation: Hub accepts heartbeat in arrival order without compare-and-fold",
+        "15 minute heartbeat TTL expires"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "workstream-heartbeat-zero-plaintext",
+      "invariant": "workstream POST bodies and Hub state never carry plaintext, secrets, or unwhitelisted event keys",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. untrusted worker event carries a secret-shaped filename and free-text message  →  {stage=input, untrustedInput=True, postBad=False, hubBad=False, taskTitle=False, uiBad=False}\n2. mutation: worker forwards the raw artifact label and message key  →  {stage=post, untrustedInput=True, postBad=True, hubBad=False, taskTitle=False, uiBad=False}\nviolation-state: {stage=post, untrustedInput=True, postBad=True, hubBad=False, taskTitle=False, uiBad=False}",
+      "counterexample_actions": [
+        "untrusted worker event carries a secret-shaped filename and free-text message",
+        "mutation: worker forwards the raw artifact label and message key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "workstream-heartbeat-zero-plaintext",
+      "invariant": "workstream frontend never displays task plaintext or secret-shaped metadata",
+      "status": "counterexample",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "shortest_counterexample": "1. untrusted worker event carries a secret-shaped filename and free-text message  →  {stage=input, untrustedInput=True, postBad=False, hubBad=False, taskTitle=False, uiBad=False}\n2. mutation: worker forwards the raw artifact label and message key  →  {stage=post, untrustedInput=True, postBad=True, hubBad=False, taskTitle=False, uiBad=False}\n3. mutation: Hub schema accepts the unwhitelisted secret-carrying body  →  {stage=hub, untrustedInput=True, postBad=True, hubBad=True, taskTitle=False, uiBad=False}\n4. mutation: Hub copies the A2A task query into active_task.title  →  {stage=feed, untrustedInput=True, postBad=True, hubBad=True, taskTitle=True, uiBad=False}\nviolation-state: {stage=feed, untrustedInput=True, postBad=True, hubBad=True, taskTitle=True, uiBad=False}",
+      "counterexample_actions": [
+        "untrusted worker event carries a secret-shaped filename and free-text message",
+        "mutation: worker forwards the raw artifact label and message key",
+        "mutation: Hub schema accepts the unwhitelisted secret-carrying body",
+        "mutation: Hub copies the A2A task query into active_task.title"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "workstream-rhythm-display-bound",
+      "invariant": "one room renders at most three assistant lane cards while preserving the hidden count",
+      "status": "counterexample",
+      "states_explored": 43,
+      "transitions_explored": 54,
+      "max_depth": 3,
+      "shortest_counterexample": "1. room has 4 active non-idle assistant lanes  →  phase=choose-idle, active=4, idle=0, renderedCards=0, hidden=0\n2. room also has 0 idle assistant lanes hidden from the rhythm strip  →  phase=project, active=4, idle=0, renderedCards=0, hidden=0\n3. mutation: rhythm strip removes MAX_VISIBLE_LANES slicing  →  phase=projected, active=4, idle=0, renderedCards=4, hidden=0\nviolation-state: phase=projected, active=4, idle=0, renderedCards=4, hidden=0",
+      "counterexample_actions": [
+        "room has 4 active non-idle assistant lanes",
+        "room also has 0 idle assistant lanes hidden from the rhythm strip",
+        "mutation: rhythm strip removes MAX_VISIBLE_LANES slicing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-attachment-aad-integrity",
+      "invariant": "successful chunk decryption always preserves the original chunk order and content positions",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. attacker swaps the two chunks and recomputes the outer digest  →  phase=receiving, attack=reorder, success=False, plaintextOrder=(), rejectedBeforePlaintext=False\n2. mutation: position-independent AAD accepts the reordered chunks  →  phase=done, attack=reorder, success=True, plaintextOrder=(1, 0), rejectedBeforePlaintext=False\nviolation-state: phase=done, attack=reorder, success=True, plaintextOrder=(1, 0), rejectedBeforePlaintext=False",
+      "counterexample_actions": [
+        "attacker swaps the two chunks and recomputes the outer digest",
+        "mutation: position-independent AAD accepts the reordered chunks"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-attachment-aad-integrity",
+      "invariant": "ciphertext tampering, reordering, truncation, or stale digests are rejected before plaintext output",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. attacker swaps the two chunks and recomputes the outer digest  →  phase=receiving, attack=reorder, success=False, plaintextOrder=(), rejectedBeforePlaintext=False\n2. mutation: position-independent AAD accepts the reordered chunks  →  phase=done, attack=reorder, success=True, plaintextOrder=(1, 0), rejectedBeforePlaintext=False\nviolation-state: phase=done, attack=reorder, success=True, plaintextOrder=(1, 0), rejectedBeforePlaintext=False",
+      "counterexample_actions": [
+        "attacker swaps the two chunks and recomputes the outer digest",
+        "mutation: position-independent AAD accepts the reordered chunks"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-attachment-nonce-uniqueness",
+      "invariant": "every ciphertext chunk uses a unique AES-GCM nonce under one attachment key",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: encrypt chunk zero with one process-wide constant IV  →  sealedChunks=1, ivs=('constant',), crossFileReuse=True\n2. encrypt chunk one using the IV selected for the envelope  →  sealedChunks=2, ivs=('constant', 'constant'), crossFileReuse=True\nviolation-state: sealedChunks=2, ivs=('constant', 'constant'), crossFileReuse=True",
+      "counterexample_actions": [
+        "mutation: encrypt chunk zero with one process-wide constant IV",
+        "encrypt chunk one using the IV selected for the envelope"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-attachment-cancellation",
+      "invariant": "cancelling attachment encryption leaves no exposed ciphertext residue and emits no network packet",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 8,
+      "max_depth": 4,
+      "shortest_counterexample": "1. user selects a local file and encryption starts  →  encryptionStep=1, cancellationRequested=False, exposedToComposer=False, networkPacket=False, staleCompletion=False\n2. user cancels the in-flight encryption and invalidates its generation  →  encryptionStep=1, cancellationRequested=True, exposedToComposer=False, networkPacket=False, staleCompletion=False\n3. encryption makes one bounded chunk step  →  encryptionStep=2, cancellationRequested=True, exposedToComposer=False, networkPacket=False, staleCompletion=False\n4. mutation: stale generation exposes ciphertext and key after cancellation  →  encryptionStep=3, cancellationRequested=True, exposedToComposer=True, networkPacket=False, staleCompletion=True\nviolation-state: encryptionStep=3, cancellationRequested=True, exposedToComposer=True, networkPacket=False, staleCompletion=True",
+      "counterexample_actions": [
+        "user selects a local file and encryption starts",
+        "user cancels the in-flight encryption and invalidates its generation",
+        "encryption makes one bounded chunk step",
+        "mutation: stale generation exposes ciphertext and key after cancellation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-attachment-cancellation",
+      "invariant": "a stale attachment generation can never complete after cancellation",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 8,
+      "max_depth": 4,
+      "shortest_counterexample": "1. user selects a local file and encryption starts  →  encryptionStep=1, cancellationRequested=False, exposedToComposer=False, networkPacket=False, staleCompletion=False\n2. user cancels the in-flight encryption and invalidates its generation  →  encryptionStep=1, cancellationRequested=True, exposedToComposer=False, networkPacket=False, staleCompletion=False\n3. encryption makes one bounded chunk step  →  encryptionStep=2, cancellationRequested=True, exposedToComposer=False, networkPacket=False, staleCompletion=False\n4. mutation: stale generation exposes ciphertext and key after cancellation  →  encryptionStep=3, cancellationRequested=True, exposedToComposer=True, networkPacket=False, staleCompletion=True\nviolation-state: encryptionStep=3, cancellationRequested=True, exposedToComposer=True, networkPacket=False, staleCompletion=True",
+      "counterexample_actions": [
+        "user selects a local file and encryption starts",
+        "user cancels the in-flight encryption and invalidates its generation",
+        "encryption makes one bounded chunk step",
+        "mutation: stale generation exposes ciphertext and key after cancellation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-attachment-key-boundary",
+      "invariant": "the attachment decryption key never leaves the local end-to-end ciphertext boundary",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. attachment encryption creates a random key that exists only in local memory  →  stage=encrypted, keyLocal=True, keyInEnvelope=False, plaintextInEnvelope=False, keyOutsideBoundary=False\n2. mutation: serializer embeds key and plaintext fields in the envelope  →  stage=serialized, keyLocal=True, keyInEnvelope=True, plaintextInEnvelope=True, keyOutsideBoundary=False\nviolation-state: stage=serialized, keyLocal=True, keyInEnvelope=True, plaintextInEnvelope=True, keyOutsideBoundary=False",
+      "counterexample_actions": [
+        "attachment encryption creates a random key that exists only in local memory",
+        "mutation: serializer embeds key and plaintext fields in the envelope"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-attachment-key-boundary",
+      "invariant": "attachment plaintext never enters the serialized envelope",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. attachment encryption creates a random key that exists only in local memory  →  stage=encrypted, keyLocal=True, keyInEnvelope=False, plaintextInEnvelope=False, keyOutsideBoundary=False\n2. mutation: serializer embeds key and plaintext fields in the envelope  →  stage=serialized, keyLocal=True, keyInEnvelope=True, plaintextInEnvelope=True, keyOutsideBoundary=False\nviolation-state: stage=serialized, keyLocal=True, keyInEnvelope=True, plaintextInEnvelope=True, keyOutsideBoundary=False",
+      "counterexample_actions": [
+        "attachment encryption creates a random key that exists only in local memory",
+        "mutation: serializer embeds key and plaintext fields in the envelope"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-attachment-send-gate",
+      "invariant": "attachment transport validation failure always releases the composer send gate",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 2,
+      "shortest_counterexample": "1. user submits a prepared encrypted attachment  →  phase=validating, sendInFlight=True, packet=False\n2. attachment transport validation rejects the outbound payload  →  phase=failed, sendInFlight=True, packet=False\nviolation-state: phase=failed, sendInFlight=True, packet=False",
+      "counterexample_actions": [
+        "user submits a prepared encrypted attachment",
+        "attachment transport validation rejects the outbound payload"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "waiting-draft-handoff",
+      "invariant": "a waiting-period draft is not silently lost across unlock cancellation, failure, relock, retry, or room switch",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. mutation: successful handoff drops the waiting draft instead of saving it  →  currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=working, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False\nviolation-state: currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=working, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False",
+      "counterexample_actions": [
+        "user types the first waiting-period draft in room-a",
+        "user starts a new unlock handoff",
+        "mutation: successful handoff drops the waiting draft instead of saving it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "waiting-draft-handoff",
+      "invariant": "a waiting-period draft never crosses from its origin room into another room",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 82,
+      "max_depth": 6,
+      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. mutation: room switch leaves the stale handoff and global draft alive  →  currentRoom=room-b, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n4. unlock session reaches the ready stage  →  currentRoom=room-b, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=ready, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n5. handoff persists the waiting draft into the current room's encrypted draft store  →  currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, storeA=absent, storeB=plain, lost=False, crossRoom=True, plaintextStore=True\nviolation-state: currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, storeA=absent, storeB=plain, lost=False, crossRoom=True, plaintextStore=True",
+      "counterexample_actions": [
+        "user types the first waiting-period draft in room-a",
+        "user starts a new unlock handoff",
+        "mutation: room switch leaves the stale handoff and global draft alive",
+        "unlock session reaches the ready stage",
+        "handoff persists the waiting draft into the current room's encrypted draft store"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "waiting-draft-handoff",
+      "invariant": "a waiting-period draft is never written to storage as plaintext",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 53,
+      "max_depth": 5,
+      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. unlock session reaches the ready stage  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=ready, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n4. handoff persists the waiting draft into the current room's encrypted draft store  →  currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, storeA=plain, storeB=absent, lost=False, crossRoom=False, plaintextStore=True\nviolation-state: currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, storeA=plain, storeB=absent, lost=False, crossRoom=False, plaintextStore=True",
+      "counterexample_actions": [
+        "user types the first waiting-period draft in room-a",
+        "user starts a new unlock handoff",
+        "unlock session reaches the ready stage",
+        "handoff persists the waiting draft into the current room's encrypted draft store"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "draft-session-epoch-isolation",
+      "invariant": "an old session/room epoch message callback never writes history into the current room",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 108,
+      "max_depth": 4,
+      "shortest_counterexample": "1. message async load starts in epoch 0 for room-a  →  currentRoom=room-a, epoch=0, pending=(('message', 0, 'room-a'),), historyOwner=None, composerOwner=None\n2. route key remounts the workspace in the other room and starts a new epoch  →  currentRoom=room-b, epoch=1, pending=(('message', 0, 'room-a'),), historyOwner=None, composerOwner=None\n3. mutation: stale message callback writes after epoch 0 is obsolete  →  currentRoom=room-b, epoch=1, pending=(), historyOwner=room-a, composerOwner=None\nviolation-state: currentRoom=room-b, epoch=1, pending=(), historyOwner=room-a, composerOwner=None",
+      "counterexample_actions": [
+        "message async load starts in epoch 0 for room-a",
+        "route key remounts the workspace in the other room and starts a new epoch",
+        "mutation: stale message callback writes after epoch 0 is obsolete"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "draft-session-epoch-isolation",
+      "invariant": "an old composer epoch draft restore never writes text into the current room",
+      "status": "counterexample",
+      "states_explored": 117,
+      "transitions_explored": 152,
+      "max_depth": 4,
+      "shortest_counterexample": "1. draft async load starts in epoch 0 for room-a  →  currentRoom=room-a, epoch=0, pending=(('draft', 0, 'room-a'),), historyOwner=None, composerOwner=None\n2. route key remounts the workspace in the other room and starts a new epoch  →  currentRoom=room-b, epoch=1, pending=(('draft', 0, 'room-a'),), historyOwner=None, composerOwner=None\n3. mutation: stale draft callback writes after epoch 0 is obsolete  →  currentRoom=room-b, epoch=1, pending=(), historyOwner=None, composerOwner=room-a\nviolation-state: currentRoom=room-b, epoch=1, pending=(), historyOwner=None, composerOwner=room-a",
+      "counterexample_actions": [
+        "draft async load starts in epoch 0 for room-a",
+        "route key remounts the workspace in the other room and starts a new epoch",
+        "mutation: stale draft callback writes after epoch 0 is obsolete"
       ],
       "expected": "counterexample"
     }

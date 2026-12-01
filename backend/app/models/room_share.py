@@ -2,7 +2,6 @@
 from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
 from sqlalchemy import String, DateTime, ForeignKey, Index, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base

@@ -519,6 +519,230 @@
       "path": "backend/app/helper/work_state.py",
       "meaning": "the Hub atomically ignores same-epoch duplicate/stale seq values and older epochs",
       "found": true
+    },
+    {
+      "id": "m8.reporter.same-phase-dedupe",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "same-fingerprint reports inside the same-phase window are dropped before a POST",
+      "found": true
+    },
+    {
+      "id": "m8.reporter.latest-and-supersede",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "each accepted heartbeat advances sequence and a newer record resolves/replaces older pending work",
+      "found": true
+    },
+    {
+      "id": "m8.reporter.stop-cleanup",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "stop drops pending work and aborts the in-flight heartbeat request",
+      "found": true
+    },
+    {
+      "id": "m8.worker.artifact-whitelist",
+      "model": "workstream-heartbeat-zero-plaintext",
+      "path": "workers/xmtp-member/src/workstreamHeartbeat.ts",
+      "meaning": "worker parsing copies only artifact kind/id and drops free-text labels or unknown event keys",
+      "found": true
+    },
+    {
+      "id": "m8.hub.strict-heartbeat-schema",
+      "model": "workstream-heartbeat-zero-plaintext",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "the Hub heartbeat schema is closed and contains only metadata plus paired ordering integers",
+      "found": true
+    },
+    {
+      "id": "m8.hub.fingerprint-excludes-ordering",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "the semantic heartbeat fingerprint excludes epoch and sequence",
+      "found": true
+    },
+    {
+      "id": "m8.hub.consecutive-fold",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "only consecutive matching heartbeat lanes increment the folded count",
+      "found": true
+    },
+    {
+      "id": "m8.hub.stale-and-duplicate",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "stale ordering is rejected while exact duplicates are idempotent",
+      "found": true
+    },
+    {
+      "id": "m8.hub.ttl-fallback",
+      "model": "workstream-heartbeat-aggregation",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "expired metadata is not live and the view falls back to bounded base-state metadata",
+      "found": true
+    },
+    {
+      "id": "m8.hub.task-title-null",
+      "model": "workstream-heartbeat-zero-plaintext",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "Hub workstream aggregation never emits task plaintext titles",
+      "found": true
+    },
+    {
+      "id": "m8.frontend.secret-and-title-rejection",
+      "model": "workstream-heartbeat-zero-plaintext",
+      "path": "frontend/src/lib/domain/assistantWorkstream.ts",
+      "meaning": "the frontend parser rejects secret-shaped text and non-null task titles",
+      "found": true
+    },
+    {
+      "id": "m8.frontend.display-cap",
+      "model": "workstream-rhythm-display-bound",
+      "path": "frontend/src/components/room/AssistantWorkstream.tsx",
+      "meaning": "the rhythm strip renders at most three active lanes and preserves the hidden remainder",
+      "found": true
+    },
+    {
+      "id": "m9.aad.position-binding",
+      "model": "encrypted-attachment-aad-integrity",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "chunk AAD binds magic, bucket, chunk index and chunk count",
+      "found": true
+    },
+    {
+      "id": "m9.encrypt.per-chunk-iv",
+      "model": "encrypted-attachment-nonce-uniqueness",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "each chunk derives a distinct IV from the random envelope IV and chunk index",
+      "found": true
+    },
+    {
+      "id": "m9.decrypt.per-chunk-iv-aad",
+      "model": "encrypted-attachment-aad-integrity",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "decryption derives the same position-bound IV and AAD for the expected chunk position",
+      "found": true
+    },
+    {
+      "id": "m9.decrypt.digest-before-chunks",
+      "model": "encrypted-attachment-aad-integrity",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "the outer ciphertext digest is verified before any chunk decryption",
+      "found": true
+    },
+    {
+      "id": "m9.crypto.abort-points",
+      "model": "encrypted-attachment-cancellation",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "progress and chunk loops check cancellation before and after observable steps",
+      "found": true
+    },
+    {
+      "id": "m9.composer.generation-guard",
+      "model": "encrypted-attachment-cancellation",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "a stale or aborted encryption generation returns before exposing ciphertext/key to the composer",
+      "found": true
+    },
+    {
+      "id": "m9.envelope.closed-serializer",
+      "model": "encrypted-attachment-key-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "the envelope serializer emits only metadata, digest, IV and ciphertext fields",
+      "found": true
+    },
+    {
+      "id": "m9.module.no-network",
+      "model": "encrypted-attachment-key-boundary",
+      "path": "frontend/src/lib/xmtpAttachments.ts",
+      "meaning": "the attachment crypto module itself performs no network or Hub call",
+      "found": true
+    },
+    {
+      "id": "m9.transport.closed-transfer-validation",
+      "model": "encrypted-attachment-key-boundary",
+      "path": "frontend/src/lib/xmtp/attachmentMessages.ts",
+      "meaning": "the attachment transfer validates envelope/key and bounds the inline XMTP payload",
+      "found": true
+    },
+    {
+      "id": "m9.transport.send-gate-early-return",
+      "model": "encrypted-attachment-send-gate",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the composer sets the send gate before attachment serialization and has early validation returns before the finally release",
+      "found": true
+    },
+    {
+      "id": "m10.session.waiting-draft-clear",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "the real lock boundary clears the module-global waiting draft together with key material",
+      "found": true
+    },
+    {
+      "id": "m10.session.rollback-locks",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "interactive handoff rollback goes through the session lock boundary",
+      "found": true
+    },
+    {
+      "id": "m10.unlock.read-persist-clear",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "successful handoff reads the module draft, persists it, then clears both plaintext copies",
+      "found": true
+    },
+    {
+      "id": "m10.unlock.current-room-at-persist",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "the handoff chooses the room from the current location at persist time",
+      "found": true
+    },
+    {
+      "id": "m10.draft.room-scoped-key",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "encrypted draft storage keys include both room id and normalized identity",
+      "found": true
+    },
+    {
+      "id": "m10.draft.cipher-at-rest",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "waiting drafts are AES-GCM ciphertext records when they reach browser storage",
+      "found": true
+    },
+    {
+      "id": "m10.draft.write-version",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "same-key asynchronous draft writes cannot commit out of order",
+      "found": true
+    },
+    {
+      "id": "m10.composer.epoch-guard",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "a late draft load is ignored unless its epoch is still current",
+      "found": true
+    },
+    {
+      "id": "m10.messages.generation-guard",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "message callbacks compare their captured generation with the current session generation",
+      "found": true
+    },
+    {
+      "id": "m10.route.keyed-remount",
+      "model": "draft-session-epoch-isolation",
+      "path": "frontend/src/App.tsx",
+      "meaning": "switching rooms remounts per-room React state instead of reusing it",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -760,6 +984,188 @@
       "states_explored": 19440,
       "transitions_explored": 55956,
       "max_depth": 21,
+      "expected": "proved"
+    },
+    {
+      "model": "workstream-heartbeat-aggregation",
+      "invariant": "same-phase heartbeats fold without duplicate POSTs, exact retries stay idempotent, and newer repeats increment one aggregate",
+      "status": "proved",
+      "states_explored": 27337,
+      "transitions_explored": 48019,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "workstream-heartbeat-aggregation",
+      "invariant": "stale or conflicting heartbeat ordering never overwrites the newer seat lane",
+      "status": "proved",
+      "states_explored": 27337,
+      "transitions_explored": 48019,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "workstream-heartbeat-aggregation",
+      "invariant": "expired heartbeat metadata decays out of the live projection instead of resurrecting assistant activity",
+      "status": "proved",
+      "states_explored": 27337,
+      "transitions_explored": 48019,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "workstream-heartbeat-zero-plaintext",
+      "invariant": "workstream POST bodies and Hub state never carry plaintext, secrets, or unwhitelisted event keys",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "workstream-heartbeat-zero-plaintext",
+      "invariant": "workstream frontend never displays task plaintext or secret-shaped metadata",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "workstream-rhythm-display-bound",
+      "invariant": "one room renders at most three assistant lane cards while preserving the hidden count",
+      "status": "proved",
+      "states_explored": 43,
+      "transitions_explored": 60,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-attachment-aad-integrity",
+      "invariant": "successful chunk decryption always preserves the original chunk order and content positions",
+      "status": "proved",
+      "states_explored": 11,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-attachment-aad-integrity",
+      "invariant": "ciphertext tampering, reordering, truncation, or stale digests are rejected before plaintext output",
+      "status": "proved",
+      "states_explored": 11,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-attachment-nonce-uniqueness",
+      "invariant": "every ciphertext chunk uses a unique AES-GCM nonce under one attachment key",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-attachment-cancellation",
+      "invariant": "cancelling attachment encryption leaves no exposed ciphertext residue and emits no network packet",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 8,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-attachment-cancellation",
+      "invariant": "a stale attachment generation can never complete after cancellation",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 8,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-attachment-key-boundary",
+      "invariant": "the attachment decryption key never leaves the local end-to-end ciphertext boundary",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-attachment-key-boundary",
+      "invariant": "attachment plaintext never enters the serialized envelope",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-attachment-send-gate",
+      "invariant": "attachment transport validation failure always releases the composer send gate",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 2,
+      "shortest_counterexample": "1. user submits a prepared encrypted attachment  →  phase=validating, sendInFlight=True, packet=False\n2. attachment transport validation rejects the outbound payload  →  phase=failed, sendInFlight=True, packet=False\nviolation-state: phase=failed, sendInFlight=True, packet=False",
+      "counterexample_actions": [
+        "user submits a prepared encrypted attachment",
+        "attachment transport validation rejects the outbound payload"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "waiting-draft-handoff",
+      "invariant": "a waiting-period draft is not silently lost across unlock cancellation, failure, relock, retry, or room switch",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 23,
+      "max_depth": 4,
+      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. route unmount cancels the handoff and clears the module draft  →  currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=cancelled, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False\nviolation-state: currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=cancelled, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False",
+      "counterexample_actions": [
+        "user types the first waiting-period draft in room-a",
+        "user starts a new unlock handoff",
+        "route unmount cancels the handoff and clears the module draft"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "waiting-draft-handoff",
+      "invariant": "a waiting-period draft never crosses from its origin room into another room",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 93,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "waiting-draft-handoff",
+      "invariant": "a waiting-period draft is never written to storage as plaintext",
+      "status": "proved",
+      "states_explored": 46,
+      "transitions_explored": 93,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "draft-session-epoch-isolation",
+      "invariant": "an old session/room epoch message callback never writes history into the current room",
+      "status": "proved",
+      "states_explored": 1010,
+      "transitions_explored": 4034,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "draft-session-epoch-isolation",
+      "invariant": "an old composer epoch draft restore never writes text into the current room",
+      "status": "proved",
+      "states_explored": 1010,
+      "transitions_explored": 4034,
+      "max_depth": 10,
       "expected": "proved"
     }
   ]
