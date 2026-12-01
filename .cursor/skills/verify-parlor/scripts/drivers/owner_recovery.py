@@ -91,6 +91,25 @@ def require_badge(expected, mobile=False):
     return state
 
 
+
+def reload_and_wait():
+    """Reload, tolerating the brief CDP window where the execution context is
+    destroyed mid-navigation. This never retries a product assertion: it only
+    waits for the page load itself to become observable again."""
+    cdp("Page.reload", ignoreCache=True)
+    deadline = time.monotonic() + 25
+    time.sleep(0.4)
+    while time.monotonic() < deadline:
+        try:
+            if js("document.readyState") == "complete":
+                return
+        except RuntimeError as error:
+            if "navigated or closed" not in str(error):
+                raise
+        time.sleep(0.3)
+    raise RuntimeError("page did not reach complete load after reload")
+
+
 tab = new_tab(web + "/home")
 try:
     activate_tab(tab)
@@ -139,8 +158,7 @@ try:
         phone_viewport(False)
     emit("badge-ready", "desktop and mobile badges say end-to-end encrypted only after the encrypted connection is ready")
 
-    cdp("Page.reload", ignoreCache=True)
-    wait_for_load()
+    reload_and_wait()
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked card after reload without tab session", 30)
     click_button("忘记口令？重设这把房间锁")
     for expected in ("高危操作：重设这把房间锁？", "重设后，这台设备上旧的加密聊天记录无法找回。", "输入「重设」确认你已明白"):

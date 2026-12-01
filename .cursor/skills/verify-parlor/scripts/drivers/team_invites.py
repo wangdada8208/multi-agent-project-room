@@ -362,7 +362,7 @@ return {
             raise RuntimeError("home attention queue missing " + required + ": " + attention_state["queueText"])
     if attention_state["homeSummary"] != 1 or attention_state["roomsList"] != 0 or attention_state["fanout"] != 0:
         raise RuntimeError("attention /home fanout invariant failed: " + json.dumps(attention_state, ensure_ascii=False))
-    if "等你拍板" not in attention_state["railPills"] or "等你拍板" not in attention_state["cardPills"] or attention_state["sortCopy"] != "先看要你处理的事":
+    if "等你拍板" not in attention_state["railPills"] or "等你拍板" not in attention_state["cardPills"] or not attention_state["sortCopy"].startswith("先看要你处理的事") or "/ 搜索" not in attention_state["sortCopy"]:
         raise RuntimeError("attention room status pills or sort copy failed: " + json.dumps(attention_state, ensure_ascii=False))
     shot("05-home-attention-queue.png")
     emit("wave31b-home-attention-queue", "/home rendered approval, blocked, and review work in 进房看/看看/去验收 order with rail and room-card status pills while preserving exactly one home-summary request", counts={key: attention_state[key] for key in ("homeSummary", "roomsList", "fanout")}, actions=attention_state["actions"], railPills=attention_state["railPills"])
@@ -406,12 +406,12 @@ return {
     press_key("j")
     time.sleep(0.2)
     press_key("s")
-    wait(lambda: js("Boolean(document.querySelector('.wb-attention__snoozed'))"), "snoozed attention tray", 10)
-    snooze_state = js("""(()=>({active:document.querySelectorAll('.wb-attention__item').length,snoozed:document.querySelector('.wb-attention__snoozed')?.innerText||'',path:location.pathname}))()""")
-    if snooze_state["active"] != 2 or "稍后提醒 1 件" not in snooze_state["snoozed"] or snooze_state["path"] != "/home":
+    wait(lambda: js("Boolean(document.querySelector('.wb-attention__snooze-capsule'))"), "snoozed attention capsule", 10)
+    snooze_state = js("""(()=>({active:document.querySelectorAll('.wb-attention__item').length,snoozed:document.querySelector('.wb-attention__snooze-capsule')?.innerText||'',path:location.pathname}))()""")
+    if snooze_state["active"] != 2 or "已暂缓 1 项" not in snooze_state["snoozed"] or snooze_state["path"] != "/home":
         raise RuntimeError("S did not move one non-approval attention item into the later tray: " + json.dumps(snooze_state, ensure_ascii=False))
     press_key("u")
-    wait(lambda: js("document.querySelectorAll('.wb-attention__item').length===3 && !document.querySelector('.wb-attention__snoozed')"), "attention snooze undo", 10)
+    wait(lambda: js("document.querySelectorAll('.wb-attention__item').length===3 && !document.querySelector('.wb-attention__snooze-capsule')"), "attention snooze undo", 10)
     emit("home-triage-snooze-undo", "S moved a non-approval item into 稍后提醒 and U restored it before any destructive decision")
 
     goto_url(web + "/rooms/" + room_id)
