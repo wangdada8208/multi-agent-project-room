@@ -6,7 +6,7 @@ One composite live journey covering the room-level assistant work states, assist
 
 - `home-summary-single-request` requires `/home` to render through exactly one `GET /api/v1/home-summary` resource request, with zero legacy `GET /api/v1/rooms` list calls and zero per-room seats/activity/permissions/redemptions or work-state-summary fanout.
 - `landing-footer-clean` requires the public landing page and its links not to expose a `hub.*` host.
-- `agents-bounded-backend-requests` requires `/agents` to stay within three Hub API requests after load, make zero `/api/v1/rooms` list calls, and allow a redemptions request only for the selected room; per-room `/redemptions` fanout across non-selected rooms is a failure.
+- `agents-bounded-backend-requests` requires desktop `/agents` to stay within two Hub API requests after load, make zero `/api/v1/rooms` list calls, and make zero `/redemptions` or `redemptions?status=pending` first-screen requests.
 - `agents-desktop-touch-floor` requires visible `/agents` buttons, inputs, selects, disclosures, and button-styled links to measure at least 40px square on desktop.
 - `agents-target-select-mobile-touch` requires the 390px target-room `<select>` to measure at least 44px high without horizontal overflow.
 - `agents-calm-polling` watches foreground `/api/status` probes for five seconds and fails tight-loop polling; the product contract is a 25-second foreground interval with failure backoff and no background interval.

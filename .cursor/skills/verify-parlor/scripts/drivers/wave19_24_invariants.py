@@ -156,18 +156,21 @@ return {homeSummary:exact('/api/v1/home-summary'),roomsList:exact('/api/v1/rooms
 })()""")
 
 
-def agents_backend_api_counts(selected_room_id):
+def agents_backend_api_counts():
     return js(r"""(()=>{
-const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name,location.href).pathname,status:e.responseStatus||0})).filter(r=>r.path.startsWith('/api/v1/'));
+const rows=performance.getEntriesByType('resource').map(e=>{
+ const url=new URL(e.name,location.href);
+ return {path:url.pathname,search:url.search,status:e.responseStatus||0};
+}).filter(r=>r.path.startsWith('/api/v1/'));
 const redemptions=rows.filter(r=>/^\/api\/v1\/rooms\/[^/]+\/redemptions$/.test(r.path));
 return {
  total:rows.length,
  roomsList:rows.filter(r=>r.path==='/api/v1/rooms').length,
- paths:rows.map(r=>r.path+':'+r.status),
- redemptions,
- nonSelectedRedemptions:redemptions.filter(r=>r.path!==%s),
+ paths:rows.map(r=>r.path+r.search+':'+r.status),
+ redemptions:redemptions.length,
+ pendingRedemptions:redemptions.filter(r=>r.search==='?status=pending').length,
 };
-})()""" % json.dumps("/api/v1/rooms/" + selected_room_id + "/redemptions"))
+})()""")
 
 
 def browser_storage_plaintext_scan(needles):
@@ -273,10 +276,10 @@ try:
     wait(lambda: body_has("接入助手") or body_has("电脑助手"), "agents page", 25)
     wait(lambda: js(f"document.querySelector('select[aria-label=\"目标房间\"]')?.value === {json.dumps(room_id)}"), "agents target room selected", 20)
     time.sleep(1.0)
-    agents_requests = agents_backend_api_counts(room_id)
-    if agents_requests["total"] > 3 or agents_requests["roomsList"] != 0 or len(agents_requests["redemptions"]) > 1 or agents_requests["nonSelectedRedemptions"]:
-        raise RuntimeError("/agents backend request fanout invariant failed: " + json.dumps(agents_requests, ensure_ascii=False))
-    emit("agents-bounded-backend-requests", "/agents stayed within three Hub API requests, made zero /api/v1/rooms list calls, and queried redemptions only for the selected room", total=agents_requests["total"], roomsList=agents_requests["roomsList"], paths=agents_requests["paths"])
+    agents_requests = agents_backend_api_counts()
+    if agents_requests["total"] > 2 or agents_requests["roomsList"] != 0 or agents_requests["redemptions"] != 0 or agents_requests["pendingRedemptions"] != 0:
+        raise RuntimeError("/agents backend request ratchet failed: " + json.dumps(agents_requests, ensure_ascii=False))
+    emit("agents-bounded-backend-requests", "desktop /agents stayed within two Hub API requests with zero /api/v1/rooms list calls and zero redemptions?status=pending fanout", total=agents_requests["total"], roomsList=agents_requests["roomsList"], redemptions=agents_requests["redemptions"], pendingRedemptions=agents_requests["pendingRedemptions"], paths=agents_requests["paths"])
 
     agents_touch = js(r"""(()=>{
 const root=document.querySelector('.wb-agents-page')||document.body;
@@ -633,11 +636,13 @@ return {
 
     timeout_source = Path("frontend/src/hooks/room/useXmtpSession.ts").read_text()
     identity_source = Path("frontend/src/lib/xmtpLocalIdentity.ts").read_text()
+    message_source = Path("frontend/src/hooks/room/useXmtpMessages.ts").read_text()
     group_sync_source = Path("frontend/src/hooks/room/useGroupSync.ts").read_text()
     restart_start = timeout_source.find("const restartListener")
     restart_end = timeout_source.find("  const reconnect", restart_start)
     restart_source = timeout_source[restart_start:restart_end if restart_end != -1 else None]
-    if "XMTP_SYNC_TIMEOUT_MS = 15_000" not in timeout_source or "XMTP_CLIENT_CREATE_TIMEOUT_MS = 15_000" not in identity_source or "重试连接" not in identity_source:
+    recovery_copy_source = timeout_source + message_source
+    if "XMTP_SYNC_TIMEOUT_MS = 15_000" not in timeout_source or "XMTP_CLIENT_CREATE_TIMEOUT_MS = 15_000" not in identity_source or "重试连接" not in recovery_copy_source:
         raise RuntimeError("15-second XMTP bounded-recovery constants or plain-Chinese retry copy are missing")
     if "const deadline = createXmtpDeadline()" not in timeout_source or "rememberXmtpClientDeadline(result, deadline)" not in timeout_source or "withXmtpDeadline(client.conversations.createGroup" not in timeout_source:
         raise RuntimeError("XMTP connection and first-sync work no longer share the bounded deadline")
