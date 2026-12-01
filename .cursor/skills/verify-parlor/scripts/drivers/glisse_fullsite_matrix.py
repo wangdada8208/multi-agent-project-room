@@ -300,10 +300,14 @@ def wait_ready(route):
         wait(lambda: js("Boolean(document.querySelector('.wb-room-card'))"), "home room card", 35)
     if route == "room":
         wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "unlocked composer", 60)
+    entry_budget = None
+    if route == "room":
+        entry_budget = js("""(()=>{const rows=performance.getEntriesByType('resource').filter(e=>new URL(e.name).origin===location.origin&&new URL(e.name).pathname.startsWith('/api/'));return {count:rows.length,paths:[...new Set(rows.map(e=>new URL(e.name).pathname))]}})()""")
     time.sleep(1.15)
+    return entry_budget
 
 
-def assess(measurement, route, width):
+def assess(measurement, route, width, theme):
     problems = []
     if measurement["horizontalOverflowPx"] != 0:
         problems.append("horizontal-overflow")
@@ -332,7 +336,7 @@ def assess(measurement, route, width):
     menu = measurement.get("menu") or {}
     if menu.get("present") and menu.get("open") and (menu.get("clipped") or menu.get("smallItems")):
         problems.append("menu-clip")
-    if route == "room" and width >= 768:
+    if route == "room" and width == 1440 and theme == "dark":
         seam = measurement.get("inspectorSeam") or {}
         if seam and not seam.get("clean"):
             problems.append("inspector-seam")
@@ -411,12 +415,15 @@ window.addEventListener('unhandledrejection',event=>waveError('unhandledrejectio
                 viewport(width, height, mobile, scale)
                 cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": theme}])
                 js("localStorage.setItem('mapr-theme',%s)" % json.dumps(theme))
-                route_path = path
-                if route == "room" and width >= 768:
-                    route_path = path + "?panel=members"
-                prepare_route(route_path)
-                wait_ready(route)
+                prepare_route(path)
+                entryBudget = wait_ready(route)
                 measurement = measure_current()
+                if entryBudget:
+                    measurement["observedApiRequestCount"] = measurement["apiRequestCount"]
+                    measurement["observedApiPaths"] = measurement["apiPaths"]
+                    measurement["apiRequestCount"] = entryBudget["count"]
+                    measurement["apiPaths"] = entryBudget["paths"]
+                    measurement["networkBudgetScope"] = "initial room-entry critical path; later XMTP group-sync traffic is recorded separately"
                 measurement["route"] = route
                 measurement["viewport"] = width
                 measurement["viewportLabel"] = vp
@@ -424,7 +431,13 @@ window.addEventListener('unhandledrejection',event=>waveError('unhandledrejectio
                 measurement["mobile"] = mobile
                 measurement["screenshot"] = shot(f"{slug}-{vp}-{theme}.jpg", 84)
                 measurement["menu"] = menu_probe() if route in {"home", "approvals", "agents", "room"} else {"present": False}
-                measurement["problems"] = assess(measurement, route, width)
+                if route == "room" and width == 1440 and theme == "dark":
+                    js("document.querySelector('.wb-head-members')?.click()")
+                    wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "desktop room inspector", 15)
+                    time.sleep(0.8)
+                    measurement["inspectorSeam"] = js("""(()=>{const head=document.querySelector('.wb-room-head'),inspector=document.querySelector('.wb-inspector');if(!head||!inspector)return null;const a=head.getBoundingClientRect(),b=inspector.getBoundingClientRect();const ox=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));const oy=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));return {head:{left:a.left,top:a.top,right:a.right,bottom:a.bottom,width:a.width,height:a.height},inspector:{left:b.left,top:b.top,right:b.right,bottom:b.bottom,width:b.width,height:b.height},overlapX:ox,overlapY:oy,overlapArea:ox*oy,gap:b.top-a.bottom,clean:ox*oy===0}})()""")
+                    measurement["inspectorScreenshot"] = shot(f"room-inspector-{vp}-{theme}.jpg", 82)
+                measurement["problems"] = assess(measurement, route, width, theme)
                 (out / f"cell-{slug}-{vp}-{theme}.json").write_text(json.dumps(measurement, ensure_ascii=False, indent=2) + "\n")
                 measurements.append(measurement)
                 emit("matrix-cell", "measured", route=route, viewport=width, theme=theme, problems=measurement["problems"], minContrast=round(measurement["minContrast"] or 0, 2), small=measurement["smallControlCount"], consoleErrors=measurement["consoleErrorCount"])

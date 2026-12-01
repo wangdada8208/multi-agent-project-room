@@ -205,7 +205,7 @@ return {
  note:root.querySelector('.helper-intro__motion-note')?.textContent||'',
  sceneStep:root.querySelector('.helper-intro__scene')?.getAttribute('data-step')||'',
  jargon:(root.innerText||'').match(/XMTP|MCP|Webhook|(?<![A-Za-z])Hub(?![A-Za-z])|0x|vault|\bdiff\b/giu)||[],
- vendoredStageshow:Boolean(root.querySelector('[class*="ss-"]')),
+ vendoredStageshow:[...root.querySelectorAll('[class]')].some(el=>String(el.getAttribute('class')).split(/\s+/).some(cls=>cls.startsWith('ss-'))),
  maxColorSpread:colors.length?Math.max(...colors.map(row=>row.spread)):0,
  badColors:colors.filter(row=>row.spread>12).slice(0,8),
 };

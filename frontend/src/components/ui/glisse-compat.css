@@ -147,3 +147,16 @@
   color: #fff;
   background-color: color-mix(in srgb, var(--lg-button-fill) 68%, #000);
 }
+
+.ui-glisse-drawer.ui-drawer--bottom .lg-sheet-body,
+.ui-glisse-drawer.ui-drawer--bottom .ui-drawer__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.ui-glisse-drawer.ui-drawer--bottom .lg-sheet-body,
+.ui-glisse-drawer.ui-drawer--bottom .ui-drawer__body {
+  padding: 0;
+}

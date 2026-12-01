@@ -814,6 +814,9 @@
 }
 
 .wb-create-drawer__foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   flex: none;
   display: flex;
   align-items: center;

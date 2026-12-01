@@ -157,8 +157,8 @@ return {text:row?.innerText||'',facts:row?.querySelector('.approval-facts')?.inn
     phone_viewport(True)
     try:
         goto_url(web + "/home")
-        wait(lambda: js("innerWidth===390 && document.querySelectorAll('.app-mobile-tabs > *').length===4"), "390px four-item bottom navigation", 25)
-        labels = js("[...document.querySelectorAll('.app-mobile-tabs > *')].map(x=>x.textContent.replace(/\\d+/g,'').trim()).join('|')")
+        wait(lambda: js("innerWidth===390 && document.querySelectorAll('.app-mobile-tabs > a, .app-mobile-tabs > .app-account').length===4"), "390px four-item bottom navigation", 25)
+        labels = js("[...document.querySelectorAll('.app-mobile-tabs > a, .app-mobile-tabs > .app-account')].map(x=>x.textContent.replace(/\\d+/g,'').trim()).join('|')")
         for label in ("房间", "待审批", "接入助手", "我的"):
             if label not in labels:
                 raise RuntimeError("390px bottom navigation missing " + label + ": " + labels)
@@ -167,7 +167,7 @@ return {text:row?.innerText||'',facts:row?.querySelector('.approval-facts')?.inn
         wait(lambda: body_has("Grok Bot"), "mobile pending cloud request", 25)
         shot("04-approvals-mobile.png")
         emit("approvals-mobile", "390px bottom navigation exposed four primary items and opened the same approvals center")
-        click_button("同意")
+        click_exact_button("同意")
         wait(lambda: body_has("即将同意") and body_has("5 秒内可撤销"), "five-second approval undo bar", 10)
         undo_state = js("""(()=>({
 text:document.body.innerText,

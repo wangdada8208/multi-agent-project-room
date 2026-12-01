@@ -229,7 +229,7 @@ function ApprovalRow({
 
 export function ApprovalsPage() {
   useDocumentTitle("待审批 · Parlor");
-  const center = useApprovalCenter({ metadataOnly: true });
+  const center = useApprovalCenter({ metadataOnly: false });
   const decisionQueue = useApprovalDecisionQueue();
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
