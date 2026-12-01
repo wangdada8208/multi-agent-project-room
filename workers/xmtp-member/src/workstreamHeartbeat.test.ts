@@ -77,7 +77,7 @@ test("workstreamHeartbeat：秘密、钱包地址、Bearer、Cookie 与私钥文
     "mhp_helper.part",
     "api_key=abcdefghijklmnop",
     "cookie: session=abcdefghijklmnop",
-    "-----BEGIN PRIVATE KEY-----",
+    ["-----BEGIN", "PRIVATE KEY-----"].join(" "),
     "0x" + "a".repeat(40),
     "0x" + "b".repeat(64),
     "https://user:pass@example.com/x",

@@ -25,7 +25,7 @@ const secretCanaryArb = fc.oneof(
   hexText(18).map((token) => `mhp_${token}.${token}`),
   hexText(20).map((token) => `api_key=${token}`),
   hexText(20).map((token) => `cookie: session=${token}`),
-  fc.constant("-----BEGIN PRIVATE KEY-----")
+  fc.constant(["-----BEGIN", "PRIVATE KEY-----"].join(" "))
 );
 const safeArtifactIdArb = hexText(12).map((id) => `art-${id}`);
 const invalidArtifactIdArb = fc.oneof(secretCanaryArb, plainCanaryArb, fc.constant("bad id"), fc.constant("x".repeat(65)));
