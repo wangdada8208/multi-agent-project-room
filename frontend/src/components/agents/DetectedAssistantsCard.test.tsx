@@ -23,7 +23,7 @@ describe("DetectedAssistantsCard", () => {
     const root = createRoot(host);
     const onJoin = vi.fn();
     await act(async () => root.render(
-      <DetectedAssistantsCard items={items} roomSelected joiningKey={null} seatedKeys={new Set()} onJoin={onJoin} {...props} />,
+      <DetectedAssistantsCard items={items} roomSelected joiningKey={null} seatedKeys={new Set()} onJoin={onJoin} onOpenLocalSetup={() => {}} {...props} />,
     ));
     return { host, root, onJoin };
   }
@@ -42,9 +42,25 @@ describe("DetectedAssistantsCard", () => {
     await act(async () => root.unmount());
   });
 
-  it("returns null for zero detections", async () => {
+  it("keeps a clear next step in place for zero detections", async () => {
     const { host, root } = await renderCard({ items: [] });
-    expect(host.innerHTML).toBe("");
+    expect(host.textContent).toContain("还没有看到可一键加入的助手");
+    expect(host.textContent).toContain("用下面的「重新扫描本电脑」再看一次");
+    expect(host.textContent).not.toContain("detected_assistants");
+    await act(async () => root.unmount());
+  });
+
+  it.each([
+    [{ helperState: "offline" as const }, "先打开电脑连接程序", "查看配对方法"],
+    [{ helperState: "unpaired" as const }, "先完成电脑配对", "查看配对方法"],
+    [{ helperState: "paired" as const, roomState: "loading" as const }, "正在读取你的房间", ""],
+    [{ helperState: "paired" as const, roomState: "empty" as const }, "先创建一个房间", ""],
+    [{ helperState: "paired" as const, roomState: "needs-selection" as const }, "先选择要接入的房间", ""],
+    [{ helperState: "paired" as const, pendingUnlock: true }, "还差一步：设置房间锁密码", "去设置房间锁"],
+  ])("shows the branch guidance %# instead of disappearing", async (props, title, action) => {
+    const { host, root } = await renderCard({ items: [], ...props });
+    expect(host.textContent).toContain(title);
+    if (action) expect(host.textContent).toContain(action);
     await act(async () => root.unmount());
   });
 

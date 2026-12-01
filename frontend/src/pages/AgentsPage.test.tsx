@@ -357,7 +357,8 @@ it("keeps backend requests constant when AgentsPage renders 50 rooms inside AppS
     </QueryClientProvider>));
     await advanceTime(4);
 
-    expect(container.querySelector('select[aria-label="目标房间"]')?.querySelectorAll("option")).toHaveLength(50);
+    expect(container.querySelector('select[aria-label="目标房间"]')?.querySelectorAll("option")).toHaveLength(51);
+    expect(container.textContent).toContain("先选择要接入的房间");
     expect(container.querySelectorAll('.app-rail__rooms a[href^="/rooms/"]')).toHaveLength(50);
 
     const backendCalls = fetcher.mock.calls.map(([input, init]) => {
@@ -566,13 +567,14 @@ describe("AgentsPage detected assistant card", () => {
     expect(container.querySelector(".wb-discovered")?.textContent).toContain("Devin");
   });
 
-  it("silently hides the card for zero detections", async () => {
+  it("keeps a calm next step in place for zero detections", async () => {
     vi.mocked(probeHelper).mockResolvedValue(runningProbe);
     vi.mocked(listDetectedAssistants).mockResolvedValue([]);
     await renderAgents();
     await advanceTime(2);
 
-    expect(container.querySelector(".wb-discovered")).toBeNull();
+    expect(container.querySelector(".wb-discovered")?.textContent).toContain("还没有看到可一键加入的助手");
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("重新扫描本电脑");
     expect(container.textContent).not.toContain("Failed to fetch");
     expect(container.textContent).not.toContain("detected_assistants");
   });
@@ -583,9 +585,20 @@ describe("AgentsPage detected assistant card", () => {
     await renderAgents();
     await advanceTime(2);
 
-    expect(container.querySelector(".wb-discovered")).toBeNull();
+    expect(container.querySelector(".wb-discovered")?.textContent).toContain("还没有看到可一键加入的助手");
     expect(container.querySelector(".agent-prompt-setup")).not.toBeNull();
     expect(container.textContent).toContain("选助手，复制一段话发给它");
+  });
+
+  it("shows a pairing next step instead of a blank local path when the helper is absent", async () => {
+    await renderAgents();
+    await advanceTime(2);
+
+    expect(container.querySelector(".wb-discovered")?.textContent).toContain("先打开电脑连接程序");
+    await clickButton(container, "查看配对方法");
+    await advanceTime(1);
+    expect(catalogDetails().open).toBe(true);
+    expect(container.querySelector("#install-pair-section")).not.toBeNull();
   });
 });
 
@@ -617,12 +630,13 @@ describe("AgentsPage local assistant discovery", () => {
     expect(container.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toContain("Claude Code");
   });
 
-  it("hides the discovery treatment when every whitelisted assistant is absent", async () => {
+  it("keeps a quiet zero-install state with a manual rescan when every whitelisted assistant is absent", async () => {
     vi.mocked(fetchLocalAssistantDiscovery).mockResolvedValue(discoveryReport());
     await renderAgents();
     await advanceTime(2);
 
-    expect(container.querySelector(".wb-local-discovery")).toBeNull();
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("这台电脑暂时没发现装好的常见助手");
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("重新扫描本电脑");
     expect(container.querySelector("[data-discovered-claude]")).toBeNull();
     expect(container.querySelector(".agent-prompt-setup")).not.toBeNull();
   });
@@ -643,20 +657,42 @@ describe("AgentsPage local assistant discovery", () => {
     expect(container.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toContain("Gemini CLI");
   });
 
-  it("re-checks from the quiet button without leaving the page", async () => {
+  it("uses the normal quick scan first and fresh=1 for the manual rescan", async () => {
     vi.mocked(fetchLocalAssistantDiscovery)
       .mockResolvedValueOnce(discoveryReport({ claude: "2.1.332" }))
       .mockResolvedValueOnce(discoveryReport({ claude: "2.1.332", codex: "0.172.0" }));
     await renderAgents();
     await advanceTime(2);
     expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("发现 1 个装好的助手");
+    expect(vi.mocked(fetchLocalAssistantDiscovery).mock.calls[0]?.[1]).toEqual({ fresh: false });
 
-    await clickButton(container, "重新检查");
+    await clickButton(container, "重新扫描本电脑");
     await advanceTime(2);
 
     expect(fetchLocalAssistantDiscovery).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(fetchLocalAssistantDiscovery).mock.calls[1]?.[1]).toEqual({ fresh: true });
     expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("发现 2 个装好的助手");
     expect(container.querySelector(".agent-prompt-setup")).not.toBeNull();
+  });
+
+  it("shows the soft scanning state while fresh=1 is in flight", async () => {
+    let finishFresh: (value: LocalAssistantDiscoveryReport | null) => void = () => {};
+    vi.mocked(fetchLocalAssistantDiscovery)
+      .mockResolvedValueOnce(discoveryReport({ claude: "2.1.332" }))
+      .mockImplementationOnce(() => new Promise((resolve) => {
+        finishFresh = resolve;
+      }));
+    await renderAgents();
+    await advanceTime(2);
+
+    await clickButton(container, "重新扫描本电脑");
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("正在重新扫描这台电脑");
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("正在扫描…");
+
+    finishFresh(discoveryReport({ claude: "2.1.332", codex: "0.172.0" }));
+    await act(async () => {});
+    await advanceTime(2);
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("发现 2 个装好的助手");
   });
 
   it("keeps the page quiet and usable when discovery is unavailable", async () => {
@@ -665,9 +701,15 @@ describe("AgentsPage local assistant discovery", () => {
     await renderAgents();
     await advanceTime(2);
 
-    expect(container.querySelector(".wb-local-discovery")).toBeNull();
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("还没有连上电脑连接程序");
     expect(container.textContent).not.toContain("Failed to fetch");
     expect(container.querySelector(".agent-prompt-setup")).not.toBeNull();
+    expect(consoleError).not.toHaveBeenCalled();
+
+    await clickButton(container, "重新扫描本电脑");
+    await advanceTime(2);
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("请先打开电脑上的连接程序，再点重新扫描");
+    expect(container.querySelector(".wb-local-discovery__advanced")?.textContent).not.toContain("127.0.0.1");
     expect(consoleError).not.toHaveBeenCalled();
   });
 });

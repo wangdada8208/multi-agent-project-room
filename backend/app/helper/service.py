@@ -26,12 +26,12 @@ from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import and_, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.identity import comparison_identity
-from app.permissions.service import require_role
+from app.permissions.service import PermissionDenied, ensure_room_role, require_role
 from app.core.security import create_access_token
 from app.core.timestamps import as_utc
 from app.helper import work_state as work_state_store
@@ -351,15 +351,33 @@ async def issue_join_ticket(db: AsyncSession, owner: User, helper_id: str, req: 
 
 async def list_room_seats(db: AsyncSession, user: User, room_id: str) -> list[SeatView]:
     """Any room member may list. The room page auto-adds only seats whose owner_user_id is the viewer."""
-    await require_role(room_id, user, db, min_role="viewer")
     rows = (await db.execute(
-        select(AgentSeat, func.coalesce(HelperDevice.owner_user_id, User.owner_user_id), User.display_name)
+        select(
+            Room,
+            RoomPermission,
+            AgentSeat,
+            func.coalesce(HelperDevice.owner_user_id, User.owner_user_id),
+            User.display_name,
+        )
+        .select_from(Room)
+        .join(RoomPermission, and_(
+            RoomPermission.room_id == Room.id,
+            RoomPermission.user_id == user.id,
+        ))
+        .outerjoin(AgentSeat, AgentSeat.room_id == Room.id)
         .outerjoin(HelperDevice, AgentSeat.helper_id == HelperDevice.id)
-        .join(User, AgentSeat.agent_user_id == User.id)
-        .where(AgentSeat.room_id == room_id)
+        .outerjoin(User, AgentSeat.agent_user_id == User.id)
+        .where(Room.id == room_id, Room.is_active == True)  # noqa: E712
         .order_by(AgentSeat.created_at, AgentSeat.id))).all()
-    return [_seat_view(seat, owner_user_id, display_name)
-            for seat, owner_user_id, display_name in rows]
+    if not rows:
+        raise PermissionDenied("No access to this room")
+    room, permission = rows[0][:2]
+    ensure_room_role(room, permission, min_role="viewer")
+    return [
+        _seat_view(seat, owner_user_id, display_name)
+        for _room, _permission, seat, owner_user_id, display_name in rows
+        if seat is not None
+    ]
 
 
 async def list_seat_peers(db: AsyncSession, user: User, room_id: str) -> list[SeatPeer]:

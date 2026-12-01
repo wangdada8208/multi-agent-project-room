@@ -64,6 +64,13 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
   const detectedItems = phone || probe?.state !== "running"
     ? []
     : embeddedDetection ? embeddedDetectedItems : detectedQuery.data ?? [];
+  const directJoinHelperState = phone
+    ? "offline" as const
+    : !probe
+      ? "checking" as const
+      : probe.state !== "running"
+        ? "offline" as const
+        : paired ? "paired" as const : "unpaired" as const;
   const discovery = useLocalAssistantDiscovery();
   const [presetPicked, setPresetPicked] = useState(false);
   const [discoveredDefaultClient, setDiscoveredDefaultClient] = useState<AgentPromptClientId | null>(null);
@@ -103,6 +110,22 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
     }, { replace: true });
   }
 
+  function openLocalSetup() {
+    setCatalogChoice(true);
+    if (!local.isHelperReadyAndPaired) local.ensurePairing(false);
+    window.requestAnimationFrame(() => {
+      const targetElement = local.pairingSectionRef.current ?? document.querySelector(".wb-local");
+      targetElement?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  function rescanThisComputer() {
+    discovery.refresh();
+    if (probe?.state !== "running") return;
+    if (embeddedDetection) void local.refreshProbe?.({ cancelRefetch: false });
+    else void detectedQuery.refetch({ cancelRefetch: true });
+  }
+
   function joinDetectedAssistant(key: string) {
     if (!local.isHelperReadyAndPaired) {
       setCatalogChoice(true);
@@ -126,18 +149,27 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
         <TargetRoomPicker target={target} />
       </header>
       <CreateTargetRoom target={target} />
-      <DetectedAssistantsCard
+      {!phone && <DetectedAssistantsCard
         items={detectedItems}
         roomSelected={Boolean(target.roomId)}
         joiningKey={local.joiningKey}
         seatedKeys={local.activeSeatKeysInSelectedRoom}
         helperPaired={local.isHelperReadyAndPaired}
+        helperState={directJoinHelperState}
+        roomState={target.selection.kind}
+        detectionLoading={probe?.state === "running" && !embeddedDetection && detectedQuery.isPending}
+        pendingUnlock={Boolean(local.pendingJoin)}
+        scanning={discovery.freshScanning || detectedQuery.isRefetching}
+        onOpenLocalSetup={openLocalSetup}
         onJoin={joinDetectedAssistant}
-      />
+      />}
       <LocalAssistantDiscoveryScope
         report={discovery.report}
         checking={discovery.checking}
-        onRefresh={discovery.refresh}
+        freshScanning={discovery.freshScanning}
+        checked={discovery.checked}
+        manualUnavailable={discovery.manualUnavailable}
+        onRefresh={rescanThisComputer}
         onPresetPick={() => setPresetPicked(true)}
       >
         <AgentPromptSetupPicker key={`${phone ? "phone" : "desktop"}:${promptDefaultClient}`} compact mobile={phone}

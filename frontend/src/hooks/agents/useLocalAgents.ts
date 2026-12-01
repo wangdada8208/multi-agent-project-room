@@ -319,7 +319,7 @@ export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin }: {
     probe, isMobile, isHelperReadyAndPaired, presetDecision, pairing, pairingError, guideNotice, pendingPreset,
     pendingPresetAction, clearPreset: () => setPendingPreset(null), highlightStepOne, expandAnotherComputer,
     setExpandAnotherComputer, pairingSectionRef, presetContinueRef, ensurePairing,
-    agents, helpers, helperPick, setHelperPick, pendingJoin, cancelJoin: () => setPendingJoin(null),
+    agents, helpers, helperPick, setHelperPick, refreshProbe, pendingJoin, cancelJoin: () => setPendingJoin(null),
     joiningKey, joinError, joinedSeat, listError, rescanning, handleManualRescan, startJoin, leaveSeat, openPresetConfig,
     activeSeatKeysInSelectedRoom, activeSeatsForDisplay, unlockForJoin, myAddress,
   };
