@@ -1146,3 +1146,18 @@ a:hover {
   flex-direction: column;
   gap: 5px;
 }
+
+/* Glisse control floor: menu rows and segmented tabs follow the product-wide 40/44px touch ratchet. */
+.lg-menu-item {
+  min-height: 40px;
+}
+
+@media (max-width: 767px) {
+  .lg-menu-item {
+    min-height: 44px;
+  }
+
+  .approvals-page .lg-tab {
+    height: 44px;
+  }
+}

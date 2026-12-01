@@ -177,9 +177,12 @@ try:
         wait(lambda: loop_state(loop_file).get("turnsSeen", 0) > turns_before_reset and loop_state(loop_file).get("agentChain") == 0,
              "warmup human reset observed by helper", 45)
 
+        turns_before_guard = loop_state(loop_file).get("turnsSeen", 0)
         for index in range(6):
             (outbox / f"guard-{index}.txt").write_text(prefix + str(index), encoding="utf-8")
-        wait(lambda: body_has(prefix + "5"), "sixth consecutive cloud message", 90)
+            wait(lambda: body_has(prefix + str(index)), f"cloud message {index + 1} of 6", 90)
+            wait(lambda: loop_state(loop_file).get("turnsSeen", 0) > turns_before_guard + index,
+                 f"helper ingested cloud message {index + 1} of 6", 45)
         wait(lambda: loop_state(loop_file).get("agentChain") >= 6, "six-turn local loop state", 45)
         state = loop_state(loop_file)
         wait(lambda: body_has("已自动暂停发言") or body_has("已自动暂停发言"), "visible loop guard notice", 35)

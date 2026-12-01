@@ -141,7 +141,7 @@ return {
 
 def measure_create_drawer_mobile():
     return js(r"""(()=>{
-const drawer=document.querySelector('dialog.wb-create-drawer');
+const drawer=document.querySelector('dialog.wb-create-drawer .lg-sheet-panel') || document.querySelector('dialog.wb-create-drawer');
 if(!drawer) return {missing:true};
 const measure=(el)=>{const rect=el?.getBoundingClientRect(); return rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height,bottom:rect.bottom,top:rect.top,visible:Boolean(el.checkVisibility())}:null};
 const controls=[...drawer.querySelectorAll('button,input,select,summary')]
@@ -210,6 +210,7 @@ try:
             click_button("新建房间")
         wait(lambda: js("Boolean(document.querySelector('#wb-create-room-name'))"), "create-room drawer")
         wait(lambda: js("Boolean([...document.querySelectorAll('.wb-tpl-opt')].find(b=>b.textContent.includes('空白房间')))"), "blank-room template")
+        wait(lambda: js("""(()=>{const d=document.querySelector('dialog.wb-create-drawer .lg-sheet-panel')||document.querySelector('dialog.wb-create-drawer'),f=document.querySelector('.wb-create-drawer__foot');if(!d||!f)return false;return Math.abs(f.getBoundingClientRect().bottom-d.getBoundingClientRect().bottom)<1.5})()"""), "create-room drawer sheet settle", 15)
         drawer_metrics = measure_create_drawer_mobile()
         footer = drawer_metrics["footer"]
         drawer_rect = drawer_metrics["drawerRect"]
@@ -221,6 +222,7 @@ try:
             or abs(scroll_area.get("bottom", -999) - footer.get("top", 999)) > 1.5
             or not submit.get("visible") or submit.get("height", 0) < 43.5
         )
+        (proof / "02-mobile-create-drawer-metrics.json").write_text(json.dumps(drawer_metrics, ensure_ascii=False, indent=2) + "\n")
         if drawer_geometry_bad:
             raise RuntimeError("390px create-room drawer touch/sticky-footer invariant failed: " + json.dumps(drawer_metrics, ensure_ascii=False)[:1800])
         shot("02-mobile-create-drawer.png")

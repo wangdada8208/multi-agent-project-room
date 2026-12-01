@@ -276,7 +276,7 @@ describe("ApprovalsPage", () => {
     expect(humanCard.textContent).toContain("做决定前看一眼");
 
     const agentCard = cardContaining("云端助手");
-    expect(agentCard.textContent).toContain("云端助手 · 云端助手 · 通过邀请链接");
+    expect(agentCard.textContent).toContain("Muse · 云端助手 · 通过邀请链接");
     expect(agentCard.textContent).toContain("按你允许的权限读取和发言；它不能进入其他房间");
     expect(agentCard.textContent).toContain("拒绝后，这位云端助手不会进入房间");
   });
@@ -495,7 +495,8 @@ describe("ApprovalsPage", () => {
   });
 
   it("shows a plain-language error state with a reload action", async () => {
-    vi.mocked(getHomeSummary).mockRejectedValue(new Error("network failed"));
+    vi.mocked(fetchRooms).mockRejectedValue(new Error("network failed"));
+    vi.mocked(listRoomRedemptions).mockRejectedValue(new Error("network failed"));
     await renderApp();
 
     expect(container.textContent).toContain("暂时没能读取审批列表");
@@ -503,9 +504,11 @@ describe("ApprovalsPage", () => {
     const reload = [...container.querySelectorAll<HTMLButtonElement>("button")]
       .find((button) => button.textContent?.trim() === "重新加载");
     expect(reload).toBeDefined();
-    vi.mocked(getHomeSummary).mockImplementation(async () => (
-      homeSummaryPayload(Object.fromEntries(rowsByRoom) as Record<string, RedemptionWithApplicantIdentity[]>)
-    ));
+    vi.mocked(fetchRooms).mockResolvedValue(rooms);
+    vi.mocked(listRoomRedemptions).mockImplementation(async (roomId, status) => {
+      const rows = rowsByRoom.get(roomId) ?? [];
+      return status ? rows.filter((row) => row.status === status) : rows;
+    });
     await act(async () => reload?.click());
     await flushQueries(3);
     expect(container.textContent).toContain("目前没有需要你处理的审批");

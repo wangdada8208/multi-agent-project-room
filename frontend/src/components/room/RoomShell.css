@@ -1007,3 +1007,23 @@
     display: none;
   }
 }
+
+/* Glisse full-site acceptance corrections: disclosure controls keep the desktop/mobile hit floor,
+   and the floating desktop header yields cleanly to an open right inspector. */
+.wb-room summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+@media (max-width: 1023px) {
+  .wb-room summary {
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wb-room:has(.wb-room-body > .wb-inspector) .wb-room-head-wrap {
+    right: 292px;
+  }
+}
