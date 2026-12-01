@@ -170,6 +170,7 @@
 }
 
 .wb-discovered__head > div {
+  flex: 1;
   min-width: 0;
 }
 
@@ -231,7 +232,8 @@
   white-space: nowrap;
 }
 
-.wb-discovered__row .ui-button {
+.wb-discovered__row .ui-button,
+.wb-discovered__head > .ui-button {
   flex: none;
   min-height: 40px;
   white-space: nowrap;
@@ -247,8 +249,12 @@
   .wb-discovered__row {
     min-height: 56px;
   }
-  .wb-discovered__row .ui-button {
+  .wb-discovered__row .ui-button,
+  .wb-discovered__head > .ui-button {
     min-height: 44px;
+  }
+  .wb-discovered__head {
+    flex-wrap: wrap;
   }
 }
 
@@ -409,6 +415,23 @@
   white-space: nowrap;
 }
 
+.wb-local-discovery__advanced {
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 16px;
+}
+
+.wb-local-discovery__advanced summary {
+  min-height: 28px;
+  color: var(--text-2);
+}
+
+.wb-local-discovery__advanced p {
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+}
+
 .wb-local-assistant-scope[data-discovered-claude="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(1),
 .wb-local-assistant-scope[data-discovered-codex="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(2),
 .wb-local-assistant-scope[data-discovered-gemini="true"] .agent-prompt-setup:not(.agent-prompt-setup--mobile) .agent-prompt-setup__clients > .agent-prompt-setup__client:nth-of-type(3),
@@ -492,7 +515,12 @@
 
 @media (max-width: 390px) {
   .wb-local-discovery {
+    flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .wb-local-discovery .ui-button {
+    width: 100%;
   }
 
   .wb-local-discovery__copy strong,

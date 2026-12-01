@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createRoom, fetchRooms, getHomeSummary, type HomeSummaryRoom } from "../../lib/api";
 import type { Room } from "../../types/chat";
-import { useTargetRoom } from "./useTargetRoom";
+import { resolveTargetRoomSelection, useTargetRoom } from "./useTargetRoom";
 
 vi.mock("../../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../lib/api")>(),
@@ -135,4 +135,18 @@ it("falls back to the rooms list when home-summary is absent on an older Hub", a
   expect(latest?.rooms).toEqual([legacy]);
   expect(latest?.roomId).toBe("room-legacy");
   expect(latest?.roomsLoaded).toBe(true);
+});
+
+it("locks the target-room branch matrix: loading, empty, explicit selection, exactly-one auto-selection and multi-room choice", () => {
+  const one = [{ id: "room-one" }];
+  const many = [{ id: "room-one" }, { id: "room-two" }];
+
+  expect(resolveTargetRoomSelection({ requestedRoomId: "room-one", rooms: many, roomsLoaded: true }))
+    .toEqual({ kind: "selected", roomId: "room-one", automatic: false });
+  expect(resolveTargetRoomSelection({ rooms: many, roomsLoaded: false })).toEqual({ kind: "loading" });
+  expect(resolveTargetRoomSelection({ rooms: [], roomsLoaded: true })).toEqual({ kind: "empty" });
+  expect(resolveTargetRoomSelection({ rooms: one, roomsLoaded: true }))
+    .toEqual({ kind: "selected", roomId: "room-one", automatic: true });
+  expect(resolveTargetRoomSelection({ rooms: many, roomsLoaded: true })).toEqual({ kind: "needs-selection" });
+  expect(resolveTargetRoomSelection({ requestedRoomId: "missing", rooms: many, roomsLoaded: true })).toEqual({ kind: "needs-selection" });
 });

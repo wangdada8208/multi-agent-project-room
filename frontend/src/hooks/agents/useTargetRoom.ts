@@ -32,6 +32,34 @@ function homeSummaryRoomFrom(room: Room): HomeSummaryRoom {
   };
 }
 
+export type TargetRoomSelectionState =
+  | { kind: "loading" }
+  | { kind: "empty" }
+  | { kind: "selected"; roomId: string; automatic: boolean }
+  | { kind: "needs-selection" };
+
+/** 把“目标房间”收敛成一个状态机：只有一个房间才自动选；多个房间必须等人明确选择。 */
+export function resolveTargetRoomSelection({
+  fixedRoomId,
+  requestedRoomId,
+  rooms,
+  roomsLoaded,
+}: {
+  fixedRoomId?: string;
+  requestedRoomId?: string;
+  rooms: readonly Pick<Room, "id">[];
+  roomsLoaded: boolean;
+}): TargetRoomSelectionState {
+  if (fixedRoomId) return { kind: "selected", roomId: fixedRoomId, automatic: false };
+  if (!roomsLoaded) return { kind: "loading" };
+  if (rooms.length === 0) return { kind: "empty" };
+  if (requestedRoomId && rooms.some((room) => room.id === requestedRoomId)) {
+    return { kind: "selected", roomId: requestedRoomId, automatic: false };
+  }
+  if (rooms.length === 1) return { kind: "selected", roomId: rooms[0].id, automatic: true };
+  return { kind: "needs-selection" };
+}
+
 export function useTargetRoom({ fixedRoomId, selectedRoomId, onSelect }: {
   fixedRoomId?: string;
   selectedRoomId?: string;
@@ -55,7 +83,9 @@ export function useTargetRoom({ fixedRoomId, selectedRoomId, onSelect }: {
   });
   const rooms = useSummary && homeSummary ? roomsFromHomeSummary(homeSummary) : roomsQuery.data ?? [];
   const requested = selectedRoomId || localPick;
-  const roomId = fixedRoomId ?? (rooms.some((room) => room.id === requested) ? requested : rooms[0]?.id ?? "");
+  const roomsLoaded = Boolean(fixedRoomId || useSummary || roomsQuery.isSuccess);
+  const selection = resolveTargetRoomSelection({ fixedRoomId, requestedRoomId: requested, rooms, roomsLoaded });
+  const roomId = selection.kind === "selected" ? selection.roomId : "";
   function selectRoom(id: string) {
     setLocalPick(id);
     onSelect?.(id);
@@ -75,7 +105,6 @@ export function useTargetRoom({ fixedRoomId, selectedRoomId, onSelect }: {
       selectRoom(room.id);
     },
   });
-  const roomsLoaded = Boolean(fixedRoomId || useSummary || roomsQuery.isSuccess);
   const error = useLegacyRooms ? roomsQuery.error : useSummary ? null : homeSummaryQuery.error;
-  return { roomId, rooms, roomsLoaded, error, create, selectRoom };
+  return { roomId, rooms, roomsLoaded, selection, error, create, selectRoom };
 }
