@@ -41,9 +41,9 @@ export function SetupPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [stages, setStages] = useState<{ label: string; state: StepState }[]>([
-    { label: "解锁本机加密身份", state: "idle" },
-    { label: "创建端到端加密群", state: "idle" },
-    { label: "绑定加密群到房间", state: "idle" },
+    { label: "解锁这台设备的加密钥匙", state: "idle" },
+    { label: "创建加密聊天", state: "idle" },
+    { label: "把加密聊天接入房间", state: "idle" },
   ]);
 
   const clientRef = useRef<Client<any> | null>(null);
@@ -137,10 +137,10 @@ export function SetupPage() {
             <p>
               房间「{room.name}」
               {room.xmtp_group_id
-                ? "已经完成加密群绑定，可以直接进入房间。"
+                ? "已经完成加密设置，可以直接进入房间。"
                 : creatingVault
-                  ? "尚未启用加密群。请设置至少 10 位的本机加密口令，系统会在当前浏览器本地创建加密群并绑定。"
-                  : "尚未启用加密群。输入本机加密口令即可自动创建并绑定，完成后直接进入房间。"}
+                  ? "还没有开启加密聊天。请设置至少 10 位的本机口令；系统会在这台设备上完成加密设置。"
+                  : "还没有开启加密聊天。输入本机口令即可完成加密设置，并直接进入房间。"}
             </p>
 
             {room.xmtp_group_id ? (
@@ -172,7 +172,7 @@ export function SetupPage() {
                     autoFocus
                   />
                   <span className="wb-preview-box__help">
-                    口令与私钥仅保存在当前设备浏览器中，服务器无法读取。
+                    口令和加密钥匙只保存在当前浏览器，服务器看不到，也不能替你找回。
                   </span>
                 </div>
 
