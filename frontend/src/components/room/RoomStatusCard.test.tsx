@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { XMTP_BIND_ERROR_MESSAGE, XMTP_NETWORK_ERROR_MESSAGE } from "../../lib/xmtpLocalIdentity";
+import { XMTP_NETWORK_ERROR_MESSAGE } from "../../lib/xmtpLocalIdentity";
 import { RoomStatusCard } from "./RoomStatusCard";
 
 describe("RoomStatusCard encryption states", () => {
@@ -55,7 +55,7 @@ describe("RoomStatusCard encryption states", () => {
   it("shows retry enabling only after automatic binding fails", async () => {
     const onBind = vi.fn();
     renderCard({
-      view: { kind: "error", message: XMTP_BIND_ERROR_MESSAGE, reason: "bind" },
+      view: { kind: "error", message: "暂时无法开启端到端加密，请稍后重试。", reason: "bind" },
       onBind,
     });
 

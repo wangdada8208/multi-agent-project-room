@@ -63,11 +63,8 @@ export function usePairingCode() {
 
 export const PairingCodeContext = createContext<ReturnType<typeof usePairingCode> | null>(null);
 
-export function useLocalAgents({ roomId: effectiveRoomId, ownerXmtpAddress, onJoined, legacyMobile, hubOrigin }: {
+export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin }: {
   roomId: string;
-  ownerXmtpAddress?: string;
-  onJoined?: (seat: SeatViewLocal) => void;
-  legacyMobile: boolean;
   hubOrigin: string;
 }) {
   const isMobile = isMobileBrowser();
@@ -152,7 +149,7 @@ export function useLocalAgents({ roomId: effectiveRoomId, ownerXmtpAddress, onJo
   }, [isHelperReadyAndPaired]);
 
   const needPairingCode =
-    legacyMobile || (probe !== null && !isHelperReadyAndPaired) || expandAnotherComputer;
+    (probe !== null && !isHelperReadyAndPaired) || expandAnotherComputer;
 
   useEffect(() => {
     if (needPairingCode) {
@@ -174,7 +171,7 @@ export function useLocalAgents({ roomId: effectiveRoomId, ownerXmtpAddress, onJo
     }
   }
 
-  const myAddress = ownerXmtpAddress || unlockedAddress;
+  const myAddress = unlockedAddress;
 
   async function runJoin(agentKey: string, targetRoomId: string, address: string) {
     if (joinInFlight.current) return;
@@ -211,7 +208,6 @@ export function useLocalAgents({ roomId: effectiveRoomId, ownerXmtpAddress, onJo
         throw err;
       }
       setJoinedSeat(seat);
-      onJoined?.(seat);
       await refreshLocal();
     } catch (err) {
       setJoinError(formatConnectionError(err, "server", "加入失败，请重试"));

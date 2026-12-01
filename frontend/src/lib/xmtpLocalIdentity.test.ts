@@ -2,13 +2,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { recoverMessageAddress } from "viem";
 import {
-  clearUnlockedXmtpKey,
   createBrowserSigner,
   createLocalXmtpClientTask,
   decryptPrivateKey,
   encryptPrivateKey,
   hasUnlockedXmtpKey,
-  hubSafeIdentity,
   inboxAddress,
   setUnlockedXmtpKey,
   signXmtpMessage,
@@ -19,7 +17,6 @@ import {
   resetLocalXmtpIdentity,
   SESSION_UNLOCK_STORAGE_KEY,
   XmtpIdentityError,
-  unlockedXmtpAddress,
   LEGACY_STORAGE_KEY,
   storeEncryptedKey,
   unlockPrivateKey,
@@ -44,18 +41,6 @@ afterEach(() => {
 });
 
 describe("xmtpLocalIdentity", () => {
-  it("hub payload contains the address and not the private key", () => {
-    const key = "0x" + "ab".repeat(32);
-    const payload = hubSafeIdentity({
-      privateKey: key,
-      address: "0x1111111111111111111111111111111111111111",
-    });
-    expect(payload).toEqual({
-      address: "0x1111111111111111111111111111111111111111",
-    });
-    expect(JSON.stringify(payload)).not.toContain(key);
-  });
-
   it("creates and reloads an identity without persisting plaintext", async () => {
     const mem = new Map<string, string>();
     const storage = {
@@ -278,17 +263,15 @@ describe("signXmtpMessage (unlocked-session signing)", () => {
   const key = "0x" + "cd".repeat(32);
 
   it("throws a friendly error when the local identity is locked", async () => {
-    clearUnlockedXmtpKey();
+    lockXmtpIdentity();
     await expect(signXmtpMessage("MAPR 签名测试")).rejects.toThrow(/未解锁/);
     expect(hasUnlockedXmtpKey()).toBe(false);
-    expect(unlockedXmtpAddress()).toBeNull();
   });
 
   it("signs a verifiable EIP-191 message and derives the matching address", async () => {
     setUnlockedXmtpKey(key);
     try {
       expect(hasUnlockedXmtpKey()).toBe(true);
-      expect(unlockedXmtpAddress()).toBe(inboxAddress(key));
       const message = "MAPR bind-address\nnonce: abc";
       const signature = await signXmtpMessage(message);
       expect(signature).toMatch(/^0x[0-9a-fA-F]{130}$/);
@@ -298,14 +281,8 @@ describe("signXmtpMessage (unlocked-session signing)", () => {
       });
       expect(recovered.toLowerCase()).toBe(inboxAddress(key));
     } finally {
-      clearUnlockedXmtpKey();
+      lockXmtpIdentity();
     }
   });
 
-  it("clearUnlockedXmtpKey revokes signing without touching storage", async () => {
-    setUnlockedXmtpKey(key);
-    clearUnlockedXmtpKey();
-    await expect(signXmtpMessage("again")).rejects.toThrow(/未解锁/);
-    expect(unlockedXmtpAddress()).toBeNull();
-  });
 });

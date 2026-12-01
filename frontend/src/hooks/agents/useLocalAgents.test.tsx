@@ -38,7 +38,6 @@ let queryClient: QueryClient;
 function Harness() {
   const local = useLocalAgents({
     roomId: "room-42",
-    legacyMobile: false,
     hubOrigin: "https://example.test",
   });
   return <output>{local.probe?.state ?? "probing"}</output>;

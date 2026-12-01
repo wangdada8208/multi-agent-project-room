@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { AGENT_PRESETS, type CloudAgentPreset } from "../../../lib/agentPresets";
 import { apiUrl } from "../../../lib/api";
 import { apiJson } from "../../../lib/apiError";
-import { CloudAgentConnectPanel } from "../../CloudAgentConnectPanel";
+import { CloudConnectPanel } from "../../agents/CloudConnectPanel";
 import { CopyButton } from "../../CopyButton";
 import { PermissionsPanel, type PermissionsPanelProps } from "../../panels/PermissionsPanel";
 import { Button } from "../../ui/Button";
@@ -51,7 +51,7 @@ export function InviteTab({ permissions }: { permissions: PermissionsPanelProps 
           {cloud?.id === preset.id ? "收起" : "接入"}
         </Button> : <Link to={`${path}&agent=${preset.id}`}>接入</Link>}
       </div>)}
-      {cloud && <CloudAgentConnectPanel preset={cloud} compact roomId={roomId} roomName={room?.name} roomsLoaded
+      {cloud && <CloudConnectPanel preset={cloud} compact roomId={roomId} roomName={room?.name} roomsLoaded
         onRoomChange={() => {}} hubOrigin={apiUrl("").replace(/\/$/u, "") || window.location.origin} onClose={() => setCloud(null)} />}
     </section>
     <Link className="wb-add" to={path}><Laptop size={16} />接入电脑端助手</Link>

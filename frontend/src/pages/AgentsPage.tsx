@@ -20,8 +20,6 @@ import { isMobileBrowser, listDetectedAssistants } from "../lib/localHelper";
 import "../components/agents/Agents.css";
 import "./AgentsPage.css";
 
-export { AgentJoinSection, type AgentJoinSectionProps } from "../components/agents/AgentJoinSection";
-
 export function AgentsPage() {
   const pairing = usePairingCode();
   return (
@@ -43,7 +41,7 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
     ? (homeSummaryQuery.data?.room_summaries?.[target.roomId]?.pending_redemptions ?? []).filter((row) => row.kind === "agent").length
     : 0;
   const hubOrigin = new URL(apiUrl(""), window.location.href).origin;
-  const local = useLocalAgents({ roomId: target.roomId, hubOrigin, legacyMobile: false });
+  const local = useLocalAgents({ roomId: target.roomId, hubOrigin });
   const probe = local.probe;
   const paired = !phone && local.isHelperReadyAndPaired;
   const targetRoomName = target.rooms.find(({ id }) => id === target.roomId)?.name;

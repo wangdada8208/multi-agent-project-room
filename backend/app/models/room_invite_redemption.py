@@ -25,10 +25,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 
-REDEMPTION_KINDS = ("human", "agent")
-REDEMPTION_STATUSES = ("pending", "approved", "consumed", "denied", "expired", "revoked")
-
-
 class RoomInviteRedemption(Base):
     __tablename__ = "room_invite_redemptions"
     __table_args__ = (

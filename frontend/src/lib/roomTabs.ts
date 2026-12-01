@@ -15,10 +15,6 @@ export type RoomTabId =
  * 加密房间的文件正文不能落到 Hub：files 页签在端到端房间里隐藏。
  * 其余页签与传输通道无关，恒可见。
  */
-export function tabVisibleInRoom(tabId: RoomTabId, isEncrypted: boolean): boolean {
-  return !(isEncrypted && tabId === "files");
-}
-
 export function filterVisibleInRoom(filter: RoomTabId | "all", isEncrypted: boolean): boolean {
-  return filter === "all" || tabVisibleInRoom(filter, isEncrypted);
+  return filter === "all" || !(isEncrypted && filter === "files");
 }

@@ -137,19 +137,3 @@ export type RoomSocketEvent =
   | { type: "task_update"; task: RoomTaskPatch }
   | TaskProgressEvent
   | { type: "pong" };
-
-// ── 团队配置 ────────────────────────────────────────────
-
-export interface TeamRoleConfig {
-  name: string;
-  agent_name: string;
-  responsibilities: string[];
-  focus_areas: string[];
-  ignore_areas: string[];
-}
-
-export interface TeamConfig {
-  title: string;
-  roles: TeamRoleConfig[];
-  rules: string[];
-}

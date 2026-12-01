@@ -446,39 +446,3 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
     </div>
   );
 }
-
-const SHORTCUTS = [
-  { keys: "⌘ / Ctrl + K", description: "打开命令面板" },
-  { keys: "/", description: "聚焦房间搜索" },
-  { keys: "n", description: "新建房间" },
-  { keys: "Esc", description: "关闭当前弹层" },
-  { keys: "?", description: "打开快捷键帮助" },
-] as const;
-
-export function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => void }) {
-  if (!open) return null;
-  return (
-    <div className="command-palette-backdrop" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
-      <section className="shortcut-help" role="dialog" aria-modal="true" aria-labelledby="shortcut-help-title">
-        <header>
-          <div>
-            <h2 id="shortcut-help-title">快捷键</h2>
-            <p>手不离键盘，也能完成常用操作。</p>
-          </div>
-          <button type="button" aria-label="关闭快捷键帮助" onClick={onClose}><X size={16} strokeWidth={1.9} /></button>
-        </header>
-        <ul>
-          {SHORTCUTS.map((shortcut) => (
-            <li key={shortcut.keys}>
-              <kbd>{shortcut.keys}</kbd>
-              <span>{shortcut.description}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="shortcut-help__note">输入框聚焦时，单键 /、n、? 不会误触。</p>
-      </section>
-    </div>
-  );
-}

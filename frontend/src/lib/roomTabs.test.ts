@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tabVisibleInRoom, type RoomTabId } from "./roomTabs";
+import { filterVisibleInRoom, type RoomTabId } from "./roomTabs";
 
 const ALL_TABS: RoomTabId[] = [
   "members",
@@ -11,20 +11,21 @@ const ALL_TABS: RoomTabId[] = [
   "activity",
 ];
 
-describe("tabVisibleInRoom", () => {
-  it("hides the files tab in encrypted rooms", () => {
-    expect(tabVisibleInRoom("files", true)).toBe(false);
+describe("filterVisibleInRoom", () => {
+  it("hides the files filter in encrypted rooms", () => {
+    expect(filterVisibleInRoom("files", true)).toBe(false);
+    expect(filterVisibleInRoom("all", true)).toBe(true);
   });
 
-  it("keeps every tab in plaintext rooms", () => {
+  it("keeps every filter in plaintext rooms", () => {
     for (const tab of ALL_TABS) {
-      expect(tabVisibleInRoom(tab, false)).toBe(true);
+      expect(filterVisibleInRoom(tab, false)).toBe(true);
     }
   });
 
-  it("keeps non-file tabs in encrypted rooms", () => {
+  it("keeps non-file filters in encrypted rooms", () => {
     for (const tab of ALL_TABS.filter((t) => t !== "files")) {
-      expect(tabVisibleInRoom(tab, true)).toBe(true);
+      expect(filterVisibleInRoom(tab, true)).toBe(true);
     }
   });
 });

@@ -19,24 +19,10 @@ const seatStatus = { starting: "启动中", running: "运行中", crashed: "已�
 export interface LocalAgentSectionProps {
   roomId: string;
   hubOrigin: string;
-  ownerXmtpAddress?: string;
-  onJoined?: (seat: SeatViewLocal) => void;
-  legacyMobile?: boolean;
   onManage?: () => void;
 }
 
 export type LocalAgentsController = ReturnType<typeof useLocalAgents>;
-
-export function LocalAgentSection(props: LocalAgentSectionProps) {
-  const local = useLocalAgents({
-    roomId: props.roomId,
-    hubOrigin: props.hubOrigin,
-    ownerXmtpAddress: props.ownerXmtpAddress,
-    onJoined: props.onJoined,
-    legacyMobile: props.legacyMobile ?? false,
-  });
-  return <LocalAgentSectionView {...props} local={local} />;
-}
 
 export function LocalAgentSectionView({ roomId, hubOrigin, onManage, local }: LocalAgentSectionProps & {
   local: LocalAgentsController;
