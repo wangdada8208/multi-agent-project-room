@@ -77,11 +77,11 @@ export function homeAttentionItemStatus(item: AttentionItemVm): {
 
 export function homeAttentionItemCopy(item: AttentionItemVm): { title: string; detail?: string } {
   if (item.kind === "approval") {
-    return { title: item.title, detail: "通过邀请链接 · 等你拍板" };
+    return { title: item.title, detail: "通过邀请链接" };
   }
   if (item.kind === "blocked") {
     return {
-      title: item.title.replace(/卡住了\s*$/u, "等你拍板"),
+      title: item.title.replace(/卡住了\s*$/u, "需要你拍板"),
       detail: "它停下来了，需要你给个说法",
     };
   }

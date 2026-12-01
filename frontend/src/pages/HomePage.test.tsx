@@ -440,7 +440,7 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
 
     const queue = container.querySelector(".wb-attention");
     expect(queue?.textContent).toContain("林小满想进入「第一个房间」");
-    expect(queue?.textContent).toContain("「第一个房间」里的Muse等你拍板");
+    expect(queue?.textContent).toContain("「第一个房间」里的Muse需要你拍板");
     expect(queue?.textContent).toContain("等你拍板");
     expect(queue?.textContent).toContain("等你验收");
     expect(queue?.textContent).toContain("「第一个房间」里有 1 项等你验收");
@@ -926,7 +926,7 @@ describe("Wave 44B home snooze undo and recovery", () => {
   }
 
   function snoozeButton(): HTMLButtonElement | null {
-    return container.querySelector<HTMLButtonElement>('button[aria-label="「第一个房间」里的Muse等你拍板，稍后提醒"]');
+    return container.querySelector<HTMLButtonElement>('button[aria-label="「第一个房间」里的Muse需要你拍板，稍后提醒"]');
   }
 
   it("shows a bottom undo bar after snoozing and restores the reminder from it", async () => {
