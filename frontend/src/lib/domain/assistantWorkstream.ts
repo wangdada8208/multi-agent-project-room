@@ -54,12 +54,6 @@ export interface AssistantWorkstreamFeed {
 
 export type AssistantWorkstreamImportance = "needs_you" | "in_motion" | "resting";
 
-export interface AssistantWorkstreamGroups {
-  needsYou: AssistantWorkstream[];
-  inMotion: AssistantWorkstream[];
-  resting: AssistantWorkstream[];
-}
-
 export interface AssistantWorkstreamLaneView {
   seatId: string;
   seatName: string;
@@ -310,17 +304,6 @@ export function sortAssistantWorkstreams(rows: readonly AssistantWorkstream[]): 
     || updatedMs(right) - updatedMs(left)
     || left.seatName.localeCompare(right.seatName, "zh-CN")
     || left.seatId.localeCompare(right.seatId));
-}
-
-export function groupAssistantWorkstreams(rows: readonly AssistantWorkstream[]): AssistantWorkstreamGroups {
-  const groups: AssistantWorkstreamGroups = { needsYou: [], inMotion: [], resting: [] };
-  for (const row of sortAssistantWorkstreams(rows)) {
-    const importance = workstreamImportance(row.workState);
-    if (importance === "needs_you") groups.needsYou.push(row);
-    else if (importance === "in_motion") groups.inMotion.push(row);
-    else groups.resting.push(row);
-  }
-  return groups;
 }
 
 export function workstreamOverviewText(rows: readonly AssistantWorkstream[]): string {

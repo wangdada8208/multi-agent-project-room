@@ -5,11 +5,9 @@ import {
   ASSISTANT_WORKSTREAM_STATES,
   assistantWorkstreamLaneView,
   formatWorkstreamRelativeTime,
-  groupAssistantWorkstreams,
   parseAssistantWorkstreamFeed,
   rhythmStripLanes,
   sortAssistantWorkstreams,
-  workstreamImportance,
   workstreamOverviewText,
   type AssistantWorkstream,
 } from "./assistantWorkstream";
@@ -128,20 +126,6 @@ describe("assistantWorkstream plain-language model", () => {
     expect(sorted.map((row) => row.workState)).toEqual(["blocked", "review", "working", "idle"]);
     expect(rows.map((row) => row.seatId)).toEqual(before);
     expect(rhythmStripLanes(rows).map((row) => row.workState)).toEqual(["blocked", "review", "working"]);
-  });
-
-  it("groups rows into needs-you, moving and resting buckets", () => {
-    const groups = groupAssistantWorkstreams([
-      lane({ seatId: "seat-1", workState: "idle", phaseCode: "idle" }),
-      lane({ seatId: "seat-2", workState: "working" }),
-      lane({ seatId: "seat-3", workState: "review", phaseCode: "awaiting_review" }),
-      lane({ seatId: "seat-4", workState: "blocked", phaseCode: "blocked_input", blockerHint: "缺一句范围" }),
-    ]);
-
-    expect(groups.needsYou.map((row) => row.workState)).toEqual(["blocked", "review"]);
-    expect(groups.inMotion).toHaveLength(1);
-    expect(groups.resting).toHaveLength(1);
-    expect(workstreamImportance("working")).toBe("in_motion");
   });
 
   it("turns every machine phase into short plain Chinese and explains a blocked lane", () => {

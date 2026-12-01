@@ -725,8 +725,7 @@ a:hover {
 
 
 
-.trust-badge,
-.tier-badge {
+.trust-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -739,20 +738,6 @@ a:hover {
   border: 1px solid var(--border-2);
   background: var(--bg-subtle);
   color: var(--text-2);
-}
-
-.trust-badge--local-cli,
-.tier-badge--local-cli {
-  color: var(--actor-local);
-  background: var(--actor-local-bg);
-  border-color: var(--actor-local-border);
-}
-
-.trust-badge--cloud-api,
-.tier-badge--cloud-api {
-  color: var(--actor-cloud);
-  background: var(--actor-cloud-bg);
-  border-color: var(--actor-cloud-border);
 }
 
 .task-card {
