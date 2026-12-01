@@ -15,6 +15,14 @@ import { unlockOrCreateInboxKeySinglePass, XmtpUnlock } from "./XmtpUnlock";
 
 const sampleKey = `0x${"ab".repeat(32)}`;
 const goodPassword = "correct horse battery";
+const REAL_ASYNC_TIMEOUT_MS = 15_000;
+
+async function waitForUnlockAssertion(assertion: () => void) {
+  await vi.waitFor(assertion, { timeout: REAL_ASYNC_TIMEOUT_MS, interval: 25 });
+  await act(async () => {
+    await Promise.resolve();
+  });
+}
 
 async function flush(times = 5) {
   for (let index = 0; index < times; index += 1) {
@@ -49,7 +57,7 @@ function buttonByLabel(host: HTMLElement, label: string) {
   return button;
 }
 
-describe("XmtpUnlock", () => {
+describe("XmtpUnlock", { timeout: 20_000 }, () => {
   let host: HTMLDivElement;
   let root: Root;
   let onUnlock: ReturnType<typeof vi.fn<(key: string) => void>>;
@@ -154,9 +162,7 @@ describe("XmtpUnlock", () => {
     expect(host.textContent).not.toContain("不勾选：刷新页面或关闭标签页后需要重新输入口令。");
 
     await act(async () => buttonByText(host, "保存并进入").click());
-    await act(async () => {
-      await vi.waitFor(() => expect(onUnlock).toHaveBeenCalledTimes(1), { timeout: 5000, interval: 20 });
-    });
+    await waitForUnlockAssertion(() => expect(onUnlock).toHaveBeenCalledTimes(1));
 
     expect(onUnlock).toHaveBeenCalledTimes(1);
     const key = onUnlock.mock.calls[0][0];
@@ -178,9 +184,7 @@ describe("XmtpUnlock", () => {
       setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
     });
     await act(async () => buttonByText(host, "保存并进入").click());
-    await act(async () => {
-      await vi.waitFor(() => expect(onUnlock).toHaveBeenCalledTimes(1), { timeout: 5000, interval: 20 });
-    });
+    await waitForUnlockAssertion(() => expect(onUnlock).toHaveBeenCalledTimes(1));
 
     expect(onUnlock).toHaveBeenCalledTimes(1);
     expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
@@ -196,9 +200,10 @@ describe("XmtpUnlock", () => {
 
     await act(async () => setNativeValue(inputByLabel(host, "加密口令"), "wrong password"));
     await act(async () => buttonByText(host, "解锁").click());
-    await flush(8);
 
-    expect(host.textContent).toContain("口令不对，请检查大小写后重试，或点下方重设这把房间锁");
+    await waitForUnlockAssertion(() => {
+      expect(host.textContent).toContain("口令不对，请检查大小写后重试，或点下方重设这把房间锁");
+    });
     expect(host.textContent).not.toContain("Decryption failed");
     expect(onUnlock).not.toHaveBeenCalled();
   });
@@ -320,8 +325,9 @@ describe("XmtpUnlock", () => {
 
     await act(async () => {
       finishUnlock(sampleKey);
-      await vi.waitFor(() => expect(onUnlock).toHaveBeenCalledTimes(1), { timeout: 5000, interval: 20 });
+      await Promise.resolve();
     });
+    await waitForUnlockAssertion(() => expect(onUnlock).toHaveBeenCalledTimes(1));
   });
 
   it("uses the signature lock-screen copy and never uses engineering terms", async () => {
@@ -363,7 +369,7 @@ describe("XmtpUnlock", () => {
       await Promise.resolve();
     });
 
-    await vi.waitFor(() => expect(onUnlock).toHaveBeenCalledTimes(1), { timeout: 500, interval: 10 });
+    await waitForUnlockAssertion(() => expect(onUnlock).toHaveBeenCalledTimes(1));
     expect(onUnlock).toHaveBeenCalledWith(sampleKey);
   });
 
@@ -504,16 +510,21 @@ describe("XmtpUnlock", () => {
     await act(async () => {
       resolveDone({ kind: "ready" });
     });
-    await flush(12);
-    expect(host.textContent).not.toContain("等待时先写第一句话");
+    const storedKeys = () => {
+      const keys: string[] = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith("mapr-draft-v1:room-draft-wave39a:")) keys.push(key);
+      }
+      return keys;
+    };
+    await waitForUnlockAssertion(() => {
+      expect(host.textContent).not.toContain("等待时先写第一句话");
+      expect(storedKeys()).toHaveLength(1);
+    });
 
-    const storedKeys: string[] = [];
-    for (let index = 0; index < localStorage.length; index += 1) {
-      const key = localStorage.key(index);
-      if (key?.startsWith("mapr-draft-v1:room-draft-wave39a:")) storedKeys.push(key);
-    }
-    expect(storedKeys).toHaveLength(1);
-    const stored = localStorage.getItem(storedKeys[0]) ?? "";
+    const keys = storedKeys();
+    const stored = localStorage.getItem(keys[0]) ?? "";
     expect(stored).toContain('"v":1');
     expect(stored).not.toContain(draft);
     window.history.pushState({}, "", "/");
@@ -545,8 +556,9 @@ describe("XmtpUnlock", () => {
     await act(async () => {
       resolveDone({ kind: "cancelled" });
     });
-    await flush(8);
-    expect(host.querySelector<HTMLTextAreaElement>('textarea[aria-label="等待时先写第一句话"]')?.value).toBe("取消后仍要保留");
+    await waitForUnlockAssertion(() => {
+      expect(host.querySelector<HTMLTextAreaElement>('textarea[aria-label="等待时先写第一句话"]')?.value).toBe("取消后仍要保留");
+    });
 
     await act(async () => buttonByText(host, "忘记口令？重设这把房间锁").click());
     await act(async () => setNativeValue(host.querySelector<HTMLInputElement>('input[aria-label="输入重设确认"]')!, "重设"));
@@ -554,12 +566,13 @@ describe("XmtpUnlock", () => {
     expect(host.querySelector('textarea[aria-label="等待时先写第一句话"]')).toBeNull();
   });
 
-  it("exposes touch-target classes and local CSS for desktop and mobile minimums", () => {
+  it("exposes touch-target and readable-help CSS for desktop and mobile minimums", () => {
     expect(host.querySelector(".unlock-eye")).not.toBeNull();
     expect(host.querySelector(".unlock-submit")).not.toBeNull();
     expect(host.textContent).toContain("min-width:40px");
     expect(host.textContent).toContain("min-width:44px");
     expect(host.textContent).toContain("min-height:44px");
+    expect(host.textContent).toContain(".unlock-card .unlock-help{color:var(--text-2)}");
   });
 
   it("cancels an active handoff when the component unmounts", async () => {

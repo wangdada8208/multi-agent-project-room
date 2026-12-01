@@ -321,7 +321,7 @@ async def test_workstream_get_sql_is_constant_for_1_and_12_seats(client, db):
     assert resp.status_code == 200, resp.text
     assert resp.json()["count"] == 12
     assert len(small) == len(large), (len(small), len(large), small, large)
-    assert len(small) <= 8
+    assert len(small) == 3
     print(f"WORKSTREAM_SQL_COUNTS small={len(small)} large={len(large)}")
 
 
