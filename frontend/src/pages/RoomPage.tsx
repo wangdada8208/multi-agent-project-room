@@ -425,7 +425,7 @@ export function RoomPage() {
           onNotify={() => void workspace.toggleNotifications().catch(() => toast("无法更新通知设置。", "danger"))}
           onInvite={() => openFocus("invite")} onMembers={() => openFocus("members")}
           onInspector={() => showInspector ? closeInspector() : openPeek()} />
-        <InspectorStatusPill text={statusText} onOpen={openPeek} />
+        <InspectorStatusPill text={statusView ? null : statusText} onOpen={openPeek} />
       </div>}
       banner={(!checklistLocked || checklist.state === "locked")
         ? <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel={user?.display_name || user?.username || "我"} focusSignal={checklistFocusSignal} />
