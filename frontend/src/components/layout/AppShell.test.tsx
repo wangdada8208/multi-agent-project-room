@@ -490,6 +490,14 @@ describe("visual accessibility CSS guards", () => {
     }
   });
 
+  it("keeps unopened Glisse warm-up overlays isolated across the shell", async () => {
+    const appShell = await cssSource("./AppShell.css");
+    const agents = await cssSource("../agents/Agents.css");
+    expect(appShell).toMatch(/:is\(\.lg-sheet, \.lg-dialog\)\[data-ahead\]:not\(\[open\]\)\s*\{[^}]*display:\s*none !important/);
+    expect(appShell).not.toContain("wb-agents-disable-glass-ahead");
+    expect(agents).not.toContain("wb-agents-disable-glass-ahead");
+  });
+
   it("keeps desktop rail controls at least 40px tall", async () => {
     const appShell = await cssSource("./AppShell.css");
     expect(appShell).toMatch(/\.app-rail nav a \{[^}]*min-height:\s*40px/);

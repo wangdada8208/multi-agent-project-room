@@ -8,6 +8,9 @@
 .app-shell a { text-decoration: none; }
 .app-shell :focus-visible:not(.lg-input input):not(.lg-button):not(.lg-tab):not(.lg-switch) { outline: none; box-shadow: var(--focus-ring); }
 .app-shell__main { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
+:is(.lg-sheet, .lg-dialog)[data-ahead]:not([open]) {
+  display: none !important;
+}
 .app-rail {
   position: relative;
   width: var(--rail-w);

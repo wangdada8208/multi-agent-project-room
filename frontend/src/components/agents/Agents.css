@@ -346,7 +346,3 @@
     min-height: 44px;
   }
 }
-
-.wb-agents-disable-glass-ahead :is(.lg-sheet, .lg-dialog)[data-ahead]:not([open]) {
-  display: none !important;
-}
