@@ -684,10 +684,10 @@
   align-items: center;
   min-height: 22px;
   padding: 1px 7px;
-  border: 1px solid var(--warn-border);
+  border: 1px solid color-mix(in srgb, var(--actor-human-fg) 28%, transparent);
   border-radius: var(--r-full);
-  color: var(--warn);
-  background: var(--warn-bg);
+  color: var(--actor-human-fg);
+  background: var(--actor-human-bg);
   font-size: 11px;
   font-weight: var(--fw-semibold);
   line-height: 15px;
