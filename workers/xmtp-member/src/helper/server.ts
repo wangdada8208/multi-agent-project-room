@@ -26,7 +26,7 @@ export const HELPER_BIND = "127.0.0.1";
  * | GET  /api/hello             | public-read   | {app:"mapr-helper", version, paired, hub_origin, owner_display_name} |
  * | GET  /api/agents            | owner-read    | LocalAgent[] |
  * | GET  /api/detected-assistants | owner-read  | {detected_assistants, detected_count}（无路径） |
- * | GET  /api/discover          | owner-read    | {assistants, checkedAt}（固定白名单，无路径） |
+ * | GET  /api/discover          | owner-read    | {assistants, checkedAt}（固定白名单，无路径；3 秒缓存，fresh=1 强刷） |
  * | GET  /api/rooms             | owner-read    | 代理 Hub 的 listRooms |
  * | GET  /api/seats             | owner-read    | SeatView[] |
  * | POST /api/pair              | owner-write   | {code} → 与 Hub 配对，写 helper.json |
@@ -188,6 +188,7 @@ function messageOf(err: unknown): string {
 }
 
 const MAX_BODY = 16 * 1024;
+const DISCOVER_CACHE_TTL_MS = 3_000;
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -258,6 +259,27 @@ function classifySeatWrite(body: unknown): RequestClass {
 }
 
 export function createHelperServer(deps: HelperServerDeps): http.Server {
+  let cachedDiscover: { expiresAtMs: number; report: AssistantDiscoveryReport } | null = null;
+  let discoverInFlight: Promise<AssistantDiscoveryReport> | null = null;
+
+  const readDiscoverReport = async (fresh: boolean): Promise<AssistantDiscoveryReport> => {
+    if (!fresh && cachedDiscover && Date.now() < cachedDiscover.expiresAtMs) {
+      return cachedDiscover.report;
+    }
+    if (discoverInFlight) return discoverInFlight;
+    const work = (async () =>
+      sanitizeAssistantDiscoveryReport(await deps.discoverAssistants(), new Date().toISOString())
+    )();
+    discoverInFlight = work;
+    try {
+      const report = await work;
+      cachedDiscover = { expiresAtMs: Date.now() + DISCOVER_CACHE_TTL_MS, report };
+      return report;
+    } finally {
+      if (discoverInFlight === work) discoverInFlight = null;
+    }
+  };
+
   return http.createServer(async (req, res) => {
     const host = first(req.headers.host);
     const origin = first(req.headers.origin);
@@ -376,11 +398,12 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
       if (method === "GET" && url.pathname === "/api/discover") {
         let report: AssistantDiscoveryReport;
         try {
-          report = await deps.discoverAssistants();
+          const fresh = url.searchParams.get("fresh") === "1" || url.searchParams.get("refresh") === "1";
+          report = await readDiscoverReport(fresh);
         } catch {
           throw new HelperHttpError(500, "discover_failed");
         }
-        send(200, sanitizeAssistantDiscoveryReport(report, new Date().toISOString()));
+        send(200, report);
         return;
       }
       if (method === "GET" && url.pathname === "/api/rooms") {
