@@ -16,12 +16,17 @@ export function TargetRoomPicker({ target }: { target: Target }) {
       <Select
         aria-label="目标房间"
         size="lg"
-        value={target.roomId}
-        onValueChange={target.selectRoom}
+        value={target.roomId || "choose-room"}
+        onValueChange={(id) => {
+          if (id !== "choose-room") target.selectRoom(id);
+        }}
         disabled={!target.rooms.length}
         items={target.rooms.length
-          ? target.rooms.map((room) => ({ value: room.id, label: room.name }))
-          : [{ value: "", label: target.roomsLoaded ? "暂无房间" : "正在读取房间…" }]}
+          ? [
+              ...(target.selection.kind === "needs-selection" ? [{ value: "choose-room", label: "请选择房间" }] : []),
+              ...target.rooms.map((room) => ({ value: room.id, label: room.name })),
+            ]
+          : [{ value: "choose-room", label: target.roomsLoaded ? "暂无房间" : "正在读取房间…" }]}
       />
     </span>
   </label>;
