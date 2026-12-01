@@ -10,9 +10,10 @@ import "./AssistantWorkstream.css";
 
 const MAX_VISIBLE_LANES = 3;
 
-export function AssistantWorkstream({ lanes, onOpenLane, nowMs }: {
+export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs }: {
   lanes: readonly AssistantWorkstreamRow[];
   onOpenLane: (lane: AssistantWorkstreamRow) => void;
+  onAskLane?: (lane: AssistantWorkstreamRow) => void;
   nowMs?: number;
 }) {
   const activeLanes = rhythmStripLanes(lanes);
@@ -31,19 +32,21 @@ export function AssistantWorkstream({ lanes, onOpenLane, nowMs }: {
         {visible.map((lane) => {
           const view = assistantWorkstreamLaneView(lane, nowMs);
           const directive = view.blockedHelpText ?? `下一步：${view.nextStepText}`;
+          const canAsk = lane.workState === "blocked" || lane.workState === "working";
+          const ctaLabel = canAsk ? "去问一句" : view.ctaLabel;
           const ariaLabel = [
             `${view.seatName}，${view.stateLabel}`,
             `正在做：${view.currentActionText}`,
             directive,
             view.relativeUpdatedAt,
             view.collapsedText,
-            view.ctaLabel,
+            ctaLabel,
           ].filter(Boolean).join("，");
           return <button key={lane.seatId} type="button"
             className={`wb-assistant-workstream__lane wb-assistant-workstream__lane--${lane.workState}`}
             data-state={lane.workState} data-importance={view.importance}
             aria-label={ariaLabel}
-            onClick={() => onOpenLane(lane)}>
+            onClick={() => canAsk && onAskLane ? onAskLane(lane) : onOpenLane(lane)}>
             <span className="wb-assistant-workstream__topline">
               <span className="wb-assistant-workstream__mark" aria-hidden="true" />
               <strong className="wb-assistant-workstream__name">{view.seatName}</strong>
@@ -55,7 +58,7 @@ export function AssistantWorkstream({ lanes, onOpenLane, nowMs }: {
             <span className="wb-assistant-workstream__nextline">
               <span className="wb-assistant-workstream__directive">{directive}</span>
               {view.collapsedText && <span className="wb-assistant-workstream__collapsed">{view.collapsedText}</span>}
-              <span className="wb-assistant-workstream__cta">{view.ctaLabel} ›</span>
+              <span className="wb-assistant-workstream__cta">{ctaLabel} ›</span>
             </span>
           </button>;
         })}

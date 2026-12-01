@@ -176,20 +176,38 @@
   border: 0;
 }
 
-.composer-command-menu {
+.composer-command-menu-shell {
   position: absolute;
   left: 0;
   bottom: calc(100% + 8px);
   z-index: var(--z-popover);
   width: min(360px, 100%);
+  border-radius: 18px;
+  color: var(--text-1);
+}
+
+/* The composer glass layering rule makes every direct child positioned;
+   keep the menu itself absolutely anchored instead of letting it become a
+   mobile flex item. */
+.wb-composer > .composer-command-menu-shell.composer-command-menu-shell {
+  position: absolute;
+}
+
+.composer-command-menu-shell__glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.composer-command-menu {
+  position: relative;
+  z-index: 1;
   max-height: min(360px, 52dvh);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 6px;
-  border: 1px solid var(--border-1);
-  border-radius: 14px;
-  background: var(--bg-raised);
-  box-shadow: var(--sh-pop);
+  border-radius: inherit;
   color: var(--text-1);
 }
 
@@ -200,7 +218,7 @@
   width: 100%;
   min-height: 52px;
   padding: 6px 10px;
-  border-radius: 10px;
+  border-radius: 12px;
   text-align: left;
   color: var(--text-1);
   cursor: pointer;
@@ -304,7 +322,7 @@
     margin: -4px;
   }
 
-  .composer-command-menu {
+  .composer-command-menu-shell {
     right: 0;
     bottom: calc(100% + 6px);
     width: auto;

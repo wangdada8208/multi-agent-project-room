@@ -5,6 +5,8 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AssistantStatusRow } from "../../lib/domain/streamItems";
 import { AssistantStatusStrip } from "./AssistantStatusStrip";
+import { ROOM_COMPOSER_WRITE_EVENT } from "./roomComposerWrite";
+import { ROOM_CHECKLIST_FOCUS_EVENT } from "./roomChecklistFocus";
 
 function row(seatId: string, label: string, workState: AssistantStatusRow["workState"]): AssistantStatusRow {
   return { seatId, label, workState, updatedAt: null };
@@ -243,14 +245,26 @@ describe("AssistantStatusStrip", () => {
       expect(text).toContain("下一步：验收「首页验收」");
       expect(text).toContain("已合并 4 条同类进度");
 
+      const composerWrites: Array<{ roomId?: string; text?: string }> = [];
+      const checklistFocuses: Array<{ roomId?: string; itemId?: string }> = [];
+      const onComposerWrite = (event: Event) => composerWrites.push((event as CustomEvent).detail);
+      const onChecklistFocus = (event: Event) => checklistFocuses.push((event as CustomEvent).detail);
+      window.addEventListener(ROOM_COMPOSER_WRITE_EVENT, onComposerWrite);
+      window.addEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onChecklistFocus);
+
       const laneButtons = [...host.querySelectorAll<HTMLButtonElement>(".wb-assistant-workstream__lane")];
       act(() => laneButtons[0]?.click());
-      expect(onSelect).toHaveBeenCalledWith(blocked);
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(composerWrites).toEqual([{ roomId: "room-1", text: "@小林 " }]);
 
       const review = row("b", "Muse", "needs_review");
       act(() => laneButtons[1]?.click());
+      await flush(2);
       expect(onSelect).toHaveBeenLastCalledWith(review);
-      expect(onSelect.mock.calls[1]?.[0]?.workState).toBe("needs_review");
+      expect(onSelect.mock.calls[0]?.[0]?.workState).toBe("needs_review");
+      expect(checklistFocuses).toEqual([{ roomId: "room-1", itemId: "item-1" }]);
+      window.removeEventListener(ROOM_COMPOSER_WRITE_EVENT, onComposerWrite);
+      window.removeEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onChecklistFocus);
     } finally {
       act(() => root.unmount());
       host.remove();

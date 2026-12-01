@@ -13,16 +13,15 @@ import {
 import { filterMentionCandidates, parseMentionQuery, type MentionCandidate } from "../../lib/domain/mentions";
 import {
   extractComposerCommand,
-  filterComposerCommandActions,
   isStandaloneComposerCommand,
   parseComposerActionQuery,
   removeComposerCommandLine,
   serializeComposerSubmission,
-  type ComposerCommandAction,
   type ComposerCommandMatch,
   type ComposerIntent,
   type RecipientRef,
 } from "../../lib/domain/composerCommands";
+import { filterComposerMenuActions, type ComposerMenuAction } from "./composerMenuActions";
 import { MentionPicker, mentionOptionId, recipientRefFromMentionCandidate } from "./MentionPicker";
 import { ComposerCommandMenu, composerCommandOptionId } from "./ComposerCommandMenu";
 import { ComposerAttachmentDock, type PreparedEncryptedAttachment } from "./ComposerAttachmentDock";
@@ -33,7 +32,7 @@ import type { AttachmentChecklistDraft } from "../../lib/domain/attachmentReview
 import type { CodeChangeRequestContext } from "./CodeChangeReview";
 import { serializeEncryptedAttachmentMessage, XmtpAttachmentMessageError } from "../../lib/xmtp/attachmentMessages";
 import { ROOM_COMPOSER_WRITE_EVENT } from "./roomComposerWrite";
-import { focusRoomChecklistItem } from "./roomChecklistFocus";
+import { focusRoomChecklistItem, openRoomChecklist } from "./roomChecklistFocus";
 import "./Composer.css";
 
 export interface ReplyTargetInfo {
@@ -118,6 +117,7 @@ export function Composer({
   const [sending, setSending] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const attachmentTriggerRef = useRef<HTMLButtonElement | null>(null);
   const draftReadyRef = useRef(false);
   const draftEpochRef = useRef(0);
   const sendInFlight = useRef(false);
@@ -162,7 +162,7 @@ export function Composer({
   const hasPicker = matches.length > 0 && !disabled;
 
   const actionQuery = commandDismissed ? null : parseComposerActionQuery(text, cursor);
-  const commandMatches = actionQuery ? filterComposerCommandActions(actionQuery.query) : [];
+  const commandMatches = actionQuery ? filterComposerMenuActions(actionQuery.query, intent) : [];
   const activeCommand = commandMatches[commandActiveIndex % (commandMatches.length || 1)];
   const hasCommandMenu = Boolean(actionQuery && commandMatches.length > 0 && !disabled);
 
@@ -392,24 +392,38 @@ export function Composer({
       .finally(() => { sendInFlight.current = false; setSending(false); });
   };
 
-  const chooseCommand = (action: ComposerCommandAction) => {
+  const chooseCommand = (action: ComposerMenuAction) => {
     if (!actionQuery) return;
+    const queryStart = actionQuery.start;
+    const queryEnd = actionQuery.end;
+
+    if (action.id === "open-checklist") {
+      cleanupCommandInput({ original: text, start: queryStart, end: queryEnd });
+      if (roomKey) openRoomChecklist(roomKey);
+      return;
+    }
+    if (action.id === "attachment") {
+      cleanupCommandInput({ original: text, start: queryStart, end: queryEnd });
+      attachmentTriggerRef.current?.click();
+      return;
+    }
+
     const replacement = action.insertText;
-    const replaced = text.slice(0, actionQuery.start) + replacement + text.slice(actionQuery.end);
-    const caret = actionQuery.start + replacement.length;
+    const replaced = text.slice(0, queryStart) + replacement + text.slice(queryEnd);
+    const caret = queryStart + replacement.length;
     updateText(replaced, caret);
     setCommandDismissed(true);
     focusAt(caret);
     if (action.id === "checklist" || action.id === "search") return;
 
-    const end = actionQuery.start + replacement.length;
-    const cleanup = () => cleanupCommandInput({ original: replaced, start: actionQuery.start, end });
+    const end = queryStart + replacement.length;
+    const cleanup = () => cleanupCommandInput({ original: replaced, start: queryStart, end });
     if (action.id === "handoff") {
-      setIntent("handoff");
+      setIntent((current) => current === "handoff" ? "chat" : "handoff");
       cleanup();
       return;
     }
-    const standalone = !replaced.slice(0, actionQuery.start).trim() && !replaced.slice(end).trim();
+    const standalone = !replaced.slice(0, queryStart).trim() && !replaced.slice(end).trim();
     runLocalCommand({ commandText: replacement, clearDraft: standalone, cleanup });
   };
 
@@ -428,7 +442,7 @@ export function Composer({
         match: commandMatch,
       });
       if (commandMatch.command.type === "intent.handoff") {
-        setIntent("handoff");
+        setIntent((current) => current === "handoff" ? "chat" : "handoff");
         cleanup();
         return;
       }
@@ -704,7 +718,7 @@ export function Composer({
           disabled={disabled}
         />
         <div className="wb-composer__bar">
-          <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled || !encrypted} onReady={attachmentReady} />
+          <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled || !encrypted} onReady={attachmentReady} triggerRef={attachmentTriggerRef} />
           <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
           <div className="composer-intent" role="group" aria-label="选择发送方式">
             <button type="button" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>

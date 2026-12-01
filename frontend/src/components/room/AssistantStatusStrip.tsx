@@ -13,6 +13,9 @@ import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { rhythmStripLanes, type AssistantWorkstream as WorkstreamLane } from "../../lib/domain/assistantWorkstream";
 import { useRoomWorkstreams } from "../../hooks/room/useRoomWorkstreams";
 import { AssistantWorkstream } from "./AssistantWorkstream";
+import { writeToRoomComposer } from "./roomComposerWrite";
+import { focusRoomChecklistItem } from "./roomChecklistFocus";
+import { focusRoomEncryptedAttachment } from "./roomAttachmentFocus";
 import "./AssistantStatusStrip.css";
 
 type RenderedMessageSnapshot = Pick<DisplayMessage,
@@ -170,11 +173,24 @@ export function AssistantStatusStrip({ rows, onSelect }: {
 }) {
   const activity = useAssistantActivityRows(rows);
   const access = useWorkstreamAccess();
-  const workstreams = useRoomWorkstreams(roomIdFromLocation(), access.levelOneOpen || access.unlocked);
+  const roomId = roomIdFromLocation();
+  const workstreams = useRoomWorkstreams(roomId, access.levelOneOpen || access.unlocked);
   const lanes = rhythmStripLanes(workstreams.workstreams);
 
   if (lanes.length > 0) {
-    return <AssistantWorkstream lanes={lanes} onOpenLane={(lane) => onSelect(statusRowForLane(lane, activity.rows))} />;
+    const openLane = (lane: WorkstreamLane) => {
+      onSelect(statusRowForLane(lane, activity.rows));
+      if (!roomId || lane.workState !== "review" || !lane.artifactRef) return;
+      const artifact = lane.artifactRef;
+      window.setTimeout(() => {
+        if (artifact.kind === "checklist_item") focusRoomChecklistItem(roomId, artifact.id);
+        else if (artifact.kind === "encrypted_attachment") focusRoomEncryptedAttachment(roomId, artifact.id);
+      }, 0);
+    };
+    const askLane = (lane: WorkstreamLane) => {
+      if (roomId) writeToRoomComposer(roomId, `@${lane.seatName} `);
+    };
+    return <AssistantWorkstream lanes={lanes} onOpenLane={openLane} onAskLane={askLane} />;
   }
   if (activity.rows.length === 0) return null;
   const visible = activity.rows.slice(0, 2);
