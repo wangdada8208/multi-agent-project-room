@@ -28,7 +28,7 @@ from typing import List, Literal, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -1025,6 +1025,49 @@ async def agent_register_status(
 
 
 # ── owner approval queue ──
+
+@router.get("/api/v1/approvals")
+async def list_global_pending_approvals(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """List pending invite redemptions across rooms owned by the current user."""
+    rows = (await db.execute(
+        select(RoomInviteRedemption, Room, User.display_name, User.username)
+        .select_from(RoomInviteRedemption)
+        .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
+        .join(Room, RoomInvite.room_id == Room.id)
+        .join(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == current_user.id,
+                RoomPermission.role == "owner",
+            ),
+        )
+        .outerjoin(User, RoomInviteRedemption.redeemer_user_id == User.id)
+        .where(
+            RoomInviteRedemption.status == "pending",
+            Room.is_active == True,  # noqa: E712
+        )
+        .order_by(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id)
+    )).all()
+
+    rooms_by_id: dict[str, dict] = {}
+    redemptions = []
+    for redemption, room, display_name, username in rows:
+        item = redemption.to_dict()
+        item["room_id"] = room.id
+        item["redeemer_display_name"] = display_name
+        item["redeemer_username"] = username
+        redemptions.append(item)
+        rooms_by_id.setdefault(room.id, room.to_dict())
+    return {
+        "rooms": list(rooms_by_id.values()),
+        "redemptions": redemptions,
+        "count": len(redemptions),
+    }
+
 
 async def _redemptions_with_redeemer_identity(
     db: AsyncSession,

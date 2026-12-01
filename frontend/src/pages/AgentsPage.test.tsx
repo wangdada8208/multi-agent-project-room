@@ -24,6 +24,12 @@ import {
   type RedemptionView,
 } from "../lib/localHelper";
 import { createRoom, fetchRooms, getHomeSummary, type HomeSummaryResponse } from "../lib/api";
+import {
+  fetchLocalAssistantDiscovery,
+  LOCAL_ASSISTANT_DISCOVERY_IDS,
+  type LocalAssistantDiscoveryId,
+  type LocalAssistantDiscoveryReport,
+} from "../components/agents/localAssistantDiscovery";
 import { useAuthStore } from "../stores/authStore";
 import type { Room } from "../types/chat";
 import indexHtml from "../../index.html?raw";
@@ -45,6 +51,10 @@ vi.mock("../lib/localHelper", async (importOriginal) => ({
   listRoomSeats: vi.fn(),
   probeHelper: vi.fn(),
 }));
+vi.mock("../components/agents/localAssistantDiscovery", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../components/agents/localAssistantDiscovery")>(),
+  fetchLocalAssistantDiscovery: vi.fn(),
+}));
 vi.mock("../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/api")>(),
   createRoom: vi.fn(),
@@ -52,6 +62,40 @@ vi.mock("../lib/api", async (importOriginal) => ({
   getHomeSummary: vi.fn(),
 }));
 vi.mock("../components/HelperIntroDemo", () => ({ HelperIntroDemo: () => null }));
+
+const discoveryNames: Record<LocalAssistantDiscoveryId, string> = {
+  claude: "Claude Code",
+  codex: "Codex",
+  gemini: "Gemini CLI",
+  devin: "Devin CLI",
+  cursor: "Cursor CLI",
+};
+
+function discoveryReport(installed: Partial<Record<LocalAssistantDiscoveryId, string>> = {}): LocalAssistantDiscoveryReport {
+  return {
+    assistants: LOCAL_ASSISTANT_DISCOVERY_IDS.map((id) => {
+      const version = installed[id];
+      if (version === undefined) {
+        return {
+          id,
+          displayName: discoveryNames[id],
+          installed: false,
+          status: "not_installed",
+          statusLabel: "未安装",
+        };
+      }
+      return {
+        id,
+        displayName: discoveryNames[id],
+        installed: true,
+        status: "ready",
+        statusLabel: "已安装，可直接接入",
+        ...(version ? { version } : {}),
+      };
+    }),
+    checkedAt: "2026-12-02T00:00:00.000Z",
+  };
+}
 
 const runningProbe: HelperProbe = {
   state: "running",
@@ -162,6 +206,7 @@ beforeEach(() => {
   vi.mocked(fetchRooms).mockResolvedValue([]);
   vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload([]));
   vi.mocked(listDetectedAssistants).mockResolvedValue([]);
+  vi.mocked(fetchLocalAssistantDiscovery).mockReset().mockResolvedValue(null);
   queryClient = new QueryClient();
   container = document.createElement("div");
   document.body.append(container);
@@ -541,6 +586,89 @@ describe("AgentsPage detected assistant card", () => {
     expect(container.querySelector(".wb-discovered")).toBeNull();
     expect(container.querySelector(".agent-prompt-setup")).not.toBeNull();
     expect(container.textContent).toContain("选助手，复制一段话发给它");
+  });
+});
+
+describe("AgentsPage local assistant discovery", () => {
+  it("lights installed preset data and selects the first installed prompt card", async () => {
+    vi.mocked(fetchLocalAssistantDiscovery).mockResolvedValue(discoveryReport({ codex: "0.172.0" }));
+    await renderAgents();
+    await advanceTime(2);
+
+    const scope = container.querySelector(".wb-local-assistant-scope");
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("已在这台电脑发现 1 个装好的助手");
+    expect(scope?.getAttribute("data-discovered-codex")).toBe("true");
+    expect(scope?.getAttribute("data-discovered-claude")).toBeNull();
+    if (!(scope instanceof HTMLElement)) throw new Error("missing discovery scope");
+    expect(scope.style.getPropertyValue("--wb-discovery-label-codex")).toBe(JSON.stringify("已安装 · 0.172"));
+    expect(container.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toContain("Codex");
+  });
+
+  it("shows the quiet banner and both badges for Claude Code and Codex", async () => {
+    vi.mocked(fetchLocalAssistantDiscovery).mockResolvedValue(discoveryReport({ claude: "2.1.332", codex: "0.172.0" }));
+    await renderAgents();
+    await advanceTime(2);
+
+    const scope = container.querySelector(".wb-local-assistant-scope");
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("已在这台电脑发现 2 个装好的助手");
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("点一张助手卡片");
+    expect(scope?.getAttribute("data-discovered-claude")).toBe("true");
+    expect(scope?.getAttribute("data-discovered-codex")).toBe("true");
+    expect(container.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toContain("Claude Code");
+  });
+
+  it("hides the discovery treatment when every whitelisted assistant is absent", async () => {
+    vi.mocked(fetchLocalAssistantDiscovery).mockResolvedValue(discoveryReport());
+    await renderAgents();
+    await advanceTime(2);
+
+    expect(container.querySelector(".wb-local-discovery")).toBeNull();
+    expect(container.querySelector("[data-discovered-claude]")).toBeNull();
+    expect(container.querySelector(".agent-prompt-setup")).not.toBeNull();
+  });
+
+  it("stops the first automatic selection once the person has picked a preset", async () => {
+    let resolveDiscovery: (value: LocalAssistantDiscoveryReport | null) => void = () => {};
+    vi.mocked(fetchLocalAssistantDiscovery).mockImplementation(() => new Promise((resolve) => {
+      resolveDiscovery = resolve;
+    }));
+    await renderAgents();
+
+    const gemini = [...container.querySelectorAll('[role="radio"]')].find((el) => el.textContent?.includes("Gemini CLI"));
+    await act(async () => gemini?.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    resolveDiscovery(discoveryReport({ codex: "0.172.0" }));
+    await act(async () => {});
+    await advanceTime(2);
+
+    expect(container.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toContain("Gemini CLI");
+  });
+
+  it("re-checks from the quiet button without leaving the page", async () => {
+    vi.mocked(fetchLocalAssistantDiscovery)
+      .mockResolvedValueOnce(discoveryReport({ claude: "2.1.332" }))
+      .mockResolvedValueOnce(discoveryReport({ claude: "2.1.332", codex: "0.172.0" }));
+    await renderAgents();
+    await advanceTime(2);
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("发现 1 个装好的助手");
+
+    await clickButton(container, "重新检查");
+    await advanceTime(2);
+
+    expect(fetchLocalAssistantDiscovery).toHaveBeenCalledTimes(2);
+    expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("发现 2 个装好的助手");
+    expect(container.querySelector(".agent-prompt-setup")).not.toBeNull();
+  });
+
+  it("keeps the page quiet and usable when discovery is unavailable", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(fetchLocalAssistantDiscovery).mockResolvedValue(null);
+    await renderAgents();
+    await advanceTime(2);
+
+    expect(container.querySelector(".wb-local-discovery")).toBeNull();
+    expect(container.textContent).not.toContain("Failed to fetch");
+    expect(container.querySelector(".agent-prompt-setup")).not.toBeNull();
+    expect(consoleError).not.toHaveBeenCalled();
   });
 });
 
