@@ -365,6 +365,27 @@ return {
     shot("05-home-attention-queue.png")
     emit("wave31b-home-attention-queue", "/home rendered approval, blocked, and review work in 进房看/看看/去验收 order with rail and room-card status pills while preserving exactly one home-summary request", counts={key: attention_state[key] for key in ("homeSummary", "roomsList", "fanout")}, actions=attention_state["actions"], railPills=attention_state["railPills"])
 
+    cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
+    try:
+        wait(lambda: js("innerWidth===390 && Boolean(document.querySelector('.wb-attention'))"), "390px home attention queue", 15)
+        mobile_attention = js("""(()=>{
+const keys=document.querySelector('.wb-attention__keys');
+return {
+ innerWidth,
+ queueVisible:Boolean(document.querySelector('.wb-attention')?.checkVisibility()),
+ itemCount:document.querySelectorAll('.wb-attention__item').length,
+ keysPresent:Boolean(keys),
+ keysDisplay:keys?getComputedStyle(keys).display:'missing',
+ keysText:keys?.innerText||'',
+};
+})()""")
+        if not mobile_attention["queueVisible"] or mobile_attention["itemCount"] != 3 or not mobile_attention["keysPresent"] or mobile_attention["keysDisplay"] != "none":
+            raise RuntimeError("390px home attention keyboard-legend invariant failed: " + json.dumps(mobile_attention, ensure_ascii=False))
+        (proof / "05-mobile-attention-390.json").write_text(json.dumps(mobile_attention, ensure_ascii=False, indent=2) + "\n")
+        emit("mobile-attention-keyboard-legend", "390px home attention queue kept the desktop J/K keyboard legend display:none while the triage items stayed visible", metrics=mobile_attention)
+    finally:
+        cdp("Emulation.clearDeviceMetricsOverride")
+
     js("document.activeElement?.blur()")
     first_attention = js("document.querySelector('.wb-attention__item[aria-current=\"true\"]')?.getAttribute('data-attention-item-id')")
     if not first_attention:

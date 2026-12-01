@@ -4,6 +4,7 @@ import { Laptop } from "lucide-react";
 import { formatConnectionError, listMyHelpers, revokeHelper } from "../../lib/localHelper";
 import { Button } from "../ui/Button";
 import { ConfirmInline } from "../ui/ConfirmInline";
+import { AgentGlassBackdrop } from "./GlassBackdrop";
 
 export const helpersKey = ["helper", "devices"];
 
@@ -19,6 +20,7 @@ export function PairedDevices() {
     },
   });
   return <section id="paired-devices" className="wb-device-list">
+    <AgentGlassBackdrop />
     <h3><Laptop size={17} />已配对的电脑设备</h3>
     <p>吊销后，对应电脑上的席位将随助手下次心跳停止。</p>
     {devices.isPending && <p className="wb-muted">正在读取设备…</p>}
