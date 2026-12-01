@@ -127,7 +127,19 @@ def wait_room_ready():
 
 def reload_room():
     cdp("Page.reload", ignoreCache=True)
-    wait_for_load()
+    load_error = None
+    for _ in range(4):
+        try:
+            wait_for_load()
+            load_error = None
+            break
+        except RuntimeError as error:
+            if "Inspected target navigated or closed" not in str(error):
+                raise
+            load_error = error
+            time.sleep(0.35)
+    if load_error is not None:
+        raise load_error
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "room route after reload", 20)
     wait_room_ready()
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "members inspector after reload", 20)
@@ -250,6 +262,25 @@ roles = [
     ("opencode", "OpenCode", "cli-agent", "擅长读懂代码、做小整理"),
     ("grok-bot", "Grok Bot", "cloud-agent", "擅长出点子、用白话解释"),
 ]
+
+
+def reload_and_wait():
+    """Reload, tolerating the brief CDP window where the execution context is
+    destroyed mid-navigation. This never retries a product assertion: it only
+    waits for the page load itself to become observable again."""
+    cdp("Page.reload", ignoreCache=True)
+    deadline = time.monotonic() + 25
+    time.sleep(0.4)
+    while time.monotonic() < deadline:
+        try:
+            if js("document.readyState") == "complete":
+                return
+        except RuntimeError as error:
+            if "navigated or closed" not in str(error):
+                raise
+        time.sleep(0.3)
+    raise RuntimeError("page did not reach complete load after reload")
+
 
 tab = new_tab(web + "/home")
 try:
@@ -579,8 +610,7 @@ body:text.slice(0,900)
         raise RuntimeError("immediate lock left plaintext in browser storage: " + json.dumps(storage_scan, ensure_ascii=False))
 
     js("performance.clearResourceTimings()")
-    cdp("Page.reload", ignoreCache=True)
-    wait_for_load()
+    reload_and_wait()
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked room after analytics-measurement reload", 25)
     time.sleep(1.2)
     analytics_state = js("""(()=>{

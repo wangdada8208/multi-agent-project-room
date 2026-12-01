@@ -235,6 +235,25 @@ dark_canvas = "rgb(15, 15, 14)"
 dark_rail = "rgb(19, 19, 18)"
 dark_surface = "rgb(23, 23, 22)"
 
+
+def reload_and_wait():
+    """Reload, tolerating the brief CDP window where the execution context is
+    destroyed mid-navigation. This never retries a product assertion: it only
+    waits for the page load itself to become observable again."""
+    cdp("Page.reload", ignoreCache=True)
+    deadline = time.monotonic() + 25
+    time.sleep(0.4)
+    while time.monotonic() < deadline:
+        try:
+            if js("document.readyState") == "complete":
+                return
+        except RuntimeError as error:
+            if "navigated or closed" not in str(error):
+                raise
+        time.sleep(0.3)
+    raise RuntimeError("page did not reach complete load after reload")
+
+
 tab = new_tab(web + "/")
 try:
     activate_tab(tab)
@@ -326,8 +345,7 @@ return {innerWidth,railWidth:railRect.width,railVisible:railRect.width>0&&getCom
 
     landing_viewport(1280, 900, False, 1)
     js("localStorage.setItem('mapr-theme','dark')")
-    cdp("Page.reload", ignoreCache=True)
-    wait_for_load()
+    reload_and_wait()
     wait(lambda: js("document.documentElement.dataset.theme==='dark' && Boolean(document.querySelector('.wb-room-card'))"), "dark themed room list", 20)
     home_rows = require_dark({
         ".app-shell": dark_canvas,

@@ -114,6 +114,25 @@ def lock_now():
 
 
 summary = {"suite": "wave40-ratchet"}
+
+def reload_and_wait():
+    """Reload, tolerating the brief CDP window where the execution context is
+    destroyed mid-navigation. This never retries a product assertion: it only
+    waits for the page load itself to become observable again."""
+    cdp("Page.reload", ignoreCache=True)
+    deadline = time.monotonic() + 25
+    time.sleep(0.4)
+    while time.monotonic() < deadline:
+        try:
+            if js("document.readyState") == "complete":
+                return
+        except RuntimeError as error:
+            if "navigated or closed" not in str(error):
+                raise
+        time.sleep(0.3)
+    raise RuntimeError("page did not reach complete load after reload")
+
+
 tab = new_tab(web + "/home")
 try:
     wait_for_load()
@@ -160,9 +179,18 @@ try:
     lanes = feed.get("workstreams") or []
     if len(lanes) < 2:
         raise RuntimeError("need at least two seats in the room for multi-assistant heartbeat fixtures: " + json.dumps(feed)[:400])
+    # Heartbeat writes are helper-owned only: probe each lane with the helper
+    # credential and keep seats this helper actually owns (cloud/invite seats 404).
+    owned_lanes = []
+    for lane in lanes:
+        probe_status, _probe_body, _probe_raw = helper_http(f"/api/v1/helpers/me/seats/{lane['seat_id']}", "GET")
+        if probe_status == 200:
+            owned_lanes.append(lane)
+    if len(owned_lanes) < 2:
+        raise RuntimeError("need at least two helper-owned seats for heartbeat fixtures; owned=" + json.dumps(owned_lanes)[:300])
     heartbeat_fixtures = [
-        (lanes[0], {"work_state": "blocked", "phase_code": "blocked_input", "current_action": "正在整理验收清单", "next_step": "补一句关键信息，它就能继续", "blocker_hint": "等你补一句验收范围"}),
-        (lanes[1], {"work_state": "review", "phase_code": "awaiting_review", "current_action": "首页样式已经改完", "next_step": "点这里去验收"}),
+        (owned_lanes[0], {"work_state": "blocked", "phase_code": "blocked_input", "current_action": "正在整理验收清单", "next_step": "补一句关键信息，它就能继续", "blocker_hint": "等你补一句验收范围"}),
+        (owned_lanes[1], {"work_state": "review", "phase_code": "awaiting_review", "current_action": "首页样式已经改完", "next_step": "点这里去验收"}),
     ]
     for lane, payload in heartbeat_fixtures:
         body = {"seat_id": lane["seat_id"], **payload}
@@ -171,8 +199,7 @@ try:
             raise RuntimeError(f"heartbeat write failed for {lane['seat_id']}: {hstatus} {hraw[:300]}")
     # React Query pauses interval refetches in a hidden headless tab, so prove the
     # heartbeat lanes through a real reload + Level-1 reopen instead of the poll timer.
-    cdp("Page.reload", ignoreCache=True)
-    wait_for_load()
+    reload_and_wait()
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked room after heartbeat reload", 30)
     wait(lambda: js("Boolean(document.querySelector('button[aria-label=\"切换侧栏\"]'))"), "sidebar toggle after reload", 15)
     js("document.querySelector('button[aria-label=\"切换侧栏\"]')?.click()")

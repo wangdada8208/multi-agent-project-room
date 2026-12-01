@@ -19,6 +19,7 @@ drivers=(
   drive-wave18.sh
   drive-wave19-24.sh
   drive-wave40.sh
+  drive-wave41-44.sh
   drive-owner-recovery.sh
 )
 completed=0
