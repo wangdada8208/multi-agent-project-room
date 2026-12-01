@@ -7,6 +7,7 @@ import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { runCli } from "./cli.ts";
+import type { AssistantDiscoveryReport } from "./helper/discoverAssistants.ts";
 
 async function withoutMaprJson<T>(fn: () => Promise<T>): Promise<T> {
   const old = process.env.MAPR_JSON;
@@ -18,6 +19,109 @@ async function withoutMaprJson<T>(fn: () => Promise<T>): Promise<T> {
     else process.env.MAPR_JSON = old;
   }
 }
+
+function discoveryReport(): AssistantDiscoveryReport {
+  return {
+    assistants: [
+      {
+        id: "claude",
+        displayName: "Claude Code",
+        installed: true,
+        status: "ready",
+        statusLabel: "已安装，可直接接入",
+        version: "1.2.3",
+      },
+      {
+        id: "codex",
+        displayName: "Codex",
+        installed: false,
+        status: "not_installed",
+        statusLabel: "未安装",
+      },
+      {
+        id: "gemini",
+        displayName: "Gemini CLI",
+        installed: false,
+        status: "not_installed",
+        statusLabel: "未安装",
+      },
+      {
+        id: "devin",
+        displayName: "Devin CLI",
+        installed: false,
+        status: "not_installed",
+        statusLabel: "未安装",
+      },
+      {
+        id: "cursor",
+        displayName: "Cursor CLI",
+        installed: false,
+        status: "not_installed",
+        statusLabel: "未安装",
+      },
+    ],
+    checkedAt: "2026-12-02T00:00:00.000Z",
+  };
+}
+
+test("mapr discover 用白话列出已装和未装助手", async () => {
+  await withoutMaprJson(async () => {
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const code = await runCli(["discover"], {
+      stdout: (m) => stdout.push(m),
+      stderr: (m) => stderr.push(m),
+    }, {
+      discoverAssistants: async () => discoveryReport(),
+    });
+
+    assert.equal(code, 0);
+    assert.deepEqual(stderr, []);
+    const out = stdout.join("\n");
+    assert.match(out, /电脑端助手探测结果/);
+    assert.match(out, /Claude Code：已安装，可直接接入，版本 1\.2\.3/);
+    assert.match(out, /Codex：未安装/);
+    assert.doesNotMatch(out, /^\/|\/home\/|\/Users\//);
+  });
+});
+
+test("mapr discover --json 与 detect --json 输出同一白名单结构", async () => {
+  for (const args of [["discover", "--json"], ["detect", "--json"]]) {
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const code = await runCli(args, {
+      stdout: (m) => stdout.push(m),
+      stderr: (m) => stderr.push(m),
+    }, {
+      discoverAssistants: async () => discoveryReport(),
+    });
+
+    assert.equal(code, 0);
+    assert.deepEqual(stderr, []);
+    const parsed = JSON.parse(stdout.join(""));
+    assert.deepEqual(Object.keys(parsed), ["assistants", "checkedAt"]);
+    assert.deepEqual(parsed.assistants.map((item: any) => item.id), ["claude", "codex", "gemini", "devin", "cursor"]);
+    assert.equal(parsed.assistants[0].version, "1.2.3");
+  }
+});
+
+test("mapr discover 探测失败时只给固定原因，不透出内部错误", async () => {
+  const stdout: string[] = [];
+  const stderr: string[] = [];
+  const code = await runCli(["discover", "--json"], {
+    stdout: (m) => stdout.push(m),
+    stderr: (m) => stderr.push(m),
+  }, {
+    discoverAssistants: async () => {
+      throw new Error("/home/alice/private sk-live-secret");
+    },
+  });
+
+  assert.equal(code, 1);
+  assert.deepEqual(stdout, []);
+  assert.deepEqual(JSON.parse(stderr.join("")), { ok: false, reason: "discover_failed" });
+  assert.equal(stderr.join("").includes("sk-live-secret"), false);
+});
 
 test("mapr --help、-h、help 输出人类可读命令列表和可复制示例", async () => {
   await withoutMaprJson(async () => {
