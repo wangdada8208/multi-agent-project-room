@@ -52,50 +52,7 @@
   .wb-auth-input { font-size:16px; }
 }
 
-/* Wave 10B polish: mode switch, password toggle, inline errors, motion */
-.wb-auth-mode {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  margin: 18px 0 4px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-lg);
-}
-
-.wb-auth-mode__btn {
-  min-height: 38px;
-  border: none;
-  border-radius: calc(var(--r-lg) - 4px);
-  background: transparent;
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  cursor: pointer;
-  transition: background var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
-}
-
-.wb-auth-mode__btn--active {
-  background: var(--bg-surface);
-  color: var(--text-1);
-  box-shadow: var(--sh-1);
-}
-
-.wb-auth-mode__btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.wb-auth-form {
-  animation: wb-auth-form-in 180ms var(--ease-standard);
-}
-
-@keyframes wb-auth-form-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
+/* Wave 10B polish: password toggle, inline errors */
 .wb-auth-password {
   position: relative;
   display: flex;
@@ -162,21 +119,12 @@
   }
 }
 
-@media (max-width: 1023px) {
-  .wb-auth-mode__btn { min-height: 44px; }
-}
-
 @media (max-width: 767px) {
   .wb-auth-input { min-height: 44px; }
   .wb-auth-password__toggle { min-width: 44px; min-height: 44px; }
   .wb-auth-submit,
-  .wb-auth-mode__btn,
   .wb-auth-link-btn,
   .wb-auth-google__fallback { min-height: 44px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wb-auth-form { animation: none; }
 }
 
 /* ---- Wave 39G-2 liquid glass pass ---- */
@@ -203,10 +151,10 @@
 .wb-auth-art__wash {
   background:
     linear-gradient(180deg,
-      color-mix(in srgb, var(--bg-inverse) 8%, transparent),
-      color-mix(in srgb, var(--bg-inverse) 2%, transparent) 30%,
-      color-mix(in srgb, var(--bg-inverse) 24%, transparent) 58%,
-      color-mix(in srgb, var(--bg-inverse) 68%, transparent) 100%);
+      transparent 0%,
+      transparent 30%,
+      color-mix(in srgb, var(--media-scrim) 36%, transparent) 58%,
+      var(--media-scrim) 100%);
 }
 
 .wb-auth-card {
@@ -233,9 +181,9 @@
 }
 
 .wb-auth-mode {
-  width: 100%;
+  width: max-content;
   min-height: 40px;
-  margin: 18px 0 4px;
+  margin: 18px auto 4px;
 }
 
 .wb-auth-mode .lg-tab {
