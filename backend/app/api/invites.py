@@ -1031,7 +1031,18 @@ async def list_global_pending_approvals(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    """List pending invite redemptions across rooms owned by the current user."""
+    """List visible rooms and pending redemptions owned by the current user."""
+    visible_rooms = (await db.execute(
+        select(Room)
+        .join(RoomPermission, RoomPermission.room_id == Room.id)
+        .where(
+            RoomPermission.user_id == current_user.id,
+            RoomPermission.role.in_(("viewer", "member", "owner")),
+            Room.is_active == True,  # noqa: E712
+        )
+        .order_by(Room.created_at.desc(), Room.id)
+    )).scalars().all()
+
     rows = (await db.execute(
         select(RoomInviteRedemption, Room, User.display_name, User.username)
         .select_from(RoomInviteRedemption)
@@ -1053,7 +1064,6 @@ async def list_global_pending_approvals(
         .order_by(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id)
     )).all()
 
-    rooms_by_id: dict[str, dict] = {}
     redemptions = []
     for redemption, room, display_name, username in rows:
         item = redemption.to_dict()
@@ -1061,9 +1071,8 @@ async def list_global_pending_approvals(
         item["redeemer_display_name"] = display_name
         item["redeemer_username"] = username
         redemptions.append(item)
-        rooms_by_id.setdefault(room.id, room.to_dict())
     return {
-        "rooms": list(rooms_by_id.values()),
+        "rooms": [room.to_dict() for room in visible_rooms],
         "redemptions": redemptions,
         "count": len(redemptions),
     }

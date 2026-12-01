@@ -103,6 +103,27 @@ async def seed_approval_center_fixture(db, label: str, *, room_count: int, pendi
             db.add(redemption)
             redemptions.append(redemption)
 
+    empty_room = Room(
+        id=str(uuid.uuid4()),
+        name=f"w46 {label} owned room without pending approvals",
+        created_by=owner.id,
+        is_active=True,
+        transport="xmtp",
+    )
+    inactive_room = Room(
+        id=str(uuid.uuid4()),
+        name=f"w46 {label} inactive owned room",
+        created_by=owner.id,
+        is_active=False,
+        transport="xmtp",
+    )
+    db.add_all([empty_room, inactive_room])
+    await db.flush()
+    db.add_all([
+        RoomPermission(room_id=empty_room.id, user_id=owner.id, role="owner", invited_by=owner.id),
+        RoomPermission(room_id=inactive_room.id, user_id=owner.id, role="owner", invited_by=owner.id),
+    ])
+
     foreign_room = Room(
         id=str(uuid.uuid4()),
         name=f"w46 {label} foreign room",
@@ -143,6 +164,8 @@ async def seed_approval_center_fixture(db, label: str, *, room_count: int, pendi
         foreign_owner=foreign_owner,
         rooms=rooms,
         redemptions=redemptions,
+        empty_room=empty_room,
+        inactive_room=inactive_room,
         foreign_room=foreign_room,
         foreign_redemption=foreign_redemption,
     )
@@ -187,17 +210,18 @@ async def test_global_pending_approvals_sql_count_is_constant_across_one_and_eig
         payload = response.json()
         lengths[label] = payload["count"]
 
-        expected_room_ids = {room.id for room in fixture.rooms}
+        owned_pending_room_ids = {room.id for room in fixture.rooms}
+        expected_visible_room_ids = owned_pending_room_ids | {fixture.empty_room.id, fixture.foreign_room.id}
         expected_redemption_ids = {redemption.id for redemption in fixture.redemptions}
         assert payload["count"] == len(expected_redemption_ids)
         assert {row["id"] for row in payload["redemptions"]} == expected_redemption_ids
         assert {row["redemption_id"] for row in payload["redemptions"]} == expected_redemption_ids
-        assert {row["room_id"] for row in payload["redemptions"]} == expected_room_ids
-        assert {room["id"] for room in payload["rooms"]} == expected_room_ids
+        assert {row["room_id"] for row in payload["redemptions"]} == owned_pending_room_ids
+        assert {room["id"] for room in payload["rooms"]} == expected_visible_room_ids
+        assert fixture.inactive_room.id not in {room["id"] for room in payload["rooms"]}
         assert all(row["status"] == "pending" for row in payload["redemptions"])
         assert all(row["token"] for row in payload["redemptions"])
         raw = json.dumps(payload, ensure_ascii=False)
-        assert fixture.foreign_room.id not in raw
         assert fixture.foreign_redemption.id not in raw
 
     print(
@@ -206,12 +230,12 @@ async def test_global_pending_approvals_sql_count_is_constant_across_one_and_eig
         f"new 1-room={counts['small']} new 8-room={counts['large']}"
     )
     assert legacy_counts["large"] > legacy_counts["small"]
-    assert counts == {"small": 2, "large": 2}
+    assert counts == {"small": 3, "large": 3}
     assert lengths == {"small": 1, "large": 24}
 
 
 @pytest.mark.asyncio
-async def test_global_pending_approvals_is_empty_for_member_viewer_and_outsider(client, db):
+async def test_global_pending_approvals_keep_visible_rooms_without_leaking_owner_queue(client, db):
     fixture = await seed_approval_center_fixture(db, "roles", room_count=2, pending_per_room=2)
     member = User(id=str(uuid.uuid4()), username=f"w46-member-{uuid.uuid4().hex[:8]}", display_name="Member", user_type="human")
     viewer = User(id=str(uuid.uuid4()), username=f"w46-viewer-{uuid.uuid4().hex[:8]}", display_name="Viewer", user_type="human")
@@ -228,12 +252,30 @@ async def test_global_pending_approvals_is_empty_for_member_viewer_and_outsider(
     assert owner_response.status_code == 200, owner_response.text
     assert owner_response.json()["count"] == 4
 
+    owner_payload = owner_response.json()
+    assert {room["id"] for room in owner_payload["rooms"]} == {
+        fixture.rooms[0].id,
+        fixture.rooms[1].id,
+        fixture.empty_room.id,
+        fixture.foreign_room.id,
+    }
+
+    expected_visible_rooms = {
+        fixture.foreign_owner: {fixture.foreign_room.id},
+        member: {fixture.rooms[0].id},
+        viewer: {fixture.rooms[0].id},
+        outsider: set(),
+    }
     for user in (fixture.foreign_owner, member, viewer, outsider):
         response = await client.get("/api/v1/approvals", headers=_headers(user))
         assert response.status_code == 200, response.text
         payload = response.json()
         owned_expected = 1 if user == fixture.foreign_owner else 0
         assert payload["count"] == owned_expected
+        assert {room["id"] for room in payload["rooms"]} == expected_visible_rooms[user]
+        if user == fixture.foreign_owner:
+            assert {row["id"] for row in payload["redemptions"]} == {fixture.foreign_redemption.id}
+        else:
+            assert payload["redemptions"] == []
         raw = json.dumps(payload, ensure_ascii=False)
-        assert all(room.id not in raw for room in fixture.rooms)
         assert all(redemption.id not in raw for redemption in fixture.redemptions)

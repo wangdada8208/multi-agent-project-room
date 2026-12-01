@@ -20,9 +20,12 @@ import inspect
 import ipaddress
 import logging
 import os
+import threading
 import time
 import uuid
+import weakref
 from collections import OrderedDict
+from contextlib import contextmanager
 from typing import Any
 
 from fastapi import HTTPException, Request
@@ -201,6 +204,9 @@ _attempts: BoundedFallbackAttempts = BoundedFallbackAttempts()
 _blocked_until: BoundedBlockedUntil = BoundedBlockedUntil()
 _pending_releases: BoundedPendingReleases = BoundedPendingReleases()
 _pending_clears: _BoundedLRUDict = _BoundedLRUDict()
+_inflight_counts: _BoundedLRUDict = _BoundedLRUDict()
+_fallback_dirty_versions: _BoundedLRUDict = _BoundedLRUDict()
+_fallback_state_lock = threading.RLock()
 
 
 # ---------------------------------------------------------------------------
@@ -210,9 +216,19 @@ _pending_clears: _BoundedLRUDict = _BoundedLRUDict()
 _redis_sync_client: Any = None
 _redis_async_client: Any = None
 _redis_async_loop: Any = None
+_redis_sync_client_lock = threading.Lock()
+_redis_async_client_locks: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
 _redis_state: str = _STATE_CLOSED
 _redis_opened_at: float = 0.0
 _production_proxy_warning_emitted = False
+
+
+def _redis_async_lock_for(loop: asyncio.AbstractEventLoop) -> asyncio.Lock:
+    lock = _redis_async_client_locks.get(loop)
+    if lock is None:
+        lock = asyncio.Lock()
+        _redis_async_client_locks[loop] = lock
+    return lock
 
 
 def _set_redis_state(state: str, reason: str = "") -> None:
@@ -255,23 +271,28 @@ def _get_redis_sync() -> Any:
     global _redis_sync_client
     if not _breaker_allows_attempt(time.time()):
         return None
-    if _redis_sync_client is None:
-        try:
-            import redis
-
-            client = redis.Redis.from_url(
-                redis_settings.effective_redis_url(),
-                socket_timeout=_REDIS_TIMEOUT_SECONDS,
-                socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
-                decode_responses=True,
-            )
-            client.ping()
-        except Exception:
-            _trip_breaker()
+    if _redis_sync_client is not None:
+        return _redis_sync_client
+    with _redis_sync_client_lock:
+        if not _breaker_allows_attempt(time.time()):
             return None
-        _redis_sync_client = client
-        _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
-    return _redis_sync_client
+        if _redis_sync_client is None:
+            try:
+                import redis
+
+                client = redis.Redis.from_url(
+                    redis_settings.effective_redis_url(),
+                    socket_timeout=_REDIS_TIMEOUT_SECONDS,
+                    socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
+                    decode_responses=True,
+                )
+                client.ping()
+            except Exception:
+                _trip_breaker()
+                return None
+            _redis_sync_client = client
+            _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
+        return _redis_sync_client
 
 
 async def _get_redis_async() -> Any:
@@ -284,24 +305,33 @@ async def _get_redis_async() -> Any:
         # loop (each test may run in its own) must get a fresh client.
         _redis_async_client = None
         _redis_async_loop = None
-    if _redis_async_client is None:
-        try:
-            import redis.asyncio as redis_asyncio
+    if _redis_async_client is not None:
+        return _redis_async_client
 
-            client = redis_asyncio.Redis.from_url(
-                redis_settings.effective_redis_url(),
-                socket_timeout=_REDIS_TIMEOUT_SECONDS,
-                socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
-                decode_responses=True,
-            )
-            await client.ping()
-        except Exception:
-            _trip_breaker()
+    async with _redis_async_lock_for(loop):
+        if not _breaker_allows_attempt(time.time()):
             return None
-        _redis_async_client = client
-        _redis_async_loop = loop
-        _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
-    return _redis_async_client
+        if _redis_async_client is not None and _redis_async_loop is not loop:
+            _redis_async_client = None
+            _redis_async_loop = None
+        if _redis_async_client is None:
+            try:
+                import redis.asyncio as redis_asyncio
+
+                client = redis_asyncio.Redis.from_url(
+                    redis_settings.effective_redis_url(),
+                    socket_timeout=_REDIS_TIMEOUT_SECONDS,
+                    socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
+                    decode_responses=True,
+                )
+                await client.ping()
+            except Exception:
+                _trip_breaker()
+                return None
+            _redis_async_client = client
+            _redis_async_loop = loop
+            _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
+        return _redis_async_client
 
 
 # ---------------------------------------------------------------------------
@@ -472,115 +502,180 @@ def _entry_timestamp(entry: object) -> float:
         return 0.0
 
 
-def _fallback_check_and_reserve(keys: list[str], now: float, member: str) -> None:
+def _mark_fallback_dirty_locked(keys: list[str]) -> None:
+    version = time.monotonic_ns()
+    for key in keys:
+        _fallback_dirty_versions[key] = version
+
+
+def _mark_fallback_dirty(keys: list[str]) -> None:
+    with _fallback_state_lock:
+        _mark_fallback_dirty_locked(keys)
+
+
+def _touch_fallback_dirty_locked(keys: list[str]) -> None:
+    if any(key in _fallback_dirty_versions for key in keys):
+        _mark_fallback_dirty_locked(keys)
+
+
+def _fallback_dirty_versions_for(keys: list[str]) -> dict[str, int]:
+    with _fallback_state_lock:
+        return {
+            key: version
+            for key in keys
+            if (version := _fallback_dirty_versions.get(key)) is not None
+        }
+
+
+def _drop_fallback_dirty_if_current(versions: dict[str, int]) -> None:
+    with _fallback_state_lock:
+        for key, version in versions.items():
+            if _fallback_dirty_versions.get(key) == version:
+                _fallback_dirty_versions.pop(key, None)
+
+
+@contextmanager
+def _inflight_reservation(keys: list[str]):
+    with _fallback_state_lock:
+        for key in keys:
+            _inflight_counts[key] = int(_inflight_counts.get(key, 0)) + 1
+    try:
+        yield
+    finally:
+        with _fallback_state_lock:
+            for key in keys:
+                remaining = int(_inflight_counts.get(key, 0)) - 1
+                if remaining > 0:
+                    _inflight_counts[key] = remaining
+                else:
+                    _inflight_counts.pop(key, None)
+
+
+def _fallback_prepare_window_locked(keys: list[str], now: float) -> None:
     for key in keys:
         if now < _blocked_until.get(key, 0.0):
             raise HTTPException(status_code=429, detail="尝试次数太多，请稍后再试。")
-
     cutoff = now - WINDOW_SECONDS
     for key in keys:
         entries = _attempts.get(key)
         if entries:
             _attempts[key] = [entry for entry in entries if _entry_timestamp(entry) > cutoff]
 
-    for key in keys:
-        if len(_attempts.get(key, [])) >= MAX_ATTEMPTS:
-            _blocked_until[key] = now + BLOCK_SECONDS
-            raise HTTPException(
-                status_code=429,
-                detail="失败次数太多，已锁定 10 分钟。请稍后再试。",
-            )
 
+def _fallback_reject_when_full_locked(keys: list[str], now: float) -> None:
     for key in keys:
-        _attempts[key].append(member)
+        local_count = len(_attempts.get(key, [])) + int(_inflight_counts.get(key, 0))
+        if local_count >= MAX_ATTEMPTS:
+            _blocked_until[key] = now + BLOCK_SECONDS
+            raise HTTPException(status_code=429, detail="失败次数太多，已锁定 10 分钟。请稍后再试。")
+
+
+def _fallback_check_and_reserve(keys: list[str], now: float, member: str) -> None:
+    with _fallback_state_lock:
+        _fallback_prepare_window_locked(keys, now)
+        _fallback_reject_when_full_locked(keys, now)
+        for key in keys:
+            _attempts[key].append(member)
+        _mark_fallback_dirty_locked(keys)
 
 
 def _fallback_record(keys: list[str], now: float, member: str | None = None) -> None:
     member = member or _unique_member(now)
-    for key in keys:
-        _attempts[key].append(member)
+    with _fallback_state_lock:
+        for key in keys:
+            _attempts[key].append(member)
 
 
 def _fallback_release(keys: list[str], member: str) -> None:
     """Drop one exact reservation for each key."""
-    for key in keys:
-        entries = _attempts.get(key)
-        if not entries:
-            continue
-        for index in range(len(entries) - 1, -1, -1):
-            if entries[index] == member:
-                del entries[index]
-                break
-        if not entries:
-            _attempts.pop(key, None)
+    with _fallback_state_lock:
+        for key in keys:
+            entries = _attempts.get(key)
+            if not entries:
+                continue
+            for index in range(len(entries) - 1, -1, -1):
+                if entries[index] == member:
+                    del entries[index]
+                    break
+            if not entries:
+                _attempts.pop(key, None)
+        _touch_fallback_dirty_locked(keys)
 
 
 def _fallback_zadd_mappings(keys: list[str]) -> list[tuple[str, dict[str, float]]]:
     mappings = []
-    for key in keys:
-        entries = _attempts.get(key, [])
-        mapping = {str(entry): _entry_timestamp(entry) for entry in entries}
-        if mapping:
-            mappings.append((f"{_KEY_PREFIX}attempts:{key}", mapping))
+    with _fallback_state_lock:
+        for key in keys:
+            entries = list(_attempts.get(key, []))
+            mapping = {str(entry): _entry_timestamp(entry) for entry in entries}
+            if mapping:
+                mappings.append((f"{_KEY_PREFIX}attempts:{key}", mapping))
     return mappings
 
 
 def _record_pending_release(keys: list[str], member: str) -> None:
     now = time.time()
     cutoff = now - (WINDOW_SECONDS + BLOCK_SECONDS)
-    for key in keys:
-        entries = [entry for entry in _pending_releases[key] if _entry_timestamp(entry) > cutoff]
-        if member not in entries:
-            entries.append(member)
-        _pending_releases[key] = entries[-MAX_PENDING_RELEASES_PER_KEY:]
+    with _fallback_state_lock:
+        for key in keys:
+            entries = [entry for entry in _pending_releases[key] if _entry_timestamp(entry) > cutoff]
+            if member not in entries:
+                entries.append(member)
+            _pending_releases[key] = entries[-MAX_PENDING_RELEASES_PER_KEY:]
 
 
 def _live_pending_releases(key: str) -> list[str]:
-    entries = _pending_releases.get(key)
-    if not entries:
-        return []
-    cutoff = time.time() - (WINDOW_SECONDS + BLOCK_SECONDS)
-    live = [entry for entry in entries if _entry_timestamp(entry) > cutoff]
-    if live:
-        _pending_releases[key] = live
-    else:
-        _pending_releases.pop(key, None)
-    return live
+    with _fallback_state_lock:
+        entries = _pending_releases.get(key)
+        if not entries:
+            return []
+        cutoff = time.time() - (WINDOW_SECONDS + BLOCK_SECONDS)
+        live = [entry for entry in entries if _entry_timestamp(entry) > cutoff]
+        if live:
+            _pending_releases[key] = live
+        else:
+            _pending_releases.pop(key, None)
+        return list(live)
 
 
 def _drop_pending_releases(key: str, members: list[str]) -> None:
     if not members:
         return
-    released = set(members)
-    entries = [entry for entry in _pending_releases.get(key, []) if entry not in released]
-    if entries:
-        _pending_releases[key] = entries
-    else:
-        _pending_releases.pop(key, None)
+    with _fallback_state_lock:
+        released = set(members)
+        entries = [entry for entry in _pending_releases.get(key, []) if entry not in released]
+        if entries:
+            _pending_releases[key] = entries
+        else:
+            _pending_releases.pop(key, None)
 
 
 def _record_pending_clear(keys: list[str]) -> None:
     now = time.time()
-    for key in keys:
-        _pending_clears[key] = now
+    with _fallback_state_lock:
+        for key in keys:
+            _pending_clears[key] = now
 
 
 def _live_pending_clear(key: str) -> float | None:
-    timestamp = _pending_clears.get(key)
-    if timestamp is None:
-        return None
-    if timestamp + WINDOW_SECONDS + BLOCK_SECONDS <= time.time():
-        _pending_clears.pop(key, None)
-        return None
-    return float(timestamp)
+    with _fallback_state_lock:
+        timestamp = _pending_clears.get(key)
+        if timestamp is None:
+            return None
+        if timestamp + WINDOW_SECONDS + BLOCK_SECONDS <= time.time():
+            _pending_clears.pop(key, None)
+            return None
+        return float(timestamp)
 
 
 def _drop_pending_clear(key: str, timestamp: float) -> None:
-    if _pending_clears.get(key) == timestamp:
-        _pending_clears.pop(key, None)
+    with _fallback_state_lock:
+        if _pending_clears.get(key) == timestamp:
+            _pending_clears.pop(key, None)
 
 
 def _sync_fallback_to_redis_sync(client: Any, keys: list[str]) -> None:
+    dirty_versions = _fallback_dirty_versions_for(keys)
     pending_clears = {
         key: timestamp
         for key in keys
@@ -592,16 +687,18 @@ def _sync_fallback_to_redis_sync(client: Any, keys: list[str]) -> None:
     for key, members in pending.items():
         if members:
             client.zrem(f"{_KEY_PREFIX}attempts:{key}", *members)
-    for redis_key, mapping in _fallback_zadd_mappings(keys):
+    for redis_key, mapping in _fallback_zadd_mappings(list(dirty_versions)):
         client.zadd(redis_key, mapping)
         client.expire(redis_key, WINDOW_SECONDS + BLOCK_SECONDS)
     for key, timestamp in pending_clears.items():
         _drop_pending_clear(key, timestamp)
     for key, members in pending.items():
         _drop_pending_releases(key, members)
+    _drop_fallback_dirty_if_current(dirty_versions)
 
 
 async def _sync_fallback_to_redis_async(client: Any, keys: list[str]) -> None:
+    dirty_versions = _fallback_dirty_versions_for(keys)
     pending_clears = {
         key: timestamp
         for key in keys
@@ -613,20 +710,23 @@ async def _sync_fallback_to_redis_async(client: Any, keys: list[str]) -> None:
     for key, members in pending.items():
         if members:
             await client.zrem(f"{_KEY_PREFIX}attempts:{key}", *members)
-    for redis_key, mapping in _fallback_zadd_mappings(keys):
+    for redis_key, mapping in _fallback_zadd_mappings(list(dirty_versions)):
         await client.zadd(redis_key, mapping)
         await client.expire(redis_key, WINDOW_SECONDS + BLOCK_SECONDS)
     for key, timestamp in pending_clears.items():
         _drop_pending_clear(key, timestamp)
     for key, members in pending.items():
         _drop_pending_releases(key, members)
+    _drop_fallback_dirty_if_current(dirty_versions)
 
 
 def _fallback_clear(keys: list[str]) -> None:
-    for key in keys:
-        _attempts.pop(key, None)
-        _blocked_until.pop(key, None)
-        _pending_releases.pop(key, None)
+    with _fallback_state_lock:
+        for key in keys:
+            _attempts.pop(key, None)
+            _blocked_until.pop(key, None)
+            _pending_releases.pop(key, None)
+        _touch_fallback_dirty_locked(keys)
 
 
 class _Reservation:
@@ -686,25 +786,25 @@ def _check_rate_limit_sync(
     client = _get_redis_sync()
     if client is not None:
         try:
-            _sync_fallback_to_redis_sync(client, keys)
-            result = client.eval(
-                LUA_CHECK_AND_RESERVE,
-                len(keys) * 2,
-                *_redis_key_args(keys),
-                str(now),
-                str(WINDOW_SECONDS),
-                str(MAX_ATTEMPTS),
-                str(BLOCK_SECONDS),
-                member,
-            )
+            with _inflight_reservation(keys):
+                _sync_fallback_to_redis_sync(client, keys)
+                result = client.eval(
+                    LUA_CHECK_AND_RESERVE,
+                    len(keys) * 2,
+                    *_redis_key_args(keys),
+                    str(now),
+                    str(WINDOW_SECONDS),
+                    str(MAX_ATTEMPTS),
+                    str(BLOCK_SECONDS),
+                    member,
+                )
+                _raise_for_result(result)
+                _fallback_record(keys, now, member)
+                return _Reservation(keys, now, member, True)
         except HTTPException:
             raise
         except Exception:
             _trip_breaker()
-        else:
-            _raise_for_result(result)
-            _fallback_record(keys, now, member)
-            return _Reservation(keys, now, member, True)
 
     _fallback_check_and_reserve(keys, now, member)
     return _Reservation(keys, now, member, False)
@@ -721,25 +821,25 @@ async def _check_rate_limit_async(
     client = await _get_redis_async()
     if client is not None:
         try:
-            await _sync_fallback_to_redis_async(client, keys)
-            result = await client.eval(
-                LUA_CHECK_AND_RESERVE,
-                len(keys) * 2,
-                *_redis_key_args(keys),
-                str(now),
-                str(WINDOW_SECONDS),
-                str(MAX_ATTEMPTS),
-                str(BLOCK_SECONDS),
-                member,
-            )
+            with _inflight_reservation(keys):
+                await _sync_fallback_to_redis_async(client, keys)
+                result = await client.eval(
+                    LUA_CHECK_AND_RESERVE,
+                    len(keys) * 2,
+                    *_redis_key_args(keys),
+                    str(now),
+                    str(WINDOW_SECONDS),
+                    str(MAX_ATTEMPTS),
+                    str(BLOCK_SECONDS),
+                    member,
+                )
+                _raise_for_result(result)
+                _fallback_record(keys, now, member)
+                return _Reservation(keys, now, member, True)
         except HTTPException:
             raise
         except Exception:
             await _trip_breaker_async(client)
-        else:
-            _raise_for_result(result)
-            _fallback_record(keys, now, member)
-            return _Reservation(keys, now, member, True)
 
     _fallback_check_and_reserve(keys, now, member)
     return _Reservation(keys, now, member, False)
@@ -780,23 +880,29 @@ def _record_attempt_sync(request: Request, endpoint: str, identifier: str | None
     client = _get_redis_sync()
     if client is not None:
         try:
-            _sync_fallback_to_redis_sync(client, keys)
-            client.eval(
-                LUA_CHECK_AND_RESERVE,
-                len(keys) * 2,
-                *_redis_key_args(keys),
-                str(now),
-                str(WINDOW_SECONDS),
-                str(MAX_ATTEMPTS),
-                str(BLOCK_SECONDS),
-                member,
-            )
+            with _inflight_reservation(keys):
+                _sync_fallback_to_redis_sync(client, keys)
+                client.eval(
+                    LUA_CHECK_AND_RESERVE,
+                    len(keys) * 2,
+                    *_redis_key_args(keys),
+                    str(now),
+                    str(WINDOW_SECONDS),
+                    str(MAX_ATTEMPTS),
+                    str(BLOCK_SECONDS),
+                    member,
+                )
+                # The in-process mirror is always updated, even when Redis served the write,
+                # so the fallback stays coherent if Redis disappears mid-window.
+                _fallback_record(keys, now, member)
+                return
         except Exception:
             _trip_breaker()
 
     # The in-process mirror is always updated, even when Redis served the write,
     # so the fallback stays coherent if Redis disappears mid-window.
     _fallback_record(keys, now, member)
+    _mark_fallback_dirty(keys)
 
 
 async def _record_attempt_async(request: Request, endpoint: str, identifier: str | None) -> None:
@@ -808,23 +914,29 @@ async def _record_attempt_async(request: Request, endpoint: str, identifier: str
     client = await _get_redis_async()
     if client is not None:
         try:
-            await _sync_fallback_to_redis_async(client, keys)
-            await client.eval(
-                LUA_CHECK_AND_RESERVE,
-                len(keys) * 2,
-                *_redis_key_args(keys),
-                str(now),
-                str(WINDOW_SECONDS),
-                str(MAX_ATTEMPTS),
-                str(BLOCK_SECONDS),
-                member,
-            )
+            with _inflight_reservation(keys):
+                await _sync_fallback_to_redis_async(client, keys)
+                await client.eval(
+                    LUA_CHECK_AND_RESERVE,
+                    len(keys) * 2,
+                    *_redis_key_args(keys),
+                    str(now),
+                    str(WINDOW_SECONDS),
+                    str(MAX_ATTEMPTS),
+                    str(BLOCK_SECONDS),
+                    member,
+                )
+                # The in-process mirror is always updated, even when Redis served the write,
+                # so the fallback stays coherent if Redis disappears mid-window.
+                _fallback_record(keys, now, member)
+                return
         except Exception:
             await _trip_breaker_async(client)
 
     # The in-process mirror is always updated, even when Redis served the write,
     # so the fallback stays coherent if Redis disappears mid-window.
     _fallback_record(keys, now, member)
+    _mark_fallback_dirty(keys)
 
 
 def record_attempt(request: Request, endpoint: str, identifier: str | None = None) -> Any:
