@@ -1,0 +1,304 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CheckCircle2, ClipboardCheck, Undo2 } from "lucide-react";
+import {
+  buildChecklistItemFromAttachment,
+  summarizeCodePatch,
+  summarizeCodePatchInPlainLanguage,
+  type AttachmentChecklistDraft,
+  type CodePatchHunk,
+  type CodePatchFile,
+  type CodePatchSummary,
+} from "../../lib/domain/attachmentReview";
+import { Button } from "../ui/Button";
+import "./CodeChangeReview.css";
+
+export type ReviewActionResult = void | boolean | Promise<void | boolean>;
+
+export interface CodeChangeRequestContext {
+  fileName: string;
+  summary: CodePatchSummary;
+  checklistDraft: AttachmentChecklistDraft;
+  draftMessage: string;
+}
+
+interface CodeChangeReviewProps {
+  fileName: string;
+  patchText: string;
+  byteSize: number;
+  files: readonly CodePatchFile[];
+  truncated?: boolean;
+  senderLabel?: string;
+  assigneeLabel?: string;
+  onAddToChecklist?: (draft: AttachmentChecklistDraft) => ReviewActionResult;
+  onRequestChanges?: (context: CodeChangeRequestContext) => ReviewActionResult;
+  checklistSuccessLabel?: string;
+  requestSuccessLabel?: string;
+}
+
+type ReviewFeedback =
+  | { kind: "idle" }
+  | { kind: "busy"; action: "add" | "request" }
+  | { kind: "success"; action: "add" | "request"; message: string }
+  | { kind: "failure"; action: "add" | "request"; message: string };
+
+interface ComparisonRow {
+  key: string;
+  before: string;
+  after: string;
+  beforeLine: number | null;
+  afterLine: number | null;
+  tone: "same" | "added" | "removed" | "changed";
+  truncated: boolean;
+}
+
+function decodePreviewEntities(text: string): string {
+  return text
+    .replace(/&lt;/gu, "<")
+    .replace(/&gt;/gu, ">")
+    .replace(/&quot;/gu, "\"")
+    .replace(/&#39;/gu, "'")
+    .replace(/&amp;/gu, "&");
+}
+
+function fileKindLabel(kind: CodePatchFile["kind"]): string {
+  if (kind === "added_file") return "新文件";
+  if (kind === "deleted_file") return "已删除";
+  return "有修改";
+}
+
+function comparisonRowsForHunk(hunk: CodePatchHunk, hunkIndex: number): ComparisonRow[] {
+  const rows: ComparisonRow[] = [];
+  let index = 0;
+  let serial = 0;
+  while (index < hunk.lines.length) {
+    const line = hunk.lines[index];
+    if (line.kind === "context") {
+      rows.push({
+        key: `${hunkIndex}-${serial}`,
+        before: decodePreviewEntities(line.content),
+        after: decodePreviewEntities(line.content),
+        beforeLine: line.oldLineNumber,
+        afterLine: line.newLineNumber,
+        tone: "same",
+        truncated: line.truncated,
+      });
+      serial += 1;
+      index += 1;
+      continue;
+    }
+
+    const deleted = [];
+    const added = [];
+    while (index < hunk.lines.length && hunk.lines[index].kind !== "context") {
+      const change = hunk.lines[index];
+      if (change.kind === "deleted") deleted.push(change);
+      else added.push(change);
+      index += 1;
+    }
+    const rowCount = Math.max(deleted.length, added.length);
+    for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
+      const before = deleted[rowIndex];
+      const after = added[rowIndex];
+      rows.push({
+        key: `${hunkIndex}-${serial}`,
+        before: before ? decodePreviewEntities(before.content) : "",
+        after: after ? decodePreviewEntities(after.content) : "",
+        beforeLine: before?.oldLineNumber ?? null,
+        afterLine: after?.newLineNumber ?? null,
+        tone: before && after ? "changed" : before ? "removed" : "added",
+        truncated: Boolean(before?.truncated || after?.truncated),
+      });
+      serial += 1;
+    }
+  }
+  return rows;
+}
+
+function actionFailedMessage(action: "add" | "request"): string {
+  return action === "add" ? "还没有加入，请稍后再试。" : "还没有记下，请稍后再试。";
+}
+
+export function CodeChangeReview({
+  fileName,
+  patchText,
+  byteSize,
+  files,
+  truncated = false,
+  senderLabel,
+  assigneeLabel,
+  onAddToChecklist,
+  onRequestChanges,
+  checklistSuccessLabel = "已加入验收清单。",
+  requestSuccessLabel = "已记下打回意见。",
+}: CodeChangeReviewProps) {
+  const [feedback, setFeedback] = useState<ReviewFeedback>({ kind: "idle" });
+  const mountedRef = useRef(true);
+  useEffect(() => () => {
+    mountedRef.current = false;
+  }, []);
+
+  const summary = useMemo(() => summarizeCodePatch(files), [files]);
+  const plainSummary = useMemo(() => summarizeCodePatchInPlainLanguage(files), [files]);
+  const checklistDraft = useMemo(() => buildChecklistItemFromAttachment({
+    fileName,
+    mimeType: "text/plain",
+    byteSize,
+    textContent: patchText,
+    senderLabel,
+    assigneeLabel,
+  }), [fileName, byteSize, patchText, senderLabel, assigneeLabel]);
+  const requestContext = useMemo<CodeChangeRequestContext>(() => ({
+    fileName,
+    summary,
+    checklistDraft,
+    draftMessage: `请修改这份代码变更：${fileName}。这份变更涉及 ${summary.fileCount} 个文件，新增 ${summary.addedCount} 行，删除 ${summary.deletedCount} 行。`,
+  }), [fileName, summary, checklistDraft]);
+
+  const runAction = async (action: "add" | "request") => {
+    if (feedback.kind === "busy") return;
+    const callback = action === "add" ? onAddToChecklist : onRequestChanges;
+    if (!callback) return;
+    setFeedback({ kind: "busy", action });
+    try {
+      const result = await (action === "add"
+        ? onAddToChecklist?.(checklistDraft)
+        : onRequestChanges?.(requestContext));
+      if (!mountedRef.current) return;
+      if (result === false) {
+        setFeedback({ kind: "failure", action, message: actionFailedMessage(action) });
+        return;
+      }
+      setFeedback({
+        kind: "success",
+        action,
+        message: action === "add" ? checklistSuccessLabel : requestSuccessLabel,
+      });
+    } catch {
+      if (mountedRef.current) setFeedback({ kind: "failure", action, message: actionFailedMessage(action) });
+    }
+  };
+
+  const busy = feedback.kind === "busy";
+  const showTruncationNotice = truncated || summary.truncated;
+
+  return (
+    <article className="code-change-review" aria-label={`代码变更前后对照：${fileName}`}>
+      <header className="code-change-review__header">
+        <div className="code-change-review__intro">
+          <span className="code-change-review__eyebrow"><CheckCircle2 size={14} aria-hidden /> 代码变更</span>
+          <h3>{fileName}</h3>
+          <p>{plainSummary}</p>
+        </div>
+        <dl className="code-change-review__stats" aria-label="这份代码变更的统计">
+          <div>
+            <dt>改动文件</dt>
+            <dd>{summary.fileCount}</dd>
+          </div>
+          <div>
+            <dt>新增行</dt>
+            <dd>{summary.addedCount}</dd>
+          </div>
+          <div>
+            <dt>删除行</dt>
+            <dd>{summary.deletedCount}</dd>
+          </div>
+        </dl>
+      </header>
+
+      {showTruncationNotice && (
+        <p className="code-change-review__notice" role="note">内容较多，只显示前一部分。请先核对能看见的改动。</p>
+      )}
+
+      <div className="code-change-review__files">
+        {files.length === 0 && (
+          <p className="code-change-review__empty">没有识别出可以逐行对照的代码变更。</p>
+        )}
+        {files.map((file, fileIndex) => (
+          <section className="code-change-review__file" key={`${file.displayPath}-${fileIndex}`}>
+            <header className="code-change-review__file-header">
+              <div>
+                <span className={`code-change-review__file-kind code-change-review__file-kind--${file.kind}`}>{fileKindLabel(file.kind)}</span>
+                <h4>{file.displayPath}</h4>
+              </div>
+              <p>新增 {file.addedCount} 行 · 删除 {file.deletedCount} 行</p>
+            </header>
+            {file.isBinary ? (
+              <p className="code-change-review__empty">这种文件不能逐行对照，请确认来源后再打开。</p>
+            ) : file.hunks.length === 0 ? (
+              <p className="code-change-review__empty">没有可显示的行级改动。</p>
+            ) : (
+              file.hunks.map((hunk, hunkIndex) => {
+                const rows = comparisonRowsForHunk(hunk, hunkIndex);
+                return (
+                  <section className="code-change-review__hunk" key={`${fileIndex}-${hunkIndex}-${hunk.oldStart}-${hunk.newStart}`}>
+                    <div className="code-change-review__hunk-header">
+                      <span>改动位置 {hunkIndex + 1}</span>
+                      {hunk.section && <span>{decodePreviewEntities(hunk.section)}</span>}
+                    </div>
+                    <div className="code-change-review__scroll" tabIndex={0} aria-label={`${file.displayPath} 的前后对照，可横向滚动`}>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th className="code-change-review__line-number" scope="col">改前</th>
+                            <th scope="col">原来的内容</th>
+                            <th className="code-change-review__line-number" scope="col">改后</th>
+                            <th scope="col">现在的内容</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rows.map((row) => (
+                            <tr key={row.key} data-tone={row.tone}>
+                              <td className="code-change-review__line-number">{row.beforeLine ?? ""}</td>
+                              <td className="code-change-review__code" data-empty={!row.before || undefined}><code>{row.before || " "}</code></td>
+                              <td className="code-change-review__line-number">{row.afterLine ?? ""}</td>
+                              <td className="code-change-review__code" data-empty={!row.after || undefined}><code>{row.after || " "}</code></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {(hunk.truncated || hunk.omittedLineCount > 0) && (
+                      <p className="code-change-review__omitted">这一处还有未显示的内容。</p>
+                    )}
+                  </section>
+                );
+              })
+            )}
+          </section>
+        ))}
+      </div>
+
+      {(onAddToChecklist || onRequestChanges) && (
+        <footer className="code-change-review__actions">
+          {onRequestChanges && (
+            <Button
+              variant="secondary"
+              icon={<Undo2 aria-hidden />}
+              loading={busy && feedback.action === "request"}
+              disabled={busy}
+              onClick={() => void runAction("request")}
+            >
+              打回修改
+            </Button>
+          )}
+          {onAddToChecklist && (
+            <Button
+              variant="primary"
+              icon={<ClipboardCheck aria-hidden />}
+              loading={busy && feedback.action === "add"}
+              disabled={busy}
+              onClick={() => void runAction("add")}
+            >
+              加入验收清单
+            </Button>
+          )}
+          {(feedback.kind === "success" || feedback.kind === "failure") && (
+            <p className={`code-change-review__feedback code-change-review__feedback--${feedback.kind}`} role={feedback.kind === "failure" ? "alert" : "status"}>
+              {feedback.message}
+            </p>
+          )}
+        </footer>
+      )}
+    </article>
+  );
+}

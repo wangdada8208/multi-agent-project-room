@@ -1,0 +1,353 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CircleAlert, ClipboardCheck, FileText, LockKeyhole } from "lucide-react";
+import { Modal, Progress, Sheet } from "glisse";
+import "../ui/glisseCompat";
+import {
+  buildChecklistItemFromAttachment,
+  classifyAttachmentPreview,
+  formatAttachmentBytes,
+  parseUnifiedPatch,
+  type AttachmentChecklistDraft,
+  type AttachmentPreviewClassification,
+  type UnifiedPatchParseResult,
+} from "../../lib/domain/attachmentReview";
+import {
+  decryptXmtpAttachment,
+  XmtpAttachmentError,
+  type XmtpAttachmentPlaintext,
+} from "../../lib/xmtpAttachments";
+import { Button } from "../ui/Button";
+import { CodeChangeReview, type CodeChangeRequestContext, type ReviewActionResult } from "./CodeChangeReview";
+import "./EncryptedAttachmentPreview.css";
+
+interface EncryptedAttachmentPreviewProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  envelope: unknown;
+  attachmentKey: unknown;
+  senderLabel?: string;
+  assigneeLabel?: string;
+  layout?: "auto" | "modal" | "sheet";
+  onAddToChecklist?: (draft: AttachmentChecklistDraft) => ReviewActionResult;
+  onRequestChanges?: (context: CodeChangeRequestContext) => ReviewActionResult;
+  requestSuccessLabel?: string;
+}
+
+type PreviewState =
+  | { kind: "idle" }
+  | { kind: "decrypting"; progress: number }
+  | { kind: "cancelled" }
+  | { kind: "error"; message: string }
+  | {
+      kind: "ready";
+      plaintext: XmtpAttachmentPlaintext;
+      classification: AttachmentPreviewClassification;
+      textContent?: string;
+      patchResult: UnifiedPatchParseResult | null;
+      imageUrl: string | null;
+    };
+
+interface PreparedPreview {
+  classification: AttachmentPreviewClassification;
+  textContent?: string;
+  patchResult: UnifiedPatchParseResult | null;
+  imageUrl: string | null;
+}
+
+const TEXT_SAMPLE_BYTES = 4096;
+const DOCUMENT_PREVIEW_CHARS = 24000;
+
+function decodeUtf8(bytes: Uint8Array): string {
+  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+}
+
+function preparePreview(plaintext: XmtpAttachmentPlaintext): PreparedPreview {
+  const byteSize = plaintext.bytes.byteLength;
+  const baseInput = {
+    fileName: plaintext.fileName,
+    mimeType: plaintext.mimeType,
+    byteSize,
+  };
+  const firstClassification = classifyAttachmentPreview(baseInput);
+  let textContent: string | undefined;
+  let classification = firstClassification;
+
+  if (firstClassification.kind !== "image" && byteSize > 0) {
+    const sample = decodeUtf8(plaintext.bytes.subarray(0, Math.min(byteSize, TEXT_SAMPLE_BYTES)));
+    const sampled = classifyAttachmentPreview({ ...baseInput, textContent: sample });
+    if (sampled.status !== "unsupported_type" && byteSize <= sampled.previewLimitBytes) {
+      textContent = decodeUtf8(plaintext.bytes.subarray(0, Math.min(byteSize, sampled.previewLimitBytes)));
+      classification = classifyAttachmentPreview({ ...baseInput, textContent });
+    } else {
+      classification = sampled;
+      textContent = sample;
+    }
+  }
+
+  const patchResult = classification.kind === "code_patch" && classification.canPreview && textContent
+    ? parseUnifiedPatch(textContent)
+    : null;
+  let imageUrl: string | null = null;
+  if (
+    classification.kind === "image"
+    && classification.canPreview
+    && typeof URL !== "undefined"
+    && typeof URL.createObjectURL === "function"
+  ) {
+    const imageBytes = new Uint8Array(new ArrayBuffer(plaintext.bytes.byteLength));
+    imageBytes.set(plaintext.bytes);
+    imageUrl = URL.createObjectURL(new Blob([imageBytes.buffer], { type: plaintext.mimeType || "application/octet-stream" }));
+  }
+  return { classification, textContent, patchResult, imageUrl };
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof XmtpAttachmentError) return error.message;
+  return "附件没有打开。请再试一次。";
+}
+
+function useNarrowViewport(): boolean {
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
+  useEffect(() => {
+    const update = () => setNarrow(window.innerWidth < 768 || window.matchMedia("(max-width: 767px)").matches);
+    update();
+    window.addEventListener("resize", update);
+    const query = window.matchMedia("(max-width: 767px)");
+    query.addEventListener?.("change", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      query.removeEventListener?.("change", update);
+    };
+  }, []);
+  return narrow;
+}
+
+function GenericAttachmentActions({ draft, onAddToChecklist }: {
+  draft: AttachmentChecklistDraft;
+  onAddToChecklist?: (draft: AttachmentChecklistDraft) => ReviewActionResult;
+}) {
+  const [state, setState] = useState<"idle" | "busy" | "added" | "failed">("idle");
+  if (!onAddToChecklist) return null;
+  const add = async () => {
+    setState("busy");
+    try {
+      const result = await onAddToChecklist(draft);
+      setState(result === false ? "failed" : "added");
+    } catch {
+      setState("failed");
+    }
+  };
+  return (
+    <div className="encrypted-attachment-preview__generic-actions">
+      <Button variant="primary" icon={<ClipboardCheck aria-hidden />} loading={state === "busy"} onClick={() => void add()}>
+        加入验收清单
+      </Button>
+      {state === "added" && <p role="status">已加入验收清单。</p>}
+      {state === "failed" && <p role="alert">还没有加入，请稍后再试。</p>}
+    </div>
+  );
+}
+
+function ReadyPreview({ state, senderLabel, assigneeLabel, onAddToChecklist, onRequestChanges, requestSuccessLabel }: {
+  state: Extract<PreviewState, { kind: "ready" }>;
+  senderLabel?: string;
+  assigneeLabel?: string;
+  onAddToChecklist?: (draft: AttachmentChecklistDraft) => ReviewActionResult;
+  onRequestChanges?: (context: CodeChangeRequestContext) => ReviewActionResult;
+  requestSuccessLabel?: string;
+}) {
+  const { plaintext, classification, textContent, patchResult, imageUrl } = state;
+  const checklistDraft = useMemo(() => buildChecklistItemFromAttachment({
+    fileName: plaintext.fileName,
+    mimeType: plaintext.mimeType,
+    byteSize: plaintext.bytes.byteLength,
+    textContent,
+    senderLabel,
+    assigneeLabel,
+  }), [plaintext, textContent, senderLabel, assigneeLabel]);
+
+  if (classification.kind === "code_patch" && classification.canPreview && patchResult && textContent) {
+    return (
+      <CodeChangeReview
+        fileName={plaintext.fileName}
+        patchText={textContent}
+        byteSize={plaintext.bytes.byteLength}
+        files={patchResult.files}
+        truncated={patchResult.truncated}
+        senderLabel={senderLabel}
+        assigneeLabel={assigneeLabel}
+        onAddToChecklist={onAddToChecklist}
+        onRequestChanges={onRequestChanges}
+        requestSuccessLabel={requestSuccessLabel}
+      />
+    );
+  }
+
+  return (
+    <div className="encrypted-attachment-preview__file-preview">
+      <header className="encrypted-attachment-preview__file-head">
+        <span className="encrypted-attachment-preview__file-icon" aria-hidden><FileText size={18} /></span>
+        <div>
+          <h3>{plaintext.fileName || "未命名附件"}</h3>
+          <p>{formatAttachmentBytes(plaintext.bytes.byteLength)} · {classification.statusLabel}</p>
+        </div>
+      </header>
+      {classification.kind === "image" && classification.canPreview && imageUrl ? (
+        <figure className="encrypted-attachment-preview__image-frame">
+          <img src={imageUrl} alt={`${plaintext.fileName || "图片附件"} 的本机预览`} />
+          <figcaption>图片只在这台设备上解开显示，没有发给服务中心。</figcaption>
+        </figure>
+      ) : classification.kind === "document" && classification.canPreview && textContent ? (
+        <div className="encrypted-attachment-preview__document">
+          <div className="encrypted-attachment-preview__document-scroll" tabIndex={0} aria-label="文档内容，可滚动查看">
+            <pre>{textContent.slice(0, DOCUMENT_PREVIEW_CHARS)}</pre>
+          </div>
+          {textContent.length > DOCUMENT_PREVIEW_CHARS && <p>内容较长，只显示前一部分。</p>}
+        </div>
+      ) : (
+        <div className="encrypted-attachment-preview__unsupported" role="note">
+          <CircleAlert size={18} aria-hidden />
+          <div>
+            <strong>{classification.statusLabel}</strong>
+            <p>{classification.reason}</p>
+          </div>
+        </div>
+      )}
+      <GenericAttachmentActions draft={checklistDraft} onAddToChecklist={onAddToChecklist} />
+    </div>
+  );
+}
+
+export function EncryptedAttachmentPreview({
+  open,
+  onOpenChange,
+  envelope,
+  attachmentKey,
+  senderLabel,
+  assigneeLabel,
+  layout = "auto",
+  onAddToChecklist,
+  onRequestChanges,
+  requestSuccessLabel,
+}: EncryptedAttachmentPreviewProps) {
+  const [state, setState] = useState<PreviewState>({ kind: "idle" });
+  const [sheetPoint, setSheetPoint] = useState<number | string | null>(0.94);
+  const controllerRef = useRef<AbortController | null>(null);
+  const narrow = useNarrowViewport();
+  const useSheet = layout === "sheet" || (layout === "auto" && narrow);
+
+  useEffect(() => {
+    if (!open) {
+      setState({ kind: "idle" });
+      return;
+    }
+    let active = true;
+    let objectUrl: string | null = null;
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setState({ kind: "decrypting", progress: 0 });
+    void decryptXmtpAttachment({
+      envelope,
+      key: attachmentKey,
+      signal: controller.signal,
+      onProgress: (progress) => {
+        if (active) setState({ kind: "decrypting", progress });
+      },
+    }).then((plaintext) => {
+      if (!active) return;
+      const prepared = preparePreview(plaintext);
+      objectUrl = prepared.imageUrl;
+      setState({ kind: "ready", plaintext, ...prepared });
+    }).catch((error: unknown) => {
+      if (!active) return;
+      if (error instanceof XmtpAttachmentError && error.code === "aborted") {
+        setState({ kind: "cancelled" });
+        return;
+      }
+      setState({ kind: "error", message: errorMessage(error) });
+    });
+    return () => {
+      active = false;
+      controller.abort();
+      if (controllerRef.current === controller) controllerRef.current = null;
+      if (objectUrl && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(objectUrl);
+    };
+  }, [open, envelope, attachmentKey]);
+
+  const cancelDecryption = () => {
+    controllerRef.current?.abort();
+    setState({ kind: "cancelled" });
+  };
+
+  const content = (
+    <div className="encrypted-attachment-preview__content">
+      <div className="encrypted-attachment-preview__privacy">
+        <LockKeyhole size={14} aria-hidden />
+        <span>只在这台设备上解开查看；文件名、内容和附件密钥不会发给服务中心。</span>
+      </div>
+      {state.kind === "decrypting" && (
+        <div className="encrypted-attachment-preview__waiting">
+          <strong>正在本机解开附件</strong>
+          <Progress aria-label="附件解密进度" value={state.progress} />
+          <div className="encrypted-attachment-preview__waiting-row">
+            <span>{Math.round(state.progress * 100)}%</span>
+            <Button variant="secondary" onClick={cancelDecryption}>取消</Button>
+          </div>
+        </div>
+      )}
+      {state.kind === "cancelled" && (
+        <div className="encrypted-attachment-preview__notice" role="status">
+          <strong>已取消。</strong>
+          <p>附件没有继续处理。关闭这个窗口后，可以重新打开。</p>
+        </div>
+      )}
+      {state.kind === "error" && (
+        <div className="encrypted-attachment-preview__notice encrypted-attachment-preview__notice--error" role="alert">
+          <strong>附件没有打开</strong>
+          <p>{state.message}</p>
+        </div>
+      )}
+      {state.kind === "ready" && (
+        <ReadyPreview
+          state={state}
+          senderLabel={senderLabel}
+          assigneeLabel={assigneeLabel}
+          onAddToChecklist={onAddToChecklist}
+          onRequestChanges={onRequestChanges}
+          requestSuccessLabel={requestSuccessLabel}
+        />
+      )}
+    </div>
+  );
+
+  if (useSheet) {
+    return (
+      <Sheet
+        open={open}
+        onOpenChange={onOpenChange}
+        title="附件预览"
+        closeButton
+        snapPoints={[0.72, 0.94]}
+        activeSnapPoint={sheetPoint}
+        setActiveSnapPoint={setSheetPoint}
+        fadeFromIndex={0}
+        fullWidth
+        className="encrypted-attachment-preview encrypted-attachment-preview--sheet"
+      >
+        {content}
+      </Sheet>
+    );
+  }
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title="附件预览"
+      size="lg"
+      className="encrypted-attachment-preview encrypted-attachment-preview--modal"
+    >
+      {content}
+    </Modal>
+  );
+}

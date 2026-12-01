@@ -49,6 +49,75 @@
   box-shadow: var(--focus-ring);
 }
 
+.composer-attachment-pill {
+  gap: 2px;
+  padding: 2px 3px 2px 4px;
+}
+
+.composer-attachment-pill__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 2px 5px 2px 6px;
+  border-radius: var(--r-full);
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+.composer-attachment-pill__open:hover {
+  background: var(--bg-hover);
+}
+
+.composer-attachment-pill__open:focus-visible,
+.composer-attachment-pill__remove:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.composer-attachment-pill__copy {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  text-align: left;
+}
+
+.composer-attachment-pill__copy strong {
+  max-width: min(280px, 48vw);
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: var(--fw-medium);
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-attachment-pill__copy small {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 10.5px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-attachment-pill__remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.composer-attachment-pill__remove:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
 .wb-composer-wrap .chat-input__reply-banner.composer-pill {
   margin-bottom: 0;
   border-color: var(--border-1);
@@ -223,6 +292,16 @@
     width: 44px;
     height: 44px;
     margin: -6px;
+  }
+
+  .composer-attachment-pill__open {
+    min-height: 44px;
+  }
+
+  .composer-attachment-pill__remove {
+    width: 44px;
+    height: 44px;
+    margin: -4px;
   }
 
   .composer-command-menu {
