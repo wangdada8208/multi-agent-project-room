@@ -7,6 +7,68 @@
   color: #555555;
 }
 
+
+.wb-rooms-page .wb-room-status-pill--decide {
+  border-color: #e7bd62;
+  background: #fff4d6;
+  color: #704300;
+}
+
+.wb-rooms-page .wb-room-status-pill--source-blocked {
+  border-color: #e9a5a5;
+  background: #fdeceb;
+  color: #9c1f1f;
+}
+
+.wb-rooms-page .wb-room-status-pill--review {
+  border-color: #98d2ad;
+  background: #e8f7ed;
+  color: #176337;
+}
+
+.wb-rooms-page .wb-room-status-pill--working,
+.wb-rooms-page .wb-room-status-pill--idle {
+  border-color: var(--border-1);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-room-status-pill--decide {
+  border-color: rgba(255, 194, 112, 0.38);
+  background: rgba(128, 78, 16, 0.34);
+  color: #ffd69a;
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-room-status-pill--source-blocked {
+  border-color: rgba(255, 154, 154, 0.38);
+  background: rgba(126, 32, 32, 0.36);
+  color: #ffabab;
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-room-status-pill--review {
+  border-color: rgba(127, 224, 166, 0.36);
+  background: rgba(24, 94, 52, 0.34);
+  color: #93e8b7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-room-status-pill--decide {
+    border-color: rgba(255, 194, 112, 0.38);
+    background: rgba(128, 78, 16, 0.34);
+    color: #ffd69a;
+  }
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-room-status-pill--source-blocked {
+    border-color: rgba(255, 154, 154, 0.38);
+    background: rgba(126, 32, 32, 0.36);
+    color: #ffabab;
+  }
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-room-status-pill--review {
+    border-color: rgba(127, 224, 166, 0.36);
+    background: rgba(24, 94, 52, 0.34);
+    color: #93e8b7;
+  }
+}
+
 [data-theme="dark"] .wb-rooms-page .wb-room-status-pill--decide,
 [data-theme="dark"] .app-shell .app-rail__status-pill--decide {
   color: #ffc9a8;
@@ -98,6 +160,10 @@
 }
 
 @media (max-width: 767px), (hover: none) {
+  .wb-rooms-page .wb-rooms-head__actions .ui-button {
+    min-height: 46px;
+  }
+
   .wb-rooms-page .wb-rooms-toolbar__keys {
     display: none;
   }

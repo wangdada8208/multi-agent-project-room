@@ -125,3 +125,108 @@
     min-height: 44px;
   }
 }
+
+.wb-rooms-page .wb-attention__item {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.wb-rooms-page .wb-attention__state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid #e7bd62;
+  border-radius: var(--r-full);
+  color: #704300;
+  background: #fff4d6;
+  font-size: 11.5px;
+  font-weight: var(--fw-semibold);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.wb-rooms-page .wb-attention__state--blocked {
+  border-color: #e9a5a5;
+  color: #9c1f1f;
+  background: #fdeceb;
+}
+
+.wb-rooms-page .wb-attention__state--review {
+  border-color: #98d2ad;
+  color: #176337;
+  background: #e8f7ed;
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-attention__state {
+  border-color: rgba(255, 194, 112, 0.38);
+  color: #ffd69a;
+  background: rgba(128, 78, 16, 0.34);
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-attention__state--blocked {
+  border-color: rgba(255, 154, 154, 0.38);
+  color: #ffabab;
+  background: rgba(126, 32, 32, 0.36);
+}
+
+[data-theme="dark"] .wb-rooms-page .wb-attention__state--review {
+  border-color: rgba(127, 224, 166, 0.36);
+  color: #93e8b7;
+  background: rgba(24, 94, 52, 0.34);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-attention__state {
+    border-color: rgba(255, 194, 112, 0.38);
+    color: #ffd69a;
+    background: rgba(128, 78, 16, 0.34);
+  }
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-attention__state--blocked {
+    border-color: rgba(255, 154, 154, 0.38);
+    color: #ffabab;
+    background: rgba(126, 32, 32, 0.36);
+  }
+  :root:not([data-theme="light"]) .wb-rooms-page .wb-attention__state--review {
+    border-color: rgba(127, 224, 166, 0.36);
+    color: #93e8b7;
+    background: rgba(24, 94, 52, 0.34);
+  }
+}
+
+@media (max-width: 640px) {
+  .wb-rooms-page .wb-attention__item {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .wb-rooms-page .wb-attention__state {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 2px;
+  }
+
+  .wb-rooms-page .wb-attention__actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .wb-rooms-page .wb-attention__actions .ui-button,
+  .wb-rooms-page .wb-attention__actions .wb-attention__action {
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+  }
+
+  .wb-rooms-page .wb-attention__actions .wb-attention__action:last-child,
+  .wb-rooms-page .wb-attention__actions .wb-attention__snooze:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .wb-rooms-page .wb-attention__pending {
+    grid-column: 1 / -1;
+  }
+}

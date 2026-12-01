@@ -107,8 +107,9 @@ function EmptyState() {
     <section className="approvals-empty">
       <GlassBackdrop />
       <span className="approvals-empty__icon" aria-hidden="true"><Hand size={22} strokeWidth={1.7} /></span>
-      <h2>目前没有需要你处理的审批</h2>
-      <p>新的入房或助手接入申请出现后，会显示在这里。</p>
+      <span className="approvals-empty__eyebrow">审批中心</span>
+      <h2>当前没有待审批事项</h2>
+      <p>你不需要做任何事。新的入房或助手接入申请出现后，会显示在这里。</p>
       <Link className="ui-button ui-button--secondary approvals-empty__button" to="/home">回到房间</Link>
     </section>
   );
@@ -225,6 +226,7 @@ function ApprovalRow({
       <div className="approval-item__copy">
         <div className="approval-item__titleline">
           <strong id={`approval-${item.id}-name`}>{displayName}</strong>
+          <span className="approval-item__state">等你拍板</span>
           <span className="approval-item__kind">{item.kind === "agent" ? "云端助手" : "协作者"}</span>
           {keyboardActive && <span className="approval-item__kbd-focus">键盘选中</span>}
         </div>
@@ -256,8 +258,8 @@ function ApprovalRow({
       <div className="approval-item__actions">
         {!entry && (
           <>
-            <Button variant="danger" aria-label={`拒绝${displayName}${actionWord}`} onClick={() => onDecide(item, "reject")}>拒绝</Button>
-            <Button aria-label={`同意${displayName}${actionWord}`} onClick={() => onDecide(item, "approve")}>同意</Button>
+            <Button variant="danger" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} onClick={() => onDecide(item, "reject")}>拒绝</Button>
+            <Button variant="primary" className="approval-item__approve" aria-label={`同意${displayName}${actionWord}`} onClick={() => onDecide(item, "approve")}>同意</Button>
           </>
         )}
         {inlineUndo && entry && (

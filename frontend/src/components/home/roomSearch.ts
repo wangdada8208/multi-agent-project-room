@@ -1,5 +1,5 @@
 import type { HomeSeatWorkStateView } from "../../lib/api";
-import type { RoomAttentionVm } from "../../lib/domain/attentionQueue";
+import type { HomeRoomStatusVm } from "./plainStatus";
 import type { HubSeatView } from "../../lib/localHelper";
 import type { Room } from "../../types/chat";
 
@@ -9,7 +9,7 @@ type SearchableSeat = Pick<HubSeatView, "agent_display_name" | "kind" | "group_s
 export interface RoomSearchFacts {
   room: SearchableRoom;
   seats: readonly SearchableSeat[];
-  attention?: RoomAttentionVm;
+  attention?: HomeRoomStatusVm;
   workStates: readonly Pick<HomeSeatWorkStateView, "workState">[];
   pendingCount: number;
 }
@@ -22,31 +22,29 @@ function liveSeats(seats: readonly SearchableSeat[]): readonly SearchableSeat[] 
   return seats.filter((seat) => seat.group_status !== "removed");
 }
 
-function attentionStatusPhrases(kind: RoomAttentionVm["kind"]): string[] {
+function attentionStatusPhrases(kind: HomeRoomStatusVm["kind"]): string[] {
   switch (kind) {
     case "decide":
-      return ["等你拍板", "待审批", "审批", "待处理", "decide", "approval"];
-    case "blocked":
-      return ["卡住了", "卡住", "待处理", "blocked"];
+      return ["等你拍板", "拍板", "待审批", "审批", "待处理", "卡住", "decide", "approval", "blocked"];
     case "review":
-      return ["待验收", "验收", "待处理", "review", "needs review"];
+      return ["等你验收", "验收", "待处理", "review", "needs review"];
     case "working":
-      return ["正在干活", "干活", "working"];
+      return ["干活中", "干活", "working"];
     case "idle":
-      return [];
+      return ["空闲", "idle"];
   }
 }
 
 function workStatePhrases(workState: HomeSeatWorkStateView["workState"]): string[] {
   switch (workState) {
     case "blocked":
-      return ["卡住了", "卡住", "待处理", "blocked"];
+      return ["等你拍板", "拍板", "卡住", "待处理", "blocked"];
     case "needs_review":
-      return ["待验收", "验收", "待处理", "review", "needs review"];
+      return ["等你验收", "验收", "待处理", "review", "needs review"];
     case "working":
-      return ["正在干活", "干活", "working"];
+      return ["干活中", "干活", "working"];
     case "idle":
-      return [];
+      return ["空闲", "idle"];
   }
 }
 
@@ -55,7 +53,7 @@ function statusPhrases(facts: RoomSearchFacts): string[] {
   const phrases = attentionStatusPhrases(facts.attention?.kind ?? "idle");
   for (const state of facts.workStates) phrases.push(...workStatePhrases(state.workState));
   if (facts.pendingCount > 0 && !phrases.includes("审批")) {
-    phrases.push("等你拍板", "待审批", "审批", "待处理", "approval");
+    phrases.push("等你拍板", "拍板", "待审批", "审批", "待处理", "approval");
   }
   if (seats.some((seat) => seat.paused_at)) {
     phrases.push("已暂停", "暂停", "paused");

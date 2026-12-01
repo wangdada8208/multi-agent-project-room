@@ -5,6 +5,7 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, ChevronDown, Plus, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { HomeAttention } from "../components/home/HomeAttention";
+import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
 import { roomMatchesSearch } from "../components/home/roomSearch";
 import { HomeStatusStrip } from "../components/rooms/HomeStatusStrip";
@@ -37,16 +38,15 @@ import {
   pruneAttentionSnoozes,
   removeApprovalFromHomeSummary,
   restoreApprovalToHomeSummary,
-  roomAttentionRank,
   serializeAttentionSnoozeRecords,
   splitAttentionItems,
   type AttentionDecision,
   type AttentionDecisionState,
   type AttentionItemVm,
   type AttentionSnoozeMap,
-  type RoomAttentionVm,
 } from "../lib/domain/attentionQueue";
 import { summarizeHomeStatus, type HomeWorkStateSummaryInput } from "../lib/domain/homeStatus";
+import { homePlainStatusRank, homeRoomStatusFrom, type HomeRoomStatusVm } from "../components/home/plainStatus";
 import { pendingRequestsFrom, type PendingRequest } from "../lib/domain/pendingRequests";
 import {
   approveRedemption,
@@ -558,13 +558,14 @@ export function HomePage() {
     : null;
 
   const roomAttentionById = useMemo(() => {
-    const map = new Map<string, RoomAttentionVm>(workspaceAttention.byRoomId);
+    const map = new Map<string, HomeRoomStatusVm>();
     for (const room of rooms) {
       const pendingCount = pendingByRoom.get(room.id)?.length ?? 0;
-      const existing = map.get(room.id);
-      if (pendingCount > 0 && (!existing || existing.kind === "idle")) {
-        map.set(room.id, { roomId: room.id, kind: "decide", label: "等你拍板", count: pendingCount });
-      }
+      const existing = workspaceAttention.byRoomId.get(room.id);
+      const source = pendingCount > 0 && (!existing || existing.kind === "idle")
+        ? { roomId: room.id, kind: "decide" as const, label: "等你拍板" as const, count: pendingCount }
+        : existing;
+      if (source) map.set(room.id, homeRoomStatusFrom(source));
     }
     return map;
   }, [workspaceAttention, rooms, pendingByRoom]);
@@ -653,8 +654,8 @@ export function HomePage() {
         }, q);
       })
       .sort((a, b) => {
-        const rankDiff = roomAttentionRank(roomAttentionById.get(a.id)?.kind ?? "idle")
-          - roomAttentionRank(roomAttentionById.get(b.id)?.kind ?? "idle");
+        const rankDiff = homePlainStatusRank(roomAttentionById.get(a.id)?.kind ?? "idle")
+          - homePlainStatusRank(roomAttentionById.get(b.id)?.kind ?? "idle");
         if (rankDiff !== 0) return rankDiff;
         const aAt = activityByRoom.get(a.id)?.items?.[0]?.created_at ?? a.created_at;
         const bAt = activityByRoom.get(b.id)?.items?.[0]?.created_at ?? b.created_at;
@@ -812,6 +813,7 @@ export function HomePage() {
   const showOnboarding =
     !roomsLoading && !roomsError && !onboardingDismissed && !onboardingProgress.allComplete;
   const showFirstTimeOnboarding = showOnboarding && rooms.length === 0;
+  const needsAssistantStart = showOnboarding && rooms.length > 0 && !onboardingProgress.hasAgentSeat;
   const onboardingDoneCount = onboardingSteps(onboardingProgress).filter((step) => step.done).length;
   const shouldCollapseOnboarding = totalPending > 0 || homeStatusSummary.waitingCount > 0 || onboardingDoneCount >= 2;
 
@@ -880,28 +882,8 @@ export function HomePage() {
           </div>
         )}
 
-        {showFirstTimeOnboarding && (
-          <OnboardingView
-            embedded
-            progress={onboardingProgress}
-            onStartTemplate={openCreateRoom}
-            onDismiss={dismissOnboarding}
-          />
-        )}
-
-        {!roomsLoading && !roomsError && rooms.length === 0 && !showFirstTimeOnboarding && (
-          <div className="wb-rooms-state">
-            <p>还没有房间。先从模板建一个吧。</p>
-            <div className="wb-rooms-state__actions">
-              <Button variant="primary" onClick={openCreateRoom}>
-                <Plus size={15} strokeWidth={2} />
-                新建房间
-              </Button>
-              <Link to="/agents" className="ui-button ui-button--secondary ui-button--md">
-                接入助手
-              </Link>
-            </div>
-          </div>
+        {!roomsLoading && !roomsError && rooms.length === 0 && (
+          <HomeStartCard roomStepDone={false} onCreateRoom={openCreateRoom} onDismiss={showFirstTimeOnboarding ? dismissOnboarding : undefined} />
         )}
 
         {!roomsLoading && !roomsError && rooms.length > 0 && (
@@ -913,13 +895,19 @@ export function HomePage() {
                   <span className="wb-onb-collapsible__meta">{onboardingDoneCount}/3 已完成</span>
                   <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />
                 </summary>
-                <OnboardingView
-                  embedded
-                  progress={onboardingProgress}
-                  onStartTemplate={openCreateRoom}
-                  onDismiss={dismissOnboarding}
-                />
+                {needsAssistantStart ? (
+                  <HomeStartCard compact roomStepDone eyebrow="继续完成新手设置 · 两步开始" onCreateRoom={openCreateRoom} onDismiss={dismissOnboarding} />
+                ) : (
+                  <OnboardingView
+                    embedded
+                    progress={onboardingProgress}
+                    onStartTemplate={openCreateRoom}
+                    onDismiss={dismissOnboarding}
+                  />
+                )}
               </details>
+            ) : needsAssistantStart ? (
+              <HomeStartCard compact roomStepDone eyebrow="继续完成新手设置 · 两步开始" onCreateRoom={openCreateRoom} onDismiss={dismissOnboarding} />
             ) : (
               <OnboardingView
                 embedded
