@@ -361,9 +361,6 @@
 .wb-room-head-wrap { position: relative; flex: none; display: flex; flex-direction: column; }
 .wb-room-head-wrap .wb-room-head { width: 100%; }
 .wb-inspector-status-pill {
-  position: absolute;
-  top: 50%;
-  left: 50%;
   z-index: var(--z-sticky);
   min-height: 30px;
   max-width: min(280px, 34vw);
@@ -380,7 +377,6 @@
   white-space: nowrap;
   cursor: pointer;
   box-shadow: var(--sh-1);
-  transform: translate(-50%, -50%);
 }
 .wb-inspector-status-pill:hover { background: var(--bg-hover); }
 .wb-inspector-status-pill:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -490,14 +486,6 @@
 .wb-checklist-card:focus { outline: none; box-shadow: var(--focus-ring); }
 
 @media (max-width: 767px) {
-  .wb-inspector-status-pill {
-    position: static;
-    align-self: flex-start;
-    max-width: calc(100vw - 24px);
-    min-height: 32px;
-    margin: 0 12px 6px 52px;
-    transform: none;
-  }
   .wb-decision-card { padding: 12px; border-radius: 13px; }
   .wb-decision-card__main { flex-basis: 100%; }
   .wb-decision-card__actions { width: 100%; margin-left: 0; }
@@ -711,13 +699,15 @@
 
 .wb-inspector-status-pill-wrap {
   position: absolute;
-  top: 28px;
-  left: 50%;
+  top: 50%;
+  right: 20px;
+  left: auto;
   z-index: 2;
   display: inline-flex;
+  width: max-content;
   max-width: min(320px, 38vw);
   border-radius: var(--r-full);
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   pointer-events: none;
 }
 
@@ -730,9 +720,12 @@
 
 .wb-inspector-status-pill {
   position: relative;
+  top: auto;
+  left: auto;
   z-index: 1;
   min-height: 40px;
   max-width: inherit;
+  margin: 0;
   padding: 0 13px;
   border: 0;
   background: transparent;
@@ -832,6 +825,8 @@
   }
 
   .wb-room-head__content {
+    flex: 1;
+    min-width: 0;
     gap: 4px;
     min-height: 60px;
     padding: 4px 7px;
@@ -884,19 +879,6 @@
     min-height: 44px;
   }
 
-  .wb-inspector-status-pill-wrap {
-    top: 66px;
-    right: 8px;
-    left: 58px;
-    max-width: none;
-    transform: none;
-  }
-
-  .wb-inspector-status-pill {
-    width: 100%;
-    min-height: 44px;
-  }
-
   .wb-inspector-status-pill > span:last-child {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -905,6 +887,34 @@
   .wb-head-members-mobile .workbench-count {
     top: 0;
     right: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .wb-room-head-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wb-inspector-status-pill-wrap {
+    position: relative;
+    right: auto;
+    align-self: flex-start;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin: 8px 12px 0;
+    transform: none;
+  }
+
+  .wb-inspector-status-pill {
+    width: auto;
+    max-width: 100%;
+    min-height: 44px;
+  }
+
+  .wb-room:has(.wb-inspector-status-pill-wrap) .wb-stream-shell .wb-stream__inner {
+    padding-top: calc(128px + var(--safe-top));
   }
 }
 
@@ -1005,6 +1015,40 @@
 
   .wb-room:has(.wb-mobile-command-deck) .wb-composer-notice {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .wb-room-head__content {
+    padding-inline: 4px;
+  }
+
+  .ui-glisse-button.ui-button.wb-encryption__lock-button {
+    width: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    flex: none;
+    margin-right: 2px;
+    padding-inline: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .ui-glisse-button.ui-button.wb-encryption__lock-button::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    flex: none;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='16'%20r='1'/%3E%3Crect%20x='3'%20y='10'%20width='18'%20height='12'%20rx='2'/%3E%3Cpath%20d='M7%2010V7a5%205%200%200%201%2010%200v3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='16'%20r='1'/%3E%3Crect%20x='3'%20y='10'%20width='18'%20height='12'%20rx='2'/%3E%3Cpath%20d='M7%2010V7a5%205%200%200%201%2010%200v3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  .wb-encryption__badge {
+    gap: 3px;
+    padding-inline: 6px;
   }
 }
 
