@@ -289,3 +289,59 @@
     padding-block: 11px;
   }
 }
+
+/* Wave 39G-3: liquid-glass backing layers. Controls stay outside the Glass node. */
+.agent-glass-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.wb-discovered,
+.wb-cloud-connect,
+.wb-local-card,
+.wb-helper-strip,
+.wb-pairing,
+.wb-device-list {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+}
+
+.wb-discovered > :not(.agent-glass-backdrop),
+.wb-cloud-connect > :not(.agent-glass-backdrop),
+.wb-local-card > :not(.agent-glass-backdrop),
+.wb-helper-strip > :not(.agent-glass-backdrop),
+.wb-pairing > :not(.agent-glass-backdrop),
+.wb-device-list > :not(.agent-glass-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+.wb-cloud-card {
+  width: 100%;
+  min-height: 64px;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wb-cloud-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.wb-target select,
+.wb-cloud-connect select {
+  min-height: 40px;
+}
+
+@media (max-width: 767px) {
+  .wb-target select,
+  .wb-cloud-connect select,
+  .wb-cloud-card {
+    min-height: 44px;
+  }
+}

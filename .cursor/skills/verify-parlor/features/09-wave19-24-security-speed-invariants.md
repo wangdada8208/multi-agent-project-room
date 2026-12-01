@@ -6,7 +6,7 @@ One composite live journey covering the room-level assistant work states, assist
 
 - `home-summary-single-request` requires `/home` to render through exactly one `GET /api/v1/home-summary` resource request, with zero legacy `GET /api/v1/rooms` list calls and zero per-room seats/activity/permissions/redemptions or work-state-summary fanout.
 - `landing-footer-clean` requires the public landing page and its links not to expose a `hub.*` host.
-- `agents-bounded-backend-requests` requires `/agents` to stay within three Hub API requests after load, make zero `/api/v1/rooms` list calls, and allow a redemptions request only for the selected room; per-room `/redemptions` fanout across non-selected rooms is a failure.
+- `agents-bounded-backend-requests` requires desktop `/agents` to stay within two Hub API requests after load, make zero `/api/v1/rooms` list calls, and make zero `/redemptions` or `redemptions?status=pending` first-screen requests.
 - `agents-desktop-touch-floor` requires visible `/agents` buttons, inputs, selects, disclosures, and button-styled links to measure at least 40px square on desktop.
 - `agents-target-select-mobile-touch` requires the 390px target-room `<select>` to measure at least 44px high without horizontal overflow.
 - `agents-calm-polling` watches foreground `/api/status` probes for five seconds and fails tight-loop polling; the product contract is a 25-second foreground interval with failure backoff and no background interval.
@@ -23,7 +23,7 @@ One composite live journey covering the room-level assistant work states, assist
 - `level1-assistant-acceptance-replay` requires the unlocked Level-1 **现在** overview to show a locally decrypted one-line assistant result summary with enabled **通过 / 打回补充** actions; **打回补充** must prefill a handoff mention without sending. After immediate lock the assistant surface must show only **解锁后查看助手成果摘要** and none of the decrypted summary.
 - `locked-room-analytics-deduped` reloads the locked room and allows at most one `/api/v1/analytics/track` resource request.
 - `same-passphrase-reunlock-under-5s` and `second-consecutive-reunlock-under-5s` require two consecutive correct-passphrase lock → unlock cycles to leave the lock screen and reach encrypted readiness in under five seconds, with no recovery/cancel dead end.
-- `xmtp-wasm-deferred-prewarm` requires the encryption WASM resource to be absent before the password field is focused and to load after that explicit unlock intent.
+- `xmtp-wasm-deferred-prewarm` requires the encryption WASM resource to be absent before explicit unlock intent and to load after the user focuses, types, or submits; focus-only prewarm may defer when the browser reports a constrained network.
 - `xmtp-timeout-source-invariant` pins the live build's shared 15-second client/create/sync deadline constants, fresh `restartListener` budget, unified connection deadman, close-once lock cleanup, bounded late group sync, and plain-Chinese **重试连接** recovery copy. Exact timeout behavior is owned by the product's fake-timer component tests because a browser cannot reliably make the real XMTP network hang without depending on external network timing.
 
 ## How to get to it (user POV)

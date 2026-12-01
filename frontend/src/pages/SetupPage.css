@@ -25,3 +25,14 @@
     min-height: 44px;
   }
 }
+
+.wb-setup-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+}
+
+.wb-setup-card > :not(.agent-glass-backdrop) {
+  position: relative;
+  z-index: 1;
+}

@@ -1,6 +1,7 @@
 import { Laptop, RefreshCw } from "lucide-react";
 import { HelperLink } from "../HelperLink";
 import { Button } from "../ui/Button";
+import { AgentGlassBackdrop } from "./GlassBackdrop";
 
 export function HelperStatusStrip({ version, device, rescanning, onRescan, onManage }: {
   version?: string;
@@ -10,6 +11,7 @@ export function HelperStatusStrip({ version, device, rescanning, onRescan, onMan
   onManage?: () => void;
 }) {
   return <div className="wb-helper-strip">
+    <AgentGlassBackdrop />
     <Laptop size={18} />
     <div><strong>{version ? "电脑助手已连接" : "正在检查电脑助手…"}</strong>{version && <small>{device && `${device} · `}v{version} · 在线</small>}</div>
     {version && <>
