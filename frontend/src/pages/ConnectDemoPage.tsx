@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, CheckCircle2, Infinity as InfinityIcon, Plane, Receipt, ShieldCheck } from "lucide-react";
 import { AgentPromptSetupPicker } from "../components/AgentPromptSetupPicker";
+import { AgentGlassBackdrop } from "../components/agents/GlassBackdrop";
 import { ConnectButton } from "../components/ConnectButton";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import "./ConnectDemoPage.css";
@@ -42,6 +43,7 @@ export function ConnectDemoPage() {
 
         <div className="connect-demo__grid">
           <div className="card connect-demo__card">
+            <AgentGlassBackdrop />
             <h3>
               <Plane size={18} strokeWidth={1.85} />
               <span>差旅航班时间匹配</span>
@@ -79,6 +81,7 @@ export function ConnectDemoPage() {
           </div>
 
           <div className="card connect-demo__card">
+            <AgentGlassBackdrop />
             <h3>
               <Receipt size={18} strokeWidth={1.85} />
               <span>电子客票自动报销</span>
@@ -119,6 +122,7 @@ export function ConnectDemoPage() {
         <AgentPromptSetupPicker />
 
         <div className="card connect-demo__card connect-demo__spec">
+          <AgentGlassBackdrop />
           <h3>
             <ShieldCheck size={17} strokeWidth={1.85} />
             <span>Connect with Parlor 安全设计规范</span>
