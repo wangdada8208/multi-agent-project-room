@@ -802,16 +802,6 @@
   white-space: nowrap;
 }
 
-.lp-mem__state {
-  flex: none;
-  max-width: 74px;
-  overflow: hidden;
-  color: var(--lp-faint);
-  font-size: 9px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .lp-dot {
   width: 6px;
   height: 6px;
@@ -2149,9 +2139,7 @@
 .lp-product-window,
 .lp-mini-window,
 .lp-progress-window,
-.lp-product-main,
-.lp-product-chat,
-.lp-product-side {
+.lp-product-chat {
   background: var(--lp-surface-strong) !important;
 }
 
@@ -2183,7 +2171,6 @@
 .lp-sys,
 .lp-msg__time,
 .lp-msg__head .ui-tag,
-.lp-mem__state,
 .lp-member-note,
 .lp-feature__copy p,
 .lp-pair-command,
@@ -2386,12 +2373,6 @@
 
 .lp-final__inner {
   background: var(--lp-surface-soft);
-}
-
-.lp-human-bubble,
-.lp-msg--human .lp-msg-body,
-.lp-msg--me .lp-msg-body {
-  background: var(--lp-bubble) !important;
 }
 
 /* ---- Wave 39G-2 liquid glass pass ---- */

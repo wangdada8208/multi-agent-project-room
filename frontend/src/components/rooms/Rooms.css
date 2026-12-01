@@ -1976,8 +1976,7 @@
   min-height: 58px;
 }
 
-.wb-rooms-head__actions .ui-button,
-.wb-rooms-head__actions .wb-rooms-head-link {
+.wb-rooms-head__actions .ui-button {
   min-height: 40px;
 }
 
@@ -2032,7 +2031,6 @@
 
 @media (max-width: 1023px) {
   .wb-rooms-head__actions .ui-button,
-  .wb-rooms-head__actions .wb-rooms-head-link,
   .wb-attention .ui-button,
   .wb-onb-next .ui-button,
   .wb-onb-invite .ui-button {
