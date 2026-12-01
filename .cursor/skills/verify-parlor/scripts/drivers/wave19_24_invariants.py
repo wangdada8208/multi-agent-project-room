@@ -387,24 +387,27 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     press_key("Escape")
     wait(lambda: not js("Boolean(document.querySelector('.wb-encryption__popover'))"), "encryption card closes with Escape", 10)
 
+    def wait_work_badge(label, description):
+        wait(lambda: js("""[...document.querySelectorAll('.wb-work-badge')].some(el=>(el.textContent||'').trim()===%s)""" % json.dumps(label)), description, 25)
+
     work_state_write("working")
     reload_room()
-    wait(lambda: body_has("正在干活"), "working badge", 25)
-    emit("work-badge-working", "member panel rendered the live 正在干活 badge for the helper seat")
+    wait_work_badge("干活中", "working badge")
+    emit("work-badge-working", "member panel rendered the live 干活中 badge for the helper seat")
 
     work_state_write("blocked")
     reload_room()
-    wait(lambda: body_has("卡住了等你"), "blocked badge", 25)
+    wait_work_badge("等你拍板", "blocked badge")
     click_exact_button("恢复空闲")
     wait(lambda: (work_state_read() or {}).get("work_state") == "idle", "blocked one-click idle readback", 20)
-    emit("work-badge-blocked-one-click", "blocked state showed 卡住了等你 and the owner 恢复空闲 action returned the seat to idle")
+    emit("work-badge-blocked-one-click", "blocked state showed 等你拍板 and the owner 恢复空闲 action returned the seat to idle")
 
     work_state_write("needs_review")
     reload_room()
-    wait(lambda: body_has("做完了等你验收"), "needs-review badge", 25)
+    wait_work_badge("等你验收", "needs-review badge")
     click_exact_button("已验收")
     wait(lambda: (work_state_read() or {}).get("work_state") == "idle", "needs-review one-click idle readback", 20)
-    emit("work-badge-review-one-click", "needs_review state showed 做完了等你验收 and the owner 已验收 action returned the seat to idle")
+    emit("work-badge-review-one-click", "needs_review state showed 等你验收 and the owner 已验收 action returned the seat to idle")
 
     # Wave 35D Level-1 acceptance/replay: keep a real assistant in needs_review,
     # prove the summary comes from decrypted local room content, then prove the
@@ -429,7 +432,7 @@ return {
 };
 })()""")
     level1_summary = level1_strip["summary"]
-    if level1_strip["state"] != "待验收" or not level1_summary or level1_summary in ("还没有看到它的最近回复", "解锁后查看助手成果摘要"):
+    if level1_strip["state"] != "等你验收" or not level1_summary or level1_summary in ("还没有看到它的最近回复", "解锁后查看助手成果摘要"):
         raise RuntimeError("unlocked Level-1 assistant summary did not come from local decrypted assistant output: " + json.dumps(level1_strip, ensure_ascii=False))
     level1_peek = js("""(()=>{
 const root=document.querySelector('.wb-inspector--peek');
@@ -441,7 +444,7 @@ return {
  returnDisabled:row?.querySelector('[data-assistant-action=return]')?.disabled,
 };
 })()""")
-    if "助手状态 · 验收与回放" not in level1_peek["text"] or level1_summary not in level1_peek["rowText"] or level1_peek["passDisabled"] or level1_peek["returnDisabled"] or "通过" not in level1_peek["rowText"] or "打回补充" not in level1_peek["rowText"]:
+    if "助手状态" not in level1_peek["text"] or level1_summary not in level1_peek["rowText"] or level1_peek["passDisabled"] or level1_peek["returnDisabled"] or "通过" not in level1_peek["rowText"] or "打回补充" not in level1_peek["rowText"]:
         raise RuntimeError("Level-1 acceptance/replay actions missing: " + json.dumps(level1_peek, ensure_ascii=False))
     shot("09-level1-assistant-acceptance.png")
     emit("level1-assistant-acceptance-replay", "unlocked Level-1 现在 overview showed the locally decrypted assistant one-line result summary with enabled 通过 and 打回补充 actions", summary=level1_summary, assistant=level1_strip["label"])
