@@ -1037,11 +1037,13 @@
   }
 
   .ui-glisse-button.ui-button.wb-encryption__lock-button::before {
-    content: "锁定";
-    color: inherit;
-    font-size: 12.5px;
-    font-weight: var(--fw-medium);
-    line-height: 1;
+    content: "";
+    width: 18px;
+    height: 18px;
+    flex: none;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='16'%20r='1'/%3E%3Crect%20x='3'%20y='10'%20width='18'%20height='12'%20rx='2'/%3E%3Cpath%20d='M7%2010V7a5%205%200%200%201%2010%200v3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='16'%20r='1'/%3E%3Crect%20x='3'%20y='10'%20width='18'%20height='12'%20rx='2'/%3E%3Cpath%20d='M7%2010V7a5%205%200%200%201%2010%200v3'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
   .wb-encryption__badge {
