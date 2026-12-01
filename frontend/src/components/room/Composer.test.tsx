@@ -6,12 +6,24 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { attemptSend, Composer, isSubmitKeyDown } from "./Composer";
 import { draftStorageKey, saveEncryptedDraft, setDraftSessionKeyMaterial } from "../../lib/encryptedDrafts";
 import { rememberFirstUnlockDraft } from "../../lib/xmtpUnlockSession";
-import { parseEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
+import {
+  parseEncryptedAttachmentMessage,
+  serializeEncryptedAttachmentMessage,
+  XmtpAttachmentMessageError,
+} from "../../lib/xmtp/attachmentMessages";
 import {
   activateWaitingDraftRoom,
   clearWaitingDraftRoomSlots,
   peekWaitingDraftForRoom,
 } from "../../hooks/room/waitingDraftRoomSlots";
+
+vi.mock("../../lib/xmtp/attachmentMessages", async () => {
+  const actual = await vi.importActual<typeof import("../../lib/xmtp/attachmentMessages")>("../../lib/xmtp/attachmentMessages");
+  return {
+    ...actual,
+    serializeEncryptedAttachmentMessage: vi.fn(actual.serializeEncryptedAttachmentMessage),
+  };
+});
 
 function typeText(input: HTMLTextAreaElement, value: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
@@ -640,6 +652,49 @@ describe("Composer encrypted attachments", () => {
       await act(async () => reject?.click());
       await flushUntil(() => input.value.includes("请修改这份代码变更：change.diff"), "request changes draft");
       expect(send).not.toHaveBeenCalled();
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("releases the send gate after an oversized attachment validation failure so a smaller message can send", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const send = vi.fn((_content: string) => true);
+
+    try {
+      act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={send} encrypted />));
+      const input = host.querySelector<HTMLTextAreaElement>("textarea");
+      const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!input || !fileInput) throw new Error("Missing composer inputs");
+      act(() => {
+        Object.defineProperty(fileInput, "files", {
+          configurable: true,
+          value: [attachmentFile("too-large.bin", "small local content")],
+        });
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await flushUntil(() => host.textContent?.includes("已在这台设备加密") === true, "oversized attachment staging");
+      vi.mocked(serializeEncryptedAttachmentMessage).mockImplementationOnce(() => {
+        throw new XmtpAttachmentMessageError("transport_too_large", "这条消息连同附件太大，暂时不能保证送达。请把附件分成几个小文件，或把文字缩短后再试。");
+      });
+      const sendButton = [...host.querySelectorAll<HTMLButtonElement>("button")]
+        .find((button) => button.getAttribute("aria-label") === "发送");
+      await act(async () => sendButton?.click());
+      await flushUntil(() => host.textContent?.includes("不能保证送达") === true, "oversized attachment validation error");
+      expect(send).not.toHaveBeenCalled();
+      expect(sendButton?.dataset.state).not.toBe("sending");
+
+      const remove = [...host.querySelectorAll<HTMLButtonElement>("button")]
+        .find((button) => button.getAttribute("aria-label") === "移除附件 too-large.bin");
+      act(() => remove?.click());
+      typeText(input, "删减后的普通消息");
+      await act(async () => sendButton?.click());
+      await flushUntil(() => send.mock.calls.length === 1, "smaller message send after validation failure");
+      expect(send.mock.calls[0]?.[0]).toBe("删减后的普通消息");
     } finally {
       act(() => root.unmount());
       host.remove();

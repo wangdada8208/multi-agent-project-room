@@ -440,9 +440,6 @@ export function Composer({
       return;
     }
 
-    sendInFlight.current = true;
-    setSending(true);
-    setSendFailed(false);
     const serialized = serializeComposerSubmission({ text: visibleText.trim(), intent, recipients });
     let outbound = serialized;
     if (attachment) {
@@ -457,6 +454,9 @@ export function Composer({
         return;
       }
     }
+    sendInFlight.current = true;
+    setSending(true);
+    setSendFailed(false);
     void attemptSend({ text: outbound, onSend: (content) => onSend(content, "human") })
       .then((result) => {
         if (result === "sent") {

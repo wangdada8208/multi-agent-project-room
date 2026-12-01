@@ -668,10 +668,10 @@
       "found": true
     },
     {
-      "id": "m9.transport.send-gate-early-return",
+      "id": "m9.transport.send-gate-after-validation",
       "model": "encrypted-attachment-send-gate",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "the composer sets the send gate before attachment serialization and has early validation returns before the finally release",
+      "meaning": "the composer finishes attachment transport validation before taking the send gate, and the send promise finally block releases it",
       "found": true
     },
     {
@@ -1351,10 +1351,10 @@
       "states_explored": 4,
       "transitions_explored": 3,
       "max_depth": 2,
-      "shortest_counterexample": "1. user submits a prepared encrypted attachment  →  phase=validating, sendInFlight=True, packet=False\n2. attachment transport validation rejects the outbound payload  →  phase=failed, sendInFlight=True, packet=False\nviolation-state: phase=failed, sendInFlight=True, packet=False",
+      "shortest_counterexample": "1. user submits a prepared encrypted attachment  →  phase=validating, sendInFlight=True, packet=False\n2. attachment transport validation rejects the outbound payload before the composer takes the send gate  →  phase=failed, sendInFlight=True, packet=False\nviolation-state: phase=failed, sendInFlight=True, packet=False",
       "counterexample_actions": [
         "user submits a prepared encrypted attachment",
-        "attachment transport validation rejects the outbound payload"
+        "attachment transport validation rejects the outbound payload before the composer takes the send gate"
       ],
       "expected": "counterexample"
     },
