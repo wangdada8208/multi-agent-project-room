@@ -109,7 +109,8 @@ Use Ctrl+C in the launch terminal if startup failed before `instance.json` appea
 | Wave 19B–29C security/speed invariant journey | `.cursor/skills/verify-parlor/scripts/drive-wave19-24.sh "$PARLOR_RUN"` |
 | Wave 40A–40C ratchet journey | `.cursor/skills/verify-parlor/scripts/drive-wave40.sh "$PARLOR_RUN"` |
 | Wave 41B–44B full-chain ratchet journey | `.cursor/skills/verify-parlor/scripts/drive-wave41-44.sh "$PARLOR_RUN"` |
-| Ordered 13-driver full suite | `.cursor/skills/verify-parlor/scripts/drive-full-suite.sh "$PARLOR_RUN"` |
+| Wave 45A–48A full-chain ratchet journey | `.cursor/skills/verify-parlor/scripts/drive-wave45-48.sh "$PARLOR_RUN"` |
+| Ordered 14-driver full suite | `.cursor/skills/verify-parlor/scripts/drive-full-suite.sh "$PARLOR_RUN"` |
 | Cleanup | `.cursor/skills/verify-parlor/scripts/stack.py cleanup "$PARLOR_RUN"` |
 
 ## Companion formal checks

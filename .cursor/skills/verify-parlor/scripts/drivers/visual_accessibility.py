@@ -223,7 +223,7 @@ return {
   roomCaptions,
   footerWeak,
   templateWeak,
-  rolesKicker:document.querySelector('.lp-roles .lp-section-kicker')?.textContent.replace(/\s+/g,' ').trim()||'',
+  rolesKicker:document.querySelector('.lp-roles .lp-section-head h2')?.textContent.replace(/\s+/g,' ').trim()||'',
   roleCards,
   visibleEngineering:(visibleText.match(engineeringPattern)||[]).slice(0,20),
   diffCount:((document.body?.textContent||'').match(/\bdiff\b/gi)||[]).length,
@@ -271,12 +271,12 @@ try:
     light_roles = light_landing.get("roleCards", [])
     visible_light_roles = [row for row in light_roles if row.get("visible")]
     engineering_hits = light_landing.get("visibleEngineering", [])
-    if light_landing.get("missing") or light_landing["background"] != "rgb(247, 247, 244)" or light_landing.get("diffCount") != 0 or not light_captions or low_captions or not visible_weak or low_weak or light_landing.get("rolesKicker") != "先分工，再进房" or len(visible_light_roles) != 3 or engineering_hits:
+    if light_landing.get("missing") or light_landing["background"] != "rgb(247, 247, 244)" or light_landing.get("diffCount") != 0 or not light_captions or low_captions or not visible_weak or low_weak or light_landing.get("rolesKicker") != "先给助手一张岗位名片。" or len(visible_light_roles) != 4 or engineering_hits:
         raise RuntimeError("light landing plain-language/sidebar/weak-text contrast failed: " + json.dumps({"result": light_landing, "lowCaptions": low_captions, "lowWeak": low_weak, "engineeringHits": engineering_hits}, ensure_ascii=False)[:1800])
     shot("07-light-landing.png")
     (proof / "07-light-landing.json").write_text(json.dumps({"background": light_landing["background"], "diffCount": light_landing["diffCount"], "roomCaptions": light_captions, "weakText": weak_rows, "rolesKicker": light_landing["rolesKicker"], "roleCards": light_roles, "visibleEngineering": engineering_hits}, ensure_ascii=False, indent=2) + "\n")
     emit("light-landing-wave26c", "light landing contained zero engineering word diff and every visible room-sidebar caption measured at least 4.5:1 contrast", diffCount=light_landing["diffCount"], captionCount=len(light_captions), minCaptionContrast=min(row["ratio"] for row in light_captions))
-    emit("landing-role-cards-wave37b", "landing showed the 先分工，再进房 section with three visible job cards and zero visible engineering jargon", roleCount=len(visible_light_roles), titles=[row["title"] for row in visible_light_roles], engineeringHits=len(engineering_hits))
+    emit("landing-role-cards-wave37b", "landing showed the 先分工，再进房 section with four visible job cards and zero visible engineering jargon", roleCount=len(visible_light_roles), titles=[row["title"] for row in visible_light_roles], engineeringHits=len(engineering_hits))
     emit("landing-weak-text-contrast", "landing footer and template weak text measured at least 4.5:1 contrast", theme="light", viewport=1440, weakCount=len(visible_weak), minWeakContrast=min(row["ratio"] for row in visible_weak), footerCount=len([row for row in visible_weak if row["kind"] == "footer"]), templateCount=len([row for row in visible_weak if row["kind"] == "template"]))
 
     cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark"}])

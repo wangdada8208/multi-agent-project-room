@@ -400,11 +400,11 @@ const menu=document.querySelector('.composer-command-menu[role=listbox]');
 const rows=[...document.querySelectorAll('.composer-command-menu [role=option]')].map(row=>{const r=row.getBoundingClientRect();return {label:row.querySelector('strong')?.textContent.trim()||'',hint:row.querySelector('small')?.textContent.trim()||'',height:r.height,selected:row.getAttribute('aria-selected')==='true'}});
 return {labels:rows.map(row=>row.label),rows,footer:menu?.querySelector('footer')?.textContent.trim()||''};
 })()""")
-    expected_actions = ["记为待办", "搜索聊天", "邀请成员或助手", "立即锁定", "切换交办模式"]
+    expected_actions = ["叫所有助手报进度", "打开核对清单", "传加密文件", "切到交办模式", "记为待办", "搜索聊天", "邀请成员或助手", "立即锁定"]
     if command_menu["labels"] != expected_actions or any(row["height"] < 43.5 for row in command_menu["rows"]):
         raise RuntimeError("plain-Chinese slash action menu failed: " + json.dumps(command_menu, ensure_ascii=False))
     shot("03-composer-slash-menu.png")
-    emit("composer-slash-menu", "typing / opened the five plain-Chinese everyday actions with keyboard help and 44px minimum rows", labels=command_menu["labels"], heights=[round(row["height"], 1) for row in command_menu["rows"]])
+    emit("composer-slash-menu", "typing / opened the eight refined plain-Chinese everyday actions with keyboard help and 44px minimum rows", labels=command_menu["labels"], heights=[round(row["height"], 1) for row in command_menu["rows"]])
     set_input('textarea[aria-label="输入消息"]', "")
     wait(lambda: not js("Boolean(document.querySelector('.composer-command-menu'))"), "slash action menu closed after clearing", 10)
 
