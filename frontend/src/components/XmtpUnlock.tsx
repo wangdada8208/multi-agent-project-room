@@ -56,10 +56,13 @@ const UNLOCK_TOUCH_CSS = `
 .unlock-card .unlock-eye{width:40px;height:40px;min-width:40px;min-height:40px}
 .unlock-card .unlock-submit{min-height:40px}
 .unlock-card .unlock-reset-link{min-height:40px;display:inline-flex;align-items:center;padding-inline:4px}
+.unlock-card .unlock-keep{min-height:40px;align-items:center}
+.unlock-card .unlock-help{color:var(--text-2)}
 @media (max-width:767px){
 .unlock-card .unlock-eye{width:44px;height:44px;min-width:44px;min-height:44px}
 .unlock-card .unlock-submit{min-height:44px}
 .unlock-card .unlock-reset-link{min-height:44px}
+.unlock-card .unlock-keep{min-height:44px}
 }`;
 
 class LocalUnlockTimeoutError extends Error {

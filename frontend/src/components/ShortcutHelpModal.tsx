@@ -1,4 +1,3 @@
-import { X } from "lucide-react";
 import { Modal } from "glisse";
 import { useEffect, useRef, type CSSProperties } from "react";
 import "./ui/glisseCompat";
@@ -7,7 +6,7 @@ const SHORTCUT_GROUPS = [
   {
     title: "全局跳转",
     items: [
-      { keys: "G 然后 H", description: "回到房间列表" },
+      { keys: "G 然后 H", description: "回到房间首页" },
       { keys: "G 然后 P", description: "去看待审批" },
       { keys: "G 然后 A", description: "去看接入助手" },
       { keys: "G 然后 U", description: "去第一件等你处理的事" },
@@ -47,43 +46,38 @@ const SHORTCUT_GROUPS = [
   },
 ] as const;
 
-const panelStyle: CSSProperties = {
-  width: "min(100%, 760px)",
-  maxHeight: "calc(100dvh - 96px)",
-  overflowY: "auto",
-};
+const SHORTCUT_HELP_LAYOUT_CSS = `
+.shortcut-help.lg-dialog .lg-dialog-card{--lg-modal-width:760px;width:min(calc(100% - 32px),var(--lg-modal-width))}
+.shortcut-help.lg-dialog .lg-modal-body.shortcut-help__body{padding-inline:var(--s-5);padding-bottom:var(--s-5)}
+.shortcut-help .shortcut-help__groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);align-items:start}
+.shortcut-help .shortcut-help__group{min-width:0}
+.shortcut-help .shortcut-help__group-title{margin:0 0 var(--s-2);color:var(--text-2);font-size:var(--fs-sm);font-weight:var(--fw-medium)}
+.shortcut-help .shortcut-help__list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.shortcut-help .shortcut-help__item{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-width:0;padding:8px 10px}
+.shortcut-help .shortcut-help__keys{flex:none;white-space:nowrap}
+.shortcut-help .shortcut-help__description{min-width:0;text-align:right;line-height:var(--lh-sm)}
+.shortcut-help .shortcut-help__close{flex:none;margin-left:auto}
+@media (max-width:640px){
+.shortcut-help .shortcut-help__groups{grid-template-columns:minmax(0,1fr)}
+.shortcut-help .shortcut-help__close{width:44px;height:44px;min-width:44px;min-height:44px}
+}`;
 
-const groupsStyle: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-  gap: "var(--s-3)",
-};
-
-const groupTitleStyle: CSSProperties = {
-  margin: "0 0 var(--s-2)",
-  color: "var(--text-2)",
-  fontSize: "var(--fs-sm)",
-  fontWeight: "var(--fw-medium)",
-};
-
-const listStyle: CSSProperties = {
-  gap: "6px",
-};
-
-const itemStyle: CSSProperties = {
+const headerStyle: CSSProperties = {
+  width: "100%",
+  display: "flex",
   alignItems: "flex-start",
-  gap: "var(--s-3)",
-  padding: "8px 10px",
+  justifyContent: "space-between",
+  gap: "var(--s-4)",
+  boxSizing: "border-box",
+  padding: "var(--s-5) var(--s-5) var(--s-3)",
 };
 
-const keyStyle: CSSProperties = {
-  flex: "none",
-  whiteSpace: "nowrap",
-};
-
-const descriptionStyle: CSSProperties = {
+const headerCopyStyle: CSSProperties = {
   minWidth: 0,
-  textAlign: "right",
+};
+
+const headerNoteStyle: CSSProperties = {
+  margin: "2px 0 0",
 };
 
 export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -102,25 +96,24 @@ export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: (
       size="lg"
       aria-labelledby="shortcut-help-title"
     >
-      <Modal.Header className="shortcut-help__header">
-        <div>
+      <Modal.Header className="shortcut-help__header" style={headerStyle}>
+        <div style={headerCopyStyle}>
           <Modal.Title id="shortcut-help-title">快捷键</Modal.Title>
-          <p>手不离键盘，就能巡房、跳转和指挥助手。</p>
+          <p style={headerNoteStyle}>手不离键盘，就能巡房、跳转和指挥助手。</p>
         </div>
-        <button ref={closeButtonRef} type="button" aria-label="关闭快捷键帮助" onClick={onClose}>
-          <X size={16} strokeWidth={1.9} />
-        </button>
+        <Modal.Close ref={closeButtonRef} className="shortcut-help__close" aria-label="关闭快捷键帮助" />
       </Modal.Header>
       <Modal.Body className="shortcut-help__body">
-        <div style={groupsStyle}>
+        <style>{SHORTCUT_HELP_LAYOUT_CSS}</style>
+        <div className="shortcut-help__groups">
           {SHORTCUT_GROUPS.map((group) => (
-            <section key={group.title} aria-label={group.title}>
-              <h3 style={groupTitleStyle}>{group.title}</h3>
-              <ul style={listStyle}>
+            <section key={group.title} aria-label={group.title} className="shortcut-help__group">
+              <h3 className="shortcut-help__group-title">{group.title}</h3>
+              <ul className="shortcut-help__list">
                 {group.items.map((shortcut) => (
-                  <li key={`${group.title}:${shortcut.keys}`} style={itemStyle}>
-                    <kbd style={keyStyle}>{shortcut.keys}</kbd>
-                    <span style={descriptionStyle}>{shortcut.description}</span>
+                  <li key={`${group.title}:${shortcut.keys}`} className="shortcut-help__item">
+                    <kbd className="shortcut-help__keys">{shortcut.keys}</kbd>
+                    <span className="shortcut-help__description">{shortcut.description}</span>
                   </li>
                 ))}
               </ul>
