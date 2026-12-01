@@ -256,8 +256,8 @@ async def test_home_summary_constant_sql_for_5_and_25_rooms_and_zero_xmtp_plaint
         query_counts[label] = len(statements)
         bodies[label] = response.json()
 
-    assert query_counts["small"] <= 8
-    assert query_counts["large"] <= 8
+    assert query_counts["small"] <= 4
+    assert query_counts["large"] <= 4
     assert query_counts["small"] == query_counts["large"]
 
     body = bodies["large"]

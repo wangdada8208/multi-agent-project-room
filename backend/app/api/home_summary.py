@@ -7,15 +7,17 @@ for XMTP rooms approval titles are suppressed as well.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Literal, Mapping, Optional
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import Integer, func, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.activity import service as activity_service
 from app.activity.schemas import ActivityItem
+from app.core.tagged_union import tagged_select, union_column_types
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.helper import service as helper_service
@@ -31,6 +33,32 @@ from app.models.user import User
 router = APIRouter(tags=["home-summary"])
 
 _ACTIVITY_LIMIT = 5
+
+_HOME_CORE_COLUMNS = union_column_types(
+    ("sort_order", Integer()),
+    ("room_id", Room.id.type),
+    ("role", RoomPermission.role.type),
+    ("room_name", Room.name.type),
+    ("room_description", Room.description.type),
+    ("room_created_by", Room.created_by.type),
+    ("room_is_active", Room.is_active.type),
+    ("room_transport", Room.transport.type),
+    ("room_xmtp_group_id", Room.xmtp_group_id.type),
+    ("room_settings_version", Room.settings_version.type),
+    ("room_created_at", Room.created_at.type),
+    ("human_count", Integer()),
+    ("seat_id", AgentSeat.id.type),
+    ("seat_agent_user_id", AgentSeat.agent_user_id.type),
+    ("seat_kind", AgentSeat.kind.type),
+    ("seat_xmtp_address", AgentSeat.xmtp_address.type),
+    ("seat_group_status", AgentSeat.group_status.type),
+    ("seat_source", AgentSeat.source.type),
+    ("seat_created_at", AgentSeat.created_at.type),
+    ("seat_paused_at", AgentSeat.paused_at.type),
+    ("seat_removed_at", AgentSeat.removed_at.type),
+    ("seat_owner_user_id", User.owner_user_id.type),
+    ("seat_agent_display_name", User.display_name.type),
+)
 
 
 class _StrictOut(BaseModel):
@@ -144,50 +172,132 @@ async def home_summary(
     user: User = Depends(get_current_user),
 ) -> HomeSummaryResponse:
     """One bounded, constant-query summary of every room this user may read."""
-    room_rows = (await db.execute(
-        select(Room, RoomPermission.role)
+    accessible_rooms = (
+        select(
+            Room.id.label("room_id"),
+            RoomPermission.role.label("role"),
+            Room.name.label("room_name"),
+            Room.description.label("room_description"),
+            Room.created_by.label("room_created_by"),
+            Room.is_active.label("room_is_active"),
+            Room.transport.label("room_transport"),
+            Room.xmtp_group_id.label("room_xmtp_group_id"),
+            Room.settings_version.label("room_settings_version"),
+            Room.created_at.label("room_created_at"),
+            func.row_number().over(order_by=(Room.created_at.desc(), Room.id)).label("sort_order"),
+        )
         .join(RoomPermission, RoomPermission.room_id == Room.id)
         .where(
             RoomPermission.user_id == user.id,
             RoomPermission.role.in_(("viewer", "member", "owner")),
             Room.is_active == True,  # noqa: E712
         )
-        .order_by(Room.created_at.desc(), Room.id)
-    )).all()
+    ).cte("home_accessible_rooms")
 
-    rooms = [room for room, _role in room_rows]
-    role_by_room = {room.id: role for room, role in room_rows}
+    room_select = tagged_select(_HOME_CORE_COLUMNS, "room", {
+        "sort_order": accessible_rooms.c.sort_order,
+        "room_id": accessible_rooms.c.room_id,
+        "role": accessible_rooms.c.role,
+        "room_name": accessible_rooms.c.room_name,
+        "room_description": accessible_rooms.c.room_description,
+        "room_created_by": accessible_rooms.c.room_created_by,
+        "room_is_active": accessible_rooms.c.room_is_active,
+        "room_transport": accessible_rooms.c.room_transport,
+        "room_xmtp_group_id": accessible_rooms.c.room_xmtp_group_id,
+        "room_settings_version": accessible_rooms.c.room_settings_version,
+        "room_created_at": accessible_rooms.c.room_created_at,
+    })
+    human_count_select = tagged_select(_HOME_CORE_COLUMNS, "member_count", {
+        "room_id": RoomPermission.room_id,
+        "human_count": func.count(RoomPermission.id),
+    }).select_from(RoomPermission).join(
+        User, RoomPermission.user_id == User.id
+    ).join(
+        accessible_rooms, accessible_rooms.c.room_id == RoomPermission.room_id
+    ).where(
+        User.user_type != "agent",
+    ).group_by(RoomPermission.room_id)
+    seat_select = tagged_select(_HOME_CORE_COLUMNS, "seat", {
+        "sort_order": func.row_number().over(order_by=(AgentSeat.created_at, AgentSeat.id)),
+        "room_id": AgentSeat.room_id,
+        "seat_id": AgentSeat.id,
+        "seat_agent_user_id": AgentSeat.agent_user_id,
+        "seat_kind": AgentSeat.kind,
+        "seat_xmtp_address": AgentSeat.xmtp_address,
+        "seat_group_status": AgentSeat.group_status,
+        "seat_source": AgentSeat.source,
+        "seat_created_at": AgentSeat.created_at,
+        "seat_paused_at": AgentSeat.paused_at,
+        "seat_removed_at": AgentSeat.removed_at,
+        "seat_owner_user_id": func.coalesce(HelperDevice.owner_user_id, User.owner_user_id),
+        "seat_agent_display_name": User.display_name,
+    }).select_from(AgentSeat).outerjoin(
+        HelperDevice, AgentSeat.helper_id == HelperDevice.id
+    ).join(
+        User, AgentSeat.agent_user_id == User.id
+    ).join(
+        accessible_rooms, accessible_rooms.c.room_id == AgentSeat.room_id
+    )
+
+    core_rows = (await db.execute(
+        union_all(room_select, human_count_select, seat_select)
+    )).mappings().all()
+
+    room_rows = sorted(
+        (row for row in core_rows if row["section"] == "room"),
+        key=lambda row: row["sort_order"],
+    )
+    rooms = [
+        SimpleNamespace(
+            id=row["room_id"],
+            transport=row["room_transport"],
+            payload={
+                "id": row["room_id"],
+                "name": row["room_name"],
+                "description": row["room_description"],
+                "created_by": row["room_created_by"],
+                "is_active": row["room_is_active"],
+                "transport": row["room_transport"],
+                "xmtp_group_id": row["room_xmtp_group_id"],
+                "settings_version": row["room_settings_version"],
+                "created_at": row["room_created_at"].isoformat() if row["room_created_at"] else None,
+            },
+        )
+        for row in room_rows
+    ]
+    role_by_room = {row["room_id"]: row["role"] for row in room_rows}
     room_ids = [room.id for room in rooms]
     transport_by_room = {room.id: room.transport for room in rooms}
     if not room_ids:
         empty = WorkStateSummary(working=0, blocked=0, needs_review=0)
         return HomeSummaryResponse(rooms=[], room_summaries={}, work_state_summary=empty)
 
-    human_member_rows = (await db.execute(
-        select(RoomPermission.room_id, func.count(RoomPermission.id))
-        .join(User, RoomPermission.user_id == User.id)
-        .where(
-            RoomPermission.room_id.in_(room_ids),
-            User.user_type != "agent",
-        )
-        .group_by(RoomPermission.room_id)
-    )).all()
     human_member_count_by_room = {
-        room_id: int(member_count)
-        for room_id, member_count in human_member_rows
+        row["room_id"]: int(row["human_count"])
+        for row in core_rows
+        if row["section"] == "member_count"
     }
-
-    seat_rows = (await db.execute(
-        select(AgentSeat, func.coalesce(HelperDevice.owner_user_id, User.owner_user_id), User.display_name)
-        .outerjoin(HelperDevice, AgentSeat.helper_id == HelperDevice.id)
-        .join(User, AgentSeat.agent_user_id == User.id)
-        .where(AgentSeat.room_id.in_(room_ids))
-        .order_by(AgentSeat.created_at, AgentSeat.id)
-    )).all()
 
     seats_by_room: dict[str, list[SeatView]] = {room_id: [] for room_id in room_ids}
     live_refs_by_room: dict[str, list[tuple[str, str]]] = {room_id: [] for room_id in room_ids}
-    for seat, owner_user_id, display_name in seat_rows:
+    seat_rows = sorted(
+        (row for row in core_rows if row["section"] == "seat"),
+        key=lambda row: row["sort_order"],
+    )
+    for row in seat_rows:
+        seat = SimpleNamespace(
+            id=row["seat_id"],
+            room_id=row["room_id"],
+            agent_user_id=row["seat_agent_user_id"],
+            kind=row["seat_kind"],
+            xmtp_address=row["seat_xmtp_address"],
+            group_status=row["seat_group_status"],
+            source=row["seat_source"],
+            paused_at=row["seat_paused_at"],
+            removed_at=row["seat_removed_at"],
+        )
+        owner_user_id = row["seat_owner_user_id"]
+        display_name = row["seat_agent_display_name"]
         view = helper_service._seat_view(seat, owner_user_id, display_name)
         seats_by_room.setdefault(seat.room_id, []).append(view)
         if seat.removed_at is None:
@@ -270,7 +380,7 @@ async def home_summary(
         )
 
     return HomeSummaryResponse(
-        rooms=[HomeSummaryRoom(**room.to_dict()) for room in rooms],
+        rooms=[HomeSummaryRoom(**room.payload) for room in rooms],
         room_summaries=summaries,
         work_state_summary=WorkStateSummary(**total_work_counts),
     )

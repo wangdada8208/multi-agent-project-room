@@ -700,7 +700,7 @@ async def test_home_summary_sql_query_count_stays_constant_from_1_to_8_rooms(cli
 
     print(f"home-summary SQL query counts: N=1,M=2={query_counts['N=1,M=2']} N=8,M=3={query_counts['N=8,M=3']}")
     assert query_counts["N=1,M=2"] == query_counts["N=8,M=3"]
-    assert query_counts["N=8,M=3"] <= 8
+    assert query_counts["N=8,M=3"] <= 4
     assert len(bodies["N=1,M=2"]["rooms"]) == 1
     assert len(bodies["N=8,M=3"]["rooms"]) == 8
     assert bodies["N=8,M=3"]["work_state_summary"] == {

@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from typing import Iterable, Optional
 
 from fastapi import HTTPException
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import DateTime, Integer, String, case, func, literal, or_, select, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -43,6 +43,7 @@ from app.activity.schemas import (
 from app.permissions.service import require_role
 from app.approval.models import Approval
 from app.core.eip191 import normalize_address, recover_signer
+from app.core.tagged_union import tagged_select, union_column_types
 from app.core.timestamps import as_utc
 from app.helper.models import AgentSeat, HelperDevice
 from app.models.room import Room
@@ -490,6 +491,22 @@ async def ingest_checkpoints_for_agent(
 
 # ── merged read ─────────────────────────────────────────────────────────
 
+_BATCHED_ACTIVITY_COLUMNS = union_column_types(
+    ("room_id", String(36)),
+    ("item_id", String(36)),
+    ("actor_kind", String(16)),
+    ("actor_id", String(128)),
+    ("kind", String(64)),
+    ("app", String(32)),
+    ("status", String(32)),
+    ("subject_id", String(64)),
+    ("stream_seq", Integer()),
+    ("reported_by", String(64)),
+    ("created_at", DateTime(timezone=True)),
+    ("title", String(256)),
+)
+
+
 def _split_filter(value: Optional[str]) -> Optional[set[str]]:
     if value is None:
         return None
@@ -503,7 +520,7 @@ async def batched_activity_summaries(
     *,
     limit: int = 5,
 ) -> dict[str, list[ActivityItem]]:
-    """Return per-room merged activity tails in three constant SQL queries.
+    """Return per-room merged activity tails in one constant SQL query.
 
     ``room_transports`` must already be restricted to active rooms the caller
     may read. The helper is metadata-only by construction: it never selects
@@ -516,121 +533,107 @@ async def batched_activity_summaries(
         return {room_id: [] for room_id in room_ids}
     limit = min(limit, 200)
 
-    ev_rank = func.row_number().over(
-        partition_by=ActivityEvent.room_id,
-        order_by=(ActivityEvent.created_at.desc(), ActivityEvent.id),
-    ).label("source_rank")
-    ev_inner = select(
-        ActivityEvent.id.label("event_id"),
-        ActivityEvent.room_id.label("room_id"),
-        ActivityEvent.actor_kind.label("actor_kind"),
-        ActivityEvent.actor_id.label("actor_id"),
-        ActivityEvent.kind.label("kind"),
-        ActivityEvent.app.label("app"),
-        ActivityEvent.status.label("status"),
-        ActivityEvent.subject_id.label("subject_id"),
-        ActivityEvent.stream_seq.label("stream_seq"),
-        ActivityEvent.reported_by.label("reported_by"),
-        ActivityEvent.created_at.label("created_at"),
-        ev_rank,
-    ).where(ActivityEvent.room_id.in_(room_ids)).subquery()
-    ev_rows = (await db.execute(
-        select(ev_inner)
-        .where(ev_inner.c.source_rank <= limit)
-        .order_by(ev_inner.c.room_id, ev_inner.c.source_rank)
-    )).mappings().all()
-
-    te_rank = func.row_number().over(
-        partition_by=A2ATask.room_id,
-        order_by=(TaskEvent.created_at.desc(), TaskEvent.id),
-    ).label("source_rank")
-    te_inner = select(
-        TaskEvent.id.label("task_event_id"),
-        A2ATask.room_id.label("room_id"),
-        TaskEvent.event_type.label("event_type"),
-        TaskEvent.event_seq.label("event_seq"),
-        TaskEvent.created_at.label("created_at"),
-        A2ATask.id.label("task_id"),
-        A2ATask.source_agent.label("source_agent"),
-        A2ATask.status.label("task_status"),
-        te_rank,
-    ).join(A2ATask, TaskEvent.task_id == A2ATask.id).where(
-        A2ATask.room_id.in_(room_ids)
-    ).subquery()
-    te_rows = (await db.execute(
-        select(te_inner)
-        .where(te_inner.c.source_rank <= limit)
-        .order_by(te_inner.c.room_id, te_inner.c.source_rank)
-    )).mappings().all()
-
     plaintext_room_ids = [
         room_id for room_id, transport in room_transports.items()
         if transport != "xmtp"
     ]
-    ap_rank = func.row_number().over(
-        partition_by=Approval.room_id,
-        order_by=(Approval.created_at.desc(), Approval.id),
-    ).label("source_rank")
-    ap_inner = select(
-        Approval.id.label("approval_id"),
-        Approval.room_id.label("room_id"),
-        Approval.requestor_id.label("requestor_id"),
-        Approval.status.label("approval_status"),
-        Approval.decided_by.label("decided_by"),
-        Approval.created_at.label("created_at"),
-        case((Approval.room_id.in_(plaintext_room_ids), Approval.title), else_=None).label("title"),
-        User.user_type.label("user_type"),
-        ap_rank,
-    ).outerjoin(User, Approval.requestor_id == User.id).where(
+    activity_select = tagged_select(_BATCHED_ACTIVITY_COLUMNS, "activity", {
+        "room_id": ActivityEvent.room_id,
+        "item_id": ActivityEvent.id,
+        "actor_kind": ActivityEvent.actor_kind,
+        "actor_id": ActivityEvent.actor_id,
+        "kind": ActivityEvent.kind,
+        "app": ActivityEvent.app,
+        "status": ActivityEvent.status,
+        "subject_id": ActivityEvent.subject_id,
+        "stream_seq": ActivityEvent.stream_seq,
+        "reported_by": ActivityEvent.reported_by,
+        "created_at": ActivityEvent.created_at,
+    }).select_from(ActivityEvent).where(ActivityEvent.room_id.in_(room_ids))
+    task_event_select = tagged_select(_BATCHED_ACTIVITY_COLUMNS, "task_event", {
+        "room_id": A2ATask.room_id,
+        "item_id": TaskEvent.id,
+        "actor_kind": literal("agent"),
+        "actor_id": A2ATask.source_agent,
+        "kind": TaskEvent.event_type,
+        "status": A2ATask.status,
+        "subject_id": A2ATask.id,
+        "stream_seq": TaskEvent.event_seq,
+        "created_at": TaskEvent.created_at,
+    }).select_from(TaskEvent).join(A2ATask, TaskEvent.task_id == A2ATask.id).where(
+        A2ATask.room_id.in_(room_ids)
+    )
+    approval_select = tagged_select(_BATCHED_ACTIVITY_COLUMNS, "approval", {
+        "room_id": Approval.room_id,
+        "item_id": Approval.id,
+        "actor_kind": User.user_type,
+        "actor_id": Approval.requestor_id,
+        "kind": literal("approval"),
+        "status": Approval.status,
+        "subject_id": Approval.id,
+        "reported_by": Approval.decided_by,
+        "created_at": Approval.created_at,
+        "title": case((Approval.room_id.in_(plaintext_room_ids), Approval.title), else_=None),
+    }).select_from(Approval).outerjoin(User, Approval.requestor_id == User.id).where(
         Approval.room_id.in_(room_ids)
-    ).subquery()
-    ap_rows = (await db.execute(
-        select(ap_inner)
-        .where(ap_inner.c.source_rank <= limit)
-        .order_by(ap_inner.c.room_id, ap_inner.c.source_rank)
+    )
+
+    combined = union_all(activity_select, task_event_select, approval_select).subquery("batched_activity_rows")
+    ranked = select(
+        *combined.c,
+        func.row_number().over(
+            partition_by=(combined.c.section, combined.c.room_id),
+            order_by=(combined.c.created_at.desc(), combined.c.item_id),
+        ).label("source_rank"),
+    ).subquery("batched_activity_ranked")
+    activity_rows = (await db.execute(
+        select(ranked)
+        .where(ranked.c.source_rank <= limit)
+        .order_by(ranked.c.room_id, ranked.c.section, ranked.c.source_rank)
     )).mappings().all()
 
     grouped: dict[str, list[ActivityItem]] = {room_id: [] for room_id in room_ids}
-    for row in ev_rows:
-        grouped[row["room_id"]].append(ActivityItem(
-            id=f"evt:{row['event_id']}",
-            source="activity",
-            actor_kind=row["actor_kind"],
-            actor_id=row["actor_id"],
-            kind=row["kind"],
-            app=row["app"],
-            status=row["status"],
-            subject_id=row["subject_id"],
-            stream_seq=row["stream_seq"],
-            reported_by=row["reported_by"],
-            created_at=_iso(row["created_at"]),
-        ))
-    for row in te_rows:
-        grouped[row["room_id"]].append(ActivityItem(
-            id=f"task_event:{row['task_event_id']}",
-            source="task_event",
-            actor_kind="agent",
-            actor_id=row["source_agent"],
-            kind=row["event_type"],
-            status=row["task_status"],
-            subject_id=row["task_id"],
-            stream_seq=row["event_seq"],
-            created_at=_iso(row["created_at"]),
-        ))
-    for row in ap_rows:
-        plaintext_room = room_transports.get(row["room_id"]) != "xmtp"
-        grouped[row["room_id"]].append(ActivityItem(
-            id=f"approval:{row['approval_id']}",
-            source="approval",
-            actor_kind=row["user_type"] or "agent",
-            actor_id=row["requestor_id"],
-            kind="approval",
-            status=row["approval_status"],
-            subject_id=row["approval_id"],
-            reported_by=row["decided_by"],
-            created_at=_iso(row["created_at"]),
-            title=row["title"] if plaintext_room else None,
-        ))
+    for row in activity_rows:
+        if row["section"] == "activity":
+            grouped[row["room_id"]].append(ActivityItem(
+                id=f"evt:{row['item_id']}",
+                source="activity",
+                actor_kind=row["actor_kind"],
+                actor_id=row["actor_id"],
+                kind=row["kind"],
+                app=row["app"],
+                status=row["status"],
+                subject_id=row["subject_id"],
+                stream_seq=row["stream_seq"],
+                reported_by=row["reported_by"],
+                created_at=_iso(row["created_at"]),
+            ))
+        elif row["section"] == "task_event":
+            grouped[row["room_id"]].append(ActivityItem(
+                id=f"task_event:{row['item_id']}",
+                source="task_event",
+                actor_kind="agent",
+                actor_id=row["actor_id"],
+                kind=row["kind"],
+                status=row["status"],
+                subject_id=row["subject_id"],
+                stream_seq=row["stream_seq"],
+                created_at=_iso(row["created_at"]),
+            ))
+        else:
+            plaintext_room = room_transports.get(row["room_id"]) != "xmtp"
+            grouped[row["room_id"]].append(ActivityItem(
+                id=f"approval:{row['item_id']}",
+                source="approval",
+                actor_kind=row["actor_kind"] or "agent",
+                actor_id=row["actor_id"],
+                kind="approval",
+                status=row["status"],
+                subject_id=row["item_id"],
+                reported_by=row["reported_by"],
+                created_at=_iso(row["created_at"]),
+                title=row["title"] if plaintext_room else None,
+            ))
 
     for room_id, items in grouped.items():
         items.sort(key=lambda item: (item.created_at or "", item.id), reverse=True)
