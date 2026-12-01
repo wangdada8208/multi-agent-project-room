@@ -1,7 +1,6 @@
 """Room permission API: role-based access control."""
 from __future__ import annotations
 from datetime import datetime, timezone
-from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, func

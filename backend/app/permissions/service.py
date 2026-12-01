@@ -1,6 +1,6 @@
 """Room membership lookup and role policy."""
 
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.room import Room
@@ -10,6 +10,9 @@ from app.models.user import User
 
 class PermissionDenied(Exception):
     """The current user cannot access a room or perform the requested action."""
+
+
+_ROLE_HIERARCHY = {"viewer": 0, "member": 1, "owner": 2}
 
 
 async def get_room_permission(
@@ -26,13 +29,43 @@ async def get_room_permission(
     return result.scalars().first()
 
 
+async def get_room_access(
+    room_id: str,
+    user: User,
+    db: AsyncSession,
+) -> tuple[Room | None, RoomPermission | None]:
+    """Load the room and this user's permission in one boundary query."""
+    row = (await db.execute(
+        select(Room, RoomPermission)
+        .select_from(Room)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == user.id,
+            ),
+        )
+        .where(Room.id == room_id)
+    )).first()
+    if row is None:
+        return None, None
+    return row
+
+
+def ensure_room_role(
+    room: Room | None,
+    permission: RoomPermission | None,
+    min_role: str = "viewer",
+) -> RoomPermission:
+    """Apply the role policy after the boundary row has been loaded."""
+    if permission is None or permission.role not in _ROLE_HIERARCHY or not room or not room.is_active:
+        raise PermissionDenied("No access to this room")
+    if _ROLE_HIERARCHY[permission.role] < _ROLE_HIERARCHY.get(min_role, 0):
+        raise PermissionDenied(f"Requires {min_role} role")
+    return permission
+
+
 async def require_role(room_id: str, user: User, db: AsyncSession, min_role: str = "viewer") -> RoomPermission:
     """Require at least the specified role in a room. Raises PermissionDenied if insufficient."""
-    perm = await get_room_permission(room_id, user, db)
-    hierarchy = {"viewer": 0, "member": 1, "owner": 2}
-    room = await db.get(Room, room_id)
-    if perm is None or perm.role not in hierarchy or not room or not room.is_active:
-        raise PermissionDenied("No access to this room")
-    if hierarchy.get(perm.role, 0) < hierarchy.get(min_role, 0):
-        raise PermissionDenied(f"Requires {min_role} role")
-    return perm
+    room, permission = await get_room_access(room_id, user, db)
+    return ensure_room_role(room, permission, min_role)

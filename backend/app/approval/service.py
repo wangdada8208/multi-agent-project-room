@@ -9,10 +9,15 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.approval.models import Approval, ActionGrant
+from app.models.room_permission import RoomPermission
 from app.a2a import task_manager as tm
 from app.ws.connection_manager import connection_manager
 
 logger = logging.getLogger(__name__)
+
+
+class ApprovalDecisionConflict(ValueError):
+    """A terminal approval was asked to move to the opposite terminal state."""
 
 
 async def create_approval(
@@ -42,7 +47,6 @@ async def create_approval(
     )
     db.add(approval)
     await db.commit()
-    await db.refresh(approval)
     logger.info("approval created id=%s room=%s requestor=%s", approval.id, room_id, requestor_id)
 
     # Broadcast approval_update event
@@ -84,63 +88,59 @@ async def list_approvals(
 
 async def decide_approval(
     db: AsyncSession,
-    approval_id: str,
+    approval: Approval,
     decider_id: str,
     decision: str,  # "approved" | "rejected"
+    decider_permission: RoomPermission | None,
 ) -> Approval | None:
-    """Approve or reject a pending approval."""
+    """Approve or reject a pending approval exactly once."""
     if decision not in ("approved", "rejected"):
         raise ValueError("decision must be 'approved' or 'rejected'")
+    if (
+        decider_permission is None
+        or decider_permission.room_id != approval.room_id
+        or decider_permission.user_id != decider_id
+        or decider_permission.role not in ("owner", "member")
+    ):
+        raise ValueError("Decider has insufficient role to decide approval")
 
-    approval = await db.get(Approval, approval_id)
-    if approval is None:
-        return None
-    if approval.status != "pending":
-        return approval  # Already decided, return current state
-
-    # Verify decider permission in room if permission records exist
-    from app.models.room_permission import RoomPermission
-    any_perms_stmt = select(RoomPermission).where(RoomPermission.room_id == approval.room_id)
-    any_perms = (await db.execute(any_perms_stmt)).scalars().all()
-    if any_perms:
-        perm_stmt = select(RoomPermission).where(
-            RoomPermission.room_id == approval.room_id,
-            RoomPermission.user_id == decider_id,
+    def terminal_or_conflict() -> Approval:
+        if approval.status == decision:
+            return approval
+        raise ApprovalDecisionConflict(
+            f"Approval already {approval.status}; cannot mark it {decision}"
         )
-        perm = (await db.execute(perm_stmt)).scalars().first()
-        if perm is None or perm.role not in ("owner", "member"):
-            raise ValueError("Decider has insufficient role to decide approval")
+
+    if approval.status != "pending":
+        return terminal_or_conflict()
 
     now = datetime.now(timezone.utc)
     claim = await db.execute(
         update(Approval)
-        .where(Approval.id == approval_id, Approval.status == "pending")
+        .where(Approval.id == approval.id, Approval.status == "pending")
         .values(status=decision, decided_by=decider_id, decided_at=now)
+        .execution_options(synchronize_session="evaluate")
     )
     if claim.rowcount != 1:
         await db.rollback()
         await db.refresh(approval)
-        return approval  # Lost the race; return the current state
-    await db.commit()
-    await db.refresh(approval)
-    logger.info("approval decided id=%s decision=%s decider=%s", approval_id, decision, decider_id)
+        return terminal_or_conflict()
 
-    # Broadcast approval_update event
+    await db.commit()
+    logger.info("approval decided id=%s decision=%s decider=%s", approval.id, decision, decider_id)
+
     approval_data = approval.to_dict()
     room_id_local = approval.room_id
     await connection_manager.broadcast(
         room_id_local,
         {'type': 'approval_update', 'approval': approval_data},
     )
-    # Broadcast system message for human readability
     emoji = '✅' if decision == 'approved' else '❌'
     status_text = '审批已批准' if decision == 'approved' else '审批已拒绝'
     await connection_manager.broadcast(
         room_id_local,
         {'type': 'system', 'content': f'{emoji} {status_text}: {approval.title}'},
     )
-    # If approved and metadata defines an action, issue ActionGrant
-    action_grant = None
     if decision == "approved":
         meta = approval.approval_meta or {}
         scope = meta.get("scope") or meta.get("action_type") or "default"
@@ -153,7 +153,6 @@ async def decide_approval(
             params=params,
             granted_to_agent=agent_name,
         )
-        # Include grant details in approval broadcast
         approval_data["grant"] = action_grant.to_dict()
 
     task_id = (approval.approval_meta or {}).get("task_id")
@@ -200,7 +199,6 @@ async def issue_action_grant(
     )
     db.add(grant)
     await db.commit()
-    await db.refresh(grant)
     logger.info("action grant issued id=%s approval_id=%s scope=%s", grant.id, approval.id, scope)
     return grant
 

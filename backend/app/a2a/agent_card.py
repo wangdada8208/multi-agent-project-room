@@ -5,9 +5,8 @@ Uses official a2a-sdk protobuf types for protocol compliance.
 
 from __future__ import annotations
 
-from a2a.types import AgentCard, AgentCapabilities, AgentSkill, AgentInterface
+from a2a.types import AgentCard, AgentSkill, AgentInterface
 
-from app.config import get_settings
 
 
 def build_hub_card(public_url: str) -> AgentCard:

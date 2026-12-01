@@ -82,9 +82,9 @@ def validate_scope_list(scopes: List[str], *, field: str = "proposed_scopes") ->
     for raw in scopes:
         s = (raw or "").strip().lower()
         if not _SCOPE_RE.match(s):
-            raise HTTPException(status_code=422, detail=f"Invalid scope: {raw!r}")
+            raise HTTPException(status_code=422, detail=f"{field} contains an invalid scope")
         if scope_is_forbidden(s):
-            raise HTTPException(status_code=422, detail=f"Scope is not allowed: {s}")
+            raise HTTPException(status_code=422, detail=f"{field} contains a forbidden scope")
         if s not in cleaned:
             cleaned.append(s)
     return cleaned

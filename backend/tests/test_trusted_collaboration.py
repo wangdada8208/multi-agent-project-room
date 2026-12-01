@@ -310,9 +310,10 @@ async def test_decider_role_check_in_approval(client: AsyncClient, db: AsyncSess
     with pytest.raises(ValueError, match="insufficient role"):
         await decide_approval(
             db=db,
-            approval_id=approval.id,
+            approval=approval,
             decider_id=user_b["id"],
             decision="approved",
+            decider_permission=None,
         )
 
 
