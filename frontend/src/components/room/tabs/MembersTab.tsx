@@ -2,6 +2,7 @@ import { Cloud, Laptop, Pause, Play, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { HubSeatView, SeatViewLocal } from "../../../lib/localHelper";
 import type { PendingRequest } from "../../../lib/domain/pendingRequests";
+import { assistantActivityForSeat, type AssistantActivity } from "../../../lib/domain/streamItems";
 import type { useSeatActions } from "../../../hooks/room/useSeatActions";
 import type { SeatWorkState, SeatWorkStateView } from "../../../lib/seatWorkStates";
 import { applicantIdentityFrom } from "../../../hooks/useApprovalCenter";
@@ -15,10 +16,11 @@ import { RequestActions, type PendingActions } from "../PendingRequestBanner";
 
 type SeatActions = ReturnType<typeof useSeatActions>;
 const isCloud = (seat: HubSeatView) => seat.source === "invite" || seat.kind === "cloud-agent";
-const WORK_STATE_META: Record<Exclude<SeatWorkState, "idle">, { label: string; tone: "neutral" | "ok" | "warn" }> = {
-  working: { label: "正在干活", tone: "neutral" },
-  blocked: { label: "卡住了等你", tone: "warn" },
-  needs_review: { label: "做完了等你验收", tone: "ok" },
+const WORK_STATE_META: Record<SeatWorkState, { label: string; tone: "neutral" | "ok" | "warn" }> = {
+  idle: { label: "空闲", tone: "neutral" },
+  working: { label: "干活中", tone: "neutral" },
+  blocked: { label: "等你拍板", tone: "warn" },
+  needs_review: { label: "等你验收", tone: "ok" },
 };
 
 function pendingRequestDisplayName(request: PendingRequest): string {
@@ -40,7 +42,7 @@ function seatStatus(seat: HubSeatView, localSeat: SeatViewLocal | undefined) {
   return { paused, pending, label: "已入群", hint: "发言状态请在接入这台助手的电脑上查看" };
 }
 
-function SeatRow({ seat, localSeat, actions, editable, source, workStateView, workStateUpdating, onMarkWorkIdle }: {
+function SeatRow({ seat, localSeat, actions, editable, source, workStateView, workStateUpdating, onMarkWorkIdle, activity, activityLocked = false }: {
   seat: HubSeatView;
   localSeat?: SeatViewLocal;
   actions: SeatActions;
@@ -49,6 +51,8 @@ function SeatRow({ seat, localSeat, actions, editable, source, workStateView, wo
   workStateView?: SeatWorkStateView;
   workStateUpdating?: boolean;
   onMarkWorkIdle?: (seatId: string) => void;
+  activity?: AssistantActivity;
+  activityLocked?: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
   const status = seatStatus(seat, localSeat);
@@ -56,17 +60,19 @@ function SeatRow({ seat, localSeat, actions, editable, source, workStateView, wo
   const changingMode = actions.modeChangingId === seat.seat_id;
   const busy = Boolean(actions.removingId || actions.pausingId || actions.modeChangingId);
   const canSwitchMode = editable && !status.paused && Boolean(localSeat);
-  const workState = workStateView?.workState;
-  const workMeta = workState && workState !== "idle" ? WORK_STATE_META[workState] : undefined;
+  const workState = workStateView?.workState ?? "idle";
+  const workMeta = WORK_STATE_META[workState];
+  const activityText = activityLocked ? "解锁后查看最近摘要" : activity?.summary ?? "还没有看到回复";
   const canMarkIdle = editable && Boolean(onMarkWorkIdle) && (workState === "blocked" || workState === "needs_review");
-  return <article className={`wb-seat${status.paused ? " wb-seat--paused" : ""}${canMarkIdle ? " wb-seat--has-review" : ""}`}>
+  return <article className={`wb-seat wb-seat--assistant wb-seat--assistant-${workState}${status.paused ? " wb-seat--paused" : ""}${canMarkIdle ? " wb-seat--has-review" : ""}`}>
     <Avatar actor={isCloud(seat) ? "cloud" : "local"} name={seat.agent_display_name} size="sm" />
     <div className="wb-seat__info">
       <strong title={seat.agent_display_name}>
         {seat.agent_display_name}
-        {workMeta && <Tag tone={workMeta.tone} className="wb-work-badge">{workMeta.label}</Tag>}
+        <Tag tone={workMeta.tone} className="wb-work-badge">{workMeta.label}</Tag>
       </strong>
-      <small>{status.label} · {status.hint}{source ? ` · ${source}` : ""}</small>
+      <small>{status.label}{source ? ` · ${source}` : ""}</small>
+      <small className="wb-seat__activity">最近：{activityText}</small>
       {localSeat?.loopGuardPaused && <small className="wb-seat__guard">
         连续助手对话已达 {localSeat.consecutiveAgentTurns ?? localSeat.loopGuardLimit ?? 6} 轮，已自动暂停发言
       </small>}
@@ -104,7 +110,7 @@ function SeatRow({ seat, localSeat, actions, editable, source, workStateView, wo
   </article>;
 }
 
-export function MembersTab({ requests, requestActions, seats, localSeats = [], seatActions, permissions, currentUserId, online, onInvite, seatWorkStates, updatingWorkSeatId, workStateError, onMarkWorkIdle, onPrefill }: {
+export function MembersTab({ requests, requestActions, seats, localSeats = [], seatActions, permissions, currentUserId, online, onInvite, seatWorkStates, updatingWorkSeatId, workStateError, onMarkWorkIdle, onPrefill, assistantActivities = [], activityLocked = false }: {
   requests: readonly PendingRequest[];
   requestActions: PendingActions;
   seats: readonly HubSeatView[];
@@ -119,11 +125,14 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
   workStateError?: string;
   onMarkWorkIdle?: (seatId: string) => void;
   onPrefill?: (text: string) => void;
+  assistantActivities?: readonly AssistantActivity[];
+  activityLocked?: boolean;
 }) {
   const members = permissions.permissionsQuery?.data?.members?.filter((member) => member.user_type !== "agent") ?? [];
   const activeSeats = seats.filter((seat) => seat.group_status !== "removed");
   const guardedSeats = localSeats.filter((seat) => seat.loopGuardPaused);
   const localBySeatId = new Map(localSeats.map((seat) => [seat.seatId, seat]));
+  const activityBySeatId = new Map(activeSeats.map((seat) => [seat.seat_id, assistantActivityForSeat(seat, assistantActivities)]));
   return <div className="wb-tab-content">
     {guardedSeats.length > 0 && <section className="wb-loop-guard" role="status">
       <strong>助手已暂时停止主动发言</strong>
@@ -168,7 +177,9 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
           source={seat.owner_user_id === currentUserId ? "由你接入" : members.find((member) => member.user_id === seat.owner_user_id)?.display_name}
           workStateView={seatWorkStates?.get(seat.seat_id)}
           workStateUpdating={updatingWorkSeatId === seat.seat_id}
-          onMarkWorkIdle={permissions.isOwner ? onMarkWorkIdle : undefined} />)}
+          onMarkWorkIdle={permissions.isOwner ? onMarkWorkIdle : undefined}
+          activity={activityBySeatId.get(seat.seat_id)}
+          activityLocked={activityLocked} />)}
         {entries.length === 0 && <p className="wb-muted">暂无助手</p>}
       </section>
     ))}
