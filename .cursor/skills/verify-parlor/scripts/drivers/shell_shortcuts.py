@@ -157,6 +157,8 @@ try:
     open_palette()
     click_palette_option("深色模式")
     wait(lambda: not selector_exists(".command-palette") and js("localStorage.getItem('mapr-theme')==='dark' && document.documentElement.dataset.theme==='dark'"), "palette switched dark theme", 8)
+    js("document.querySelector('.app-account.lg-menu > button')?.click()")
+    wait(lambda: selector_exists(".app-account__theme-choice"), "open Glisse account theme menu", 8)
     theme_sync = js("""(()=>({
  dark:[...document.querySelectorAll('.app-account__theme-choice')].find(b=>b.textContent.includes('深色模式'))?.getAttribute('aria-checked'),
  light:[...document.querySelectorAll('.app-account__theme-choice')].find(b=>b.textContent.includes('浅色模式'))?.getAttribute('aria-checked'),
@@ -170,6 +172,8 @@ try:
     open_palette()
     click_palette_option("跟随系统")
     wait(lambda: not selector_exists(".command-palette") and js("localStorage.getItem('mapr-theme')==='system'"), "palette restored system theme", 8)
+    if not selector_exists(".app-account__theme-choice"):
+        js("document.querySelector('.app-account.lg-menu > button')?.click()")
     wait(lambda: js("[...document.querySelectorAll('.app-account__theme-choice')].find(b=>b.textContent.includes('跟随系统'))?.getAttribute('aria-checked')==='true'"), "shell menu restored system check", 8)
     emit("palette-theme-system-restore", "the same palette path restored 跟随系统 so later visual journeys start from the default shell state")
 
