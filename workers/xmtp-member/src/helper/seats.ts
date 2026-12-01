@@ -4,9 +4,16 @@ import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
 import { DEFAULT_GUARD_LIMIT, loadLoopState, loopGuardStatus, type LoopGuardStatus } from "../localLoop.ts";
-import { parseSeatWorkStateIpc, type SeatWorkState } from "../workState.ts";
+import {
+  fallbackWorkstreamEventForState,
+  parseSeatWorkStateIpc,
+  parseSeatWorkstreamEventIpc,
+  type SeatWorkState,
+} from "../workState.ts";
+import type { WorkstreamEventInput } from "../workstreamHeartbeat.ts";
 import type { HelperConfig, LocalAgent, SeatRecord, SeatStatus, SeatView } from "./types.ts";
 import type { WorkStateReporter } from "./workStateReporter.ts";
+import type { WorkstreamHeartbeatReporter } from "./workstreamHeartbeatReporter.ts";
 
 export const SEAT_PORT_BASE = 8791;
 
@@ -222,6 +229,7 @@ export interface SupervisorDeps {
   markRunningMs?: number;
   /** helper 父进程侧的零明文状态上报器；缺省时席位进程行为完全不变。 */
   workStateReporter?: WorkStateReporter;
+  workstreamHeartbeatReporter?: WorkstreamHeartbeatReporter;
 }
 
 /** 异常退出后存活满这个时长，重启计数清零。 */
@@ -388,13 +396,23 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     return new Error(reason);
   };
 
-  const reportWorkState = (seat: SeatRecord, state: SeatWorkState): void => {
+  const reportWorkState = (seat: SeatRecord, state: SeatWorkState, event?: WorkstreamEventInput): void => {
     try {
       void deps.workStateReporter
         ?.report({ roomId: seat.roomId, seatId: seat.seatId }, state)
         .catch(() => {});
     } catch {
       // 状态上报绝不允许影响席位进程管理。
+    }
+    try {
+      void deps.workstreamHeartbeatReporter
+        ?.report(
+          { roomId: seat.roomId, seatId: seat.seatId },
+          event ?? { kind: fallbackWorkstreamEventForState(state) }
+        )
+        .catch(() => {});
+    } catch {
+      // 工作流心跳绝不允许影响席位进程管理。
     }
   };
 
@@ -517,7 +535,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       const workState = parseSeatWorkStateIpc(message);
       if (workState) {
         state.workStateSinceStart = true;
-        reportWorkState(seat, workState);
+        reportWorkState(seat, workState, parseSeatWorkstreamEventIpc(message) ?? undefined);
       }
     });
 

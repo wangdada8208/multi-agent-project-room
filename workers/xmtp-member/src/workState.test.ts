@@ -5,12 +5,17 @@ import {
   emitSeatWorkState,
   encodeSeatWorkStateIpc,
   parseSeatWorkStateIpc,
+  parseSeatWorkstreamEventIpc,
   type SeatWorkStateIpcMessage,
 } from "./workState.ts";
 
 test("workState IPC：只编码类型标记与四态枚举，明文旁注不会进入解析结果", () => {
   const encoded = encodeSeatWorkStateIpc("needs_review");
-  assert.deepEqual(encoded, { type: "mapr-seat-work-state", state: "needs_review" });
+  assert.deepEqual(encoded, {
+    type: "mapr-seat-work-state",
+    state: "needs_review",
+    workstream: { kind: "assistant_finished" },
+  });
   const withPlaintext = {
     ...encoded,
     message: "房间里的一句明文",
@@ -26,11 +31,34 @@ test("workState IPC：只编码类型标记与四态枚举，明文旁注不会�
 test("emitSeatWorkState：通道可用时只发结构化枚举，通道失败安静降级", () => {
   const sent: SeatWorkStateIpcMessage[] = [];
   emitSeatWorkState("blocked", (message) => sent.push(message));
-  assert.deepEqual(sent, [{ type: "mapr-seat-work-state", state: "blocked" }]);
+  assert.deepEqual(sent, [{
+    type: "mapr-seat-work-state",
+    state: "blocked",
+    workstream: { kind: "processing_failed" },
+  }]);
   assert.doesNotThrow(() => emitSeatWorkState("working", () => {
     throw new Error("ipc closed");
   }));
   assert.doesNotThrow(() => emitSeatWorkState("idle", undefined));
+});
+
+test("workState IPC：工作流事件只取白名单 kind 与 artifact，明文旁注被丢弃", () => {
+  const encoded = encodeSeatWorkStateIpc("working", {
+    kind: "instruction_received",
+    artifact: { kind: "checklist_item", id: "item-1", label: "私有文件名" },
+  });
+  assert.deepEqual(parseSeatWorkstreamEventIpc(encoded), {
+    kind: "instruction_received",
+    artifact: { kind: "checklist_item", id: "item-1" },
+  });
+  assert.equal(JSON.stringify(parseSeatWorkstreamEventIpc(encoded)).includes("私有文件名"), false);
+
+  const legacy = { type: "mapr-seat-work-state", state: "needs_review", plaintext: "房间明文" };
+  assert.deepEqual(parseSeatWorkstreamEventIpc(legacy), { kind: "assistant_finished" });
+  assert.deepEqual(parseSeatWorkstreamEventIpc({ type: "mapr-seat-work-state", state: "blocked", workstream: { kind: "房间明文" } }), {
+    kind: "processing_failed",
+  });
+  assert.equal(JSON.stringify(parseSeatWorkstreamEventIpc(legacy)).includes("房间明文"), false);
 });
 
 test("completeWithWorkState：开始执行为 working，异常为 blocked 且不带错误原文", async () => {
