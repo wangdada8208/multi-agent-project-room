@@ -10,6 +10,9 @@ import {
   type AssistantStatusRow,
 } from "../../lib/domain/streamItems";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
+import { rhythmStripLanes, type AssistantWorkstream as WorkstreamLane } from "../../lib/domain/assistantWorkstream";
+import { useRoomWorkstreams } from "../../hooks/room/useRoomWorkstreams";
+import { AssistantWorkstream } from "./AssistantWorkstream";
 import "./AssistantStatusStrip.css";
 
 type RenderedMessageSnapshot = Pick<DisplayMessage,
@@ -21,6 +24,72 @@ function encryptedSummariesLocked(doc: Document): boolean {
   if (!badge) return false;
   const label = badge.textContent ?? "";
   return doc.body.classList.contains("parlor-room-locking") || !label.includes("已端到端加密");
+}
+
+function levelOneOpen(doc: Document): boolean {
+  return Boolean(doc.querySelector(".wb-inspector--peek, .wb-inspector-dialog--peek"));
+}
+
+function encryptedRoomUnlocked(doc: Document): boolean {
+  const badge = doc.querySelector(".wb-encryption__badge");
+  if (!badge) return false;
+  const label = badge.textContent ?? "";
+  return label.includes("已端到端加密") && !doc.body.classList.contains("parlor-room-locking");
+}
+
+function readWorkstreamAccess(doc: Document): { levelOneOpen: boolean; unlocked: boolean } {
+  return { levelOneOpen: levelOneOpen(doc), unlocked: encryptedRoomUnlocked(doc) };
+}
+
+function useWorkstreamAccess(): { levelOneOpen: boolean; unlocked: boolean } {
+  const [access, setAccess] = useState(() => (
+    typeof document === "undefined" ? { levelOneOpen: false, unlocked: false } : readWorkstreamAccess(document)
+  ));
+
+  useLayoutEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const update = () => setAccess((current) => {
+      const next = readWorkstreamAccess(document);
+      return current.levelOneOpen === next.levelOneOpen && current.unlocked === next.unlocked ? current : next;
+    });
+    update();
+    if (typeof MutationObserver === "undefined") return undefined;
+    const observer = new MutationObserver(update);
+    const roomRoot = document.querySelector(".wb-room");
+    if (roomRoot) observer.observe(roomRoot, { childList: true, subtree: true, characterData: true });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
+  return access;
+}
+
+function roomIdFromLocation(): string | null {
+  if (typeof window === "undefined") return null;
+  const match = /^\/rooms\/([^/?#]+)/u.exec(window.location.pathname);
+  if (!match?.[1]) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
+
+function legacyWorkStateForLane(lane: WorkstreamLane): AssistantStatusRow["workState"] {
+  if (lane.workState === "review") return "needs_review";
+  if (lane.workState === "blocked") return "blocked";
+  return "working";
+}
+
+function statusRowForLane(lane: WorkstreamLane, rows: readonly AssistantStatusRow[]): AssistantStatusRow {
+  const existing = rows.find((row) => row.seatId === lane.seatId);
+  if (existing) return existing;
+  return {
+    seatId: lane.seatId,
+    label: lane.seatName,
+    workState: legacyWorkStateForLane(lane),
+    updatedAt: lane.updatedAt,
+  };
 }
 
 function snapshotContent(element: Element): string {
@@ -100,6 +169,13 @@ export function AssistantStatusStrip({ rows, onSelect }: {
   onSelect: (row: AssistantStatusRow) => void;
 }) {
   const activity = useAssistantActivityRows(rows);
+  const access = useWorkstreamAccess();
+  const workstreams = useRoomWorkstreams(roomIdFromLocation(), access.levelOneOpen || access.unlocked);
+  const lanes = rhythmStripLanes(workstreams.workstreams);
+
+  if (lanes.length > 0) {
+    return <AssistantWorkstream lanes={lanes} onOpenLane={(lane) => onSelect(statusRowForLane(lane, activity.rows))} />;
+  }
   if (activity.rows.length === 0) return null;
   const visible = activity.rows.slice(0, 2);
   const overflow = activity.rows.length - visible.length;
