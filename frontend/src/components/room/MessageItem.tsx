@@ -13,6 +13,7 @@ import { AssistantStatusStrip } from "./AssistantStatusStrip";
 import { ConclusionCard } from "./ConclusionCard";
 import { InlineDecisionCard } from "./InlineDecisionCard";
 import { MarkdownLite } from "./MarkdownLite";
+import { EncryptedAttachmentMessage } from "./EncryptedAttachmentMessage";
 import "./MessageStream.css";
 
 function MessageCopyButton({ text }: { text: string }) {
@@ -40,7 +41,7 @@ function MessageCopyButton({ text }: { text: string }) {
 }
 
 function isInteractiveTarget(target: EventTarget | null) {
-  return target instanceof Element && Boolean(target.closest("a,button,input,textarea,select,summary"));
+  return target instanceof Element && Boolean(target.closest("a,button,input,textarea,select,summary,[role=\"button\"]"));
 }
 
 function plainSourceSubtitle(sourceSubtitle: string) {
@@ -103,6 +104,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
         )}
         {message.replyToId && <div className="wb-quote">↩ 回复 {replyTo ? `${replyTo.sender_name || "一条消息"}：${replyTo.content.replace(/\s+/gu, " ").slice(0, 60)}` : "一条消息"}</div>}
         {conclusion ? <ConclusionCard content={message.content} author={name} candidates={candidates} onPrefill={onPrefill} /> : <MarkdownLite text={message.content} candidates={candidates} />}
+        <EncryptedAttachmentMessage message={message} senderLabel={name} />
         {conflicts.length > 0 && <Tag tone="warn">显式分歧标记</Tag>}
       </div>
       <div className={`wb-message__actions${menu ? " wb-message__actions--open" : ""}`}>

@@ -23,6 +23,7 @@ import {
   type RoomChecklistStatus,
 } from "../../lib/domain/roomChecklist";
 import { IconButton } from "../ui/IconButton";
+import { ROOM_CHECKLIST_FOCUS_EVENT } from "./roomChecklistFocus";
 import "./RoomChecklistCard.css";
 
 function StatusIcon({ status }: { status: RoomChecklistStatus }) {
@@ -56,6 +57,7 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
   const [manualTitle, setManualTitle] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   useEffect(() => {
     setOpenChoice(null);
@@ -72,6 +74,23 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
   useEffect(() => {
     if (editingId) editInputRef.current?.focus();
   }, [editingId]);
+
+  useEffect(() => {
+    const onFocusItem = (event: Event) => {
+      const detail = (event as CustomEvent<{ roomId?: string; itemId?: string }>).detail;
+      if (detail?.roomId !== roomId || !detail.itemId) return;
+      setOpenChoice(true);
+      setHighlightedId(detail.itemId);
+      const element = sectionRef.current;
+      if (element && typeof element.scrollIntoView === "function") {
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      element?.focus({ preventScroll: true });
+      window.setTimeout(() => setHighlightedId((current) => current === detail.itemId ? null : current), 2400);
+    };
+    window.addEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onFocusItem);
+    return () => window.removeEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onFocusItem);
+  }, [roomId]);
 
   useEffect(() => {
     if (!focusSignal) return;
@@ -91,13 +110,13 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
   if (checklist.state === "unavailable" || checklist.state === "loading") return null;
 
   if (checklist.state === "locked") {
-    return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card wb-checklist-card--quiet" aria-label="验收清单">
+    return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card wb-checklist-card--quiet" aria-label="核对清单">
       <Glass variant="regular" className="wb-checklist-card__glass" aria-hidden />
       <div className="wb-checklist-card__head">
         <div className="wb-checklist-card__summary wb-checklist-card__summary--static">
           <ClipboardCheck size={16} strokeWidth={1.9} />
           <span className="wb-checklist-card__title-wrap">
-            <strong>验收清单</strong>
+            <strong>核对清单</strong>
             <small>解锁后可见</small>
           </span>
         </div>
@@ -132,14 +151,14 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
     setEditingTitle("");
   };
 
-  return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card" aria-label="验收清单">
+  return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card" aria-label="核对清单">
     <Glass variant="regular" className="wb-checklist-card__glass" aria-hidden />
     <div className="wb-checklist-card__head">
       <button type="button" className="wb-checklist-card__summary" aria-expanded={open} aria-controls={bodyId}
         onClick={() => setOpenChoice(!open)}>
         <ClipboardCheck size={16} strokeWidth={1.9} />
         <span className="wb-checklist-card__title-wrap">
-          <strong>验收清单</strong>
+          <strong>核对清单</strong>
           <small>{summaryText(items)}</small>
         </span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
@@ -170,7 +189,7 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
         {items.map((item) => {
           const editing = editingId === item.id;
           const action = roomChecklistActionLabel(item.status);
-          return <li key={item.id} className={`wb-checklist-item wb-checklist-item--${item.status}`}>
+          return <li key={item.id} className={`wb-checklist-item wb-checklist-item--${item.status}${highlightedId === item.id ? " wb-checklist-item--highlighted" : ""}`} data-checklist-item-id={item.id}>
             {editing ? (
               <form className="wb-checklist-card__editor wb-checklist-card__editor--row" onSubmit={(event) => { event.preventDefault(); saveEdit(item.id); }}>
                 <input ref={editInputRef} value={editingTitle} maxLength={96} aria-label="编辑待办内容"

@@ -302,7 +302,7 @@ export function useRoomWorkspace(roomId: string) {
           title: command.title,
           assigneeLabel: command.assignee ?? user?.display_name ?? user?.username ?? "我",
         });
-        toast(added ? "已记入验收清单。" : "清单还没有准备好，请稍后再试。", added ? "ok" : "danger");
+        toast(added ? "已记入核对清单。" : "清单还没有准备好，请稍后再试。", added ? "ok" : "danger");
         return true;
       }
       case "room.search":

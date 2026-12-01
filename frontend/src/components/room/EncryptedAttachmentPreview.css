@@ -254,3 +254,22 @@
     text-align: left;
   }
 }
+
+.encrypted-attachment-preview__pdf-frame {
+  display: grid;
+  gap: var(--lg-space-2, 8px);
+}
+
+.encrypted-attachment-preview__pdf-frame iframe {
+  width: 100%;
+  height: min(54vh, 520px);
+  border: 1px solid color-mix(in srgb, var(--lg-text, #171923) 12%, transparent);
+  border-radius: var(--lg-radius-md, 14px);
+  background: white;
+}
+
+.encrypted-attachment-preview__pdf-frame p {
+  margin: 0;
+  color: var(--lg-text-secondary, #5b6170);
+  font-size: 0.84rem;
+}

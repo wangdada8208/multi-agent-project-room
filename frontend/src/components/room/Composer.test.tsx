@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { attemptSend, Composer, isSubmitKeyDown } from "./Composer";
 import { saveEncryptedDraft, setDraftSessionKeyMaterial } from "../../lib/encryptedDrafts";
+import { parseEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
 
 function typeText(input: HTMLTextAreaElement, value: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
@@ -555,7 +556,7 @@ describe("Composer encrypted attachments", () => {
     const patch = "--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old value\n+new value\n";
 
     try {
-      act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={send} />));
+      act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={send} encrypted />));
       const input = host.querySelector<HTMLTextAreaElement>("textarea");
       const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
       if (!input || !fileInput) throw new Error("Missing composer inputs");
@@ -579,6 +580,45 @@ describe("Composer encrypted attachments", () => {
       await act(async () => reject?.click());
       await flushUntil(() => input.value.includes("请修改这份代码变更：change.diff"), "request changes draft");
       expect(send).not.toHaveBeenCalled();
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("sends an attachment-only message as one protected envelope and clears the staged file", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const send = vi.fn((_content: string) => true);
+    const patch = "--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old value\n+new value\n";
+
+    try {
+      act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={send} encrypted />));
+      const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!fileInput) throw new Error("Missing file input");
+      act(() => {
+        Object.defineProperty(fileInput, "files", { configurable: true, value: [attachmentFile("change.diff", patch)] });
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await flushUntil(() => host.textContent?.includes("已在这台设备加密") === true, "pending attachment pill");
+      const sendButton = [...host.querySelectorAll<HTMLButtonElement>("button")]
+        .find((button) => button.getAttribute("aria-label") === "发送");
+      expect(sendButton?.disabled).toBe(false);
+      await act(async () => sendButton?.click());
+      await flushUntil(() => send.mock.calls.length === 1, "attachment send");
+
+      const outbound = String(send.mock.calls[0]?.[0] ?? "");
+      expect(outbound).not.toContain("old value");
+      expect(outbound).not.toContain("new value");
+      expect(outbound).not.toContain("change.diff\n");
+      const parsed = parseEncryptedAttachmentMessage(outbound);
+      expect(parsed.kind).toBe("attachment");
+      if (parsed.kind !== "attachment") throw new Error("Missing attachment envelope");
+      expect(parsed.message.text).toBe("");
+      expect(parsed.message.attachment.fileName).toBe("change.diff");
+      expect(host.textContent).not.toContain("已在这台设备加密");
     } finally {
       act(() => root.unmount());
       host.remove();
