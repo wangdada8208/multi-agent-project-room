@@ -8,9 +8,10 @@ import {
   lockXmtpIdentity,
   SESSION_UNLOCK_STORAGE_KEY,
   storeEncryptedKey,
+  unlockPrivateKey,
   VAULT_STORAGE_KEY,
 } from "../lib/xmtpLocalIdentity";
-import { XmtpUnlock } from "./XmtpUnlock";
+import { unlockOrCreateInboxKeySinglePass, XmtpUnlock } from "./XmtpUnlock";
 
 const sampleKey = `0x${"ab".repeat(32)}`;
 const goodPassword = "correct horse battery";
@@ -283,6 +284,14 @@ describe("XmtpUnlock", () => {
     expect(onUnlock).toHaveBeenCalledWith(sampleKey);
   });
 
+
+  it("creates a vault in one derivation pass that the normal unlock path can reopen", async () => {
+    const created = await unlockOrCreateInboxKeySinglePass(goodPassword, localStorage);
+    expect(created).toMatch(/^0x[0-9a-fA-F]{64}$/);
+    expect(hasEncryptedVault(localStorage)).toBe(true);
+    await expect(unlockPrivateKey(goodPassword, localStorage)).resolves.toBe(created);
+  });
+
   it("shows plain staged progress while opening the local lock", async () => {
     act(() => root.unmount());
     let finishUnlock!: (key: string) => void;
@@ -303,11 +312,11 @@ describe("XmtpUnlock", () => {
       await Promise.resolve();
     });
 
-    expect(host.textContent).toContain("正在解开");
-    expect(host.textContent).toContain("正在把错过的消息带到这台设备");
+    expect(host.textContent).toContain("打开本地锁");
+    expect(host.textContent).toContain("同步历史消息");
     expect(host.textContent).not.toContain("加密组件");
     expect(host.textContent).not.toContain("验证本机身份");
-    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("正在解开");
+    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("打开本地锁");
 
     await act(async () => {
       finishUnlock(sampleKey);
@@ -389,15 +398,15 @@ describe("XmtpUnlock", () => {
       await vi.advanceTimersByTimeAsync(0);
     });
     expect(onUnlock).toHaveBeenCalledTimes(1);
-    expect(host.textContent).toContain("正在解开本机锁");
-    expect(host.textContent).toContain("正在连接加密通道");
-    expect(host.textContent).toContain("正在把错过的消息带到这台设备");
+    expect(host.textContent).toContain("打开本地锁");
+    expect(host.textContent).toContain("连接私密房间");
+    expect(host.textContent).toContain("同步历史消息");
 
     await act(async () => {
       listeners.forEach((listener) => listener("syncing"));
       await vi.advanceTimersByTimeAsync(0);
     });
-    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("正在把错过的消息带到这台设备");
+    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("同步历史消息");
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(7_999);
@@ -415,7 +424,7 @@ describe("XmtpUnlock", () => {
     });
     expect(handoff.cancel).toHaveBeenCalledTimes(1);
     expect(inputByLabel(host, "设置口令").disabled).toBe(false);
-    expect(host.textContent).not.toContain("正在把错过的消息带到这台设备");
+    expect(host.textContent).not.toContain("同步历史消息");
   });
 
   it("bounds a handoff that never answers and restores the password form", async () => {
@@ -458,4 +467,124 @@ describe("XmtpUnlock", () => {
     expect(buttonByText(host, "重新尝试")).toBeDefined();
     expect(buttonByText(host, "取消并返回锁屏")).toBeDefined();
   });
+
+  it("hands the waiting first draft to the encrypted room draft store without plaintext or a Hub request", async () => {
+    window.history.pushState({}, "", "/rooms/room-draft-wave39a");
+    act(() => root.unmount());
+    let resolveDone!: (outcome: { kind: "ready" }) => void;
+    const handoff = {
+      done: new Promise<{ kind: "ready" }>((resolve) => { resolveDone = resolve; }),
+      cancel: vi.fn(),
+      subscribeStage: vi.fn((listener: (stage: "connecting" | "syncing") => void) => {
+        listener("connecting");
+        return () => {};
+      }),
+    };
+    const unlock = vi.fn(async () => sampleKey);
+    onUnlock.mockImplementation(() => handoff);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+    await act(async () => Promise.resolve());
+
+    const draft = "这是我等待时先写好的第一句话";
+    const draftBox = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="等待时先写第一句话"]');
+    expect(draftBox).not.toBeNull();
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(draftBox, draft);
+      draftBox?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => {
+      resolveDone({ kind: "ready" });
+    });
+    await flush(12);
+    expect(host.textContent).not.toContain("等待时先写第一句话");
+
+    const storedKeys: string[] = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key?.startsWith("mapr-draft-v1:room-draft-wave39a:")) storedKeys.push(key);
+    }
+    expect(storedKeys).toHaveLength(1);
+    const stored = localStorage.getItem(storedKeys[0]) ?? "";
+    expect(stored).toContain('"v":1');
+    expect(stored).not.toContain(draft);
+    window.history.pushState({}, "", "/");
+  });
+
+  it("keeps waiting draft editable after cancellation and clears it on destructive reset", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    let resolveDone!: (outcome: { kind: "cancelled" }) => void;
+    const handoff = {
+      done: new Promise<{ kind: "cancelled" }>((resolve) => { resolveDone = resolve; }),
+      cancel: vi.fn(() => resolveDone({ kind: "cancelled" })),
+      subscribeStage: vi.fn(() => () => {}),
+    };
+    const unlock = vi.fn(async () => sampleKey);
+    onUnlock.mockImplementation(() => handoff);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+    await act(async () => setNativeValue(inputByLabel(host, "加密口令"), goodPassword));
+    await act(async () => buttonByText(host, "解锁").click());
+    await act(async () => Promise.resolve());
+    const draftBox = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="等待时先写第一句话"]');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(draftBox, "取消后仍要保留");
+      draftBox?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => {
+      resolveDone({ kind: "cancelled" });
+    });
+    await flush(8);
+    expect(host.querySelector<HTMLTextAreaElement>('textarea[aria-label="等待时先写第一句话"]')?.value).toBe("取消后仍要保留");
+
+    await act(async () => buttonByText(host, "忘记口令？重设这把房间锁").click());
+    await act(async () => setNativeValue(host.querySelector<HTMLInputElement>('input[aria-label="输入重设确认"]')!, "重设"));
+    await act(async () => buttonByText(host, "确认重设").click());
+    expect(host.querySelector('textarea[aria-label="等待时先写第一句话"]')).toBeNull();
+  });
+
+  it("exposes touch-target classes and local CSS for desktop and mobile minimums", () => {
+    expect(host.querySelector(".unlock-eye")).not.toBeNull();
+    expect(host.querySelector(".unlock-submit")).not.toBeNull();
+    expect(host.textContent).toContain("min-width:40px");
+    expect(host.textContent).toContain("min-width:44px");
+    expect(host.textContent).toContain("min-height:44px");
+  });
+
+  it("cancels an active handoff when the component unmounts", async () => {
+    act(() => root.unmount());
+    const handoff = {
+      done: new Promise(() => {}),
+      cancel: vi.fn(),
+      subscribeStage: vi.fn(() => () => {}),
+    };
+    const unlock = vi.fn(async () => sampleKey);
+    onUnlock.mockImplementation(() => handoff);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+    await act(async () => Promise.resolve());
+    expect(onUnlock).toHaveBeenCalledTimes(1);
+    act(() => root.unmount());
+    expect(handoff.cancel).toHaveBeenCalledTimes(1);
+    root = createRoot(host);
+  });
+
 });
