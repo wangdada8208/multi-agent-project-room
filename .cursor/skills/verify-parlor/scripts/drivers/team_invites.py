@@ -440,7 +440,7 @@ return {
         raise RuntimeError("inline decision card did not show the real applicant and consequences: " + json.dumps(wave32_initial, ensure_ascii=False))
     if wave32_initial["pendingBanner"] or wave32_initial["inspectorOpen"] or "1 件等你处理" not in wave32_initial["statusPill"]:
         raise RuntimeError("desktop inspector did not stay collapsed to the status pill: " + json.dumps(wave32_initial, ensure_ascii=False))
-    if wave32_initial["stripRows"] != 2 or "卡住了" not in wave32_initial["stripText"] or "待验收" not in wave32_initial["stripText"]:
+    if wave32_initial["stripRows"] != 2 or "等你拍板" not in wave32_initial["stripText"] or "等你验收" not in wave32_initial["stripText"]:
         raise RuntimeError("assistant status surface did not compress the two non-idle seats into one low-noise surface: " + json.dumps(wave32_initial, ensure_ascii=False))
     if any(word in wave32_initial["stripText"] for word in ("query", "payload", "http", "stack", "/tmp", "XMTP", "MCP", "任务原文")):
         raise RuntimeError("assistant status strip leaked engineering detail: " + wave32_initial["stripText"])
