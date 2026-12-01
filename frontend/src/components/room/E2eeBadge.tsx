@@ -1,7 +1,6 @@
 import { Check, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Glass } from "glisse";
-import { CopyButton } from "../CopyButton";
 import "../ui/glisseCompat";
 import { Button } from "../ui/Button";
 import { toast } from "../ui/Toast";
@@ -24,6 +23,12 @@ function encryptionStatusLabel({ ready, connecting }: Pick<EncryptionDetailsProp
   if (ready) return "已端到端加密";
   if (connecting) return "正在连接加密…";
   return "加密未解锁";
+}
+
+function encryptionShortLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+  if (ready) return "已加密";
+  if (connecting) return "连接中";
+  return "未解锁";
 }
 
 function prefersReducedMotion(): boolean {
@@ -93,31 +98,55 @@ function useTactileLock(onLock: (() => void) | undefined, address: string | unde
   return { beginLock, sealing };
 }
 
+function identifierPreview(value: string | null | undefined, emptyText: string): string {
+  const compact = (value ?? "").replace(/\s+/gu, "");
+  if (!compact) return emptyText;
+  const chars = [...compact];
+  if (chars.length <= 4) return "已生成，完整值不展示";
+  return `${chars.slice(0, 4).join("")}…${chars.slice(-4).join("")}`;
+}
+
+function sessionKeyState({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+  if (ready) return "已在这台设备解锁；只保存在本机加密保管箱";
+  if (connecting) return "正在准备；准备好前不会解开聊天";
+  return "已收起；重新解锁后才能阅读";
+}
+
 export function EncryptionDetails({ ready, connecting, groupId, address, onLock }: EncryptionDetailsProps) {
+  const detailsId = useId();
+  const [technicalOpen, setTechnicalOpen] = useState(false);
+  const state = { ready, connecting } as Pick<EncryptionDetailsProps, "ready" | "connecting">;
   return <div className="wb-privacy">
-    <h4><ShieldCheck size={17} />{encryptionStatusLabel({ ready, connecting })}</h4>
+    <h4><ShieldCheck size={17} />{encryptionStatusLabel(state)}</h4>
     <ul>
-      <li><Check size={14} />只有房间成员可以读取对话。</li>
-      <li><Check size={14} />服务器只负责房间和成员管理，看不到聊天正文。</li>
-      <li><Check size={14} />新成员要由房主设备确认后才能看到聊天。</li>
+      <li><Check size={14} />消息与附件均在你的设备上加密后才发出。</li>
+      <li><Check size={14} />平台与中转节点看不到聊天内容。</li>
+      <li><Check size={14} />只有本房间现有成员与已授权助手能解开。</li>
     </ul>
     {address && onLock && <div className="wb-privacy__session">
       <span>本机加密身份已解锁</span>
-      <Button variant="secondary" size="sm" onClick={onLock}>立即锁定</Button>
+      <button type="button" className="wb-privacy__lock-action" onClick={onLock}>立即锁定</button>
     </div>}
-    <details><summary>本机入场信息</summary>
-      <dl>
-        <dt>房间编号</dt><dd>{groupId || "尚未绑定"}</dd>
-        <dt>我的入场地址</dt><dd>{address || "尚未解锁"} {address && <CopyButton text={address} label="复制身份" />}</dd>
-        <dt>正文保存</dt><dd>聊天内容只以加密形式离开这台设备</dd>
-      </dl>
-    </details>
+    <div className="wb-privacy__technical">
+      <button type="button" className="wb-privacy__tech-toggle" aria-expanded={technicalOpen} aria-controls={detailsId}
+        onClick={() => setTechnicalOpen((current) => !current)}>
+        查看技术细节
+      </button>
+      {technicalOpen && <dl id={detailsId}>
+        <dt>房间加密编号</dt><dd>{identifierPreview(groupId, "尚未生成")}</dd>
+        <dt>本机入场身份</dt><dd>{identifierPreview(address, "尚未解锁")}</dd>
+        <dt>会话钥匙状态</dt><dd>{sessionKeyState(state)}</dd>
+      </dl>}
+    </div>
   </div>;
 }
 
-export function E2eeBadge({ humans, agents, ...details }: EncryptionDetailsProps & { humans: number; agents: number }) {
+export function E2eeBadge(details: EncryptionDetailsProps) {
   const id = useId();
   const label = encryptionStatusLabel(details);
+  const shortLabel = encryptionShortLabel(details);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState(false);
   const { beginLock, sealing } = useTactileLock(details.onLock, details.address);
   const beginLockRef = useRef(beginLock);
   const canLockRef = useRef(Boolean(details.onLock));
@@ -140,28 +169,48 @@ export function E2eeBadge({ humans, agents, ...details }: EncryptionDetailsProps
     return () => window.removeEventListener("parlor:room-command", listener, true);
   }, []);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setOpen(false);
+      rootRef.current?.querySelector<HTMLButtonElement>(".wb-encryption__badge")?.focus();
+    };
+    const closeOnOutside = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Node && rootRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutside, true);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutside, true);
+    };
+  }, [open]);
+
   const lockDetails = details.onLock ? { ...details, onLock: beginLock } : details;
 
-  return <div className="wb-encryption">
-    {details.address && details.onLock && <Button
+  return <div className="wb-encryption" ref={rootRef}>
+    <Button
       variant="secondary"
       size="sm"
-      className={sealing ? "wb-encryption__lock-button wb-encryption__lock-button--sealing" : "wb-encryption__lock-button"}
-      aria-label="立即锁定并清除本机解密内容"
-      aria-busy={sealing || undefined}
-      disabled={sealing}
-      onClick={beginLock}
-    >{sealing ? "正在上锁" : "立即锁定"}</Button>}
-    <span className="wb-encryption__capsule">
-      <Glass variant="regular" className="wb-encryption__capsule-glass" aria-hidden />
-      <button type="button" popoverTarget={id} className="wb-encryption__badge">
-        <LockKeyhole size={13} />
-        <span className="wb-desktop">{label}</span>
-        <span className="wb-mobile">{label}&nbsp; <i>· {humans} 人 · {agents} 个助手</i></span>
-      </button>
-    </span>
-    <div popover="auto" id={id} role="region" aria-label="加密说明" className="wb-encryption__popover">
+      className={open ? "wb-encryption__badge wb-encryption__badge--open" : "wb-encryption__badge"}
+      icon={<LockKeyhole />}
+      aria-label={`${label}，点按查看说明`}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-controls={open ? id : undefined}
+      data-state={details.ready ? "ready" : details.connecting ? "connecting" : "locked"}
+      onClick={() => setOpen((current) => !current)}
+    >
+      <span className="wb-encryption__label-full">{label}</span>
+      <span className="wb-encryption__label-short">{shortLabel}</span>
+    </Button>
+    {open && <Glass variant="regular" id={id} role="dialog" aria-label="加密说明" className="wb-encryption__popover">
       <EncryptionDetails {...lockDetails} />
-    </div>
+      {sealing && <span className="sr-only" role="status">正在上锁</span>}
+    </Glass>}
   </div>;
 }
