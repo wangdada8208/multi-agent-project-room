@@ -68,7 +68,8 @@ describe("Composer static markup", () => {
       <Composer disabled={false} onlineAgents={[]} onSend={() => true} />,
     );
     expect(html).toContain("<textarea");
-    expect(html).not.toContain("<input");
+    expect(html).toContain("type=\"file\"");
+    expect(html).toContain("aria-label=\"添加加密附件\"");
     expect(html).not.toContain("chat-input__send-error");
     expect(html).not.toContain("chat-input__reply-banner");
   });
@@ -516,6 +517,68 @@ describe("Composer 2.0 pills intents and actions", () => {
       await act(async () => key(input, "Enter"));
       expect(send).toHaveBeenCalledWith("/搜索 价格", "human");
       expect(input.value).toBe("前面要保留\n后面也要保留");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+});
+
+
+describe("Composer encrypted attachments", () => {
+  function attachmentFile(name: string, text: string) {
+    const file = new File([text], name, { type: "text/plain" });
+    const bytes = new TextEncoder().encode(text);
+    Object.defineProperty(file, "arrayBuffer", {
+      configurable: true,
+      value: async () => {
+        const copy = new ArrayBuffer(bytes.byteLength);
+        new Uint8Array(copy).set(bytes);
+        return copy;
+      },
+    });
+    return file;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it("stages a local encrypted attachment, previews it, and writes request-changes text without sending secrets", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const send = vi.fn(() => true);
+    const patch = "--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old value\n+new value\n";
+
+    try {
+      act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={send} />));
+      const input = host.querySelector<HTMLTextAreaElement>("textarea");
+      const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!input || !fileInput) throw new Error("Missing composer inputs");
+      act(() => {
+        Object.defineProperty(fileInput, "files", { configurable: true, value: [attachmentFile("change.diff", patch)] });
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await flushUntil(() => host.textContent?.includes("已在这台设备加密") === true, "pending attachment pill");
+      expect(send).not.toHaveBeenCalled();
+      expect(host.textContent).toContain("change.diff");
+
+      const open = [...host.querySelectorAll<HTMLButtonElement>("button")]
+        .find((button) => button.getAttribute("aria-label") === "查看加密附件 change.diff");
+      act(() => open?.click());
+      await flushUntil(() => document.body.textContent?.includes("这份代码变更涉及 1 个文件") === true, "local attachment review");
+      expect(document.body.textContent).toContain("old value");
+      expect(document.body.textContent).toContain("new value");
+
+      const reject = [...document.querySelectorAll<HTMLButtonElement>("button")]
+        .find((button) => button.textContent === "打回修改");
+      await act(async () => reject?.click());
+      await flushUntil(() => input.value.includes("请修改这份代码变更：change.diff"), "request changes draft");
+      expect(send).not.toHaveBeenCalled();
     } finally {
       act(() => root.unmount());
       host.remove();

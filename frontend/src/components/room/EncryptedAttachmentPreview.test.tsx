@@ -1,0 +1,126 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { encryptXmtpAttachment } from "../../lib/xmtpAttachments";
+import { EncryptedAttachmentPreview } from "./EncryptedAttachmentPreview";
+
+const patchText = `--- a/src/price.ts
++++ b/src/price.ts
+@@ -1,3 +1,3 @@
+ const price = 12;
+-const shipping = 8;
++const shipping = 0;
+ export { price };
+`;
+
+let host: HTMLDivElement;
+let root: Root;
+
+async function encrypted(fileName: string, mimeType: string, content: string | Uint8Array) {
+  const bytes = typeof content === "string" ? new TextEncoder().encode(content) : content;
+  const copy = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(copy).set(bytes);
+  return encryptXmtpAttachment({ fileName, mimeType, bytes: copy });
+}
+
+function renderPreview(props: Parameters<typeof EncryptedAttachmentPreview>[0]) {
+  act(() => root.render(<EncryptedAttachmentPreview {...props} />));
+}
+
+async function flushUntil(check: () => boolean, description: string) {
+  const started = Date.now();
+  while (!check()) {
+    if (Date.now() - started > 2500) throw new Error(`Timed out waiting for ${description}`);
+    await act(async () => {
+      await Promise.resolve();
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("EncryptedAttachmentPreview", () => {
+  it("decrypts a code change locally in a Glisse modal and renders the review actions", async () => {
+    const attachment = await encrypted("price.patch", "text/plain", patchText);
+    const onOpenChange = vi.fn();
+    const onAddToChecklist = vi.fn(() => true);
+    const onRequestChanges = vi.fn(() => true);
+    renderPreview({
+      open: true,
+      onOpenChange,
+      envelope: attachment.envelope,
+      attachmentKey: attachment.key,
+      layout: "modal",
+      onAddToChecklist,
+      onRequestChanges,
+    });
+
+    await flushUntil(() => host.textContent?.includes("这份代码变更涉及 1 个文件") === true, "decrypted code review");
+    expect(document.querySelector("dialog.lg-modal")).not.toBeNull();
+    expect(host.textContent).toContain("price.patch");
+    expect(host.textContent).toContain("const shipping = 8;");
+    expect(host.textContent).toContain("const shipping = 0;");
+    expect(host.textContent).toContain("只在这台设备上解开查看");
+    expect(host.textContent).not.toMatch(/diff|hunk|MIME/iu);
+
+    const add = [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "加入验收清单");
+    await act(async () => add?.click());
+    await flushUntil(() => document.body.textContent?.includes("已加入验收清单。") === true, "checklist feedback");
+    expect(onAddToChecklist).toHaveBeenCalledTimes(1);
+
+    const reject = [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "打回修改");
+    await act(async () => reject?.click());
+    await flushUntil(() => onRequestChanges.mock.calls.length === 1, "request changes callback");
+  });
+
+  it("shows image bytes through a local object URL only after local decryption", async () => {
+    const createUrl = vi.fn(() => "blob:local-preview");
+    const revokeUrl = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createUrl });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeUrl });
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+    const attachment = await encrypted("screen.png", "image/png", png);
+    renderPreview({
+      open: true,
+      onOpenChange: vi.fn(),
+      envelope: attachment.envelope,
+      attachmentKey: attachment.key,
+      layout: "modal",
+    });
+
+    await flushUntil(() => document.querySelector('img[alt*="screen.png"]') !== null, "decrypted image preview");
+    expect(createUrl).toHaveBeenCalledTimes(1);
+    expect(document.querySelector<HTMLImageElement>("img")?.src).toBe("blob:local-preview");
+    expect(document.body.textContent).toContain("图片只在这台设备上解开显示");
+  });
+
+  it("reports a wrong key in plain language without exposing attachment content", async () => {
+    const attachment = await encrypted("price.patch", "text/plain", patchText);
+    const wrongKey = `${attachment.key[0] === "A" ? "B" : "A"}${attachment.key.slice(1)}`;
+    renderPreview({
+      open: true,
+      onOpenChange: vi.fn(),
+      envelope: attachment.envelope,
+      attachmentKey: wrongKey,
+      layout: "modal",
+    });
+
+    await flushUntil(() => document.body.textContent?.includes("附件没有打开") === true, "wrong key error");
+    expect(document.body.textContent).toContain("附件密钥不对，或附件内容已经损坏。");
+    expect(document.body.textContent).not.toContain("new secret");
+  });
+});

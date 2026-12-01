@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUp, AtSign, LoaderCircle, LockKeyhole, RefreshCw, X } from "lucide-react";
+import { ArrowUp, AtSign, LoaderCircle, LockKeyhole, Paperclip, RefreshCw, X } from "lucide-react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
 import type { SenderType } from "../../types/chat";
@@ -25,6 +25,11 @@ import {
 } from "../../lib/domain/composerCommands";
 import { MentionPicker, mentionOptionId, recipientRefFromMentionCandidate } from "./MentionPicker";
 import { ComposerCommandMenu, composerCommandOptionId } from "./ComposerCommandMenu";
+import { ComposerAttachmentDock, type PreparedEncryptedAttachment } from "./ComposerAttachmentDock";
+import { EncryptedAttachmentPreview } from "./EncryptedAttachmentPreview";
+import { useRoomChecklist } from "../../hooks/room/useRoomChecklist";
+import type { AttachmentChecklistDraft } from "../../lib/domain/attachmentReview";
+import type { CodeChangeRequestContext } from "./CodeChangeReview";
 import "./Composer.css";
 
 export interface ReplyTargetInfo {
@@ -118,8 +123,11 @@ export function Composer({
   const [activeIndex, setActiveIndex] = useState(0);
   const [commandDismissed, setCommandDismissed] = useState(false);
   const [commandActiveIndex, setCommandActiveIndex] = useState(0);
+  const [pendingAttachment, setPendingAttachment] = useState<PreparedEncryptedAttachment | null>(null);
+  const [attachmentPreviewOpen, setAttachmentPreviewOpen] = useState(false);
   const roomKey = roomId ?? "";
   const [previousRoomKey, setPreviousRoomKey] = useState(roomKey);
+  const checklist = useRoomChecklist({ roomId: roomKey, identityAddress, keyMaterial: draftKeyMaterial });
 
   if (previousRoomKey !== roomKey) {
     setPreviousRoomKey(roomKey);
@@ -130,6 +138,8 @@ export function Composer({
     setActiveIndex(0);
     setCommandDismissed(false);
     setCommandActiveIndex(0);
+    setPendingAttachment(null);
+    setAttachmentPreviewOpen(false);
     setSendFailed(false);
   }
 
@@ -277,6 +287,32 @@ export function Composer({
     inputRef.current?.focus();
   };
 
+  const attachmentReady = (attachment: PreparedEncryptedAttachment) => {
+    setPendingAttachment(attachment);
+    setAttachmentPreviewOpen(false);
+    inputRef.current?.focus();
+  };
+
+  const removePendingAttachment = () => {
+    setPendingAttachment(null);
+    setAttachmentPreviewOpen(false);
+    inputRef.current?.focus();
+  };
+
+  const addAttachmentToChecklist = (draft: AttachmentChecklistDraft) => (
+    checklist.addItem({ title: draft.title, assigneeLabel: draft.assigneeLabel }) !== null
+  );
+
+  const writeChangeRejection = (context: CodeChangeRequestContext) => {
+    const base = inputRef.current?.value ?? text;
+    const next = base.trim() ? `${base}\n${context.draftMessage}` : context.draftMessage;
+    updateText(next, next.length);
+    setDismissed(true);
+    setCommandDismissed(true);
+    focusAt(next.length);
+    return true;
+  };
+
   const cleanupCommandInput = (input: {
     original: string;
     start: number;
@@ -398,8 +434,32 @@ export function Composer({
 
   return (
     <div className="wb-composer-wrap">
-      {(recipients.length > 0 || replyTarget) && (
+      {(recipients.length > 0 || replyTarget || pendingAttachment) && (
         <div className="composer-pills" aria-label="这条消息的上下文">
+          {pendingAttachment && (
+            <span className="composer-pill composer-attachment-pill">
+              <button
+                type="button"
+                className="composer-attachment-pill__open"
+                onClick={() => setAttachmentPreviewOpen(true)}
+                aria-label={`查看加密附件 ${pendingAttachment.fileName}`}
+              >
+                <Paperclip size={13} strokeWidth={2} aria-hidden />
+                <span className="composer-attachment-pill__copy">
+                  <strong>{pendingAttachment.fileName}</strong>
+                  <small>已在这台设备加密 · 点击查看</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className="composer-attachment-pill__remove"
+                onClick={removePendingAttachment}
+                aria-label={`移除附件 ${pendingAttachment.fileName}`}
+              >
+                <X size={12} strokeWidth={2} aria-hidden />
+              </button>
+            </span>
+          )}
           {recipients.map((recipient) => (
             <span className="composer-pill" key={recipient.key}>
               <span className="composer-pill__label">给 {recipient.label}</span>
@@ -580,6 +640,7 @@ export function Composer({
           disabled={disabled}
         />
         <div className="wb-composer__bar">
+          <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled} onReady={attachmentReady} />
           <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
           <div className="composer-intent" role="group" aria-label="选择发送方式">
             <button type="button" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
@@ -604,6 +665,17 @@ export function Composer({
           </button>
         </div>
       </div>
+      {pendingAttachment && (
+        <EncryptedAttachmentPreview
+          open={attachmentPreviewOpen}
+          onOpenChange={setAttachmentPreviewOpen}
+          envelope={pendingAttachment.envelope}
+          attachmentKey={pendingAttachment.key}
+          onAddToChecklist={addAttachmentToChecklist}
+          onRequestChanges={writeChangeRejection}
+          requestSuccessLabel="已在输入框写好，可以补充后发送。"
+        />
+      )}
     </div>
   );
 }
