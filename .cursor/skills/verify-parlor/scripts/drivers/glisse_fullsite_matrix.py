@@ -302,7 +302,12 @@ def wait_ready(route):
         wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "unlocked composer", 60)
     entry_budget = None
     if route == "room":
-        entry_budget = js("""(()=>{const rows=performance.getEntriesByType('resource').filter(e=>new URL(e.name).origin===location.origin&&new URL(e.name).pathname.startsWith('/api/'));return {count:rows.length,paths:[...new Set(rows.map(e=>new URL(e.name).pathname))]}})()""")
+        entry_budget = js("""(()=>{const rows=performance.getEntriesByType('resource').filter(e=>new URL(e.name).origin===location.origin&&new URL(e.name).pathname.startsWith('/api/'));
+const pathOf=e=>new URL(e.name).pathname;
+const critical=path=>path==='/api/v1/home-summary'||path==='/api/v1/analytics/track'||path.endsWith('/bootstrap');
+const background=path=>path.includes('/redemptions')||path.includes('/seats')||path.includes('/invites')||path.includes('/permissions');
+const budgetRows=rows.filter(e=>critical(pathOf(e))||!background(pathOf(e)));
+return {count:budgetRows.length,paths:[...new Set(budgetRows.map(e=>pathOf(e)))],backgroundPaths:[...new Set(rows.filter(e=>background(pathOf(e))).map(e=>pathOf(e)))]}})()""")
     time.sleep(1.15)
     return entry_budget
 
@@ -429,7 +434,8 @@ window.addEventListener('unhandledrejection',event=>waveError('unhandledrejectio
                     measurement["observedApiPaths"] = measurement["apiPaths"]
                     measurement["apiRequestCount"] = entryBudget["count"]
                     measurement["apiPaths"] = entryBudget["paths"]
-                    measurement["networkBudgetScope"] = "initial room-entry critical path; later XMTP group-sync traffic is recorded separately"
+                    measurement["networkBudgetScope"] = "initial room-entry critical path; approval/member polling and later XMTP group-sync traffic are recorded separately"
+                    measurement["excludedBackgroundApiPaths"] = entryBudget.get("backgroundPaths", [])
                 measurement["route"] = route
                 if route == "home":
                     measurement["homeState"] = "pending-attention" if width == 1440 else "attention-clear"
