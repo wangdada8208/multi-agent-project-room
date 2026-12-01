@@ -44,14 +44,14 @@ type PreviewState =
       classification: AttachmentPreviewClassification;
       textContent?: string;
       patchResult: UnifiedPatchParseResult | null;
-      imageUrl: string | null;
+      objectUrl: string | null;
     };
 
 interface PreparedPreview {
   classification: AttachmentPreviewClassification;
   textContent?: string;
   patchResult: UnifiedPatchParseResult | null;
-  imageUrl: string | null;
+  objectUrl: string | null;
 }
 
 const TEXT_SAMPLE_BYTES = 4096;
@@ -59,6 +59,10 @@ const DOCUMENT_PREVIEW_CHARS = 24000;
 
 function decodeUtf8(bytes: Uint8Array): string {
   return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+}
+
+function isPdfAttachment(fileName: string, mimeType: string): boolean {
+  return mimeType.toLowerCase() === "application/pdf" || fileName.toLowerCase().endsWith(".pdf");
 }
 
 function preparePreview(plaintext: XmtpAttachmentPlaintext): PreparedPreview {
@@ -69,10 +73,11 @@ function preparePreview(plaintext: XmtpAttachmentPlaintext): PreparedPreview {
     byteSize,
   };
   const firstClassification = classifyAttachmentPreview(baseInput);
+  const pdf = isPdfAttachment(plaintext.fileName, plaintext.mimeType);
   let textContent: string | undefined;
   let classification = firstClassification;
 
-  if (firstClassification.kind !== "image" && byteSize > 0) {
+  if (firstClassification.kind !== "image" && !pdf && byteSize > 0) {
     const sample = decodeUtf8(plaintext.bytes.subarray(0, Math.min(byteSize, TEXT_SAMPLE_BYTES)));
     const sampled = classifyAttachmentPreview({ ...baseInput, textContent: sample });
     if (sampled.status !== "unsupported_type" && byteSize <= sampled.previewLimitBytes) {
@@ -87,18 +92,18 @@ function preparePreview(plaintext: XmtpAttachmentPlaintext): PreparedPreview {
   const patchResult = classification.kind === "code_patch" && classification.canPreview && textContent
     ? parseUnifiedPatch(textContent)
     : null;
-  let imageUrl: string | null = null;
+  let objectUrl: string | null = null;
   if (
-    classification.kind === "image"
+    (classification.kind === "image" || pdf)
     && classification.canPreview
     && typeof URL !== "undefined"
     && typeof URL.createObjectURL === "function"
   ) {
     const imageBytes = new Uint8Array(new ArrayBuffer(plaintext.bytes.byteLength));
     imageBytes.set(plaintext.bytes);
-    imageUrl = URL.createObjectURL(new Blob([imageBytes.buffer], { type: plaintext.mimeType || "application/octet-stream" }));
+    objectUrl = URL.createObjectURL(new Blob([imageBytes.buffer], { type: plaintext.mimeType || (pdf ? "application/pdf" : "application/octet-stream") }));
   }
-  return { classification, textContent, patchResult, imageUrl };
+  return { classification, textContent, patchResult, objectUrl };
 }
 
 function errorMessage(error: unknown): string {
@@ -126,13 +131,23 @@ function GenericAttachmentActions({ draft, onAddToChecklist }: {
   draft: AttachmentChecklistDraft;
   onAddToChecklist?: (draft: AttachmentChecklistDraft) => ReviewActionResult;
 }) {
-  const [state, setState] = useState<"idle" | "busy" | "added" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "busy" | "added" | "existing" | "failed">("idle");
+  const [openChecklist, setOpenChecklist] = useState<(() => void) | null>(null);
   if (!onAddToChecklist) return null;
   const add = async () => {
     setState("busy");
     try {
       const result = await onAddToChecklist(draft);
-      setState(result === false ? "failed" : "added");
+      if (result === false) {
+        setState("failed");
+        setOpenChecklist(null);
+      } else if (result && typeof result === "object") {
+        setState(result.state);
+        setOpenChecklist(() => result.openChecklist ?? null);
+      } else {
+        setState("added");
+        setOpenChecklist(null);
+      }
     } catch {
       setState("failed");
     }
@@ -140,9 +155,14 @@ function GenericAttachmentActions({ draft, onAddToChecklist }: {
   return (
     <div className="encrypted-attachment-preview__generic-actions">
       <Button variant="primary" icon={<ClipboardCheck aria-hidden />} loading={state === "busy"} onClick={() => void add()}>
-        加入验收清单
+        加入核对清单
       </Button>
-      {state === "added" && <p role="status">已加入验收清单。</p>}
+      {(state === "added" || state === "existing") && (
+        <p role="status">
+          <span>{state === "existing" ? "已在核对清单中。" : "已加入核对清单。"}</span>
+          {openChecklist && <button type="button" className="encrypted-attachment-preview__open-checklist" onClick={openChecklist}>查看清单</button>}
+        </p>
+      )}
       {state === "failed" && <p role="alert">还没有加入，请稍后再试。</p>}
     </div>
   );
@@ -156,7 +176,7 @@ function ReadyPreview({ state, senderLabel, assigneeLabel, onAddToChecklist, onR
   onRequestChanges?: (context: CodeChangeRequestContext) => ReviewActionResult;
   requestSuccessLabel?: string;
 }) {
-  const { plaintext, classification, textContent, patchResult, imageUrl } = state;
+  const { plaintext, classification, textContent, patchResult, objectUrl } = state;
   const checklistDraft = useMemo(() => buildChecklistItemFromAttachment({
     fileName: plaintext.fileName,
     mimeType: plaintext.mimeType,
@@ -192,11 +212,16 @@ function ReadyPreview({ state, senderLabel, assigneeLabel, onAddToChecklist, onR
           <p>{formatAttachmentBytes(plaintext.bytes.byteLength)} · {classification.statusLabel}</p>
         </div>
       </header>
-      {classification.kind === "image" && classification.canPreview && imageUrl ? (
+      {classification.kind === "image" && classification.canPreview && objectUrl ? (
         <figure className="encrypted-attachment-preview__image-frame">
-          <img src={imageUrl} alt={`${plaintext.fileName || "图片附件"} 的本机预览`} />
+          <img src={objectUrl} alt={`${plaintext.fileName || "图片附件"} 的本机预览`} />
           <figcaption>图片只在这台设备上解开显示，没有发给服务中心。</figcaption>
         </figure>
+      ) : isPdfAttachment(plaintext.fileName, plaintext.mimeType) && classification.canPreview && objectUrl ? (
+        <div className="encrypted-attachment-preview__pdf-frame">
+          <iframe src={objectUrl} title={`${plaintext.fileName || "PDF 附件"} 的本机预览`} />
+          <p>这份 PDF 只在这台设备上解开显示，没有发给服务中心。</p>
+        </div>
       ) : classification.kind === "document" && classification.canPreview && textContent ? (
         <div className="encrypted-attachment-preview__document">
           <div className="encrypted-attachment-preview__document-scroll" tabIndex={0} aria-label="文档内容，可滚动查看">
@@ -256,7 +281,7 @@ export function EncryptedAttachmentPreview({
     }).then((plaintext) => {
       if (!active) return;
       const prepared = preparePreview(plaintext);
-      objectUrl = prepared.imageUrl;
+      objectUrl = prepared.objectUrl;
       setState({ kind: "ready", plaintext, ...prepared });
     }).catch((error: unknown) => {
       if (!active) return;

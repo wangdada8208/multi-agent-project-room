@@ -212,9 +212,9 @@ function PeekContent({ model, onTab, onChecklist }: {
     </section>}
 
     {model.checklist && model.checklist.total > 0 && <section className="wb-peek-card">
-      <h3>验收清单</h3>
+      <h3>核对清单</h3>
       <strong>{checklistText}</strong>
-      {onChecklist && <button type="button" onClick={onChecklist}>打开验收清单</button>}
+      {onChecklist && <button type="button" onClick={onChecklist}>打开核对清单</button>}
     </section>}
 
     <section className="wb-peek-card wb-peek-card--quiet">

@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ComposerAttachmentDock, type PreparedEncryptedAttachment } from "./ComposerAttachmentDock";
-import { MAX_ENCRYPTED_ATTACHMENT_BYTES } from "../../lib/xmtpAttachments";
+import { MAX_INLINE_ATTACHMENT_SOURCE_BYTES } from "../../lib/xmtp/attachmentMessages";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -105,12 +105,12 @@ describe("ComposerAttachmentDock", () => {
     expect(onReady).not.toHaveBeenCalled();
   });
 
-  it("uses a plain 10 MB limit warning without starting encryption", () => {
+  it("uses a plain inline size limit warning without starting encryption", () => {
     const { input, onReady } = renderDock();
     const file = new File(["x"], "too-big.bin", { type: "application/octet-stream" });
-    Object.defineProperty(file, "size", { configurable: true, value: MAX_ENCRYPTED_ATTACHMENT_BYTES + 1 });
+    Object.defineProperty(file, "size", { configurable: true, value: MAX_INLINE_ATTACHMENT_SOURCE_BYTES + 1 });
     chooseFile(input, file);
-    expect(host.textContent).toContain("超过 10 MB 上限");
+    expect(host.textContent).toContain("超过 240 KB 上限");
     expect(host.textContent).toContain("请压缩后再试，或分成几个小文件");
     expect(onReady).not.toHaveBeenCalled();
   });

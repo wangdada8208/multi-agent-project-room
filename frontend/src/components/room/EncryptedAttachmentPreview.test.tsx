@@ -77,9 +77,9 @@ describe("EncryptedAttachmentPreview", () => {
     expect(host.textContent).toContain("只在这台设备上解开查看");
     expect(host.textContent).not.toMatch(/diff|hunk|MIME/iu);
 
-    const add = [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "加入验收清单");
+    const add = [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "加入核对清单");
     await act(async () => add?.click());
-    await flushUntil(() => document.body.textContent?.includes("已加入验收清单。") === true, "checklist feedback");
+    await flushUntil(() => document.body.textContent?.includes("已加入核对清单。") === true, "checklist feedback");
     expect(onAddToChecklist).toHaveBeenCalledTimes(1);
 
     const reject = [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "打回修改");
@@ -122,5 +122,25 @@ describe("EncryptedAttachmentPreview", () => {
     await flushUntil(() => document.body.textContent?.includes("附件没有打开") === true, "wrong key error");
     expect(document.body.textContent).toContain("附件密钥不对，或附件内容已经损坏。");
     expect(document.body.textContent).not.toContain("new secret");
+  });
+
+  it("shows PDF bytes in a local viewer instead of treating them as plain text", async () => {
+    const createUrl = vi.fn(() => "blob:local-pdf");
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createUrl });
+    const pdf = new TextEncoder().encode("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n");
+    const attachment = await encrypted("plan.pdf", "application/pdf", pdf);
+    renderPreview({
+      open: true,
+      onOpenChange: vi.fn(),
+      envelope: attachment.envelope,
+      attachmentKey: attachment.key,
+      layout: "modal",
+    });
+
+    await flushUntil(() => document.querySelector('iframe[title*="plan.pdf"]') !== null, "decrypted PDF preview");
+    expect(createUrl).toHaveBeenCalledTimes(1);
+    expect(document.querySelector<HTMLIFrameElement>("iframe")?.src).toBe("blob:local-pdf");
+    expect(document.body.textContent).toContain("这份 PDF 只在这台设备上解开显示");
+    expect(document.body.textContent).not.toContain("endobj");
   });
 });
