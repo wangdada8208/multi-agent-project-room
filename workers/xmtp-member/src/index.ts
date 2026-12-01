@@ -8,7 +8,6 @@ import { AccountStore, resolveCredentialPath } from "./accounts.ts";
 import { loadCalendar } from "./calendar.ts";
 import {
   approveConsent,
-  consentTtl,
   denyConsent,
   expireDue,
   persistCrashRecoveryReceipts,
@@ -16,7 +15,7 @@ import {
   resendReceipt,
   type ConsentActionDeps,
 } from "./consentActions.ts";
-import { ConsentQueue } from "./consentQueue.ts";
+import { ConsentQueue, consentTtl } from "./consentQueue.ts";
 import {
   buildActionRequestEnvelope,
   decodeEnvelope,

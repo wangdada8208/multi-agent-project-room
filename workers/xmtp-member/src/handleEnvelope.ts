@@ -1,5 +1,4 @@
-import { consentTtl } from "./consentActions.ts";
-import type { ConsentQueue } from "./consentQueue.ts";
+import { consentTtl, type ConsentQueue } from "./consentQueue.ts";
 import { validateActionParams } from "./connectors/actionSchemas.ts";
 import type { MessageSource } from "./trustFrame.ts";
 import { buildVerdictPrompt, nextStep, parseVerdict } from "./coordinator.ts";
@@ -8,7 +7,6 @@ import {
   type ActionResultEnvelope,
   type DisclosureEnvelope,
   type Envelope,
-  type ResultEnvelope,
   type TaskEnvelope,
   type VerdictEnvelope,
 } from "./envelope.ts";
