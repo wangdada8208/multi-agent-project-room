@@ -211,6 +211,67 @@ describe("CommandPalette", () => {
     expect(host.textContent).not.toContain("/api/v1/rooms");
   });
 
+  it("shows live decision and working-assistant counts without fetching", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetcher);
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": {
+        name: "发布冲刺",
+        pending_redemption_count: 2,
+        pending_redemptions: [
+          redemption("join-1"),
+          redemption("join-2", { redeemer_display_name: "阿澄", redeemer_username: "acheng" }),
+        ],
+        seats: [seat("seat-1", "room-1", "Muse"), seat("seat-2", "room-1", "Gemini")],
+        workStates: [
+          { seatId: "seat-1", workState: "working", updatedAt: "2026-11-30T11:20:00Z" },
+          { seatId: "seat-2", workState: "working", updatedAt: "2026-11-30T11:21:00Z" },
+        ],
+      },
+    }));
+    renderPalette();
+
+    expect(host.textContent).toContain("待我拍板 2 条");
+    expect(host.textContent).toContain("正在干活的助手 2 位");
+    expect(fetcher).not.toHaveBeenCalled();
+
+    const working = [...host.querySelectorAll("button")]
+      .find((button) => button.textContent?.includes("正在干活的助手 2 位"));
+    expect(working).toBeDefined();
+    await act(async () => working?.click());
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("finds high-frequency intents by plain Chinese, pinyin, and initials", async () => {
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": {
+        name: "发布冲刺",
+        pending_redemption_count: 1,
+        pending_redemptions: [redemption("join-1")],
+      },
+    }));
+    renderPalette();
+
+    await type("拍板");
+    expect(host.textContent).toContain("待我拍板 1 条");
+
+    await type("shenpi");
+    expect(host.textContent).toContain("待我拍板 1 条");
+
+    await type("dwpb");
+    expect(host.textContent).toContain("待我拍板 1 条");
+
+    await type("xjjmfj");
+    expect(host.textContent).toContain("新建加密房间");
+
+    await type("zzghdzs");
+    expect(host.textContent).toContain("正在干活的助手");
+
+    await type("ckjj");
+    expect(host.textContent).toContain("查看快捷键说明");
+  });
+
   it("surfaces pending approvals for 审批 and focuses the matching decision card after Enter", async () => {
     vi.useFakeTimers();
     queryClient.setQueryData(["home-summary"], homeSummary({
@@ -290,7 +351,7 @@ describe("CommandPalette", () => {
     renderPalette();
 
     await type("深色");
-    const dark = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("深色模式"));
+    const dark = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("切换到深色外观"));
     expect(dark).toBeDefined();
     await act(async () => dark?.click());
 
@@ -325,7 +386,7 @@ describe("CommandPalette", () => {
     const selected = () => [...host.querySelectorAll('[role="option"]')]
       .find((option) => option.getAttribute("aria-selected") === "true");
     expect(document.activeElement).toBe(input());
-    expect(host.textContent).toContain("新建房间");
+    expect(host.textContent).toContain("新建加密房间");
     expect(host.textContent).toContain("↑↓ 选择 · Enter 打开 · Esc 关闭");
 
     await press("ArrowDown");
@@ -333,7 +394,7 @@ describe("CommandPalette", () => {
     await press("ArrowUp");
     expect(selected()).toBeDefined();
 
-    const create = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("新建房间"));
+    const create = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("新建加密房间"));
     await act(async () => create?.click());
     expect(onCreateRoom).toHaveBeenCalledTimes(1);
 

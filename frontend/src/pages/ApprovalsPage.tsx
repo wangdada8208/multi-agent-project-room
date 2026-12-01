@@ -8,6 +8,7 @@ import { Avatar } from "../components/ui/Avatar";
 import { Button } from "../components/ui/Button";
 import "../components/ui/glisseCompat";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { isEditableShortcutTarget } from "../hooks/useGlobalShortcuts";
 import {
   useApprovalCenter,
   useApprovalDecisionQueue,
@@ -23,6 +24,45 @@ import {
 import "./ApprovalsPage.css";
 
 type ApprovalFilter = "all" | "human" | "agent";
+
+type ApprovalTriageState =
+  | { mode: "browse"; itemId: string | null }
+  | { mode: "confirm-reject"; itemId: string };
+
+function escapeAttributeValue(value: string): string {
+  return value.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+}
+
+function approvalCardElement(itemId: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-approval-item-id="${escapeAttributeValue(itemId)}"]`);
+}
+
+function rejectConfirmationElement(itemId: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-reject-confirm-for="${escapeAttributeValue(itemId)}"]`);
+}
+
+function reducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function focusApprovalCard(itemId: string): void {
+  const card = approvalCardElement(itemId);
+  if (!card) return;
+  card.scrollIntoView?.({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+  card.focus({ preventScroll: true });
+}
+
+function focusRejectConfirmation(itemId: string): void {
+  const confirmation = rejectConfirmationElement(itemId);
+  if (!confirmation) return;
+  confirmation.scrollIntoView?.({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+  confirmation.focus({ preventScroll: true });
+}
+
+function hasOpenModalLayer(): boolean {
+  return Boolean(document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]'));
+}
 
 function GlassBackdrop({ className = "" }: { className?: string }) {
   return <Glass variant="regular" className={`glassy-backdrop ${className}`} aria-hidden="true" />;
@@ -118,8 +158,12 @@ function ApprovalRow({
   batchMode,
   selected,
   batchSize,
+  keyboardActive,
+  rejectConfirming,
   onToggleSelect,
   onDecide,
+  onConfirmReject,
+  onCancelReject,
   onUndo,
   onFlush,
 }: {
@@ -130,8 +174,12 @@ function ApprovalRow({
   batchMode: boolean;
   selected: boolean;
   batchSize: number;
+  keyboardActive: boolean;
+  rejectConfirming: boolean;
   onToggleSelect: (item: ApprovalCenterItem) => void;
   onDecide: (item: ApprovalCenterItem, action: ApprovalDecisionAction) => void;
+  onConfirmReject: (item: ApprovalCenterItem) => void;
+  onCancelReject: (item: ApprovalCenterItem) => void;
   onUndo: (batchId: string) => void;
   onFlush: (batchId: string) => void;
 }) {
@@ -146,12 +194,19 @@ function ApprovalRow({
   const classes = [
     "approval-item",
     batchMode ? "approval-item--selectable" : "",
+    keyboardActive ? "approval-item--keyboard-active" : "",
     entry?.status === "succeeded" ? "approval-item--leaving" : "",
     entry?.status === "submitting" ? "approval-item--busy" : "",
   ].filter(Boolean).join(" ");
 
   return (
-    <article className={classes} aria-labelledby={`approval-${item.id}-name`}>
+    <article
+      className={classes}
+      aria-labelledby={`approval-${item.id}-name`}
+      tabIndex={-1}
+      data-approval-item-id={item.id}
+      data-triage-active={keyboardActive ? "true" : undefined}
+    >
       <GlassBackdrop />
       {batchMode && (
         <label className="approval-item__select">
@@ -170,6 +225,7 @@ function ApprovalRow({
         <div className="approval-item__titleline">
           <strong id={`approval-${item.id}-name`}>{displayName}</strong>
           <span className="approval-item__kind">{item.kind === "agent" ? "云端助手" : "协作者"}</span>
+          {keyboardActive && <span className="approval-item__kbd-focus">键盘选中</span>}
         </div>
         <small>
           {item.actionLabel}
@@ -222,6 +278,35 @@ function ApprovalRow({
           </span>
         )}
       </div>
+      {rejectConfirming && !entry && (
+        <div
+          className="approval-item__reject-confirm"
+          role="group"
+          aria-label={`确认拒绝${displayName}`}
+          tabIndex={-1}
+          data-reject-confirm-for={item.id}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              onConfirmReject(item);
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              onCancelReject(item);
+            }
+          }}
+        >
+          <span className="approval-item__reject-copy">
+            <strong>确认拒绝？</strong>
+            <small>{answers.reject}</small>
+            <small>Enter 确认 · Esc 返回</small>
+          </span>
+          <span className="approval-item__reject-actions">
+            <Button variant="ghost" size="sm" onClick={() => onCancelReject(item)}>取消</Button>
+            <Button variant="danger" size="sm" onClick={() => onConfirmReject(item)}>确认拒绝</Button>
+          </span>
+        </div>
+      )}
       {error && !entry && <p className="approval-item__error" role="alert">{error}</p>}
     </article>
   );
@@ -234,6 +319,7 @@ export function ApprovalsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [filter, setFilter] = useState<ApprovalFilter>("all");
+  const [triage, setTriage] = useState<ApprovalTriageState>({ mode: "browse", itemId: null });
 
   useEffect(() => {
     if (!notice) return;
@@ -298,6 +384,21 @@ export function ApprovalsPage() {
       .filter((group) => group.items.length > 0);
   }, [filter, visibleGroups]);
   const filteredItems = useMemo(() => filteredGroups.flatMap((group) => group.items), [filteredGroups]);
+
+  useEffect(() => {
+    setTriage((current) => {
+      if (filteredItems.length === 0) {
+        return current.itemId === null ? current : { mode: "browse", itemId: null };
+      }
+      if (current.itemId && filteredItems.some((item) => item.id === current.itemId)) return current;
+      return { mode: "browse", itemId: filteredItems[0].id };
+    });
+  }, [filteredItems]);
+
+  useEffect(() => {
+    if (triage.mode === "confirm-reject") focusRejectConfirmation(triage.itemId);
+  }, [triage]);
+
   const selectableItems = useMemo(() => filteredItems.filter((item) => (
     !decisionQueue.entries[item.id]
   )), [decisionQueue.entries, filteredItems]);
@@ -329,6 +430,104 @@ export function ApprovalsPage() {
   function handleDecide(item: ApprovalCenterItem, action: ApprovalDecisionAction) {
     decisionQueue.schedule(item, action);
   }
+
+  function itemById(itemId: string | null): ApprovalCenterItem | undefined {
+    return itemId ? filteredItems.find((item) => item.id === itemId) : undefined;
+  }
+
+  function moveTriage(delta: -1 | 1) {
+    if (filteredItems.length === 0) return;
+    const currentIndex = triage.itemId
+      ? filteredItems.findIndex((item) => item.id === triage.itemId)
+      : -1;
+    const nextIndex = currentIndex >= 0
+      ? (currentIndex + delta + filteredItems.length) % filteredItems.length
+      : delta === 1 ? 0 : filteredItems.length - 1;
+    const next = filteredItems[nextIndex];
+    setTriage({ mode: "browse", itemId: next.id });
+    focusApprovalCard(next.id);
+  }
+
+  function moveToNextActionableAfter(itemId: string) {
+    const currentIndex = filteredItems.findIndex((item) => item.id === itemId);
+    if (currentIndex < 0) return;
+    const candidates = [
+      ...filteredItems.slice(currentIndex + 1),
+      ...filteredItems.slice(0, currentIndex),
+    ];
+    const next = candidates.find((item) => !decisionQueue.entries[item.id]);
+    if (!next) {
+      setTriage({ mode: "browse", itemId });
+      return;
+    }
+    setTriage({ mode: "browse", itemId: next.id });
+    focusApprovalCard(next.id);
+  }
+
+  function approveCurrent() {
+    if (triage.mode !== "browse") return;
+    const item = itemById(triage.itemId);
+    if (!item || decisionQueue.entries[item.id]) return;
+    handleDecide(item, "approve");
+    moveToNextActionableAfter(item.id);
+  }
+
+  function confirmRejectCurrent() {
+    if (triage.mode !== "confirm-reject") return;
+    const item = itemById(triage.itemId);
+    if (!item || decisionQueue.entries[item.id]) return;
+    handleDecide(item, "reject");
+    moveToNextActionableAfter(item.id);
+  }
+
+  function cancelRejectPreview(itemId?: string) {
+    if (triage.mode !== "confirm-reject") return;
+    const nextId = itemId ?? triage.itemId;
+    setTriage({ mode: "browse", itemId: nextId });
+    focusApprovalCard(nextId);
+  }
+
+  function requestRejectCurrent() {
+    if (triage.mode === "confirm-reject") {
+      confirmRejectCurrent();
+      return;
+    }
+    const item = itemById(triage.itemId);
+    if (!item || decisionQueue.entries[item.id]) return;
+    setTriage({ mode: "confirm-reject", itemId: item.id });
+  }
+
+  useEffect(() => {
+    function swallow(event: KeyboardEvent) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.isComposing || isEditableShortcutTarget(event.target) || hasOpenModalLayer()) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === "j" || key === "arrowdown") {
+        swallow(event);
+        moveTriage(1);
+      } else if (key === "k" || key === "arrowup") {
+        swallow(event);
+        moveTriage(-1);
+      } else if (key === "a") {
+        swallow(event);
+        approveCurrent();
+      } else if (key === "r") {
+        swallow(event);
+        requestRejectCurrent();
+      } else if (event.key === "Escape" && triage.mode === "confirm-reject") {
+        swallow(event);
+        cancelRejectPreview();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  });
 
   function handleUndo(batchId: string, count: number) {
     decisionQueue.undo(batchId);
@@ -381,6 +580,12 @@ export function ApprovalsPage() {
             <span className="approvals-head__count">{center.totalCount} 条待处理</span>
           )}
         </header>
+
+        {!center.isPending && !center.isError && visibleItems.length > 0 && (
+          <p className="approvals-kbd-hints" aria-label="审批键盘提示">
+            <kbd>J</kbd> / <kbd>K</kbd> 切换 · <kbd>A</kbd> 同意 · <kbd>R</kbd> 拒绝 · <kbd>?</kbd> 快捷键
+          </p>
+        )}
 
         {!center.isPending && !center.isError && visibleItems.length > 0 && (
           <div className="approvals-filter-row">
@@ -485,8 +690,12 @@ export function ApprovalsPage() {
                         batchMode={batchMode}
                         selected={selectedIds.has(item.id)}
                         batchSize={entry ? batchSizes.get(entry.batchId) ?? 1 : 1}
+                        keyboardActive={triage.itemId === item.id}
+                        rejectConfirming={triage.mode === "confirm-reject" && triage.itemId === item.id}
                         onToggleSelect={toggleSelect}
                         onDecide={handleDecide}
+                        onConfirmReject={() => confirmRejectCurrent()}
+                        onCancelReject={(target) => cancelRejectPreview(target.id)}
                         onUndo={(batchId) => handleUndo(batchId, 1)}
                         onFlush={decisionQueue.flush}
                       />

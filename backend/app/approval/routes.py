@@ -1,15 +1,18 @@
 """Approval REST API — create, list, approve, reject."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import and_, select
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 
-from app.permissions.service import require_role
+from app.models.room_permission import RoomPermission
+from app.permissions.service import ensure_room_role, get_room_access
 from app.approval.models import Approval
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.approval import service as approval_service
+from app.approval.service import ApprovalDecisionConflict
 from app.models.room import Room
 from app.models.user import User
 
@@ -44,11 +47,10 @@ async def create_approval(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Create a new approval request."""
-    room = await db.get(Room, room_id)
+    room, permission = await get_room_access(room_id, current_user, db)
     if room is None:
         raise HTTPException(status_code=404, detail="Room not found")
-
-    await require_role(room_id, current_user, db, min_role="member")
+    ensure_room_role(room, permission, min_role="member")
 
     if room.transport == "xmtp":
         # 加密房间的正文（title/description/metadata 等自由文本）不进 Hub；
@@ -85,11 +87,10 @@ async def list_approvals(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """List approvals with optional status filter."""
-    room = await db.get(Room, room_id)
+    room, permission = await get_room_access(room_id, current_user, db)
     if room is None:
         raise HTTPException(status_code=404, detail="Room not found")
-
-    await require_role(room_id, current_user, db)
+    ensure_room_role(room, permission)
     approvals = await approval_service.list_approvals(
         db=db, room_id=room_id, status=status, page=page, limit=limit
     )
@@ -104,18 +105,34 @@ async def approve_approval(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Approve or reject an approval request."""
-    approval = await db.get(Approval, approval_id)
-    if approval is None:
+    row = (await db.execute(
+        select(Approval, Room, RoomPermission)
+        .join(Room, Approval.room_id == Room.id)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == current_user.id,
+            ),
+        )
+        .where(Approval.id == approval_id)
+    )).first()
+    if row is None:
         raise HTTPException(status_code=404, detail="Approval not found")
-    await require_role(approval.room_id, current_user, db, min_role="member")
-    room = await db.get(Room, approval.room_id)
-    if room is not None and room.transport == "xmtp":
+    approval, room, permission = row
+    ensure_room_role(room, permission, min_role="member")
+    if room.transport == "xmtp":
         raise HTTPException(status_code=409, detail="body_not_on_hub")
     try:
         result = await approval_service.decide_approval(
-            db=db, approval_id=approval_id, decider_id=current_user.id,
+            db=db,
+            approval=approval,
+            decider_id=current_user.id,
             decision=payload.decision,
+            decider_permission=permission,
         )
+    except ApprovalDecisionConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if result is None:

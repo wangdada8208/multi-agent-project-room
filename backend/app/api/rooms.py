@@ -115,13 +115,13 @@ def _walk_forbidden_settings_tokens(value, scope_is_forbidden, _depth: int = 0) 
     if isinstance(value, str):
         if scope_is_forbidden(value):
             raise HTTPException(
-                status_code=422, detail=f"settings contains forbidden scope: {value}"
+                status_code=422, detail="settings contains a forbidden scope"
             )
     elif isinstance(value, dict):
         for k, item in value.items():
             if isinstance(k, str) and scope_is_forbidden(k):
                 raise HTTPException(
-                    status_code=422, detail=f"settings contains forbidden scope: {k}"
+                    status_code=422, detail="settings contains a forbidden scope"
                 )
             _walk_forbidden_settings_tokens(item, scope_is_forbidden, _depth + 1)
     elif isinstance(value, (list, tuple)):
@@ -422,7 +422,6 @@ async def get_shared_room_messages(
     """Public endpoint for shared room read access. No auth required."""
     from sqlalchemy import select
     from app.models.room_share import RoomShareToken
-    from app.chat.models import Message
     from datetime import datetime, timezone
 
     stmt = select(RoomShareToken).where(

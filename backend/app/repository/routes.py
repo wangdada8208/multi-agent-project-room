@@ -35,7 +35,7 @@ async def git_status(
     await require_role(room_id, current_user, db)
     try:
         return await asyncio.to_thread(_service(room_id).status)
-    except RuntimeError as exc:
+    except RuntimeError:
         raise HTTPException(status_code=500, detail="Repository operation unavailable") from None
 
 
@@ -48,7 +48,7 @@ async def git_branch(
     await require_role(room_id, current_user, db)
     try:
         return await asyncio.to_thread(_service(room_id).branch)
-    except RuntimeError as exc:
+    except RuntimeError:
         raise HTTPException(status_code=500, detail="Repository operation unavailable") from None
 
 
@@ -62,7 +62,7 @@ async def git_log(
     await require_role(room_id, current_user, db)
     try:
         return {"commits": await asyncio.to_thread(_service(room_id).log, limit=limit)}
-    except RuntimeError as exc:
+    except RuntimeError:
         raise HTTPException(status_code=500, detail="Repository operation unavailable") from None
 
 
@@ -75,5 +75,5 @@ async def git_diff(
     await require_role(room_id, current_user, db)
     try:
         return await asyncio.to_thread(_service(room_id).diff)
-    except RuntimeError as exc:
+    except RuntimeError:
         raise HTTPException(status_code=500, detail="Repository operation unavailable") from None
