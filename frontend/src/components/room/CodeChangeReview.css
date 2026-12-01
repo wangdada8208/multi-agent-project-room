@@ -252,15 +252,21 @@
 
 .code-change-review__code {
   width: calc(50% - 48px);
+  min-width: 0;
+  overflow: hidden;
   color: var(--text-1);
   font-family: var(--font-mono-compact);
 }
 
 .code-change-review__code code {
   display: block;
+  max-width: 100%;
   min-height: 18px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   white-space: pre;
   font-family: inherit;
+  scrollbar-width: thin;
 }
 
 .code-change-review__code[data-empty] {

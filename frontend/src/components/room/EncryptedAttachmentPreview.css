@@ -230,8 +230,7 @@
   }
 
   .encrypted-attachment-preview .lg-sheet-close,
-  .encrypted-attachment-preview .lg-sheet-action,
-  .encrypted-attachment-preview .lg-sheet-handle {
+  .encrypted-attachment-preview .lg-sheet-action {
     min-width: 44px;
     min-height: 44px;
   }
