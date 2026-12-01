@@ -9,7 +9,8 @@
 .wb-target > svg { flex: none; }
 .wb-target__label { flex: none; white-space: nowrap; }
 .wb-target__select-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
-.wb-target select { width: 100%; border: 0; outline: 0; appearance: none; height: 40px; min-width: 0; max-width: 220px; font-weight: 600; padding: 0 22px 0 4px; background: transparent; color: var(--text-1); cursor: pointer; text-overflow: ellipsis; }
+.wb-target__select-wrap .lg-select { flex: 1; min-width: 0; max-width: 100%; }
+.wb-target select { width: 100%; border: 0; outline: 0; appearance: none; height: 40px; min-width: 0; max-width: 220px; font-weight: 600; padding: 0 40px 0 4px; background: transparent; color: var(--text-1); cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .wb-target select:disabled { cursor: default; color: var(--text-3); }
 .wb-target__chevron { position: absolute; right: 4px; pointer-events: none; color: var(--text-3); }
 .wb-create-room { display: grid; gap: 8px; padding: 16px; margin-bottom: 12px; border: 1px dashed var(--border-2); border-radius: var(--r-xl); background: var(--bg-surface); }
