@@ -4,8 +4,14 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { attemptSend, Composer, isSubmitKeyDown } from "./Composer";
-import { saveEncryptedDraft, setDraftSessionKeyMaterial } from "../../lib/encryptedDrafts";
+import { draftStorageKey, saveEncryptedDraft, setDraftSessionKeyMaterial } from "../../lib/encryptedDrafts";
+import { rememberFirstUnlockDraft } from "../../lib/xmtpUnlockSession";
 import { parseEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
+import {
+  activateWaitingDraftRoom,
+  clearWaitingDraftRoomSlots,
+  peekWaitingDraftForRoom,
+} from "../../hooks/room/waitingDraftRoomSlots";
 
 function typeText(input: HTMLTextAreaElement, value: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
@@ -202,6 +208,7 @@ async function flushUntil(check: () => boolean, description: string, timeoutMs =
 describe("Composer input synchronization", () => {
   afterEach(() => {
     localStorage.clear();
+    clearWaitingDraftRoomSlots();
     setDraftSessionKeyMaterial(null);
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -260,6 +267,59 @@ describe("Composer input synchronization", () => {
       expect(input.value).toBe(draft);
       expect(button.dataset.state).toBe("ready");
       expect(button.disabled).toBe(false);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("restores a room-scoped waiting draft, consumes the plaintext memory copy, and stores only ciphertext", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const roomId = "room-waiting-draft-restore";
+    const identityAddress = "0xabc00000000000000000000000000000000000aa";
+    const material = "waiting-draft-key-material";
+    const draft = "解锁等待期间不能丢的草稿";
+    activateWaitingDraftRoom(roomId);
+    rememberFirstUnlockDraft(draft);
+
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={() => true}
+        roomId={roomId} identityAddress={identityAddress} draftKeyMaterial={material} encrypted />));
+      const input = host.querySelector<HTMLTextAreaElement>("textarea");
+      if (!input) throw new Error("Missing composer textarea");
+      await flushUntil(() => input.value === draft, "waiting draft restoration");
+      expect(peekWaitingDraftForRoom(roomId)).toBe("");
+      await flushUntil(() => Boolean(localStorage.getItem(draftStorageKey({ roomId, identityAddress }))), "waiting draft ciphertext autosave");
+      const stored = localStorage.getItem(draftStorageKey({ roomId, identityAddress })) ?? "";
+      expect(stored).toBeTruthy();
+      expect(stored).not.toContain(draft);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("does not restore a waiting draft into a different room", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const draft = "只属于房间 B 的等待草稿";
+    activateWaitingDraftRoom("room-b");
+    rememberFirstUnlockDraft(draft);
+    activateWaitingDraftRoom("room-a");
+
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={() => true}
+        roomId="room-a" identityAddress="0xabc00000000000000000000000000000000000ab" draftKeyMaterial="material" encrypted />));
+      const input = host.querySelector<HTMLTextAreaElement>("textarea");
+      if (!input) throw new Error("Missing composer textarea");
+      await flushAsync(3);
+      expect(input.value).toBe("");
+      expect(input.value).not.toContain(draft);
     } finally {
       act(() => root.unmount());
       host.remove();

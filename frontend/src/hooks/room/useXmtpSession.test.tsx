@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -9,8 +9,13 @@ import {
   rememberUnlockedXmtpKey,
   SESSION_UNLOCK_STORAGE_KEY,
 } from "../../lib/xmtpLocalIdentity";
+import {
+  currentFirstUnlockDraft,
+  rememberFirstUnlockDraft,
+} from "../../lib/xmtpUnlockSession";
 import { useXmtpSession, wasXmtpGroupCreatedLocally } from "./useXmtpSession";
 import { useXmtpMessages } from "./useXmtpMessages";
+import { clearWaitingDraftRoomSlots } from "./waitingDraftRoomSlots";
 
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(),
@@ -49,6 +54,17 @@ function CombinedProbe(props: HookProps) {
     plaintextVisible: true,
   });
   latest = session;
+  return null;
+}
+
+let activeHandoffCancel: (() => void) | null = null;
+
+function CancelOnUnmountProbe(props: HookProps) {
+  latest = useXmtpSession(props);
+  useEffect(() => () => {
+    activeHandoffCancel?.();
+    activeHandoffCancel = null;
+  }, []);
   return null;
 }
 
@@ -94,7 +110,9 @@ describe("useXmtpSession", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     localStorage.clear();
     sessionStorage.clear();
+    clearWaitingDraftRoomSlots();
     lockXmtpIdentity();
+    activeHandoffCancel = null;
     mocks.createClient.mockReset();
     mocks.createClientTask.mockReset().mockImplementation((privateKey: string) => ({
       promise: mocks.createClient(privateKey),
@@ -111,7 +129,9 @@ describe("useXmtpSession", () => {
     host.remove();
     localStorage.clear();
     sessionStorage.clear();
+    clearWaitingDraftRoomSlots();
     lockXmtpIdentity();
+    activeHandoffCancel = null;
     vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -865,6 +885,105 @@ describe("useXmtpSession", () => {
     expect(hasUnlockedXmtpKey()).toBe(false);
     expect(latest.session.kind).toBe("locked");
     expect(latest.xmtpClient).toBeNull();
+  });
+
+  it("keeps a same-room waiting draft available after interactive unlock cancellation", async () => {
+    mocks.createClient.mockImplementation(() => new Promise(() => {}));
+    await act(async () => root.render(<Probe
+      roomId="room-a"
+      groupId="group"
+      enabled
+      refreshRoom={vi.fn(async () => undefined)}
+    />));
+
+    let handoff!: ReturnType<HookResult["setUnlockedKey"]>;
+    await act(async () => {
+      handoff = latest.setUnlockedKey(key);
+      handoff.subscribeStage(() => {});
+      rememberFirstUnlockDraft("取消后仍要保留的房间 A 草稿");
+    });
+    await act(async () => {
+      handoff.cancel();
+    });
+
+    await expect(handoff.done).resolves.toEqual({ kind: "cancelled" });
+    expect(hasUnlockedXmtpKey()).toBe(false);
+    expect(currentFirstUnlockDraft()).toBe("取消后仍要保留的房间 A 草稿");
+  });
+
+  it("keeps in-flight waiting drafts isolated across keyed room switches and destroys them on explicit lock", async () => {
+    mocks.createClient.mockImplementation(() => new Promise(() => {}));
+    const refreshRoom = vi.fn(async () => undefined);
+    await act(async () => root.render(<CancelOnUnmountProbe
+      key="room-a"
+      roomId="room-a"
+      groupId="group"
+      enabled
+      refreshRoom={refreshRoom}
+    />));
+
+    let handoff!: ReturnType<HookResult["setUnlockedKey"]>;
+    await act(async () => {
+      handoff = latest.setUnlockedKey(key);
+      handoff.subscribeStage(() => {});
+      activeHandoffCancel = handoff.cancel;
+      rememberFirstUnlockDraft("room-a waiting draft");
+    });
+
+    await act(async () => root.render(<CancelOnUnmountProbe
+      key="room-b"
+      roomId="room-b"
+      groupId="group"
+      enabled
+      refreshRoom={refreshRoom}
+    />));
+    await flush(2);
+
+    await expect(handoff.done).resolves.toEqual({ kind: "cancelled" });
+    expect(currentFirstUnlockDraft()).toBe("");
+    expect(currentFirstUnlockDraft()).not.toContain("room-a waiting draft");
+
+    await act(async () => {
+      rememberFirstUnlockDraft("room-b waiting draft");
+    });
+    await act(async () => root.render(<CancelOnUnmountProbe
+      key="room-a"
+      roomId="room-a"
+      groupId="group"
+      enabled
+      refreshRoom={refreshRoom}
+    />));
+    await flush(2);
+
+    expect(currentFirstUnlockDraft()).toBe("room-a waiting draft");
+    expect(currentFirstUnlockDraft()).not.toContain("room-b waiting draft");
+
+    await act(async () => root.render(<CancelOnUnmountProbe
+      key="room-b"
+      roomId="room-b"
+      groupId="group"
+      enabled
+      refreshRoom={refreshRoom}
+    />));
+    await flush(2);
+    expect(currentFirstUnlockDraft()).toBe("room-b waiting draft");
+
+    const storedText = [localStorage, sessionStorage].flatMap((storage) => (
+      Array.from({ length: storage.length }, (_, index) => storage.getItem(storage.key(index) ?? "") ?? "")
+    )).join("\n");
+    expect(storedText).not.toContain("room-a waiting draft");
+    expect(storedText).not.toContain("room-b waiting draft");
+
+    await act(async () => latest.lock());
+    await act(async () => root.render(<CancelOnUnmountProbe
+      key="room-a"
+      roomId="room-a"
+      groupId="group"
+      enabled
+      refreshRoom={refreshRoom}
+    />));
+    await flush(2);
+    expect(currentFirstUnlockDraft()).toBe("");
   });
 
 });

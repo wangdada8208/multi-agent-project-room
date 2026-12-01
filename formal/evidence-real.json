@@ -743,6 +743,34 @@
       "path": "frontend/src/App.tsx",
       "meaning": "switching rooms remounts per-room React state instead of reusing it",
       "found": true
+    },
+    {
+      "id": "m10.slots.move-not-copy",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/hooks/room/waitingDraftRoomSlots.ts",
+      "meaning": "room activation captures the previous visible draft and moves the target room slot back into the visible projection",
+      "found": true
+    },
+    {
+      "id": "m10.slots.rollback-relock",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/hooks/room/waitingDraftRoomSlots.ts",
+      "meaning": "rollback snapshots the active room projection before relock and restores the active room projection afterward",
+      "found": true
+    },
+    {
+      "id": "m10.session.explicit-lock-clears-slots",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "the explicit room lock destroys all room-scoped waiting draft slots",
+      "found": true
+    },
+    {
+      "id": "m10.composer.consumes-waiting-draft",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the composer consumes only the same room waiting projection and then persists drafts through the encrypted draft store",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -1120,34 +1148,28 @@
     {
       "model": "waiting-draft-handoff",
       "invariant": "a waiting-period draft is not silently lost across unlock cancellation, failure, relock, retry, or room switch",
-      "status": "counterexample",
-      "states_explored": 16,
-      "transitions_explored": 23,
-      "max_depth": 4,
-      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. route unmount cancels the handoff and clears the module draft  →  currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=cancelled, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False\nviolation-state: currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=cancelled, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False",
-      "counterexample_actions": [
-        "user types the first waiting-period draft in room-a",
-        "user starts a new unlock handoff",
-        "route unmount cancels the handoff and clears the module draft"
-      ],
-      "expected": "counterexample"
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 84,
+      "max_depth": 6,
+      "expected": "proved"
     },
     {
       "model": "waiting-draft-handoff",
       "invariant": "a waiting-period draft never crosses from its origin room into another room",
       "status": "proved",
-      "states_explored": 46,
-      "transitions_explored": 93,
-      "max_depth": 9,
+      "states_explored": 36,
+      "transitions_explored": 84,
+      "max_depth": 6,
       "expected": "proved"
     },
     {
       "model": "waiting-draft-handoff",
       "invariant": "a waiting-period draft is never written to storage as plaintext",
       "status": "proved",
-      "states_explored": 46,
-      "transitions_explored": 93,
-      "max_depth": 9,
+      "states_explored": 36,
+      "transitions_explored": 84,
+      "max_depth": 6,
       "expected": "proved"
     },
     {

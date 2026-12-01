@@ -28,6 +28,7 @@ import { ComposerCommandMenu, composerCommandOptionId } from "./ComposerCommandM
 import { ComposerAttachmentDock, type PreparedEncryptedAttachment } from "./ComposerAttachmentDock";
 import { EncryptedAttachmentPreview } from "./EncryptedAttachmentPreview";
 import { addItemToActiveRoomChecklist, useRoomChecklist } from "../../hooks/room/useRoomChecklist";
+import { discardWaitingDraftForRoom, peekWaitingDraftForRoom } from "../../hooks/room/waitingDraftRoomSlots";
 import type { AttachmentChecklistDraft } from "../../lib/domain/attachmentReview";
 import type { CodeChangeRequestContext } from "./CodeChangeReview";
 import { serializeEncryptedAttachmentMessage, XmtpAttachmentMessageError } from "../../lib/xmtp/attachmentMessages";
@@ -202,12 +203,22 @@ export function Composer({
   useEffect(() => {
     draftReadyRef.current = false;
     if (!roomId || !identityAddress || !hasDraftSession()) return;
+    const waitingDraft = peekWaitingDraftForRoom(roomId);
     let cancelled = false;
     const epoch = ++draftEpochRef.current;
     void loadEncryptedDraft({ roomId, identityAddress })
       .then((draft) => {
-        if (!cancelled && epoch === draftEpochRef.current && draft) {
-          setInputState((previous) => previous.text ? previous : { text: draft, cursor: draft.length });
+        if (!cancelled && epoch === draftEpochRef.current) {
+          const restored = waitingDraft || draft;
+          if (!restored) return;
+          draftReadyRef.current = true;
+          if (waitingDraft) discardWaitingDraftForRoom(roomId);
+          setInputState((previous) => {
+            if (!previous.text) return { text: restored, cursor: restored.length };
+            if (!waitingDraft || previous.text === waitingDraft) return previous;
+            const merged = `${waitingDraft}\n${previous.text}`;
+            return { text: merged, cursor: merged.length };
+          });
           setDismissed(true);
           setCommandDismissed(true);
         }
@@ -243,6 +254,7 @@ export function Composer({
 
   const updateText = (next: string, selection: number) => {
     draftEpochRef.current += 1;
+    draftReadyRef.current = true;
     setAttachmentSendError(null);
     setInputState((previous) => (
       previous.text === next && previous.cursor === selection ? previous : { text: next, cursor: selection }

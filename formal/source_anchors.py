@@ -313,7 +313,7 @@ ANCHORS = [
       r"const writeVersion = nextDraftWriteVersion\(storageKey\);[\s\S]{0,500}?if \(writeVersion !== draftWriteVersions\.get\(storageKey\)\) return false;",
       "same-key asynchronous draft writes cannot commit out of order"),
     A("m10.composer.epoch-guard", "draft-session-epoch-isolation", "frontend/src/components/room/Composer.tsx",
-      r"const epoch = \+\+draftEpochRef\.current;[\s\S]{0,180}?if \(!cancelled && epoch === draftEpochRef\.current && draft\)",
+      r"const epoch = \+\+draftEpochRef\.current;[\s\S]{0,260}?if \(!cancelled && epoch === draftEpochRef\.current\)",
       "a late draft load is ignored unless its epoch is still current"),
     A("m10.messages.generation-guard", "draft-session-epoch-isolation", "frontend/src/hooks/room/useXmtpMessages.ts",
       r"generation\.current \+= 1;[\s\S]{0,1000}?const generationAtStart = generation\.current;[\s\S]{0,120}?generationAtStart === generation\.current",
@@ -321,6 +321,18 @@ ANCHORS = [
     A("m10.route.keyed-remount", "draft-session-epoch-isolation", "frontend/src/App.tsx",
       r"return <RoomPage key=\{`\$\{userId\}:\$\{roomId\}`\} />",
       "switching rooms remounts per-room React state instead of reusing it"),
+    A("m10.slots.move-not-copy", "waiting-draft-handoff", "frontend/src/hooks/room/waitingDraftRoomSlots.ts",
+      r"export function activateWaitingDraftRoom[\s\S]{0,220}?captureActiveWaitingDraft\(\);[\s\S]{0,220}?writeActiveWaitingDraft\(takeInactiveWaitingDraft\(roomId\)\)",
+      "room activation captures the previous visible draft and moves the target room slot back into the visible projection"),
+    A("m10.slots.rollback-relock", "waiting-draft-handoff", "frontend/src/hooks/room/waitingDraftRoomSlots.ts",
+      r"export function preserveWaitingDraftBeforeRelock[\s\S]{0,220}?export function restoreWaitingDraftAfterRelock[\s\S]{0,220}?writeActiveWaitingDraft",
+      "rollback snapshots the active room projection before relock and restores the active room projection afterward"),
+    A("m10.session.explicit-lock-clears-slots", "waiting-draft-handoff", "frontend/src/hooks/room/useXmtpSession.ts",
+      r"const lock = useCallback[\s\S]{0,360}?clearWaitingDraftRoomSlots\(\);[\s\S]{0,160}?lockXmtpIdentity\(\);",
+      "the explicit room lock destroys all room-scoped waiting draft slots"),
+    A("m10.composer.consumes-waiting-draft", "waiting-draft-handoff", "frontend/src/components/room/Composer.tsx",
+      r"peekWaitingDraftForRoom\(roomId\)[\s\S]{0,1200}?discardWaitingDraftForRoom\(roomId\)[\s\S]{0,2600}?saveEncryptedDraft",
+      "the composer consumes only the same room waiting projection and then persists drafts through the encrypted draft store"),
 ]
 
 
