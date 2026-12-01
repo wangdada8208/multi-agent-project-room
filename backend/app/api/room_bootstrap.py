@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from typing import Any, Literal, NoReturn, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import func, select
+from sqlalchemy import Integer, and_, case, func, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.a2a.models import A2ATask
-from app.chat.service import resolve_room
 from app.core.database import get_db
+from app.core.tagged_union import tagged_select, union_column_types
 from app.core.security import get_current_user
 from app.helper import service as helper_service
 from app.helper.models import AgentSeat, HelperDevice
@@ -23,11 +24,67 @@ from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import get_room_permission
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["room-bootstrap"])
 
 RoomRole = Literal["owner", "member", "viewer"]
+
+_MEMBER_SEAT_COLUMNS = union_column_types(
+    ("sort_order", Integer()),
+    ("permission_id", RoomPermission.id.type),
+    ("permission_user_id", RoomPermission.user_id.type),
+    ("permission_role", RoomPermission.role.type),
+    ("permission_invited_by", RoomPermission.invited_by.type),
+    ("permission_xmtp_address", RoomPermission.xmtp_address.type),
+    ("permission_created_at", RoomPermission.created_at.type),
+    ("member_username", User.username.type),
+    ("member_display_name", User.display_name.type),
+    ("member_avatar_url", User.avatar_url.type),
+    ("member_user_type", User.user_type.type),
+    ("seat_id", AgentSeat.id.type),
+    ("seat_agent_user_id", AgentSeat.agent_user_id.type),
+    ("seat_kind", AgentSeat.kind.type),
+    ("seat_xmtp_address", AgentSeat.xmtp_address.type),
+    ("seat_group_status", AgentSeat.group_status.type),
+    ("seat_source", AgentSeat.source.type),
+    ("seat_created_at", AgentSeat.created_at.type),
+    ("seat_paused_at", AgentSeat.paused_at.type),
+    ("seat_removed_at", AgentSeat.removed_at.type),
+    ("seat_owner_user_id", User.owner_user_id.type),
+    ("seat_agent_display_name", User.display_name.type),
+)
+
+_REDEMPTION_TASK_COLUMNS = union_column_types(
+    ("sort_order", Integer()),
+    ("redemption_id", RoomInviteRedemption.id.type),
+    ("redemption_token", RoomInviteRedemption.token.type),
+    ("redemption_kind", RoomInviteRedemption.kind.type),
+    ("redemption_status", RoomInviteRedemption.status.type),
+    ("redemption_redeemer_user_id", RoomInviteRedemption.redeemer_user_id.type),
+    ("redemption_redeemer_address", RoomInviteRedemption.redeemer_address.type),
+    ("redemption_agent_user_id", RoomInviteRedemption.agent_user_id.type),
+    ("redemption_seat_id", RoomInviteRedemption.seat_id.type),
+    ("redemption_approved_scopes", RoomInviteRedemption.approved_scopes.type),
+    ("redemption_decided_by", RoomInviteRedemption.decided_by.type),
+    ("redemption_decided_at", RoomInviteRedemption.decided_at.type),
+    ("redemption_deny_reason", RoomInviteRedemption.deny_reason.type),
+    ("redemption_expires_at", RoomInviteRedemption.expires_at.type),
+    ("redemption_created_at", RoomInviteRedemption.created_at.type),
+    ("redeemer_display_name", User.display_name.type),
+    ("redeemer_username", User.username.type),
+    ("task_id", A2ATask.id.type),
+    ("task_context_id", A2ATask.context_id.type),
+    ("task_source_agent", A2ATask.source_agent.type),
+    ("task_target_agent", A2ATask.target_agent.type),
+    ("task_query", A2ATask.query.type),
+    ("task_status", A2ATask.status.type),
+    ("task_result", A2ATask.result.type),
+    ("task_source_message_id", A2ATask.source_message_id.type),
+    ("task_approval_id", A2ATask.approval_id.type),
+    ("task_event_seq", A2ATask.event_seq.type),
+    ("task_created_at", A2ATask.created_at.type),
+    ("task_completed_at", A2ATask.completed_at.type),
+)
 
 
 class _StrictOut(BaseModel):
@@ -106,22 +163,6 @@ class RoomBootstrapResponse(_StrictOut):
     tasks: list[BootstrapTask]
 
 
-def _permission_member(perm: RoomPermission, user: User) -> BootstrapPermissionMember:
-    return BootstrapPermissionMember(
-        id=perm.id,
-        room_id=perm.room_id,
-        user_id=perm.user_id,
-        role=perm.role,
-        invited_by=perm.invited_by,
-        xmtp_address=perm.xmtp_address,
-        created_at=perm.created_at.isoformat(),
-        username=user.username,
-        display_name=user.display_name,
-        avatar_url=user.avatar_url,
-        user_type=user.user_type,
-    )
-
-
 async def _raise_room_access_error(db: AsyncSession, room: Room, user: User) -> NoReturn:
     now = datetime.now(timezone.utc)
     pending = (await db.execute(
@@ -148,39 +189,114 @@ async def room_bootstrap(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> RoomBootstrapResponse:
-    room = await resolve_room(db, room_id)
+    room_row = (await db.execute(
+        select(Room, RoomPermission)
+        .select_from(Room)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == current_user.id,
+            ),
+        )
+        .where(or_(
+            Room.id == room_id,
+            and_(Room.name == room_id, Room.is_active == True),  # noqa: E712
+        ))
+        .order_by(case((Room.id == room_id, 0), else_=1))
+        .limit(1)
+    )).first()
+    room, permission = room_row if room_row is not None else (None, None)
     if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
 
-    permission = await get_room_permission(room.id, current_user, db)
     if permission is None:
         await _raise_room_access_error(db, room, current_user)
     if permission.role not in ("owner", "member", "viewer"):
         raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
     role = permission.role
 
-    member_rows = (await db.execute(
-        select(RoomPermission, User)
-        .join(User, RoomPermission.user_id == User.id)
-        .where(RoomPermission.room_id == room.id)
-    )).all()
-    members = [_permission_member(perm, user) for perm, user in member_rows]
+    member_select = tagged_select(_MEMBER_SEAT_COLUMNS, "member", {
+        "permission_id": RoomPermission.id,
+        "permission_user_id": RoomPermission.user_id,
+        "permission_role": RoomPermission.role,
+        "permission_invited_by": RoomPermission.invited_by,
+        "permission_xmtp_address": RoomPermission.xmtp_address,
+        "permission_created_at": RoomPermission.created_at,
+        "member_username": User.username,
+        "member_display_name": User.display_name,
+        "member_avatar_url": User.avatar_url,
+        "member_user_type": User.user_type,
+    }).select_from(RoomPermission).join(User, RoomPermission.user_id == User.id).where(
+        RoomPermission.room_id == room.id
+    )
+    seat_select = tagged_select(_MEMBER_SEAT_COLUMNS, "seat", {
+        "sort_order": func.row_number().over(order_by=(AgentSeat.created_at, AgentSeat.id)),
+        "seat_id": AgentSeat.id,
+        "seat_agent_user_id": AgentSeat.agent_user_id,
+        "seat_kind": AgentSeat.kind,
+        "seat_xmtp_address": AgentSeat.xmtp_address,
+        "seat_group_status": AgentSeat.group_status,
+        "seat_source": AgentSeat.source,
+        "seat_created_at": AgentSeat.created_at,
+        "seat_paused_at": AgentSeat.paused_at,
+        "seat_removed_at": AgentSeat.removed_at,
+        "seat_owner_user_id": func.coalesce(HelperDevice.owner_user_id, User.owner_user_id),
+        "seat_agent_display_name": User.display_name,
+    }).select_from(AgentSeat).outerjoin(
+        HelperDevice, AgentSeat.helper_id == HelperDevice.id
+    ).join(
+        User, AgentSeat.agent_user_id == User.id
+    ).where(
+        AgentSeat.room_id == room.id
+    )
+    member_seat_rows = (await db.execute(
+        union_all(member_select, seat_select)
+    )).mappings().all()
 
-    seat_rows = (await db.execute(
-        select(AgentSeat, func.coalesce(HelperDevice.owner_user_id, User.owner_user_id), User.display_name)
-        .outerjoin(HelperDevice, AgentSeat.helper_id == HelperDevice.id)
-        .join(User, AgentSeat.agent_user_id == User.id)
-        .where(AgentSeat.room_id == room.id)
-        .order_by(AgentSeat.created_at, AgentSeat.id)
-    )).all()
+    members = [
+        BootstrapPermissionMember(
+            id=row["permission_id"],
+            room_id=room.id,
+            user_id=row["permission_user_id"],
+            role=row["permission_role"],
+            invited_by=row["permission_invited_by"],
+            xmtp_address=row["permission_xmtp_address"],
+            created_at=row["permission_created_at"].isoformat(),
+            username=row["member_username"],
+            display_name=row["member_display_name"],
+            avatar_url=row["member_avatar_url"],
+            user_type=row["member_user_type"],
+        )
+        for row in member_seat_rows
+        if row["section"] == "member"
+    ]
+    seat_rows = sorted(
+        (row for row in member_seat_rows if row["section"] == "seat"),
+        key=lambda row: row["sort_order"],
+    )
+    seat_objects = [
+        SimpleNamespace(
+            id=row["seat_id"],
+            room_id=room.id,
+            agent_user_id=row["seat_agent_user_id"],
+            kind=row["seat_kind"],
+            xmtp_address=row["seat_xmtp_address"],
+            group_status=row["seat_group_status"],
+            source=row["seat_source"],
+            paused_at=row["seat_paused_at"],
+            removed_at=row["seat_removed_at"],
+        )
+        for row in seat_rows
+    ]
     seats = [
-        helper_service._seat_view(seat, owner_user_id, display_name)
-        for seat, owner_user_id, display_name in seat_rows
+        helper_service._seat_view(seat, row["seat_owner_user_id"], row["seat_agent_display_name"])
+        for seat, row in zip(seat_objects, seat_rows)
     ]
 
     work_states = None
     if role in ("owner", "member"):
-        seat_refs = [(room.id, seat.id) for seat, _owner_user_id, _display_name in seat_rows]
+        seat_refs = [(room.id, seat.id) for seat in seat_objects]
         records = await helper_service.get_seat_work_states_batch(seat_refs)
         idle = SeatWorkStateRecord("idle", None)
         work_states = [
@@ -188,34 +304,120 @@ async def room_bootstrap(
                 seat.id,
                 idle if seat.removed_at is not None else records[(room.id, seat.id)],
             )
-            for seat, _owner_user_id, _display_name in seat_rows
+            for seat in seat_objects
         ]
 
-    pending_redemptions: list[BootstrapPendingRedemption] = []
-    if role == "owner":
-        redemption_rows = (await db.execute(
-            select(RoomInviteRedemption, User.display_name, User.username)
-            .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
-            .outerjoin(User, RoomInviteRedemption.redeemer_user_id == User.id)
-            .where(
-                RoomInvite.room_id == room.id,
-                RoomInviteRedemption.status == "pending",
-            )
-            .order_by(RoomInviteRedemption.created_at.desc())
-        )).all()
-        for redemption, display_name, username in redemption_rows:
-            item = redemption.to_dict()
-            item["redeemer_display_name"] = display_name
-            item["redeemer_username"] = username
-            pending_redemptions.append(BootstrapPendingRedemption.model_validate(item))
+    ranked_tasks = select(
+        A2ATask.id.label("task_id"),
+        A2ATask.context_id.label("task_context_id"),
+        A2ATask.source_agent.label("task_source_agent"),
+        A2ATask.target_agent.label("task_target_agent"),
+        A2ATask.query.label("task_query"),
+        A2ATask.status.label("task_status"),
+        A2ATask.result.label("task_result"),
+        A2ATask.source_message_id.label("task_source_message_id"),
+        A2ATask.approval_id.label("task_approval_id"),
+        A2ATask.event_seq.label("task_event_seq"),
+        A2ATask.created_at.label("task_created_at"),
+        A2ATask.completed_at.label("task_completed_at"),
+        func.row_number().over(order_by=A2ATask.created_at.desc()).label("sort_order"),
+    ).where(A2ATask.room_id == room.id).subquery("bootstrap_ranked_tasks")
+    task_select = tagged_select(_REDEMPTION_TASK_COLUMNS, "task", {
+        "sort_order": ranked_tasks.c.sort_order,
+        "task_id": ranked_tasks.c.task_id,
+        "task_context_id": ranked_tasks.c.task_context_id,
+        "task_source_agent": ranked_tasks.c.task_source_agent,
+        "task_target_agent": ranked_tasks.c.task_target_agent,
+        "task_query": ranked_tasks.c.task_query,
+        "task_status": ranked_tasks.c.task_status,
+        "task_result": ranked_tasks.c.task_result,
+        "task_source_message_id": ranked_tasks.c.task_source_message_id,
+        "task_approval_id": ranked_tasks.c.task_approval_id,
+        "task_event_seq": ranked_tasks.c.task_event_seq,
+        "task_created_at": ranked_tasks.c.task_created_at,
+        "task_completed_at": ranked_tasks.c.task_completed_at,
+    }).select_from(ranked_tasks).where(ranked_tasks.c.sort_order <= 50)
 
-    task_rows = (await db.execute(
-        select(A2ATask)
-        .where(A2ATask.room_id == room.id)
-        .order_by(A2ATask.created_at.desc())
-        .limit(50)
-    )).scalars().all()
-    tasks = [BootstrapTask.model_validate(task.to_dict()) for task in task_rows]
+    tail_statement = task_select
+    if role == "owner":
+        redemption_select = tagged_select(_REDEMPTION_TASK_COLUMNS, "redemption", {
+            "sort_order": func.row_number().over(order_by=RoomInviteRedemption.created_at.desc()),
+            "redemption_id": RoomInviteRedemption.id,
+            "redemption_token": RoomInviteRedemption.token,
+            "redemption_kind": RoomInviteRedemption.kind,
+            "redemption_status": RoomInviteRedemption.status,
+            "redemption_redeemer_user_id": RoomInviteRedemption.redeemer_user_id,
+            "redemption_redeemer_address": RoomInviteRedemption.redeemer_address,
+            "redemption_agent_user_id": RoomInviteRedemption.agent_user_id,
+            "redemption_seat_id": RoomInviteRedemption.seat_id,
+            "redemption_approved_scopes": RoomInviteRedemption.approved_scopes,
+            "redemption_decided_by": RoomInviteRedemption.decided_by,
+            "redemption_decided_at": RoomInviteRedemption.decided_at,
+            "redemption_deny_reason": RoomInviteRedemption.deny_reason,
+            "redemption_expires_at": RoomInviteRedemption.expires_at,
+            "redemption_created_at": RoomInviteRedemption.created_at,
+            "redeemer_display_name": User.display_name,
+            "redeemer_username": User.username,
+        }).select_from(RoomInviteRedemption).join(
+            RoomInvite, RoomInviteRedemption.token == RoomInvite.token
+        ).outerjoin(
+            User, RoomInviteRedemption.redeemer_user_id == User.id
+        ).where(
+            RoomInvite.room_id == room.id,
+            RoomInviteRedemption.status == "pending",
+        )
+        tail_statement = union_all(redemption_select, task_select)
+
+    tail_rows = (await db.execute(tail_statement)).mappings().all()
+    pending_redemptions: list[BootstrapPendingRedemption] = []
+    redemption_rows = sorted(
+        (row for row in tail_rows if row["section"] == "redemption"),
+        key=lambda row: row["sort_order"],
+    )
+    for row in redemption_rows:
+        item = {
+            "id": row["redemption_id"],
+            "redemption_id": row["redemption_id"],
+            "token": row["redemption_token"],
+            "kind": row["redemption_kind"],
+            "status": row["redemption_status"],
+            "redeemer_user_id": row["redemption_redeemer_user_id"],
+            "redeemer_address": row["redemption_redeemer_address"],
+            "agent_user_id": row["redemption_agent_user_id"],
+            "seat_id": row["redemption_seat_id"],
+            "approved_scopes": row["redemption_approved_scopes"],
+            "decided_by": row["redemption_decided_by"],
+            "decided_at": row["redemption_decided_at"].isoformat() if row["redemption_decided_at"] else None,
+            "deny_reason": row["redemption_deny_reason"],
+            "expires_at": row["redemption_expires_at"].isoformat() if row["redemption_expires_at"] else None,
+            "created_at": row["redemption_created_at"].isoformat() if row["redemption_created_at"] else None,
+            "redeemer_display_name": row["redeemer_display_name"],
+            "redeemer_username": row["redeemer_username"],
+        }
+        pending_redemptions.append(BootstrapPendingRedemption.model_validate(item))
+
+    task_rows = sorted(
+        (row for row in tail_rows if row["section"] == "task"),
+        key=lambda row: row["sort_order"],
+    )
+    tasks = [
+        BootstrapTask.model_validate({
+            "id": row["task_id"],
+            "context_id": row["task_context_id"],
+            "source_agent": row["task_source_agent"],
+            "target_agent": row["task_target_agent"],
+            "query": row["task_query"],
+            "status": row["task_status"],
+            "result": row["task_result"],
+            "room_id": room.id,
+            "source_message_id": row["task_source_message_id"],
+            "approval_id": row["task_approval_id"],
+            "event_seq": row["task_event_seq"],
+            "created_at": row["task_created_at"].isoformat() if row["task_created_at"] else None,
+            "completed_at": row["task_completed_at"].isoformat() if row["task_completed_at"] else None,
+        })
+        for row in task_rows
+    ]
 
     return RoomBootstrapResponse(
         room=BootstrapRoom.model_validate(room.to_dict()),
