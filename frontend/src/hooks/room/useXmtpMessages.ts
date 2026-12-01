@@ -10,6 +10,9 @@ import {
   XmtpTimeoutError,
   xmtpDeadlineForClient,
   closeXmtpClientOnce,
+  markXmtpGroupStartupSynced,
+  syncXmtpConversationList,
+  wasXmtpGroupCreatedLocally,
   type RoomXmtpClient,
 } from "./useXmtpSession";
 import type { DecodedMessage } from "@xmtp/browser-sdk";
@@ -90,23 +93,54 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
       });
     }
 
+    const resyncAfterGapRef = { current: null as null | (() => void) };
+
+    let discardStartupStream = false;
+    let startupStream: Awaited<ReturnType<RoomXmtpClient["conversations"]["streamAllMessages"]>> | null = null;
+    let startupStreamOwned = false;
+    const discardPendingStartupStream = () => {
+      discardStartupStream = true;
+      if (!startupStreamOwned) void startupStream?.return().catch(() => {});
+    };
+
     async function listen(targetGroupId: string, listeningClient: RoomXmtpClient) {
       const deadline = xmtpDeadlineForClient(listeningClient) ?? createXmtpDeadline();
       try {
-        await withXmtpDeadline(listeningClient.conversations.syncAll(), deadline);
-        const group = await withXmtpDeadline(listeningClient.conversations.getConversationById(targetGroupId), deadline);
+        const streamPromise = withXmtpDeadline(
+          listeningClient.conversations.streamAllMessages({
+            disableSync: true,
+            onRestart: () => resyncAfterGapRef.current?.(),
+          }),
+          deadline,
+        );
+        void streamPromise.then((stream) => {
+          startupStream = stream;
+          if (discardStartupStream || !isCurrent()) void stream.return().catch(() => {});
+        }).catch(() => {});
+
+        const createdLocally = wasXmtpGroupCreatedLocally(listeningClient, targetGroupId);
+        let group = await withXmtpDeadline(listeningClient.conversations.getConversationById(targetGroupId), deadline);
         if (!isCurrent()) return;
         if (!group) {
+          await withXmtpDeadline(syncXmtpConversationList(listeningClient), deadline);
+          if (!isCurrent()) return;
+          group = await withXmtpDeadline(listeningClient.conversations.getConversationById(targetGroupId), deadline);
+          if (!isCurrent()) return;
+        }
+        if (!group) {
+          discardPendingStartupStream();
           dispatch({ type: "notInGroup", groupId: targetGroupId });
           return;
         }
         const readEntries = async () => (await group.messages()).map(toEntry).filter((entry) => entry !== null);
         let messageSyncTail: Promise<unknown> = Promise.resolve();
-        const syncMessages = (startupDeadline?: ReturnType<typeof createXmtpDeadline>) => {
+        const syncMessages = (startupDeadline?: ReturnType<typeof createXmtpDeadline>, beforeRead?: Promise<unknown>) => {
           const run = messageSyncTail.then(async (): Promise<RawXmtpMessage[] | null> => {
             if (!isCurrent()) return null;
             const syncDeadline = startupDeadline ?? createXmtpDeadline();
             await withXmtpDeadline(group.sync(), syncDeadline);
+            if (!isCurrent()) return null;
+            if (beforeRead) await beforeRead;
             if (!isCurrent()) return null;
             const entries = await withXmtpDeadline(readEntries(), syncDeadline);
             if (!isCurrent()) return null;
@@ -116,18 +150,17 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
           messageSyncTail = run.catch(() => {});
           return run;
         };
-        const resyncAfterGap = () => {
+        resyncAfterGapRef.current = () => {
           void syncMessages().catch(() => {});
         };
-        const stream = await withXmtpDeadline(
-          listeningClient.conversations.streamAllMessages({
-            disableSync: true,
-            onRestart: resyncAfterGap,
-          }),
-          deadline,
-        );
+        const initial = createdLocally
+          ? Promise.resolve<RawXmtpMessage[]>([])
+          : syncMessages(deadline, streamPromise);
+        void initial.catch(() => {});
+        const stream = await streamPromise;
+        startupStreamOwned = true;
         const onVisibilityResume = () => {
-          if (document.visibilityState !== "hidden") resyncAfterGap();
+          if (document.visibilityState !== "hidden") resyncAfterGapRef.current?.();
         };
         document.addEventListener("visibilitychange", onVisibilityResume);
         stop = () => {
@@ -135,14 +168,15 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
           void stream.return().catch(() => {});
         };
         if (!isCurrent()) return;
-        const initial = await syncMessages(deadline);
-        if (!isCurrent() || initial === null) return;
+        const initialEntries = await initial;
+        if (!isCurrent() || initialEntries === null) return;
         const members = typeof group.members === "function" ? await withXmtpDeadline(group.members(), deadline) : [];
         if (!isCurrent()) return;
         updateInboxMap(members);
+        markXmtpGroupStartupSynced(listeningClient, targetGroupId);
         dispatch({ type: "ready", groupId: targetGroupId });
 
-        if (initial.length === 0 && typeof listeningClient.sendSyncRequest === "function") {
+        if (!createdLocally && initialEntries.length === 0 && typeof listeningClient.sendSyncRequest === "function") {
           void listeningClient.sendSyncRequest().catch(() => {});
         }
 
@@ -168,12 +202,14 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
           dispatch({ type: "failed", message: streamFailureMessage(undefined), reason: "stream" });
         }
       } catch (error) {
+        discardPendingStartupStream();
         if (isCurrent()) {
           active = false;
           closeXmtpClientOnce(listeningClient);
           dispatch({ type: "failed", message: streamFailureMessage(error), reason: "stream" });
         }
       } finally {
+        resyncAfterGapRef.current = null;
         stop?.();
         stop = undefined;
       }
@@ -182,6 +218,7 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
     void listen(groupId, client);
     return () => {
       active = false;
+      discardPendingStartupStream();
       stop?.();
       stop = undefined;
     };

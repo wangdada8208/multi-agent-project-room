@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { listRoomInvites, listRoomRedemptions, listRoomSeats, markSeatGroupAdded } from "../../lib/localHelper";
 import { collectGroupSyncAddresses, syncPendingSeatsToGroup, syncRedeemedInvitesToGroup } from "../../lib/seatGroupSync";
 import type { XmtpMemberLike } from "../../lib/roomIdentity";
-import { createXmtpDeadline, withXmtpDeadline, type RoomXmtpClient } from "./useXmtpSession";
+import { createXmtpDeadline, withXmtpDeadline, syncXmtpConversationList, xmtpGroupStartupSyncedAt, type RoomXmtpClient } from "./useXmtpSession";
 import { redemptionsKey } from "./usePendingRequests";
 import { roomSeatsKey } from "./useRoomData";
 
@@ -36,17 +36,21 @@ export function useGroupSync({ client, groupId, roomId, userId, role, phase, per
       const deadline = createXmtpDeadline();
       try {
         if (phase === "notInGroup") {
-          await withXmtpDeadline(client.conversations.syncAll(), deadline);
+          await withXmtpDeadline(syncXmtpConversationList(client), deadline);
           const found = await withXmtpDeadline(client.conversations.getConversationById(groupId), deadline);
           if (found && !cancelled) restartListener();
           return;
         }
         const group = await withXmtpDeadline(client.conversations.getConversationById(groupId), deadline);
         if (!group || cancelled) return;
-        await withXmtpDeadline(group.sync(), deadline);
-        const members = typeof group.members === "function" ? await withXmtpDeadline(group.members(), deadline) : [];
-        if (cancelled) return;
-        updateInboxMap(members);
+        const startupSyncedAt = xmtpGroupStartupSyncedAt(client, groupId);
+        const skipStartupRefresh = startupSyncedAt !== null && Date.now() - startupSyncedAt < staleTime;
+        if (!skipStartupRefresh) {
+          await withXmtpDeadline(group.sync(), deadline);
+          const members = typeof group.members === "function" ? await withXmtpDeadline(group.members(), deadline) : [];
+          if (cancelled) return;
+          updateInboxMap(members);
+        }
 
         const seatOutcome = await syncPendingSeatsToGroup({
           client, roomId, groupId, currentUserId: userId, isRoomOwner: isOwner,
