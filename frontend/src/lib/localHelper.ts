@@ -22,6 +22,7 @@ export const HELPER_ORIGIN = "http://127.0.0.1:8790";
 
 /** /api/hello 探测超时：本机回环，1.5 秒足够。 */
 const PROBE_TIMEOUT_MS = 1500;
+const DETECTED_ASSISTANTS_TIMEOUT_MS = 5000;
 /** 普通本机读写超时。 */
 const LOCAL_CALL_TIMEOUT_MS = 5000;
 /** POST /api/seats 要生成密钥、调 Hub、起进程，放宽到 30 秒。 */
@@ -196,7 +197,7 @@ export async function listDetectedAssistants(fetchImpl: typeof fetch = fetch): P
     try {
       const res = await fetchImpl(`${HELPER_ORIGIN}${path}`, {
         cache: "no-store",
-        signal: AbortSignal.timeout(1500),
+        signal: AbortSignal.timeout(DETECTED_ASSISTANTS_TIMEOUT_MS),
       });
       const body = await readJsonIfOk(res);
       if (hasDetectedAssistantsPayload(body)) return parseDetectedAssistants(body);

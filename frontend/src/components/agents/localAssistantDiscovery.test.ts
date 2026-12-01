@@ -171,6 +171,44 @@ describe("fetchLocalAssistantDiscovery", () => {
     }));
   });
 
+  it("adds fresh=1 only for a manual fresh scan", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(responseWith(payload({ codex: "0.172.0" })));
+
+    await expect(fetchLocalAssistantDiscovery(fetcher, { fresh: true })).resolves.not.toBeNull();
+
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith("http://127.0.0.1:8790/api/discover?fresh=1", expect.objectContaining({
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    }));
+  });
+
+  it("gives an explicit fresh scan enough time for a cold real scan", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation((_input, init) => new Promise<Response>((resolve, reject) => {
+      const timer = setTimeout(() => resolve(responseWith(payload({ codex: "0.172.0" }))), 2200);
+      init?.signal?.addEventListener("abort", () => {
+        clearTimeout(timer);
+        reject(new DOMException("aborted", "AbortError"));
+      });
+    }));
+
+    const promise = fetchLocalAssistantDiscovery(fetcher, { fresh: true });
+    await vi.advanceTimersByTimeAsync(2200);
+
+    await expect(promise).resolves.not.toBeNull();
+  });
+
+  it("accepts the unchanged response shape from an older helper that ignores fresh=1", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      expect(String(input)).toBe("http://127.0.0.1:8790/api/discover?fresh=1");
+      return responseWith(payload({ claude: "2.1.332" }));
+    });
+
+    const report = await fetchLocalAssistantDiscovery(fetcher, { fresh: true });
+
+    expect(report?.assistants[0]).toMatchObject({ id: "claude", installed: true });
+  });
+
   it.each([
     ["network failure", new TypeError("Failed to fetch")],
     ["browser blockage", new DOMException("blocked", "NotAllowedError")],

@@ -34,9 +34,49 @@ from app.a2a import server as a2a_server
 from app.a2a import discovery as a2a_discovery
 from app.chat import ws_handler as chat_ws_handler
 from app.ws.connection_manager import connection_manager
-from app.auth.email_otp import reset_email_otp_state
-from app.auth.google_oauth import reset_google_jwks_cache
+from app.auth import email_otp as email_otp_module
+from app.auth import google_oauth as google_oauth_module
 from app.auth.rate_limit import _attempts, _blocked_until, _flush_redis_state
+
+
+def reset_email_otp_state() -> None:
+    """Reset test-owned in-memory OTP state and test-scoped Redis OTP keys."""
+    email_otp_module._fallback_codes.clear()
+    email_otp_module._fallback_cooldowns.clear()
+    email_otp_module.TEST_EMAIL_OUTBOX.clear()
+    email_otp_module._redis_async_client = None
+    email_otp_module._redis_async_loop = None
+    email_otp_module._redis_sync_client = None
+    email_otp_module._redis_open_until = 0.0
+
+    if not email_otp_module.redis_settings.can_reset_redis():
+        return
+    try:
+        import redis
+        from app.config import get_settings
+
+        client = redis.Redis.from_url(
+            email_otp_module.redis_settings.effective_redis_url(get_settings()),
+            socket_timeout=email_otp_module._REDIS_TIMEOUT_SECONDS,
+            socket_connect_timeout=email_otp_module._REDIS_TIMEOUT_SECONDS,
+            decode_responses=True,
+        )
+        client.ping()
+        keys = [k for k in client.scan_iter(match=f"{email_otp_module._KEY_PREFIX}*", count=500)]
+        if keys:
+            client.delete(*keys)
+        client.close()
+    except Exception:
+        pass
+
+
+def reset_google_jwks_cache() -> None:
+    """Clear the cached Google JWKS keys (used between tests)."""
+    google_oauth_module._jwks_cache["url"] = ""
+    google_oauth_module._jwks_cache["keys_by_kid"] = {}
+    google_oauth_module._jwks_cache["expires_at"] = 0.0
+    google_oauth_module._jwks_cache["last_forced_refresh"] = 0.0
+
 
 # ---------------------------------------------------------------------------
 # Safe DNS faking for the SSRF suites
