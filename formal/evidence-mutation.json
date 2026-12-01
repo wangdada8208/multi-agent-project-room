@@ -771,6 +771,195 @@
       "path": "frontend/src/components/room/Composer.tsx",
       "meaning": "the composer consumes only the same room waiting projection and then persists drafts through the encrypted draft store",
       "found": true
+    },
+    {
+      "id": "m11.lua.atomic-check-reserve",
+      "model": "rate-limit-circuit-inflight-bound",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the shared Redis threshold check and reservation are one atomic Lua critical section",
+      "found": true
+    },
+    {
+      "id": "m11.inflight.finally-release",
+      "model": "rate-limit-circuit-progress",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "every Redis critical-section reservation is released in a finally path",
+      "found": true
+    },
+    {
+      "id": "m11.fallback.counts-inflight",
+      "model": "rate-limit-circuit-inflight-bound",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback admission counts both mirrored attempts and in-flight Redis reservations",
+      "found": true
+    },
+    {
+      "id": "m11.fallback.serialized-reserve",
+      "model": "rate-limit-circuit-inflight-bound",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback check-and-reserve is serialized under the fallback state lock",
+      "found": true
+    },
+    {
+      "id": "m11.writeback.before-eval",
+      "model": "rate-limit-circuit-inflight-bound",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "dirty fallback reservations are written back before the next async Redis Lua evaluation",
+      "found": true
+    },
+    {
+      "id": "m11.mirror.redis-success",
+      "model": "rate-limit-circuit-reservation-accounting",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "successful Redis reservations are mirrored into process memory before the reservation handle returns",
+      "found": true
+    },
+    {
+      "id": "m11.breaker.open-halfopen",
+      "model": "rate-limit-circuit-progress",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "an open breaker becomes half-open after cooldown instead of deadlocking open",
+      "found": true
+    },
+    {
+      "id": "m11.breaker.probe-closes",
+      "model": "rate-limit-circuit-progress",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "a successful Redis probe closes the circuit",
+      "found": true
+    },
+    {
+      "id": "m11.writeback.dirty-version-drop",
+      "model": "rate-limit-circuit-reservation-accounting",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "dirty fallback versions are cleared only after the corresponding writeback attempt",
+      "found": true
+    },
+    {
+      "id": "m12.global.visible-room-roles",
+      "model": "global-approvals-visible-room-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "global approvals rooms come only from the caller's active visible permission rows",
+      "found": true
+    },
+    {
+      "id": "m12.global.owner-join",
+      "model": "global-approvals-owner-only-redemptions",
+      "path": "backend/app/api/invites.py",
+      "meaning": "global pending redemptions join the caller's permission row only as owner",
+      "found": true
+    },
+    {
+      "id": "m12.global.pending-active",
+      "model": "global-approvals-owner-only-redemptions",
+      "path": "backend/app/api/invites.py",
+      "meaning": "global pending redemptions are pending and belong to active rooms",
+      "found": true
+    },
+    {
+      "id": "m12.removal.hard-delete-permission",
+      "model": "global-approvals-visible-room-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "human member removal deletes the permission row used by every read-path join",
+      "found": true
+    },
+    {
+      "id": "m12.decision.pending-guard",
+      "model": "global-approvals-redemption-monotonicity",
+      "path": "backend/app/api/invites.py",
+      "meaning": "decision loading rejects a redemption that is no longer pending",
+      "found": true
+    },
+    {
+      "id": "m12.decision.conditional-pending-update",
+      "model": "global-approvals-redemption-monotonicity",
+      "path": "backend/app/api/invites.py",
+      "meaning": "approval flips status through a conditional UPDATE that requires the row still be pending",
+      "found": true
+    },
+    {
+      "id": "m13.home.current-permission-rooms",
+      "model": "removed-member-zero-cross-endpoint-visibility",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary starts only from current caller permission rows",
+      "found": true
+    },
+    {
+      "id": "m13.home.live-seat-filter",
+      "model": "removed-seat-zero-live-heartbeat",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary excludes removed seats from live work-state references",
+      "found": true
+    },
+    {
+      "id": "m13.home.owner-redemptions",
+      "model": "cross-endpoint-owner-only-redemptions",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary queries pending redemptions only for owner rooms",
+      "found": true
+    },
+    {
+      "id": "m13.bootstrap.current-permission-gate",
+      "model": "removed-member-zero-cross-endpoint-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "room bootstrap rejects callers without a current owner/member/viewer permission row",
+      "found": true
+    },
+    {
+      "id": "m13.bootstrap.removed-seat-idle",
+      "model": "removed-seat-zero-live-heartbeat",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "room bootstrap projects removed seats as idle rather than live heartbeat state",
+      "found": true
+    },
+    {
+      "id": "m13.bootstrap.owner-redemptions",
+      "model": "cross-endpoint-owner-only-redemptions",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "room bootstrap includes pending redemptions only for an owner caller",
+      "found": true
+    },
+    {
+      "id": "m13.workstream.member-and-seat-filter",
+      "model": "removed-seat-zero-live-heartbeat",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "workstreams join only live seats and only owner/member caller rows",
+      "found": true
+    },
+    {
+      "id": "m13.workstream.member-access",
+      "model": "removed-member-zero-cross-endpoint-visibility",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "workstreams deny access below an active member role",
+      "found": true
+    },
+    {
+      "id": "m13.scale.approvals-constant-sql",
+      "model": "aggregate-read-query-shape-bound",
+      "path": "backend/tests/test_wave46b_global_approvals_sql.py",
+      "meaning": "the global approvals ratchet locks constant three-SQL behavior at one and eight owned rooms",
+      "found": true
+    },
+    {
+      "id": "m13.scale.home-constant-sql",
+      "model": "aggregate-read-query-shape-bound",
+      "path": "backend/tests/test_home_summary_work_states_properties.py",
+      "meaning": "the home-summary ratchet locks constant bounded SQL from one to eight rooms",
+      "found": true
+    },
+    {
+      "id": "m13.scale.bootstrap-constant-sql",
+      "model": "aggregate-read-query-shape-bound",
+      "path": "backend/tests/test_room_bootstrap_properties.py",
+      "meaning": "the room-bootstrap ratchet locks constant bounded SQL from one to twelve members",
+      "found": true
+    },
+    {
+      "id": "m13.scale.workstream-constant-sql",
+      "model": "aggregate-read-query-shape-bound",
+      "path": "backend/tests/test_activity_workstream.py",
+      "meaning": "the workstreams ratchet locks constant three-SQL behavior from one to twelve seats",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -1433,6 +1622,143 @@
         "draft async load starts in epoch 0 for room-a",
         "route key remounts the workspace in the other room and starts a new epoch",
         "mutation: stale draft callback writes after epoch 0 is obsolete"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "rate-limit-circuit-inflight-bound",
+      "invariant": "mutation without in-flight reservations admits a sixth concurrent request",
+      "status": "counterexample",
+      "states_explored": 3907,
+      "transitions_explored": 13695,
+      "max_depth": 16,
+      "shortest_counterexample": "1. request enters Redis critical section and takes an in-flight reservation  →  breaker=closed, recoveryComplete=False, unstarted=5, syncing=1, evaluating=0, reserved=0, toFallback=0, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=1, fallbackMirror=0\n2. request enters Redis critical section and takes an in-flight reservation  →  breaker=closed, recoveryComplete=False, unstarted=4, syncing=2, evaluating=0, reserved=0, toFallback=0, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=2, fallbackMirror=0\n3. fallback writeback merges every dirty degraded reservation into Redis before evaluation  →  breaker=closed, recoveryComplete=False, unstarted=4, syncing=1, evaluating=1, reserved=0, toFallback=0, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=2, fallbackMirror=0\n4. Redis timeout during fallback writeback opens the circuit  →  breaker=open, recoveryComplete=False, unstarted=4, syncing=0, evaluating=1, reserved=0, toFallback=1, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=1, fallbackMirror=0\n5. request bypasses open Redis breaker and waits for the fallback lock  →  breaker=open, recoveryComplete=False, unstarted=3, syncing=0, evaluating=1, reserved=0, toFallback=2, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=1, fallbackMirror=0\n6. request bypasses open Redis breaker and waits for the fallback lock  →  breaker=open, recoveryComplete=False, unstarted=2, syncing=0, evaluating=1, reserved=0, toFallback=3, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=1, fallbackMirror=0\n7. request bypasses open Redis breaker and waits for the fallback lock  →  breaker=open, recoveryComplete=False, unstarted=1, syncing=0, evaluating=1, reserved=0, toFallback=4, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=1, fallbackMirror=0\n8. request bypasses open Redis breaker and waits for the fallback lock  →  breaker=open, recoveryComplete=False, unstarted=0, syncing=0, evaluating=1, reserved=0, toFallback=5, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=1, fallbackMirror=0\n9. Redis Lua atomically observes capacity and reserves one unique member  →  breaker=open, recoveryComplete=False, unstarted=0, syncing=0, evaluating=0, reserved=1, toFallback=5, admitted=0, rejected=0, redisCount=1, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=1, fallbackMirror=0\n10. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=open, recoveryComplete=False, unstarted=0, syncing=0, evaluating=0, reserved=1, toFallback=4, admitted=1, rejected=0, redisCount=1, redisMirrored=0, fallbackDirty=1, fallbackSynced=0, inflight=1, fallbackMirror=1\n11. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=open, recoveryComplete=False, unstarted=0, syncing=0, evaluating=0, reserved=1, toFallback=3, admitted=2, rejected=0, redisCount=1, redisMirrored=0, fallbackDirty=2, fallbackSynced=0, inflight=1, fallbackMirror=2\n12. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=open, recoveryComplete=False, unstarted=0, syncing=0, evaluating=0, reserved=1, toFallback=2, admitted=3, rejected=0, redisCount=1, redisMirrored=0, fallbackDirty=3, fallbackSynced=0, inflight=1, fallbackMirror=3\n13. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=open, recoveryComplete=False, unstarted=0, syncing=0, evaluating=0, reserved=1, toFallback=1, admitted=4, rejected=0, redisCount=1, redisMirrored=0, fallbackDirty=4, fallbackSynced=0, inflight=1, fallbackMirror=4\n14. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=open, recoveryComplete=False, unstarted=0, syncing=0, evaluating=0, reserved=1, toFallback=0, admitted=5, rejected=0, redisCount=1, redisMirrored=0, fallbackDirty=5, fallbackSynced=0, inflight=1, fallbackMirror=5\n15. Redis success is mirrored locally before its in-flight reservation is released  →  breaker=open, recoveryComplete=False, unstarted=0, syncing=0, evaluating=0, reserved=0, toFallback=0, admitted=6, rejected=0, redisCount=1, redisMirrored=1, fallbackDirty=5, fallbackSynced=0, inflight=0, fallbackMirror=6\nviolation-state: breaker=open, recoveryComplete=False, unstarted=0, syncing=0, evaluating=0, reserved=0, toFallback=0, admitted=6, rejected=0, redisCount=1, redisMirrored=1, fallbackDirty=5, fallbackSynced=0, inflight=0, fallbackMirror=6",
+      "counterexample_actions": [
+        "request enters Redis critical section and takes an in-flight reservation",
+        "request enters Redis critical section and takes an in-flight reservation",
+        "fallback writeback merges every dirty degraded reservation into Redis before evaluation",
+        "Redis timeout during fallback writeback opens the circuit",
+        "request bypasses open Redis breaker and waits for the fallback lock",
+        "request bypasses open Redis breaker and waits for the fallback lock",
+        "request bypasses open Redis breaker and waits for the fallback lock",
+        "request bypasses open Redis breaker and waits for the fallback lock",
+        "Redis Lua atomically observes capacity and reserves one unique member",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "Redis success is mirrored locally before its in-flight reservation is released"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "rate-limit-circuit-inflight-bound",
+      "invariant": "mutation losing degraded writeback admits extra requests after Redis recovery",
+      "status": "counterexample",
+      "states_explored": 2506,
+      "transitions_explored": 9149,
+      "max_depth": 17,
+      "shortest_counterexample": "1. request enters Redis critical section and takes an in-flight reservation  →  breaker=closed, recoveryComplete=False, unstarted=5, syncing=1, evaluating=0, reserved=0, toFallback=0, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=1, fallbackMirror=0\n2. Redis timeout during fallback writeback opens the circuit  →  breaker=open, recoveryComplete=False, unstarted=5, syncing=0, evaluating=0, reserved=0, toFallback=1, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=0, fallbackMirror=0\n3. request bypasses open Redis breaker and waits for the fallback lock  →  breaker=open, recoveryComplete=False, unstarted=4, syncing=0, evaluating=0, reserved=0, toFallback=2, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=0, fallbackMirror=0\n4. request bypasses open Redis breaker and waits for the fallback lock  →  breaker=open, recoveryComplete=False, unstarted=3, syncing=0, evaluating=0, reserved=0, toFallback=3, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=0, fallbackMirror=0\n5. request bypasses open Redis breaker and waits for the fallback lock  →  breaker=open, recoveryComplete=False, unstarted=2, syncing=0, evaluating=0, reserved=0, toFallback=4, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=0, fallbackMirror=0\n6. request bypasses open Redis breaker and waits for the fallback lock  →  breaker=open, recoveryComplete=False, unstarted=1, syncing=0, evaluating=0, reserved=0, toFallback=5, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=0, fallbackMirror=0\n7. breaker cooldown elapses and the circuit becomes half-open  →  breaker=half-open, recoveryComplete=False, unstarted=1, syncing=0, evaluating=0, reserved=0, toFallback=5, admitted=0, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=0, fallbackSynced=0, inflight=0, fallbackMirror=0\n8. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=half-open, recoveryComplete=False, unstarted=1, syncing=0, evaluating=0, reserved=0, toFallback=4, admitted=1, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=1, fallbackSynced=0, inflight=0, fallbackMirror=1\n9. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=half-open, recoveryComplete=False, unstarted=1, syncing=0, evaluating=0, reserved=0, toFallback=3, admitted=2, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=2, fallbackSynced=0, inflight=0, fallbackMirror=2\n10. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=half-open, recoveryComplete=False, unstarted=1, syncing=0, evaluating=0, reserved=0, toFallback=2, admitted=3, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=3, fallbackSynced=0, inflight=0, fallbackMirror=3\n11. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=half-open, recoveryComplete=False, unstarted=1, syncing=0, evaluating=0, reserved=0, toFallback=1, admitted=4, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=4, fallbackSynced=0, inflight=0, fallbackMirror=4\n12. fallback atomically reserves one degraded attempt and marks it dirty  →  breaker=half-open, recoveryComplete=False, unstarted=1, syncing=0, evaluating=0, reserved=0, toFallback=0, admitted=5, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=5, fallbackSynced=0, inflight=0, fallbackMirror=5\n13. half-open Redis probe succeeds and the probing request enters Redis  →  breaker=closed, recoveryComplete=True, unstarted=0, syncing=1, evaluating=0, reserved=0, toFallback=0, admitted=5, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=5, fallbackSynced=0, inflight=1, fallbackMirror=5\n14. mutation: degraded writeback loses dirty fallback entries before Redis evaluation  →  breaker=closed, recoveryComplete=True, unstarted=0, syncing=0, evaluating=1, reserved=0, toFallback=0, admitted=5, rejected=0, redisCount=0, redisMirrored=0, fallbackDirty=5, fallbackSynced=0, inflight=1, fallbackMirror=5\n15. Redis Lua atomically observes capacity and reserves one unique member  →  breaker=closed, recoveryComplete=True, unstarted=0, syncing=0, evaluating=0, reserved=1, toFallback=0, admitted=5, rejected=0, redisCount=1, redisMirrored=0, fallbackDirty=5, fallbackSynced=0, inflight=1, fallbackMirror=5\n16. Redis success is mirrored locally before its in-flight reservation is released  →  breaker=closed, recoveryComplete=True, unstarted=0, syncing=0, evaluating=0, reserved=0, toFallback=0, admitted=6, rejected=0, redisCount=1, redisMirrored=1, fallbackDirty=5, fallbackSynced=0, inflight=0, fallbackMirror=6\nviolation-state: breaker=closed, recoveryComplete=True, unstarted=0, syncing=0, evaluating=0, reserved=0, toFallback=0, admitted=6, rejected=0, redisCount=1, redisMirrored=1, fallbackDirty=5, fallbackSynced=0, inflight=0, fallbackMirror=6",
+      "counterexample_actions": [
+        "request enters Redis critical section and takes an in-flight reservation",
+        "Redis timeout during fallback writeback opens the circuit",
+        "request bypasses open Redis breaker and waits for the fallback lock",
+        "request bypasses open Redis breaker and waits for the fallback lock",
+        "request bypasses open Redis breaker and waits for the fallback lock",
+        "request bypasses open Redis breaker and waits for the fallback lock",
+        "breaker cooldown elapses and the circuit becomes half-open",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "fallback atomically reserves one degraded attempt and marks it dirty",
+        "half-open Redis probe succeeds and the probing request enters Redis",
+        "mutation: degraded writeback loses dirty fallback entries before Redis evaluation",
+        "Redis Lua atomically observes capacity and reserves one unique member",
+        "Redis success is mirrored locally before its in-flight reservation is released"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "global-approvals-owner-only-redemptions",
+      "invariant": "mutation relaxing role == owner leaks a pending redemption to a member",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. another owner demotes the caller from owner to member  →  ownedPriorRole=none, owned[role=member, active=True, status=pending, processed=False], foreign[role=member, active=True, status=none, processed=False], outside[role=outsider, active=True, status=none, processed=False], visibleRooms=('owned', 'foreign'), pendingVisible=('owned',)\nviolation-state: ownedPriorRole=none, owned[role=member, active=True, status=pending, processed=False], foreign[role=member, active=True, status=none, processed=False], outside[role=outsider, active=True, status=none, processed=False], visibleRooms=('owned', 'foreign'), pendingVisible=('owned',)",
+      "counterexample_actions": [
+        "another owner demotes the caller from owner to member"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "global-approvals-visible-room-boundary",
+      "invariant": "mutation using a stale removed membership leaks the room after removal",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 29,
+      "max_depth": 2,
+      "shortest_counterexample": "1. another owner removes the caller-owner from the room  →  ownedPriorRole=owner, owned[role=removed, active=True, status=pending, processed=False], foreign[role=member, active=True, status=none, processed=False], outside[role=outsider, active=True, status=none, processed=False], visibleRooms=('owned', 'foreign'), pendingVisible=('owned',)\nviolation-state: ownedPriorRole=owner, owned[role=removed, active=True, status=pending, processed=False], foreign[role=member, active=True, status=none, processed=False], outside[role=outsider, active=True, status=none, processed=False], visibleRooms=('owned', 'foreign'), pendingVisible=('owned',)",
+      "counterexample_actions": [
+        "another owner removes the caller-owner from the room"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "global-approvals-redemption-monotonicity",
+      "invariant": "mutation requeueing a terminal redemption makes it pending again",
+      "status": "counterexample",
+      "states_explored": 256,
+      "transitions_explored": 531,
+      "max_depth": 3,
+      "shortest_counterexample": "1. owned pending redemption is rejected  →  ownedPriorRole=none, owned[role=owner, active=True, status=rejected, processed=True], foreign[role=member, active=True, status=none, processed=False], outside[role=outsider, active=True, status=none, processed=False], visibleRooms=('owned', 'foreign'), pendingVisible=empty\n2. mutation: owned terminal redemption is requeued as pending  →  ownedPriorRole=none, owned[role=owner, active=True, status=pending, processed=True], foreign[role=member, active=True, status=none, processed=False], outside[role=outsider, active=True, status=none, processed=False], visibleRooms=('owned', 'foreign'), pendingVisible=('owned',)\nviolation-state: ownedPriorRole=none, owned[role=owner, active=True, status=pending, processed=True], foreign[role=member, active=True, status=none, processed=False], outside[role=outsider, active=True, status=none, processed=False], visibleRooms=('owned', 'foreign'), pendingVisible=('owned',)",
+      "counterexample_actions": [
+        "owned pending redemption is rejected",
+        "mutation: owned terminal redemption is requeued as pending"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "removed-member-zero-cross-endpoint-visibility",
+      "invariant": "mutation trusting a stale permission row leaks every read path after member removal",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. caller is an active owner  →  role=owner, memberRemoved=False, seatRemoved=False, roomActive=True, heartbeat=True, redemptionPending=True, visible=approvals_redemption,approvals_room,bootstrap_access,bootstrap_heartbeat,bootstrap_redemption,home_heartbeat,home_redemption,home_room,workstream_access,workstream_heartbeat\n2. owner removes the caller permission row  →  role=owner, memberRemoved=True, seatRemoved=False, roomActive=True, heartbeat=True, redemptionPending=True, visible=approvals_redemption,approvals_room,bootstrap_access,bootstrap_heartbeat,bootstrap_redemption,home_heartbeat,home_redemption,home_room,workstream_access,workstream_heartbeat\nviolation-state: role=owner, memberRemoved=True, seatRemoved=False, roomActive=True, heartbeat=True, redemptionPending=True, visible=approvals_redemption,approvals_room,bootstrap_access,bootstrap_heartbeat,bootstrap_redemption,home_heartbeat,home_redemption,home_room,workstream_access,workstream_heartbeat",
+      "counterexample_actions": [
+        "caller is an active owner",
+        "owner removes the caller permission row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "removed-seat-zero-live-heartbeat",
+      "invariant": "mutation omitting the removed_at filter resurrects a ghost assistant heartbeat across endpoints",
+      "status": "counterexample",
+      "states_explored": 15,
+      "transitions_explored": 14,
+      "max_depth": 3,
+      "shortest_counterexample": "1. caller is an active owner  →  role=owner, memberRemoved=False, seatRemoved=False, roomActive=True, heartbeat=True, redemptionPending=True, visible=approvals_redemption,approvals_room,bootstrap_access,bootstrap_heartbeat,bootstrap_redemption,home_heartbeat,home_redemption,home_room,workstream_access,workstream_heartbeat\n2. owner retires the assistant seat with removed_at set  →  role=owner, memberRemoved=False, seatRemoved=True, roomActive=True, heartbeat=True, redemptionPending=True, visible=approvals_redemption,approvals_room,bootstrap_access,bootstrap_heartbeat,bootstrap_redemption,home_heartbeat,home_redemption,home_room,workstream_access,workstream_heartbeat\nviolation-state: role=owner, memberRemoved=False, seatRemoved=True, roomActive=True, heartbeat=True, redemptionPending=True, visible=approvals_redemption,approvals_room,bootstrap_access,bootstrap_heartbeat,bootstrap_redemption,home_heartbeat,home_redemption,home_room,workstream_access,workstream_heartbeat",
+      "counterexample_actions": [
+        "caller is an active owner",
+        "owner retires the assistant seat with removed_at set"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "aggregate-read-query-shape-bound",
+      "invariant": "mutation restoring per-room fanout exceeds the constant SQL bound as room count grows",
+      "status": "counterexample",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 2,
+      "shortest_counterexample": "1. caller has 2 visible rooms or seats in the scale fixture  →  phase=choose-endpoint, roomCount=2, endpoint=unset, queryCount=0, bound=4\n2. mutation: approvals fans out one extra SQL query per room  →  phase=projected, roomCount=2, endpoint=approvals, queryCount=5, bound=4\nviolation-state: phase=projected, roomCount=2, endpoint=approvals, queryCount=5, bound=4",
+      "counterexample_actions": [
+        "caller has 2 visible rooms or seats in the scale fixture",
+        "mutation: approvals fans out one extra SQL query per room"
       ],
       "expected": "counterexample"
     }
