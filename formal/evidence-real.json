@@ -771,6 +771,195 @@
       "path": "frontend/src/components/room/Composer.tsx",
       "meaning": "the composer consumes only the same room waiting projection and then persists drafts through the encrypted draft store",
       "found": true
+    },
+    {
+      "id": "m11.lua.atomic-check-reserve",
+      "model": "rate-limit-circuit-inflight-bound",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the shared Redis threshold check and reservation are one atomic Lua critical section",
+      "found": true
+    },
+    {
+      "id": "m11.inflight.finally-release",
+      "model": "rate-limit-circuit-progress",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "every Redis critical-section reservation is released in a finally path",
+      "found": true
+    },
+    {
+      "id": "m11.fallback.counts-inflight",
+      "model": "rate-limit-circuit-inflight-bound",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback admission counts both mirrored attempts and in-flight Redis reservations",
+      "found": true
+    },
+    {
+      "id": "m11.fallback.serialized-reserve",
+      "model": "rate-limit-circuit-inflight-bound",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback check-and-reserve is serialized under the fallback state lock",
+      "found": true
+    },
+    {
+      "id": "m11.writeback.before-eval",
+      "model": "rate-limit-circuit-inflight-bound",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "dirty fallback reservations are written back before the next async Redis Lua evaluation",
+      "found": true
+    },
+    {
+      "id": "m11.mirror.redis-success",
+      "model": "rate-limit-circuit-reservation-accounting",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "successful Redis reservations are mirrored into process memory before the reservation handle returns",
+      "found": true
+    },
+    {
+      "id": "m11.breaker.open-halfopen",
+      "model": "rate-limit-circuit-progress",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "an open breaker becomes half-open after cooldown instead of deadlocking open",
+      "found": true
+    },
+    {
+      "id": "m11.breaker.probe-closes",
+      "model": "rate-limit-circuit-progress",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "a successful Redis probe closes the circuit",
+      "found": true
+    },
+    {
+      "id": "m11.writeback.dirty-version-drop",
+      "model": "rate-limit-circuit-reservation-accounting",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "dirty fallback versions are cleared only after the corresponding writeback attempt",
+      "found": true
+    },
+    {
+      "id": "m12.global.visible-room-roles",
+      "model": "global-approvals-visible-room-boundary",
+      "path": "backend/app/api/invites.py",
+      "meaning": "global approvals rooms come only from the caller's active visible permission rows",
+      "found": true
+    },
+    {
+      "id": "m12.global.owner-join",
+      "model": "global-approvals-owner-only-redemptions",
+      "path": "backend/app/api/invites.py",
+      "meaning": "global pending redemptions join the caller's permission row only as owner",
+      "found": true
+    },
+    {
+      "id": "m12.global.pending-active",
+      "model": "global-approvals-owner-only-redemptions",
+      "path": "backend/app/api/invites.py",
+      "meaning": "global pending redemptions are pending and belong to active rooms",
+      "found": true
+    },
+    {
+      "id": "m12.removal.hard-delete-permission",
+      "model": "global-approvals-visible-room-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "human member removal deletes the permission row used by every read-path join",
+      "found": true
+    },
+    {
+      "id": "m12.decision.pending-guard",
+      "model": "global-approvals-redemption-monotonicity",
+      "path": "backend/app/api/invites.py",
+      "meaning": "decision loading rejects a redemption that is no longer pending",
+      "found": true
+    },
+    {
+      "id": "m12.decision.conditional-pending-update",
+      "model": "global-approvals-redemption-monotonicity",
+      "path": "backend/app/api/invites.py",
+      "meaning": "approval flips status through a conditional UPDATE that requires the row still be pending",
+      "found": true
+    },
+    {
+      "id": "m13.home.current-permission-rooms",
+      "model": "removed-member-zero-cross-endpoint-visibility",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary starts only from current caller permission rows",
+      "found": true
+    },
+    {
+      "id": "m13.home.live-seat-filter",
+      "model": "removed-seat-zero-live-heartbeat",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary excludes removed seats from live work-state references",
+      "found": true
+    },
+    {
+      "id": "m13.home.owner-redemptions",
+      "model": "cross-endpoint-owner-only-redemptions",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary queries pending redemptions only for owner rooms",
+      "found": true
+    },
+    {
+      "id": "m13.bootstrap.current-permission-gate",
+      "model": "removed-member-zero-cross-endpoint-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "room bootstrap rejects callers without a current owner/member/viewer permission row",
+      "found": true
+    },
+    {
+      "id": "m13.bootstrap.removed-seat-idle",
+      "model": "removed-seat-zero-live-heartbeat",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "room bootstrap projects removed seats as idle rather than live heartbeat state",
+      "found": true
+    },
+    {
+      "id": "m13.bootstrap.owner-redemptions",
+      "model": "cross-endpoint-owner-only-redemptions",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "room bootstrap includes pending redemptions only for an owner caller",
+      "found": true
+    },
+    {
+      "id": "m13.workstream.member-and-seat-filter",
+      "model": "removed-seat-zero-live-heartbeat",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "workstreams join only live seats and only owner/member caller rows",
+      "found": true
+    },
+    {
+      "id": "m13.workstream.member-access",
+      "model": "removed-member-zero-cross-endpoint-visibility",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "workstreams deny access below an active member role",
+      "found": true
+    },
+    {
+      "id": "m13.scale.approvals-constant-sql",
+      "model": "aggregate-read-query-shape-bound",
+      "path": "backend/tests/test_wave46b_global_approvals_sql.py",
+      "meaning": "the global approvals ratchet locks constant three-SQL behavior at one and eight owned rooms",
+      "found": true
+    },
+    {
+      "id": "m13.scale.home-constant-sql",
+      "model": "aggregate-read-query-shape-bound",
+      "path": "backend/tests/test_home_summary_work_states_properties.py",
+      "meaning": "the home-summary ratchet locks constant bounded SQL from one to eight rooms",
+      "found": true
+    },
+    {
+      "id": "m13.scale.bootstrap-constant-sql",
+      "model": "aggregate-read-query-shape-bound",
+      "path": "backend/tests/test_room_bootstrap_properties.py",
+      "meaning": "the room-bootstrap ratchet locks constant bounded SQL from one to twelve members",
+      "found": true
+    },
+    {
+      "id": "m13.scale.workstream-constant-sql",
+      "model": "aggregate-read-query-shape-bound",
+      "path": "backend/tests/test_activity_workstream.py",
+      "meaning": "the workstreams ratchet locks constant three-SQL behavior from one to twelve seats",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -1183,6 +1372,96 @@
       "states_explored": 1010,
       "transitions_explored": 4034,
       "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "rate-limit-circuit-inflight-bound",
+      "invariant": "six concurrent requests admit at most five across Redis, fallback, outage, and recovery interleavings",
+      "status": "proved",
+      "states_explored": 5089,
+      "transitions_explored": 17934,
+      "max_depth": 24,
+      "expected": "proved"
+    },
+    {
+      "model": "rate-limit-circuit-reservation-accounting",
+      "invariant": "every admitted attempt has exactly one fallback mirror entry and every request remains accounted for",
+      "status": "proved",
+      "states_explored": 5089,
+      "transitions_explored": 17934,
+      "max_depth": 24,
+      "expected": "proved"
+    },
+    {
+      "model": "rate-limit-circuit-progress",
+      "invariant": "terminal work releases every in-flight reservation and unfinished work always has a progress transition",
+      "status": "proved",
+      "states_explored": 5089,
+      "transitions_explored": 17934,
+      "max_depth": 24,
+      "expected": "proved"
+    },
+    {
+      "model": "global-approvals-owner-only-redemptions",
+      "invariant": "pending redemptions never appear for a member, viewer, removed caller, outsider, or archived room",
+      "status": "proved",
+      "states_explored": 8640,
+      "transitions_explored": 41472,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "global-approvals-visible-room-boundary",
+      "invariant": "removed callers, outsiders, and archived rooms never appear in the visible room list",
+      "status": "proved",
+      "states_explored": 8640,
+      "transitions_explored": 41472,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "global-approvals-redemption-monotonicity",
+      "invariant": "approved, rejected, expired, or consumed redemptions never re-enter the pending queue",
+      "status": "proved",
+      "states_explored": 8640,
+      "transitions_explored": 41472,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "removed-member-zero-cross-endpoint-visibility",
+      "invariant": "after permission-row removal, home-summary, workstreams, bootstrap, and approvals expose no room, heartbeat, or redemption residue",
+      "status": "proved",
+      "states_explored": 25,
+      "transitions_explored": 39,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "removed-seat-zero-live-heartbeat",
+      "invariant": "after AgentSeat.removed_at is set, no read path exposes a live assistant heartbeat or non-idle work state",
+      "status": "proved",
+      "states_explored": 25,
+      "transitions_explored": 39,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "cross-endpoint-owner-only-redemptions",
+      "invariant": "home-summary, bootstrap, and global approvals never expose pending redemptions to non-owner or removed callers",
+      "status": "proved",
+      "states_explored": 25,
+      "transitions_explored": 39,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "aggregate-read-query-shape-bound",
+      "invariant": "approvals, home-summary, bootstrap, and workstreams keep constant SQL shape as room/seat count grows",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 30,
+      "max_depth": 2,
       "expected": "proved"
     }
   ]

@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 106 exact source anchors before the models run.  If a covered implementation changes shape, the suite reports missing anchors.  Treat that as a possible modeling error or stale proof, not as a product bug, until the model is resynchronized.
+`formal/source_anchors.py` checks 137 exact source anchors before the models run.  If a covered implementation changes shape, the suite reports missing anchors.  Treat that as a possible modeling error or stale proof, not as a product bug, until the model is resynchronized.
 
 ## Models and finite bounds
 
@@ -37,17 +37,20 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 | workstream heartbeat aggregation / privacy / display | `model8_workstream_heartbeat.py` | one seat lane, two heartbeat fingerprints, at most four sequence values, one exact retry, network reordering, same-phase and TTL boundaries; boolean privacy labels; zero to five active plus zero to two idle display lanes |
 | encrypted attachment integrity / cancellation / key boundary / send gate | `model9_encrypted_attachment.py` | two chunks are enough for reordering; attacks are none, reorder, bit-flip, truncate, or stale digest; boolean cancellation/publication labels; envelope key/plaintext boundary labels; one composer send-gate validation failure |
 | waiting-draft handoff / draft-session epochs | `model10_draft_epoch.py` | two rooms, one waiting draft, one unlock generation at a time, cancellation/failure/relock/retry/room-switch actions, and one message or draft callback per epoch |
+| rate-limit circuit breaker / in-flight reservations | `model11_rate_limit_circuit.py` | six request budget over a five-attempt limit, Redis closed/open/half-open breaker states, serialized fallback reservations, in-flight reservation accounting, dirty writeback, and release paths |
+| global approvals isolation / redemption monotonicity | `model12_global_approvals.py` | three rooms covering owner, member, and outsider caller positions, active/archive bits, owner demotion/removal transitions, and pending/approved/rejected/expired/consumed redemption states |
+| removed-member read-path revocation / aggregation shape | `model13_removed_member_read_paths.py` | one room and caller across owner/member/viewer positions, permission-row removal, seat removal, live heartbeat and pending redemption facts, four read endpoints, and room counts 1/2/4/8/12/25 for constant-query shape |
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
 ## Current suite result
 
-- 43 checks total.
-- 38 invariants proved in the finite models.
-- 5 invariants have concrete counterexamples in the real-code-shaped models.
-- 106/106 source anchors present.
-- Mutation mode produces the intended counterexample witness for all 43 checks.
-- Real-code exploration covers 145,103 states and 323,542 transitions across the per-check searches; mutation witnesses cover 3,899 states and 5,135 transitions.
+- 53 checks total.
+- 50 invariants proved in the finite models.
+- 3 invariants have concrete counterexamples in the real-code-shaped models.
+- 137/137 source anchors present.
+- Mutation mode produces 51 intended counterexample witnesses, including the Wave 49A privilege-escalation, leak, fanout, and rate-limit races.
+- Real-code exploration covers 186,397 states and 501,951 transitions across the per-check searches; mutation witnesses cover 10,683 states and 28,631 transitions.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
 
