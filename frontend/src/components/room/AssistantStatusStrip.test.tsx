@@ -10,8 +10,11 @@ function row(seatId: string, label: string, workState: AssistantStatusRow["workS
   return { seatId, label, workState, updatedAt: null };
 }
 
-function stripElement(rows: readonly AssistantStatusRow[], onSelect: (row: AssistantStatusRow) => void) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function stripElement(
+  rows: readonly AssistantStatusRow[],
+  onSelect: (row: AssistantStatusRow) => void,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   return <QueryClientProvider client={client}><AssistantStatusStrip rows={rows} onSelect={onSelect} /></QueryClientProvider>;
 }
 
@@ -279,6 +282,94 @@ describe("AssistantStatusStrip", () => {
       host.remove();
       badge.remove();
       window.history.replaceState({}, "", "/");
+    }
+  });
+
+  it("reuses the workstream cache when Level 1 closes and reopens", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    window.history.replaceState({}, "", "/rooms/room-1");
+    const roomRoot = document.createElement("div");
+    roomRoot.className = "wb-room";
+    const peek = document.createElement("aside");
+    peek.className = "wb-inspector wb-inspector--peek";
+    roomRoot.append(peek);
+    document.body.append(roomRoot);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json(workstreamPayload()));
+    vi.stubGlobal("fetch", fetcher);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(stripElement([row("a", "小林", "blocked")], () => {}, client)));
+      await flush();
+      expect(fetcher).toHaveBeenCalledTimes(1);
+
+      peek.remove();
+      await flush();
+      roomRoot.append(peek);
+      await flush();
+
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      expect(host.querySelector(".wb-assistant-workstream")).not.toBeNull();
+    } finally {
+      act(() => root.unmount());
+      client.clear();
+      host.remove();
+      roomRoot.remove();
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
+  it("polls workstreams only while the access gate is open", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    window.history.replaceState({}, "", "/rooms/room-1");
+    const roomRoot = document.createElement("div");
+    roomRoot.className = "wb-room";
+    const peek = document.createElement("aside");
+    peek.className = "wb-inspector wb-inspector--peek";
+    roomRoot.append(peek);
+    document.body.append(roomRoot);
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json(workstreamPayload()));
+    vi.stubGlobal("fetch", fetcher);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const flushTimers = async () => {
+      for (let index = 0; index < 5; index += 1) {
+        await act(async () => {
+          await Promise.resolve();
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      }
+    };
+
+    try {
+      act(() => root.render(stripElement([row("a", "小林", "blocked")], () => {})));
+      await flushTimers();
+      expect(fetcher).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5_000);
+      });
+      await flushTimers();
+      expect(fetcher).toHaveBeenCalledTimes(2);
+
+      peek.remove();
+      await flushTimers();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(15_000);
+      });
+      await flushTimers();
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      roomRoot.remove();
+      window.history.replaceState({}, "", "/");
+      vi.useRealTimers();
     }
   });
 
