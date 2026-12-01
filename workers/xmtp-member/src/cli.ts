@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import os from "node:os";
 import * as nodeModule from "node:module";
+import type { AssistantDiscoveryReport } from "./helper/discoverAssistants.ts";
 
 export interface CliIO {
   stdout: (msg: string) => void;
@@ -14,6 +15,10 @@ export interface JoinDeps {
   sleep?: (ms: number) => Promise<void>;
 }
 
+export interface CliDeps {
+  discoverAssistants?: () => Promise<AssistantDiscoveryReport>;
+}
+
 const CLI_HELP = `Parlor mapr 命令行
 
 用法:
@@ -21,6 +26,7 @@ const CLI_HELP = `Parlor mapr 命令行
 
 命令:
   up                 启动本机助手
+  discover / detect  查看这台电脑已安装哪些常见助手
   join               用邀请链接接入云端助手席位
   bridge             把本机助手桥接进房间
   mcp-approve-send   审批一次工具发送请求
@@ -107,7 +113,11 @@ export async function joinWithInvite(
   return implementation(invite, flags, io, deps, outputMode);
 }
 
-export async function runCli(args: string[], io: CliIO = { stdout: (m) => console.log(m), stderr: (m) => console.error(m) }): Promise<number> {
+export async function runCli(
+  args: string[],
+  io: CliIO = { stdout: (m) => console.log(m), stderr: (m) => console.error(m) },
+  deps: CliDeps = {}
+): Promise<number> {
   // Node 22.8+ 的编译缓存只是安静加速：不可用时继续按原路径逐文件解析。
   nodeModule.enableCompileCache?.();
   const { args: cliArgs, mode } = splitJsonMode(args);
@@ -143,6 +153,7 @@ export async function runCli(args: string[], io: CliIO = { stdout: (m) => consol
       io,
       port,
       usageFailure: () => writeUsageFailure(command, mode, io),
+      discoverAssistants: deps.discoverAssistants,
     });
   } catch (err: any) {
     const reason = err?.message || "error";

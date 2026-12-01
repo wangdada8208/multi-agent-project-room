@@ -1,6 +1,7 @@
 import http from "node:http";
 import { createHash } from "node:crypto";
 import { isLoopbackHostname } from "../localGuard.ts";
+import { sanitizeAssistantDiscoveryReport, type AssistantDiscoveryReport } from "./discoverAssistants.ts";
 import { HelperHttpError } from "./helperHttpError.ts";
 import { HubError } from "./hubError.ts";
 import type { HubClient } from "./hubClient.ts";
@@ -25,6 +26,7 @@ export const HELPER_BIND = "127.0.0.1";
  * | GET  /api/hello             | public-read   | {app:"mapr-helper", version, paired, hub_origin, owner_display_name} |
  * | GET  /api/agents            | owner-read    | LocalAgent[] |
  * | GET  /api/detected-assistants | owner-read  | {detected_assistants, detected_count}（无路径） |
+ * | GET  /api/discover          | owner-read    | {assistants, checkedAt}（固定白名单，无路径） |
  * | GET  /api/rooms             | owner-read    | 代理 Hub 的 listRooms |
  * | GET  /api/seats             | owner-read    | SeatView[] |
  * | POST /api/pair              | owner-write   | {code} → 与 Hub 配对，写 helper.json |
@@ -142,6 +144,8 @@ export interface HelperServerDeps {
   rescan: () => Promise<LocalAgent[]>;
   /** 固定目录的只读探测结果；实现必须不含路径、主目录或环境变量。 */
   detectedAssistants: () => Promise<DetectedAssistant[]>;
+  /** 自动发现五类常见助手的只读结果；服务端仍会再做一次白名单净化。 */
+  discoverAssistants: () => Promise<AssistantDiscoveryReport>;
   store: SeatStore;
   supervisor: SeatSupervisor;
   /**
@@ -228,7 +232,7 @@ function classify(method: string, pathname: string): RequestClass | "seat-write"
   if (method === "GET" && pathname === "/api/hello") return "public-read";
   if (
     method === "GET" &&
-    (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/rooms" || pathname === "/api/seats")
+    (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/discover" || pathname === "/api/rooms" || pathname === "/api/seats")
   ) {
     return "owner-read";
   }
@@ -367,6 +371,16 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
           detected_assistants: detectedAssistants,
           detected_count: detectedAssistants.filter((item) => item.detected).length,
         });
+        return;
+      }
+      if (method === "GET" && url.pathname === "/api/discover") {
+        let report: AssistantDiscoveryReport;
+        try {
+          report = await deps.discoverAssistants();
+        } catch {
+          throw new HelperHttpError(500, "discover_failed");
+        }
+        send(200, sanitizeAssistantDiscoveryReport(report, new Date().toISOString()));
         return;
       }
       if (method === "GET" && url.pathname === "/api/rooms") {
