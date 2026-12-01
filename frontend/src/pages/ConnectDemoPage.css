@@ -35,3 +35,16 @@
     padding-block: 11px;
   }
 }
+
+.connect-demo__card,
+.agent-prompt-picker {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+}
+
+.connect-demo__card > :not(.agent-glass-backdrop),
+.agent-prompt-picker > :not(.agent-glass-backdrop) {
+  position: relative;
+  z-index: 1;
+}
