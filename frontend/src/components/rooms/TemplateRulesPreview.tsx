@@ -1,3 +1,5 @@
+import "../ui/glisseCompat";
+import { Glass } from "glisse";
 import { ChevronRight, ListChecks, MessageSquare, Plus, X } from "lucide-react";
 import type { HouseRuleDecision, RoomTemplateInfo } from "../../lib/api";
 import { Button } from "../ui/Button";
@@ -84,6 +86,7 @@ export function TemplateRulesPreview({
   if (!template) {
     return (
       <div className="wb-preview-box">
+        <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
         <header className="wb-preview-box__head">
           <MessageSquare size={14} strokeWidth={1.9} aria-hidden="true" />
           <span>空白房间</span>
@@ -115,6 +118,7 @@ export function TemplateRulesPreview({
 
   return (
     <div className="wb-preview-box">
+      <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
       <header className="wb-preview-box__head">
         <ListChecks size={14} strokeWidth={1.9} aria-hidden="true" />
         <span>房间规则预览</span>

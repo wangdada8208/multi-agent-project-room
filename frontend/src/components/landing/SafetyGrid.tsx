@@ -1,3 +1,5 @@
+import "../ui/glisseCompat";
+import { Glass } from "glisse";
 import { useState } from "react";
 import { ArrowRight, Check, Lock, Pause, ShieldCheck, X } from "lucide-react";
 import { Avatar } from "../ui/Avatar";
@@ -7,8 +9,9 @@ function SafetyVisual() {
   const [approved, setApproved] = useState(false);
   return (
     <div className="lp-feature-art lp-feature-art--right lp-feature-art--plain">
-      <div className="lp-fog-field" aria-hidden="true" />
+      <div className="lp-fog-field" aria-hidden="true" data-glisse-backdrop="" />
       <div className="lp-mini-window lp-safety-window">
+        <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
         <div className="lp-mini-bar">
           <span className="lp-traffic" aria-hidden="true"><i /><i /><i /></span>
           <span>成员与权限</span>

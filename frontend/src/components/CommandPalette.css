@@ -5,7 +5,7 @@
   border-radius: 28px;
 }
 .shortcut-help.lg-dialog .lg-dialog-card {
-  width: min(calc(100% - 32px), 760px);
+  width: min(calc(100% - 32px), 660px);
 }
 .command-palette.lg-dialog .lg-modal-body,
 .shortcut-help.lg-dialog .lg-modal-body {
@@ -77,7 +77,7 @@
 .command-palette kbd, .shortcut-help kbd { padding: 2px 6px; border: 1px solid var(--border-2); border-radius: var(--r-sm); background: var(--bg-subtle); color: var(--text-2); font: var(--fs-caption)/var(--lh-caption) var(--font-mono); }
 .command-palette__empty { padding: var(--s-6); color: var(--text-2); text-align: center; }
 .command-palette__footer { display: flex; align-items: center; justify-content: center; min-height: var(--s-8); padding-inline: var(--s-4); border-top: 1px solid var(--lg-separator); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); white-space: nowrap; }
-.shortcut-help__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-3); }
+.shortcut-help__header { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-3); }
 .shortcut-help__header h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--tracking-display); }
 .shortcut-help__header p, .shortcut-help__note { color: var(--text-2); font-size: var(--fs-sm); }
 .shortcut-help__body { padding: 0 var(--s-5) var(--s-5); }

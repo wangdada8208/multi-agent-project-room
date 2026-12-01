@@ -1,3 +1,5 @@
+import "../ui/glisseCompat";
+import { Glass } from "glisse";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Copy, Lock, Smartphone, TerminalSquare } from "lucide-react";
 import durandPainting from "../../assets/paintings/durand-landscape.webp";
@@ -32,6 +34,7 @@ function LazyArtwork({ src }: { src: string }) {
       data-src={src}
       alt=""
       aria-hidden="true"
+      data-glisse-backdrop=""
       loading="lazy"
       decoding="async"
     />
@@ -53,6 +56,7 @@ function LocalParallelVisual() {
       <LazyArtwork src={durandPainting} />
       <div className="lp-feature-art__wash" aria-hidden="true" />
       <div className="lp-mini-window lp-pair-window">
+        <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
         <MiniBar title="房间配对" />
         <div className="lp-pair-window__body">
           <div className="lp-pair-command">
@@ -87,6 +91,7 @@ function CloudPhoneVisual() {
       <LazyArtwork src={bierstadtPainting} />
       <div className="lp-feature-art__wash lp-feature-art__wash--light" aria-hidden="true" />
       <div className="lp-mini-window lp-cloud-window">
+        <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
         <MiniBar title="云端助手接入指令" />
         <div className="lp-cloud-window__body">
           <div className="lp-terminal-line lp-terminal-line--ok">✓ Grok Bot 已连接云端</div>
@@ -98,6 +103,7 @@ function CloudPhoneVisual() {
         </div>
       </div>
       <div className="lp-phone-card" aria-hidden="true">
+        <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
         <div className="lp-phone-card__top"><Smartphone size={15} /><span>手机接力</span></div>
         <strong>Muse 申请加入房间</strong>
         <span>路上也能批准、暂停或移除</span>

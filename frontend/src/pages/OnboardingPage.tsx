@@ -1,4 +1,6 @@
+import "../components/ui/glisseCompat";
 import { useQueries, useQuery } from "@tanstack/react-query";
+import { Glass } from "glisse";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, Infinity as InfinityIcon, LayoutGrid, Link2 } from "lucide-react";
@@ -216,6 +218,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   if (progress.allComplete) {
     return (
       <section className="wb-onb-next wb-onb-next--done" aria-label="新手进度">
+        <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
         <div className="wb-onb-next__copy">
           <h2>新手设置已完成</h2>
           <p>房间、助手和同事都已经准备好了。</p>
@@ -238,6 +241,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
     const nextLabel = nextStep?.key === "agent" ? "去接入助手" : nextStep?.key === "invite" ? "去邀请一位同事" : "查看房间";
     return (
       <section className="wb-onb-next" aria-label="新手进度">
+        <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
         <div className="wb-onb-next__copy">
           <h2>继续完成新手设置</h2>
           <p>完成后，你就能和助手、同事在同一个房间里协作。</p>
@@ -258,6 +262,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
 
   return (
     <div className={embedded ? "wb-onb wb-onb--embedded" : "wb-onb"}>
+      <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
       <div className="wb-onb__title-row">
         <div>
           <HeadingTag>欢迎，{userName}。先做一件事就能开始。</HeadingTag>

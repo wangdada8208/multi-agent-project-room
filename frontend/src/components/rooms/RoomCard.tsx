@@ -1,3 +1,5 @@
+import "../ui/glisseCompat";
+import { Glass } from "glisse";
 import { KeyRound, Lock, Trash2 } from "lucide-react";
 import type { HubActivityFeed } from "../../lib/activityApi";
 import type { RoomAttentionVm } from "../../lib/domain/attentionQueue";
@@ -137,6 +139,7 @@ export function RoomCard({
         }
       }}
     >
+      <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
       <div className="wb-room-card__top">
         <div className="wb-room-card__title-wrap">
           <h3 className="wb-room-card__title">{room.name}</h3>

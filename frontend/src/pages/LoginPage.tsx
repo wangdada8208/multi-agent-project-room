@@ -1,4 +1,6 @@
+import "../components/ui/glisseCompat";
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
+import { Glass, SegmentedControl } from "glisse";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, Infinity as InfinityIcon, Link2 } from "lucide-react";
 import { Button } from "../components/ui/Button";
@@ -669,7 +671,7 @@ export function LoginPage() {
       <main className="wb-auth__center">
         <div className="wb-auth-gallery">
           <aside className="wb-auth-art" aria-hidden="true">
-            <img src={heroPainting} alt="" />
+            <img src={heroPainting} alt="" data-glisse-backdrop="" />
             <div className="wb-auth-art__wash" />
             <div className="wb-auth-art__copy">
               <span>PARLOR</span>
@@ -678,29 +680,26 @@ export function LoginPage() {
             </div>
           </aside>
         <section className="wb-auth-card" aria-label={mode === "login" ? "登录" : "注册"}>
+          <Glass variant="regular" className="wb-auth-card__glass" aria-hidden="true" />
+          <div className="wb-auth-card__content">
           <h1>{mode === "login" ? "登录 Parlor" : "创建账户"}</h1>
           <p className="wb-auth-card__sub">
             {mode === "login" ? "输入已有账号即可进入；首次使用请先切到「注册」。" : "端到端加密 · 一个人或多个团队都能用"}
           </p>
 
-          <div className="wb-auth-mode" role="group" aria-label="登录或注册">
-            <button
-              type="button"
-              aria-pressed={mode === "login"}
-              className={mode === "login" ? "wb-auth-mode__btn wb-auth-mode__btn--active" : "wb-auth-mode__btn"}
-              onClick={() => switchMode("login")}
-            >
-              登录
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "register"}
-              className={mode === "register" ? "wb-auth-mode__btn wb-auth-mode__btn--active" : "wb-auth-mode__btn"}
-              onClick={() => switchMode("register")}
-            >
-              注册
-            </button>
-          </div>
+          <SegmentedControl
+            aria-label="登录或注册"
+            className="wb-auth-mode"
+            size="lg"
+            items={[
+              { value: "login", label: "登录" },
+              { value: "register", label: "注册" },
+            ]}
+            value={mode}
+            onValueChange={(value) => {
+              if (value === "login" || value === "register") switchMode(value);
+            }}
+          />
 
           {hasInviteTarget && (
             <span className="wb-auth-card__next-pill">
@@ -862,6 +861,7 @@ export function LoginPage() {
           <p className="wb-auth-foot">
             收到邀请链接？登录后会自动跳回对应房间。
           </p>
+          </div>
         </section>
         </div>
       </main>

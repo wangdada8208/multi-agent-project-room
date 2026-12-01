@@ -2295,3 +2295,93 @@
 .lp-msg--me .lp-msg-body {
   background: var(--lp-bubble) !important;
 }
+
+/* ---- Wave 39G-2 liquid glass pass ---- */
+.lp {
+  --lg-button-fill: var(--lg-fill);
+}
+
+.lp-nav {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.lp-nav__glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  pointer-events: none;
+}
+
+.lp-nav > :not(.lp-nav__glass) {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-nav__actions .ui-button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.lp-window-glass {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.lp-desktop-window,
+.lp-mini-window,
+.lp-phone-card {
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.lp-desktop-window > :not(.lp-window-glass),
+.lp-mini-window > :not(.lp-window-glass),
+.lp-phone-card > :not(.lp-window-glass) {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-desktop-window,
+.lp-mini-window,
+.lp-phone-card {
+  border-radius: 14px;
+}
+
+.lp-product-window__body,
+.lp-pair-window__body,
+.lp-cloud-window__body,
+.lp-safety-window__body {
+  border-radius: 0 0 14px 14px;
+  overflow: hidden;
+}
+
+.lp .ui-glisse-button.ui-button--secondary,
+.lp .ui-glisse-button.ui-button--ghost {
+  background-color: var(--lg-glass);
+}
+
+.lp .ui-glisse-button.ui-button--primary[data-variant="filled"] {
+  background-color: var(--lg-button-fill);
+}
+
+.lp .ui-glisse-button.ui-button--primary[data-variant="filled"]:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--lg-button-fill) 88%, #fff);
+}
+
+.lp .ui-button {
+  min-height: 40px;
+}
+
+@media (max-width: 640px) {
+  .lp .ui-button,
+  .lp-nav__actions .ui-button {
+    min-height: 44px;
+  }
+}

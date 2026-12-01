@@ -1925,3 +1925,131 @@
     padding-block: 9px;
   }
 }
+
+/* ---- Wave 39G-2 liquid glass pass ---- */
+.wb-rooms-page,
+.wb-onb-shell {
+  --lg-button-fill: var(--lg-fill);
+}
+
+.wb-glass-bg {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.wb-attention,
+.wb-home-status,
+.wb-room-card,
+.wb-preview-box,
+.wb-onb,
+.wb-onb-next {
+  position: relative;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wb-attention > :not(.wb-glass-bg),
+.wb-home-status > :not(.wb-glass-bg),
+.wb-room-card > :not(.wb-glass-bg),
+.wb-preview-box > :not(.wb-glass-bg),
+.wb-onb > :not(.wb-glass-bg),
+.wb-onb-next > :not(.wb-glass-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.wb-home-status {
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.wb-home-status__metric {
+  border-color: color-mix(in srgb, var(--lg-edge) 82%, transparent);
+  background: color-mix(in srgb, var(--bg-surface) 68%, transparent);
+  min-height: 58px;
+}
+
+.wb-rooms-head__actions .ui-button,
+.wb-rooms-head__actions .wb-rooms-head-link {
+  min-height: 40px;
+}
+
+.wb-room-card__delete {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+}
+
+.wb-rooms-toolbar .ui-segmented {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.wb-rooms-toolbar .ui-segmented .lg-tab {
+  min-height: 40px;
+}
+
+.wb-rooms-toolbar .ui-segmented label span,
+.wb-rooms-toolbar .ui-segmented .lg-tab-face {
+  min-height: 40px;
+  height: auto;
+}
+
+.wb-rooms-search__input,
+.wb-onb-invite__input,
+.wb-create-drawer__input,
+.wb-create-drawer__select,
+.wb-preview-custom__scope-input,
+.wb-preview-custom__rounds input {
+  min-height: 40px;
+}
+
+.wb-preview-box {
+  overflow: visible;
+  border-radius: 14px;
+}
+
+.wb-preview-box__head {
+  border-radius: 14px 14px 0 0;
+}
+
+.wb-create-drawer .ui-drawer__body,
+.wb-create-drawer__foot {
+  background: transparent;
+}
+
+.wb-create-drawer .ui-drawer__grab {
+  width: 44px;
+}
+
+@media (max-width: 1023px) {
+  .wb-rooms-head__actions .ui-button,
+  .wb-rooms-head__actions .wb-rooms-head-link,
+  .wb-attention .ui-button,
+  .wb-onb-next .ui-button,
+  .wb-onb-invite .ui-button {
+    min-height: 44px;
+  }
+  .wb-room-card__delete {
+    width: 44px;
+    height: 44px;
+  }
+  .wb-rooms-toolbar .ui-segmented .lg-tab,
+  .wb-rooms-toolbar .ui-segmented label span,
+  .wb-rooms-toolbar .ui-segmented .lg-tab-face {
+    min-height: 44px;
+  }
+  .wb-rooms-search__input,
+  .wb-onb-invite__input,
+  .wb-create-drawer__input,
+  .wb-create-drawer__select,
+  .wb-preview-custom__scope-input,
+  .wb-preview-custom__rounds input {
+    min-height: 44px;
+  }
+}

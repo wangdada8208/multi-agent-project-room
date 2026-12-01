@@ -1,6 +1,9 @@
+import "../ui/glisseCompat";
+import { Glass } from "glisse";
 import { AlertCircle, ArrowRight, Check, ClipboardCheck, Hand, RotateCcw, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/attentionQueue";
+import { Button } from "../ui/Button";
 import "./AttentionStrip.css";
 
 const itemIcons = {
@@ -55,9 +58,9 @@ export function AttentionStrip({
         {snoozedItems.map((item) => (
           <li key={item.id}>
             <span>{item.title}</span>
-            <button type="button" className="ui-button ui-button--ghost ui-button--sm" onClick={() => onRestoreSnoozed(item)}>
+            <Button variant="ghost" size="sm" onClick={() => onRestoreSnoozed(item)}>
               恢复
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -68,6 +71,7 @@ export function AttentionStrip({
   return (
     <>
       <section className="wb-attention" aria-label="等你处理">
+      <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
       <div className="wb-attention__head">
         <div className="wb-attention__titleline">
           <strong>等你处理</strong>
@@ -81,10 +85,10 @@ export function AttentionStrip({
         {undoLabel && (
           <div className="wb-attention__undo" role="status">
             <span>{undoLabel}</span>
-            <button type="button" className="ui-button ui-button--ghost ui-button--sm" onClick={onUndo}>
+            <Button variant="ghost" size="sm" onClick={onUndo}>
               <RotateCcw size={14} strokeWidth={1.9} aria-hidden="true" />
               撤销
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -118,9 +122,9 @@ export function AttentionStrip({
                       {decisionState?.status === "waiting" && (
                         <div className="wb-attention__pending" role="status">
                           <span>已选好「{decisionName(decisionState)}」· 5 秒内可撤销</span>
-                          <button type="button" className="ui-button ui-button--ghost ui-button--sm" onClick={onUndo}>
+                          <Button variant="ghost" size="sm" onClick={onUndo}>
                             撤销
-                          </button>
+                          </Button>
                         </div>
                       )}
                       {decisionState?.status === "submitting" && (
@@ -130,24 +134,26 @@ export function AttentionStrip({
                       )}
                       {(!decisionState || decisionState.status === "failed") && (
                         <>
-                          <button
-                            type="button"
-                            className="ui-button ui-button--primary ui-button--sm wb-attention__decide"
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            className="wb-attention__decide"
                             aria-label={`${item.title}，同意`}
                             onClick={() => onDecide(item, "approve")}
                           >
                             <Check size={14} strokeWidth={2} aria-hidden="true" />
                             同意
-                          </button>
-                          <button
-                            type="button"
-                            className="ui-button ui-button--secondary ui-button--sm wb-attention__decide"
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="wb-attention__decide"
                             aria-label={`${item.title}，拒绝`}
                             onClick={() => onDecide(item, "deny")}
                           >
                             <X size={14} strokeWidth={2} aria-hidden="true" />
                             拒绝
-                          </button>
+                          </Button>
                         </>
                       )}
                       <Link className="ui-button ui-button--ghost ui-button--sm wb-attention__action" to={item.href}>
@@ -161,14 +167,15 @@ export function AttentionStrip({
                         {item.primaryLabel}
                         <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
                       </Link>
-                      <button
-                        type="button"
-                        className="ui-button ui-button--ghost ui-button--sm wb-attention__snooze"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="wb-attention__snooze"
                         aria-label={`${item.title}，稍后提醒`}
                         onClick={() => onSnooze(item)}
                       >
                         稍后
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>
