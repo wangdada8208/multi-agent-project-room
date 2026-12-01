@@ -1,0 +1,143 @@
+.ui-button,
+.wb-rooms-head__actions .ui-button {
+  min-height: 40px;
+}
+.ui-glisse-button.ui-button,
+.ui-glisse-button.ui-button--sm,
+.ui-glisse-button.ui-button--lg {
+  min-height: 0;
+  padding-block: 0;
+  padding-inline: var(--lg-control-pad, 16px);
+  border: 0;
+  font: inherit;
+}
+.ui-glisse-button.ui-button--sm {
+  padding-inline: 12px;
+}
+.ui-glisse-button.ui-button {
+  transition: background-color 200ms ease;
+}
+.ui-glisse-button.ui-button--primary:not([data-variant="filled"]),
+.ui-glisse-button.ui-button--secondary,
+.ui-glisse-button.ui-button--ghost,
+.ui-glisse-button.ui-button--danger:not([data-destructive]) {
+  color: var(--lg-foreground);
+  background-color: var(--lg-glass);
+}
+.ui-glisse-button.ui-button--primary[data-variant="filled"] {
+  color: #fff;
+  background-color: var(--lg-button-fill);
+}
+.ui-glisse-button.ui-button--danger[data-destructive] {
+  color: #fff;
+  background-color: var(--lg-button-fill);
+}
+.ui-glisse-button.ui-button--secondary:hover:not(:disabled),
+.ui-glisse-button.ui-button--ghost:hover:not(:disabled),
+.ui-glisse-button.ui-button--primary:hover:not(:disabled),
+.ui-glisse-button.ui-button--danger:hover:not(:disabled) {
+  color: var(--lg-foreground);
+  background-color: var(--lg-glass-active);
+}
+.ui-glisse-button.ui-button--primary[data-variant="filled"]:hover:not(:disabled),
+.ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
+  color: #fff;
+  background-color: color-mix(in srgb, var(--lg-button-fill) 88%, #fff);
+}
+.ui-glisse-button.ui-button:active:not(:disabled) {
+  transform: none;
+}
+.ui-glisse-button.ui-button:disabled {
+  opacity: 0.35;
+}
+.ui-icon-button.ui-glisse-button {
+  width: var(--lg-control-size, 40px);
+  padding-inline: 0;
+}
+.ui-icon-button.ui-glisse-button.ui-button--lg {
+  width: var(--lg-control-size, 40px);
+}
+.ui-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+}
+.ui-switch__label {
+  color: var(--text-1);
+}
+.ui-segmented.lg-segmented {
+  background: none;
+  padding: 0;
+}
+.ui-glisse-drawer.ui-drawer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: clip;
+  color: var(--lg-foreground);
+  background: none;
+  box-shadow: none;
+}
+.ui-glisse-drawer.ui-drawer::backdrop {
+  background: none;
+}
+.ui-glisse-drawer.ui-drawer--right[open],
+.ui-glisse-drawer.ui-drawer--bottom[open] {
+  animation: none;
+}
+.ui-glisse-drawer .ui-drawer__body {
+  color: var(--text-1);
+}
+.ui-glisse-drawer .ui-drawer__header h2 {
+  color: var(--lg-foreground);
+}
+.ui-toast.ui-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  color: var(--lg-foreground);
+}
+.ui-toast__glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  pointer-events: none;
+}
+.ui-toast > :not(.ui-toast__glass) {
+  position: relative;
+  z-index: 1;
+}
+.ui-toast--danger {
+  border: 1px solid var(--danger-border);
+}
+.ui-toast--ok {
+  border: 1px solid var(--ok-border);
+}
+@media (max-width: 640px) {
+  .ui-glisse-button.ui-button {
+    height: 44px;
+    min-height: 44px;
+    border-radius: 22px;
+  }
+  .ui-icon-button.ui-glisse-button {
+    width: 44px;
+  }
+  .ui-switch {
+    min-height: 44px;
+  }
+  .ui-button,
+  .wb-rooms-head__actions .ui-button {
+    min-height: 44px;
+  }
+}
