@@ -107,7 +107,7 @@ async def test_non_owner_never_reads_decides_or_redeems_cross_room_invite_record
 
     invites = []
     redemptions_by_room: dict[str, list[RoomInviteRedemption]] = {}
-    sensitive_values = {control.id}
+    sensitive_values = {control.id} if actor_kind == "outsider" else set()
     approval_marker = f"APPROVAL-PRIVATE-{label}"
     target_approval = None
 

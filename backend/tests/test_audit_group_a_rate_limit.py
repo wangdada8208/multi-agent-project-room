@@ -274,6 +274,58 @@ async def test_redis_outage_mid_window_keeps_prior_reservations(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_concurrent_redis_outage_counts_inflight_reservations(monkeypatch):
+    """Fallback admission must include Redis reservations still in flight."""
+
+    class BlockingRedis:
+        def __init__(self):
+            self.calls = 0
+            self.waiting = 0
+            self.both_waiting = asyncio.Event()
+            self.release_first = asyncio.Event()
+
+        async def zadd(self, *args):
+            return 0
+
+        async def expire(self, *args):
+            return True
+
+        async def eval(self, *args):
+            self.calls += 1
+            if self.calls <= 2:
+                self.waiting += 1
+                if self.waiting == 2:
+                    self.both_waiting.set()
+                await self.release_first.wait()
+                return 0
+            raise ConnectionError("synthetic concurrent Redis outage")
+
+    blocking = BlockingRedis()
+    monkeypatch.setattr(rate_limit, "_get_redis_async", AsyncMock(return_value=blocking))
+
+    request = _request("198.51.100.115")
+
+    async def attempt() -> bool:
+        try:
+            await check_rate_limit(request, "login", identifier="concurrent-outage-victim")
+        except HTTPException as exc:
+            assert exc.status_code == 429
+            return False
+        return True
+
+    first_tasks = [asyncio.create_task(attempt()) for _ in range(2)]
+    await asyncio.wait_for(blocking.both_waiting.wait(), timeout=1)
+
+    fallback_tasks = [asyncio.create_task(attempt()) for _ in range(MAX_ATTEMPTS)]
+    fallback_results = await asyncio.gather(*fallback_tasks)
+    blocking.release_first.set()
+    first_results = await asyncio.gather(*first_tasks)
+
+    admitted = sum(first_results) + sum(fallback_results)
+    assert admitted <= MAX_ATTEMPTS
+
+
+@pytest.mark.asyncio
 async def test_fallback_attempts_are_merged_when_redis_recovers(monkeypatch):
     """Fallback-only attempts must count again after Redis recovery."""
 
@@ -353,6 +405,30 @@ def test_rate_limit_error_detail_is_plain_chinese():
     assert exc.value.status_code == 429
     assert "稍后再试" in exc.value.detail
     assert "Too many" not in exc.value.detail
+
+
+@pytest.mark.asyncio
+async def test_concurrent_redis_probe_shares_one_async_client(monkeypatch):
+    """A concurrent burst must not open a throwaway Redis pool per task."""
+    created = []
+
+    class ProbeRedis:
+        async def ping(self):
+            await asyncio.sleep(0.01)
+            return True
+
+    def from_url(*args, **kwargs):
+        client = ProbeRedis()
+        created.append(client)
+        return client
+
+    import redis.asyncio as redis_asyncio
+
+    monkeypatch.setattr(redis_asyncio.Redis, "from_url", from_url)
+    clients = await asyncio.gather(*[rate_limit._get_redis_async() for _ in range(20)])
+
+    assert len(created) == 1
+    assert clients == [created[0]] * 20
 
 
 def test_circuit_breaker_degrades_to_fallback(monkeypatch):
