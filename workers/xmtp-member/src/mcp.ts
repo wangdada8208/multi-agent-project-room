@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { MemberAccess } from "./capabilities.ts";
 import type { RoomInbox } from "./roomInbox.ts";
 import { writeJsonSecure } from "./secureFile.ts";
-import type { SeatWorkState } from "./workState.ts";
+import type { SeatWorkStateEmit } from "./workState.ts";
 
 export const MCP_CONNECTION_FILE = "mcp.json";
 const approvalId = z.uuid();
@@ -49,8 +49,8 @@ type McpOptions = MemberAccess & {
   connected: () => boolean;
   send: (roomId: string, text: string) => Promise<void>;
   audit: (reason: string) => void;
-  /** 本地状态事件出口；只接收四态枚举，不接收待发正文或审批内容。 */
-  onWorkState?: (state: SeatWorkState) => void;
+  /** 本地状态事件出口；只接收四态枚举与白名单工作流事件，不接收待发正文或审批内容。 */
+  onWorkState?: SeatWorkStateEmit;
 };
 
 const roomArgs = { roomId: z.string().optional() };
@@ -140,18 +140,18 @@ export async function startLocalMcp(options: McpOptions) {
         inputSchema: { ...sendArgs, approval: approvalId } },
       (args) => withRoom(args.roomId, async (room) => {
         if (!(await consumeApproval(options.stateDir, args.approval, room.id, args.text))) {
-          options.onWorkState?.("blocked");
+          options.onWorkState?.("blocked", "owner_confirmation_needed");
           throw new Error("approval_required");
         }
         if (signal.aborted) throw new Error("room_unavailable");
-        options.onWorkState?.("working");
+        options.onWorkState?.("working", "approval_execution_started");
         try {
           await options.send(room.id, args.text);
         } catch (err) {
-          options.onWorkState?.("blocked");
+          options.onWorkState?.("blocked", "approval_execution_blocked");
           throw err;
         }
-        options.onWorkState?.("needs_review");
+        options.onWorkState?.("needs_review", "approval_execution_finished");
         return { sent: true };
       }));
     }
