@@ -20,20 +20,23 @@ from datetime import datetime, timezone
 from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.a2a.models import A2ATask
 from app.a2a.task_service import ACTIVE_STATUSES
 from app.activity.models import ActivityEvent
 from app.auth import redis_settings
+from app.core.tagged_union import tagged_select, union_column_types
 from app.core.text import normalize_visible_name
 from app.core.timestamps import as_utc
 from app.helper import service as helper_service
 from app.helper import work_state as work_state_store
 from app.helper.models import AgentSeat
+from app.models.room import Room
+from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import require_role
+from app.permissions.service import ensure_room_role
 
 logger = logging.getLogger(__name__)
 
@@ -790,47 +793,74 @@ def sort_workstreams(views: list[AssistantWorkstream]) -> list[AssistantWorkstre
     return sorted(views, key=key)
 
 
-async def _latest_active_tasks(db: AsyncSession, room_id: str, usernames: list[str]) -> dict[str, WorkstreamTaskRef]:
-    if not usernames:
-        return {}
-    rank = func.row_number().over(
-        partition_by=A2ATask.target_agent,
-        order_by=(A2ATask.created_at.desc(), A2ATask.id),
-    ).label("source_rank")
-    inner = select(
-        A2ATask.id.label("task_id"),
-        A2ATask.target_agent.label("target_agent"),
-        A2ATask.status.label("status"),
-        rank,
-    ).where(
-        A2ATask.room_id == room_id,
-        A2ATask.target_agent.in_(usernames),
-        A2ATask.status.in_(ACTIVE_STATUSES),
-    ).subquery()
-    rows = (await db.execute(select(inner).where(inner.c.source_rank == 1))).mappings().all()
-    return {
-        row["target_agent"]: WorkstreamTaskRef(id=row["task_id"], status=row["status"], title=None)
-        for row in rows
-    }
+_TASK_ACTIVITY_COLUMNS = union_column_types(
+    ("task_id", A2ATask.id.type),
+    ("target_agent", A2ATask.target_agent.type),
+    ("status", A2ATask.status.type),
+    ("actor_id", ActivityEvent.actor_id.type),
+    ("activity_created_at", ActivityEvent.created_at.type),
+)
 
 
-async def _latest_activity_times(db: AsyncSession, room_id: str, actor_ids: list[str]) -> dict[str, int]:
-    if not actor_ids:
-        return {}
-    rank = func.row_number().over(
-        partition_by=ActivityEvent.actor_id,
-        order_by=(ActivityEvent.created_at.desc(), ActivityEvent.id),
-    ).label("source_rank")
-    inner = select(
-        ActivityEvent.actor_id.label("actor_id"),
-        ActivityEvent.created_at.label("created_at"),
-        rank,
-    ).where(
-        ActivityEvent.room_id == room_id,
-        ActivityEvent.actor_id.in_(actor_ids),
-    ).subquery()
-    rows = (await db.execute(select(inner).where(inner.c.source_rank == 1))).mappings().all()
-    return {row["actor_id"]: _datetime_ns(row["created_at"]) for row in rows}
+async def _latest_tasks_and_activity_times(
+    db: AsyncSession,
+    room_id: str,
+    usernames: list[str],
+    actor_ids: list[str],
+) -> tuple[dict[str, WorkstreamTaskRef], dict[str, int]]:
+    """Read both per-actor tails in one constant-shape UNION query."""
+    branches = []
+    if usernames:
+        task_rank = func.row_number().over(
+            partition_by=A2ATask.target_agent,
+            order_by=(A2ATask.created_at.desc(), A2ATask.id),
+        ).label("source_rank")
+        ranked_tasks = select(
+            A2ATask.id.label("task_id"),
+            A2ATask.target_agent.label("target_agent"),
+            A2ATask.status.label("status"),
+            task_rank,
+        ).where(
+            A2ATask.room_id == room_id,
+            A2ATask.target_agent.in_(usernames),
+            A2ATask.status.in_(ACTIVE_STATUSES),
+        ).subquery("workstream_ranked_tasks")
+        branches.append(tagged_select(_TASK_ACTIVITY_COLUMNS, "task", {
+            "task_id": ranked_tasks.c.task_id,
+            "target_agent": ranked_tasks.c.target_agent,
+            "status": ranked_tasks.c.status,
+        }).select_from(ranked_tasks).where(ranked_tasks.c.source_rank == 1))
+
+    if actor_ids:
+        activity_rank = func.row_number().over(
+            partition_by=ActivityEvent.actor_id,
+            order_by=(ActivityEvent.created_at.desc(), ActivityEvent.id),
+        ).label("source_rank")
+        ranked_activity = select(
+            ActivityEvent.actor_id.label("actor_id"),
+            ActivityEvent.created_at.label("activity_created_at"),
+            activity_rank,
+        ).where(
+            ActivityEvent.room_id == room_id,
+            ActivityEvent.actor_id.in_(actor_ids),
+        ).subquery("workstream_ranked_activity")
+        branches.append(tagged_select(_TASK_ACTIVITY_COLUMNS, "activity", {
+            "actor_id": ranked_activity.c.actor_id,
+            "activity_created_at": ranked_activity.c.activity_created_at,
+        }).select_from(ranked_activity).where(ranked_activity.c.source_rank == 1))
+
+    if not branches:
+        return {}, {}
+    statement = branches[0] if len(branches) == 1 else union_all(*branches)
+    rows = (await db.execute(statement)).mappings().all()
+    task_refs: dict[str, WorkstreamTaskRef] = {}
+    activity_times: dict[str, int] = {}
+    for row in rows:
+        if row["section"] == "task":
+            task_refs[row["target_agent"]] = WorkstreamTaskRef(id=row["task_id"], status=row["status"], title=None)
+        elif row["section"] == "activity":
+            activity_times[row["actor_id"]] = _datetime_ns(row["activity_created_at"])
+    return task_refs, activity_times
 
 
 def _seat_actor_ids(seat: AgentSeat) -> list[str]:
@@ -841,25 +871,52 @@ def _seat_actor_ids(seat: AgentSeat) -> list[str]:
 
 async def list_room_workstreams(db: AsyncSession, user: User, room_id: str) -> WorkstreamFeed:
     """Aggregate one room in a constant number of SQL statements."""
-    await require_role(room_id, user, db, min_role="member")
-    seat_rows = (await db.execute(
-        select(AgentSeat, User.display_name, User.username)
-        .join(User, AgentSeat.agent_user_id == User.id)
-        .where(AgentSeat.room_id == room_id, AgentSeat.removed_at.is_(None))
+    access_rows = (await db.execute(
+        select(Room, RoomPermission, AgentSeat, User.display_name, User.username)
+        .select_from(Room)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == user.id,
+            ),
+        )
+        .outerjoin(
+            AgentSeat,
+            and_(
+                AgentSeat.room_id == Room.id,
+                AgentSeat.removed_at.is_(None),
+                Room.is_active == True,  # noqa: E712
+                RoomPermission.role.in_(("owner", "member")),
+            ),
+        )
+        .outerjoin(User, AgentSeat.agent_user_id == User.id)
+        .where(Room.id == room_id)
         .order_by(AgentSeat.created_at, AgentSeat.id)
     )).all()
-    seats = [(seat, display_name, username) for seat, display_name, username in seat_rows]
+    room = access_rows[0][0] if access_rows else None
+    permission = access_rows[0][1] if access_rows else None
+    ensure_room_role(room, permission, min_role="member")
+    seats = [
+        (seat, display_name, username)
+        for _room, _permission, seat, display_name, username in access_rows
+        if seat is not None
+    ]
     seat_ids = [seat.id for seat, _display, _username in seats]
 
     base_records = await helper_service.get_seat_work_states_batch([(room_id, seat_id) for seat_id in seat_ids])
     metadata_records = await read_workstream_metadata_batch(room_id, seat_ids)
-    task_refs = await _latest_active_tasks(db, room_id, [username for _seat, _display, username in seats])
     actor_ids = list(dict.fromkeys(
         actor_id
         for seat, _display, _username in seats
         for actor_id in _seat_actor_ids(seat)
     ))
-    activity_times = await _latest_activity_times(db, room_id, actor_ids)
+    task_refs, activity_times = await _latest_tasks_and_activity_times(
+        db,
+        room_id,
+        [username for _seat, _display, username in seats],
+        actor_ids,
+    )
 
     views: list[AssistantWorkstream] = []
     idle = work_state_store.SeatWorkStateRecord("idle", None)
