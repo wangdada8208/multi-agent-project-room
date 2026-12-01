@@ -1,3 +1,5 @@
+import "../ui/glisseCompat";
+import { Glass } from "glisse";
 import { ArrowRight, Bot, Clock3, MessagesSquare } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -33,6 +35,7 @@ export function HomeStatusStrip({ summary }: { summary: HomeStatusSummary }) {
 
   return (
     <section className="wb-home-status" aria-label="协作状态总览">
+      <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
       <Link
         to={attentionTo}
         className={`wb-home-status__metric wb-home-status__metric--link${summary.waitingCount ? " wb-home-status__metric--attention" : ""}`}

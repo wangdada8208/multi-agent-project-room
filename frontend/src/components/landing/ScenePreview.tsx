@@ -1,3 +1,5 @@
+import "../ui/glisseCompat";
+import { Glass } from "glisse";
 import { useState, type KeyboardEvent } from "react";
 import { ArrowUp, AtSign, Check, Lock, ShieldCheck } from "lucide-react";
 import heroPainting from "../../assets/paintings/hero-mist-valley.webp";
@@ -212,11 +214,12 @@ export function ScenePreview() {
         ))}
       </div>
 
-      <div className="lp-hero-stage" id="lp-scenario-panel" role="tabpanel" aria-labelledby={`lp-scenario-tab-${scenario}`}>
-        <img className="lp-hero-stage__painting" src={heroPainting} alt="" aria-hidden="true" />
+      <div className="lp-hero-stage" id="lp-scenario-panel" role="tabpanel" aria-labelledby={`lp-scenario-tab-${scenario}`} data-glisse-backdrop="">
+        <img className="lp-hero-stage__painting" src={heroPainting} alt="" aria-hidden="true" data-glisse-backdrop="" />
         <div className="lp-hero-stage__mist" aria-hidden="true" />
 
         <div className="lp-desktop-window lp-product-window">
+          <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
           <div className="lp-macbar">
             <TrafficLights />
             <span className="lp-macbar__title">Parlor Desktop · {content.label}</span>
@@ -309,6 +312,7 @@ export function ScenePreview() {
         </div>
 
         <div className="lp-desktop-window lp-cli-window" aria-label="Parlor 助手状态示意">
+          <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
           <div className="lp-macbar lp-macbar--terminal">
             <TrafficLights />
             <span className="lp-macbar__title">Parlor 助手状态</span>

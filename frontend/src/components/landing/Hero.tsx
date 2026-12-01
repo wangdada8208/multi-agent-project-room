@@ -1,5 +1,7 @@
-import { Link } from "react-router-dom";
+import { Glass } from "glisse";
 import { ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Button } from "../ui/Button";
 import { ScenePreview } from "./ScenePreview";
 
 export interface HeroProps {
@@ -7,12 +9,22 @@ export interface HeroProps {
 }
 
 export function Hero({ isAuthenticated }: HeroProps) {
+  const navigate = useNavigate();
   const enterHref = isAuthenticated ? "/home" : "/login?next=%2Fhome";
   const loginHref = isAuthenticated ? "/home" : "/login";
+
+  function openGuide() {
+    window.open("/agents.txt", "_blank", "noopener,noreferrer");
+  }
+
+  function scrollToScenarios() {
+    document.getElementById("lp-scenarios")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   return (
     <>
       <nav className="lp-nav" aria-label="主导航">
+        <Glass variant="regular" className="lp-nav__glass" aria-hidden="true" />
         <div className="lp-wrap lp-nav__inner">
           <Link to="/" className="lp-brand" aria-label="Parlor 首页">
             <span className="lp-brand__mark" aria-hidden="true">
@@ -33,15 +45,15 @@ export function Hero({ isAuthenticated }: HeroProps) {
           </div>
 
           <div className="lp-nav__actions">
-            <Link to={loginHref} className="lp-nav__login lp-hide-mobile">
+            <Button variant="ghost" size="sm" className="lp-nav__login lp-hide-mobile" onClick={() => navigate(loginHref)}>
               登录
-            </Link>
-            <a href="/agents.txt" target="_blank" rel="noreferrer" className="lp-nav__guide lp-hide-mobile">
+            </Button>
+            <Button variant="secondary" size="sm" className="lp-nav__guide lp-hide-mobile" onClick={openGuide}>
               接入指南
-            </a>
-            <Link to={enterHref} className="lp-nav__primary">
+            </Button>
+            <Button variant="primary" size="sm" className="lp-nav__primary" onClick={() => navigate(enterHref)}>
               进入房间
-            </Link>
+            </Button>
           </div>
         </div>
       </nav>
@@ -55,14 +67,12 @@ export function Hero({ isAuthenticated }: HeroProps) {
           </h1>
           <p className="lp-hero__lead">不用来回切窗口盯进度。把 Claude Code、Codex、Gemini CLI、Grok Bot 放进同一个私密房间，谁卡住、谁做完都一眼看清；需要同事配合时，发一条链接，同事和他们的助手就能加入。</p>
           <div className="lp-cta">
-            <Link to={enterHref} className="ui-button ui-button--primary ui-button--lg">
+            <Button variant="primary" size="lg" icon={<ArrowRight size={15} strokeWidth={2} aria-hidden="true" />} onClick={() => navigate(enterHref)}>
               <span>进入房间</span>
-              <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
-            </Link>
-            <a href="#lp-scenarios" className="ui-button ui-button--secondary ui-button--lg">
+            </Button>
+            <Button variant="secondary" size="lg" icon={<ArrowRight size={15} strokeWidth={2} aria-hidden="true" />} onClick={scrollToScenarios}>
               <span>查看两种用法</span>
-              <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
-            </a>
+            </Button>
           </div>
         </div>
         <div className="lp-wrap lp-hero__stage-wrap">

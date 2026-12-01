@@ -1,10 +1,11 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { AgentKinds } from "../components/landing/AgentKinds";
 import { Hero } from "../components/landing/Hero";
 import { SafetyGrid } from "../components/landing/SafetyGrid";
 import { TemplateGrid } from "../components/landing/TemplateGrid";
 import { BrandIcon, type BrandKey } from "../components/ui/BrandIcon";
+import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useAuthStore } from "../stores/authStore";
 import "../components/landing/Landing.css";
@@ -40,6 +41,7 @@ const ASSISTANT_ROLES = [
 export function LandingPage() {
   useDocumentTitle("Parlor");
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const navigate = useNavigate();
   const enterHref = isAuthenticated ? "/home" : "/login?next=%2Fhome";
 
   return (
@@ -91,10 +93,9 @@ export function LandingPage() {
             <h2>一个人先开工，团队随时加入。</h2>
             <p>先建好房间，接自己的助手；需要协作时，发链接就能拉同事和他们的助手。</p>
           </div>
-          <Link to={enterHref} className="ui-button ui-button--primary ui-button--lg">
+          <Button variant="primary" size="lg" icon={<ArrowRight size={15} strokeWidth={2} aria-hidden="true" />} onClick={() => navigate(enterHref)}>
             <span>进入房间</span>
-            <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
-          </Link>
+          </Button>
         </div>
       </section>
 

@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../stores/authStore";
 import { LandingPage } from "./LandingPage";
 
 const ENGINEERING_JARGON = /(?<![A-Za-z])(?:Hub|XMTP|MCP|Webhook|diff)(?![A-Za-z])/iu;
 const FORBIDDEN_VISIBLE_JARGON = /XMTP|MCP|Webhook|Hub API|scope|0x|vault|API Key|diff|payload|token|智能体|智能助手/iu;
+
+function LocationEcho() {
+  const loc = useLocation();
+  return <div data-testid="location">{`${loc.pathname}${loc.search}`}</div>;
+}
 
 async function textSource(path: string): Promise<string> {
   const nodeFsSpecifier = ["node", "fs"].join(":");
@@ -48,6 +53,7 @@ describe("LandingPage", () => {
       root.render(
         <MemoryRouter initialEntries={["/"]}>
           <LandingPage />
+          <LocationEcho />
         </MemoryRouter>,
       );
     });
@@ -204,8 +210,10 @@ describe("LandingPage", () => {
   it("links primary CTA to /login?next=%2Fhome when logged out and /home when logged in", () => {
     const first = mountLanding();
     try {
-      const heroCta = first.host.querySelector<HTMLAnchorElement>(".lp-hero .lp-cta a.ui-button--primary")!;
-      expect(heroCta.getAttribute("href")).toBe("/login?next=%2Fhome");
+      const heroCta = first.host.querySelector<HTMLButtonElement>(".lp-hero .lp-cta .ui-button--primary")!;
+      expect(heroCta).not.toBeNull();
+      act(() => heroCta.click());
+      expect(first.host.querySelector('[data-testid="location"]')?.textContent).toBe("/login?next=%2Fhome");
     } finally {
       first.unmount();
     }
@@ -216,8 +224,10 @@ describe("LandingPage", () => {
     );
     const second = mountLanding();
     try {
-      const heroCta = second.host.querySelector<HTMLAnchorElement>(".lp-hero .lp-cta a.ui-button--primary")!;
-      expect(heroCta.getAttribute("href")).toBe("/home");
+      const heroCta = second.host.querySelector<HTMLButtonElement>(".lp-hero .lp-cta .ui-button--primary")!;
+      expect(heroCta).not.toBeNull();
+      act(() => heroCta.click());
+      expect(second.host.querySelector('[data-testid="location"]')?.textContent).toBe("/home");
     } finally {
       second.unmount();
     }
