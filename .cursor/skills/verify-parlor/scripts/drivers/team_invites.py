@@ -195,7 +195,9 @@ return {x:r.left+r.width/2,y:r.top+r.height/2};
     wait(lambda: js("Boolean([...document.querySelectorAll('code')].find(x=>x.textContent.includes('/rooms/')&&x.textContent.includes('invite=')))"), "expanded full invite link")
     url = js("(()=>{const x=[...document.querySelectorAll('code')].map(x=>x.textContent).find(t=>t.includes('/rooms/')&&t.includes('invite=')); return x||''})()")
     copies = js("window.__parlorInviteCopies||[]")
-    copied_labels = js("(()=>{const toggle=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='收起完整链接'); const card=toggle?.parentElement; return card?[...card.querySelectorAll('button')].map(b=>b.textContent.trim()):[]})()")
+    labels_expr = "(()=>{const toggle=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='收起完整链接'); const card=toggle?.parentElement; return card?[...card.querySelectorAll('button')].map(b=>b.textContent.trim()):[]})()"
+    wait(lambda: "再次复制" in (js(labels_expr) or []), "copied invite button state", 10)
+    copied_labels = js(labels_expr)
     if not url or not copies or copies[-1] != url or "再次复制" not in copied_labels:
         raise RuntimeError("invite copy did not write the complete expanded link successfully")
     if not url.startswith(web + "/rooms/" + room_id + "?invite=") or len(url.split("invite=", 1)[1]) < 20:

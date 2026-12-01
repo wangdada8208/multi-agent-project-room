@@ -76,7 +76,7 @@ def viewport(width, height, mobile, scale):
 
 def start_bridge(invite_url, name):
     state = runtime / (name + "-matrix")
-    log = proof / "glisse-matrix-cloud-bridge.log"
+    log = proof / f"glisse-matrix-{name}-bridge.log"
     state.mkdir(parents=True, exist_ok=True)
     fh = log.open("w")
     cmd = ["node", "--experimental-strip-types", "workers/xmtp-member/src/cli.ts", "bridge",
@@ -181,7 +181,7 @@ const glass=[...document.querySelectorAll('.lg-glass')]
  .map((el,index)=>{
   const rect=el.getBoundingClientRect();
   const style=getComputedStyle(el);
-  return {index,selector:label(el),width:rect.width,height:rect.height,left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,rim:el.hasAttribute('data-rim'),drawn:el.getAttribute('data-drawn')||'',within:el.hasAttribute('data-within'),backdropFilter:style.backdropFilter||style.webkitBackdropFilter||'',background:style.backgroundColor,hasCanvas:Boolean(el.querySelector('canvas')),ariaHidden:el.getAttribute('aria-hidden')};
+  return {index,selector:label(el),width:rect.width,height:rect.height,left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,rim:el.hasAttribute('data-rim'),drawn:el.getAttribute('data-drawn')||'',within:el.hasAttribute('data-within'),backdropFilter:style.backdropFilter||style.webkitBackdropFilter||'',background:style.backgroundColor,hasCanvas:Boolean(el.querySelector('canvas')),ariaHidden:el.getAttribute('aria-hidden'),inert:Boolean(el.closest('[inert]'))};
  });
 const duplicateGlass=[];
 for(let i=0;i<glass.length;i+=1){
@@ -192,7 +192,7 @@ for(let i=0;i<glass.length;i+=1){
   const area=ox*oy;
   const smaller=Math.min(a.width*a.height,b.width*b.height);
   const sameGeometry=Math.abs(a.width-b.width)<2&&Math.abs(a.height-b.height)<2&&Math.abs(a.left-b.left)<2&&Math.abs(a.top-b.top)<2;
-  if(smaller>0&&area/smaller>0.82&&sameGeometry) duplicateGlass.push({a:a.selector,b:b.selector,overlapRatio:area/smaller,width:a.width,height:a.height,left:a.left,top:a.top});
+  if(smaller>0&&area/smaller>0.82&&sameGeometry&&!a.inert&&!b.inert) duplicateGlass.push({a:a.selector,b:b.selector,overlapRatio:area/smaller,width:a.width,height:a.height,left:a.left,top:a.top});
  }
 }
 const backdrops=[...document.querySelectorAll('[data-glisse-backdrop]')].filter(el=>visible(el)).map(el=>label(el));
@@ -354,9 +354,15 @@ try:
     room_id = room["id"]
     invite = api(f"/api/v1/rooms/{room_id}/invites", "POST", {"role": "member", "expires_hours": 72, "max_uses": 1, "requires_approval": True, "proposed_scopes": []}, token=token)["invite"]
     invite_url = f"{web}/rooms/{room_id}?invite={invite['token']}"
-    _proc, bridge_log = start_bridge(invite_url, "glisse-matrix")
+    _proc, bridge_log = start_bridge(invite_url, "glisse-matrix-first")
     wait_log(bridge_log, "等待房主审批", 100)
-    emit("fixture", "real account, encrypted room, and pending cloud approval created", room_id=room_id, username=username)
+    invite2 = api(f"/api/v1/rooms/{room_id}/invites", "POST", {"role": "member", "expires_hours": 72, "max_uses": 1, "requires_approval": True, "proposed_scopes": []}, token=token)["invite"]
+    invite2_url = f"{web}/rooms/{room_id}?invite={invite2['token']}"
+    _proc2, bridge2_log = start_bridge(invite2_url, "glisse-matrix-second")
+    wait_log(bridge2_log, "等待房主审批", 100)
+    pending_rows = api(f"/api/v1/rooms/{room_id}/redemptions?status=pending", token=token)["redemptions"]
+    first_redemption = next(row for row in pending_rows if row.get("token") == invite["token"])
+    emit("fixture", "real account, encrypted room, and two pending cloud approvals created", room_id=room_id, username=username)
 
     tab = new_tab(web + "/")
     activate_tab(tab)
@@ -425,6 +431,8 @@ window.addEventListener('unhandledrejection',event=>waveError('unhandledrejectio
                     measurement["apiPaths"] = entryBudget["paths"]
                     measurement["networkBudgetScope"] = "initial room-entry critical path; later XMTP group-sync traffic is recorded separately"
                 measurement["route"] = route
+                if route == "home":
+                    measurement["homeState"] = "pending-attention" if width == 1440 else "attention-clear"
                 measurement["viewport"] = width
                 measurement["viewportLabel"] = vp
                 measurement["requestedTheme"] = theme
@@ -441,6 +449,9 @@ window.addEventListener('unhandledrejection',event=>waveError('unhandledrejectio
                 (out / f"cell-{slug}-{vp}-{theme}.json").write_text(json.dumps(measurement, ensure_ascii=False, indent=2) + "\n")
                 measurements.append(measurement)
                 emit("matrix-cell", "measured", route=route, viewport=width, theme=theme, problems=measurement["problems"], minContrast=round(measurement["minContrast"] or 0, 2), small=measurement["smallControlCount"], consoleErrors=measurement["consoleErrorCount"])
+                if route == "home" and width == 1440 and theme == "light":
+                    api(f"/api/v1/rooms/{room_id}/redemptions/{first_redemption['id']}/approve", "POST", {}, token=token)
+                    emit("home-state-transition", "first cloud approval approved; later home cells measure the cleared attention state")
 
     summary = {
         "suite": "wave39g5-glisse-fullsite-matrix",
@@ -457,6 +468,22 @@ window.addEventListener('unhandledrejection',event=>waveError('unhandledrejectio
         "lockedWasmRequests": locked["wasmRequestCount"],
         "roomId": room_id,
         "username": username,
+        "stateMapping": {
+            "cellCountExactly": 36,
+            "home": {
+                "pending-attention": ["home-1440-dark", "home-1440-light"],
+                "attention-clear": ["home-768-dark", "home-768-light", "home-390-dark", "home-390-light"],
+            },
+            "approvals": "all six approvals cells keep the second real pending cloud-assistant request",
+            "room": {
+                "locked": "locked-room-measurement.json plus room-locked-1440-dark.jpg before passphrase focus",
+                "unlockedComposer2": "all six room primary cells",
+                "level1ActionSurface": "all six room primary cells",
+                "oneHandCommandDeck": "room-390-dark and room-390-light primary cells",
+                "inspectorSeam": "room-1440-dark plus room-inspector-1440-dark.jpg",
+            },
+            "duplicateGlassMeaning": "inert aria-hidden Glisse understudy copies are internal refraction layers and are excluded; duplicateGlass counts only non-inert unintended overlapping glass",
+        },
         "measurements": measurements,
     }
     (out / "measurements.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
