@@ -120,3 +120,14 @@
 @media (prefers-reduced-motion: reduce) {
   .helper-intro *, .helper-intro *::before, .helper-intro *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 1ms !important; }
 }
+
+.helper-intro__card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+}
+
+.helper-intro__card > :not(.agent-glass-backdrop) {
+  position: relative;
+  z-index: 1;
+}

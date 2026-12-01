@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Client } from "@xmtp/browser-sdk";
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock, XCircle } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
+import { AgentGlassBackdrop } from "../components/agents/GlassBackdrop";
 import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { apiFetch, bindXmtpGroup } from "../lib/api";
@@ -115,6 +116,7 @@ export function SetupPage() {
 
         {roomQuery.isError && (
           <div className="wb-setup-card" role="alert">
+            <AgentGlassBackdrop />
             <h1>无法打开此房间</h1>
             <p>房间不存在或你没有访问权限。</p>
             <div className="wb-setup-actions">
@@ -127,6 +129,7 @@ export function SetupPage() {
 
         {room && (
           <section className="wb-setup-card">
+            <AgentGlassBackdrop />
             <h1>
               <Lock size={20} strokeWidth={1.9} aria-hidden="true" />
               <span>{room.xmtp_group_id ? "加密对话已启用" : "启用端到端加密对话"}</span>

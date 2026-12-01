@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Laptop, Plus } from "lucide-react";
 import { useState } from "react";
+import { Select } from "glisse";
 import { Link } from "react-router-dom";
 import { useLocalAgents } from "../../hooks/agents/useLocalAgents";
 import { AGENT_PRESETS } from "../../lib/agentPresets";
@@ -8,6 +9,7 @@ import { CopyButton } from "../CopyButton";
 import { HelperLink } from "../HelperLink";
 import { XmtpUnlock } from "../XmtpUnlock";
 import { Button } from "../ui/Button";
+import "../ui/glisseCompat";
 import { ConfirmInline } from "../ui/ConfirmInline";
 import { Tag } from "../ui/Tag";
 import { HelperStatusStrip } from "./HelperStatusStrip";
@@ -63,9 +65,13 @@ export function LocalAgentSectionView({ roomId, hubOrigin, onManage, local }: Lo
     </div>}
     {paired?.hub_origin && paired.hub_origin !== hubOrigin && <p className="wb-error" role="alert">本机助手当前配对的服务器为 {paired.hub_origin}，与当前站点不一致。</p>}
     {local.helpers.length > 1 && <label className="wb-target">执行任务的电脑
-      <select value={local.helperPick} onChange={(event) => local.setHelperPick(event.target.value)}>
-        {local.helpers.map((helper) => <option key={helper.id} value={helper.id}>{helper.device_name}</option>)}
-      </select>
+      <Select
+        size="lg"
+        value={local.helperPick}
+        onValueChange={local.setHelperPick}
+        aria-label="选择执行任务的电脑"
+        items={local.helpers.map((helper) => ({ value: helper.id, label: helper.device_name || helper.id }))}
+      />
     </label>}
     {local.pendingJoin && <section className="wb-local-detail">
       <XmtpUnlock onUnlock={local.unlockForJoin} />
