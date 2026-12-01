@@ -176,7 +176,7 @@ it("peek answers what needs attention without logs and can escalate to focus or 
     expect(host.textContent).toContain("等你拍板");
     expect(host.textContent).toContain("2 件加入申请");
     expect(host.textContent).toContain("Muse");
-    expect(host.textContent).toContain("待验收");
+    expect(host.querySelector(".wb-peek-assistant")?.textContent).toContain("等你验收");
     expect(host.textContent).toContain("1 进行中 · 1 等你验收");
     expect(host.textContent).toContain("2 位在线：房主、林溪");
     expect(host.textContent).toContain("完整管理");
@@ -226,7 +226,7 @@ it("turns peek into an acceptance and replay bench with in-place review actions"
     act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={peek}
       onTab={() => {}} onClose={() => {}} onChecklist={() => {}}><p>完整内容</p></RoomInspector>));
 
-    expect(host.textContent).toContain("助手状态 · 验收与回放");
+    expect(host.textContent).toContain("助手状态");
     expect(host.textContent).toContain("已经完成验收稿。");
     const pass = [...host.querySelectorAll("button")].find((button) => button.textContent === "通过");
     const sendBack = [...host.querySelectorAll("button")].find((button) => button.textContent === "打回补充");

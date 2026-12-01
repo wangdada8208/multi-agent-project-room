@@ -51,7 +51,7 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs }: {
               <span className="wb-assistant-workstream__mark" aria-hidden="true" />
               <strong className="wb-assistant-workstream__name">{view.seatName}</strong>
               <span className="wb-assistant-workstream__state">{view.stateLabel}</span>
-              <span className="wb-assistant-workstream__phase">{view.phaseLabel}</span>
+              {view.phaseLabel !== view.stateLabel && <span className="wb-assistant-workstream__phase">{view.phaseLabel}</span>}
               <span className="wb-assistant-workstream__time">{view.relativeUpdatedAt}</span>
             </span>
             <span className="wb-assistant-workstream__action">正在做：{view.currentActionText}</span>

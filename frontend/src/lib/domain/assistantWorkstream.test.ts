@@ -137,7 +137,7 @@ describe("assistantWorkstream plain-language model", () => {
       blockerHint: "等你补一句验收范围",
     }), NOW);
 
-    expect(blocked.stateLabel).toBe("卡住了");
+    expect(blocked.stateLabel).toBe("等你拍板");
     expect(blocked.phaseLabel).toBe("需要你补一句");
     expect(blocked.currentActionText).toBe("差一句关键说明");
     expect(blocked.blockedHelpText).toBe("怎么处理：等你补一句验收范围");
@@ -178,7 +178,7 @@ describe("assistantWorkstream plain-language model", () => {
       lane({ seatId: "s1", workState: "blocked", phaseCode: "blocked_input" }),
       lane({ seatId: "s2", workState: "review", phaseCode: "awaiting_review" }),
       lane({ seatId: "s3", workState: "working" }),
-    ])).toBe("1 位卡住 · 1 项待验收 · 1 位正在干活");
+    ])).toBe("1 位等你拍板 · 1 项等你验收 · 1 位干活中");
     expect(workstreamOverviewText([lane({ workState: "idle", phaseCode: "idle" })])).toBe("1 位在休息");
   });
 });

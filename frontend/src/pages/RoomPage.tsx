@@ -33,6 +33,7 @@ import {
   activeAssistantStatusRows,
   checklistSummaryFrom,
   inspectorStatusText,
+  latestAssistantActivities,
   mergeMessagesByCreatedAt,
   streamItemsWithDecisions,
   type InspectorLevel,
@@ -351,6 +352,8 @@ export function RoomPage() {
     ...(syncingRequest ? { syncingRequest } : {}),
   });
   const assistantRows = activeAssistantStatusRows(seats, workStates.states);
+  const assistantActivities = latestAssistantActivities(renderedMessages);
+  const assistantActivityLocked = isEncrypted && workspace.session.kind !== "ready";
   const checklistSummary = checklist.state === "ready" ? checklistSummaryFrom(checklist.items) : null;
   const onlineMembers = [...new Set(workspace.participants
     .filter((participant) => participant.sender_type === "human")
@@ -419,7 +422,7 @@ export function RoomPage() {
     <RoomShell roomId={roomId} pendingCount={pending.length} mobileDeck={<MobileCommandDeck action={mobileCommand} />}
       header={<div className="wb-room-head-wrap">
         <RoomHeader name={room?.name ?? "加载中…"} template={workspace.template}
-          encryption={encryption ? { ...encryption, humans: humans.length, agents: agents.length } : undefined}
+          encryption={encryption}
           avatars={avatars} pending={pending.length} inspector={showInspector} searchOpen={search.showSearch} notifications={workspace.notifEnabled}
           onSearch={() => search.showSearch ? search.closeSearch() : search.setShowSearch(true)}
           onNotify={() => void workspace.toggleNotifications().catch(() => toast("无法更新通知设置。", "danger"))}
@@ -481,7 +484,8 @@ export function RoomPage() {
           seats={seats} localSeats={workspace.localSeats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}
           online={new Set(workspace.participants.map((participant) => participant.sender_id))} onInvite={() => openFocus("invite")}
           seatWorkStates={workStates.bySeatId} updatingWorkSeatId={workStates.updatingSeatId} workStateError={workStates.updateError}
-          onMarkWorkIdle={(seatId) => void workStates.markSeatIdle(seatId)} onPrefill={onPrefill} />}
+          onMarkWorkIdle={(seatId) => void workStates.markSeatIdle(seatId)} onPrefill={onPrefill}
+          assistantActivities={assistantActivities} activityLocked={assistantActivityLocked} />}
         {tab === "invite" && <InviteTab permissions={permissions} />}
         {tab === "rules" && <RulesTab permissions={permissions} encryption={encryption} onLeave={() => navigate("/home")}
           onDelete={() => deleteRoom.mutate()} deleting={deleteRoom.isPending} error={deleteRoom.error?.message ?? ""} />}
