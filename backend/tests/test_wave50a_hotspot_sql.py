@@ -14,9 +14,8 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import event
+from sqlalchemy import Engine, event
 
-from conftest import engine as test_engine
 from app.a2a.models import A2ATask, TaskEvent
 from app.activity.models import ActivityCheckpoint, ActivityEvent
 from app.approval.models import Approval
@@ -35,11 +34,11 @@ def capture_sql():
     def capture(conn, cursor, statement, parameters, context, executemany):
         statements.append(statement)
 
-    event.listen(test_engine.sync_engine, "before_cursor_execute", capture)
+    event.listen(Engine, "before_cursor_execute", capture)
     try:
         yield statements
     finally:
-        event.remove(test_engine.sync_engine, "before_cursor_execute", capture)
+        event.remove(Engine, "before_cursor_execute", capture)
 
 
 def _headers(user: User) -> dict[str, str]:
