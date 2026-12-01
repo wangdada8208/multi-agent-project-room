@@ -1,7 +1,7 @@
 import "../ui/glisseCompat";
 import { Glass } from "glisse";
 import { useState } from "react";
-import { ArrowRight, Check, Lock, Pause, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Check, ClipboardCheck, GitCompareArrows, Lock, Pause, ShieldCheck, X } from "lucide-react";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 
@@ -26,6 +26,27 @@ function SafetyVisual() {
             {approved ? <Check size={17} strokeWidth={2.2} aria-label="已批准" /> : (
               <Button size="sm" variant="primary" onClick={() => setApproved(true)}>批准入房</Button>
             )}
+          </div>
+          <div className="lp-review-card">
+            <div className="lp-review-card__head">
+              <GitCompareArrows size={14} strokeWidth={1.9} aria-hidden="true" />
+              <strong>登录修复改动</strong>
+              <span>前后对照</span>
+            </div>
+            <div className="lp-review-card__compare" aria-hidden="true">
+              <div>
+                <small>改前</small>
+                <span>失败就重试</span>
+              </div>
+              <div>
+                <small>改后</small>
+                <span>先记下再处理</span>
+              </div>
+            </div>
+            <div className="lp-review-card__foot">
+              <ClipboardCheck size={13} strokeWidth={2} aria-hidden="true" />
+              已放入核对清单
+            </div>
           </div>
           {[
             [ShieldCheck, "端到端加密", "平台看不到聊天内容"],
@@ -56,7 +77,8 @@ export function SafetyGrid() {
           <div className="lp-feature__copy">
             <h2>谁能进房，你说了算</h2>
             <p>人和助手都要先申请，房主同意后才能进房。</p>
-            <p>暂停、恢复、移除都很直接。聊天只在成员设备上解密，服务器看不到正文。</p>
+            <p>聊天只在成员设备上解开，服务器看不到正文。</p>
+            <p>文件也只在浏览器里解开。服务器看不到附件正文，也看不到清单内容。</p>
             <a href="/agents.txt" target="_blank" rel="noreferrer">
               查看安全说明 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
             </a>

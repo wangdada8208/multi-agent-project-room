@@ -69,15 +69,19 @@ describe("LandingPage", () => {
   it("renders hero, both Agent kinds, safety grid, templates, and keeps agents.txt in footer", () => {
     const { host, unmount } = mountLanding();
     try {
-      expect(host.textContent).toContain("一个人把多个助手放进加密房间干活，");
-      expect(host.textContent).toContain("随时一键拉同事进房。");
-      expect(host.textContent).toContain("不用来回切窗口盯进度");
-      expect(host.textContent).toContain("谁卡住、谁做完都一眼看清");
-      expect(host.textContent).toContain("谁在做、谁等你批准、谁已经完成");
-      expect(host.textContent).toContain("单人工作台");
-      expect(host.textContent).toContain("团队项目房");
-      expect(host.textContent).toContain("离开电脑，也能指挥云端助手");
-      expect(host.textContent).toContain("电脑端助手在你的电脑上运行");
+      expect(host.textContent).toContain("5 个窗口来回切，");
+      expect(host.textContent).toContain("不如一个房间看清。");
+      expect(host.textContent).toContain("不用逐个窗口问进度");
+      expect(host.textContent).toContain("谁在做、谁卡住、谁改完等你验收");
+      expect(host.textContent).toContain("发一条链接，同事和他们的助手也能加入");
+      expect(host.textContent).toContain("不再逐个窗口问进度");
+      expect(host.textContent).toContain("人多了也知道谁卡住");
+      expect(host.textContent).toContain("1 位在做 · 1 位卡住 · 1 位等你验收");
+      expect(host.textContent).toContain("代码前后对照已发来");
+      expect(host.textContent).toContain("电脑里装好的助手，点一下就能进房");
+      expect(host.textContent).toContain("已经装好的 Claude Code、Codex、Gemini CLI 和 Devin");
+      expect(host.textContent).toContain("改动按左右两栏对照");
+      expect(host.textContent).toContain("一键放进核对清单");
       expect(host.textContent).toContain("谁能进房，你说了算");
       expect(host.textContent).toContain("常用场景模板");
       expect(host.textContent).not.toContain("1 分钟开干");
@@ -88,19 +92,27 @@ describe("LandingPage", () => {
       expect(ecosystem.textContent).toContain("Codex");
       expect(ecosystem.textContent).toContain("Gemini CLI");
       expect(ecosystem.textContent).toContain("Grok Bot");
+      expect(ecosystem.textContent).toContain("Devin");
 
-      expect(host.textContent).toContain("助手越多，越要先把岗位说清楚。");
+      expect(host.textContent).toContain("先给助手一张岗位名片。");
       const roleCards = [...host.querySelectorAll(".lp-role-card")];
-      expect(roleCards).toHaveLength(3);
-      expect(roleCards[0]?.textContent).toContain("代码助手");
-      expect(roleCards[0]?.textContent).toContain("Claude Code · Codex");
-      expect(roleCards[0]?.textContent).toContain("修缺陷、补测试、跑回归");
-      expect(roleCards[1]?.textContent).toContain("设计与审阅助手");
-      expect(roleCards[1]?.textContent).toContain("Gemini CLI");
-      expect(roleCards[1]?.textContent).toContain("看界面、审方案、找遗漏");
-      expect(roleCards[2]?.textContent).toContain("调研与文案助手");
-      expect(roleCards[2]?.textContent).toContain("Grok Bot");
-      expect(roleCards[2]?.textContent).toContain("查资料、理结论、写初稿");
+      expect(roleCards).toHaveLength(4);
+      expect(roleCards[0]?.textContent).toContain("前端 / 后端开发");
+      expect(roleCards[0]?.textContent).toContain("常派给 Claude Code");
+      expect(roleCards[0]?.textContent).toContain("写页面、改后台功能、修缺陷、补检查");
+      expect(roleCards[0]?.textContent).toContain("改完交代码前后对照");
+      expect(roleCards[1]?.textContent).toContain("代码复查");
+      expect(roleCards[1]?.textContent).toContain("常派给 Codex");
+      expect(roleCards[1]?.textContent).toContain("看改动有没有漏、有没有风险");
+      expect(roleCards[1]?.textContent).toContain("把问题和建议写成清单");
+      expect(roleCards[2]?.textContent).toContain("测试验收");
+      expect(roleCards[2]?.textContent).toContain("常派给 Gemini CLI");
+      expect(roleCards[2]?.textContent).toContain("跑检查、看截图、核对验收标准");
+      expect(roleCards[2]?.textContent).toContain("通过、失败、待你确认，逐条写清");
+      expect(roleCards[3]?.textContent).toContain("资料整理");
+      expect(roleCards[3]?.textContent).toContain("常派给 Grok Bot");
+      expect(roleCards[3]?.textContent).toContain("查资料、比方案、整理结论");
+      expect(roleCards[3]?.textContent).toContain("来源、能确定和不能确定的地方分开写");
 
       const hero = host.querySelector(".lp-hero")!;
       expect(hero.querySelector('a[href="/agents.txt"]')).toBeNull();
@@ -119,7 +131,7 @@ describe("LandingPage", () => {
       expect(host.textContent).not.toContain("输入指令，按 Enter 继续");
       expect(host.textContent).not.toContain("Parlor CLI");
       expect(host.textContent).not.toMatch(FORBIDDEN_VISIBLE_JARGON);
-      expect(host.textContent).toContain("助手已连接房间");
+      expect(host.textContent).toContain("这台电脑上有 4 个助手");
       expect(host.textContent).toContain("Grok Bot 已连接云端");
       const lazyImages = [...host.querySelectorAll<HTMLImageElement>(".lp-feature-art > img")];
       expect(lazyImages).toHaveLength(2);

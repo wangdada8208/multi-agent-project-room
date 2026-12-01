@@ -174,10 +174,21 @@ describe("LandingPage mobile overflow", () => {
                   background: style.backgroundColor,
                 };
               });
+            const touchTargets = [...document.querySelectorAll('.lp a, .lp button')]
+              .filter((element) => element.checkVisibility())
+              .map((element) => {
+                const rect = element.getBoundingClientRect();
+                return {
+                  text: element.textContent.replace(/\s+/g, ' ').trim().slice(0, 48),
+                  height: rect.height,
+                  width: rect.width,
+                };
+              });
             return {
               pageLuminance: luminance(pageBg),
               productLuminance: luminance(productBg),
               buttons,
+              touchTargets,
             };
           };
           const darkAttribute = measure();
@@ -204,6 +215,10 @@ describe("LandingPage mobile overflow", () => {
         for (const button of mode.buttons) {
           expect(button.ratio, `${button.text} contrast ${button.color} on ${button.background}`).toBeGreaterThanOrEqual(4.5);
         }
+      }
+      expect(result.darkAttribute.touchTargets.length).toBeGreaterThanOrEqual(12);
+      for (const target of result.darkAttribute.touchTargets) {
+        expect(target.height, `${target.text} touch height`).toBeGreaterThanOrEqual(44);
       }
     } finally {
       if (cdp) {
