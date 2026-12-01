@@ -39,17 +39,6 @@ export async function loadPolicy(file: string): Promise<Policy> {
   return normalizePolicy(JSON.parse(await readFile(file, "utf8")));
 }
 
-export function checkRequest(
-  policy: Policy,
-  sender: string,
-  request: { scope: string; constraints?: any }
-): { ok: true } | { ok: false; reason: "out_of_scope" } {
-  const denied = { ok: false as const, reason: "out_of_scope" as const };
-  const allowed = policy.allow[sender.toLowerCase()] ?? [];
-  if (!allowed.includes(normalizeScope(request.scope))) return denied;
-  return checkScopeConstraints(policy, request);
-}
-
 /** scope 可服务性与约束合法性——谁批的不管（规则引擎的事），只管「这个请求本身成不成立」。 */
 export function checkScopeConstraints(
   policy: Policy,

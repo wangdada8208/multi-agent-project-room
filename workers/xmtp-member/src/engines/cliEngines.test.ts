@@ -7,7 +7,6 @@ import {
   buildDarwinSeatbeltProfile,
   cliAgentEngine,
   codexEngine,
-  createCodexEngine,
   DARWIN_SANDBOX_EXEC,
   escapeSbplString,
   geminiCliEngine,
@@ -148,7 +147,7 @@ test("codexEngine on darwin verifies /usr/bin/sandbox-exec and invokes Seatbelt 
     let checkedPath = "";
     let seenRun: CliRun | null = null;
 
-    const engine = createCodexEngine(
+    const engine = codexEngine(
       {
         kind: "codex",
         binaryPath: "/opt/homebrew/bin/codex",

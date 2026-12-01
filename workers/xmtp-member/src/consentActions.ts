@@ -2,13 +2,10 @@ import { randomUUID } from "node:crypto";
 import { freeBusy, type CalendarEvent } from "./calendar.ts";
 import { findConnector } from "./connectors/registry.ts";
 import type { ActionReceipt, Connector } from "./connectors/types.ts";
-import { consentTtl, DATA_CONSENT_TTL_MS, type ConsentQueue, type PendingConsent } from "./consentQueue.ts";
+import { consentTtl, type ConsentQueue, type PendingConsent } from "./consentQueue.ts";
 import { decodeEnvelope, encodeEnvelope, type Grant } from "./envelope.ts";
 import { buildGrant, GRANT_TTL_MS, hashPayload, signActionResult, signGrant } from "./grant.ts";
 import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
-
-export const CONSENT_TTL_MS = DATA_CONSENT_TTL_MS;
-export { consentTtl };
 
 /** 回执重发上限——超过后保留 awaiting_receipt 由人工处理，不再每轮硬发。 */
 export const MAX_RECEIPT_RESENDS = 10;

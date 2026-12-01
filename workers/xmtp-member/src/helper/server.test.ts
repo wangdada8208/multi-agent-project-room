@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
+import type { AssistantDiscoveryReport } from "./discoverAssistants.ts";
 import { HubError, type HubClient } from "./hubClient.ts";
 import { HELPER_PAGE_HTML } from "./pageHtml.ts";
 import { createSeatStore, createSeatSupervisor, SEAT_PORT_BASE, type SeatStore, type SeatSupervisor } from "./seats.ts";
@@ -501,6 +502,150 @@ test("helper server：GET /api/discover 是 owner-read，返回固定 schema 且
         headers: { Origin: "https://evil.example" },
       });
       assert.equal(evil.status, 403);
+    });
+  });
+});
+
+function discoveryReportAt(checkedAt: string): AssistantDiscoveryReport {
+  return {
+    assistants: [
+      {
+        id: "claude",
+        displayName: "Claude Code",
+        installed: true,
+        status: "ready",
+        statusLabel: "已安装，可直接接入",
+        version: "1.2.3",
+      },
+    ],
+    checkedAt,
+  };
+}
+
+test("helper server：/api/discover 3 秒内命中缓存，过期后重新探测", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    const realNow = Date.now;
+    let nowMs = 1_000_000;
+    Date.now = () => nowMs;
+    try {
+      let probes = 0;
+      const deps: HelperServerDeps = {
+        ...fakeDeps(store, sup.supervisor, fakeHub()),
+        discoverAssistants: async () => {
+          probes += 1;
+          return discoveryReportAt(new Date(1_700_000_000_000 + probes * 1000).toISOString());
+        },
+      };
+      await withServer(deps, async (port) => {
+        const first = await rawRequest(port, { path: "/api/discover" });
+        const second = await rawRequest(port, { path: "/api/discover" });
+        assert.equal(first.status, 200);
+        assert.equal(second.status, 200);
+        assert.equal(probes, 1);
+        assert.equal(second.body.checkedAt, first.body.checkedAt);
+
+        nowMs += 2999;
+        const stillCached = await rawRequest(port, { path: "/api/discover" });
+        assert.equal(stillCached.status, 200);
+        assert.equal(probes, 1);
+        assert.equal(stillCached.body.checkedAt, first.body.checkedAt);
+
+        nowMs += 1;
+        const expired = await rawRequest(port, { path: "/api/discover" });
+        assert.equal(expired.status, 200);
+        assert.equal(probes, 2);
+        assert.notEqual(expired.body.checkedAt, first.body.checkedAt);
+      });
+    } finally {
+      Date.now = realNow;
+    }
+  });
+});
+
+test("helper server：并发 /api/discover 复用同一个在途探测", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    let probes = 0;
+    const deps: HelperServerDeps = {
+      ...fakeDeps(store, sup.supervisor, fakeHub()),
+      discoverAssistants: () => {
+        probes += 1;
+        return new Promise<AssistantDiscoveryReport>((resolve) => {
+          setTimeout(() => resolve(discoveryReportAt("2026-12-02T00:00:00.000Z")), 50);
+        });
+      },
+    };
+    await withServer(deps, async (port) => {
+      const pending = Promise.all(Array.from({ length: 5 }, () => rawRequest(port, { path: "/api/discover" })));
+      const responses = await pending;
+      assert.deepEqual(responses.map((res) => res.status), [200, 200, 200, 200, 200]);
+      assert.equal(probes, 1);
+      assert.deepEqual(
+        responses.map((res) => res.body.checkedAt),
+        Array(5).fill("2026-12-02T00:00:00.000Z")
+      );
+    });
+  });
+});
+
+test("helper server：/api/discover fresh 与 refresh 强刷并更新缓存", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    let probes = 0;
+    const deps: HelperServerDeps = {
+      ...fakeDeps(store, sup.supervisor, fakeHub()),
+      discoverAssistants: async () => {
+        probes += 1;
+        return discoveryReportAt(new Date(1_700_000_000_000 + probes * 1000).toISOString());
+      },
+    };
+    await withServer(deps, async (port) => {
+      const first = await rawRequest(port, { path: "/api/discover" });
+      const cached = await rawRequest(port, { path: "/api/discover" });
+      const fresh = await rawRequest(port, { path: "/api/discover?fresh=1" });
+      const afterFreshCached = await rawRequest(port, { path: "/api/discover" });
+      const refresh = await rawRequest(port, { path: "/api/discover?refresh=1" });
+      const afterRefreshCached = await rawRequest(port, { path: "/api/discover" });
+
+      assert.equal(first.status, 200);
+      assert.equal(cached.body.checkedAt, first.body.checkedAt);
+      assert.equal(fresh.status, 200);
+      assert.notEqual(fresh.body.checkedAt, first.body.checkedAt);
+      assert.equal(afterFreshCached.body.checkedAt, fresh.body.checkedAt);
+      assert.equal(refresh.status, 200);
+      assert.notEqual(refresh.body.checkedAt, fresh.body.checkedAt);
+      assert.equal(afterRefreshCached.body.checkedAt, refresh.body.checkedAt);
+      assert.equal(probes, 3);
+    });
+  });
+});
+
+test("helper server：/api/discover 探测失败不写缓存，下一次会重试", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    let probes = 0;
+    const deps: HelperServerDeps = {
+      ...fakeDeps(store, sup.supervisor, fakeHub()),
+      discoverAssistants: async () => {
+        probes += 1;
+        if (probes === 1) throw new Error("probe failed");
+        return discoveryReportAt("2026-12-02T00:00:00.000Z");
+      },
+    };
+    await withServer(deps, async (port) => {
+      const failed = await rawRequest(port, { path: "/api/discover" });
+      const retried = await rawRequest(port, { path: "/api/discover" });
+      const cached = await rawRequest(port, { path: "/api/discover" });
+      assert.equal(failed.status, 500);
+      assert.deepEqual(failed.body, { ok: false, reason: "discover_failed" });
+      assert.equal(retried.status, 200);
+      assert.equal(cached.status, 200);
+      assert.equal(probes, 2);
     });
   });
 });

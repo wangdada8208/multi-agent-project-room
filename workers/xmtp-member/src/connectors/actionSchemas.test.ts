@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasActionSchema, validateActionParams } from "./actionSchemas.ts";
+import { validateActionParams } from "./actionSchemas.ts";
 
 const VALID = {
   to: ["boss@example.com"],
@@ -29,8 +29,6 @@ test("action name is normalized before schema lookup", () => {
 test("actions without a registered schema are refused (fail closed)", () => {
   const res = validateActionParams("calendar.read", VALID);
   assert.equal(res.ok, false);
-  assert.equal(hasActionSchema("calendar.read"), false);
-  assert.equal(hasActionSchema("gmail.send"), true);
 });
 
 test("unknown keys are rejected (whitelist, no pass-through)", () => {
