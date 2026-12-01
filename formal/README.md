@@ -1,6 +1,6 @@
 # Parlor formal invariant suite
 
-This directory contains executable finite-state models for four high-risk implicit invariant areas in Parlor.  The suite is dependency-free Python: it uses breadth-first explicit-state search so every safety violation reported is a shortest counterexample in the modeled transition system.
+This directory contains executable finite-state models for high-risk implicit invariant areas in Parlor.  The suite is dependency-free Python: it uses breadth-first explicit-state search so every safety violation reported is a shortest counterexample in the modeled transition system.
 
 ## Run
 
@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 72 exact source anchors before the models run.  If a covered implementation changes shape, the suite reports missing anchors.  Treat that as a possible modeling error or stale proof, not as a product bug, until the model is resynchronized.
+`formal/source_anchors.py` checks 106 exact source anchors before the models run.  If a covered implementation changes shape, the suite reports missing anchors.  Treat that as a possible modeling error or stale proof, not as a product bug, until the model is resynchronized.
 
 ## Models and finite bounds
 
@@ -34,16 +34,20 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 | attention queue isolation | `model5_attention_queue.py` | one room, one requester in each owner/member/viewer/non-member role, one item of each attention category |
 | tactile lock / encrypted checklist | `model6_tactile_lock_checklist.py` | one badge lock episode with full/reduced motion and one unmount/remount cycle; one checklist item and write surface |
 | work-state lane ordering | `model7_work_state_lane.py` | one seat lane, one old working report as slow in-flight or backoff retry, one newer explicit idle, at most five POSTs |
+| workstream heartbeat aggregation / privacy / display | `model8_workstream_heartbeat.py` | one seat lane, two heartbeat fingerprints, at most four sequence values, one exact retry, network reordering, same-phase and TTL boundaries; boolean privacy labels; zero to five active plus zero to two idle display lanes |
+| encrypted attachment integrity / cancellation / key boundary / send gate | `model9_encrypted_attachment.py` | two chunks are enough for reordering; attacks are none, reorder, bit-flip, truncate, or stale digest; boolean cancellation/publication labels; envelope key/plaintext boundary labels; one composer send-gate validation failure |
+| waiting-draft handoff / draft-session epochs | `model10_draft_epoch.py` | two rooms, one waiting draft, one unlock generation at a time, cancellation/failure/relock/retry/room-switch actions, and one message or draft callback per epoch |
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
 ## Current suite result
 
-- 24 checks total.
-- 19 invariants proved in the finite models.
-- 5 invariants have concrete counterexamples.
-- 72/72 source anchors present.
-- Mutation mode produces the intended failure witness for every model file.
+- 43 checks total.
+- 38 invariants proved in the finite models.
+- 5 invariants have concrete counterexamples in the real-code-shaped models.
+- 106/106 source anchors present.
+- Mutation mode produces the intended counterexample witness for all 43 checks.
+- Real-code exploration covers 145,103 states and 323,542 transitions across the per-check searches; mutation witnesses cover 3,899 states and 5,135 transitions.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
 
