@@ -147,6 +147,7 @@ const fetcher = vi.fn<typeof fetch>();
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   localStorage.clear();
+  sessionStorage.clear();
   undoSession = useAuthStore.getState();
   useAuthStore.setState({
     user: { id: "user-1", username: "new-user", display_name: "新用户", user_type: "human" },
@@ -183,6 +184,7 @@ afterEach(() => {
   delete document.body.dataset.testLocation;
   useAuthStore.setState(undoSession);
   localStorage.clear();
+  sessionStorage.clear();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -739,7 +741,7 @@ describe("Wave 35C home keyboard triage", () => {
 
     await pressKey("s");
     expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).toBeNull();
-    expect(container.textContent).toContain("稍后提醒 1 件");
+    expect(container.textContent).toContain("已暂缓 1 项");
     expect(sessionStorage.getItem("mapr-home-attention-snoozes-v1")).toContain("blocked:seat-blocked");
     expect(sessionStorage.getItem("mapr-home-attention-snoozes-v1")).not.toContain("第一个房间");
 
@@ -906,6 +908,230 @@ describe("Wave 35C home keyboard triage", () => {
     expect(row?.textContent).toContain("加入申请已处理，请刷新后查看");
     expect(row?.textContent).toContain("同意");
     expect(row?.textContent).toContain("拒绝");
+  });
+});
+
+describe("Wave 44B home snooze undo and recovery", () => {
+  function blockedFixture() {
+    return homeSummaryPayload([room], (summary) => {
+      summary.seats = [seat({ seat_id: "seat-blocked", agent_display_name: "Muse", group_status: "added" })];
+      summary.workStates = [{ seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" }];
+    });
+  }
+
+  async function clickButton(button: HTMLElement | null | undefined) {
+    if (!button) throw new Error("missing expected button");
+    await act(async () => button.click());
+  }
+
+  function snoozeButton(): HTMLButtonElement | null {
+    return container.querySelector<HTMLButtonElement>('button[aria-label="「第一个房间」里的Muse卡住了，稍后提醒"]');
+  }
+
+  it("shows a bottom undo bar after snoozing and restores the reminder from it", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room], (summary) => {
+      summary.seats = [seat({ seat_id: "seat-blocked", agent_display_name: "Muse", group_status: "added" })];
+      summary.workStates = [{ seatId: "seat-blocked", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" }];
+    });
+    await renderHome();
+    await flushQueries();
+
+    await clickButton(snoozeButton());
+
+    const undoBar = container.querySelector(".wb-home-snooze-undo");
+    expect(undoBar?.textContent).toContain("已暂缓这项提醒");
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).toBeNull();
+    expect(container.textContent).toContain("已暂缓 1 项");
+
+    const undo = [...container.querySelectorAll<HTMLButtonElement>(".wb-home-snooze-undo button")]
+      .find((button) => button.textContent?.trim() === "撤销");
+    await clickButton(undo);
+
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).not.toBeNull();
+    expect(container.querySelector(".wb-home-snooze-undo")).toBeNull();
+  });
+
+  it("hides the undo bar after five seconds, then restores every snoozed reminder from the capsule", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    vi.mocked(getHomeSummary).mockResolvedValue(blockedFixture());
+    await renderHome();
+    await flushQueries();
+
+    vi.useFakeTimers();
+    try {
+      await clickButton(snoozeButton());
+      expect(container.querySelector(".wb-home-snooze-undo")).not.toBeNull();
+      await act(async () => {
+        vi.advanceTimersByTime(5000);
+        await Promise.resolve();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(container.querySelector(".wb-home-snooze-undo")).toBeNull();
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).toBeNull();
+
+    const capsule = [...container.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent?.includes("已暂缓 1 项"));
+    await clickButton(capsule);
+    const restoreAll = [...container.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent?.trim() === "恢复全部");
+    await clickButton(restoreAll);
+
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked"]')).not.toBeNull();
+    expect(container.textContent).not.toContain("已暂缓 1 项");
+  });
+});
+
+describe("Wave 44B home keyboard room navigation", () => {
+  const secondRoom: Room = {
+    ...room,
+    id: "room-2",
+    name: "第二个房间",
+    created_at: "2026-11-27T00:00:00Z",
+  };
+
+  async function pressKey(key: string, target: EventTarget = document.body, init: KeyboardEventInit = {}) {
+    await act(async () => {
+      target.dispatchEvent(new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }));
+    });
+  }
+
+  function keyboardActiveRoomId(): string | null {
+    return container.querySelector<HTMLElement>(".wb-room-card-shell--keyboard-active")?.dataset.roomCardShell ?? null;
+  }
+
+  beforeEach(() => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room, secondRoom]);
+  });
+
+  it("focuses search with slash and Escape clears then leaves the search field", async () => {
+    await renderHome();
+    await flushQueries();
+
+    await pressKey("/");
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="搜索房间"]');
+    expect(document.activeElement).toBe(input);
+    if (!input) throw new Error("missing room search input");
+
+    await act(async () => setInputValue(input, "第一"));
+    expect(input.value).toBe("第一");
+    await pressKey("Escape", input);
+    expect(input.value).toBe("");
+    expect(document.activeElement).not.toBe(input);
+  });
+
+  it("moves the room highlight with j/k and arrows, then Enter opens that room", async () => {
+    await renderHome();
+    await flushQueries();
+
+    expect(keyboardActiveRoomId()).toBeNull();
+    expect(document.body.dataset.testLocation).toBe("/home");
+    await pressKey("j");
+    expect(keyboardActiveRoomId()).toBe("room-1");
+    expect(document.body.dataset.testLocation).toBe("/home");
+    await pressKey("j");
+    expect(keyboardActiveRoomId()).toBe("room-2");
+    await pressKey("k");
+    expect(keyboardActiveRoomId()).toBe("room-1");
+    await pressKey("ArrowDown");
+    expect(keyboardActiveRoomId()).toBe("room-2");
+    await pressKey("Enter");
+    expect(document.body.dataset.testLocation).toBe("/rooms/room-2");
+  });
+
+  it("does not fire home shortcuts while typing in the search field", async () => {
+    await renderHome();
+    await flushQueries();
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="搜索房间"]');
+    if (!input) throw new Error("missing room search input");
+    input.focus();
+
+    await pressKey("j", input);
+    await pressKey("n", input);
+    await pressKey("/", input);
+
+    expect(keyboardActiveRoomId()).toBeNull();
+    expect(document.activeElement).toBe(input);
+    expect(container.querySelector(".wb-create-drawer [open], .wb-create-drawer[open]")).toBeNull();
+    expect(document.body.dataset.testLocation).toBe("/home");
+  });
+});
+
+describe("Wave 44B assistant and status room search", () => {
+  const secondRoom: Room = {
+    ...room,
+    id: "room-2",
+    name: "设计讨论",
+    created_at: "2026-11-29T00:00:00Z",
+  };
+
+  async function searchFor(value: string) {
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="搜索房间"]');
+    if (!input) throw new Error("missing room search input");
+    await act(async () => setInputValue(input, value));
+  }
+
+  function visibleRoomNames(): string[] {
+    return [...container.querySelectorAll(".wb-room-card__title")].map((node) => node.textContent ?? "");
+  }
+
+  it("matches assistant names and plain status words from the loaded home summary", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room, secondRoom], (summary, input) => {
+      if (input.id === room.id) {
+        summary.seats = [seat({ seat_id: "seat-codex", agent_display_name: "Codex", group_status: "added" })];
+        summary.workStates = [{ seatId: "seat-codex", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" }];
+      } else {
+        summary.seats = [seat({ seat_id: "seat-claude", agent_display_name: "Claude", kind: "claude-code", group_status: "added" })];
+        summary.workStates = [{ seatId: "seat-claude", workState: "needs_review", updatedAt: "2026-11-28T12:10:00Z" }];
+      }
+    });
+    await renderHome();
+    await flushQueries();
+    expect(visibleRoomNames()).toEqual(["第一个房间", "设计讨论"]);
+
+    await searchFor("codex");
+    expect(visibleRoomNames()).toEqual(["第一个房间"]);
+    await searchFor("claude");
+    expect(visibleRoomNames()).toEqual(["设计讨论"]);
+    await searchFor("卡住");
+    expect(visibleRoomNames()).toEqual(["第一个房间"]);
+    await searchFor("验收");
+    expect(visibleRoomNames()).toEqual(["设计讨论"]);
+    await searchFor("待处理");
+    expect(visibleRoomNames()).toEqual(["第一个房间", "设计讨论"]);
+  });
+
+  it("matches approval status words without another network request", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    mockHome([room, secondRoom], (summary, input) => {
+      if (input.id === room.id) {
+        summary.pending_redemption_count = 1;
+        summary.pending_redemptions = [pendingRedemption()];
+        summary.seats = [seat({ seat_id: "seat-codex", agent_display_name: "Codex", group_status: "added" })];
+        summary.workStates = [{ seatId: "seat-codex", workState: "blocked", updatedAt: "2026-11-28T12:00:00Z" }];
+      }
+    });
+    await renderHome();
+    await flushQueries();
+    const homeCallsBefore = vi.mocked(getHomeSummary).mock.calls.length;
+
+    await searchFor("审批");
+    expect(visibleRoomNames()).toEqual(["第一个房间"]);
+    await searchFor("卡住");
+    expect(visibleRoomNames()).toEqual(["第一个房间"]);
+    await searchFor("待处理");
+    expect(visibleRoomNames()).toEqual(["第一个房间"]);
+    expect(vi.mocked(getHomeSummary).mock.calls.length).toBe(homeCallsBefore);
   });
 });
 

@@ -48,3 +48,57 @@
     color: #c9c9c1;
   }
 }
+
+.wb-rooms-page .wb-rooms-toolbar__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wb-rooms-page .wb-rooms-toolbar__keys {
+  color: var(--text-3);
+  font-size: 11.5px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.wb-rooms-page .wb-rooms-toolbar__keys kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  min-height: 18px;
+  margin-inline: 2px;
+  padding-inline: 4px;
+  border: 1px solid var(--border-1);
+  border-bottom-color: var(--border-2);
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.wb-rooms-page .wb-room-card-shell {
+  display: flex;
+  min-width: 0;
+  border-radius: var(--r-xl);
+}
+
+.wb-rooms-page .wb-room-card-shell > .wb-room-card {
+  flex: 1;
+  min-width: 0;
+}
+
+.wb-rooms-page .wb-room-card-shell--keyboard-active > .wb-room-card {
+  border-color: var(--text-link);
+  box-shadow: var(--focus-ring);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 767px), (hover: none) {
+  .wb-rooms-page .wb-rooms-toolbar__keys {
+    display: none;
+  }
+}

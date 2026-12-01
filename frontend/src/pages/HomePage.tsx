@@ -4,7 +4,9 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, ChevronDown, Plus, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
-import { AttentionStrip } from "../components/rooms/AttentionStrip";
+import { HomeAttention } from "../components/home/HomeAttention";
+import { HomeSnoozeUndoBar, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
+import { roomMatchesSearch } from "../components/home/roomSearch";
 import { HomeStatusStrip } from "../components/rooms/HomeStatusStrip";
 import { RoomCard } from "../components/rooms/RoomCard";
 import { Button } from "../components/ui/Button";
@@ -203,8 +205,12 @@ export function HomePage() {
   const [attentionDecisionStates, setAttentionDecisionStates] = useState<ReadonlyMap<string, AttentionDecisionState>>(() => new Map());
   const [attentionSnoozes, setAttentionSnoozes] = useState<AttentionSnoozeMap>(readStoredAttentionSnoozes);
   const [highlightedAttentionId, setHighlightedAttentionId] = useState<string | null>(null);
+  const [highlightedRoomId, setHighlightedRoomId] = useState<string | null>(null);
+  const [snoozeUndo, setSnoozeUndo] = useState<SnoozeUndoState | null>(null);
   const attentionDecisionTimers = useRef(new Map<string, number>());
+  const snoozeUndoTimerRef = useRef<number | null>(null);
   const undoStackRef = useRef<UndoableTriageAction[]>([]);
+  const roomCardShellRefs = useRef(new Map<string, HTMLDivElement>());
 
   useEffect(() => {
     if (searchParams.get("create") === "1") {
@@ -388,6 +394,23 @@ export function HomePage() {
     return true;
   }
 
+  function clearSnoozeUndo() {
+    if (snoozeUndoTimerRef.current !== null) {
+      window.clearTimeout(snoozeUndoTimerRef.current);
+      snoozeUndoTimerRef.current = null;
+    }
+    setSnoozeUndo(null);
+  }
+
+  function showSnoozeUndo(itemId: string) {
+    if (snoozeUndoTimerRef.current !== null) window.clearTimeout(snoozeUndoTimerRef.current);
+    setSnoozeUndo({ itemId });
+    snoozeUndoTimerRef.current = window.setTimeout(() => {
+      snoozeUndoTimerRef.current = null;
+      setSnoozeUndo(null);
+    }, ATTENTION_DECISION_UNDO_MS);
+  }
+
   function restoreSnoozedItem(itemId: string): boolean {
     if (!attentionSnoozes[itemId]) return false;
     setAttentionSnoozes((current) => {
@@ -397,7 +420,15 @@ export function HomePage() {
       return next;
     });
     removeUndoAction("snooze", itemId);
+    if (snoozeUndo?.itemId === itemId) clearSnoozeUndo();
     return true;
+  }
+
+  function restoreAllSnoozedItems() {
+    if (snoozedAttentionItems.length === 0) return;
+    setAttentionSnoozes({});
+    undoStackRef.current = undoStackRef.current.filter((action) => action.type !== "snooze");
+    clearSnoozeUndo();
   }
 
   function undoLatestTriageAction(): boolean {
@@ -481,6 +512,7 @@ export function HomePage() {
     if (!record) return;
     setAttentionSnoozes((current) => ({ ...current, [item.id]: record }));
     pushUndoAction("snooze", item.id);
+    showSnoozeUndo(item.id);
   }
 
   useEffect(() => {
@@ -507,58 +539,11 @@ export function HomePage() {
     ));
   }, [activeAttentionItems]);
 
-  useEffect(() => {
-    function moveHighlight(delta: 1 | -1) {
-      if (activeAttentionItems.length === 0) return;
-      const currentIndex = activeAttentionItems.findIndex((item) => item.id === highlightedAttentionId);
-      const nextIndex = currentIndex === -1
-        ? (delta === 1 ? 0 : activeAttentionItems.length - 1)
-        : (currentIndex + delta + activeAttentionItems.length) % activeAttentionItems.length;
-      setHighlightedAttentionId(activeAttentionItems[nextIndex].id);
-    }
-
-    function markHandled(event: KeyboardEvent) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.isComposing || event.keyCode === 229) return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (isEditableShortcutTarget(event.target) || homeDialogIsOpen()) return;
-      const key = event.key.toLowerCase();
-      if (key === "u") {
-        if (undoLatestTriageAction()) markHandled(event);
-        return;
-      }
-      if (activeAttentionItems.length === 0) return;
-      if (key === "j" || key === "k") {
-        markHandled(event);
-        moveHighlight(key === "j" ? 1 : -1);
-        return;
-      }
-      const item = activeAttentionItems.find((candidate) => candidate.id === highlightedAttentionId)
-        ?? activeAttentionItems[0];
-      if (key === "enter") {
-        if (interactiveEnterTarget(event.target)) return;
-        markHandled(event);
-        navigate(item.href);
-      } else if (item.kind === "approval" && (key === "a" || key === "r")) {
-        markHandled(event);
-        queueAttentionDecision(item, key === "a" ? "approve" : "deny");
-      } else if (item.kind !== "approval" && key === "s") {
-        markHandled(event);
-        snoozeAttentionItem(item);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown, true);
-    return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [activeAttentionItems, highlightedAttentionId, attentionDecisionStates, attentionSnoozes, navigate]);
 
   useEffect(() => () => {
     for (const timer of attentionDecisionTimers.current.values()) window.clearTimeout(timer);
     attentionDecisionTimers.current.clear();
+    if (snoozeUndoTimerRef.current !== null) window.clearTimeout(snoozeUndoTimerRef.current);
   }, []);
 
   const latestWaitingDecision = useMemo(() => {
@@ -659,10 +644,13 @@ export function HomePage() {
         if (filter === "mine" && room.created_by !== user?.id) return false;
         if (filter === "pending" && (pendingByRoom.get(room.id)?.length ?? 0) === 0) return false;
         if (!q) return true;
-        return (
-          room.name.toLowerCase().includes(q) ||
-          (room.description ?? "").toLowerCase().includes(q)
-        );
+        return roomMatchesSearch({
+          room,
+          seats: seatsByRoom.get(room.id) ?? [],
+          attention: roomAttentionById.get(room.id),
+          workStates: homeSummary?.room_summaries[room.id]?.workStates ?? [],
+          pendingCount: pendingByRoom.get(room.id)?.length ?? 0,
+        }, q);
       })
       .sort((a, b) => {
         const rankDiff = roomAttentionRank(roomAttentionById.get(a.id)?.kind ?? "idle")
@@ -673,7 +661,123 @@ export function HomePage() {
         const activityDiff = Date.parse(bAt) - Date.parse(aAt);
         return activityDiff || a.id.localeCompare(b.id);
       });
-  }, [rooms, filter, search, user?.id, pendingByRoom, activityByRoom, roomAttentionById]);
+  }, [rooms, filter, search, user?.id, pendingByRoom, activityByRoom, roomAttentionById, seatsByRoom]);
+
+  useEffect(() => {
+    function moveAttentionHighlight(delta: 1 | -1) {
+      if (activeAttentionItems.length === 0) return;
+      const currentIndex = activeAttentionItems.findIndex((item) => item.id === highlightedAttentionId);
+      const nextIndex = currentIndex === -1
+        ? (delta === 1 ? 0 : activeAttentionItems.length - 1)
+        : (currentIndex + delta + activeAttentionItems.length) % activeAttentionItems.length;
+      setHighlightedAttentionId(activeAttentionItems[nextIndex].id);
+    }
+
+    function moveRoomHighlight(delta: 1 | -1) {
+      if (filteredRooms.length === 0) return;
+      const currentIndex = filteredRooms.findIndex((room) => room.id === highlightedRoomId);
+      const nextIndex = currentIndex === -1
+        ? (delta === 1 ? 0 : filteredRooms.length - 1)
+        : (currentIndex + delta + filteredRooms.length) % filteredRooms.length;
+      setHighlightedRoomId(filteredRooms[nextIndex].id);
+    }
+
+    function openRoomFromKeyboard() {
+      const room = filteredRooms.find((candidate) => candidate.id === highlightedRoomId) ?? filteredRooms[0];
+      if (!room) return false;
+      navigate(`/rooms/${encodeURIComponent(room.id)}`);
+      return true;
+    }
+
+    function markHandled(event: KeyboardEvent) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      const searchInput = searchInputRef.current;
+      if (key === "escape" && event.target === searchInput) {
+        markHandled(event);
+        setSearch("");
+        searchInput?.blur();
+        return;
+      }
+      if (isEditableShortcutTarget(event.target) || homeDialogIsOpen()) return;
+      if (event.key === "/") {
+        markHandled(event);
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+        return;
+      }
+      if (key === "n") {
+        markHandled(event);
+        openCreateRoom();
+        return;
+      }
+      if (key === "u") {
+        if (undoLatestTriageAction()) markHandled(event);
+        return;
+      }
+      if (key === "enter") {
+        if (interactiveEnterTarget(event.target)) return;
+        if (highlightedRoomId) {
+          if (openRoomFromKeyboard()) markHandled(event);
+          return;
+        }
+        if (activeAttentionItems.length > 0) {
+          const item = activeAttentionItems.find((candidate) => candidate.id === highlightedAttentionId)
+            ?? activeAttentionItems[0];
+          markHandled(event);
+          navigate(item.href);
+          return;
+        }
+        if (openRoomFromKeyboard()) markHandled(event);
+        return;
+      }
+      if (key === "arrowdown" || key === "arrowup") {
+        markHandled(event);
+        moveRoomHighlight(key === "arrowdown" ? 1 : -1);
+        return;
+      }
+      if (key === "j" || key === "k") {
+        markHandled(event);
+        const delta = key === "j" ? 1 : -1;
+        if (highlightedRoomId || activeAttentionItems.length === 0) moveRoomHighlight(delta);
+        else moveAttentionHighlight(delta);
+        return;
+      }
+      if (highlightedRoomId || activeAttentionItems.length === 0) return;
+      const item = activeAttentionItems.find((candidate) => candidate.id === highlightedAttentionId)
+        ?? activeAttentionItems[0];
+      if (item.kind === "approval" && (key === "a" || key === "r")) {
+        markHandled(event);
+        queueAttentionDecision(item, key === "a" ? "approve" : "deny");
+      } else if (item.kind !== "approval" && key === "s") {
+        markHandled(event);
+        snoozeAttentionItem(item);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [activeAttentionItems, highlightedAttentionId, highlightedRoomId, filteredRooms, attentionDecisionStates, attentionSnoozes, navigate, openCreateRoom]);
+
+  useEffect(() => {
+    setHighlightedRoomId((current) => (
+      current && filteredRooms.some((room) => room.id === current) ? current : null
+    ));
+  }, [filteredRooms]);
+
+  useEffect(() => {
+    if (!highlightedRoomId) return;
+    const shell = roomCardShellRefs.current.get(highlightedRoomId);
+    if (shell && typeof shell.scrollIntoView === "function") {
+      shell.scrollIntoView({ block: "nearest" });
+    }
+  }, [highlightedRoomId]);
 
   async function handleDeleteRoom(room: Room) {
     setActionError("");
@@ -741,16 +845,20 @@ export function HomePage() {
           )}
         </header>
 
-        <AttentionStrip
+        <HomeAttention
           items={activeAttentionItems}
           snoozedItems={snoozedAttentionItems}
           highlightedItemId={highlightedAttentionId}
           decisionStates={attentionDecisionStates}
           undoLabel={attentionUndoLabel}
-          onHighlight={setHighlightedAttentionId}
+          onHighlight={(itemId) => {
+            setHighlightedRoomId(null);
+            setHighlightedAttentionId(itemId);
+          }}
           onDecide={queueAttentionDecision}
           onSnooze={snoozeAttentionItem}
           onRestoreSnoozed={(item) => restoreSnoozedItem(item.id)}
+          onRestoreAllSnoozed={restoreAllSnoozedItems}
           onUndo={undoLatestTriageAction}
         />
         {!roomsLoading && !roomsError && <HomeStatusStrip summary={homeStatusSummary} />}
@@ -857,7 +965,12 @@ export function HomePage() {
                   { value: "pending", label: totalPending > 0 ? `待审批 (${totalPending})` : "待审批" },
                 ]}
               />
-              <span className="wb-rooms-toolbar__sort">先看要你处理的事</span>
+              <span className="wb-rooms-toolbar__sort">
+                <span>先看要你处理的事</span>
+                <span className="wb-rooms-toolbar__keys" aria-label="键盘操作提示">
+                  <kbd>/</kbd> 搜索 · <kbd>N</kbd> 新建 · <kbd>J</kbd>/<kbd>K</kbd> 选房 · <kbd>Enter</kbd> 进房
+                </span>
+              </span>
             </div>
 
             {filteredRooms.length === 0 ? (
@@ -877,24 +990,37 @@ export function HomePage() {
               </div>
             ) : (
               <div className="wb-rooms-grid">
-                {filteredRooms.map((room) => (
-                  <RoomCard
-                    key={room.id}
-                    room={room}
-                    currentUserId={user?.id}
-                    currentUserName={userName}
-                    pendingCount={pendingByRoom.get(room.id)?.length ?? 0}
-                    attention={roomAttentionById.get(room.id)}
-                    seats={seatsByRoom.get(room.id) ?? []}
-                    activity={activityByRoom.get(room.id) ?? null}
-                    confirmingDelete={confirmDeleteId === room.id}
-                    deleting={deletingId === room.id}
-                    onEnter={() => navigate(`/rooms/${encodeURIComponent(room.id)}`)}
-                    onRequestDelete={() => setConfirmDeleteId(room.id)}
-                    onCancelDelete={() => setConfirmDeleteId(null)}
-                    onConfirmDelete={() => void handleDeleteRoom(room)}
-                  />
-                ))}
+                {filteredRooms.map((room) => {
+                  const keyboardActive = room.id === highlightedRoomId;
+                  return (
+                    <div
+                      key={room.id}
+                      ref={(node) => {
+                        if (node) roomCardShellRefs.current.set(room.id, node);
+                        else roomCardShellRefs.current.delete(room.id);
+                      }}
+                      className={`wb-room-card-shell${keyboardActive ? " wb-room-card-shell--keyboard-active" : ""}`}
+                      data-room-card-shell={room.id}
+                      data-keyboard-active={keyboardActive ? "true" : undefined}
+                    >
+                      <RoomCard
+                        room={room}
+                        currentUserId={user?.id}
+                        currentUserName={userName}
+                        pendingCount={pendingByRoom.get(room.id)?.length ?? 0}
+                        attention={roomAttentionById.get(room.id)}
+                        seats={seatsByRoom.get(room.id) ?? []}
+                        activity={activityByRoom.get(room.id) ?? null}
+                        confirmingDelete={confirmDeleteId === room.id}
+                        deleting={deletingId === room.id}
+                        onEnter={() => navigate(`/rooms/${encodeURIComponent(room.id)}`)}
+                        onRequestDelete={() => setConfirmDeleteId(room.id)}
+                        onCancelDelete={() => setConfirmDeleteId(null)}
+                        onConfirmDelete={() => void handleDeleteRoom(room)}
+                      />
+                    </div>
+                  );
+                })}
                 <button
                   type="button"
                   className="wb-room-card wb-room-card--new"
@@ -912,6 +1038,7 @@ export function HomePage() {
         )}
 
       </div>
+      <HomeSnoozeUndoBar undo={snoozeUndo} onUndo={undoLatestTriageAction} />
     </AppShell>
   );
 }
