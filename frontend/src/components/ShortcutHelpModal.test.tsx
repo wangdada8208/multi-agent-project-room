@@ -35,6 +35,7 @@ describe("ShortcutHelpModal", () => {
     expect(text).toContain("全局跳转");
     expect(text).toContain("快速切房");
     expect(text).toContain("房内指挥");
+    expect(text).toContain("审批分诊");
     expect(text).toContain("G 然后 H");
     expect(text).toContain("G 然后 P");
     expect(text).toContain("G 然后 A");
@@ -45,6 +46,10 @@ describe("ShortcutHelpModal", () => {
     expect(text).toContain("左栏里 ↑ / ↓");
     expect(text).toContain("⌘ / Ctrl + K");
     expect(text).toContain("Shift + Tab");
+    expect(text).toContain("审批页里 J 或 ↓");
+    expect(text).toContain("审批页里 K 或 ↑");
+    expect(text).toContain("审批页里 A");
+    expect(text).toContain("审批页里 R");
     expect(text).toContain("正在打字或中文输入过程中");
   });
 

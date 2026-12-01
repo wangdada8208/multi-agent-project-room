@@ -35,6 +35,16 @@ const SHORTCUT_GROUPS = [
       { keys: "Esc", description: "关掉当前弹窗" },
     ],
   },
+  {
+    title: "审批分诊",
+    items: [
+      { keys: "审批页里 J 或 ↓", description: "选中下一条申请" },
+      { keys: "审批页里 K 或 ↑", description: "选中上一条申请" },
+      { keys: "审批页里 A", description: "同意当前选中的申请" },
+      { keys: "审批页里 R", description: "先看拒绝后果，再确认拒绝" },
+      { keys: "Enter / Esc", description: "确认拒绝或返回列表" },
+    ],
+  },
 ] as const;
 
 const panelStyle: CSSProperties = {

@@ -22,30 +22,116 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { roomsFromHomeSummary, type HomeSummaryResponse } from "../lib/api";
 import { buildWorkspaceAttention, type AttentionItemVm } from "../lib/domain/attentionQueue";
-import { setThemePreference, type ThemePreference } from "../lib/theme";
+import { setThemePreference, useThemePreference, type ThemePreference } from "../lib/theme";
 import { HOME_SUMMARY_QUERY_KEY } from "../hooks/useWorkspaceAttention";
 import type { RoomCommandEventDetail } from "../hooks/room/useRoomWorkspace";
 import type { Room } from "../types/chat";
 import "./CommandPalette.css";
 import "./ui/glisseCompat";
 
-type PaletteCommandId = "create-room" | "agents" | "approvals" | "needs-you" | "shortcuts";
+type PaletteCommandId =
+  | "create-room"
+  | "agents"
+  | "approvals"
+  | "needs-you"
+  | "shortcuts"
+  | "working-assistants"
+  | "toggle-theme";
 type PaletteRoomCommandId = "room-lock" | "room-search" | "room-invite" | "room-rules" | "room-activity";
 
 type PaletteEntry =
   | { kind: "attention"; key: string; label: string; hint: string; keywords: string; item: AttentionItemVm }
-  | { kind: "command"; key: string; id: PaletteCommandId; label: string; hint: string; keywords: string }
+  | { kind: "command"; key: string; id: PaletteCommandId; label: string; hint: string; keywords: string; priority: number }
   | { kind: "room-action"; key: string; id: PaletteRoomCommandId; roomId: string; label: string; hint: string; keywords: string }
   | { kind: "room"; key: string; id: string; label: string; hint: string; keywords: string }
   | { kind: "theme"; key: string; theme: ThemePreference; label: string; hint: string; keywords: string };
 
-const GLOBAL_COMMANDS: readonly Extract<PaletteEntry, { kind: "command" }>[] = [
-  { kind: "command", key: "command:create-room", id: "create-room", label: "新建房间", hint: "开一个协作房间", keywords: "新建 创建 房间 create room n" },
-  { kind: "command", key: "command:needs-you", id: "needs-you", label: "查看需要你处理的事", hint: "审批、卡住和待验收", keywords: "等 审批 卡住 验收 需要 处理 attention" },
-  { kind: "command", key: "command:agents", id: "agents", label: "去接入助手", hint: "/agents", keywords: "助手 agents 接入" },
-  { kind: "command", key: "command:approvals", id: "approvals", label: "去待审批", hint: "/approvals", keywords: "审批 approvals 等你处理" },
-  { kind: "command", key: "command:shortcuts", id: "shortcuts", label: "查看快捷键", hint: "?", keywords: "快捷键 shortcuts keyboard ?" },
-];
+interface WorkingAssistantTarget {
+  roomId: string;
+  roomName: string;
+  seatId: string;
+  seatName: string;
+  updatedAt: string | null;
+}
+
+function globalCommandEntries({
+  pendingApprovalCount,
+  workingAssistants,
+  nextTheme,
+}: {
+  pendingApprovalCount: number;
+  workingAssistants: readonly WorkingAssistantTarget[];
+  nextTheme: ThemePreference;
+}): Extract<PaletteEntry, { kind: "command" }>[] {
+  const workingCount = workingAssistants.length;
+  const firstWorking = workingAssistants[0] ?? null;
+  const themeLabel = nextTheme === "dark" ? "切换到深色外观" : "切换到浅色外观";
+  return [
+    {
+      kind: "command",
+      key: "command:approvals",
+      id: "approvals",
+      label: pendingApprovalCount > 0 ? `待我拍板 ${pendingApprovalCount} 条` : "待我拍板",
+      hint: pendingApprovalCount > 0 ? "去审批决策台处理" : "现在没有待审批",
+      keywords: "待我拍板 审批 拍板 批准 拒绝 等你处理 daiwopaiban dwpb shenpi sp approvals approve reject",
+      priority: 0,
+    },
+    {
+      kind: "command",
+      key: "command:working-assistants",
+      id: "working-assistants",
+      label: workingCount > 0 ? `正在干活的助手 ${workingCount} 位` : "正在干活的助手",
+      hint: firstWorking ? `${firstWorking.seatName} 在「${firstWorking.roomName}」干活` : "现在没有正在干活的助手",
+      keywords: "正在干活的助手 助手 干活 协作 zhengzaiganhuodezhushou zzghdzs zhushou zs working assistants agents",
+      priority: 1,
+    },
+    {
+      kind: "command",
+      key: "command:create-room",
+      id: "create-room",
+      label: "新建加密房间",
+      hint: "开一个协作房间",
+      keywords: "新建加密房间 新建 创建 加密 房间 xinjianjiamifangjian xjjmfj create encrypted room n",
+      priority: 2,
+    },
+    {
+      kind: "command",
+      key: "command:toggle-theme",
+      id: "toggle-theme",
+      label: themeLabel,
+      hint: "立即切换外观",
+      keywords: "切换浅色深色外观 切换 深色 浅色 主题 外观 qiehuanqianseshensewaiguan qhqssswg waiguan wg theme light dark",
+      priority: 3,
+    },
+    {
+      kind: "command",
+      key: "command:shortcuts",
+      id: "shortcuts",
+      label: "查看快捷键说明",
+      hint: "打开快捷键卡片",
+      keywords: "查看快捷键说明 快捷键 键盘 说明 chakankuaijiejianshuoming ckkjjjsm kuaijie kj shortcuts keyboard ?",
+      priority: 4,
+    },
+    {
+      kind: "command",
+      key: "command:needs-you",
+      id: "needs-you",
+      label: "查看需要你处理的事",
+      hint: "审批、卡住和待验收",
+      keywords: "等 审批 卡住 验收 需要 处理 attention",
+      priority: 8,
+    },
+    {
+      kind: "command",
+      key: "command:agents",
+      id: "agents",
+      label: "去接入助手",
+      hint: "/agents",
+      keywords: "助手 接入 agents jieruzhushou jrzs",
+      priority: 9,
+    },
+  ];
+}
 
 const THEME_ENTRIES: readonly Extract<PaletteEntry, { kind: "theme" }>[] = [
   { kind: "theme", key: "theme:light", theme: "light", label: "浅色模式", hint: "立即切换外观", keywords: "主题 外观 浅色 light theme" },
@@ -114,6 +200,29 @@ function roomEntries(rooms: readonly Room[]): Extract<PaletteEntry, { kind: "roo
   }));
 }
 
+function workStateTime(value: string | null): number {
+  if (!value) return 0;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function workingAssistantTargets(summary: HomeSummaryResponse): WorkingAssistantTarget[] {
+  return summary.rooms.flatMap((room) => {
+    const roomSummary = summary.room_summaries[room.id];
+    if (!roomSummary || roomSummary.role === "viewer") return [];
+    const seatNameById = new Map(roomSummary.seats.map((seat) => [seat.seat_id, seat.agent_display_name]));
+    return (roomSummary.workStates ?? [])
+      .filter((state) => state.workState === "working")
+      .map((state) => ({
+        roomId: room.id,
+        roomName: room.name,
+        seatId: state.seatId,
+        seatName: seatNameById.get(state.seatId)?.trim() || "一位助手",
+        updatedAt: state.updatedAt,
+      }));
+  }).sort((left, right) => workStateTime(right.updatedAt) - workStateTime(left.updatedAt));
+}
+
 function roomActionEntries(room: Room): Extract<PaletteEntry, { kind: "room-action" }>[] {
   const entries: Extract<PaletteEntry, { kind: "room-action" }>[] = [
     { kind: "room-action", key: "room-action:search", id: "room-search", roomId: room.id, label: "搜索这个房间", hint: "在当前房间里查找", keywords: "搜索 查找 房间 search" },
@@ -127,9 +236,13 @@ function roomActionEntries(room: Room): Extract<PaletteEntry, { kind: "room-acti
   return entries;
 }
 
+function normalizeFuzzyText(value: string): string {
+  return value.toLowerCase().replace(/\s+/gu, "");
+}
+
 function scoreText(text: string, query: string): number | null {
-  const haystack = text.toLowerCase();
-  const needle = query.toLowerCase();
+  const haystack = normalizeFuzzyText(text);
+  const needle = normalizeFuzzyText(query);
   if (!needle) return 0;
   const index = haystack.indexOf(needle);
   if (index === 0) return 0;
@@ -156,11 +269,15 @@ function entryScore(entry: PaletteEntry, query: string): number | null {
 function entryKindRank(entry: PaletteEntry): number {
   switch (entry.kind) {
     case "attention": return 0;
-    case "room-action": return 1;
-    case "command": return 2;
+    case "command": return 1;
+    case "room-action": return 2;
     case "room": return 3;
     case "theme": return 4;
   }
+}
+
+function commandPriority(entry: PaletteEntry): number {
+  return entry.kind === "command" ? entry.priority : 0;
 }
 
 function dispatchRoomCommand(detail: RoomCommandEventDetail): void {
@@ -215,6 +332,23 @@ function scheduleAttentionFocus(item: AttentionItemVm): void {
   window.setTimeout(tryFocus, 60);
 }
 
+function scheduleWorkingAssistantFocus(targetAssistant: WorkingAssistantTarget): void {
+  let attempts = 0;
+  const tryFocus = () => {
+    attempts += 1;
+    const rows = [...document.querySelectorAll<HTMLElement>(".wb-assistant-strip__row")];
+    const target = rows.find((row) => (
+      row.classList.contains("wb-assistant-strip__row--working") && row.textContent?.includes(targetAssistant.seatName)
+    )) ?? rows.find((row) => row.classList.contains("wb-assistant-strip__row--working")) ?? null;
+    if (target) {
+      focusableTarget(target);
+      return;
+    }
+    if (attempts < 40) window.setTimeout(tryFocus, 100);
+  };
+  window.setTimeout(tryFocus, 60);
+}
+
 function EntryIcon({ entry }: { entry: PaletteEntry }) {
   if (entry.kind === "room") return <Folder size={16} strokeWidth={1.8} />;
   if (entry.kind === "theme") {
@@ -235,7 +369,8 @@ function EntryIcon({ entry }: { entry: PaletteEntry }) {
     return <Activity size={16} strokeWidth={1.8} />;
   }
   if (entry.id === "create-room") return <FilePlus2 size={16} strokeWidth={1.8} />;
-  if (entry.id === "agents") return <Bot size={16} strokeWidth={1.8} />;
+  if (entry.id === "agents" || entry.id === "working-assistants") return <Bot size={16} strokeWidth={1.8} />;
+  if (entry.id === "toggle-theme") return entry.label.includes("浅色") ? <Sun size={16} strokeWidth={1.8} /> : <Moon size={16} strokeWidth={1.8} />;
   if (entry.id === "approvals" || entry.id === "needs-you") return <Hand size={16} strokeWidth={1.8} />;
   return <Keyboard size={16} strokeWidth={1.8} />;
 }
@@ -260,6 +395,20 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
   const cachedRooms = useMemo(() => cachedSummary ? roomsFromHomeSummary(cachedSummary) : [], [cachedSummary]);
   const paletteRooms = cachedSummary ? cachedRooms : rooms;
   const attentionItems = useMemo(() => cachedSummary ? buildWorkspaceAttention(cachedSummary).items : [], [cachedSummary]);
+  const workingAssistants = useMemo(() => cachedSummary ? workingAssistantTargets(cachedSummary) : [], [cachedSummary]);
+  const pendingApprovalCount = useMemo(
+    () => attentionItems.filter((item) => item.kind === "approval").length,
+    [attentionItems],
+  );
+  const themePreference = useThemePreference();
+  const nextTheme = useMemo<ThemePreference>(() => {
+    if (typeof document !== "undefined" && document.documentElement.dataset.theme === "dark") return "light";
+    return "dark";
+  }, [open, themePreference]);
+  const commandEntries = useMemo(
+    () => globalCommandEntries({ pendingApprovalCount, workingAssistants, nextTheme }),
+    [nextTheme, pendingApprovalCount, workingAssistants],
+  );
   const currentRoomId = roomIdFromPath(location.pathname);
   const currentRoom = currentRoomId ? paletteRooms.find((room) => room.id === currentRoomId) ?? null : null;
 
@@ -267,7 +416,7 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
     const all: PaletteEntry[] = [
       ...attentionItems.map(attentionEntry),
       ...(currentRoom ? roomActionEntries(currentRoom) : []),
-      ...GLOBAL_COMMANDS,
+      ...commandEntries,
       ...roomEntries(paletteRooms),
       ...THEME_ENTRIES,
     ];
@@ -277,11 +426,12 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
       .sort((left, right) =>
         left.score - right.score
         || entryKindRank(left.entry) - entryKindRank(right.entry)
+        || commandPriority(left.entry) - commandPriority(right.entry)
         || left.entry.label.localeCompare(right.entry.label, "zh-CN"),
       )
       .map((row) => row.entry)
       .slice(0, 12);
-  }, [attentionItems, currentRoom, normalizedQuery, paletteRooms]);
+  }, [attentionItems, commandEntries, currentRoom, normalizedQuery, paletteRooms]);
 
   useEffect(() => {
     if (open && !wasOpenRef.current) {
@@ -334,6 +484,19 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
         return;
       case "approvals":
         navigate("/approvals");
+        return;
+      case "working-assistants": {
+        const target = workingAssistants[0];
+        if (target) {
+          navigate(`/rooms/${encodeURIComponent(target.roomId)}`);
+          scheduleWorkingAssistantFocus(target);
+        } else {
+          navigate("/agents");
+        }
+        return;
+      }
+      case "toggle-theme":
+        setThemePreference(nextTheme);
         return;
       case "needs-you":
         navigate("/home");
