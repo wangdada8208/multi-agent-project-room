@@ -174,6 +174,62 @@ function mutateScope(input: {
   return true;
 }
 
+function createChecklistItem(draft: RoomChecklistDraft): RoomChecklistItem | null {
+  const title = normalizeChecklistTitle(draft.title);
+  if (!title) return null;
+  const now = new Date().toISOString();
+  return {
+    id: newItemId(),
+    title,
+    assigneeLabel: draft.assigneeLabel.trim().slice(0, 40) || "我",
+    status: "doing",
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function sameChecklistEntry(item: RoomChecklistItem, draft: RoomChecklistDraft): boolean {
+  const title = normalizeChecklistTitle(draft.title);
+  const assignee = draft.assigneeLabel.trim().slice(0, 40) || "我";
+  return normalizeChecklistTitle(item.title).toLocaleLowerCase() === title.toLocaleLowerCase()
+    && item.assigneeLabel.toLocaleLowerCase() === assignee.toLocaleLowerCase();
+}
+
+export type ActiveRoomChecklistWrite =
+  | { kind: "added"; item: RoomChecklistItem }
+  | { kind: "existing"; item: RoomChecklistItem };
+
+function attachmentChecklistItemId(dedupeKey: string): string | null {
+  const compact = dedupeKey.replace(/[^a-zA-Z0-9_-]/gu, "").slice(0, 80);
+  return compact ? `attachment-${compact}` : null;
+}
+
+export function addItemToActiveRoomChecklist(roomId: string, draft: RoomChecklistDraft, options: { dedupeKey?: string } = {}): ActiveRoomChecklistWrite | null {
+  const prefix = `${roomId}\n`;
+  for (const [scopeKey, record] of records) {
+    if (!scopeKey.startsWith(prefix) || !record.keyMaterial || record.state.kind !== "ready") continue;
+    const title = normalizeChecklistTitle(draft.title);
+    if (!title) return null;
+    const dedupeId = options.dedupeKey ? attachmentChecklistItemId(options.dedupeKey) : null;
+    const existing = dedupeId
+      ? record.state.items.find((item) => item.id === dedupeId)
+      : record.state.items.find((item) => sameChecklistEntry(item, draft));
+    if (existing) return { kind: "existing", item: existing };
+    const item = createChecklistItem(draft);
+    if (!item) return null;
+    if (dedupeId) item.id = dedupeId;
+    const identityAddress = scopeKey.slice(prefix.length);
+    const added = mutateScope({
+      scopeKey,
+      scope: { roomId, identityAddress },
+      keyMaterial: record.keyMaterial,
+      update: (items) => [item, ...items],
+    });
+    if (added) return { kind: "added", item };
+  }
+  return null;
+}
+
 function newItemId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
   const bytes = new Uint8Array(12);
@@ -222,17 +278,9 @@ export function useRoomChecklist({ roomId, identityAddress, keyMaterial }: {
   }, [ready, keyMaterial, scopeKey, roomId, identity]);
 
   const addItem = useCallback((draft: RoomChecklistDraft): RoomChecklistItem | null => {
-    const title = normalizeChecklistTitle(draft.title);
-    if (!title || !ready) return null;
-    const now = new Date().toISOString();
-    const item: RoomChecklistItem = {
-      id: newItemId(),
-      title,
-      assigneeLabel: draft.assigneeLabel.trim().slice(0, 40) || "我",
-      status: "doing",
-      createdAt: now,
-      updatedAt: now,
-    };
+    if (!ready) return null;
+    const item = createChecklistItem(draft);
+    if (!item) return null;
     return commitItems((items) => [item, ...items]) ? item : null;
   }, [commitItems, ready]);
 

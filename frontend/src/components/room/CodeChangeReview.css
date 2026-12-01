@@ -365,3 +365,24 @@
     scroll-behavior: auto;
   }
 }
+
+.code-change-review__open-checklist,
+.encrypted-attachment-preview__open-checklist {
+  min-width: 40px;
+  min-height: 40px;
+  margin-inline-start: var(--lg-space-2, 8px);
+  padding: 0 var(--lg-space-3, 12px);
+  border: 0;
+  border-radius: var(--lg-radius-pill, 999px);
+  color: var(--lg-accent, #275efe);
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.code-change-review__open-checklist:hover,
+.encrypted-attachment-preview__open-checklist:hover {
+  background: color-mix(in srgb, var(--lg-accent, #275efe) 10%, transparent);
+}

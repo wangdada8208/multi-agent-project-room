@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { roomChecklistStorageKey, saveEncryptedRoomChecklist } from "../../lib/encryptedRoomChecklist";
 import type { RoomChecklistItem } from "../../lib/domain/roomChecklist";
-import { useRoomChecklist, type RoomChecklistController } from "./useRoomChecklist";
+import { addItemToActiveRoomChecklist, useRoomChecklist, type RoomChecklistController } from "./useRoomChecklist";
 
 const identityAddress = "0xabc00000000000000000000000000000000000aa";
 const keyMaterial = "checklist-shared-key-material";
@@ -131,5 +131,26 @@ describe("useRoomChecklist shared scope store", () => {
     expect(latest?.state).not.toBe("ready");
     await flushUntil(() => host.textContent?.includes("锁定前记住的事") === true, "checklist reload after unlock");
     expect(latest?.items.map((entry) => entry.title)).toEqual(["锁定前记住的事"]);
+  });
+
+  it("deduplicates attachment entries by their stable key instead of blocking a repeated file name", async () => {
+    const roomId = "room-checklist-attachment-dedupe";
+    let latest: RoomChecklistController | undefined;
+    function Probe() {
+      latest = useRoomChecklist({ roomId, identityAddress, keyMaterial });
+      return null;
+    }
+    act(() => root.render(<Probe />));
+    await flushUntil(() => latest?.state === "ready", "checklist ready");
+
+    const draft = { title: "验收代码变更：same.diff", assigneeLabel: "我" };
+    await act(async () => {
+      expect(addItemToActiveRoomChecklist(roomId, draft, { dedupeKey: "first-id" })?.kind).toBe("added");
+      expect(addItemToActiveRoomChecklist(roomId, draft, { dedupeKey: "first-id" })?.kind).toBe("existing");
+      expect(addItemToActiveRoomChecklist(roomId, draft, { dedupeKey: "second-id" })?.kind).toBe("added");
+    });
+    await flush();
+    expect(latest?.items).toHaveLength(2);
+    expect(new Set(latest?.items.map((entry) => entry.id))).toEqual(new Set(["attachment-first-id", "attachment-second-id"]));
   });
 });

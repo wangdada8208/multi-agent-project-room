@@ -92,13 +92,13 @@ describe("CodeChangeReview", () => {
       return true;
     });
     renderReview({ onAddToChecklist });
-    const button = [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "加入验收清单");
+    const button = [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "加入核对清单");
     expect(button).toBeDefined();
     await act(async () => button?.click());
     await flush();
     expect(onAddToChecklist).toHaveBeenCalledTimes(1);
     expect(drafts[0]?.title).toBe("验收代码变更：shipping.patch");
-    expect(host.textContent).toContain("已加入验收清单。");
+    expect(host.textContent).toContain("已加入核对清单。");
   });
 
   it("calls the request-changes callback with a plain handoff message", async () => {

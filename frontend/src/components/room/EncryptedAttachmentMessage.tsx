@@ -1,0 +1,107 @@
+import { useMemo, useState } from "react";
+import { ChevronRight, FileImage, FileText, GitCompareArrows, Paperclip } from "lucide-react";
+import { Glass } from "glisse";
+import "../ui/glisseCompat";
+import type { DisplayMessage } from "../../lib/domain/displayMessages";
+import { formatAttachmentBytes } from "../../lib/domain/attachmentReview";
+import {
+  encryptedAttachmentForMessage,
+  parseEncryptedAttachmentMessage,
+  type XmtpAttachmentTransfer,
+} from "../../lib/xmtp/attachmentMessages";
+import { addItemToActiveRoomChecklist } from "../../hooks/room/useRoomChecklist";
+import { EncryptedAttachmentPreview } from "./EncryptedAttachmentPreview";
+import type { CodeChangeRequestContext } from "./CodeChangeReview";
+import type { AttachmentChecklistDraft } from "../../lib/domain/attachmentReview";
+import { focusRoomChecklistItem } from "./roomChecklistFocus";
+import { writeToRoomComposer } from "./roomComposerWrite";
+import "./EncryptedAttachmentMessage.css";
+
+function attachmentTypeLabel(attachment: XmtpAttachmentTransfer): string {
+  const fileName = attachment.fileName.toLowerCase();
+  const mimeType = attachment.mimeType.toLowerCase();
+  if (fileName.endsWith(".diff") || fileName.endsWith(".patch")) return "代码变更";
+  if (mimeType.startsWith("image/")) return "图片";
+  if (mimeType === "application/pdf" || fileName.endsWith(".pdf")) return "PDF 文档";
+  if (mimeType.startsWith("text/") || /\.(?:md|txt|json|csv|log)$/u.test(fileName)) return "文档";
+  return "附件";
+}
+
+function AttachmentIcon({ attachment }: { attachment: XmtpAttachmentTransfer }) {
+  const label = attachmentTypeLabel(attachment);
+  if (label === "代码变更") return <GitCompareArrows size={19} strokeWidth={1.9} aria-hidden />;
+  if (label === "图片") return <FileImage size={19} strokeWidth={1.9} aria-hidden />;
+  if (label === "附件") return <Paperclip size={19} strokeWidth={1.9} aria-hidden />;
+  return <FileText size={19} strokeWidth={1.9} aria-hidden />;
+}
+
+function resolveAttachment(message: DisplayMessage): XmtpAttachmentTransfer | null {
+  const stored = encryptedAttachmentForMessage(message.id);
+  if (stored) return stored;
+  const parsed = parseEncryptedAttachmentMessage(message.content);
+  return parsed.kind === "attachment" ? parsed.message.attachment : null;
+}
+
+export function EncryptedAttachmentMessage({ message, senderLabel }: {
+  message: DisplayMessage;
+  senderLabel: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const attachment = useMemo(() => resolveAttachment(message), [message]);
+  if (!attachment) return null;
+  const typeLabel = attachmentTypeLabel(attachment);
+
+  const openPreview = () => setOpen(true);
+  const addToChecklist = (draft: AttachmentChecklistDraft) => {
+    const result = addItemToActiveRoomChecklist(message.room_id, draft, { dedupeKey: attachment.id });
+    if (!result) return false;
+    return {
+      state: result.kind,
+      openChecklist: () => {
+        setOpen(false);
+        window.setTimeout(() => focusRoomChecklistItem(message.room_id, result.item.id), 0);
+      },
+    };
+  };
+  const requestChanges = (context: CodeChangeRequestContext) => {
+    writeToRoomComposer(message.room_id, context.draftMessage);
+    return true;
+  };
+
+  return (
+    <div className="encrypted-attachment-message">
+      <Glass
+        variant="regular"
+        interactive
+        className="encrypted-attachment-message__card"
+        role="button"
+        tabIndex={0}
+        aria-label={`打开附件 ${attachment.fileName}`}
+        onClick={openPreview}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          openPreview();
+        }}
+      >
+        <span className="encrypted-attachment-message__icon"><AttachmentIcon attachment={attachment} /></span>
+        <span className="encrypted-attachment-message__copy">
+          <span className="encrypted-attachment-message__meta">{typeLabel} · {formatAttachmentBytes(attachment.byteSize)}</span>
+          <strong>{attachment.fileName}</strong>
+          <small>仅本房间成员可见 · 点按打开</small>
+        </span>
+        <ChevronRight size={17} strokeWidth={2} aria-hidden />
+      </Glass>
+      <EncryptedAttachmentPreview
+        open={open}
+        onOpenChange={setOpen}
+        envelope={attachment.envelope}
+        attachmentKey={attachment.key}
+        senderLabel={senderLabel}
+        onAddToChecklist={addToChecklist}
+        onRequestChanges={requestChanges}
+        requestSuccessLabel="已在输入框写好，可以补充后发送。"
+      />
+    </div>
+  );
+}
