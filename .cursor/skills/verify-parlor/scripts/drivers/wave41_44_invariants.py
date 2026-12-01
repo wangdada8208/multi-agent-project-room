@@ -129,8 +129,8 @@ def ensure_room_unlocked():
 
 
 def lock_now():
-    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "immediate lock button", 15)
-    js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "immediate lock button", 15)
+    js("document.querySelector('.wb-privacy__lock-action').click()")
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked state", 20)
 
 

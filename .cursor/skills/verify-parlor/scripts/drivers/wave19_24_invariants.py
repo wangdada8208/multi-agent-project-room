@@ -367,7 +367,7 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "room route", 20)
     wait_room_ready()
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector'))"), "members inspector", 25)
-    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "direct top-bar immediate lock", 15)
+    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "direct top-bar immediate lock", 15)
     emit("immediate-lock-topbar-direct", "unlocked encrypted room rendered 立即锁定 directly in the room top bar without opening the encryption explanation first")
 
     work_state_write("working")
@@ -570,9 +570,9 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
     wait(lambda: body_has("找到") or body_has(message_text), "search result plaintext", 10)
     shot("09-before-immediate-lock.png")
 
-    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "direct immediate lock button before lock", 10)
+    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "direct immediate lock button before lock", 10)
     lock_started = time.monotonic()
-    js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
+    js("document.querySelector('.wb-privacy__lock-action').click()")
     wait(lambda: body_has("加密未解锁") or body_has("解锁后可见"), "locked state after immediate lock", 15)
     # Wave 40A: cached workstream lanes keep the rhythm bar visible in a locked room
     # (heartbeat metadata is Hub-visible, not encrypted room plaintext), so the legacy
@@ -664,8 +664,8 @@ return {
 
     first_reunlock = measured_reunlock("same-passphrase-reunlock-under-5s")
     shot("09-reunlock-ready.png")
-    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "immediate lock button for second consecutive cycle", 15)
-    js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "immediate lock button for second consecutive cycle", 15)
+    js("document.querySelector('.wb-privacy__lock-action').click()")
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card for second consecutive re-unlock", 15)
     second_reunlock = measured_reunlock("second-consecutive-reunlock-under-5s")
     emit("consecutive-lock-unlock-stable", "two consecutive lock → correct-passphrase unlock cycles both completed in under five seconds without the old lock-screen freeze", seconds=[round(first_reunlock, 3), round(second_reunlock, 3)])

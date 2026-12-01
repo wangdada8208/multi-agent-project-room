@@ -108,8 +108,8 @@ def unlock_now():
 
 
 def lock_now():
-    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "immediate lock button", 15)
-    js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "immediate lock button", 15)
+    js("document.querySelector('.wb-privacy__lock-action').click()")
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked state", 20)
 
 
@@ -268,7 +268,7 @@ return {
         cdp("Emulation.clearDeviceMetricsOverride")
 
     # ---------- Wave 40C: repeat-unlock ratchet + waiting-period draft recovery ----------
-    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "immediate lock before ratchet", 15)
+    wait(lambda: js("Boolean(document.querySelector('.wb-privacy__lock-action'))"), "immediate lock before ratchet", 15)
 
     def measure_reunlock(label):
         wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card for " + label, 20)
