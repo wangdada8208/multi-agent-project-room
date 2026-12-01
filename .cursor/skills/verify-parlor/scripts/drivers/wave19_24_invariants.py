@@ -365,22 +365,24 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     goto_url(web + f"/rooms/{room_id}")
     wait_for_load()
     wait_room_ready()
-    wait(lambda: js("Boolean(document.querySelector('.wb-assistant-strip__row--needs_review'))"), "needs-review assistant strip for level-1 acceptance", 30)
-    wait(lambda: js("""(()=>{const text=document.querySelector('.wb-assistant-strip__row--needs_review .wb-assistant-strip__summary')?.textContent.trim()||''; return Boolean(text)&&text!=='还没有看到它的最近回复'&&text!=='解锁后查看助手成果摘要'})()"""), "locally decrypted assistant summary in strip", 30)
+    # Wave 40A: with any non-idle lane the rhythm bar replaces the legacy strip;
+    # the decrypted one-line summary now lives in the Level-1 peek row.
+    wait(lambda: js("Boolean(document.querySelector('.wb-assistant-workstream, .wb-assistant-strip'))"), "needs-review assistant status surface for level-1 acceptance", 30)
+    js("document.querySelector('.wb-inspector-status-pill')?.click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "level-1 now inspector for assistant acceptance", 15)
+    wait(lambda: js("""(()=>{const text=document.querySelector('.wb-peek-assistant--needs_review .wb-peek-assistant__summary')?.textContent.trim()||''; return Boolean(text)&&text!=='还没有看到它的最近回复'&&text!=='解锁后查看助手成果摘要'})()"""), "locally decrypted assistant summary in level-1 peek", 30)
     level1_strip = js("""(()=>{
-const row=document.querySelector('.wb-assistant-strip__row--needs_review');
+const row=document.querySelector('.wb-peek-assistant--needs_review');
 return {
- label:row?.querySelector('.wb-assistant-strip__name')?.textContent.trim()||'',
- state:row?.querySelector('.wb-assistant-strip__state')?.textContent.trim()||'',
- summary:row?.querySelector('.wb-assistant-strip__summary')?.textContent.trim()||'',
+ label:row?.querySelector('.wb-peek-assistant__name')?.textContent.trim()||'',
+ state:row?.querySelector('.wb-peek-assistant__state')?.textContent.trim()||'',
+ summary:row?.querySelector('.wb-peek-assistant__summary')?.textContent.trim()||'',
  text:row?.innerText||''
 };
 })()""")
     level1_summary = level1_strip["summary"]
     if level1_strip["state"] != "待验收" or not level1_summary or level1_summary in ("还没有看到它的最近回复", "解锁后查看助手成果摘要"):
         raise RuntimeError("unlocked Level-1 assistant summary did not come from local decrypted assistant output: " + json.dumps(level1_strip, ensure_ascii=False))
-    js("document.querySelector('.wb-inspector-status-pill')?.click()")
-    wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "level-1 now inspector for assistant acceptance", 15)
     level1_peek = js("""(()=>{
 const root=document.querySelector('.wb-inspector--peek');
 const row=root?.querySelector('.wb-peek-assistant--needs_review');
@@ -541,7 +543,12 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
     lock_started = time.monotonic()
     js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
     wait(lambda: body_has("加密未解锁") or body_has("解锁后可见"), "locked state after immediate lock", 15)
-    wait(lambda: body_has("解锁后查看助手成果摘要"), "locked assistant summary placeholder", 15)
+    # Wave 40A: cached workstream lanes keep the rhythm bar visible in a locked room
+    # (heartbeat metadata is Hub-visible, not encrypted room plaintext), so the legacy
+    # strip with its 解锁后查看助手成果摘要 placeholder no longer renders here. The real
+    # redaction invariant is that the decrypted Level-1 summary disappears.
+    if level1_summary:
+        wait(lambda: not body_has(level1_summary), "decrypted assistant summary redacted after immediate lock", 15)
     if level1_summary and body_has(level1_summary):
         raise RuntimeError("locked room still exposed the decrypted assistant Level-1 summary")
     lock_seconds = time.monotonic() - lock_started
@@ -650,7 +657,7 @@ return {
         raise RuntimeError("restartListener no longer creates and arms a fresh 15-second budget")
     if 'stateRef.current.kind !== "connecting"' not in timeout_source or "closeXmtpClientOnce(client)" not in timeout_source:
         raise RuntimeError("the unified connection deadman or close-once cleanup is missing")
-    if "createXmtpDeadline()" not in group_sync_source or "withXmtpDeadline(client.conversations.syncAll(), deadline)" not in group_sync_source:
+    if "createXmtpDeadline()" not in group_sync_source or "withXmtpDeadline(syncXmtpConversationList(client), deadline)" not in group_sync_source:
         raise RuntimeError("late group synchronization no longer uses the bounded 15-second budget")
     emit("xmtp-timeout-source-invariant", "the live build source retains bounded 15-second client/create/sync deadlines, a fresh restartListener budget, close-once lock cleanup, and plain-Chinese 重试连接 recovery copy; exact timeout behavior is covered by the product fake-timer tests")
 finally:

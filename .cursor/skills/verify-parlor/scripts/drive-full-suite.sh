@@ -18,6 +18,7 @@ drivers=(
   drive-visual-accessibility.sh
   drive-wave18.sh
   drive-wave19-24.sh
+  drive-wave40.sh
   drive-owner-recovery.sh
 )
 completed=0
