@@ -63,7 +63,7 @@ return el.value===%s})()""" % (json.dumps(selector), json.dumps(value), json.dum
 def overlay_state():
     return js("""(()=>({
  palette:Boolean(document.querySelector('.command-palette')),
- shortcuts:Boolean(document.querySelector('.shortcut-help')),
+ shortcuts:Boolean(document.querySelector('.shortcut-help')?.open),
  createRoom:Boolean(document.querySelector('dialog.wb-create-drawer')?.open)
 }))()""")
 
