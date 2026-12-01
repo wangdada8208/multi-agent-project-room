@@ -78,15 +78,17 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
   useEffect(() => {
     const onFocusItem = (event: Event) => {
       const detail = (event as CustomEvent<{ roomId?: string; itemId?: string }>).detail;
-      if (detail?.roomId !== roomId || !detail.itemId) return;
+      if (detail?.roomId !== roomId) return;
       setOpenChoice(true);
-      setHighlightedId(detail.itemId);
+      if (detail.itemId) setHighlightedId(detail.itemId);
       const element = sectionRef.current;
       if (element && typeof element.scrollIntoView === "function") {
         element.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       element?.focus({ preventScroll: true });
-      window.setTimeout(() => setHighlightedId((current) => current === detail.itemId ? null : current), 2400);
+      if (detail.itemId) {
+        window.setTimeout(() => setHighlightedId((current) => current === detail.itemId ? null : current), 2400);
+      }
     };
     window.addEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onFocusItem);
     return () => window.removeEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onFocusItem);

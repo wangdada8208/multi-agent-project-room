@@ -11,6 +11,7 @@ import {
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { useRoomChecklist, type RoomChecklistController } from "../../hooks/room/useRoomChecklist";
 import { Composer } from "./Composer";
+import { ROOM_ATTACHMENT_FOCUS_EVENT } from "./roomAttachmentFocus";
 import { MessageItem } from "./MessageItem";
 import { RoomChecklistCard } from "./RoomChecklistCard";
 
@@ -112,8 +113,10 @@ describe("EncryptedAttachmentMessage", () => {
     expect(card).toBeTruthy();
     expect(card?.textContent).toContain("代码变更");
     expect(card?.textContent).toContain("仅本房间成员可见");
-    await act(async () => card?.click());
-    await flushUntil(() => document.body.textContent?.includes("这份代码变更涉及 1 个文件") === true, "decrypted code review");
+    act(() => window.dispatchEvent(new CustomEvent(ROOM_ATTACHMENT_FOCUS_EVENT, {
+      detail: { roomId: "room-attachment", attachmentId: "attachment-1" },
+    })));
+    await flushUntil(() => document.body.textContent?.includes("这份代码变更涉及 1 个文件") === true, "direct attachment review focus");
     expect(document.body.textContent).toContain("old secret");
     expect(document.body.textContent).toContain("new secret");
 

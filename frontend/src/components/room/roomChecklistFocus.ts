@@ -5,3 +5,9 @@ export function focusRoomChecklistItem(roomId: string, itemId: string): void {
     detail: { roomId, itemId },
   }));
 }
+
+export function openRoomChecklist(roomId: string): void {
+  window.dispatchEvent(new CustomEvent(ROOM_CHECKLIST_FOCUS_EVENT, {
+    detail: { roomId },
+  }));
+}
