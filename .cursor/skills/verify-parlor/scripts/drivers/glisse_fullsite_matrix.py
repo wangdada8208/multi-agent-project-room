@@ -323,6 +323,12 @@ def assess(measurement, route, width):
         pass  # exact coplanar Glisse lens/copy layers are evidence, not independent double panes
     if route == "landing" and measurement["wasmRequestCount"] != 0:
         problems.append("landing-wasm")
+    if route == "approvals" and measurement["apiRequestCount"] > 2:
+        problems.append("approvals-network-budget")
+    if route == "agents" and measurement["apiRequestCount"] > 2:
+        problems.append("agents-network-budget")
+    if route == "room" and measurement["apiRequestCount"] > 3:
+        problems.append("room-network-budget")
     menu = measurement.get("menu") or {}
     if menu.get("present") and menu.get("open") and (menu.get("clipped") or menu.get("smallItems")):
         problems.append("menu-clip")
