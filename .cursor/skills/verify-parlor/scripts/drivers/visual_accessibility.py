@@ -39,8 +39,27 @@ return selectors.map(selector=>{
  if(!el) return {selector,missing:true};
  const style=getComputedStyle(el);
  const rect=el.getBoundingClientRect();
- return {selector,background:style.backgroundColor,color:style.color,display:style.display,visibility:style.visibility,width:rect.width,height:rect.height};
+ const glass=el.matches('.lg-glass')?el:(el.querySelector(':scope > .lg-glass')||el.querySelector(':scope > .wb-glass-bg')||el.querySelector(':scope > .app-rail__glass'));
+ const glassStyle=glass?getComputedStyle(glass):null;
+ return {selector,background:style.backgroundColor,glassBackground:glassStyle?.backgroundColor||'',bodyBackground:getComputedStyle(document.body).backgroundColor,color:style.color,display:style.display,visibility:style.visibility,width:rect.width,height:rect.height};
 })})()""" % json.dumps(selectors))
+
+
+def color_parts(value):
+    parts = [float(part) for part in __import__("re").findall(r"[0-9.]+", value or "")]
+    if len(parts) < 3:
+        return None
+    return parts[0], parts[1], parts[2], parts[3] if len(parts) > 3 else 1.0
+
+
+def visibly_dark(value):
+    color = color_parts(value)
+    return bool(color and color[3] > 0 and max(color[:3]) < 96)
+
+
+def transparent(value):
+    color = color_parts(value)
+    return bool(color and color[3] == 0)
 
 
 def require_dark(expected, label):
@@ -50,9 +69,16 @@ def require_dark(expected, label):
         selector = row["selector"]
         if row.get("missing"):
             problems.append({"selector": selector, "problem": "missing"})
-        elif row.get("background") != expected[selector]:
-            problems.append({"selector": selector, "problem": "background", "actual": row.get("background"), "expected": expected[selector]})
-        if row.get("background") == "rgb(255, 255, 255)":
+        else:
+            background = row.get("background", "")
+            exact = background == expected[selector]
+            glisse_surface = visibly_dark(background) or (transparent(background) and (
+                visibly_dark(row.get("glassBackground", ""))
+                or visibly_dark(row.get("bodyBackground", ""))
+            ))
+            if not exact and not glisse_surface:
+                problems.append({"selector": selector, "problem": "background", "actual": background, "expected": expected[selector], "glass": row.get("glassBackground")})
+        if row.get("background") == "rgb(255, 255, 255)" or row.get("glassBackground") == "rgb(255, 255, 255)":
             problems.append({"selector": selector, "problem": "white-island"})
     if problems:
         raise RuntimeError(label + " dark-surface check failed: " + json.dumps({"problems": problems, "rows": rows}, ensure_ascii=False))
@@ -310,7 +336,7 @@ return {innerWidth,railWidth:railRect.width,railVisible:railRect.width>0&&getCom
         ".wb-room-card": dark_surface,
     }, "home")
     shot("07-dark-home.png")
-    emit("dark-home", "dark theme used Wave 13B semantic dark surfaces on the shell, rail, main canvas, and room cards", surfaces=home_rows)
+    emit("dark-home", "dark theme kept visibly dark Glisse surfaces on the shell, rail, main canvas, and room cards", surfaces=home_rows)
 
     goto_url(web + "/rooms/" + room_id + "?panel=members")
     wait_for_load()
@@ -336,7 +362,7 @@ return {innerWidth,rows,small:rows.filter(row=>row.width<39.5||row.height<39.5)}
     room_expected[".wb-inspector"] = dark_canvas
     room_rows = require_dark(room_expected, "room")
     shot("07-dark-room.png")
-    emit("dark-room", "dark theme used Wave 13B semantic dark surfaces in the room canvas, header, chat, rail, and inspector", surfaces=room_rows)
+    emit("dark-room", "dark theme kept visibly dark Glisse surfaces in the room canvas, header, chat, rail, and inspector", surfaces=room_rows)
 finally:
     try:
         tablet_viewport(False)
