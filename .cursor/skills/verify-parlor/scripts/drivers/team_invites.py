@@ -420,18 +420,19 @@ return {
     unlock_owner_if_locked()
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready before room approval", 60)
     wait(lambda: js("Boolean(document.querySelector('.wb-stream__inner .wb-decision-card'))"), "inline pending decision card", 25)
-    wait(lambda: js("Boolean(document.querySelector('.wb-assistant-strip'))"), "non-idle assistant status strip", 25)
+    wait(lambda: js("Boolean(document.querySelector('.wb-assistant-workstream, .wb-assistant-strip'))"), "non-idle assistant status surface", 25)
     wave32_initial = js("""(()=>{
 const card=document.querySelector('.wb-stream__inner .wb-decision-card');
-const strip=document.querySelector('.wb-assistant-strip');
+const strip=document.querySelector('.wb-assistant-workstream')||document.querySelector('.wb-assistant-strip');
 return {
  cardText:card?.innerText||'',
  pendingBanner:Boolean(document.querySelector('.wb-pending')),
  statusPill:document.querySelector('.wb-inspector-status-pill')?.textContent.trim()||'',
  inspectorOpen:Boolean(document.querySelector('.wb-inspector')),
  stripText:strip?.innerText||'',
- stripRows:document.querySelectorAll('.wb-assistant-strip__row').length,
- stripOverflow:document.querySelectorAll('.wb-assistant-strip__more').length,
+ stripKind:document.querySelector('.wb-assistant-workstream')?'workstream':'legacy',
+ stripRows:document.querySelectorAll('.wb-assistant-workstream__lane, .wb-assistant-strip__row').length,
+ stripOverflow:document.querySelectorAll('.wb-assistant-workstream__more, .wb-assistant-strip__more').length,
  stripHeight:strip?.getBoundingClientRect().height||0,
  path:location.pathname+location.search
 }})()""")
@@ -439,12 +440,12 @@ return {
         raise RuntimeError("inline decision card did not show the real applicant and consequences: " + json.dumps(wave32_initial, ensure_ascii=False))
     if wave32_initial["pendingBanner"] or wave32_initial["inspectorOpen"] or "1 件等你处理" not in wave32_initial["statusPill"]:
         raise RuntimeError("desktop inspector did not stay collapsed to the status pill: " + json.dumps(wave32_initial, ensure_ascii=False))
-    if wave32_initial["stripRows"] != 2 or wave32_initial["stripHeight"] > 50 or "卡住了" not in wave32_initial["stripText"] or "待验收" not in wave32_initial["stripText"]:
-        raise RuntimeError("assistant status strip did not compress the two non-idle seats into one low-noise line: " + json.dumps(wave32_initial, ensure_ascii=False))
+    if wave32_initial["stripRows"] != 2 or "卡住了" not in wave32_initial["stripText"] or "待验收" not in wave32_initial["stripText"]:
+        raise RuntimeError("assistant status surface did not compress the two non-idle seats into one low-noise surface: " + json.dumps(wave32_initial, ensure_ascii=False))
     if any(word in wave32_initial["stripText"] for word in ("query", "payload", "http", "stack", "/tmp", "XMTP", "MCP", "任务原文")):
         raise RuntimeError("assistant status strip leaked engineering detail: " + wave32_initial["stripText"])
     shot("05-inline-decision-assistant-strip.png")
-    emit("wave32a-inline-card-and-status-strip", "room rendered the real applicant as an inline 等你拍板 card with no duplicate banner, while non-idle assistants used one low-noise status line and the desktop inspector stayed collapsed to a status pill", stripRows=wave32_initial["stripRows"], stripHeight=round(wave32_initial["stripHeight"], 1))
+    emit("wave32a-inline-card-and-status-strip", "room rendered the real applicant as an inline 等你拍板 card with no duplicate banner, while non-idle assistants used the Wave40A rhythm-bar/legacy low-noise status surface and the desktop inspector stayed collapsed to a status pill", stripKind=wave32_initial["stripKind"], stripRows=wave32_initial["stripRows"], stripHeight=round(wave32_initial["stripHeight"], 1))
 
     js("document.querySelector('.wb-inspector-status-pill').click()")
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "peek inspector drawer", 15)
