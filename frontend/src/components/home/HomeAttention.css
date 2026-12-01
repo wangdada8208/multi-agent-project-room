@@ -1,0 +1,127 @@
+.wb-rooms-page .wb-attention__snooze-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.wb-rooms-page .wb-attention__snooze-capsule span {
+  color: var(--text-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+}
+
+.wb-rooms-page .wb-attention__snooze-capsule small {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.wb-rooms-page .wb-attention__snooze-panel {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--bg-subtle);
+}
+
+.wb-rooms-page .wb-attention__snooze-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+}
+
+.wb-rooms-page .wb-attention__snooze-panel ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-rooms-page .wb-attention__snooze-panel li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.wb-rooms-page .wb-attention__snooze-panel li span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-home-snooze-undo {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + var(--safe-bottom));
+  left: 16px;
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  min-height: 48px;
+  margin-inline: auto;
+  padding: 4px 6px 4px 14px;
+  border-radius: var(--r-full);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  box-shadow: var(--sh-pop);
+}
+
+.wb-home-snooze-undo__glass {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.wb-home-snooze-undo > :not(.wb-home-snooze-undo__glass) {
+  position: relative;
+  z-index: 1;
+}
+
+.wb-home-snooze-undo > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .wb-rooms-page .wb-attention__snooze-capsule {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 44px;
+  }
+
+  .wb-rooms-page .wb-attention__snooze-panel-head {
+    min-height: 44px;
+  }
+
+  .wb-rooms-page .wb-attention__snooze-panel li {
+    min-height: 44px;
+  }
+
+  .wb-home-snooze-undo {
+    bottom: calc(76px + var(--safe-bottom));
+    min-height: 52px;
+  }
+
+  .wb-home-snooze-undo .ui-button {
+    min-height: 44px;
+  }
+}

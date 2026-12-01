@@ -302,17 +302,15 @@ SEND_GATE_INITIAL: SendGateState = ("idle", False, False)
 def send_gate_successors(state: SendGateState, *, mutate: bool = False) -> Iterable[tuple[str, SendGateState]]:
     phase, in_flight, packet = state
     if phase == "idle":
-        yield "user submits a prepared encrypted attachment", ("validating", True, packet)
+        yield "user submits a prepared encrypted attachment", ("validating", mutate, packet)
         return
     if phase == "validating":
-        # The transport serializer can reject an oversized XMTP payload after
-        # the composer has already set sendInFlight/current sending state.
-        # Locking or remounting is not required for this smaller race: the
-        # early error return itself is the modeled boundary.
-        yield "attachment transport validation rejects the outbound payload", (
+        yield "attachment transport validation rejects the outbound payload before the composer takes the send gate", (
             "failed", in_flight, packet,
         )
-        yield "attachment transport validation accepts the outbound payload", ("sending", in_flight, packet)
+        yield "attachment transport validation accepts the outbound payload and the composer takes the send gate", (
+            "sending", True, packet,
+        )
         return
     if phase == "sending":
         yield "XMTP send promise settles and the finally block releases the composer gate", (
@@ -405,5 +403,5 @@ def run_checks(*, mutate: bool = False):
         successors=lambda s: send_gate_successors(s, mutate=mutate),
         holds=attachment_validation_failure_releases_send_gate,
     )
-    checks.append((send_gate, fmt_send_gate, "counterexample"))
+    checks.append((send_gate, fmt_send_gate, "counterexample" if mutate else "proved"))
     return checks

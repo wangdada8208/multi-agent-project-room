@@ -1,23 +1,30 @@
 """Model 10 — waiting-draft handoff and session/room epoch isolation.
 
 Grounding (current real code):
-- The first waiting-period draft is module-global plaintext in
-  ``waitingFirstDraft``.  ``lockXmtpIdentity`` clears it together with key
-  material: frontend/src/lib/xmtpUnlockSession.ts:56-94.
-- Unlock rollback and explicit lock both call ``lockXmtpIdentity``; interactive
-  handoff failure rolls back, and replacing a handoff first cancels the older
-  one: frontend/src/hooks/room/useXmtpSession.ts:200-268 and 319-334.
-- A successful handoff reads the module-global draft, resolves the room from
-  the current location at persist time, writes through the encrypted draft
-  store, then clears the module and component copies:
+- The first waiting-period draft is still exposed to the unchanged unlock
+  component through module-local plaintext in ``waitingFirstDraft``.
+  ``lockXmtpIdentity`` clears that projection together with key material:
+  frontend/src/lib/xmtpUnlockSession.ts:56-94.
+- ``waitingDraftRoomSlots`` now owns the room-scoped state machine.  Exactly
+  one room owns the visible module projection; inactive room drafts live only
+  in that room's in-memory slot, room activation moves rather than copies the
+  draft, logout clears every slot, and rollback snapshots/restores the active
+  projection around the lock boundary:
+  frontend/src/hooks/room/waitingDraftRoomSlots.ts:1-73.
+- Interactive handoff rollback calls the snapshot/restore pair around
+  ``lockXmtpIdentity``; the explicit room lock destroys all waiting slots:
+  frontend/src/hooks/room/useXmtpSession.ts:146-276.
+- A successful handoff reads the module draft for the current room, resolves
+  the room from the current location at persist time, writes through the
+  encrypted draft store, then clears the module and component copies:
   frontend/src/components/XmtpUnlock.tsx:121-148 and 242-248.
+- Composer consumes any same-room waiting projection that remains when it
+  mounts, restores it into the visible input, and its debounced autosave writes
+  only the existing encrypted draft representation:
+  frontend/src/components/room/Composer.tsx:202-257.
 - Draft records are keyed by ``roomId`` plus lowercase identity and encrypted
   before storage; per-key write versions prevent same-key write reordering:
   frontend/src/lib/encryptedDrafts.ts:38-59 and 74-126.
-- Composer draft restore snapshots ``draftEpochRef`` and ignores late loads
-  whose epoch no longer matches; typing, prefill and successful send all
-  advance that epoch: frontend/src/components/room/Composer.tsx:162-190,
-  223-286 and 343-410.
 - XMTP message loading uses an effect-local active flag plus a generation
   counter, and clear/lock increments the generation before erasing visible
   state: frontend/src/hooks/room/useXmtpMessages.ts:40-68 and 80-208.
@@ -51,6 +58,8 @@ class DraftState:
     module_draft: bool
     component_draft: bool
     attempt: str  # idle / working / ready / cancelled / done
+    slot_a: bool
+    slot_b: bool
     store_a: StoreValue
     store_b: StoreValue
     had_draft: bool
@@ -65,6 +74,8 @@ DRAFT_INITIAL = DraftState(
     module_draft=False,
     component_draft=False,
     attempt="idle",
+    slot_a=False,
+    slot_b=False,
     store_a="absent",
     store_b="absent",
     had_draft=False,
@@ -76,10 +87,35 @@ DRAFT_INITIAL = DraftState(
 
 def draft_derived(state: DraftState, **changes) -> DraftState:
     nxt = replace(state, **changes)
-    saved = nxt.store_a != "absent" or nxt.store_b != "absent"
+    saved = (
+        nxt.store_a != "absent"
+        or nxt.store_b != "absent"
+        or nxt.slot_a
+        or nxt.slot_b
+    )
     lost = nxt.lost or (nxt.had_draft and not saved and not nxt.module_draft and not nxt.component_draft)
     plaintext = nxt.plaintext_store or nxt.store_a == "plain" or nxt.store_b == "plain"
     return replace(nxt, lost=lost, plaintext_store=plaintext)
+
+
+def room_slot_fields(room: str) -> tuple[str, str]:
+    return ("slot_a", "slot_b") if room == "room-a" else ("slot_b", "slot_a")
+
+
+def activate_other_room_draft_scope(state: DraftState, other: str) -> DraftState:
+    current_slot, other_slot = room_slot_fields(state.current_room)
+    current_visible = state.module_draft or state.component_draft
+    target_visible = state.slot_b if other == "room-b" else state.slot_a
+    return draft_derived(
+        state,
+        current_room=other,
+        module_draft=target_visible,
+        component_draft=target_visible,
+        **{
+            current_slot: getattr(state, current_slot) or current_visible,
+            other_slot: False,
+        },
+    )
 
 
 def draft_successors(state: DraftState, *, mutate: bool = False) -> Iterable[tuple[str, DraftState]]:
@@ -104,23 +140,21 @@ def draft_successors(state: DraftState, *, mutate: bool = False) -> Iterable[tup
 
     if state.attempt == "working":
         yield "unlock session reaches the ready stage", draft_derived(state, attempt="ready")
+        rollback_module = False if mutate else state.module_draft
         yield "user cancels the active unlock handoff", draft_derived(
             state,
             attempt="cancelled",
-            # Real lockXmtpIdentity erases the module-global plaintext copy.
-            # The still-mounted textarea keeps its own copy until success or
-            # unmount.  The mutation deliberately omits that lock boundary.
-            module_draft=state.module_draft and mutate,
+            module_draft=rollback_module,
         )
         yield "interactive handoff failure rolls back through the lock boundary", draft_derived(
             state,
             attempt="cancelled",
-            module_draft=state.module_draft and mutate,
+            module_draft=rollback_module,
         )
         yield "relock during handoff rolls back through the same lock boundary", draft_derived(
             state,
             attempt="cancelled",
-            module_draft=state.module_draft and mutate,
+            module_draft=rollback_module,
         )
         other = "room-b" if state.current_room == "room-a" else "room-a"
         if mutate:
@@ -129,13 +163,14 @@ def draft_successors(state: DraftState, *, mutate: bool = False) -> Iterable[tup
                 current_room=other,
             )
         else:
-            yield "route unmount cancels the handoff and clears the module draft", draft_derived(
-                state,
-                current_room=other,
+            yield "route unmount cancels the handoff and activates the other room draft scope", draft_derived(
+                activate_other_room_draft_scope(state, other),
                 attempt="cancelled",
-                module_draft=False,
-                component_draft=False,
             )
+
+    if state.attempt in ("idle", "cancelled", "done") and not mutate:
+        other = "room-b" if state.current_room == "room-a" else "room-a"
+        yield "route switch activates the other room draft scope", activate_other_room_draft_scope(state, other)
 
     if mutate and state.attempt in ("working", "ready") and state.had_draft:
         yield "mutation: successful handoff drops the waiting draft instead of saving it", draft_derived(
@@ -186,8 +221,9 @@ def waiting_draft_is_never_stored_as_plaintext(state: DraftState) -> bool:
 def fmt_draft(state: DraftState) -> str:
     return (
         f"currentRoom={state.current_room}, originRoom={state.origin_room}, moduleDraft={state.module_draft}, "
-        f"componentDraft={state.component_draft}, attempt={state.attempt}, storeA={state.store_a}, "
-        f"storeB={state.store_b}, lost={state.lost}, crossRoom={state.cross_room}, plaintextStore={state.plaintext_store}"
+        f"componentDraft={state.component_draft}, attempt={state.attempt}, slotA={state.slot_a}, slotB={state.slot_b}, "
+        f"storeA={state.store_a}, storeB={state.store_b}, lost={state.lost}, "
+        f"crossRoom={state.cross_room}, plaintextStore={state.plaintext_store}"
     )
 
 
@@ -287,7 +323,7 @@ def run_checks(*, mutate: bool = False):
         (
             "a waiting-period draft is not silently lost across unlock cancellation, failure, relock, retry, or room switch",
             waiting_draft_is_not_silently_lost,
-            "counterexample",
+            "proved",
         ),
         (
             "a waiting-period draft never crosses from its origin room into another room",

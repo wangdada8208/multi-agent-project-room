@@ -668,10 +668,10 @@
       "found": true
     },
     {
-      "id": "m9.transport.send-gate-early-return",
+      "id": "m9.transport.send-gate-after-validation",
       "model": "encrypted-attachment-send-gate",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "the composer sets the send gate before attachment serialization and has early validation returns before the finally release",
+      "meaning": "the composer finishes attachment transport validation before taking the send gate, and the send promise finally block releases it",
       "found": true
     },
     {
@@ -742,6 +742,34 @@
       "model": "draft-session-epoch-isolation",
       "path": "frontend/src/App.tsx",
       "meaning": "switching rooms remounts per-room React state instead of reusing it",
+      "found": true
+    },
+    {
+      "id": "m10.slots.move-not-copy",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/hooks/room/waitingDraftRoomSlots.ts",
+      "meaning": "room activation captures the previous visible draft and moves the target room slot back into the visible projection",
+      "found": true
+    },
+    {
+      "id": "m10.slots.rollback-relock",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/hooks/room/waitingDraftRoomSlots.ts",
+      "meaning": "rollback snapshots the active room projection before relock and restores the active room projection afterward",
+      "found": true
+    },
+    {
+      "id": "m10.session.explicit-lock-clears-slots",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "the explicit room lock destroys all room-scoped waiting draft slots",
+      "found": true
+    },
+    {
+      "id": "m10.composer.consumes-waiting-draft",
+      "model": "waiting-draft-handoff",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the composer consumes only the same room waiting projection and then persists drafts through the encrypted draft store",
       "found": true
     }
   ],
@@ -1323,10 +1351,10 @@
       "states_explored": 4,
       "transitions_explored": 3,
       "max_depth": 2,
-      "shortest_counterexample": "1. user submits a prepared encrypted attachment  →  phase=validating, sendInFlight=True, packet=False\n2. attachment transport validation rejects the outbound payload  →  phase=failed, sendInFlight=True, packet=False\nviolation-state: phase=failed, sendInFlight=True, packet=False",
+      "shortest_counterexample": "1. user submits a prepared encrypted attachment  →  phase=validating, sendInFlight=True, packet=False\n2. attachment transport validation rejects the outbound payload before the composer takes the send gate  →  phase=failed, sendInFlight=True, packet=False\nviolation-state: phase=failed, sendInFlight=True, packet=False",
       "counterexample_actions": [
         "user submits a prepared encrypted attachment",
-        "attachment transport validation rejects the outbound payload"
+        "attachment transport validation rejects the outbound payload before the composer takes the send gate"
       ],
       "expected": "counterexample"
     },
@@ -1334,10 +1362,10 @@
       "model": "waiting-draft-handoff",
       "invariant": "a waiting-period draft is not silently lost across unlock cancellation, failure, relock, retry, or room switch",
       "status": "counterexample",
-      "states_explored": 20,
-      "transitions_explored": 34,
+      "states_explored": 22,
+      "transitions_explored": 35,
       "max_depth": 4,
-      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. mutation: successful handoff drops the waiting draft instead of saving it  →  currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=working, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False\nviolation-state: currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=working, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False",
+      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. mutation: successful handoff drops the waiting draft instead of saving it  →  currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=working, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False\nviolation-state: currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=working, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=True, crossRoom=False, plaintextStore=False",
       "counterexample_actions": [
         "user types the first waiting-period draft in room-a",
         "user starts a new unlock handoff",
@@ -1349,10 +1377,10 @@
       "model": "waiting-draft-handoff",
       "invariant": "a waiting-period draft never crosses from its origin room into another room",
       "status": "counterexample",
-      "states_explored": 40,
-      "transitions_explored": 82,
+      "states_explored": 49,
+      "transitions_explored": 104,
       "max_depth": 6,
-      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. mutation: room switch leaves the stale handoff and global draft alive  →  currentRoom=room-b, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n4. unlock session reaches the ready stage  →  currentRoom=room-b, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=ready, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n5. handoff persists the waiting draft into the current room's encrypted draft store  →  currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, storeA=absent, storeB=plain, lost=False, crossRoom=True, plaintextStore=True\nviolation-state: currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, storeA=absent, storeB=plain, lost=False, crossRoom=True, plaintextStore=True",
+      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. mutation: room switch leaves the stale handoff and global draft alive  →  currentRoom=room-b, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n4. unlock session reaches the ready stage  →  currentRoom=room-b, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=ready, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n5. handoff persists the waiting draft into the current room's encrypted draft store  →  currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, slotA=False, slotB=False, storeA=absent, storeB=plain, lost=False, crossRoom=True, plaintextStore=True\nviolation-state: currentRoom=room-b, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, slotA=False, slotB=False, storeA=absent, storeB=plain, lost=False, crossRoom=True, plaintextStore=True",
       "counterexample_actions": [
         "user types the first waiting-period draft in room-a",
         "user starts a new unlock handoff",
@@ -1366,10 +1394,10 @@
       "model": "waiting-draft-handoff",
       "invariant": "a waiting-period draft is never written to storage as plaintext",
       "status": "counterexample",
-      "states_explored": 28,
-      "transitions_explored": 53,
+      "states_explored": 31,
+      "transitions_explored": 55,
       "max_depth": 5,
-      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. unlock session reaches the ready stage  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=ready, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n4. handoff persists the waiting draft into the current room's encrypted draft store  →  currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, storeA=plain, storeB=absent, lost=False, crossRoom=False, plaintextStore=True\nviolation-state: currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, storeA=plain, storeB=absent, lost=False, crossRoom=False, plaintextStore=True",
+      "shortest_counterexample": "1. user types the first waiting-period draft in room-a  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=idle, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n2. user starts a new unlock handoff  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=working, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n3. unlock session reaches the ready stage  →  currentRoom=room-a, originRoom=room-a, moduleDraft=True, componentDraft=True, attempt=ready, slotA=False, slotB=False, storeA=absent, storeB=absent, lost=False, crossRoom=False, plaintextStore=False\n4. handoff persists the waiting draft into the current room's encrypted draft store  →  currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, slotA=False, slotB=False, storeA=plain, storeB=absent, lost=False, crossRoom=False, plaintextStore=True\nviolation-state: currentRoom=room-a, originRoom=room-a, moduleDraft=False, componentDraft=False, attempt=done, slotA=False, slotB=False, storeA=plain, storeB=absent, lost=False, crossRoom=False, plaintextStore=True",
       "counterexample_actions": [
         "user types the first waiting-period draft in room-a",
         "user starts a new unlock handoff",
