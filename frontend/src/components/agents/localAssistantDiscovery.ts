@@ -1,8 +1,14 @@
 import type { AgentPromptClientId } from "../AgentPromptSetupPicker";
 
-const LOCAL_HELPER_DISCOVERY_URL = "http://127.0.0.1:8790/api/discover";
+export const LOCAL_HELPER_DISCOVERY_URL = "http://127.0.0.1:8790/api/discover";
+
+export interface LocalAssistantDiscoveryFetchOptions {
+  /** true 时要求电脑端连接程序立刻重新扫描；旧版本会忽略这个查询参数并按原样返回。 */
+  fresh?: boolean;
+}
 
 export const LOCAL_ASSISTANT_DISCOVERY_TIMEOUT_MS = 1500;
+export const LOCAL_ASSISTANT_DISCOVERY_FRESH_TIMEOUT_MS = 5000;
 export const LOCAL_ASSISTANT_DISCOVERY_IDS = ["claude", "codex", "gemini", "devin", "cursor"] as const;
 export type LocalAssistantDiscoveryId = (typeof LOCAL_ASSISTANT_DISCOVERY_IDS)[number];
 
@@ -149,15 +155,23 @@ export function promptClientForLocalAssistant(id: LocalAssistantDiscoveryId): Ag
 }
 
 /** 读取本机 `/api/discover`。所有网络、超时、状态码和脏数据失败都返回 null，不向外抛错。 */
+export function localAssistantDiscoveryUrl(options: LocalAssistantDiscoveryFetchOptions = {}): string {
+  return options.fresh ? `${LOCAL_HELPER_DISCOVERY_URL}?fresh=1` : LOCAL_HELPER_DISCOVERY_URL;
+}
+
 export async function fetchLocalAssistantDiscovery(
   fetchImpl?: typeof fetch,
+  options: LocalAssistantDiscoveryFetchOptions = {},
 ): Promise<LocalAssistantDiscoveryReport | null> {
   const implementation = fetchImpl ?? globalThis.fetch?.bind(globalThis);
   if (typeof implementation !== "function") return null;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), LOCAL_ASSISTANT_DISCOVERY_TIMEOUT_MS);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    options.fresh ? LOCAL_ASSISTANT_DISCOVERY_FRESH_TIMEOUT_MS : LOCAL_ASSISTANT_DISCOVERY_TIMEOUT_MS,
+  );
   try {
-    const response = await implementation(LOCAL_HELPER_DISCOVERY_URL, {
+    const response = await implementation(localAssistantDiscoveryUrl(options), {
       cache: "no-store",
       credentials: "omit",
       referrerPolicy: "no-referrer",
