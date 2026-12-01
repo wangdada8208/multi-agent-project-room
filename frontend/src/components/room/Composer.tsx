@@ -27,9 +27,12 @@ import { MentionPicker, mentionOptionId, recipientRefFromMentionCandidate } from
 import { ComposerCommandMenu, composerCommandOptionId } from "./ComposerCommandMenu";
 import { ComposerAttachmentDock, type PreparedEncryptedAttachment } from "./ComposerAttachmentDock";
 import { EncryptedAttachmentPreview } from "./EncryptedAttachmentPreview";
-import { useRoomChecklist } from "../../hooks/room/useRoomChecklist";
+import { addItemToActiveRoomChecklist, useRoomChecklist } from "../../hooks/room/useRoomChecklist";
 import type { AttachmentChecklistDraft } from "../../lib/domain/attachmentReview";
 import type { CodeChangeRequestContext } from "./CodeChangeReview";
+import { serializeEncryptedAttachmentMessage, XmtpAttachmentMessageError } from "../../lib/xmtp/attachmentMessages";
+import { ROOM_COMPOSER_WRITE_EVENT } from "./roomComposerWrite";
+import { focusRoomChecklistItem } from "./roomChecklistFocus";
 import "./Composer.css";
 
 export interface ReplyTargetInfo {
@@ -125,9 +128,11 @@ export function Composer({
   const [commandActiveIndex, setCommandActiveIndex] = useState(0);
   const [pendingAttachment, setPendingAttachment] = useState<PreparedEncryptedAttachment | null>(null);
   const [attachmentPreviewOpen, setAttachmentPreviewOpen] = useState(false);
+  const [attachmentSendError, setAttachmentSendError] = useState<string | null>(null);
   const roomKey = roomId ?? "";
   const [previousRoomKey, setPreviousRoomKey] = useState(roomKey);
   const checklist = useRoomChecklist({ roomId: roomKey, identityAddress, keyMaterial: draftKeyMaterial });
+  const checklistReady = checklist.state === "ready";
 
   if (previousRoomKey !== roomKey) {
     setPreviousRoomKey(roomKey);
@@ -140,6 +145,7 @@ export function Composer({
     setCommandActiveIndex(0);
     setPendingAttachment(null);
     setAttachmentPreviewOpen(false);
+    setAttachmentSendError(null);
     setSendFailed(false);
   }
 
@@ -158,6 +164,21 @@ export function Composer({
   const commandMatches = actionQuery ? filterComposerCommandActions(actionQuery.query) : [];
   const activeCommand = commandMatches[commandActiveIndex % (commandMatches.length || 1)];
   const hasCommandMenu = Boolean(actionQuery && commandMatches.length > 0 && !disabled);
+
+  useEffect(() => {
+    const onWrite = (event: Event) => {
+      const detail = (event as CustomEvent<{ roomId?: string; text?: string }>).detail;
+      if (detail?.roomId !== roomKey || typeof detail.text !== "string" || !detail.text.trim()) return;
+      const base = inputRef.current?.value ?? text;
+      const next = base.trim() ? `${base}\n${detail.text}` : detail.text;
+      updateText(next, next.length);
+      setDismissed(true);
+      setCommandDismissed(true);
+      focusAt(next.length);
+    };
+    window.addEventListener(ROOM_COMPOSER_WRITE_EVENT, onWrite);
+    return () => window.removeEventListener(ROOM_COMPOSER_WRITE_EVENT, onWrite);
+  }, [roomKey]);
 
   useEffect(() => {
     if (!prefill) return;
@@ -222,6 +243,7 @@ export function Composer({
 
   const updateText = (next: string, selection: number) => {
     draftEpochRef.current += 1;
+    setAttachmentSendError(null);
     setInputState((previous) => (
       previous.text === next && previous.cursor === selection ? previous : { text: next, cursor: selection }
     ));
@@ -289,6 +311,7 @@ export function Composer({
 
   const attachmentReady = (attachment: PreparedEncryptedAttachment) => {
     setPendingAttachment(attachment);
+    setAttachmentSendError(null);
     setAttachmentPreviewOpen(false);
     inputRef.current?.focus();
   };
@@ -299,9 +322,14 @@ export function Composer({
     inputRef.current?.focus();
   };
 
-  const addAttachmentToChecklist = (draft: AttachmentChecklistDraft) => (
-    checklist.addItem({ title: draft.title, assigneeLabel: draft.assigneeLabel }) !== null
-  );
+  const addAttachmentToChecklist = (draft: AttachmentChecklistDraft) => {
+    const result = roomKey && checklistReady ? addItemToActiveRoomChecklist(roomKey, { title: draft.title, assigneeLabel: draft.assigneeLabel }, { dedupeKey: pendingAttachment?.id ?? draft.title }) : null;
+    if (!result) return false;
+    return {
+      state: result.kind,
+      openChecklist: () => focusRoomChecklistItem(roomKey, result.item.id),
+    };
+  };
 
   const writeChangeRejection = (context: CodeChangeRequestContext) => {
     const base = inputRef.current?.value ?? text;
@@ -375,7 +403,8 @@ export function Composer({
 
   const submit = () => {
     const visibleText = inputRef.current?.value ?? text;
-    if (!visibleText.trim() || disabled || sendInFlight.current) return;
+    const attachment = pendingAttachment;
+    if ((!visibleText.trim() && !attachment) || disabled || sendInFlight.current) return;
 
     const commandMatch = extractComposerCommand(visibleText);
     if (commandMatch) {
@@ -403,12 +432,28 @@ export function Composer({
     setSending(true);
     setSendFailed(false);
     const serialized = serializeComposerSubmission({ text: visibleText.trim(), intent, recipients });
-    void attemptSend({ text: serialized, onSend: (content) => onSend(content, "human") })
+    let outbound = serialized;
+    if (attachment) {
+      if (!encrypted) {
+        setAttachmentSendError("这间房间还没有完成私密连接，附件暂时不能发送。请稍后再试。");
+        return;
+      }
+      try {
+        outbound = serializeEncryptedAttachmentMessage({ text: serialized, attachment });
+      } catch (error) {
+        setAttachmentSendError(error instanceof XmtpAttachmentMessageError ? error.message : "附件暂时不能发送。请再试一次。");
+        return;
+      }
+    }
+    void attemptSend({ text: outbound, onSend: (content) => onSend(content, "human") })
       .then((result) => {
         if (result === "sent") {
           draftEpochRef.current += 1;
           setInputState(EMPTY_INPUT);
           setRecipients([]);
+          setPendingAttachment(null);
+          setAttachmentPreviewOpen(false);
+          setAttachmentSendError(null);
           if (roomId && identityAddress) {
             clearEncryptedDraft({ roomId, identityAddress });
           }
@@ -419,7 +464,8 @@ export function Composer({
       .finally(() => { sendInFlight.current = false; setSending(false); });
   };
 
-  const sendState = sending ? "sending" : text.trim() ? "ready" : "empty";
+  const canSend = Boolean(text.trim() || pendingAttachment);
+  const sendState = sending ? "sending" : canSend ? "ready" : "empty";
   const controls = [
     hasCommandMenu ? commandMenuId : "",
     hasPicker ? pickerId : "",
@@ -490,6 +536,12 @@ export function Composer({
               </button>
             </div>
           )}
+        </div>
+      )}
+      {attachmentSendError && (
+        <div className="chat-input__send-error" role="alert">
+          <span className="chat-input__send-error-dot" />
+          <span className="chat-input__send-error-text">{attachmentSendError}</span>
         </div>
       )}
       {sendFailed && (
@@ -640,7 +692,7 @@ export function Composer({
           disabled={disabled}
         />
         <div className="wb-composer__bar">
-          <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled} onReady={attachmentReady} />
+          <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled || !encrypted} onReady={attachmentReady} />
           <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
           <div className="composer-intent" role="group" aria-label="选择发送方式">
             <button type="button" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
@@ -655,7 +707,7 @@ export function Composer({
             aria-label={sending ? "发送中" : intent === "handoff" ? "交办" : "发送"}
             aria-busy={sending || undefined}
             onClick={submit}
-            disabled={disabled || sending || !text.trim()}
+            disabled={disabled || sending || !canSend}
           >
             {sending
               ? <LoaderCircle size={15} strokeWidth={2.2} className="wb-send__spinner wb-spin" />

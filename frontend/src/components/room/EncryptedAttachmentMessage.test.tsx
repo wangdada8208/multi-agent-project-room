@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { encryptXmtpAttachment } from "../../lib/xmtpAttachments";
+import {
+  clearEncryptedAttachmentMessages,
+  prepareIncomingXmtpMessage,
+  serializeEncryptedAttachmentMessage,
+} from "../../lib/xmtp/attachmentMessages";
+import type { DisplayMessage } from "../../lib/domain/displayMessages";
+import { useRoomChecklist, type RoomChecklistController } from "../../hooks/room/useRoomChecklist";
+import { Composer } from "./Composer";
+import { MessageItem } from "./MessageItem";
+import { RoomChecklistCard } from "./RoomChecklistCard";
+
+const identityAddress = "0xabc00000000000000000000000000000000000aa";
+const keyMaterial = "attachment-checklist-key-material";
+
+let host: HTMLDivElement;
+let root: Root;
+
+async function flush(times = 4) {
+  for (let index = 0; index < times; index += 1) {
+    await act(async () => {
+      await Promise.resolve();
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+  }
+}
+
+async function flushUntil(check: () => boolean, description: string) {
+  const started = Date.now();
+  while (!check()) {
+    if (Date.now() - started > 3000) throw new Error(`Timed out waiting for ${description}`);
+    await flush(1);
+  }
+}
+
+function message(content: string): DisplayMessage {
+  return {
+    id: "message-with-attachment",
+    room_id: "room-attachment",
+    sender_id: "sender-1",
+    sender_type: "agent",
+    sender_name: "助手",
+    content,
+    msg_type: "text",
+    created_at: "2026-12-01T00:00:00.000Z",
+    actor: "local",
+    sourceSubtitle: "电脑端助手",
+  };
+}
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  localStorage.clear();
+  clearEncryptedAttachmentMessages();
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  localStorage.clear();
+  clearEncryptedAttachmentMessages();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("EncryptedAttachmentMessage", () => {
+  it("decrypts a patch locally, writes the real checklist once, reopens it, and drafts rejection text", async () => {
+    const patch = "--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-old secret\n+new secret\n";
+    const bytes = new TextEncoder().encode(patch);
+    const byteBuffer = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(byteBuffer).set(bytes);
+    const encrypted = await encryptXmtpAttachment({
+      fileName: "change.diff",
+      mimeType: "text/plain",
+      bytes: byteBuffer,
+    });
+    const encoded = serializeEncryptedAttachmentMessage({
+      text: "",
+      attachment: {
+        id: "attachment-1",
+        fileName: "change.diff",
+        mimeType: "text/plain",
+        byteSize: bytes.byteLength,
+        createdAt: "2026-12-01T00:00:00.000Z",
+        envelope: encrypted.envelope,
+        key: encrypted.key,
+      },
+    });
+    const visibleText = prepareIncomingXmtpMessage("message-with-attachment", encoded);
+    expect(visibleText).toBe("");
+
+    let checklist: RoomChecklistController | undefined;
+    function Probe() {
+      checklist = useRoomChecklist({ roomId: "room-attachment", identityAddress, keyMaterial });
+      return <>
+        <RoomChecklistCard roomId="room-attachment" checklist={checklist} currentUserLabel="我" />
+        <MessageItem message={message(visibleText)} />
+        <Composer disabled={false} onlineAgents={[]} onSend={() => true} encrypted roomId="room-attachment" identityAddress={identityAddress} draftKeyMaterial={keyMaterial} />
+      </>;
+    }
+    act(() => root.render(<Probe />));
+    await flushUntil(() => checklist?.state === "ready", "room checklist ready");
+
+    const card = host.querySelector<HTMLElement>('[aria-label="打开附件 change.diff"]');
+    expect(card).toBeTruthy();
+    expect(card?.textContent).toContain("代码变更");
+    expect(card?.textContent).toContain("仅本房间成员可见");
+    await act(async () => card?.click());
+    await flushUntil(() => document.body.textContent?.includes("这份代码变更涉及 1 个文件") === true, "decrypted code review");
+    expect(document.body.textContent).toContain("old secret");
+    expect(document.body.textContent).toContain("new secret");
+
+    const add = [...document.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent === "加入核对清单");
+    expect(add).toBeTruthy();
+    await act(async () => add?.click());
+    await flushUntil(() => document.body.textContent?.includes("已加入核对清单。") === true, "checklist added feedback");
+    expect(checklist?.items).toHaveLength(1);
+    expect(checklist?.items[0]?.title).toBe("验收代码变更：change.diff");
+    expect(host.textContent).toContain("验收代码变更：change.diff");
+
+    await act(async () => add?.click());
+    await flushUntil(() => document.body.textContent?.includes("已在核对清单中。") === true, "duplicate checklist feedback");
+    expect(checklist?.items).toHaveLength(1);
+
+    const openList = [...document.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent === "查看清单");
+    expect(openList).toBeTruthy();
+    await act(async () => openList?.click());
+    await flush();
+    const item = host.querySelector<HTMLElement>(`[data-checklist-item-id="${checklist?.items[0]?.id}"]`);
+    expect(item?.className).toContain("wb-checklist-item--highlighted");
+
+    await act(async () => card?.click());
+    await flushUntil(() => document.body.textContent?.includes("这份代码变更涉及 1 个文件") === true, "reopened decrypted code review");
+    const reject = [...document.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent === "打回修改");
+    await act(async () => reject?.click());
+    await flushUntil(() => {
+      const textarea = host.querySelector<HTMLTextAreaElement>("textarea");
+      return textarea?.value.includes("请修改这份代码变更：change.diff") === true;
+    }, "request changes composer draft");
+  });
+});

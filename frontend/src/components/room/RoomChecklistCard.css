@@ -2,8 +2,9 @@
   flex: none;
   width: calc(100% - 48px);
   max-width: 740px;
-  margin: 10px auto 0;
+  margin: 76px auto 0;
   overflow: hidden;
+  z-index: calc(var(--z-sticky, 30) + 5);
   border: 1px solid var(--border-1);
   border-radius: 12px;
   background: var(--bg-canvas);
@@ -394,4 +395,9 @@
     width: 44px;
     min-height: 44px;
   }
+}
+
+.wb-checklist-item--highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent);
 }

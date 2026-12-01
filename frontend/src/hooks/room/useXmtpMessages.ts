@@ -3,6 +3,7 @@ import { describeEnvelope } from "../../lib/envelopeView";
 import { buildInboxAddressMap, type XmtpMemberLike } from "../../lib/roomIdentity";
 import { extractXmtpMessageText } from "../../lib/xmtpSearch";
 import type { RawXmtpMessage } from "../../lib/domain/displayMessages";
+import { clearEncryptedAttachmentMessages, prepareIncomingXmtpMessage } from "../../lib/xmtp/attachmentMessages";
 import type { XmtpSessionEvent } from "../../lib/domain/xmtpSession";
 import {
   createXmtpDeadline,
@@ -19,6 +20,12 @@ import type { DecodedMessage } from "@xmtp/browser-sdk";
 
 const emptyMessages: RawXmtpMessage[] = [];
 const emptyAddresses: Record<string, string> = {};
+
+function sameInboxAddressMap(previous: { groupId: string; map: Record<string, string> } | undefined, groupId: string, map: Record<string, string>): boolean {
+  return previous?.groupId === groupId
+    && Object.keys(previous.map).length === Object.keys(map).length
+    && Object.entries(map).every(([key, value]) => previous.map[key] === value);
+}
 
 function streamFailureMessage(error: unknown): string {
   if (error instanceof XmtpTimeoutError) {
@@ -40,6 +47,7 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
   const generation = useRef(0);
   const clear = useCallback(() => {
     generation.current += 1;
+    clearEncryptedAttachmentMessages();
     setHistory(undefined);
     setAddresses(undefined);
   }, []);
@@ -48,9 +56,7 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
     const map = buildInboxAddressMap(members);
     const writeGeneration = generation.current;
     setAddresses((previous) => {
-      if (writeGeneration !== generation.current) return previous;
-      if (previous?.groupId === groupId && Object.keys(previous.map).length === Object.keys(map).length &&
-        Object.entries(map).every(([key, value]) => previous.map[key] === value)) return previous;
+      if (writeGeneration !== generation.current || sameInboxAddressMap(previous, groupId, map)) return previous;
       return { groupId, map };
     });
   }, [groupId]);
@@ -82,11 +88,15 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
 
     function upsert(targetGroupId: string, entries: RawXmtpMessage[]) {
       if (!isCurrent() || entries.length === 0) return;
+      const displayEntries = entries.map((entry) => ({
+        ...entry,
+        content: prepareIncomingXmtpMessage(entry.id, entry.content),
+      }));
       setHistory((previous) => {
         if (!isCurrent()) return previous;
         const byId = new Map(previous?.groupId === targetGroupId ? previous.messages.map((entry) => [entry.id, entry]) : []);
         const oldSize = byId.size;
-        for (const entry of entries) if (!byId.has(entry.id)) byId.set(entry.id, entry);
+        for (const entry of displayEntries) if (!byId.has(entry.id)) byId.set(entry.id, entry);
         if (byId.size === oldSize) return previous;
         const messages = [...byId.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id));
         return { groupId: targetGroupId, messages };
@@ -218,6 +228,7 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
     void listen(groupId, client);
     return () => {
       active = false;
+      clearEncryptedAttachmentMessages();
       discardPendingStartupStream();
       stop?.();
       stop = undefined;

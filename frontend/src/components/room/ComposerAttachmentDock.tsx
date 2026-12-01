@@ -4,12 +4,12 @@ import { Progress } from "glisse";
 import "../ui/glisseCompat";
 import {
   encryptXmtpAttachment,
-  MAX_ENCRYPTED_ATTACHMENT_BYTES,
   XmtpAttachmentError,
   type XmtpAttachmentEnvelope,
   type XmtpAttachmentKey,
 } from "../../lib/xmtpAttachments";
 import { formatAttachmentBytes } from "../../lib/domain/attachmentReview";
+import { MAX_INLINE_ATTACHMENT_SOURCE_BYTES } from "../../lib/xmtp/attachmentMessages";
 import { Button } from "../ui/Button";
 import "./ComposerAttachmentDock.css";
 
@@ -39,11 +39,11 @@ function attachmentId(): string {
 }
 
 function tooLargeMessage(byteSize: number): string {
-  return `这个文件有 ${formatAttachmentBytes(byteSize)}，超过 10 MB 上限。请压缩后再试，或分成几个小文件。`;
+  return `这个文件有 ${formatAttachmentBytes(byteSize)}，超过 ${formatAttachmentBytes(MAX_INLINE_ATTACHMENT_SOURCE_BYTES)} 上限。请压缩后再试，或分成几个小文件。`;
 }
 
 function encryptionErrorMessage(error: unknown): string {
-  if (error instanceof XmtpAttachmentError && error.code === "too_large") return tooLargeMessage(MAX_ENCRYPTED_ATTACHMENT_BYTES + 1);
+  if (error instanceof XmtpAttachmentError && error.code === "too_large") return tooLargeMessage(MAX_INLINE_ATTACHMENT_SOURCE_BYTES + 1);
   if (error instanceof XmtpAttachmentError) return error.message;
   return "附件加密失败。请再试一次。";
 }
@@ -114,7 +114,7 @@ export function ComposerAttachmentDock({ disabled = false, onReady }: ComposerAt
 
   const chooseFile = (file: File | undefined) => {
     if (!file || disabled) return;
-    if (file.size > MAX_ENCRYPTED_ATTACHMENT_BYTES) {
+    if (file.size > MAX_INLINE_ATTACHMENT_SOURCE_BYTES) {
       generationRef.current += 1;
       controllerRef.current?.abort();
       setState({ kind: "error", message: tooLargeMessage(file.size) });

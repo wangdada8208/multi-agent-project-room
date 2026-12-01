@@ -4,6 +4,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useXmtpMessages } from "./useXmtpMessages";
 import { markXmtpGroupCreatedLocally } from "./useXmtpSession";
+import {
+  encryptedAttachmentForMessage,
+  serializeEncryptedAttachmentMessage,
+  type XmtpAttachmentTransfer,
+} from "../../lib/xmtp/attachmentMessages";
 
 type HookResult = ReturnType<typeof useXmtpMessages>;
 type TestMessage = {
@@ -453,5 +458,56 @@ describe("useXmtpMessages history catch-up", () => {
     });
     expect(client.close).toHaveBeenCalledTimes(1);
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "failed", reason: "stream" }));
+  });
+
+  it("keeps attachment secrets out of rendered text and clears their local handle on lock", async () => {
+    const transfer: XmtpAttachmentTransfer = {
+      id: "attachment-stream",
+      fileName: "change.diff",
+      mimeType: "text/plain",
+      byteSize: 42,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      envelope: {
+        version: 1,
+        ciphertextSizeBucket: 4096,
+        ciphertextSha256: "0".repeat(64),
+        encryptedMetadata: { iv: "A".repeat(16), ciphertext: "A".repeat(5462) },
+      },
+      key: "A".repeat(43) as XmtpAttachmentTransfer["key"],
+    };
+    const encoded = serializeEncryptedAttachmentMessage({ text: "请核对这份改动", attachment: transfer });
+    const incoming = {
+      id: "attachment-message", conversationId: "group-1", senderInboxId: "inbox", content: encoded,
+      sentAt: new Date("2026-01-01T00:00:00Z"),
+    };
+    const live = controlledStream();
+    const group = {
+      sync: vi.fn(async () => {}),
+      members: vi.fn(async () => []),
+      messages: vi.fn(async () => []),
+    };
+    const client = {
+      inboxId: "mine",
+      sendSyncRequest: vi.fn(async () => {}),
+      conversations: {
+        streamAllMessages: vi.fn(async () => live.stream),
+        syncAll: vi.fn(async () => {}),
+        getConversationById: vi.fn(async () => group),
+      },
+    };
+    await act(async () => root.render(<Probe client={client} dispatch={vi.fn()} />));
+    await flush();
+    await act(async () => live.push(incoming));
+    await flush();
+
+    expect(latest.rawXmtpMessages).toHaveLength(1);
+    expect(latest.rawXmtpMessages[0]?.content).toBe("请核对这份改动");
+    expect(latest.rawXmtpMessages[0]?.content).not.toContain(transfer.key);
+    expect(JSON.stringify(latest.rawXmtpMessages)).not.toContain(transfer.envelope.encryptedMetadata.ciphertext.slice(0, 64));
+    expect(encryptedAttachmentForMessage("attachment-message")?.fileName).toBe("change.diff");
+
+    await act(async () => root.render(<Probe client={null} dispatch={vi.fn()} identityUnlocked={false} plaintextVisible={false} />));
+    expect(latest.rawXmtpMessages).toEqual([]);
+    expect(encryptedAttachmentForMessage("attachment-message")).toBeNull();
   });
 });

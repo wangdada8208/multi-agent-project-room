@@ -12,7 +12,13 @@ import {
 import { Button } from "../ui/Button";
 import "./CodeChangeReview.css";
 
-export type ReviewActionResult = void | boolean | Promise<void | boolean>;
+export interface ChecklistWriteResult {
+  state: "added" | "existing";
+  openChecklist?: () => void;
+}
+
+export type ReviewActionSyncResult = void | boolean | ChecklistWriteResult;
+export type ReviewActionResult = ReviewActionSyncResult | Promise<ReviewActionSyncResult>;
 
 export interface CodeChangeRequestContext {
   fileName: string;
@@ -38,7 +44,7 @@ interface CodeChangeReviewProps {
 type ReviewFeedback =
   | { kind: "idle" }
   | { kind: "busy"; action: "add" | "request" }
-  | { kind: "success"; action: "add" | "request"; message: string }
+  | { kind: "success"; action: "add" | "request"; message: string; openChecklist?: () => void }
   | { kind: "failure"; action: "add" | "request"; message: string };
 
 interface ComparisonRow {
@@ -128,13 +134,16 @@ export function CodeChangeReview({
   assigneeLabel,
   onAddToChecklist,
   onRequestChanges,
-  checklistSuccessLabel = "已加入验收清单。",
+  checklistSuccessLabel = "已加入核对清单。",
   requestSuccessLabel = "已记下打回意见。",
 }: CodeChangeReviewProps) {
   const [feedback, setFeedback] = useState<ReviewFeedback>({ kind: "idle" });
   const mountedRef = useRef(true);
-  useEffect(() => () => {
-    mountedRef.current = false;
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
   const summary = useMemo(() => summarizeCodePatch(files), [files]);
@@ -168,10 +177,14 @@ export function CodeChangeReview({
         setFeedback({ kind: "failure", action, message: actionFailedMessage(action) });
         return;
       }
+      const checklistResult = action === "add" && result && typeof result === "object" ? result : null;
       setFeedback({
         kind: "success",
         action,
-        message: action === "add" ? checklistSuccessLabel : requestSuccessLabel,
+        message: checklistResult?.state === "existing"
+          ? "已在核对清单中。"
+          : action === "add" ? checklistSuccessLabel : requestSuccessLabel,
+        ...(checklistResult?.openChecklist ? { openChecklist: checklistResult.openChecklist } : {}),
       });
     } catch {
       if (mountedRef.current) setFeedback({ kind: "failure", action, message: actionFailedMessage(action) });
@@ -289,12 +302,15 @@ export function CodeChangeReview({
               disabled={busy}
               onClick={() => void runAction("add")}
             >
-              加入验收清单
+              加入核对清单
             </Button>
           )}
           {(feedback.kind === "success" || feedback.kind === "failure") && (
             <p className={`code-change-review__feedback code-change-review__feedback--${feedback.kind}`} role={feedback.kind === "failure" ? "alert" : "status"}>
-              {feedback.message}
+              <span>{feedback.message}</span>
+              {feedback.kind === "success" && feedback.openChecklist && (
+                <button type="button" className="code-change-review__open-checklist" onClick={feedback.openChecklist}>查看清单</button>
+              )}
             </p>
           )}
         </footer>
