@@ -98,7 +98,7 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
 
   return (
     <div className="wb-stream-shell">
-      <div className="wb-stream" ref={ref} role="log" aria-label="房间消息"
+      <div className="wb-stream" ref={ref} role="log" aria-label="房间消息" data-glisse-backdrop=""
         onScroll={({ currentTarget: el }) => updateScrollState(el)}>
         <div className="wb-stream__inner">
           {notice}

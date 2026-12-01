@@ -1,5 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, AtSign, LoaderCircle, LockKeyhole, RefreshCw, X } from "lucide-react";
+import { Glass } from "glisse";
+import "../ui/glisseCompat";
 import type { SenderType } from "../../types/chat";
 import {
   clearEncryptedDraft,
@@ -480,6 +482,7 @@ export function Composer({
       )}
 
       <div className={`wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}>
+        <Glass variant="regular" className="wb-composer__glass" aria-hidden />
         {hasCommandMenu && (
           <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
         )}

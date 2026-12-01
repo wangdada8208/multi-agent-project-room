@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "../layout/AppShell";
 import "./RoomShell.css";
 
-export function RoomShell({ roomId, pendingCount, header, banner, search, messages, status, composer, inspector }: {
+export function RoomShell({ roomId, pendingCount, header, banner, search, messages, status, composer, inspector, mobileDeck }: {
   roomId: string;
   pendingCount: number;
   header: ReactNode;
@@ -12,6 +12,7 @@ export function RoomShell({ roomId, pendingCount, header, banner, search, messag
   status?: ReactNode;
   composer: ReactNode;
   inspector?: ReactNode;
+  mobileDeck?: ReactNode;
 }) {
   return <AppShell roomId={roomId} pending={pendingCount}>
     <div className="wb-room">
@@ -21,11 +22,14 @@ export function RoomShell({ roomId, pendingCount, header, banner, search, messag
           {banner}
           {search}
           {messages}
-          {status}
-          {composer}
+          <div className="wb-room-dock">
+            {status}
+            {composer}
+          </div>
         </section>
         {inspector}
       </div>
+      {mobileDeck}
     </div>
   </AppShell>;
 }
