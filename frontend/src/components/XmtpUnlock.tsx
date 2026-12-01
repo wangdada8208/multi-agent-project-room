@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { Glass } from "glisse";
+import "./ui/glisseCompat";
 import { generatePrivateKey } from "viem/accounts";
 import {
   encryptPrivateKey,
@@ -384,7 +386,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const showFirstDraft = pending || waitingDraft.length > 0;
 
   return (
-    <div className="card unlock-card">
+    <Glass variant="regular" className="unlock-card unlock-card--glass">
       <style>{UNLOCK_TOUCH_CSS}</style>
       <h3>
         {creating ? (
@@ -544,6 +546,6 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
           {pending ? "正在进入…" : creating ? "保存并进入" : "解锁"}
         </button>
       </form>
-    </div>
+    </Glass>
   );
 }

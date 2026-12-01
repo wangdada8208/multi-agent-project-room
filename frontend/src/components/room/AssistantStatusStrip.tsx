@@ -1,4 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from "react";
+import { Glass } from "glisse";
+import "../ui/glisseCompat";
 import {
   assistantActivitySummaryText,
   assistantRowsWithActivity,
@@ -103,6 +105,7 @@ export function AssistantStatusStrip({ rows, onSelect }: {
   const overflow = activity.rows.length - visible.length;
 
   return <div className="wb-assistant-strip" aria-label="助手状态">
+    <Glass variant="regular" className="wb-assistant-strip__glass" aria-hidden />
     {visible.map((row) => {
       const stateLabel = assistantWorkStateLabel[row.workState];
       const actionLabel = assistantWorkStateActionLabel[row.workState];
