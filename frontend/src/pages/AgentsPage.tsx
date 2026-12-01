@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { AgentPromptSetupPicker } from "../components/AgentPromptSetupPicker";
@@ -31,11 +31,6 @@ export function AgentsPage() {
 
 function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingCode> }) {
   useDocumentTitle("接入助手 · Parlor");
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("wb-agents-disable-glass-ahead");
-    return () => root.classList.remove("wb-agents-disable-glass-ahead");
-  }, []);
   const [params, setParams] = useSearchParams();
   const [managing, setManaging] = useState(false);
   const phone = useViewportWidth() < 768 || isMobileBrowser();
