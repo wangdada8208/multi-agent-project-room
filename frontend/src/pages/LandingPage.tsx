@@ -76,7 +76,7 @@ export function LandingPage() {
         <div className="lp-wrap">
           <div className="lp-section-head">
             <h2 id="lp-roles-title">先给助手一张岗位名片。</h2>
-            <p>你只管派活和验收。每个助手都按岗位回报进度；代码改动带前后对照，看准后再放进核对清单。</p>
+            <p>你只管派活和验收。助手按岗位回报进度；改动带前后对照，看准后放进核对清单。</p>
           </div>
           <div className="lp-role-grid">
             {ASSISTANT_ROLES.map((role) => (
