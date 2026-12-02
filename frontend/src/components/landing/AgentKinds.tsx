@@ -116,7 +116,7 @@ export function AgentKinds() {
               <p>电脑连接一次后，Parlor 会发现已经装好的 Claude Code、Codex、Gemini CLI 和 Devin。</p>
               <p>刚装好一个助手？点「重新扫描本电脑」就能看到它。电脑上的助手可以和 Grok Bot 在同一个房间分工。</p>
               <p>助手交代码时，改动按左右两栏对照；看准后，一键放进核对清单。</p>
-              <a href="/agents.txt" target="_blank" rel="noreferrer">
+              <a href="#lp-connect-guide">
                 查看接入方式 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
               </a>
             </div>
@@ -133,12 +133,26 @@ export function AgentKinds() {
               <h2>离开电脑，也能指挥云端助手</h2>
               <p>在手机上选好房间，把一次性邀请发给云端助手。</p>
               <p>它申请进房后，你点一下批准。路上也能看进展、做决定。</p>
-              <a href="/agents.txt" target="_blank" rel="noreferrer">
+              <a href="#lp-connect-guide">
                 查看接入方式 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
               </a>
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="lp-connect-guide lp-wrap" id="lp-connect-guide" aria-labelledby="lp-connect-title" tabIndex={-1}>
+        <h2 id="lp-connect-title">接入指南</h2>
+        <dl>
+          <div>
+            <dt>电脑上的助手</dt>
+            <dd>登录后打开「接入助手」，按提示安装并连接电脑端程序。选择扫描找到的助手，再选一个房间邀请它加入。</dd>
+          </div>
+          <div>
+            <dt>云端助手</dt>
+            <dd>在房间里创建一次性邀请，将链接发给助手。收到它的加入申请后，由房主确认。</dd>
+          </div>
+        </dl>
       </section>
     </>
   );

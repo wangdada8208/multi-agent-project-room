@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../stores/authStore";
 import { LoginPage } from "./LoginPage";
@@ -206,6 +207,49 @@ describe("LoginPage", () => {
     }
   });
 
+  it("keeps later OTP digits in place when the third slot is cleared and refilled", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const cells = [...host.querySelectorAll<HTMLInputElement>(".wb-otp-cell")];
+      await act(async () => setInputValue(cells[0]!, "123456"));
+      await act(async () => setInputValue(cells[2]!, ""));
+      expect(cells.map((cell) => cell.value)).toEqual(["1", "2", "", "4", "5", "6"]);
+      await act(async () => setInputValue(cells[2]!, "9"));
+      expect(cells.map((cell) => cell.value)).toEqual(["1", "2", "9", "4", "5", "6"]);
+    } finally {
+      unmount();
+    }
+  });
+
+  it("preserves every other OTP slot across edits and accepts full-width pasted digits", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const cells = [...host.querySelectorAll<HTMLInputElement>(".wb-otp-cell")];
+      await fc.assert(fc.asyncProperty(
+        fc.array(fc.integer({ min: 0, max: 9 }), { minLength: 6, maxLength: 6 }),
+        fc.integer({ min: 0, max: 5 }),
+        fc.integer({ min: 0, max: 9 }),
+        async (initial, index, replacement) => {
+          const paste = new Event("paste", { bubbles: true, cancelable: true });
+          const fullWidth = initial.map((digit) => String.fromCharCode(0xff10 + digit)).join(" ");
+          Object.defineProperty(paste, "clipboardData", { value: { getData: () => fullWidth } });
+          await act(async () => { cells[index]!.dispatchEvent(paste); });
+          expect(cells.map((cell) => cell.value)).toEqual(initial.map(String));
+          await act(async () => setInputValue(cells[index]!, ""));
+          expect(cells.map((cell) => cell.value)).toEqual(initial.map((digit, i) => i === index ? "" : String(digit)));
+          await act(async () => setInputValue(cells[index]!, String(replacement)));
+          expect(cells.map((cell) => cell.value)).toEqual(initial.map((digit, i) => String(i === index ? replacement : digit)));
+        },
+      ));
+    } finally {
+      unmount();
+    }
+  });
+
   it("toggles password visibility with a clearly labeled touch control", async () => {
     mockProviders(fetcher);
     const { host, unmount } = mountLogin("/login");
@@ -359,14 +403,17 @@ describe("LoginPage", () => {
       const group = host.querySelector<HTMLElement>('[role="radiogroup"][aria-label="登录或注册"]');
       if (!group) throw new Error("missing login mode group");
       expect(group.querySelector('[role="tab"]')).toBeNull();
-      const login = buttonByText(group, "登录");
-      const register = buttonByText(group, "注册");
-      expect(login.getAttribute("aria-checked")).toBe("true");
-      expect(register.getAttribute("aria-checked")).toBe("false");
+      const [login, register] = group.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+      expect(login!.labels?.[0]?.textContent).toBe("登录");
+      expect(register!.labels?.[0]?.textContent).toBe("注册");
+      expect(login!.checked).toBe(true);
+      expect(register!.checked).toBe(false);
 
-      await act(async () => register.click());
-      expect(register.getAttribute("aria-checked")).toBe("true");
-      expect(login.getAttribute("aria-checked")).toBe("false");
+      register!.focus();
+      await act(async () => register!.click());
+      expect(register!.checked).toBe(true);
+      expect(login!.checked).toBe(false);
+      expect(document.activeElement).toBe(register);
       expect(host.textContent).toContain("创建账户");
     } finally {
       unmount();
