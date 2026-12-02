@@ -409,9 +409,11 @@ describe("LoginPage", () => {
       expect(login!.checked).toBe(true);
       expect(register!.checked).toBe(false);
 
+      register!.focus();
       await act(async () => register!.click());
       expect(register!.checked).toBe(true);
       expect(login!.checked).toBe(false);
+      expect(document.activeElement).toBe(register);
       expect(host.textContent).toContain("创建账户");
     } finally {
       unmount();

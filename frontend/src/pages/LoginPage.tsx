@@ -328,6 +328,7 @@ export function LoginPage() {
   const nextPath = resolveSafeNext(searchParams.get("next"));
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [focusFirstField, setFocusFirstField] = useState(false);
   const [loginMethod, setLoginMethod] = useState<"email_code" | "password">("email_code");
   const [registerMethod, setRegisterMethod] = useState<"email" | "username">("email");
 
@@ -510,7 +511,8 @@ export function LoginPage() {
     setError(message);
   }
 
-  function switchMode(nextMode: AuthMode) {
+  function switchMode(nextMode: AuthMode, focusForm: boolean) {
+    setFocusFirstField(focusForm);
     setMode(nextMode);
     resetMessages();
     setCode(emptyOtpSlots());
@@ -637,7 +639,7 @@ export function LoginPage() {
       onChange={updateEmail}
       placeholder="you@example.com"
       autoComplete="email"
-      autoFocus
+      autoFocus={focusFirstField}
       error={fieldErrors.email}
     />
   );
@@ -706,7 +708,7 @@ export function LoginPage() {
                   type="radio"
                   name="auth-mode"
                   checked={mode === option}
-                  onChange={() => switchMode(option)}
+                  onChange={() => switchMode(option, false)}
                 />
                 <span>{option === "login" ? "登录" : "注册"}</span>
               </label>
@@ -761,7 +763,7 @@ export function LoginPage() {
                   onChange={updateIdentifier}
                   placeholder="输入邮箱或用户名"
                   autoComplete="username"
-                  autoFocus
+                  autoFocus={focusFirstField}
                   error={fieldErrors.identifier}
                 />
 
@@ -798,7 +800,7 @@ export function LoginPage() {
                   onChange={updateIdentifier}
                   placeholder="输入用户名"
                   autoComplete="username"
-                  autoFocus
+                  autoFocus={focusFirstField}
                   error={fieldErrors.identifier}
                 />
 
@@ -839,6 +841,7 @@ export function LoginPage() {
                 type="button"
                 className="wb-auth-link-btn"
                 onClick={() => {
+                  setFocusFirstField(true);
                   setLoginMethod((m) => (m === "email_code" ? "password" : "email_code"));
                   resetMessages();
                 }}
@@ -850,6 +853,7 @@ export function LoginPage() {
                 type="button"
                 className="wb-auth-link-btn"
                 onClick={() => {
+                  setFocusFirstField(true);
                   setRegisterMethod((m) => (m === "email" ? "username" : "email"));
                   resetMessages();
                 }}
@@ -862,7 +866,7 @@ export function LoginPage() {
               type="button"
               className="wb-auth-link-btn"
               onClick={() => {
-                switchMode(mode === "login" ? "register" : "login");
+                switchMode(mode === "login" ? "register" : "login", true);
               }}
             >
               {mode === "login" ? "注册账号" : "已有账号？去登录"}
