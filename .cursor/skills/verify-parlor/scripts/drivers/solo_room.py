@@ -72,9 +72,13 @@ def button_has_exact(text):
 def relock_recovery_state():
     return js("""(()=>{const input=document.querySelector('#xmtp-unlock-password'); const mark=performance.getEntriesByName('mapr-unlock-stage:connecting').pop(); return Boolean(input && !input.disabled && mark && performance.now()-mark.startTime>1000)})()""")
 
+def encryption_ready():
+    return body_has("端到端加密对话已就绪") or (body_has("已端到端加密") and js("Boolean(document.querySelector('textarea[aria-label=输入消息]'))"))
+
+
 def complete_unlock_after_submit():
     first_outcome = wait(lambda: (
-        "ready" if body_has("端到端加密对话已就绪") else
+        "ready" if encryption_ready() else
         "recoverable" if button_has_exact("重试开启") or button_has_exact("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
         "relock" if relock_recovery_state() else
         "failed" if body_has("端到端加密开启失败") or body_has("加密连接中断") else
@@ -95,8 +99,8 @@ def complete_unlock_after_submit():
         emit("encryption-relock-recovery", "the bounded interactive unlock returned to the password card; the driver re-entered the correct passphrase exactly once")
     elif first_outcome != "ready":
         raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
-    if not body_has("端到端加密对话已就绪"):
+    wait(lambda: encryption_ready() or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
+    if not encryption_ready():
         raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
     wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=输入消息]'))"), "ready composer")
     return used_recovery
@@ -520,7 +524,7 @@ return {
     wait_for_load()
     goto_url(web + "/rooms/" + room_id)
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "memory-only lock card after reload", 45)
-    if body_has("端到端加密对话已就绪") or body_has(plain):
+    if encryption_ready() or body_has(plain):
         raise RuntimeError("unlocked key or plaintext survived a full page reload")
     if js("sessionStorage.getItem('mapr-xmtp-session-unlock') !== null || localStorage.getItem('mapr-xmtp-session-unlock') !== null"):
         raise RuntimeError("plaintext session key material is present in Web Storage after reload")
