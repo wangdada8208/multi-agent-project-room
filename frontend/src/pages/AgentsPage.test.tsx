@@ -603,6 +603,38 @@ describe("AgentsPage detected assistant card", () => {
 });
 
 describe("AgentsPage local assistant discovery", () => {
+  it.each([1440, 390])("puts the only discovery banner and rescan in the paired join card at %ipx", async (width) => {
+    vi.stubGlobal("innerWidth", width);
+    vi.mocked(probeHelper).mockResolvedValue({
+      state: "running",
+      hello: { ...runningProbe.hello, detected_assistants: [{ key: "claude-code", detected: true }, { key: "codex", detected: true }] },
+    });
+    const report = discoveryReport({ claude: "2.1.332", codex: "0.172.0" });
+    const discover = vi.fn<typeof fetch>().mockImplementation(async () => Response.json(report));
+    vi.stubGlobal("fetch", discover);
+    const actual = await vi.importActual<typeof import("../components/agents/localAssistantDiscovery")>("../components/agents/localAssistantDiscovery");
+    vi.mocked(fetchLocalAssistantDiscovery).mockImplementation(actual.fetchLocalAssistantDiscovery);
+    await renderAgents();
+
+    const [card] = container.querySelectorAll(".wb-discovered, .wb-local-discovery");
+    expect(container.querySelectorAll(".wb-discovered, .wb-local-discovery")).toHaveLength(1);
+    expect(card?.querySelector("h2")?.textContent).toBe("已在这台电脑发现以下助手");
+    expect(card?.querySelectorAll(".wb-discovered__row")).toHaveLength(2);
+    expect(container.querySelectorAll(".wb-rescan-computer")).toHaveLength(1);
+    expect(card?.querySelector(".wb-rescan-computer")?.textContent).toBe("重新扫描本电脑");
+
+    await clickButton(container, "重新扫描本电脑");
+    await advanceTime(2);
+
+    const requests = discover.mock.calls.filter(([url]) => String(url).includes("/api/discover"));
+    expect(requests.map(([url, options]) => [String(url), options?.method ?? "GET"])).toEqual([
+      [`${HELPER_ORIGIN}/api/discover`, "GET"],
+      [`${HELPER_ORIGIN}/api/discover?fresh=1`, "GET"],
+    ]);
+    expect(container.querySelector(".wb-discovered")).toBe(card);
+    expect(container.querySelector(".wb-local-discovery")).toBeNull();
+  });
+
   it("lights installed preset data and selects the first installed prompt card", async () => {
     vi.mocked(fetchLocalAssistantDiscovery).mockResolvedValue(discoveryReport({ codex: "0.172.0" }));
     await renderAgents();
@@ -618,6 +650,10 @@ describe("AgentsPage local assistant discovery", () => {
   });
 
   it("shows the quiet banner and both badges for Claude Code and Codex", async () => {
+    vi.mocked(probeHelper).mockResolvedValue({
+      state: "running",
+      hello: { ...runningProbe.hello, paired: false, detected_assistants: [{ key: "codex", detected: true }] },
+    });
     vi.mocked(fetchLocalAssistantDiscovery).mockResolvedValue(discoveryReport({ claude: "2.1.332", codex: "0.172.0" }));
     await renderAgents();
     await advanceTime(2);
@@ -625,6 +661,9 @@ describe("AgentsPage local assistant discovery", () => {
     const scope = container.querySelector(".wb-local-assistant-scope");
     expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("已在这台电脑发现 2 个装好的助手");
     expect(container.querySelector(".wb-local-discovery")?.textContent).toContain("点一张助手卡片");
+    expect(container.querySelectorAll(".wb-local-discovery")).toHaveLength(1);
+    expect(container.querySelectorAll(".wb-rescan-computer")).toHaveLength(1);
+    expect(container.querySelector(".wb-local-discovery .wb-rescan-computer")?.textContent).toBe("重新扫描本电脑");
     expect(scope?.getAttribute("data-discovered-claude")).toBe("true");
     expect(scope?.getAttribute("data-discovered-codex")).toBe("true");
     expect(container.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toContain("Claude Code");

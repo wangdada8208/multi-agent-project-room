@@ -11,29 +11,45 @@ import {
 
 type DiscoveryCssProperties = CSSProperties & { [key: `--${string}`]: string | undefined };
 
+export function RescanComputerButton({
+  checking,
+  freshScanning,
+  onRefresh,
+}: {
+  checking: boolean;
+  freshScanning: boolean;
+  onRefresh: () => void;
+}) {
+  return (
+    <Button className="wb-rescan-computer" variant="secondary" size="sm" disabled={checking} onClick={onRefresh} icon={<RefreshCw aria-hidden="true" />}>
+      {freshScanning ? "正在扫描…" : "重新扫描本电脑"}
+    </Button>
+  );
+}
+
 export function LocalAssistantDiscoveryNotice({
   report,
-  checking,
   freshScanning,
   checked,
   manualUnavailable,
-  onRefresh,
+  rescanButton,
 }: {
   report: LocalAssistantDiscoveryReport | null;
-  checking: boolean;
   freshScanning: boolean;
   checked: boolean;
   manualUnavailable: boolean;
-  onRefresh: () => void;
+  rescanButton: ReactNode;
 }) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const installed = installedLocalAssistants(report);
-  if (!checked && installed.length === 0) return null;
   const names = installed.map((assistant) => assistant.displayName).join("、");
 
   let title = "还没有连上电脑连接程序";
   let detail = "如果你已经打开它，可以重新扫描一次；也可以先复制下面的提示词。";
-  if (freshScanning) {
+  if (!checked) {
+    title = "正在看看这台电脑上的助手…";
+    detail = "你也可以先选一个助手，复制下面的提示词。";
+  } else if (freshScanning) {
     title = "正在重新扫描这台电脑…";
     detail = "扫描完成后，下面的已安装标记会马上更新。";
   } else if (installed.length > 0) {
@@ -54,7 +70,7 @@ export function LocalAssistantDiscoveryNotice({
         <strong>{title}</strong>
         <small>{detail}</small>
         {installed.length > 0 && <span className="sr-only">已安装：{names}</span>}
-        {!report && (
+        {checked && !report && (
           <details className="wb-local-discovery__advanced" onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}>
             <summary>查看高级说明</summary>
             {advancedOpen && (
@@ -66,29 +82,17 @@ export function LocalAssistantDiscoveryNotice({
           </details>
         )}
       </div>
-      <Button variant="secondary" size="sm" disabled={checking} onClick={onRefresh} icon={<RefreshCw aria-hidden="true" />}>
-        {freshScanning ? "正在扫描…" : "重新扫描本电脑"}
-      </Button>
+      {rescanButton}
     </section>
   );
 }
 
 export function LocalAssistantDiscoveryScope({
   report,
-  checking,
-  freshScanning,
-  checked,
-  manualUnavailable,
-  onRefresh,
   onPresetPick,
   children,
 }: {
   report: LocalAssistantDiscoveryReport | null;
-  checking: boolean;
-  freshScanning: boolean;
-  checked: boolean;
-  manualUnavailable: boolean;
-  onRefresh: () => void;
   onPresetPick: () => void;
   children: ReactNode;
 }) {
@@ -114,14 +118,6 @@ export function LocalAssistantDiscoveryScope({
       data-discovered-cursor={installedById.has("cursor") ? "true" : undefined}
       onClickCapture={noticePresetPick}
     >
-      <LocalAssistantDiscoveryNotice
-        report={report}
-        checking={checking}
-        freshScanning={freshScanning}
-        checked={checked}
-        manualUnavailable={manualUnavailable}
-        onRefresh={onRefresh}
-      />
       {children}
     </div>
   );

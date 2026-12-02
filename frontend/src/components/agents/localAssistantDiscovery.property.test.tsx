@@ -3,7 +3,7 @@ import * as fc from "fast-check";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it } from "vitest";
-import { LocalAssistantDiscoveryNotice } from "./LocalAssistantDiscoveryScope";
+import { LocalAssistantDiscoveryNotice, RescanComputerButton } from "./LocalAssistantDiscoveryScope";
 import {
   LOCAL_ASSISTANT_DISCOVERY_IDS,
   parseLocalAssistantDiscoveryReport,
@@ -47,11 +47,10 @@ describe("local assistant discovery plain-language invariant", () => {
       await act(async () => root.render(
         <LocalAssistantDiscoveryNotice
           report={report}
-          checking={false}
           freshScanning={false}
           checked
           manualUnavailable={false}
-          onRefresh={() => {}}
+          rescanButton={<RescanComputerButton checking={false} freshScanning={false} onRefresh={() => {}} />}
         />,
       ));
 
