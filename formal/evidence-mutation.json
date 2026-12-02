@@ -960,6 +960,188 @@
       "path": "backend/tests/test_activity_workstream.py",
       "meaning": "the workstreams ratchet locks constant three-SQL behavior from one to twelve seats",
       "found": true
+    },
+    {
+      "id": "m14.discover.ttl-and-priority",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "ordinary reads check a strict 3-second expiry before joining an in-flight probe",
+      "found": true
+    },
+    {
+      "id": "m14.discover.success-only",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "publish the promise before yielding, cache its sanitized success at completion, and release on either outcome",
+      "found": true
+    },
+    {
+      "id": "m14.discover.fresh-aliases",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "both refresh aliases bypass cache and a rejected probe yields a generic error",
+      "found": true
+    },
+    {
+      "id": "m14.discover.report-fields",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "the report is reconstructed from the fixed assistant specs and validated timestamps",
+      "found": true
+    },
+    {
+      "id": "m14.discover.assistant-fields",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "the installed assistant has fixed fields and only a grammar-checked optional version",
+      "found": true
+    },
+    {
+      "id": "m14.discover.version-grammar",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "the optional version is length bounded and must match the version grammar",
+      "found": true
+    },
+    {
+      "id": "m14.guard.loopback",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Host must parse to a loopback hostname before the Origin policy",
+      "found": true
+    },
+    {
+      "id": "m14.guard.loopback-allowlist",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "loopback is classified by the local hostname allowlist",
+      "found": true
+    },
+    {
+      "id": "m14.guard.origin-classification",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "origins are classified by HTTP(S) loopback or equality with the configured Hub origin",
+      "found": true
+    },
+    {
+      "id": "m14.guard.route-classes",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "both reads share the owner-read policy, and the seat write is separately classified",
+      "found": true
+    },
+    {
+      "id": "m14.guard.origin-before-dispatch",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the HTTP handler denies before reaching discover or seats reads",
+      "found": true
+    },
+    {
+      "id": "m14.guard.origin-policy",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "both reads and ticket-based seat creation allow only absent, loopback, or configured Hub Origin",
+      "found": true
+    },
+    {
+      "id": "m14.guard.seat-owner-policy",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "local seat creation requires the owner header and loopback or absent Origin",
+      "found": true
+    },
+    {
+      "id": "m14.guard.preflight",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "preflight is subject to the public-read Host and Origin policy",
+      "found": true
+    },
+    {
+      "id": "m15.activity.typed-null",
+      "model": "activity-union-projection",
+      "path": "backend/app/core/tagged_union.py",
+      "meaning": "tagged UNION branches fill omitted columns with typed NULL",
+      "found": true
+    },
+    {
+      "id": "m15.activity.merged-metadata-branches",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged activity and task-event branches use exactly their metadata expressions",
+      "found": true
+    },
+    {
+      "id": "m15.activity.batched-metadata-branches",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched activity and task-event branches use exactly their metadata expressions",
+      "found": true
+    },
+    {
+      "id": "m15.activity.merged-title-sql",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the merged feed projects the title only for a non-XMTP room before UNION ALL",
+      "found": true
+    },
+    {
+      "id": "m15.activity.batched-title-sql",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched UNION ALL masks titles by the row's room, even when both transports share the query",
+      "found": true
+    },
+    {
+      "id": "m15.activity.merged-title-wire",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the per-room response also masks approval titles",
+      "found": true
+    },
+    {
+      "id": "m15.activity.batched-title-wire",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the batched response masks approval titles by row room",
+      "found": true
+    },
+    {
+      "id": "m15.seat.one-join",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "room seats join current caller permission, preserve empty rooms, and check an active viewer-or-higher room",
+      "found": true
+    },
+    {
+      "id": "m15.seat.tombstone",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "room seat lists retain a tombstone that cannot be represented as live",
+      "found": true
+    },
+    {
+      "id": "m15.seat.committed-removal",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "seat removal sets the timestamp and removed status in the same write",
+      "found": true
+    },
+    {
+      "id": "m15.seat.peer-permission",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "peer reads require a live own seat for agents or current viewer-or-higher permission for humans",
+      "found": true
+    },
+    {
+      "id": "m15.seat.peer-live-filter",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "only live seats from the requested room join the peer projection",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -1759,6 +1941,201 @@
       "counterexample_actions": [
         "caller has 2 visible rooms or seats in the scale fixture",
         "mutation: approvals fans out one extra SQL query per room"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-discover-cache/cache-error",
+      "invariant": "rejected probes never enter the cache",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 28,
+      "max_depth": 3,
+      "shortest_counterexample": "1. GET /api/discover (ordinary): start probe  →  cache=None, ttl=0s, probe waiters=(1,), ordinary -> start\n2. Probe rejects; 1 awaiter(s) receive 500 discover_failed  →  cache=probe error, ttl=3s, probe waiters=()\nviolation-state: cache=probe error, ttl=3s, probe waiters=()",
+      "counterexample_actions": [
+        "GET /api/discover (ordinary): start probe",
+        "Probe rejects; 1 awaiter(s) receive 500 discover_failed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-discover-cache/skip-sanitizer",
+      "invariant": "cache holds only allowlisted reports",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. GET /api/discover (ordinary): start probe  →  cache=None, ttl=0s, probe waiters=(1,), ordinary -> start\n2. Probe resolves with raw report; 1 awaiter(s) receive raw with private fields  →  cache=raw with private fields, ttl=3s, probe waiters=()\nviolation-state: cache=raw with private fields, ttl=3s, probe waiters=()",
+      "counterexample_actions": [
+        "GET /api/discover (ordinary): start probe",
+        "Probe resolves with raw report; 1 awaiter(s) receive raw with private fields"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-discover-cache/skip-fresh",
+      "invariant": "ordinary hot reads use cache; refreshes and misses use the probe",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 36,
+      "max_depth": 4,
+      "shortest_counterexample": "1. GET /api/discover (ordinary): start probe  →  cache=None, ttl=0s, probe waiters=(1,), ordinary -> start\n2. Probe resolves with raw report; 1 awaiter(s) receive allowlisted  →  cache=allowlisted, ttl=3s, probe waiters=()\n3. GET /api/discover (fresh=1): serve cache  →  cache=allowlisted, ttl=3s, probe waiters=(), fresh=1 -> cache\nviolation-state: cache=allowlisted, ttl=3s, probe waiters=(), fresh=1 -> cache",
+      "counterexample_actions": [
+        "GET /api/discover (ordinary): start probe",
+        "Probe resolves with raw report; 1 awaiter(s) receive allowlisted",
+        "GET /api/discover (fresh=1): serve cache"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-discover-cache/skip-refresh",
+      "invariant": "ordinary hot reads use cache; refreshes and misses use the probe",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 42,
+      "max_depth": 4,
+      "shortest_counterexample": "1. GET /api/discover (ordinary): start probe  →  cache=None, ttl=0s, probe waiters=(1,), ordinary -> start\n2. Probe resolves with raw report; 1 awaiter(s) receive allowlisted  →  cache=allowlisted, ttl=3s, probe waiters=()\n3. GET /api/discover (refresh=1): serve cache  →  cache=allowlisted, ttl=3s, probe waiters=(), refresh=1 -> cache\nviolation-state: cache=allowlisted, ttl=3s, probe waiters=(), refresh=1 -> cache",
+      "counterexample_actions": [
+        "GET /api/discover (ordinary): start probe",
+        "Probe resolves with raw report; 1 awaiter(s) receive allowlisted",
+        "GET /api/discover (refresh=1): serve cache"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-discover-cache/serve-expired",
+      "invariant": "ordinary hot reads use cache; refreshes and misses use the probe",
+      "status": "counterexample",
+      "states_explored": 39,
+      "transitions_explored": 135,
+      "max_depth": 6,
+      "shortest_counterexample": "1. GET /api/discover (ordinary): start probe  →  cache=None, ttl=0s, probe waiters=(1,), ordinary -> start\n2. Probe resolves with raw report; 1 awaiter(s) receive allowlisted  →  cache=allowlisted, ttl=3s, probe waiters=()\n3. Advance clock by 1 second  →  cache=allowlisted, ttl=2s, probe waiters=()\n4. Advance clock by 1 second  →  cache=allowlisted, ttl=1s, probe waiters=()\n5. Advance clock by 1 second  →  cache=allowlisted, ttl=0s, probe waiters=()\n6. GET /api/discover (ordinary): serve cache  →  cache=allowlisted, ttl=0s, probe waiters=(), ordinary -> cache\nviolation-state: cache=allowlisted, ttl=0s, probe waiters=(), ordinary -> cache",
+      "counterexample_actions": [
+        "GET /api/discover (ordinary): start probe",
+        "Probe resolves with raw report; 1 awaiter(s) receive allowlisted",
+        "Advance clock by 1 second",
+        "Advance clock by 1 second",
+        "Advance clock by 1 second",
+        "GET /api/discover (ordinary): serve cache"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-discover-cache/skip-dedup",
+      "invariant": "all concurrent misses share one probe",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 18,
+      "max_depth": 2,
+      "shortest_counterexample": "1. GET /api/discover (ordinary): start probe  →  cache=None, ttl=0s, probe waiters=(1,), ordinary -> start\n2. GET /api/discover (ordinary): start probe  →  cache=None, ttl=0s, probe waiters=(1, 1), ordinary -> start\nviolation-state: cache=None, ttl=0s, probe waiters=(1, 1), ordinary -> start",
+      "counterexample_actions": [
+        "GET /api/discover (ordinary): start probe",
+        "GET /api/discover (ordinary): start probe"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-discover-seat-guard/skip-origin",
+      "invariant": "non-allowlisted Host or Origin never passes the guard",
+      "status": "counterexample",
+      "states_explored": 145,
+      "transitions_explored": 144,
+      "max_depth": 1,
+      "shortest_counterexample": "1. GET /api/discover, Host=loopback, Origin=outside allowlist, owner header=False: admitted by guard  →  GuardDecision(route='GET /api/discover', host='loopback', origin='outside allowlist', owner_header=False, admitted=True)\nviolation-state: GuardDecision(route='GET /api/discover', host='loopback', origin='outside allowlist', owner_header=False, admitted=True)",
+      "counterexample_actions": [
+        "GET /api/discover, Host=loopback, Origin=outside allowlist, owner header=False: admitted by guard"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-discover-seat-guard/skip-host",
+      "invariant": "non-allowlisted Host or Origin never passes the guard",
+      "status": "counterexample",
+      "states_explored": 145,
+      "transitions_explored": 144,
+      "max_depth": 1,
+      "shortest_counterexample": "1. GET /api/discover, Host=outside allowlist, Origin=absent, owner header=False: admitted by guard  →  GuardDecision(route='GET /api/discover', host='outside allowlist', origin='absent', owner_header=False, admitted=True)\nviolation-state: GuardDecision(route='GET /api/discover', host='outside allowlist', origin='absent', owner_header=False, admitted=True)",
+      "counterexample_actions": [
+        "GET /api/discover, Host=outside allowlist, Origin=absent, owner header=False: admitted by guard"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "activity-union-projection/merged-title-in-sql",
+      "invariant": "activity UNION and response exclude private fields (including approval titles in XMTP)",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. Read merged activity for xmtp  →  xmtp/activity: SQL=None, response=None; xmtp/task_event: SQL=None, response=None; xmtp/approval: SQL=approval title, response=None\nviolation-state: xmtp/activity: SQL=None, response=None; xmtp/task_event: SQL=None, response=None; xmtp/approval: SQL=approval title, response=None",
+      "counterexample_actions": [
+        "Read merged activity for xmtp"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "activity-union-projection/batched-title-in-sql",
+      "invariant": "activity UNION and response exclude private fields (including approval titles in XMTP)",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. Read batched activity for xmtp, hub  →  xmtp/activity: SQL=None, response=None; xmtp/task_event: SQL=None, response=None; xmtp/approval: SQL=approval title, response=None; hub/activity: SQL=None, response=None; hub/task_event: SQL=None, response=None; hub/approval: SQL=approval title, response=approval title\nviolation-state: xmtp/activity: SQL=None, response=None; xmtp/task_event: SQL=None, response=None; xmtp/approval: SQL=approval title, response=None; hub/activity: SQL=None, response=None; hub/task_event: SQL=None, response=None; hub/approval: SQL=approval title, response=approval title",
+      "counterexample_actions": [
+        "Read batched activity for xmtp, hub"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "activity-union-projection/task-payload",
+      "invariant": "activity UNION and response exclude private fields (including approval titles in XMTP)",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. Read merged activity for xmtp  →  xmtp/activity: SQL=None, response=None; xmtp/task_event: SQL=task payload, response=task payload; xmtp/approval: SQL=None, response=None\nviolation-state: xmtp/activity: SQL=None, response=None; xmtp/task_event: SQL=task payload, response=task payload; xmtp/approval: SQL=None, response=None",
+      "counterexample_actions": [
+        "Read merged activity for xmtp"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "activity-union-projection/message-body",
+      "invariant": "activity UNION and response exclude private fields (including approval titles in XMTP)",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. Read merged activity for xmtp  →  xmtp/activity: SQL=message body, response=message body; xmtp/task_event: SQL=None, response=None; xmtp/approval: SQL=None, response=None\nviolation-state: xmtp/activity: SQL=message body, response=message body; xmtp/task_event: SQL=None, response=None; xmtp/approval: SQL=None, response=None",
+      "counterexample_actions": [
+        "Read merged activity for xmtp"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-seat-projection/skip-peer-removed-filter",
+      "invariant": "removed seats never appear as live",
+      "status": "counterexample",
+      "states_explored": 114,
+      "transitions_explored": 128,
+      "max_depth": 3,
+      "shortest_counterexample": "1. Remove the target seat (set removed_at)  →  Seats(caller='viewer', room_active=True, seat_present=True, seat_removed=True, last_read=None)\n2. Read seat peers -> live  →  Seats(caller='viewer', room_active=True, seat_present=True, seat_removed=True, last_read=SeatRead(endpoint='seat peers', result='live'))\nviolation-state: Seats(caller='viewer', room_active=True, seat_present=True, seat_removed=True, last_read=SeatRead(endpoint='seat peers', result='live'))",
+      "counterexample_actions": [
+        "Remove the target seat (set removed_at)",
+        "Read seat peers -> live"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-seat-projection/skip-permission-join",
+      "invariant": "unauthorized callers cannot read seats",
+      "status": "counterexample",
+      "states_explored": 89,
+      "transitions_explored": 96,
+      "max_depth": 2,
+      "shortest_counterexample": "1. Read room seats -> live  →  Seats(caller='none', room_active=True, seat_present=True, seat_removed=False, last_read=SeatRead(endpoint='room seats', result='live'))\nviolation-state: Seats(caller='none', room_active=True, seat_present=True, seat_removed=False, last_read=SeatRead(endpoint='room seats', result='live'))",
+      "counterexample_actions": [
+        "Read room seats -> live"
       ],
       "expected": "counterexample"
     }

@@ -26,6 +26,38 @@ def A(id: str, model: str, path: str, pattern: str, meaning: str) -> Anchor:
     return Anchor(id, model, path, pattern, meaning)
 
 
+# Both activity reads use these exact metadata projections. Pin the expression
+# values as well as the aliases so a payload cannot hide under a safe name.
+_ACTIVITY_FIELDS = (
+    ("room_id", "ActivityEvent.room_id"), ("item_id", "ActivityEvent.id"),
+    ("actor_kind", "ActivityEvent.actor_kind"), ("actor_id", "ActivityEvent.actor_id"),
+    ("kind", "ActivityEvent.kind"), ("app", "ActivityEvent.app"),
+    ("status", "ActivityEvent.status"), ("subject_id", "ActivityEvent.subject_id"),
+    ("stream_seq", "ActivityEvent.stream_seq"), ("reported_by", "ActivityEvent.reported_by"),
+    ("created_at", "ActivityEvent.created_at"),
+)
+_TASK_EVENT_FIELDS = (
+    ("room_id", "A2ATask.room_id"), ("item_id", "TaskEvent.id"),
+    ("actor_kind", 'literal("agent")'), ("actor_id", "A2ATask.source_agent"),
+    ("kind", "TaskEvent.event_type"), ("status", "A2ATask.status"),
+    ("subject_id", "A2ATask.id"), ("stream_seq", "TaskEvent.event_seq"),
+    ("created_at", "TaskEvent.created_at"),
+)
+
+
+def _tagged_projection(section: str, fields: tuple[tuple[str, str], ...], table: str) -> str:
+    mapping = "".join(rf'\s*"{key}":\s*{re.escape(value)},' for key, value in fields)
+    return rf'tagged_select\(_BATCHED_ACTIVITY_COLUMNS, "{section}", \{{{mapping}\s*\}}\)\.select_from\({table}\)'
+
+
+_SAME_ASYNC_FUNCTION = r"(?:(?!\nasync def )[\s\S])*?"
+_METADATA_BRANCHES = (
+    _tagged_projection("activity", _ACTIVITY_FIELDS, "ActivityEvent")
+    + _SAME_ASYNC_FUNCTION
+    + _tagged_projection("task_event", _TASK_EVENT_FIELDS, "TaskEvent")
+)
+
+
 ANCHORS = [
     A("m1.capacity.conditional-update", "room-membership", "backend/app/api/invites.py",
       r"RoomInvite\.use_count < RoomInvite\.max_uses", "invite capacity is a conditional UPDATE"),
@@ -414,6 +446,84 @@ ANCHORS = [
     A("m13.scale.workstream-constant-sql", "aggregate-read-query-shape-bound", "backend/tests/test_activity_workstream.py",
       r"assert len\(small\) == len\(large\)[\s\S]{0,100}?assert len\(small\) == 3",
       "the workstreams ratchet locks constant three-SQL behavior from one to twelve seats"),
+    A("m14.discover.ttl-and-priority", "helper-discover-cache", "workers/xmtp-member/src/helper/server.ts",
+      r"const DISCOVER_CACHE_TTL_MS = 3_000;[\s\S]*?if \(!fresh && cachedDiscover && Date\.now\(\) < cachedDiscover\.expiresAtMs\) \{\s*return cachedDiscover\.report;\s*\}\s*if \(discoverInFlight\) return discoverInFlight;",
+      "ordinary reads check a strict 3-second expiry before joining an in-flight probe"),
+    A("m14.discover.success-only", "helper-discover-cache", "workers/xmtp-member/src/helper/server.ts",
+      r"sanitizeAssistantDiscoveryReport\(await deps\.discoverAssistants\(\), new Date\(\)\.toISOString\(\)\)\s*\)\(\);\s*discoverInFlight = work;\s*try \{\s*const report = await work;\s*cachedDiscover = \{ expiresAtMs: Date\.now\(\) \+ DISCOVER_CACHE_TTL_MS, report \};\s*return report;\s*\} finally \{\s*if \(discoverInFlight === work\) discoverInFlight = null;",
+      "publish the promise before yielding, cache its sanitized success at completion, and release on either outcome"),
+    A("m14.discover.fresh-aliases", "helper-discover-cache", "workers/xmtp-member/src/helper/server.ts",
+      r'const fresh = url\.searchParams\.get\("fresh"\) === "1" \|\| url\.searchParams\.get\("refresh"\) === "1";\s*report = await readDiscoverReport\(fresh\);\s*\} catch \{\s*throw new HelperHttpError\(500, "discover_failed"\);',
+      "both refresh aliases bypass cache and a rejected probe yields a generic error"),
+    A("m14.discover.report-fields", "helper-discover-cache", "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      r'sanitizeDiscoveredAssistant\(firstById\.get\(spec\.id\)\) \?\? notInstalledAssistant\(spec\)\s*\);\s*return \{\s*assistants,\s*checkedAt: validCheckedAt\(raw\.checkedAt\) \?\? validCheckedAt\(fallbackCheckedAt\) \?\? "1970-01-01T00:00:00.000Z",\s*\};',
+      "the report is reconstructed from the fixed assistant specs and validated timestamps"),
+    A("m14.discover.assistant-fields", "helper-discover-cache", "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      r'function readyAssistant[^{]*\{\s*return \{\s*id: spec\.id,\s*displayName: spec\.displayName,\s*installed: true,\s*status: "ready",\s*statusLabel: "[^"]+",\s*\.\.\.\(version \? \{ version \} : \{\}\),\s*\};[\s\S]*?return readyAssistant\(spec, extractSemanticVersion\(raw\.version\)\);',
+      "the installed assistant has fixed fields and only a grammar-checked optional version"),
+    A("m14.discover.version-grammar", "helper-discover-cache", "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      r"if \(candidate\.length <= MAX_VERSION_LENGTH && STRICT_SEMVER_RE\.test\(candidate\)\) \{\s*return candidate;",
+      "the optional version is length bounded and must match the version grammar"),
+    A("m14.guard.loopback", "helper-discover-seat-guard", "workers/xmtp-member/src/helper/server.ts",
+      r'const host = input\.host \?\? "";\s*if \(!host \|\| !isLoopbackHostname\(hostHostname\(host\)\)\) \{\s*return \{ ok: false, status: 403 \};',
+      "Host must parse to a loopback hostname before the Origin policy"),
+    A("m14.guard.loopback-allowlist", "helper-discover-seat-guard", "workers/xmtp-member/src/localGuard.ts",
+      r'if \(h === "localhost" \|\| h === "::1"\) return true;[^}]*return /\^127\\\.\\d\{1,3\}\\\.\\d\{1,3\}\\\.\\d\{1,3\}\$/\.test\(h\);',
+      "loopback is classified by the local hostname allowlist"),
+    A("m14.guard.origin-classification", "helper-discover-seat-guard", "workers/xmtp-member/src/helper/server.ts",
+      r'function isLoopbackOrigin[\s\S]*?if \(url\.protocol !== "http:" && url\.protocol !== "https:"\) return false;\s*return isLoopbackHostname\(url\.hostname\.replace\([^\n]+\)\);[\s\S]*?return new URL\(origin\)\.origin === new URL\(hubOrigin\)\.origin;',
+      "origins are classified by HTTP(S) loopback or equality with the configured Hub origin"),
+    A("m14.guard.route-classes", "helper-discover-seat-guard", "workers/xmtp-member/src/helper/server.ts",
+      r'method === "GET" &&\s*\([^\n]*pathname === "/api/discover"[^\n]*pathname === "/api/seats"\)\s*\) \{\s*return "owner-read";[\s\S]*?method === "POST" && pathname === "/api/seats"\) return "seat-write";',
+      "both reads share the owner-read policy, and the seat write is separately classified"),
+    A("m14.guard.origin-before-dispatch", "helper-discover-seat-guard", "workers/xmtp-member/src/helper/server.ts",
+      r'const g = guardHelperRequest\(\{ method, host, origin, ownerHeader, hubOrigin, requestClass \}\);\s*if \(!g\.ok\) \{[\s\S]*?send\(403, \{ ok: false, reason: "forbidden" \}\);\s*return;\s*\}[\s\S]*?if \(method === "GET" && url\.pathname === "/api/discover"\)[\s\S]*?if \(method === "GET" && url\.pathname === "/api/seats"\)',
+      "the HTTP handler denies before reaching discover or seats reads"),
+    A("m14.guard.origin-policy", "helper-discover-seat-guard", "workers/xmtp-member/src/helper/server.ts",
+      r'case "owner-read":\s*case "ticket-write":[\s\S]*?if \(origin === null \|\| loopbackOrigin \|\| hubOk\) \{\s*return \{ ok: true, corsOrigin: origin \};\s*\}\s*return \{ ok: false, status: 403 \};',
+      "both reads and ticket-based seat creation allow only absent, loopback, or configured Hub Origin"),
+    A("m14.guard.seat-owner-policy", "helper-discover-seat-guard", "workers/xmtp-member/src/helper/server.ts",
+      r'case "owner-write":[\s\S]*?if \(origin !== null && !loopbackOrigin\) return \{ ok: false, status: 403 \};\s*if \(input\.ownerHeader !== "1"\) return \{ ok: false, status: 403 \};[\s\S]*?return via === "local" \? "owner-write" : "ticket-write";',
+      "local seat creation requires the owner header and loopback or absent Origin"),
+    A("m14.guard.preflight", "helper-discover-seat-guard", "workers/xmtp-member/src/helper/server.ts",
+      r'if \(method === "OPTIONS"\) \{[^}]*requestClass = "public-read";\s*\}[\s\S]*?const g = guardHelperRequest',
+      "preflight is subject to the public-read Host and Origin policy"),
+    A("m15.activity.typed-null", "activity-union-projection", "backend/app/core/tagged_union.py",
+      r"expression = expressions\.get\(name\)\s*if expression is None:\s*expression = literal\(None, type_=type_\)",
+      "tagged UNION branches fill omitted columns with typed NULL"),
+    A("m15.activity.merged-metadata-branches", "activity-union-projection", "backend/app/activity/service.py",
+      r"async def merged_activity_feed\(" + _SAME_ASYNC_FUNCTION + r"activity_q = " + _METADATA_BRANCHES,
+      "merged activity and task-event branches use exactly their metadata expressions"),
+    A("m15.activity.batched-metadata-branches", "activity-union-projection", "backend/app/activity/service.py",
+      r"async def batched_activity_summaries\(" + _SAME_ASYNC_FUNCTION + r"activity_select = " + _METADATA_BRANCHES,
+      "batched activity and task-event branches use exactly their metadata expressions"),
+    A("m15.activity.merged-title-sql", "activity-union-projection", "backend/app/activity/service.py",
+      r'async def merged_activity_feed\([\s\S]*?plaintext_room = room\.transport != "xmtp"[\s\S]*?if plaintext_room:\s*approval_expressions\["title"\] = Approval\.title[\s\S]*?union_all\(\*branches\)',
+      "the merged feed projects the title only for a non-XMTP room before UNION ALL"),
+    A("m15.activity.batched-title-sql", "activity-union-projection", "backend/app/activity/service.py",
+      r'plaintext_room_ids = \[\s*room_id for room_id, transport in room_transports\.items\(\)\s*if transport != "xmtp"\s*\][\s\S]*?"title": case\(\(Approval\.room_id\.in_\(plaintext_room_ids\), Approval\.title\), else_=None\),[\s\S]*?union_all\(activity_select, task_event_select, approval_select\)',
+      "batched UNION ALL masks titles by the row's room, even when both transports share the query"),
+    A("m15.activity.merged-title-wire", "activity-union-projection", "backend/app/activity/service.py",
+      r"title=approval\.title if plaintext_room else None",
+      "the per-room response also masks approval titles"),
+    A("m15.activity.batched-title-wire", "activity-union-projection", "backend/app/activity/service.py",
+      r'plaintext_room = room_transports\.get\(row\["room_id"\]\) != "xmtp"[\s\S]{0,650}?title=row\["title"\] if plaintext_room else None',
+      "the batched response masks approval titles by row room"),
+    A("m15.seat.one-join", "room-seat-projection", "backend/app/helper/service.py",
+      r'async def list_room_seats\([\s\S]*?\.join\(RoomPermission, and_\(\s*RoomPermission\.room_id == Room\.id,\s*RoomPermission\.user_id == user\.id,\s*\)\)\s*\.outerjoin\(AgentSeat, AgentSeat\.room_id == Room\.id\)[\s\S]*?\.where\(Room\.id == room_id, Room\.is_active == True\)[\s\S]*?if not rows:\s*raise PermissionDenied\("No access to this room"\)\s*room, permission = rows\[0\]\[:2\]\s*ensure_room_role\(room, permission, min_role="viewer"\)',
+      "room seats join current caller permission, preserve empty rooms, and check an active viewer-or-higher room"),
+    A("m15.seat.tombstone", "room-seat-projection", "backend/app/helper/service.py",
+      r'def _seat_view\([\s\S]{0,800}?group_status="removed" if seat\.removed_at is not None else seat\.group_status',
+      "room seat lists retain a tombstone that cannot be represented as live"),
+    A("m15.seat.committed-removal", "room-seat-projection", "backend/app/helper/service.py",
+      r'seat\.removed_at = now\s*seat\.group_status = "removed"\s*await db\.flush\(\)',
+      "seat removal sets the timestamp and removed status in the same write"),
+    A("m15.seat.peer-permission", "room-seat-projection", "backend/app/helper/service.py",
+      r'async def list_seat_peers\([\s\S]*?AgentSeat\.agent_user_id == user\.id,\s*AgentSeat\.removed_at\.is_\(None\)\)\)\s*if not own:\s*raise HTTPException\(403, "Agent seat required in this room"\)\s*else:\s*await require_role\(room_id, user, db, min_role="viewer"\)',
+      "peer reads require a live own seat for agents or current viewer-or-higher permission for humans"),
+    A("m15.seat.peer-live-filter", "room-seat-projection", "backend/app/helper/service.py",
+      r'select\(AgentSeat, User\.display_name\)\s*\.join\(User, AgentSeat\.agent_user_id == User\.id\)\s*\.where\(AgentSeat\.room_id == room_id, AgentSeat\.removed_at\.is_\(None\)\)',
+      "only live seats from the requested room join the peer projection"),
 ]
 
 
