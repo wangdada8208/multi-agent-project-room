@@ -127,7 +127,7 @@ try:
     emit("recovery-room", "created a separate sole-owner encrypted room for the destructive lock-reset proof", room_id=room_id)
 
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "existing-vault unlock card", 25)
-    if not body_has("本标签页内保持打开（关闭此标签页后自动上锁）"):
+    if not body_has("刷新页面时保持解锁"):
         raise RuntimeError("tab-scoped session checkbox copy missing")
     if body_has("本次浏览器会话保持打开"):
         raise RuntimeError("stale whole-browser-session checkbox copy is still visible")
