@@ -1,42 +1,68 @@
-.wb-setup-page button,
-.wb-setup-page summary,
-.wb-setup-page select,
-.wb-setup-page input,
-.wb-setup-page textarea {
-  min-height: 40px;
+.wb-setup-page .wb-setup-form input,
+.wb-setup-page .ui-button,
+.wb-setup-page a[href] {
+  min-height: 44px;
+}
+
+.wb-setup-page .ui-glisse-button {
+  --lg-control-size: 44px;
 }
 
 .wb-setup-page a[href] {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-}
-
-@media (max-width: 767px) {
-  .wb-setup-page button,
-  .wb-setup-page summary,
-  .wb-setup-page select,
-  .wb-setup-page input,
-  .wb-setup-page textarea {
-    min-height: 44px;
-  }
-
-  .wb-setup-page a[href] {
-    min-height: 44px;
-  }
 }
 
 .wb-setup-card {
   position: relative;
-  overflow: hidden;
+  isolation: isolate;
+  min-width: 0;
+  gap: 12px;
+  padding: clamp(18px, 5vw, 32px);
   border-radius: var(--r-xl);
 }
 
-.wb-setup-page .wb-preview-box__help {
-  color: var(--text-2);
+.wb-setup-card > .agent-glass-backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .wb-setup-card > :not(.agent-glass-backdrop) {
   position: relative;
   z-index: 1;
+}
+
+.wb-setup-card .wb-setup-room-name {
+  overflow-wrap: anywhere;
+  font-weight: var(--fw-medium);
+}
+
+.wb-setup-form {
+  display: grid;
+  gap: 20px;
+}
+
+.wb-setup-form .wb-create-drawer__input {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg-surface);
+  color: var(--text-1);
+}
+
+.wb-setup-form .wb-create-drawer__input::placeholder {
+  color: var(--text-2);
+  opacity: 1;
+}
+
+.wb-setup-form .ui-button--primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.wb-setup-form .ui-button--primary:disabled {
+  background: var(--bg-surface);
+  color: var(--text-2);
+  opacity: 1;
 }

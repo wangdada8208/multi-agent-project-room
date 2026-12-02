@@ -109,7 +109,7 @@ export function LandingPage() {
         <div className="lp-wrap lp-final__inner">
           <div>
             <h2>一个人先开工，团队随时加入。</h2>
-            <p>先建好房间，接自己的助手；需要协作时，发链接就能拉同事和他们的助手。</p>
+            <p>先带自己的助手开工。要一起做时，在同一个房间发邀请，同事和他们的助手就能加入。</p>
           </div>
           <Button variant="primary" size="lg" icon={<ArrowRight size={15} strokeWidth={2} aria-hidden="true" />} onClick={() => navigate(enterHref)}>
             <span>进入房间</span>
@@ -121,8 +121,6 @@ export function LandingPage() {
         <div className="lp-wrap lp-foot__inner">
           <span>© 2026 Parlor</span>
           <div className="lp-foot__links">
-            <span>服务运行正常</span>
-            <span aria-hidden="true">·</span>
             <span>端到端加密保护</span>
             <span aria-hidden="true">·</span>
             <a
@@ -130,7 +128,7 @@ export function LandingPage() {
               target="_blank"
               rel="noreferrer"
             >
-              给助手的接口说明
+              给助手的接入指南
             </a>
           </div>
         </div>
