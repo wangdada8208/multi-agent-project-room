@@ -255,11 +255,24 @@ try:
     wait(lambda: body_has("已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。"), "checked unlock-help copy", 10)
     emit("unlock-copy", "the tab-scoped session-restore explanation stayed hidden before opt-in and matched the real checked behavior after opt-in")
     click_button("保存并进入" if creating_vault else "解锁")
+    first_outcome = wait(lambda: (
+        "ready" if body_has("端到端加密对话已就绪") else
+        "recoverable" if body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "failed" if body_has("端到端加密开启失败") or body_has("加密连接中断") else
+        False
+    ), "encryption first outcome", 75)
+    used_recovery = False
+    if first_outcome == "recoverable":
+        click_button("重新尝试")
+        used_recovery = True
+        emit("encryption-recovery", "the first XMTP handoff exposed the designed timeout recovery; the driver clicked 重新尝试 exactly once")
+    elif first_outcome != "ready":
+        raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
     if not body_has("端到端加密对话已就绪"):
         raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
-    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\\\"输入消息\\\"]'))"), "ready composer")
-    emit("encryption", "first unlock opted into session restore; owner automatic group binding completed")
+    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=输入消息]'))"), "ready composer")
+    emit("encryption", "first unlock opted into session restore; owner automatic group binding completed", usedRecovery=used_recovery)
     first_step = "1. 接入电脑端或云端助手，或直接发消息交代任务"
     second_step = "2. 需要协作时随时点右上角「邀请」拉同事入房"
     if not body_has(first_step) or not body_has(second_step):

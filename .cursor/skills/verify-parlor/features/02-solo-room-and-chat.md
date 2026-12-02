@@ -17,7 +17,7 @@ A signed-in human can create a room alone, unlock or create the browser encrypti
 
 - From `/home`, choose **新建房间**, the room-grid creation card, `n`, or **新建房间** in the `Cmd/Ctrl+K` command palette. The icon-only rail control named **创建房间** goes to `/setup` and is not the primary creation path.
 - First-time users can start from the focused onboarding card. Creation navigates directly to `/rooms/<roomId>`, not `/setup/<roomId>`.
-- In the room lock card, first use shows **设置口令** and **确认口令**. **本标签页内保持打开（关闭此标签页后自动上锁）** is explicit opt-in. The owner then sees automatic **正在开启端到端加密…** progress and finally **端到端加密对话已就绪**.
+- In the room lock card, first use shows **设置口令** and **确认口令**. **刷新页面时保持解锁** is explicit opt-in; when checked, the detailed copy explains that only the current tab retains the unlock and that closing the tab, logout, or manual lock clears it. The owner then sees automatic **正在开启端到端加密…** progress and finally **端到端加密对话已就绪**.
 - Reopen the room from **我的房间** or the room grid. Use the icon button with accessible name **本机搜索加密消息** for local search.
 
 ## Driving it with browser-harness
@@ -29,6 +29,8 @@ Run:
 ```bash
 .cursor/skills/verify-parlor/scripts/drive-solo-room.sh "$PARLOR_RUN"
 ```
+
+If the real XMTP first-unlock handoff reaches the product's designed bounded timeout, the driver clicks the visible **重新尝试** recovery exactly once and still requires final encrypted readiness. `zero_retries=true` means the ordered browser driver itself is never rerun; it does not forbid one explicit user-visible product recovery action.
 
 The driver first measures the 390px empty home and create-room drawer against the Wave 29B touch/contrast/sticky-footer invariants. It creates a blank room, uses the in-room lock card, proves the unchecked and checked session-restore explanations, opts into session restore, waits for automatic owner binding, proves the two plain-Chinese numbered next steps in the still-empty room, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, sends a real rich message with a heading, quote, wide table, and safe external link, reloads, and searches the locally synchronized history. At 390px it proves the table scrolls inside its own container without page horizontal overflow and that the room sheet is titled **房间信息**, never **房间检查器**. It also checks authenticated Hub history/search (`body_not_on_hub`), zero Hub `messages` rows, and absence of the synthetic plaintext from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
 
