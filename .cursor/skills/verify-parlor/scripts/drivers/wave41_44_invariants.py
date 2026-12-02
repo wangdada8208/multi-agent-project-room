@@ -137,6 +137,14 @@ def ensure_room_unlocked():
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") or body_has("已端到端加密"), "room lock state", 35)
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         unlock_now()
+    outcome = wait(lambda: (
+        "ready" if js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") else
+        "recoverable" if body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        False
+    ), "unlocked composer or bounded recovery", 90)
+    if outcome == "recoverable":
+        click_exact_button("重新尝试")
+        emit("xmtp-unlock-recovery", "the room unlock exposed the designed timeout recovery; the driver clicked 重新尝试 exactly once")
     wait_room_unlocked()
 
 
