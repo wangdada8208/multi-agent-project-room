@@ -97,8 +97,8 @@ describe("scopeIsForbidden / sanitizeScopes", () => {
 });
 
 describe("planMemberRemoval (S2 invariant)", () => {
-  it("requires XMTP-first removal for encrypted members with a bound address", () => {
-    expect(planMemberRemoval({ xmtp_address: ADDR }, true)).toBe("must-leave-group");
+  it("uses Hub-first revocation for encrypted members with a bound address", () => {
+    expect(planMemberRemoval({ xmtp_address: ADDR }, true)).toBe("direct");
   });
 
   it("needs an honest confirm for encrypted members without a bound address", () => {

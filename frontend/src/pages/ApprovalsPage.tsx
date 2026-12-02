@@ -73,7 +73,7 @@ function ApprovalTrustSteps({ compact = false }: { compact?: boolean }) {
   return (
     <ol className={compact ? "approval-trust approval-trust--compact" : "approval-trust"} aria-label="同意后的三步进度">
       <li data-state="done"><span><Check size={11} strokeWidth={2.5} /></span>已同意</li>
-      <li data-state="current"><span><Clock3 size={11} strokeWidth={2.2} /></span>正在等待房主电脑/手机确认进房</li>
+      <li data-state="current"><span><Clock3 size={11} strokeWidth={2.2} /></span>房主设备正在确认加密群</li>
       <li data-state="next"><span>3</span>对方可读</li>
     </ol>
   );
@@ -277,7 +277,10 @@ function ApprovalRow({
         {entry?.status === "succeeded" && (
           <span className="approval-item__status approval-item__status--done" role="status">
             <span>已{decisionLabel}</span>
-            {entry.action === "approve" && <ApprovalTrustSteps compact />}
+            {entry.action === "approve" && <>
+              <ApprovalTrustSteps compact />
+              <Link className="approval-item__open-room" to={`/rooms/${encodeURIComponent(item.roomId)}`}>打开并解锁房间</Link>
+            </>}
           </span>
         )}
       </div>
@@ -611,8 +614,15 @@ function ApprovalsPageContent() {
             <GlassBackdrop />
             <div className="approvals-trust-panel__copy">
               <strong>已同意，后半段正在自动接力</strong>
-              <span>你已经完成拍板；房主电脑或手机确认后，对方就能看到房间里允许阅读的内容。</span>
+              <span>你已经完成拍板；这台已解锁设备会自动把对方加入加密群，对方确认入群后就能阅读允许查看的内容。</span>
               <ApprovalTrustSteps />
+              <span className="approvals-trust-panel__links">
+                {[...trustReceipts.values()].map((item) => (
+                  <Link key={item.id} className="ui-button ui-button--primary ui-button--sm" to={`/rooms/${encodeURIComponent(item.roomId)}`}>
+                    打开并解锁房间
+                  </Link>
+                ))}
+              </span>
             </div>
           </section>
         )}

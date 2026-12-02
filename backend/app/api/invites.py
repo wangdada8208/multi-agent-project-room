@@ -48,6 +48,7 @@ from app.core.eip191 import (
 from app.core.security import bearer_scheme, create_access_token, decode_access_token, get_current_user
 from app.core.timestamps import as_utc
 from app.helper.models import AgentSeat
+from app.helper.service import active_revocation_for_seat
 from app.models.room import Room
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
@@ -361,6 +362,8 @@ async def _upsert_invite_seat(
         db.add(seat)
         await db.flush()
         return seat
+    if seat.removed_at is not None and await active_revocation_for_seat(db, seat) is not None:
+        raise HTTPException(status_code=409, detail="这个席位仍在撤权核对中，请等原房主确认后再邀请")
     seat.agent_key = f"ext:{redemption_id}"
     seat.kind = "cloud-agent"
     seat.xmtp_address = address
@@ -1305,7 +1308,7 @@ async def approve_redemption(
             decided_at=now,
             approved_scopes=scopes,
         )
-        .execution_options(synchronize_session="evaluate")
+        .execution_options(synchronize_session=False)
     )
     if claimed.rowcount != 1:
         # Roll back the capacity consumption above atomically.
@@ -1333,7 +1336,14 @@ async def approve_redemption(
             approved_scopes=scopes, display_name=payload.display_name,
         )
     await db.commit()
-    return {"redemption": redemption.to_dict()}
+    response = redemption.to_dict()
+    response.update({
+        "status": target_status,
+        "decided_by": current_user.id,
+        "decided_at": now.isoformat(),
+        "approved_scopes": list(scopes),
+    })
+    return {"redemption": response}
 
 
 @router.post("/api/v1/rooms/{room_id}/redemptions/{redemption_id}/deny")

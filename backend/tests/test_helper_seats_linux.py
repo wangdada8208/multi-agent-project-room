@@ -261,7 +261,25 @@ async def test_seat_removal_rejoin_and_room_owner_removal(client, db, room_owner
                               json={"agents": [], "seats": []})).json()
     assert beat["revoked"] is False and grant["seat_id"] in beat["seats_to_stop"]
 
-    # re-joining reuses the same seat row
+    # re-joining is blocked while the dual-domain revocation is unconfirmed
+    blocked = await client.post(f"{BASE}/me/seats", headers=_helper_headers(paired),
+                                json=_seat_via_local(room.id, address=ADDR_SEAT_2))
+    assert blocked.status_code == 409
+    revocations = (await client.get(f"{ROOMS}/{room.id}/revocations", headers=headers(owner))).json()["revocations"]
+    intent = next(row for row in revocations if row["target_seat_id"] == grant["seat_id"] and row["status"] == "revoking")
+    confirmed = await client.post(
+        f"{ROOMS}/{room.id}/revocations/{intent['id']}/confirm",
+        headers=headers(owner),
+        json={
+            "confirmed_absent": True,
+            "generation": intent["generation"],
+            "xmtp_group_id": intent["xmtp_group_id"],
+            "target_xmtp_address": intent["target_xmtp_address"],
+        },
+    )
+    assert confirmed.status_code == 200, confirmed.text
+
+    # after the owning client confirms encrypted-group absence, re-joining reuses the same seat row
     again = (await client.post(f"{BASE}/me/seats", headers=_helper_headers(paired),
                                json=_seat_via_local(room.id, address=ADDR_SEAT_2))).json()
     assert again["seat_id"] == grant["seat_id"]
@@ -338,12 +356,15 @@ async def test_no_secrets_in_logs_or_error_responses(client, db, room_owner, cap
     grant = grant_resp.json()
     replay = await client.post(f"{BASE}/me/seats", headers=_helper_headers(paired),
                                json=_seat_via_ticket(ticket))
-    assert replay.status_code == 409
+    assert replay.status_code == 201
+    replayed = replay.json()
+    assert replayed["seat_id"] == grant["seat_id"]
+    assert replayed["agent_user_id"] == grant["agent_user_id"]
     deny = await client.get(f"{BASE}/me/rooms",
                             headers={"Authorization": f"Bearer {paired['helper_token']}x"})
     assert deny.status_code == 401
     for secret in (ticket, paired["helper_token"], grant["agent_token"]):
-        assert secret not in replay.text + deny.text + caplog.text
+        assert secret not in deny.text + caplog.text
 
 
 @pytest.mark.asyncio

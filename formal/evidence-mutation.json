@@ -59,10 +59,31 @@
       "found": true
     },
     {
-      "id": "m1.remove.frontend-group-first",
+      "id": "m1.revocation.durable-intent",
+      "model": "room-membership",
+      "path": "backend/app/helper/service.py",
+      "meaning": "member/seat removal persists a revoking intent with target, physical group, and generation",
+      "found": true
+    },
+    {
+      "id": "m1.revocation.confirm-pinned",
+      "model": "room-membership",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "confirmation is pinned to the stored physical group and revocation generation",
+      "found": true
+    },
+    {
+      "id": "m1.revocation.frontend-send-gate",
+      "model": "room-membership",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "the workspace and XMTP send path close the send gate while revoking intents exist",
+      "found": true
+    },
+    {
+      "id": "m1.revocation.frontend-hub-first",
       "model": "room-membership",
       "path": "frontend/src/components/panels/PermissionsPanel.tsx",
-      "meaning": "the shipped panel attempts XMTP removal before Hub deletion",
+      "meaning": "the shipped panel terminates Hub authorization first, then settles the durable revocation",
       "found": true
     },
     {
@@ -1178,10 +1199,10 @@
       "model": "room-membership-invite-approval",
       "invariant": "pending/denied/revoked requester never holds Hub membership or a seat",
       "status": "counterexample",
-      "states_explored": 19,
-      "transitions_explored": 23,
+      "states_explored": 25,
+      "transitions_explored": 34,
       "max_depth": 3,
-      "shortest_counterexample": "1. joiner files a pending join request  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False\n2. mutation: approval writes membership without claiming the pending row  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False\nviolation-state: invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False",
+      "shortest_counterexample": "1. joiner files a pending join request  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\n2. mutation: approval writes membership without claiming the pending row  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\nviolation-state: invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False, revocation=none, sentSinceRevocation=False",
       "counterexample_actions": [
         "joiner files a pending join request",
         "mutation: approval writes membership without claiming the pending row"
@@ -1192,10 +1213,10 @@
       "model": "room-membership-invite-approval",
       "invariant": "at least one room owner always remains",
       "status": "counterexample",
-      "states_explored": 157,
-      "transitions_explored": 350,
+      "states_explored": 275,
+      "transitions_explored": 685,
       "max_depth": 5,
-      "shortest_counterexample": "1. mutation: ownerA reads owner count without the room-row lock  →  invite=open, redemption=none, uses=0, owners=owner/owner, demotionSnapshots=True/False, joiner=none, seat=none, inXmtpGroup=False\n2. mutation: ownerB reads owner count without the room-row lock  →  invite=open, redemption=none, uses=0, owners=owner/owner, demotionSnapshots=True/True, joiner=none, seat=none, inXmtpGroup=False\n3. mutation: ownerA commits the demotion using its earlier snapshot  →  invite=open, redemption=none, uses=0, owners=owner/member, demotionSnapshots=False/True, joiner=none, seat=none, inXmtpGroup=False\n4. mutation: ownerB commits the demotion using its earlier snapshot  →  invite=open, redemption=none, uses=0, owners=member/member, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False\nviolation-state: invite=open, redemption=none, uses=0, owners=member/member, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False",
+      "shortest_counterexample": "1. mutation: ownerA reads owner count without the room-row lock  →  invite=open, redemption=none, uses=0, owners=owner/owner, demotionSnapshots=True/False, joiner=none, seat=none, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\n2. mutation: ownerB reads owner count without the room-row lock  →  invite=open, redemption=none, uses=0, owners=owner/owner, demotionSnapshots=True/True, joiner=none, seat=none, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\n3. mutation: ownerA commits the demotion using its earlier snapshot  →  invite=open, redemption=none, uses=0, owners=owner/member, demotionSnapshots=False/True, joiner=none, seat=none, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\n4. mutation: ownerB commits the demotion using its earlier snapshot  →  invite=open, redemption=none, uses=0, owners=member/member, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\nviolation-state: invite=open, redemption=none, uses=0, owners=member/member, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False, revocation=none, sentSinceRevocation=False",
       "counterexample_actions": [
         "mutation: ownerA reads owner count without the room-row lock",
         "mutation: ownerB reads owner count without the room-row lock",
@@ -1206,17 +1227,34 @@
     },
     {
       "model": "room-membership-invite-approval",
-      "invariant": "a removed member is never left inside the encrypted group",
+      "invariant": "revoked completion never coexists with the old XMTP group member",
       "status": "counterexample",
-      "states_explored": 113,
-      "transitions_explored": 209,
-      "max_depth": 5,
-      "shortest_counterexample": "1. joiner files a pending join request  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False\n2. mutation: approval writes membership without claiming the pending row  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False\n3. client adds admitted joiner to the encrypted XMTP group  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=True\n4. caller invokes backend member removal directly  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True\nviolation-state: invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True",
+      "states_explored": 352,
+      "transitions_explored": 877,
+      "max_depth": 6,
+      "shortest_counterexample": "1. joiner files a pending join request  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\n2. mutation: approval writes membership without claiming the pending row  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\n3. client adds admitted joiner to the encrypted XMTP group  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=True, revocation=none, sentSinceRevocation=False\n4. backend terminates Hub authorization and writes a revoking intent  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True, revocation=revoking, sentSinceRevocation=False\n5. mutation: confirmation is recorded without removing the group member  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True, revocation=revoked, sentSinceRevocation=False\nviolation-state: invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True, revocation=revoked, sentSinceRevocation=False",
       "counterexample_actions": [
         "joiner files a pending join request",
         "mutation: approval writes membership without claiming the pending row",
         "client adds admitted joiner to the encrypted XMTP group",
-        "caller invokes backend member removal directly"
+        "backend terminates Hub authorization and writes a revoking intent",
+        "mutation: confirmation is recorded without removing the group member"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-membership-invite-approval",
+      "invariant": "a revoking generation never carries a new plaintext send",
+      "status": "counterexample",
+      "states_explored": 200,
+      "transitions_explored": 420,
+      "max_depth": 5,
+      "shortest_counterexample": "1. joiner files a pending join request  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\n2. mutation: approval writes membership without claiming the pending row  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False, revocation=none, sentSinceRevocation=False\n3. backend terminates Hub authorization and writes a revoking intent  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=False, revocation=revoking, sentSinceRevocation=False\n4. mutation: client sends new plaintext into the gated old group  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=False, revocation=revoking, sentSinceRevocation=True\nviolation-state: invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=False, revocation=revoking, sentSinceRevocation=True",
+      "counterexample_actions": [
+        "joiner files a pending join request",
+        "mutation: approval writes membership without claiming the pending row",
+        "backend terminates Hub authorization and writes a revoking intent",
+        "mutation: client sends new plaintext into the gated old group"
       ],
       "expected": "counterexample"
     },

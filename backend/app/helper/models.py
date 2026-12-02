@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, UniqueConstraint, text
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -96,3 +96,39 @@ class AgentSeat(Base):
     # seat's identity.
     paused_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     removed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class RevocationIntent(Base):
+    """Persistent dual-domain revocation intent for one room/group target.
+
+    Hub authorization is removed immediately by the caller.  This row is the
+    durable reminder that the XMTP membership domain still owes a verified
+    removal confirmation for the same target identity, physical group id and
+    revocation generation.  ``revoking`` means sending into the old group must
+    stay gated; ``revoked`` means an authorized client has re-read the group
+    membership and confirmed the target absent for this generation.
+    """
+
+    __tablename__ = "revocation_intents"
+    __table_args__ = (
+        UniqueConstraint("target_key", "generation", name="uq_revocation_target_generation"),
+        Index("ix_revocation_intents_room_status", "room_id", "status"),
+        Index("ix_revocation_intents_target", "target_type", "target_user_id", "target_seat_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    room_id: Mapped[str] = mapped_column(String(36), ForeignKey("rooms.id"), nullable=False)
+    target_type: Mapped[str] = mapped_column(String(16), nullable=False)  # "member" | "seat"
+    target_key: Mapped[str] = mapped_column(String(96), nullable=False)
+    target_user_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id"), nullable=True)
+    target_seat_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("agent_seats.id"), nullable=True)
+    target_xmtp_address: Mapped[Optional[str]] = mapped_column(String(42), nullable=True)
+    xmtp_group_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    generation: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="revoking")  # "revoking" | "revoked"
+    reason: Mapped[str] = mapped_column(String(64), nullable=False, default="owner_removed")
+    requested_by: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id"), nullable=True)
+    confirmed_by: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now, onupdate=_now)
+    confirmed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)

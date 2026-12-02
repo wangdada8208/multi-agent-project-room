@@ -292,11 +292,19 @@ export function RoomPage() {
 
   useEffect(() => {
     if (!workspace.pendingApproval) return;
-    const timer = window.setInterval(() => {
+    const refresh = () => {
       void workspace.roomQuery.refetch();
       void workspace.permissionsQuery.refetch();
-    }, 5000);
-    return () => window.clearInterval(timer);
+    };
+    const recoverWhenVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const timer = window.setInterval(refresh, 5000);
+    document.addEventListener("visibilitychange", recoverWhenVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", recoverWhenVisible);
+    };
   }, [workspace.pendingApproval, workspace.roomQuery, workspace.permissionsQuery]);
 
   if (workspace.inviteAccepting) return <div className="loading-center" role="status">正在验证入群邀请并开通房间权限…</div>;
@@ -340,7 +348,8 @@ export function RoomPage() {
   } : undefined;
   let composerNotice = "正在连接房间…";
   if (isEncrypted) {
-    if (workspace.session.kind === "connecting") composerNotice = "正在准备加密连接…";
+    if (workspace.revocationSendBlocked) composerNotice = workspace.revocationSendBlockMessage;
+    else if (workspace.session.kind === "connecting") composerNotice = "正在准备加密连接…";
     else if (workspace.session.kind === "locked") composerNotice = "解锁这把房间锁后就能发消息";
     else composerNotice = "等待加密连接就绪…";
   }
@@ -482,6 +491,14 @@ export function RoomPage() {
             accepted={workspace.invite.kind === "accepted"} binding={workspace.bindingGroup} canBind={Boolean(workspace.xmtpClient)}
             onUnlock={workspace.setUnlockedKey} onBind={() => void workspace.handleQuickBindGroup()} onReconnect={workspace.reconnect}
             onRetryInvite={workspace.invite.kind === "redeemFailed" && workspace.invite.retryable ? workspace.retryInvite : undefined}
+            inviteRelay={{
+              approvalPassed: workspace.invite.kind === "redeemed" || statusView.kind === "awaitingAdd" || Boolean(workspace.myRoomRole),
+              deviceKeyRegistered: Boolean(myXmtpAddress && workspace.xmtpClient),
+              groupConfirmed: workspace.session.kind === "ready",
+              checking: workspace.groupSync.checking,
+              lastError: workspace.groupSync.lastError,
+              onCheckNow: workspace.groupSync.checkNow,
+            }}
             onInvite={() => openFocus("invite")} starters={workspace.starterChips} onStarter={onPrefill} />}
           {!isEncrypted && workspace.messagesQuery.isLoading && <p className="wb-status" role="status">加载消息…</p>}
           {!isEncrypted && workspace.messagesQuery.isError && <div className="wb-status wb-error" role="alert">

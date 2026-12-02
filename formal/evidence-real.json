@@ -59,10 +59,31 @@
       "found": true
     },
     {
-      "id": "m1.remove.frontend-group-first",
+      "id": "m1.revocation.durable-intent",
+      "model": "room-membership",
+      "path": "backend/app/helper/service.py",
+      "meaning": "member/seat removal persists a revoking intent with target, physical group, and generation",
+      "found": true
+    },
+    {
+      "id": "m1.revocation.confirm-pinned",
+      "model": "room-membership",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "confirmation is pinned to the stored physical group and revocation generation",
+      "found": true
+    },
+    {
+      "id": "m1.revocation.frontend-send-gate",
+      "model": "room-membership",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "the workspace and XMTP send path close the send gate while revoking intents exist",
+      "found": true
+    },
+    {
+      "id": "m1.revocation.frontend-hub-first",
       "model": "room-membership",
       "path": "frontend/src/components/panels/PermissionsPanel.tsx",
-      "meaning": "the shipped panel attempts XMTP removal before Hub deletion",
+      "meaning": "the shipped panel terminates Hub authorization first, then settles the durable revocation",
       "found": true
     },
     {
@@ -1178,35 +1199,37 @@
       "model": "room-membership-invite-approval",
       "invariant": "pending/denied/revoked requester never holds Hub membership or a seat",
       "status": "proved",
-      "states_explored": 66,
-      "transitions_explored": 158,
-      "max_depth": 7,
+      "states_explored": 132,
+      "transitions_explored": 424,
+      "max_depth": 8,
       "expected": "proved"
     },
     {
       "model": "room-membership-invite-approval",
       "invariant": "at least one room owner always remains",
       "status": "proved",
-      "states_explored": 66,
-      "transitions_explored": 158,
-      "max_depth": 7,
+      "states_explored": 132,
+      "transitions_explored": 424,
+      "max_depth": 8,
       "expected": "proved"
     },
     {
       "model": "room-membership-invite-approval",
-      "invariant": "a removed member is never left inside the encrypted group",
-      "status": "counterexample",
-      "states_explored": 53,
-      "transitions_explored": 96,
-      "max_depth": 5,
-      "shortest_counterexample": "1. joiner files a pending join request  →  invite=open, redemption=pending, uses=0, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=none, inXmtpGroup=False\n2. owner approves: capacity, membership, and seat commit atomically  →  invite=open, redemption=approved, uses=1, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=False\n3. client adds admitted joiner to the encrypted XMTP group  →  invite=open, redemption=approved, uses=1, owners=owner/owner, demotionSnapshots=False/False, joiner=member, seat=live, inXmtpGroup=True\n4. caller invokes backend member removal directly  →  invite=open, redemption=approved, uses=1, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True\nviolation-state: invite=open, redemption=approved, uses=1, owners=owner/owner, demotionSnapshots=False/False, joiner=none, seat=removed, inXmtpGroup=True",
-      "counterexample_actions": [
-        "joiner files a pending join request",
-        "owner approves: capacity, membership, and seat commit atomically",
-        "client adds admitted joiner to the encrypted XMTP group",
-        "caller invokes backend member removal directly"
-      ],
-      "expected": "counterexample"
+      "invariant": "revoked completion never coexists with the old XMTP group member",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 424,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "room-membership-invite-approval",
+      "invariant": "a revoking generation never carries a new plaintext send",
+      "status": "proved",
+      "states_explored": 132,
+      "transitions_explored": 424,
+      "max_depth": 8,
+      "expected": "proved"
     },
     {
       "model": "rate-limiter-redis-shared",

@@ -1,6 +1,7 @@
 """Room permission API: role-based access control."""
 from __future__ import annotations
 from datetime import datetime, timezone
+from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, func
@@ -10,7 +11,8 @@ from app.agent.service import find_username_matches
 from app.core.database import get_db
 from app.core.eip191 import ACTION_BIND_ADDRESS, normalize_address, require_signed_nonce
 from app.core.security import get_current_user
-from app.helper.models import AgentSeat
+from app.helper.models import AgentSeat, RevocationIntent
+from app.helper.service import ensure_member_revocation, retire_seat_with_revocation
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
@@ -50,6 +52,35 @@ class BindXmtpAddressRequest(BaseModel):
     signature: str = Field(min_length=10, max_length=200)
 
 
+class RevocationConfirmRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    confirmed_absent: Literal[True]
+    generation: int = Field(ge=1)
+    xmtp_group_id: str | None = Field(default=None, max_length=128)
+    target_xmtp_address: str | None = Field(default=None, max_length=42)
+
+
+def _revocation_view(row: RevocationIntent) -> dict:
+    return {
+        "id": row.id,
+        "room_id": row.room_id,
+        "target_type": row.target_type,
+        "target_user_id": row.target_user_id,
+        "target_seat_id": row.target_seat_id,
+        "target_xmtp_address": row.target_xmtp_address,
+        "xmtp_group_id": row.xmtp_group_id,
+        "generation": row.generation,
+        "status": row.status,
+        "reason": row.reason,
+        "requested_by": row.requested_by,
+        "confirmed_by": row.confirmed_by,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+        "confirmed_at": row.confirmed_at.isoformat() if row.confirmed_at else None,
+    }
+
+
 @router.get("/{room_id}/permissions")
 async def list_permissions(
     room_id: str,
@@ -77,6 +108,57 @@ async def list_permissions(
     return {"members": members}
 
 
+@router.get("/{room_id}/revocations")
+async def list_revocations(
+    room_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """List durable dual-domain revocation state visible to every room member."""
+    await require_role(room_id, current_user, db, min_role="viewer")
+    rows = (await db.execute(select(RevocationIntent).where(
+        RevocationIntent.room_id == room_id,
+    ).order_by(RevocationIntent.created_at, RevocationIntent.id))).scalars().all()
+    return {"revocations": [_revocation_view(row) for row in rows]}
+
+
+@router.post("/{room_id}/revocations/{revocation_id}/confirm")
+async def confirm_revocation(
+    room_id: str,
+    revocation_id: str,
+    payload: RevocationConfirmRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Record the managing client's re-read that the target is absent from XMTP.
+
+    The Hub cannot inspect XMTP.  The security boundary is explicit: only a
+    current room owner may attest, and the attestation is pinned to the durable
+    target address, physical group id and revocation generation.  Replays of
+    the same generation are idempotent; stale or mismatched generations are 409.
+    """
+    await _lock_room_for_owner_transition(db, room_id)
+    await require_role(room_id, current_user, db, min_role="owner")
+    row = await db.get(RevocationIntent, revocation_id)
+    if row is None or row.room_id != room_id:
+        raise HTTPException(status_code=404, detail="没有找到这条撤权记录")
+    expected_address = (row.target_xmtp_address or "").lower() or None
+    supplied_address = (payload.target_xmtp_address or "").lower() or None
+    if (
+        row.generation != payload.generation
+        or row.xmtp_group_id != payload.xmtp_group_id
+        or expected_address != supplied_address
+    ):
+        raise HTTPException(status_code=409, detail="撤权记录已经变化，请重新核对后再确认")
+    if row.status == "revoked":
+        return {"ok": True, "revocation": _revocation_view(row)}
+    row.status = "revoked"
+    row.confirmed_by = current_user.id
+    row.confirmed_at = datetime.now(timezone.utc)
+    await db.commit()
+    return {"ok": True, "revocation": _revocation_view(row)}
+
+
 @router.post("/{room_id}/invite")
 async def invite_member(
     room_id: str,
@@ -85,6 +167,7 @@ async def invite_member(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Invite a user to a room with a specific role."""
+    await _lock_room_for_owner_transition(db, room_id)
     await require_role(room_id, current_user, db, min_role="owner")
 
     # Find target user by username; registration stores canonicalized names,
@@ -121,6 +204,7 @@ async def update_role(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Update a member's role in a room."""
+    await _lock_room_for_owner_transition(db, room_id)
     await require_role(room_id, current_user, db, min_role="owner")
 
     stmt = select(RoomPermission).where(
@@ -133,7 +217,6 @@ async def update_role(
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
 
     if perm.role == "owner" and payload.role != "owner":
-        await _lock_room_for_owner_transition(db, room_id)
         owners_stmt = select(func.count(RoomPermission.id)).where(
             RoomPermission.room_id == room_id, RoomPermission.role == "owner"
         )
@@ -154,15 +237,14 @@ async def remove_member(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    """Remove a member from a room.
+    """Terminate Hub membership immediately and persist the XMTP removal debt.
 
-    WP5: if the target is an Agent account, its live seats in this room are
-    retired in the SAME transaction — helpers learn via heartbeat
-    seats_to_stop, cloud agents via GET /agent-seats/{id} (fail-closed).
-    Callers must remove the member's address from the XMTP group FIRST
-    (``xmtp_address`` is exposed on the member listing for that); this
-    endpoint only finalizes the Hub side.
+    The room row is locked before the operator, target, seats and owner count
+    are re-read in that order.  Hub authorization ends in this transaction even
+    when the encrypted-group removal still needs a client-side confirmation;
+    every encrypted-room target therefore gets a durable ``revoking`` intent.
     """
+    await _lock_room_for_owner_transition(db, room_id)
     await require_role(room_id, current_user, db, min_role="owner")
 
     stmt = select(RoomPermission).where(
@@ -174,9 +256,14 @@ async def remove_member(
     if perm is None:
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
 
+    target = await db.get(User, user_id)
+    seats = (await db.execute(select(AgentSeat).where(
+        AgentSeat.room_id == room_id,
+        AgentSeat.agent_user_id == user_id,
+        AgentSeat.removed_at.is_(None),
+    ).order_by(AgentSeat.created_at, AgentSeat.id))).scalars().all()
+
     if perm.role == "owner":
-        await _lock_room_for_owner_transition(db, room_id)
-        # Count owners — must keep at least one
         owners_stmt = select(func.count(RoomPermission.id)).where(
             RoomPermission.room_id == room_id, RoomPermission.role == "owner"
         )
@@ -184,21 +271,39 @@ async def remove_member(
         if owner_count <= 1:
             raise HTTPException(status_code=400, detail="至少需要保留一名房主")
 
-    target = await db.get(User, user_id)
-    if target is not None and target.user_type == "agent":
-        now = datetime.now(timezone.utc)
-        seats = (await db.execute(select(AgentSeat).where(
-            AgentSeat.room_id == room_id,
-            AgentSeat.agent_user_id == user_id,
-            AgentSeat.removed_at.is_(None),
-        ))).scalars().all()
-        for seat in seats:
-            seat.removed_at = now
-            seat.group_status = "removed"
+    revocations: list[RevocationIntent] = []
+    for seat in seats:
+        await retire_seat_with_revocation(
+            db,
+            seat,
+            requested_by=current_user.id,
+            reason="member_removed",
+        )
+    # Agent accounts normally enter the group through their seat addresses.  A
+    # member-row intent is still required for humans, for agents without seats,
+    # and for any separately bound member address.
+    if perm.xmtp_address or not seats or (target is not None and target.user_type != "agent"):
+        member_intent = await ensure_member_revocation(
+            db,
+            room_id=room_id,
+            user_id=user_id,
+            xmtp_address=perm.xmtp_address,
+            requested_by=current_user.id,
+            reason="member_removed",
+        )
+        if member_intent is not None:
+            revocations.append(member_intent)
+    seat_intents = (await db.execute(select(RevocationIntent).where(
+        RevocationIntent.room_id == room_id,
+        RevocationIntent.target_type == "seat",
+        RevocationIntent.target_user_id == user_id,
+        RevocationIntent.status == "revoking",
+    ).order_by(RevocationIntent.created_at, RevocationIntent.id))).scalars().all()
+    revocations.extend(seat_intents)
 
     await db.delete(perm)
     await db.commit()
-    return {"ok": True}
+    return {"ok": True, "revocations": [_revocation_view(row) for row in revocations]}
 
 
 @router.put("/{room_id}/members/me/xmtp-address")

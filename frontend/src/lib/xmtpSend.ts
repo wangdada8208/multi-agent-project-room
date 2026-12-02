@@ -1,11 +1,30 @@
 import type { ChatMessage, SenderType } from "../types/chat";
 
+
+export interface RevocationSendGateState {
+  status?: string;
+}
+
+export const REVOCATION_SEND_BLOCK_MESSAGE = "有成员撤权还没完成加密群核对。为保护聊天内容，已暂时停止向旧群发新消息；请先在成员面板完成重新核对。";
+
+export function hasUnclosedRevocation(revocations: readonly RevocationSendGateState[] | undefined | null): boolean {
+  return (revocations ?? []).some((item) => item.status === "revoking");
+}
+
+export function assertNoUnclosedRevocation(revocations: readonly RevocationSendGateState[] | undefined | null): void {
+  if (hasUnclosedRevocation(revocations)) {
+    throw new Error(REVOCATION_SEND_BLOCK_MESSAGE);
+  }
+}
+
 export async function deliverOutgoing(input: {
   transport?: string;
   content: string;
   xmtpGroupId?: string | null;
   sendToXmtp?: (groupId: string, content: string) => Promise<void>;
+  revocations?: readonly RevocationSendGateState[];
 }): Promise<{ delivered: boolean }> {
+  assertNoUnclosedRevocation(input.revocations);
   if (input.transport !== "xmtp" || !input.xmtpGroupId || !input.sendToXmtp) {
     return { delivered: false };
   }
@@ -93,7 +112,9 @@ export async function sendXmtpMessage(options: {
   client?: any;
   /** 幂等键；缺省时按 (groupId, content) 派生确定性键，供手动重试去重。 */
   idempotencyKey?: string;
+  revocations?: readonly RevocationSendGateState[];
 }): Promise<void> {
+  assertNoUnclosedRevocation(options.revocations);
   const conversation = await resolveGroupConversation(options.client, options.groupId);
   const opts = await idempotentSendOpts(options.idempotencyKey, [
     options.groupId,
@@ -115,7 +136,9 @@ export async function sendXmtpReply(options: {
   client?: any;
   /** 幂等键；缺省时按 (groupId, referenceId, content) 派生确定性键。 */
   idempotencyKey?: string;
+  revocations?: readonly RevocationSendGateState[];
 }): Promise<void> {
+  assertNoUnclosedRevocation(options.revocations);
   const conversation = await resolveGroupConversation(options.client, options.groupId);
   const opts = await idempotentSendOpts(options.idempotencyKey, [
     options.groupId,

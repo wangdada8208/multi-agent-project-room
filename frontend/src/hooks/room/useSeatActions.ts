@@ -1,17 +1,52 @@
 import { useRef, useState } from "react";
 import { pauseRoomSeat, removeRoomSeat, resumeRoomSeat, setLocalSeatMode, type HubSeatView } from "../../lib/localHelper";
-import { removeAddressFromXmtpGroup, type XmtpClientLike } from "../../lib/seatGroupSync";
+import {
+  executeRevocationIntent,
+  listRoomRevocations,
+  type RoomRevocationView,
+  type XmtpClientLike,
+} from "../../lib/seatGroupSync";
 
-export async function removeSeatFromRoom(seat: HubSeatView, client?: XmtpClientLike | null, groupId?: string | null) {
-  if (seat.group_status !== "pending") {
-    if (!client || !groupId) throw new Error("请先在聊天区解锁你的加密身份，才能把该席位移出加密群");
+export interface SeatRemovalOutcome {
+  hubRemoved: boolean;
+  fullyRevoked: boolean;
+  pendingRevocations: RoomRevocationView[];
+  message: string;
+}
+
+/** Hub-first seat removal: authorization ends immediately, then durable revoking
+ * intents are settled client-side with bounded phases.  A missing/unlocked XMTP
+ * client never means the Hub row survived; it means the outcome is explicitly pending.
+ */
+export async function removeSeatFromRoom(
+  seat: HubSeatView,
+  client?: XmtpClientLike | null,
+  _groupId?: string | null,
+): Promise<SeatRemovalOutcome> {
+  await removeRoomSeat(seat.room_id, seat.seat_id);
+  const revocations = (await listRoomRevocations(seat.room_id)).filter((row) =>
+    row.status === "revoking" && (row.target_seat_id === seat.seat_id || row.target_user_id === seat.agent_user_id)
+  );
+  if (revocations.length === 0) {
+    return { hubRemoved: true, fullyRevoked: true, pendingRevocations: [], message: "席位已移出" };
+  }
+  const pending: RoomRevocationView[] = [];
+  for (const revocation of revocations) {
     try {
-      await removeAddressFromXmtpGroup(client, groupId, seat.xmtp_address);
+      const outcome = await executeRevocationIntent({ client, revocation });
+      if (outcome !== "revoked") pending.push(revocation);
     } catch {
-      throw new Error("无法把该席位地址移出加密群（移出他人地址通常需要房主客户端执行）。席位记录未删除——等待房主客户端移出加密群。");
+      pending.push(revocation);
     }
   }
-  await removeRoomSeat(seat.room_id, seat.seat_id);
+  return {
+    hubRemoved: true,
+    fullyRevoked: pending.length === 0,
+    pendingRevocations: pending,
+    message: pending.length === 0
+      ? "席位已移出，加密群核对完成"
+      : "席位权限已收回，但加密群核对还没完成。请到成员面板点「重新核对并移出」。",
+  };
 }
 
 export function useSeatActions(client?: XmtpClientLike | null, groupId?: string | null, onChanged?: () => void) {
@@ -29,7 +64,8 @@ export function useSeatActions(client?: XmtpClientLike | null, groupId?: string 
     setRemovingId(seat.seat_id);
     setRemoveError("");
     try {
-      await removeSeatFromRoom(seat, client, groupId);
+      const outcome = await removeSeatFromRoom(seat, client, groupId);
+      if (!outcome.fullyRevoked) setRemoveError(outcome.message);
       onChanged?.();
     } catch (err) {
       setRemoveError(err instanceof Error ? err.message : "移出席位失败");

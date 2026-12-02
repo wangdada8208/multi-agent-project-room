@@ -1062,3 +1062,25 @@
     max-width: 100%;
   }
 }
+
+.approvals-trust-panel__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.approval-item__open-room {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 5px;
+  color: var(--accent);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+
+.approval-item__open-room:hover {
+  text-decoration: underline;
+}

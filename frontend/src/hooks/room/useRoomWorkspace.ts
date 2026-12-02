@@ -22,7 +22,8 @@ import { extractComposerCommand, isStandaloneComposerCommand, type ComposerComma
 import { roomTemplateKey } from "../../lib/roomTemplate";
 import { roomStatusView } from "../../lib/domain/roomStatusView";
 import { fetchMessages, fetchAgents, fetchTasks, fetchTemplates } from "../../lib/api";
-import { sendXmtpMessage, sendXmtpReply } from "../../lib/xmtpSend";
+import { REVOCATION_SEND_BLOCK_MESSAGE, sendXmtpMessage, sendXmtpReply } from "../../lib/xmtpSend";
+import { listRoomRevocations, unclosedRevocations } from "../../lib/seatGroupSync";
 import { listLocalSeats, type HubSeatView } from "../../lib/localHelper";
 import { useAuthStore } from "../../stores/authStore";
 import { useChatStore } from "../../stores/chatStore";
@@ -86,7 +87,7 @@ export function useRoomWorkspace(roomId: string) {
   const { refetch: refetchSeats, data: seats = emptySeats } = roomSeatsQuery;
   const { refetch: refetchPermissions } = permissionsQuery;
   const pendingRequests = usePendingRequests(roomId, myRoomRole === "owner");
-  useGroupSync({
+  const groupSync = useGroupSync({
     client: xmtpClient, groupId: room?.xmtp_group_id, roomId, userId: user?.id, role: myRoomRole,
     phase: session.kind === "ready" || session.kind === "notInGroup" ? session.kind : null,
     permissionMembers: permissionsQuery.data?.members, restartListener, updateInboxMap, refetchSeats,
@@ -109,6 +110,18 @@ export function useRoomWorkspace(roomId: string) {
   const retryInvite = useInviteRedemption({
     invite, urlToken: inviteTokenFromUrl, address: myXmtpAddress, dispatch: dispatchInvite, finish: finishInvite,
   });
+  const revocationsQuery = useQuery({
+    queryKey: ["rooms", roomId, "revocations"],
+    queryFn: () => listRoomRevocations(roomId),
+    enabled: roomReadyForQueries && isEncrypted && roomBootstrapReady,
+    staleTime: 2_000,
+    refetchInterval: 5_000,
+    refetchIntervalInBackground: false,
+    retry: false,
+  });
+  const pendingRevocations = useMemo(() => unclosedRevocations(revocationsQuery.data), [revocationsQuery.data]);
+  const revocationSendBlocked = isEncrypted && (pendingRevocations.length > 0 || revocationsQuery.isError);
+
   const xmtpConnected = session.kind === "ready";
   const xmtpConnecting = session.kind === "connecting";
   const xmtpLoading = isEncrypted && (session.kind === "locked" || xmtpConnecting);
@@ -335,7 +348,7 @@ export function useRoomWorkspace(roomId: string) {
     return () => window.removeEventListener("parlor:room-command", listener);
   }, [runRoomCommand]);
 
-  const canSendNow = !isObserver && (isEncrypted ? xmtpConnected : connectionStatus === "open");
+  const canSendNow = !isObserver && !revocationSendBlocked && (isEncrypted ? xmtpConnected : connectionStatus === "open");
   const handleSend = (content: string, senderType: SenderType = "human") => {
     const commandMatch = extractComposerCommand(content);
     if (commandMatch && isStandaloneComposerCommand(content, commandMatch)) {
@@ -358,8 +371,9 @@ export function useRoomWorkspace(roomId: string) {
                   referenceInboxId: target.senderInboxId,
                   fallbackQuote: `↩ ${target.senderName}：${target.excerpt}`,
                   client: xmtpClient,
+                  revocations: revocationsQuery.data,
                 })
-              : sendXmtpMessage({ groupId, content: text, client: xmtpClient })
+              : sendXmtpMessage({ groupId, content: text, client: xmtpClient, revocations: revocationsQuery.data })
         : undefined,
     });
     void Promise.resolve(delivered).then((ok) => {
@@ -373,6 +387,7 @@ export function useRoomWorkspace(roomId: string) {
   const seatActions = useSeatActions(xmtpClient, room?.xmtp_group_id, () => {
     void refetchSeats();
     void localSeatsQuery.refetch();
+    void revocationsQuery.refetch();
   });
 
   return {
@@ -383,6 +398,7 @@ export function useRoomWorkspace(roomId: string) {
     checklist, openRoomSearch, openInvitePanel, runRoomCommand,
     notifEnabled, toggleNotifications,
     requests, pending: pendingRequests.requests, seatActions, replyTarget, setReplyTarget, handleSend, canSendNow,
+    revocationsQuery, pendingRevocations, revocationSendBlocked, revocationSendBlockMessage: REVOCATION_SEND_BLOCK_MESSAGE, groupSync,
     messagesQuery, showCrashBanner, crashedLocalSeats, localSeats, guardedLocalSeats, dismissCrash: () => setDismissedCrashKey(crashKey),
   };
 }
