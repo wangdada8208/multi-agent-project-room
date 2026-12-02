@@ -93,19 +93,19 @@ try:
     wait_for_load()
     for area in ("nav[aria-label='主导航']", "header", ".lp-final"):
         wait_for_load()
-        selector = json.dumps(f"{area} a[href='/login?next=%2Fhome'], {area} button.lp-nav__primary, {area} .lp-cta .ui-button--primary, {area} > .lp-wrap .ui-button--primary")
+        selector = json.dumps(f"{area} a[href='/login?mode=register'], {area} a[href='/login?next=%2Fhome'], {area} button.lp-nav__primary, {area} .lp-cta .ui-button--primary, {area} > .lp-wrap .ui-button--primary")
         wait(lambda: js(f"Boolean(document.querySelector({selector}))"), f"{area} 进入房间")
         if area.startswith("nav"):
             capture("landing", "Open /", "Parlor landing and entry links rendered")
         # Scope duplicate accessible names to the navigation, hero or closing CTA.
         js(f"document.querySelector({selector}).focus()")
         press_key("Enter")
-        at("/login?next=%2Fhome")
-        wait(lambda: node("heading", "登录 Parlor"), "login heading")
-        print(json.dumps({"feature": "01", "action": f"Activate 进入房间 in {area}",
-                          "result": "/login?next=%2Fhome"}, ensure_ascii=False), flush=True)
+        at("/login?mode=register")
+        wait(lambda: node("heading", "创建账户"), "registration heading")
+        print(json.dumps({"feature": "01", "action": f"Activate 开始使用 in {area}",
+                          "result": "/login?mode=register"}, ensure_ascii=False), flush=True)
         goto_url(web)
-    click("button", "登录")
+    click("link", "登录")
     at("/login")
     print(json.dumps({"feature": "01", "action": "Activate 登录 in main navigation",
                       "result": "/login"}, ensure_ascii=False), flush=True)
