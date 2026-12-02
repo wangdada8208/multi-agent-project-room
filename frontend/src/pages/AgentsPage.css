@@ -35,3 +35,123 @@
     padding-block: 11px;
   }
 }
+
+.wb-agents-page {
+  display: grid;
+  gap: var(--s-5);
+  color: var(--text-1);
+}
+
+.wb-agents-page .wb-agents-head {
+  margin: 0;
+}
+
+.wb-setup-paths {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+}
+
+.wb-setup-local,
+.wb-setup-paths > .wb-cloud {
+  min-width: 0;
+}
+
+.wb-setup-heading {
+  margin-bottom: var(--s-3);
+}
+
+.wb-setup-heading h2,
+.wb-setup-paths .wb-agents-section-head h2 {
+  font: var(--fw-semibold) var(--fs-h2)/var(--lh-h2) var(--font-sans);
+}
+
+.wb-setup-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  overflow: clip;
+}
+
+.wb-setup-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+}
+
+.wb-setup-step + .wb-setup-step {
+  border-top: 1px solid var(--border-1);
+}
+
+.wb-setup-step__number {
+  display: grid;
+  place-items: center;
+  width: var(--s-8);
+  height: var(--s-8);
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  color: var(--text-1);
+}
+
+.wb-setup-step__content {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.wb-setup-step__content h3 {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-semibold);
+}
+
+.wb-setup-step__content p,
+.wb-setup-details {
+  color: var(--text-2);
+}
+
+.wb-setup-details {
+  width: 100%;
+}
+
+.wb-setup-details > summary {
+  cursor: pointer;
+}
+
+.wb-setup-field {
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  min-width: 0;
+}
+
+.wb-setup-paths .wb-cloud-connect--compact {
+  margin-top: var(--s-3);
+  background: var(--bg-surface);
+}
+
+.wb-agents-page > .ui-button {
+  justify-self: start;
+}
+
+.wb-agents-page .copy-btn.copied {
+  background: var(--bg-subtle);
+  color: var(--text-1);
+}
+
+@media (max-width: 767px) {
+  .wb-setup-step {
+    padding: var(--s-3);
+  }
+
+  .wb-setup-paths .wb-cloud-connect--compact .wb-connect-step {
+    padding: var(--s-3) var(--s-4);
+  }
+}

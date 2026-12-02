@@ -14,7 +14,8 @@ import { writeJsonSecure } from "../secureFile.ts";
 import { createSeatStore, type SeatStore, type SeatSupervisor } from "./seats.ts";
 import { createHelperServer, HelperHttpError, type HelperServerDeps } from "./server.ts";
 import type { HelperConfig, SeatRecord } from "./types.ts";
-import { createHubClient, type HubClient } from "./hubClient.ts";
+import { createHubClient, SEAT_LEASE_MS, type HubClient } from "./hubClient.ts";
+import { startCloudSeatPolling } from "./cloudSeat.ts";
 import { createHelperRuntime, parseUpArgs, restoreSeats } from "./up.ts";
 
 async function withTmp(fn: (dir: string) => Promise<void>): Promise<void> {
@@ -387,6 +388,7 @@ test("testAgent：探测本机 CLI 登录态、验证手动 Agent 连通性并�
       rootDir,
       detectDeps: detectWithCli,
       platform: "darwin",
+      hubClientFactory: () => fakeHubClient(),
       fetchImpl: fakeFetch,
       checkExecutable: async () => true,
     });
@@ -892,4 +894,72 @@ test("heartbeat：增量上报安全元数据事件与签名检查点，跳过�
     assert.equal(uploadedEvents[1].length, 1);
     assert.equal(uploadedEvents[1][0].stream_seq, 2);
   });
+});
+
+test("an online XMTP transport cannot start restricted calls after the Hub lease expires", async () => {
+  let now = 0;
+  let hubOnline = true;
+  const poller = startCloudSeatPolling({
+    hubOrigin: "https://hub.example",
+    seatId: "local-seat",
+    agentToken: "test-token",
+    now: () => now,
+    fetchImpl: async () => {
+      if (!hubOnline) throw new Error("Hub disconnected");
+      return Response.json({ seat_id: "local-seat", group_status: "added", paused_at: null, removed_at: null });
+    },
+  });
+  try {
+    await poller.checkNow();
+    assert.equal(poller.state(), "online");
+    hubOnline = false;
+    await poller.checkNow();
+    assert.equal(poller.state(), "online");
+    now += SEAT_LEASE_MS;
+    const calls = { engine: 0, write: 0, reply: 0 };
+    // The room stream stays connected and dispatches all three forms of work.
+    for (const kind of ["engine", "write", "reply"] as const) {
+      assert.throws(() => {
+        poller.signal().throwIfAborted();
+        calls[kind]++;
+      }, /stale_lease/);
+    }
+    assert.deepEqual(calls, { engine: 0, write: 0, reply: 0 });
+    assert.equal(poller.state(), "stale_lease");
+    hubOnline = true;
+    await poller.checkNow();
+    assert.equal(poller.state(), "online");
+  } finally {
+    poller.stop();
+  }
+});
+
+test("Hub pause aborts a running request in the same verification turn", async () => {
+  let paused = false;
+  const poller = startCloudSeatPolling({
+    hubOrigin: "https://hub.example",
+    seatId: "local-seat",
+    agentToken: "test-token",
+    fetchImpl: async () => Response.json({
+      seat_id: "local-seat", group_status: "added", paused_at: paused ? "2026-12-02T00:00:00Z" : null, removed_at: null,
+    }),
+  });
+  try {
+    await poller.checkNow();
+    const signal = poller.signal();
+    const running = new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
+    const aborted = assert.rejects(running, { name: "AbortError", message: "paused" });
+    paused = true;
+    await poller.checkNow();
+    assert.equal(signal.aborted, true);
+    await aborted;
+    assert.equal(poller.state(), "paused");
+    paused = false;
+    await poller.checkNow();
+    assert.equal(poller.state(), "online");
+    assert.equal(poller.signal().aborted, false);
+    assert.equal(signal.aborted, true);
+  } finally {
+    poller.stop();
+  }
 });

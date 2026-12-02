@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { EventEmitter, once } from "node:events";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -275,16 +276,8 @@ function fakeDeps(root: string, memberEntry: string, over: Partial<SupervisorDep
   };
 }
 
-async function waitFor(cond: () => Promise<boolean>, ms = 10_000): Promise<void> {
-  const deadline = Date.now() + ms;
-  while (Date.now() < deadline) {
-    if (await cond()) return;
-    await new Promise((r) => setTimeout(r, 50));
-  }
-  assert.fail("condition not met in time");
-}
-
-test("SeatSupervisor: 成员进程崩溃按退避重启，连续 5 次后放弃", async () => {
+test("SeatSupervisor: 成员进程崩溃按退避重启，连续 5 次后放弃", { timeout: 10_000 }, async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   await withTmp(async (root) => {
     // 假成员：每次启动在 XMTP 数据目录写一行（这个环境变量与引擎种类无关，目录由
     // supervisor 在 spawn 前建好），然后立刻退出(1)。
@@ -299,33 +292,30 @@ test("SeatSupervisor: 成员进程崩溃按退避重启，连续 5 次后放弃"
     );
     const store = createSeatStore(root);
     await store.save(seatRecord("s-1"));
-    const sup = createSeatSupervisor(fakeDeps(root, member));
+    const recorder = workStateRecorder();
+    const scheduled: number[] = [];
+    const sup = createSeatSupervisor(fakeDeps(root, member, {
+      workStateReporter: recorder.reporter,
+      restartDelayMs: (failures) => { scheduled.push(failures); return 10; },
+    }));
     await sup.start("s-1");
+    for (let count = 1; count <= 5; count++) {
+      await recorder.waitForCount("blocked", count);
+      if (count < 5) t.mock.timers.tick(10);
+    }
     const hitsLog = path.join(root, "seats", "s-1", "xmtp", "dev", "hits.log");
-    await waitFor(async () => {
-      try {
-        return (await readFile(hitsLog, "utf8")).trim().split("\n").length >= 5;
-      } catch {
-        return false;
-      }
-    });
-    await waitFor(async () => {
-      const view = (await sup.views()).find((v) => v.seatId === "s-1");
-      return view?.error?.errorCode === "member_restarts_exhausted";
-    });
     const view = (await sup.views()).find((v) => v.seatId === "s-1");
     assert.equal(view?.status, "crashed");
     assert.equal(view?.error?.errorCode, "member_restarts_exhausted");
     assert.equal(view?.error?.exitCode, 1);
     assert.equal((view?.lastError ?? "").includes("exit code"), false);
-    // 再等一拍，确认没有第 6 次重启
-    await new Promise((r) => setTimeout(r, 300));
+    assert.deepEqual(scheduled, [1, 2, 3, 4]);
     const hits = (await readFile(hitsLog, "utf8")).trim().split("\n").length;
     assert.equal(hits, 5);
   });
 });
 
-test("SeatSupervisor: Missing identity update 不空转，提示中文修复路径", async () => {
+test("SeatSupervisor: Missing identity update 不空转，提示中文修复路径", { timeout: 10_000 }, async () => {
   await withTmp(async (root) => {
     const member = path.join(root, "identity-error-member.mjs");
     await writeFile(
@@ -338,50 +328,43 @@ test("SeatSupervisor: Missing identity update 不空转，提示中文修复路�
     );
     const store = createSeatStore(root);
     await store.save(seatRecord("s-1"));
-    const sup = createSeatSupervisor(fakeDeps(root, member));
+    const recorder = workStateRecorder();
+    const sup = createSeatSupervisor(fakeDeps(root, member, {
+      workStateReporter: recorder.reporter,
+      restartDelayMs: () => assert.fail("non-retryable identity failure scheduled a restart"),
+    }));
     await sup.start("s-1");
-    await waitFor(async () => {
-      const view = (await sup.views()).find((v) => v.seatId === "s-1");
-      return view?.status === "crashed" && Boolean(view.lastError);
-    });
+    await recorder.waitForCount("blocked");
     const view = (await sup.views()).find((v) => v.seatId === "s-1");
     assert.match(view?.lastError ?? "", /本地加密状态损坏/);
     assert.match(view?.lastError ?? "", /移除这个席位后重新加入/);
     assert.doesNotMatch(view?.lastError ?? "", /Missing identity update/);
-    await new Promise((r) => setTimeout(r, 120));
     const hits = (await readFile(path.join(root, "seats", "s-1", "xmtp", "dev", "hits.log"), "utf8")).trim().split("\n");
     assert.equal(hits.length, 1, "non-retryable identity failure must not restart in a loop");
   });
 });
 
-test("SeatSupervisor.stopAll 杀掉全部席位进程", async () => {
+test("SeatSupervisor.stopAll 杀掉全部席位进程", { timeout: 10_000 }, async () => {
   await withTmp(async (root) => {
     const member = path.join(root, "alive-member.mjs");
     await writeFile(
       member,
       `import { writeFileSync } from "node:fs";
        writeFileSync(process.env.XMTP_DB_DIRECTORY + "/pid", String(process.pid));
+       process.send({ type: "mapr-seat-work-state", state: "working" });
        setInterval(() => {}, 1000);`,
       "utf8"
     );
     const store = createSeatStore(root);
     await store.save(seatRecord("s-1"));
     await store.save(seatRecord("s-2", { roomId: "room-2", consolePort: SEAT_PORT_BASE + 1 }));
-    const sup = createSeatSupervisor(fakeDeps(root, member));
+    const recorder = workStateRecorder();
+    const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
     await sup.start("s-1");
     await sup.start("s-2");
-    const pids: number[] = [];
-    await waitFor(async () => {
-      pids.length = 0;
-      for (const id of ["s-1", "s-2"]) {
-        try {
-          pids.push(Number(await readFile(path.join(root, "seats", id, "xmtp", "dev", "pid"), "utf8")));
-        } catch {
-          // 文件还没写出来
-        }
-      }
-      return pids.length === 2;
-    });
+    await recorder.waitForCount("working", 2);
+    const pids = await Promise.all(["s-1", "s-2"].map(async (id) =>
+      Number(await readFile(path.join(root, "seats", id, "xmtp", "dev", "pid"), "utf8"))));
     await sup.stopAll();
     for (const pid of pids) {
       assert.throws(() => process.kill(pid, 0), /ESRCH/);
@@ -392,15 +375,23 @@ test("SeatSupervisor.stopAll 杀掉全部席位进程", async () => {
 });
 
 function workStateRecorder() {
+  const ready = new EventEmitter();
   const events: { roomId: string; seatId: string; state: string }[] = [];
   const reporter: WorkStateReporter = {
     report: async (target, state) => {
       events.push({ roomId: target.roomId, seatId: target.seatId, state });
+      ready.emit(state);
     },
     flush: async () => {},
     stop: () => {},
   };
-  return { events, reporter };
+  return {
+    events,
+    reporter,
+    async waitForCount(state: string, count = 1) {
+      while (events.filter((event) => event.state === state).length < count) await once(ready, state);
+    },
+  };
 }
 function workstreamRecorder() {
   const events: { roomId: string; seatId: string; kind: string }[] = [];
@@ -415,7 +406,7 @@ function workstreamRecorder() {
 }
 
 
-test("SeatSupervisor work-state：成员 IPC 只把四态枚举交给父进程，正常停止补报 idle", async () => {
+test("SeatSupervisor work-state：成员 IPC 只把四态枚举交给父进程，正常停止补报 idle", { timeout: 10_000 }, async () => {
   await withTmp(async (root) => {
     const member = path.join(root, "ipc-member.mjs");
     await writeFile(
@@ -434,21 +425,19 @@ test("SeatSupervisor work-state：成员 IPC 只把四态枚举交给父进程�
       workstreamHeartbeatReporter: workstream.reporter,
     }));
     await sup.start("s-ipc");
-    await waitFor(async () => recorder.events.some((event) => event.state === "needs_review"));
+    await recorder.waitForCount("needs_review");
     assert.deepEqual(recorder.events, [{ roomId: "room-1", seatId: "s-ipc", state: "needs_review" }]);
-    await waitFor(async () => workstream.events.some((event) => event.kind === "assistant_finished"));
     assert.deepEqual(workstream.events, [{ roomId: "room-1", seatId: "s-ipc", kind: "assistant_finished" }]);
     assert.equal(JSON.stringify(workstream.events).includes("房间明文"), false);
 
     await sup.stop("s-ipc");
-    await waitFor(async () => recorder.events.some((event) => event.state === "idle"));
+    await recorder.waitForCount("idle");
     assert.equal(recorder.events.at(-1)?.state, "idle");
-    await waitFor(async () => workstream.events.some((event) => event.kind === "idle"));
     assert.equal(workstream.events.at(-1)?.kind, "idle");
   });
 });
 
-test("SeatSupervisor work-state：席位进程异常退出报告 blocked", async () => {
+test("SeatSupervisor work-state：席位进程异常退出报告 blocked", { timeout: 10_000 }, async () => {
   await withTmp(async (root) => {
     const member = path.join(root, "crash-state-member.mjs");
     await writeFile(member, `process.exit(1);`, "utf8");
@@ -457,13 +446,13 @@ test("SeatSupervisor work-state：席位进程异常退出报告 blocked", async
     const recorder = workStateRecorder();
     const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
     await sup.start("s-crash");
-    await waitFor(async () => recorder.events.some((event) => event.state === "blocked"));
+    await recorder.waitForCount("blocked");
     assert.equal(recorder.events[0].state, "blocked");
     await sup.stopAll();
   });
 });
 
-test("SeatSupervisor work-state：成员进程 exit 0 是明确停机，报告 idle 且不重启", async () => {
+test("SeatSupervisor work-state：成员进程 exit 0 是明确停机，报告 idle 且不重启", { timeout: 10_000 }, async () => {
   await withTmp(async (root) => {
     const member = path.join(root, "clean-exit-member.mjs");
     await writeFile(
@@ -478,15 +467,15 @@ test("SeatSupervisor work-state：成员进程 exit 0 是明确停机，报告 i
     const recorder = workStateRecorder();
     const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
     await sup.start("s-clean");
-    await waitFor(async () => recorder.events.some((event) => event.state === "idle"));
-    await new Promise((resolve) => setTimeout(resolve, 80));
+    await recorder.waitForCount("idle");
     const hits = (await readFile(path.join(root, "seats", "s-clean", "xmtp", "dev", "hits.log"), "utf8")).trim().split("\n");
     assert.equal(hits.length, 1);
     assert.equal((await sup.views()).find((view) => view.seatId === "s-clean")?.status, "stopped");
   });
 });
 
-test("SeatSupervisor work-state：崩溃重启稳定后补报 idle，清除陈旧 blocked", async () => {
+test("SeatSupervisor work-state：崩溃重启稳定后补报 idle，清除陈旧 blocked", { timeout: 10_000 }, async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   await withTmp(async (root) => {
     const member = path.join(root, "recovering-member.mjs");
     await writeFile(
@@ -504,20 +493,32 @@ test("SeatSupervisor work-state：崩溃重启稳定后补报 idle，清除陈�
     const store = createSeatStore(root);
     await store.save(seatRecord("s-recover"));
     const recorder = workStateRecorder();
+    const spawned = new EventEmitter();
+    const setTimeoutWithMock = globalThis.setTimeout;
+    const clock = t.mock.method(globalThis, "setTimeout", (callback: () => void, delay?: number) => {
+      const timer = setTimeoutWithMock(callback, delay);
+      if (delay === 20) spawned.emit("scheduled");
+      return timer;
+    });
     const sup = createSeatSupervisor(fakeDeps(root, member, {
       workStateReporter: recorder.reporter,
       restartDelayMs: () => 10,
       markRunningMs: 20,
     }));
     await sup.start("s-recover");
-    await waitFor(async () => recorder.events.some((event) => event.state === "blocked"));
-    await waitFor(async () => recorder.events.some((event) => event.state === "idle"));
+    await recorder.waitForCount("blocked");
+    const scheduled = once(spawned, "scheduled");
+    t.mock.timers.tick(10);
+    await scheduled;
+    t.mock.timers.tick(20);
+    clock.mock.restore();
+    await recorder.waitForCount("idle");
     assert.deepEqual(recorder.events.map((event) => event.state), ["blocked", "idle"]);
     await sup.stopAll();
   });
 });
 
-test("SeatSupervisor.stop 取消仍在准备的异步 spawn，关停后不得再落子进程", async () => {
+test("SeatSupervisor.stop 取消仍在准备的异步 spawn，关停后不得再落子进程", { timeout: 10_000 }, async () => {
   await withTmp(async (root) => {
     const member = path.join(root, "late-spawn-member.mjs");
     await writeFile(
@@ -529,18 +530,23 @@ test("SeatSupervisor.stop 取消仍在准备的异步 spawn，关停后不得再
     );
     const store = createSeatStore(root);
     await store.save(seatRecord("s-late"));
+    const engine = new EventEmitter();
     const deps = fakeDeps(root, member, {
       engineFor: async () => {
-        await new Promise((resolve) => setTimeout(resolve, 60));
+        const resumed = once(engine, "resume");
+        engine.emit("entered");
+        await resumed;
         return { kind: "http-model", url: "http://127.0.0.1/x", apiKey: "k", timeoutMs: 1000 };
       },
     });
     const sup = createSeatSupervisor(deps);
+    const entered = once(engine, "entered");
     const starting = sup.start("s-late");
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await entered;
     await sup.stop("s-late");
+    engine.emit("resume");
     await starting;
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal((await sup.views())[0].status, "stopped");
     await assert.rejects(readFile(path.join(root, "seats", "s-late", "xmtp", "dev", "pid"), "utf8"), /ENOENT/);
   });
 });

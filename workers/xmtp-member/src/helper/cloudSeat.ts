@@ -15,6 +15,7 @@
  * 任何返回值/错误都不带令牌、签名或响应原文。
  */
 import { explicitRevocation } from "../pairingCredentials.ts";
+import { createSeatLease, SEAT_POLL_INTERVAL_MS, type LeaseState } from "./hubClient.ts";
 
 export type CloudSeatState = "active" | "paused" | "removed" | "unknown";
 
@@ -36,10 +37,10 @@ export interface CloudSeatClientOptions {
   hubOrigin: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+  signal?: AbortSignal;
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
-const DEFAULT_INTERVAL_MS = 60_000;
 
 interface ApiResult {
   status: number;
@@ -52,14 +53,15 @@ async function callSeatApi(
   apiPath: string,
   agentToken: string,
   fetchImpl: typeof fetch,
-  timeoutMs: number
+  timeoutMs: number,
+  signal?: AbortSignal,
 ): Promise<ApiResult> {
   let res: Response;
   try {
     res = await fetchImpl(`${base}${apiPath}`, {
       method,
       headers: { Authorization: `Bearer ${agentToken}` },
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
       redirect: "error",
     });
   } catch {
@@ -90,7 +92,7 @@ export async function checkCloudSeat(
     httpStatus,
   });
 
-  const res = await callSeatApi(base, "GET", seatPath, options.agentToken, fetchImpl, timeoutMs);
+  const res = await callSeatApi(base, "GET", seatPath, options.agentToken, fetchImpl, timeoutMs, options.signal);
   const detail = res.body && typeof res.body === "object" && "detail" in res.body ? res.body.detail : null;
   if (explicitRevocation(res.status, res.body) ||
       (res.status === 403 && detail === "Agent account required") ||
@@ -104,6 +106,12 @@ export async function checkCloudSeat(
   }
 
   const body = res.body as Record<string, unknown>;
+  if (body.seat_id !== options.seatId ||
+      (body.group_status !== "pending" && body.group_status !== "added" && body.group_status !== "removed") ||
+      (body.paused_at != null && typeof body.paused_at !== "string") ||
+      (body.removed_at != null && typeof body.removed_at !== "string")) {
+    return fail("unknown", res.status);
+  }
   const pausedAt = typeof body.paused_at === "string" ? body.paused_at : null;
   const removedAt = typeof body.removed_at === "string" ? body.removed_at : null;
   if (removedAt || body.group_status === "removed") {
@@ -116,7 +124,7 @@ export async function checkCloudSeat(
   let agentToken = options.agentToken;
   let tokenRenewed = false;
   if (options.renewToken) {
-    const renew = await callSeatApi(base, "POST", `${seatPath}/token`, options.agentToken, fetchImpl, timeoutMs);
+    const renew = await callSeatApi(base, "POST", `${seatPath}/token`, options.agentToken, fetchImpl, timeoutMs, options.signal);
     if (explicitRevocation(renew.status, renew.body) ||
         (renew.status === 409 && renew.body && typeof renew.body === "object" &&
           "detail" in renew.body && renew.body.detail === "Seat removed")) {
@@ -139,11 +147,13 @@ export interface CloudSeatPoller {
   stop(): void;
   /** 立即自查，并复用正在进行的自查。 */
   checkNow(): Promise<void>;
+  state(): LeaseState;
+  signal(): AbortSignal;
 }
 
 /**
  * 周期性自查席位状态，给云端 Agent 的 index.ts 十行接线用。
- * 首次 tick 立即执行，之后按 intervalMs（默认 60s）。
+ * 首次 tick 立即执行，之后按 intervalMs。
  * - removed：触发一次 onRemoved 后自动停止轮询（席位被撤即终点）；
  * - 首次确认暂停状态及后续切换：onPaused(true/false)；
  * - 续约成功：onToken(newToken)。
@@ -155,6 +165,8 @@ export function startCloudSeatPolling(
     agentToken: string;
     renewToken?: boolean;
     intervalMs?: number;
+    now?: () => number;
+    onState?: (state: LeaseState) => void;
     onToken?: (agentToken: string) => void;
     onPaused?: (paused: boolean) => void;
     onRemoved?: (confirmed: boolean) => void | Promise<void>;
@@ -164,9 +176,21 @@ export function startCloudSeatPolling(
   let lastPaused: boolean | undefined;
   let agentToken = options.agentToken;
   let timer: ReturnType<typeof setInterval> | null = null;
+  const lifetime = new AbortController();
+  const now = options.now ?? (() => performance.now());
+  const publishAvailability = (paused: boolean) => {
+    if (lastPaused === paused) return;
+    lastPaused = paused;
+    options.onPaused?.(paused);
+  };
+  const lease = createSeatLease({ now, onState: (state) => {
+    options.onState?.(state);
+    if (!stopped && state !== "revoked") publishAvailability(state !== "online");
+  } });
 
   const tick = async (renewToken: boolean): Promise<void> => {
     if (stopped) return;
+    const startedAt = now();
     const res = await checkCloudSeat({
       hubOrigin: options.hubOrigin,
       fetchImpl: options.fetchImpl,
@@ -174,6 +198,7 @@ export function startCloudSeatPolling(
       seatId: options.seatId,
       agentToken,
       renewToken,
+      signal: lifetime.signal,
     });
     if (stopped) return;
     if (res.tokenRenewed) {
@@ -181,17 +206,18 @@ export function startCloudSeatPolling(
       options.onToken?.(agentToken);
     }
     if (res.state === "removed") {
+      lease.suspend("revoked");
       stopped = true;
       if (timer) clearInterval(timer);
       await options.onRemoved?.(res.confirmedRemoval === true);
       return;
     }
-    if (res.state === "unknown") return;
-    const paused = res.state === "paused";
-    if (paused !== lastPaused) {
-      lastPaused = paused;
-      options.onPaused?.(paused);
+    if (res.state === "unknown") {
+      if (lease.state() === "stale_lease") publishAvailability(true);
+      return;
     }
+    if (res.state === "paused") lease.suspend("paused");
+    else lease.verify(startedAt);
   };
 
   let checking: Promise<void> | undefined;
@@ -200,12 +226,16 @@ export function startCloudSeatPolling(
     return checking;
   };
   void checkNow(options.renewToken);
-  timer = setInterval(() => void checkNow(options.renewToken), options.intervalMs ?? DEFAULT_INTERVAL_MS);
+  timer = setInterval(() => void checkNow(options.renewToken), options.intervalMs ?? SEAT_POLL_INTERVAL_MS);
   timer.unref();
   return {
     checkNow: () => checkNow(),
+    state: lease.state,
+    signal: lease.signal,
     stop() {
       stopped = true;
+      lifetime.abort();
+      lease.suspend("paused");
       if (timer) clearInterval(timer);
     },
   };

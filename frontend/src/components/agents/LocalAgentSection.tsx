@@ -1,134 +1,164 @@
-import { ArrowRight, ArrowUpRight, Laptop, Plus } from "lucide-react";
-import { useState } from "react";
-import { Select } from "glisse";
+import { Check } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useLocalAgents } from "../../hooks/agents/useLocalAgents";
+import { useQuery } from "@tanstack/react-query";
+import type { useLocalAgents } from "../../hooks/agents/useLocalAgents";
 import { AGENT_PRESETS } from "../../lib/agentPresets";
-import { TRUST_TIER_LABEL, trustTierOf, type SeatViewLocal } from "../../lib/localHelper";
+import { helperPackageUrl, listRoomSeats } from "../../lib/localHelper";
+import { useAuthStore } from "../../stores/authStore";
+import type { Room } from "../../types/chat";
 import { CopyButton } from "../CopyButton";
 import { HelperLink } from "../HelperLink";
 import { XmtpUnlock } from "../XmtpUnlock";
 import { Button } from "../ui/Button";
-import "../ui/glisseCompat";
-import { ConfirmInline } from "../ui/ConfirmInline";
-import { Tag } from "../ui/Tag";
-import { HelperStatusStrip } from "./HelperStatusStrip";
-import { LocalAgentCard } from "./LocalAgentCard";
 import { PairingGuide } from "./PairingGuide";
+import { FirstAssistantReply } from "./FirstAssistantReply";
 
-const seatStatus = { starting: "启动中", running: "运行中", crashed: "已异常退出", stopped: "已停止", revoked: "已吊销" };
-
-export interface LocalAgentSectionProps {
-  roomId: string;
-  hubOrigin: string;
-  onManage?: () => void;
+function SetupStep({ number, title, status, done, children }: {
+  number: number;
+  title: string;
+  status: string;
+  done: boolean;
+  children?: ReactNode;
+}) {
+  return <li className="wb-setup-step">
+    <span className="wb-setup-step__number" aria-hidden="true">{done ? <Check size={16} /> : number}</span>
+    <div className="wb-setup-step__content">
+      <h3>{title}</h3>
+      <p role="status">{status}</p>
+      {children}
+    </div>
+  </li>;
 }
 
-export type LocalAgentsController = ReturnType<typeof useLocalAgents>;
-
-export function LocalAgentSectionView({ roomId, hubOrigin, onManage, local }: LocalAgentSectionProps & {
-  local: LocalAgentsController;
+export function LocalAgentSectionView({ room, hubOrigin, local }: {
+  room?: Room;
+  hubOrigin: string;
+  local: ReturnType<typeof useLocalAgents>;
 }) {
-  const [confirmSeat, setConfirmSeat] = useState<string>();
-  const [leaving, setLeaving] = useState(false);
-  const paired = local.isHelperReadyAndPaired && local.probe?.state === "running" ? local.probe.hello : undefined;
+  const user = useAuthStore((state) => state.user);
+  const hello = local.probe?.state === "running" ? local.probe.hello : undefined;
+  const compatiblePairing = Boolean(hello?.paired && hello.hub_origin === hubOrigin && local.helpers.length &&
+    hello.owner_display_name === user?.display_name);
+  const [selectedKey, setSelectedKey] = useState("");
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const seats = useQuery({
+    queryKey: ["room-seats", room?.id],
+    queryFn: () => room ? listRoomSeats(room.id) : Promise.resolve([]),
+    enabled: Boolean(room && hello?.paired),
+    refetchInterval: 5_000,
+    retry: false,
+  });
+  const localSeats = local.activeSeatsForDisplay.filter((seat) => seat.roomId === room?.id);
+  function hubSeat(localSeat: (typeof localSeats)[number]) {
+    return seats.data?.find((seat) => seat.seat_id === localSeat.seatId &&
+      seat.owner_user_id === user?.id && seat.group_status !== "removed");
+  }
+  const ownedLocalSeat = localSeats.some((seat) => hubSeat(seat));
+  const canJoin = Boolean(hello && (compatiblePairing || (hello.hub_origin === hubOrigin && ownedLocalSeat)));
+  const joinedThisSession = local.joinedSeat?.roomId === room?.id ? local.joinedSeat : null;
+  const selectedAgent = local.agents.find((agent) => agent.key === selectedKey) ?? local.agents[0];
+  const selectedJoin = joinedThisSession?.agentKey === selectedAgent?.key ? joinedThisSession : null;
+  const localSeat = localSeats.find((seat) => seat.agentKey === selectedAgent?.key && hubSeat(seat));
+  const seat = localSeat && hubSeat(localSeat);
+  const joined = seat?.group_status === "added";
+  const stopped = localSeat?.status === "stopped" || localSeat?.status === "crashed";
+  const paused = Boolean(seat?.paused_at || localSeat?.pausedAt);
+  const usableCode = local.pairing && local.pairing.remainingSeconds > 0 ? local.pairing.code : undefined;
+  const roomPath = room && `/rooms/${encodeURIComponent(room.id)}`;
   const guide = {
-    mobile: local.isMobile, pairing: local.pairing, error: local.pairingError, hubOrigin,
+    mobile: local.isMobile,
+    pairing: local.pairing,
+    error: local.pairingError,
+    hubOrigin,
     onGenerate: () => local.ensurePairing(true),
   };
-  const PresetArrow = local.presetDecision === "open-helper" ? ArrowUpRight : ArrowRight;
 
-  async function leave(seat: SeatViewLocal) {
-    if (leaving) return;
-    setLeaving(true);
-    try {
-      await local.leaveSeat(seat);
-      setConfirmSeat(undefined);
-    } finally {
-      setLeaving(false);
-    }
-  }
-
-  return <section className="wb-local">
-    <div className="wb-agents-section-head"><h2>在电脑上运行的助手</h2><Tag>需要电脑</Tag></div>
-    {paired || (!local.probe && !local.pendingPreset && !local.isMobile) ? <HelperStatusStrip
-      version={paired?.version} device={local.helpers.find((helper) => helper.id === local.helperPick)?.device_name ?? paired?.owner_display_name ?? undefined}
-      onManage={onManage} onRescan={() => void local.handleManualRescan()} rescanning={local.rescanning} />
-      : <div id="install-pair-section" ref={local.pairingSectionRef}>
-        <PairingGuide {...guide} running={local.probe?.state === "running"} notice={local.guideNotice}
-          action={local.pendingPresetAction} highlighted={local.highlightStepOne} />
-      </div>}
-    {paired && local.pendingPreset && local.pendingPresetAction && <div className="wb-notice" role="status" ref={local.presetContinueRef}>
-      <p>电脑助手已就绪，可以继续配置「{local.pendingPreset.label}」。</p>
-      <HelperLink className="ui-button ui-button--primary ui-button--sm" action={local.pendingPresetAction}>继续一键配置 <ArrowUpRight size={14} /></HelperLink>
-      <Button variant="ghost" size="sm" onClick={local.clearPreset}>关闭提示</Button>
-    </div>}
-    {paired?.hub_origin && paired.hub_origin !== hubOrigin && <p className="wb-error" role="alert">本机助手当前配对的服务器为 {paired.hub_origin}，与当前站点不一致。</p>}
-    {local.helpers.length > 1 && <label className="wb-target">执行任务的电脑
-      <Select
-        size="lg"
-        value={local.helperPick}
-        onValueChange={local.setHelperPick}
-        aria-label="选择执行任务的电脑"
-        items={local.helpers.map((helper) => ({ value: helper.id, label: helper.device_name || helper.id }))}
-      />
-    </label>}
-    {local.pendingJoin && <section className="wb-local-detail">
-      <XmtpUnlock onUnlock={local.unlockForJoin} />
-      <Button variant="ghost" size="sm" onClick={local.cancelJoin}>取消</Button>
-    </section>}
-    {(local.joinError || local.listError) && <p className="wb-error" role="alert">{local.joinError || local.listError}</p>}
-    {local.joinedSeat && <div className="wb-notice" role="status">
-      助手已启动。进入房间后，房主设备会让它看到加密聊天。
-      <Link to={`/rooms/${encodeURIComponent(local.joinedSeat.roomId)}`}>进入房间 <ArrowRight size={14} /></Link>
-    </div>}
-    <div className="wb-local-grid">
-      {AGENT_PRESETS.filter((item) => item.mode === "local-cli").map((item) => {
-        const agent = local.agents.find((candidate) => candidate.key === item.cliKey);
-        const seated = local.activeSeatKeysInSelectedRoom.has(item.cliKey);
-        return <LocalAgentCard item={item} key={item.id}>
-          <p>{seated ? "已在当前房间" : agent?.loginState === "needs-login" ? "请先在终端登录" : agent ? "已检测到" : paired ? "未检测到" : "配对后检测"}</p>
-          {paired && agent ? !seated && <Button variant="secondary" size="sm" disabled={!roomId || Boolean(local.joiningKey) || agent.loginState === "needs-login"}
-            onClick={() => local.startJoin(agent.key)}>{local.joiningKey === agent.key ? "正在加入…" : "加入房间"}</Button>
-            : <details className="wb-local-install"><summary>查看安装命令</summary><code>{item.installCmd}</code><CopyButton text={item.installCmd} label="复制命令" /></details>}
-        </LocalAgentCard>;
-      })}
-      <LocalAgentCard title="OpenClaw" subtitle="命令行助手">
-        <p>在电脑助手中添加命令行助手。</p>
-        <details className="wb-local-install"><summary>查看接入方式</summary>
-          <p>先在电脑安装 OpenClaw，再在电脑助手里选择「命令行助手」并配置 OpenClaw 命令。</p>
-          {paired && <HelperLink className="ui-button ui-button--secondary ui-button--sm" action="console">打开电脑助手</HelperLink>}
-        </details>
-      </LocalAgentCard>
-      {AGENT_PRESETS.filter((item) => item.mode === "helper-preset").map((item) => <LocalAgentCard item={item} key={item.id}>
-        <p>{item.id === "xai-api" ? "密钥只保存在你的电脑" : item.id === "ollama" ? "模型在你的电脑上运行" : "连接你已有的云端服务"}</p>
-        <Button variant="secondary" size="sm" onClick={() => local.openPresetConfig(item.helperPreset, item.title)}>一键配置并接入 <PresetArrow size={14} /></Button>
-      </LocalAgentCard>)}
-      <LocalAgentCard title="连接另一台电脑" subtitle="设备配对">
-        <Button size="sm" variant="secondary" onClick={() => local.setExpandAnotherComputer(!local.expandAnotherComputer)}><Plus size={14} />{local.expandAnotherComputer ? "收起配对指南" : "获取配对命令"}</Button>
-      </LocalAgentCard>
-    </div>
-    {local.expandAnotherComputer && <PairingGuide {...guide} secondary />}
-    {paired && local.agents.some((agent) => !["claude-code", "codex", "gemini-cli"].includes(agent.key)) && <section className="wb-local-detail">
-      <h3>这台电脑上的其他助手</h3>
-      {local.agents.filter((agent) => !["claude-code", "codex", "gemini-cli"].includes(agent.key)).map((agent) => <div className="wb-seat" key={agent.key}>
-        <div className="wb-seat__info"><strong>{agent.displayName}</strong><small>{TRUST_TIER_LABEL[trustTierOf(agent.kind)]}</small></div>
-        {local.activeSeatKeysInSelectedRoom.has(agent.key) ? <Tag tone="ok">已在当前房间</Tag>
-          : <Button size="sm" variant="secondary" disabled={!roomId || Boolean(local.joiningKey)} onClick={() => local.startJoin(agent.key)}>加入房间</Button>}
-      </div>)}
-    </section>}
-    {local.activeSeatsForDisplay.length > 0 && <section className="wb-local-detail">
-      <h3>这台电脑上的助手</h3>
-      {local.activeSeatsForDisplay.map((seat) => <article className="wb-seat" key={seat.seatId}>
-        <Laptop size={17} />
-        <div className="wb-seat__info"><strong>{local.agents.find((agent) => agent.key === seat.agentKey)?.displayName ?? seat.agentKey}</strong>
-          <small>{seat.roomName} · {seatStatus[seat.status]}{seat.lastError ? ` · ${seat.lastError}` : ""}</small>
-        </div>
-        <Link to={`/rooms/${encodeURIComponent(seat.roomId)}`}>进入房间</Link>
-        {confirmSeat === seat.seatId ? <ConfirmInline confirmLabel="移出" loading={leaving} onCancel={() => setConfirmSeat(undefined)} onConfirm={() => void leave(seat)}>
-          移除此助手。已经能看到加密聊天的助手，需要在房间内移除。
-        </ConfirmInline> : <Button variant="danger" size="sm" disabled={leaving} onClick={() => setConfirmSeat(seat.seatId)}>移出</Button>}
-      </article>)}
-    </section>}
+  return <section className="wb-setup-local" aria-labelledby="wb-setup-computer">
+    <div className="wb-setup-heading"><h2 id="wb-setup-computer">在电脑上接入</h2></div>
+    <ol className="wb-setup-steps" aria-label="核验电脑助手接入">
+      <SetupStep number={1} title="电脑在线" done={Boolean(hello)}
+        status={hello ? "已检测到这台电脑的助手。" : local.isMobile ? "在电脑浏览器打开此页面后检查。" :
+          !local.probe ? "正在检查这台电脑…" : "尚未连接。启动电脑助手后重新检查。"}>
+        {!hello && <div className="wb-actions">
+          {local.isMobile ? <CopyButton text={window.location.href} label="复制页面链接到电脑" /> : <>
+            <a className="ui-button ui-button--secondary" href={helperPackageUrl(window.location.origin)} download>下载电脑助手</a>
+            <Button variant="secondary" loading={local.rescanning} onClick={() => void local.handleManualRescan()}>重新检查</Button>
+          </>}
+        </div>}
+      </SetupStep>
+      <SetupStep number={2} title="已绑定此账号" done={Boolean(hello && (ownedLocalSeat || joinedThisSession))}
+        status={!hello ? "等待电脑在线。" : ownedLocalSeat || joinedThisSession ? "已通过此账号的房间席位核验。" :
+          canJoin ? "此账号已有配对设备。加入房间时将核验这台电脑。" :
+          hello.paired ? "当前配对无法与此账号核对，请重新配对。" : "电脑已在线，可以完成配对。"}>
+        {hello && !canJoin && (usableCode
+          ? <HelperLink className="ui-button ui-button--primary" action={{ pair: usableCode }}>完成配对</HelperLink>
+          : <Button onClick={() => local.ensurePairing(true)}>生成新的配对链接</Button>)}
+        {canJoin && local.helpers.length > 1 && <label className="wb-setup-field">配对设备
+          <select className="input" value={local.helperPick} onChange={(event) => local.setHelperPick(event.target.value)}>
+            {local.helpers.map((helper) => <option value={helper.id} key={helper.id}>{helper.device_name || helper.id}</option>)}
+          </select>
+        </label>}
+        {hello && local.pairingError && <p className="wb-error" role="alert">{local.pairingError}</p>}
+        {local.isMobile || !ownedLocalSeat ? <details className="wb-setup-details" id="install-pair-section" ref={local.pairingSectionRef}>
+          <summary onClick={() => local.ensurePairing(false)}>高级详情 · 安装命令与配对码</summary>
+          <PairingGuide {...guide} running={Boolean(hello)} secondary />
+        </details> : null}
+      </SetupStep>
+      <SetupStep number={3} title="助手已入房" done={joined}
+        status={!hello || !canJoin ? "等待电脑配对。" : !room ? "请先选择房间。" :
+          paused ? "助手已暂停，请在房间内恢复。" :
+          joined && stopped ? "助手已入房，电脑上的助手进程需要重新启动。" :
+          joined ? `${seat.agent_display_name} 已加入「${room.name}」的加密聊天。` :
+          seat || selectedJoin ? "席位已建立，等待完成加密加入。" :
+          local.listError ? "暂时无法读取电脑上的助手。" :
+          local.agents.length ? "选择这台电脑上的助手加入房间。" : "这台电脑暂未检测到可接入的助手。"}>
+        {canJoin && <div className="wb-actions">
+          {local.agents.length > 1 && <label className="wb-setup-field">运行助手
+            <select className="input" value={selectedAgent?.key ?? ""} onChange={(event) => {
+              setSelectedKey(event.target.value);
+              setConfirmLeave(false);
+            }}>
+              {local.agents.map((agent) => <option key={agent.key} value={agent.key}>{agent.displayName}</option>)}
+            </select>
+          </label>}
+          {roomPath && (seat || selectedJoin) ? <Link className="ui-button ui-button--secondary" to={roomPath}>
+            {joined || paused ? "打开房间" : "打开房间并完成加密加入"}
+          </Link> : selectedAgent && room && <Button loading={Boolean(local.joiningKey)}
+            disabled={selectedAgent.loginState === "needs-login" || Boolean(local.pendingJoin)}
+            onClick={() => local.startJoin(selectedAgent.key)}>加入房间</Button>}
+          {stopped && !paused && <HelperLink className="ui-button ui-button--secondary" action="console">打开电脑助手重启</HelperLink>}
+          {!joined && <Button variant="secondary" loading={local.rescanning} onClick={() => {
+            void local.handleManualRescan();
+            if (room) void seats.refetch();
+          }}>重新扫描助手</Button>}
+        </div>}
+        {canJoin && !seat && selectedAgent?.loginState === "needs-login" && <p>请在电脑登录 {selectedAgent.displayName}，再重新扫描。</p>}
+        {canJoin && !local.agents.length && <HelperLink className="ui-button ui-button--secondary" action="console">在电脑助手中添加</HelperLink>}
+        {local.pendingJoin && <div>
+          <XmtpUnlock onUnlock={local.unlockForJoin} />
+          <Button variant="secondary" onClick={local.cancelJoin}>取消加入</Button>
+        </div>}
+        {(local.joinError || local.listError || seats.isError) && <p className="wb-error" role="alert">
+          {local.joinError || local.listError || "暂时无法核验入房结果，请重新检查。"}
+        </p>}
+      </SetupStep>
+      <FirstAssistantReply key={`${room?.id}:${seat?.seat_id}`} room={room} seat={hello && joined && !paused && !stopped ? seat : undefined}
+        step={SetupStep} />
+    </ol>
+    {!local.isMobile && canJoin && <details className="wb-setup-details">
+      <summary>其他电脑助手配置</summary>
+      <div className="wb-actions">
+        {AGENT_PRESETS.filter((item) => item.mode === "helper-preset").map((item) =>
+          <Button key={item.id} variant="secondary" onClick={() => local.openPresetConfig(item.helperPreset, item.title)}>{item.title}</Button>)}
+        {localSeat && <Button variant="secondary" onClick={() => {
+          if (confirmLeave) void local.leaveSeat(localSeat).finally(() => {
+            setConfirmLeave(false);
+            void seats.refetch();
+          });
+          else setConfirmLeave(true);
+        }}>{confirmLeave ? "确认移出当前助手" : "移出当前助手"}</Button>}
+      </div>
+    </details>}
   </section>;
 }
