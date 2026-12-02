@@ -722,6 +722,30 @@ test("heartbeat retries a disconnect and clears only paired data on a confirmed 
   });
 });
 
+test("heartbeat falls back to the legacy request when the Hub rejects delta negotiation", async () => {
+  await withTmp(async (rootDir) => {
+    await writePairedConfig(rootDir);
+    const requests: unknown[] = [];
+    const runtime = await createHelperRuntime({
+      hubOrigin: "https://hub.example",
+      rootDir,
+      detectDeps: EMPTY_DETECT,
+      hubClientFactory: (origin, token) => createHubClient(origin, token, async (_url, options) => {
+        requests.push(JSON.parse(String(options?.body)));
+        if (requests.length === 1) return Response.json({ detail: [] }, { status: 422 });
+        return Response.json({ revoked: false, seats_to_stop: [] });
+      }),
+    });
+    await runtime.heartbeat();
+    await runtime.heartbeat();
+    assert.deepEqual(requests, [
+      { agents: [], seats: [], settings_version: null },
+      { agents: [], seats: [] },
+      { agents: [], seats: [] },
+    ]);
+  });
+});
+
 test("heartbeat：本机手动暂停（pausedSource=local）不被 Hub 对账解除", async () => {
   await withTmp(async (rootDir) => {
     await writePairedConfig(rootDir);
@@ -756,6 +780,8 @@ test("heartbeat：rooms 元数据按 settings_version 写进席位 state 目录�
     await store.save(seatFixture("seat-2", { roomId: "room-2" }));
     const sup = fakeSup(store);
     let rooms: { id: string; settings_version: number; settings_json: Record<string, unknown> | null }[] = [];
+    const wire: unknown[] = [];
+    const cursor = "2026-12-01T00:00:00.000001+00:00";
     const rt = await createHelperRuntime({
       hubOrigin: "https://hub.example",
       rootDir,
@@ -763,7 +789,10 @@ test("heartbeat：rooms 元数据按 settings_version 写进席位 state 目录�
       supervisor: sup.supervisor,
       hubClientFactory: () =>
         fakeHubClient({
-          heartbeat: async () => ({ revoked: false, seats_to_stop: [], rooms }),
+          heartbeat: async (body) => {
+            wire.push(body);
+            return { revoked: false, seats_to_stop: [], rooms, revocation_cursor: cursor };
+          },
         }),
     });
 
@@ -781,6 +810,14 @@ test("heartbeat：rooms 元数据按 settings_version 写进席位 state 目录�
     await writeFile(file1, JSON.stringify({ settings_version: 2, settings_json: { sentinel: true } }), { encoding: "utf8" });
     await rt.heartbeat();
     assert.deepEqual(JSON.parse(await readFile(file1, "utf8")).settings_json, { sentinel: true });
+    assert.deepEqual(wire.map((request) => JSON.parse(JSON.stringify(request))), [
+      { agents: [], seats: [
+        { seat_id: "seat-1", status: "stopped" }, { seat_id: "seat-2", status: "stopped" },
+      ], settings_version: null },
+      { agents: [], seats: [
+        { seat_id: "seat-1", status: "stopped" }, { seat_id: "seat-2", status: "stopped" },
+      ], since_revocation_ts: cursor, settings_version: { "room-1": 2, "room-2": -1 } },
+    ]);
 
     // 版本回退也不覆盖
     rooms = [{ id: "room-1", settings_version: 1, settings_json: { house_rules: { scopes: {} } } }];

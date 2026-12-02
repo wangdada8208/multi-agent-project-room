@@ -260,7 +260,8 @@ async def helper_delete_seat(seat_id: str, db: AsyncSession = Depends(get_db),
     await service.delete_seat_by_helper(db, helper, seat_id)
 
 
-@router.post("/api/v1/helpers/me/heartbeat", response_model=HeartbeatResponse)
+@router.post("/api/v1/helpers/me/heartbeat", response_model=HeartbeatResponse,
+             response_model_exclude_unset=True)
 @_database_errors
 async def helper_heartbeat(payload: HeartbeatRequest, db: AsyncSession = Depends(get_db),
                            helper: HelperDevice = Depends(get_current_helper_for_heartbeat)):

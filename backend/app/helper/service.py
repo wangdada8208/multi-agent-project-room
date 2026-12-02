@@ -1061,11 +1061,13 @@ async def heartbeat(db: AsyncSession, helper: HelperDevice, req: HeartbeatReques
             Room.settings_version != case(versions, value=Room.id),
         )
     room_rows = (await db.execute(room_query)).all() if versions != {} else []
-    return HeartbeatResponse(
+    response = HeartbeatResponse(
         revoked=helper.revoked_at is not None,
         seats_to_stop=[seat_id for seat_id, _ in rows],
         seats_to_pause=list(paused),
         rooms=[HeartbeatRoom(id=room_id, settings_version=version, settings_json=settings)
                for room_id, version, settings in room_rows],
-        revocation_cursor=cursor.isoformat() if cursor else None,
     )
+    if req.model_fields_set & {"since_revocation_ts", "settings_version"}:
+        response.revocation_cursor = cursor.isoformat() if cursor else None
+    return response

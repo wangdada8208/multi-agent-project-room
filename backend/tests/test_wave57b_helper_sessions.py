@@ -73,10 +73,13 @@ async def test_helper_heartbeat_negotiates_settings_and_retains_unapplied_revoca
     await db.commit()
 
     path = f"{BASE}/me/heartbeat"
-    initial = (await client.post(path, headers=helper_headers, json={})).json()
-    assert initial["seats_to_stop"] == [first_id]
-    assert initial["seats_to_pause"] == [paused_id]
-    assert initial["rooms"] == [{"id": room.id, "settings_version": 2, "settings_json": room.settings_json}]
+    legacy = (await client.post(path, headers=helper_headers, json={})).json()
+    assert legacy["seats_to_stop"] == [first_id]
+    assert legacy["seats_to_pause"] == [paused_id]
+    assert legacy["rooms"] == [{"id": room.id, "settings_version": 2, "settings_json": room.settings_json}]
+    assert "revocation_cursor" not in legacy
+    initial = (await client.post(path, headers=helper_headers, json={"settings_version": None})).json()
+    assert initial == {**legacy, "revocation_cursor": first.removed_at.isoformat()}
 
     request = {"since_revocation_ts": initial["revocation_cursor"], "settings_version": {room.id: 2}}
     unchanged = (await client.post(path, headers=helper_headers, json=request)).json()

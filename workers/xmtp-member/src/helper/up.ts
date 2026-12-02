@@ -690,15 +690,18 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     hub = null;
   }
 
-  let previousHeartbeat: { client: HubClient; revocationCursor?: string } | undefined;
+  let heartbeatProtocol:
+    | { client: HubClient; mode: "incremental"; revocationCursor?: string }
+    | { client: HubClient; mode: "legacy"; retryAfter: number }
+    | undefined;
   const reconcile = async (): Promise<void> => {
     const client = hub;
     if (!client || !config?.helperToken || unpairing) return;
     try {
       const [agentList, views, records] = await Promise.all([agents(), supervisor.views(), store.list()]);
       const settingsVersions: Record<string, number> = Object.create(null);
-      const previous = previousHeartbeat?.client === client ? previousHeartbeat : undefined;
-      if (previous) {
+      const previous = heartbeatProtocol?.client === client ? heartbeatProtocol : undefined;
+      if (previous?.mode === "incremental") {
         for (const seat of records) {
           const file = path.join(rootDir, "seats", seat.seatId, "state", ROOM_SETTINGS_FILENAME);
           const version = await readRoomSettingsVersion(file);
@@ -715,17 +718,15 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
         agents: agentList.map((a) => ({ key: a.key, kind: a.kind, version: a.version })),
         seats,
       };
-      const request = previous ? {
-        ...baseHeartbeat,
-        since_revocation_ts: previous.revocationCursor,
-        settings_version: settingsVersions,
-      } : baseHeartbeat;
+      const useLegacy = previous?.mode === "legacy" && previous.retryAfter > performance.now();
+      const request = previous?.mode === "incremental"
+        ? { ...baseHeartbeat, since_revocation_ts: previous.revocationCursor, settings_version: settingsVersions }
+        : useLegacy ? baseHeartbeat : { ...baseHeartbeat, settings_version: null };
       let res;
       try {
         res = await client.heartbeat(request);
       } catch (err) {
-        if (!previous || !(err instanceof HubError) || err.status !== 422) throw err;
-        previousHeartbeat = undefined;
+        if (useLegacy || !(err instanceof HubError) || err.status !== 422) throw err;
         res = await client.heartbeat(baseHeartbeat);
       }
       if (hub !== client || lifetime.signal.aborted || unpairing) return;
@@ -771,12 +772,13 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       await syncRoomSettings(rootDir, store, res.rooms ?? []);
       if ("revocation_cursor" in res) {
         const cursor = res.revocation_cursor;
-        previousHeartbeat = {
+        heartbeatProtocol = {
           client,
+          mode: "incremental",
           revocationCursor: typeof cursor === "string" && Number.isFinite(Date.parse(cursor)) ? cursor : undefined,
         };
-      } else {
-        previousHeartbeat = undefined;
+      } else if (!useLegacy) {
+        heartbeatProtocol = { client, mode: "legacy", retryAfter: performance.now() + 5 * 60_000 };
       }
       // WP4：增量上报各席位的安全元数据活动事件与签名检查点（不带正文，失败不影响心跳）。
       await syncSeatActivityToHub(rootDir, store, client, activityProgress);
