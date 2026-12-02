@@ -70,19 +70,30 @@ def phone_viewport(enabled):
 
 
 def badge_state():
-    return js("""(()=>({
-desktopText:document.querySelector('.wb-encryption .wb-desktop')?.textContent||'',
-mobileText:document.querySelector('.wb-encryption .wb-mobile')?.textContent||'',
-desktopDisplay:getComputedStyle(document.querySelector('.wb-encryption .wb-desktop')).display,
-mobileDisplay:getComputedStyle(document.querySelector('.wb-encryption .wb-mobile')).display
-}))()""")
+    return js("""(()=>{const desktop=document.querySelector('.wb-encryption__label-full'); const mobile=document.querySelector('.wb-encryption__label-short'); const badge=document.querySelector('.wb-encryption__badge'); const rect=badge?.getBoundingClientRect(); return {
+desktopText:desktop?.textContent||'',
+mobileText:mobile?.textContent||'',
+desktopDisplay:desktop?getComputedStyle(desktop).display:'none',
+mobileDisplay:mobile?getComputedStyle(mobile).display:'none',
+aria:badge?.getAttribute('aria-label')||'',
+dataState:badge?.dataset.state||'',
+badgeWidth:rect?.width||0,
+badgeHeight:rect?.height||0
+}})()""")
 
 
 def require_badge(expected, mobile=False):
     state = badge_state()
     if mobile:
-        ready_mismatch = expected != "已端到端加密" and "已端到端加密" in state["mobileText"]
-        ok = state["mobileDisplay"] != "none" and expected in state["mobileText"] and not ready_mismatch and state["desktopDisplay"] == "none"
+        expected_state = "ready" if expected == "已端到端加密" else "locked"
+        ok = (
+            state["aria"] == expected + "，点按查看说明"
+            and state["dataState"] == expected_state
+            and state["badgeWidth"] >= 44
+            and state["badgeHeight"] >= 44
+            and state["desktopDisplay"] == "none"
+            and state["mobileDisplay"] == "none"
+        )
     else:
         ready_mismatch = expected != "已端到端加密" and "已端到端加密" in state["desktopText"]
         ok = state["desktopDisplay"] != "none" and expected in state["desktopText"] and not ready_mismatch and state["mobileDisplay"] == "none"

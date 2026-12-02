@@ -62,7 +62,7 @@ Run the destructive recovery proof only after every other XMTP-dependent journey
 .cursor/skills/verify-parlor/scripts/drive-owner-recovery.sh "$PARLOR_RUN"
 ```
 
-The driver creates a separate sole-owner room, verifies the current-tab session wording, proves the desktop and mobile encryption badge says **加密未解锁** before unlock and **已端到端加密** only after readiness, reloads without opting into tab persistence, requires the exact word **重设** before reset, creates a replacement key, and requires the owner-specific `notInGroup` recovery card. That card must not say **请向房主索取邀请链接** to the owner; it must explain that the old conversation cannot be recovered and must offer **新建一个房间** as a real `/home` exit.
+The driver creates a separate sole-owner room, verifies the current-tab session wording, proves the desktop encryption badge visibly says **加密未解锁** before unlock and **已端到端加密** only after readiness; at 390px the intentional icon-only badge keeps the full state in its accessible name and a minimum 44px target, reloads without opting into tab persistence, requires the exact word **重设** before reset, creates a replacement key, and requires the owner-specific `notInGroup` recovery card. That card must not say **请向房主索取邀请链接** to the owner; it must explain that the old conversation cannot be recovered and must offer **新建一个房间** as a real `/home` exit.
 
 ## Wave 16A live regression additions
 
