@@ -42,7 +42,7 @@ function hasEncryptedDraftForIdentity(address: string | undefined): boolean {
   try {
     for (let index = 0; index < localStorage.length; index += 1) {
       const key = localStorage.key(index);
-      if (key?.startsWith(DRAFT_KEY_PREFIX) && key.endsWith(suffix)) return true;
+      if (key?.startsWith(DRAFT_KEY_PREFIX) && key.split(":revision:")[0].endsWith(suffix)) return true;
     }
   } catch {
     return false;
@@ -51,7 +51,7 @@ function hasEncryptedDraftForIdentity(address: string | undefined): boolean {
 }
 
 function lockToastMessage(address: string | undefined): string {
-  const base = "已上锁，这台设备上的聊天内容已收起";
+  const base = "已上锁，同一浏览器中的聊天内容已收起";
   return hasEncryptedDraftForIdentity(address) ? `${base}。草稿已安全保留` : base;
 }
 
@@ -59,16 +59,7 @@ function useTactileLock(onLock: (() => void) | undefined, address: string | unde
   const [sealing, setSealing] = useState(false);
   const sealingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
-  const onLockRef = useRef(onLock);
-  const addressRef = useRef(address);
-
-  useEffect(() => {
-    onLockRef.current = onLock;
-    addressRef.current = address;
-  }, [address, onLock]);
-
   const finishLock = useCallback(() => {
-    const wasSealing = sealingRef.current;
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -76,22 +67,22 @@ function useTactileLock(onLock: (() => void) | undefined, address: string | unde
     document.body.classList.remove(LOCKING_CLASS);
     sealingRef.current = false;
     setSealing(false);
-    if (!wasSealing) return;
-    onLockRef.current?.();
-    toast(lockToastMessage(addressRef.current), "ok");
   }, []);
 
   const beginLock = useCallback(() => {
     if (!onLock || sealingRef.current) return;
     sealingRef.current = true;
-    setSealing(true);
+    const message = lockToastMessage(address);
+    onLock();
+    toast(message, "ok");
     if (prefersReducedMotion()) {
       finishLock();
       return;
     }
+    setSealing(true);
     document.body.classList.add(LOCKING_CLASS);
     timerRef.current = window.setTimeout(finishLock, LOCK_EXIT_MS);
-  }, [finishLock, onLock]);
+  }, [address, finishLock, onLock]);
 
   useEffect(() => () => finishLock(), [finishLock]);
 
@@ -124,8 +115,8 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
       <li><Check size={14} />只有本房间现有成员与已授权助手能解开。</li>
     </ul>
     {address && onLock && <div className="wb-privacy__session">
-      <span>本机加密身份已解锁</span>
-      <button type="button" className="wb-privacy__lock-action" onClick={onLock}>立即锁定</button>
+      <span>此标签页已解锁</span>
+      <button type="button" className="wb-privacy__lock-action" title="锁定同一浏览器中的所有标签页" onClick={onLock}>立即锁定</button>
     </div>}
     <div className="wb-privacy__technical">
       <button type="button" className="wb-privacy__tech-toggle" aria-expanded={technicalOpen} aria-controls={detailsId}

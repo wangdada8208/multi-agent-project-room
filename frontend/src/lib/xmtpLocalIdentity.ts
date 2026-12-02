@@ -2,19 +2,18 @@ import { bytesToHex, hexToBytes } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import type { Client, IdentifierKind, Signer } from "@xmtp/browser-sdk";
 import { xmtpEnvFromVite } from "./xmtpEnv";
-import { currentUnlockedXmtpKey, lockXmtpIdentity } from "./xmtpUnlockSession";
+import { currentUnlockedXmtpKey, finishLegacyXmtpMigration, hasLegacyXmtpMigration, legacyXmtpKeyForMigration, LEGACY_STORAGE_KEY, lockXmtpIdentity } from "./xmtpUnlockSession";
 
 export {
   clearUnlockedXmtpKey,
   currentUnlockedXmtpKey,
   hasUnlockedXmtpKey,
   lockXmtpIdentity,
-  rememberUnlockedXmtpKey,
+  LEGACY_STORAGE_KEY,
   SESSION_UNLOCK_STORAGE_KEY,
   setUnlockedXmtpKey,
 } from "./xmtpUnlockSession";
 
-export const LEGACY_STORAGE_KEY = "mapr-xmtp-inbox-key";
 export const VAULT_STORAGE_KEY = "mapr-xmtp-vault";
 export const DEFAULT_PBKDF2_ITERATIONS = 310000;
 export const XMTP_NETWORK_ERROR_MESSAGE = "暂时连不上加密网络，请稍后重试。";
@@ -25,6 +24,7 @@ const identityErrorMessages = {
   "missing-vault": "没有找到本机加密身份，请设置新口令",
   "unsupported-vault": "这台设备上的房间锁版本不受支持，请重设这把房间锁",
   "password-too-short": "新口令至少需要 10 个字符",
+  "legacy-migration-interrupted": "请回到最先打开的标签页保存口令，或使用备份恢复原来的身份。若无法恢复，可重设这把房间锁",
   "invalid-legacy-identity": "原加密身份已损坏，请先恢复备份，不能自动替换身份",
   "identity-save-failed": "无法把加密身份保存到当前浏览器，请检查浏览器存储设置后重试",
 } as const;
@@ -59,12 +59,16 @@ export async function unlockOrCreateInboxKey(
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = localStorage,
   iterations = DEFAULT_PBKDF2_ITERATIONS,
 ): Promise<string> {
-  if (loadEncryptedVault(storage)) return unlockPrivateKey(password, storage);
+  const legacy = legacyXmtpKeyForMigration(storage);
+  if (loadEncryptedVault(storage)) {
+    finishLegacyXmtpMigration(storage);
+    return unlockPrivateKey(password, storage);
+  }
   if (password.length < 10) throw new XmtpIdentityError("password-too-short");
-  const legacy = storage.getItem(LEGACY_STORAGE_KEY);
   if (legacy && !/^0x[0-9a-fA-F]{64}$/.test(legacy)) {
     throw new XmtpIdentityError("invalid-legacy-identity");
   }
+  if (!legacy && hasLegacyXmtpMigration(storage)) throw new XmtpIdentityError("legacy-migration-interrupted");
   const key = legacy || generatePrivateKey();
   // Validate the legacy identity before changing storage.
   try {
@@ -76,7 +80,7 @@ export async function unlockOrCreateInboxKey(
     await storeEncryptedKey(key, password, storage, iterations);
     const confirmed = await unlockPrivateKey(password, storage);
     if (confirmed !== key) throw new XmtpIdentityError("identity-save-failed");
-    storage.removeItem(LEGACY_STORAGE_KEY);
+    finishLegacyXmtpMigration(storage);
     return confirmed;
   } catch (error) {
     if (error instanceof XmtpIdentityError && error.code !== "incorrect-password") throw error;
@@ -358,7 +362,7 @@ export function prewarmXmtpModule(): Promise<void> {
   return prewarmPromise;
 }
 
-// ── 已解锁身份的会话内持有（内存优先；显式选择后可限 sessionStorage 恢复） ──────────────
+// ── 当前页面内存中的已解锁身份 ──────────────
 
 /** 破坏性重设本机加密身份：删除加密 vault、旧明文遗留值与所有解锁态。 */
 export function resetLocalXmtpIdentity(
@@ -366,6 +370,7 @@ export function resetLocalXmtpIdentity(
 ): void {
   storage?.removeItem(VAULT_STORAGE_KEY);
   storage?.removeItem(LEGACY_STORAGE_KEY);
+  finishLegacyXmtpMigration(storage);
   lockXmtpIdentity();
 }
 

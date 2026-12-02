@@ -496,25 +496,19 @@ describe("CommandPalette", () => {
   });
 
   it("restores focus to the control that opened the palette", async () => {
+    vi.restoreAllMocks();
     const opener = document.createElement("button");
     opener.type = "button";
     opener.textContent = "打开命令面板";
     document.body.appendChild(opener);
     opener.focus();
     renderPalette();
-    expect(document.activeElement).toBe(input());
+    await vi.waitFor(() => expect(document.activeElement).toBe(input()));
 
-    act(() => root.render(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={["/home"]}>
-          <CommandPalette open={false} rooms={fallbackRooms} onClose={onClose}
-            onCreateRoom={onCreateRoom} onShowShortcuts={onShowShortcuts} />
-          <LocationProbe />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    ));
+    renderPalette("/home", false);
 
-    expect(document.activeElement).toBe(opener);
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+    opener.remove();
   });
 
   it("keeps keyboard selection, empty state, create-room, navigation, and shortcut help behavior", async () => {

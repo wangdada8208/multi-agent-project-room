@@ -1,19 +1,11 @@
 """Model 6 — tactile lock convergence and encrypted-checklist zero plaintext.
 
 Grounding (current real code):
-- The tactile path waits 170ms in full motion, skips the animation and calls
-  the same finish path immediately under reduced motion:
-  frontend/src/components/room/E2eeBadge.tsx:17-29 and 77-87.
-- The finish path is idempotent, removes ``parlor-room-locking``, and invokes
-  the latest workspace lock callback exactly once for a sealing episode:
-  E2eeBadge.tsx:63-75.
-- Unmount cleanup uses that same finish path, so a pending tactile lock still
-  synchronously invokes the lock callback while clearing timer and body class:
-  E2eeBadge.tsx:89.
-- The plaintext key survives room-component unmount in module/session state
-  until ``lockXmtpIdentity`` runs: frontend/src/lib/xmtpUnlockSession.ts:3-17,
-  38-53; the lock callback is the path that clears it in
-  frontend/src/hooks/room/useXmtpSession.ts:146-155.
+- ``beginLock`` calls the workspace lock synchronously for both motion modes.
+  The optional 170ms timer only removes the tactile class. Unmount also clears
+  the timer and class: frontend/src/components/room/E2eeBadge.tsx.
+- The plaintext key survives room remount in page memory until the invalidation
+  boundary clears it: frontend/src/lib/xmtpUnlockSession.ts.
 - Checklist persistence writes exactly the ``{v, iv, ct}`` AES-GCM record to
   scoped browser storage: frontend/src/lib/encryptedRoomChecklist.ts:115-145.
   Locked saves return false: 120-123.  The hook locks its scope when key
@@ -48,66 +40,32 @@ LOCK_INITIAL: LockState = (True, False, True, False, False, False, False)
 
 
 def finish_lock(state: LockState) -> LockState:
-    mounted, _identity_locked, _plaintext_visible, requested, _timer, _locking, _callback = state
-    # The real finish path is one synchronous boundary: remove the interaction
-    # blocking class, then invoke the workspace lock that clears plaintext and
-    # the key.
-    return (
-        mounted,
-        True,
-        False,
-        requested,
-        False,
-        False,
-        True,
-    )
+    mounted, identity_locked, plaintext_visible, requested, _timer, _locking, callback = state
+    return mounted, identity_locked, plaintext_visible, requested, False, False, callback
 
 
 def lock_successors(state: LockState, *, mutate: bool = False) -> Iterable[tuple[str, LockState]]:
     mounted, identity_locked, plaintext_visible, requested, timer, locking, callback = state
 
     if mounted and not identity_locked and not requested:
-        yield "user requests lock with reduced motion; finish runs synchronously", finish_lock(
-            (mounted, identity_locked, plaintext_visible, True, timer, locking, callback),
+        yield "user requests lock with reduced motion; key clears immediately", (
+            mounted, True, False, True, False, False, True,
         )
-        yield "user requests lock with full motion; 170ms exit timer starts", (
-            mounted, identity_locked, plaintext_visible, True, True, True, callback,
+        yield "user requests lock with full motion; only the visual exit waits", (
+            mounted, not mutate, mutate, True, True, True, not mutate,
         )
 
     if mounted:
-        # This is deliberately available both before and after a lock request.
-        # React cleanup now reuses the same settlement path as the timer.  The
-        # mutation models the old unload defect: it clears the timer but never
-        # invokes the workspace lock callback, and it also leaks the body class.
-        unmounted = (
-            False,
-            identity_locked,
-            False,
-            requested,
-            False,
-            locking if mutate else False,
-            callback,
-        )
-        yield "room component unmounts before any pending tactile timer completes", (
-            finish_lock(unmounted) if timer and not mutate else unmounted
+        yield "room component unmounts and clears the visual timer", (
+            False, identity_locked, False, requested, False, locking if mutate else False, callback,
         )
 
     if mounted and timer:
         yield "170ms tactile exit timer fires", finish_lock(state)
 
     if not mounted:
-        # A remounted room restores plaintext whenever the module/session key
-        # was never locked.  This is why cancelling the finish callback is not
-        # equivalent to locking.  The mutation additionally models a broken
-        # visibility gate that resurrects plaintext even after a real lock.
         yield "room component remounts with the still-current identity state", (
-            True,
-            identity_locked,
-            not identity_locked or mutate,
-            requested,
-            False,
-            locking,
-            callback,
+            True, identity_locked, not identity_locked or mutate, requested, False, locking, callback,
         )
 
 
@@ -116,9 +74,9 @@ def locking_class_never_survives_without_timer(state: LockState) -> bool:
     return timer or not locking
 
 
-def requested_lock_converges_to_zero_plaintext(state: LockState) -> bool:
-    _mounted, locked, plaintext, requested, timer, _locking, callback = state
-    if not requested or timer:
+def requested_lock_immediately_clears_plaintext(state: LockState) -> bool:
+    _mounted, locked, plaintext, requested, _timer, _locking, callback = state
+    if not requested:
         return True
     return locked and callback and not plaintext
 
@@ -230,8 +188,8 @@ def run_checks(*, mutate: bool = False):
             "counterexample" if mutate else "proved",
         ),
         (
-            "every tactile lock request converges to locked zero-plaintext even across unmount",
-            requested_lock_converges_to_zero_plaintext,
+            "every tactile lock request immediately establishes the zero-plaintext boundary",
+            requested_lock_immediately_clears_plaintext,
             "counterexample" if mutate else "proved",
         ),
         (

@@ -12,7 +12,6 @@ import {
   signXmtpMessage,
   unlockOrCreateInboxKey,
   lockXmtpIdentity,
-  rememberUnlockedXmtpKey,
   prewarmXmtpModule,
   resetLocalXmtpIdentity,
   SESSION_UNLOCK_STORAGE_KEY,
@@ -70,17 +69,23 @@ describe("xmtpLocalIdentity", () => {
     expect(await unlockOrCreateInboxKey("long test password", storage, 1000)).toBe(oldKey);
   });
 
-  it("preserves legacy identity when encrypted storage fails", async () => {
+  it("keeps a failed legacy migration in memory for a retry", async () => {
     const oldKey = "0x" + "11".repeat(32);
     const mem = new Map([[LEGACY_STORAGE_KEY, oldKey]]);
+    let full = true;
     const storage = { getItem: (k: string) => mem.get(k) ?? null,
-      setItem: () => { throw new Error("storage full"); },
+      setItem: (k: string, v: string) => {
+        if (full) throw new Error("storage full");
+        mem.set(k, v);
+      },
       removeItem: (k: string) => { mem.delete(k); } };
     await expect(unlockOrCreateInboxKey("long test password", storage, 1000)).rejects.toMatchObject({
       name: "XmtpIdentityError",
       code: "identity-save-failed",
     });
-    expect(mem.get(LEGACY_STORAGE_KEY)).toBe(oldKey);
+    expect(mem.has(LEGACY_STORAGE_KEY)).toBe(false);
+    full = false;
+    expect(await unlockOrCreateInboxKey("long test password", storage, 1000)).toBe(oldKey);
   });
 
   it("creates an EOA browser signer with valid signature output", async () => {
@@ -222,9 +227,9 @@ describe("WebCrypto Vault Password Protection (Task E-4)", () => {
 describe("browser-session unlock state", () => {
   const key = "0x" + "ef".repeat(32);
 
-  it("keeps the key out of localStorage and remembers it only in sessionStorage when requested", () => {
-    rememberUnlockedXmtpKey(key, true);
-    expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBe(key);
+  it("keeps the key out of both browser storage areas", () => {
+    setUnlockedXmtpKey(key);
+    expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
     expect(localStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
     lockXmtpIdentity();
     expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
@@ -239,7 +244,7 @@ describe("browser-session unlock state", () => {
     };
     await storeEncryptedKey(key, "long test password", storage, 1000);
     mem.set(LEGACY_STORAGE_KEY, key);
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     resetLocalXmtpIdentity(storage);
 
@@ -251,7 +256,7 @@ describe("browser-session unlock state", () => {
 
   it("logout clears the remembered browser-session unlock state", async () => {
     const { useAuthStore } = await import("../stores/authStore");
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
     useAuthStore.getState().logout();
     expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
     expect(hasUnlockedXmtpKey()).toBe(false);

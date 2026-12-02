@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { subscribeSessionInvalidation } from "../lib/xmtpUnlockSession";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, Clock3, Infinity as InfinityIcon, RefreshCw, X } from "lucide-react";
@@ -215,10 +216,26 @@ export function RoomPage() {
   const { room, user, isEncrypted, myXmtpAddress, seats, pending, requests, search, statusView } = workspace;
   const isOwner = workspace.myRoomRole === "owner";
   const [prefill, setPrefill] = useState<{ text: string }>();
-  const lockRoom = () => {
+  const [mobileEditing, setMobileEditing] = useState(false);
+  const composerSlot = useRef<HTMLDivElement>(null);
+  const mobile = width <= 640;
+  const editing = mobile && mobileEditing && workspace.canSendNow;
+  const visibleSearch = search.showSearch && (!isEncrypted || workspace.xmtpPlaintextVisible);
+
+  useEffect(() => subscribeSessionInvalidation(() => {
     setPrefill(undefined);
-    workspace.lock();
-  };
+    setMobileEditing(false);
+  }), []);
+  const lockRoom = workspace.lock;
+  const focusComposer = useCallback(() => {
+    setMobileEditing(true);
+    composerSlot.current?.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (editing) composerSlot.current?.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus();
+  }, [editing]);
+
   const workStates = useSeatWorkStates(roomId, workspace.roomLoaded);
   const [peekOpen, setPeekOpen] = useState(false);
   const [checklistFocusSignal, setChecklistFocusSignal] = useState(0);
@@ -331,7 +348,10 @@ export function RoomPage() {
     roomId, room, isEncrypted, isOwner, myXmtpAddress, xmtpClient: workspace.xmtpClient,
     xmtpGroupId: room?.xmtp_group_id, permissionsQuery: workspace.permissionsQuery,
   };
-  const onPrefill = workspace.canSendNow ? (text: string) => setPrefill({ text }) : undefined;
+  const onPrefill = workspace.canSendNow ? (text: string) => {
+    setPrefill({ text });
+    focusComposer();
+  } : undefined;
   const onAddToChecklist = (message: DisplayMessage) => {
     const added = checklist.addItem(checklistDraftFromMessage(message));
     if (added) toast("已记入验收清单。", "ok");
@@ -385,8 +405,11 @@ export function RoomPage() {
     window.setTimeout(() => target.classList.remove("wb-search-hit"), 1500);
   }
 
-  function focusComposer() {
-    document.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus();
+  function collapseComposer() {
+    setMobileEditing(false);
+    window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(
+      '[data-action="reply"] .wb-mobile-command-deck__button',
+    )?.focus());
   }
 
   function focusFirstDecision() {
@@ -408,18 +431,18 @@ export function RoomPage() {
   let mobileCommand: MobileCommandDeckAction | null = null;
   if (isEncrypted && statusView?.kind === "locked") {
     mobileCommand = { kind: "unlock", label: "解锁房间", hint: "输入口令后才能阅读加密聊天", onPress: focusUnlock };
-  } else if (isOwner && pending.length > 0) {
+  } else if (workspace.canSendNow && !editing && !visibleSearch) {
+    mobileCommand = { kind: "reply", label: "回复消息", onPress: focusComposer };
+  } else if (!workspace.canSendNow && isOwner && pending.length > 0) {
     mobileCommand = { kind: "decide", label: "拍板审批", hint: `${pending.length} 件加入申请等你处理`, onPress: focusFirstDecision };
-  } else if (reviewRow) {
+  } else if (!workspace.canSendNow && reviewRow) {
     mobileCommand = { kind: "review", label: "验收成果", hint: `${reviewRow.label} 的结果等你验收`, onPress: focusChecklist };
-  } else if (blockedRow) {
+  } else if (!workspace.canSendNow && blockedRow) {
     mobileCommand = { kind: "blocked", label: "查看卡住助手", hint: `${blockedRow.label} 需要帮忙`, onPress: () => handleAssistantStatusSelect(blockedRow) };
-  } else if (workspace.canSendNow) {
-    mobileCommand = { kind: "reply", label: "回复消息", hint: "点一下就能开始输入", onPress: focusComposer };
   }
 
   return (
-    <RoomShell roomId={roomId} pendingCount={pending.length} mobileDeck={<MobileCommandDeck action={mobileCommand} />}
+    <RoomShell roomId={roomId} pendingCount={pending.length} searchOpen={visibleSearch} mobileEditing={editing && !visibleSearch} mobileDeck={<MobileCommandDeck action={mobileCommand} />}
       header={<div className="wb-room-head-wrap">
         <RoomHeader name={room?.name ?? "加载中…"} template={workspace.template}
           encryption={encryption}
@@ -439,14 +462,17 @@ export function RoomPage() {
       messages={<MessageList messages={renderedMessages} items={streamItems} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
         decisionActions={{ busy: requests.busy, encrypted: isEncrypted, error: requests.error, onDecide: requests.onDecide }}
         onAssistantStatusSelect={handleAssistantStatusSelect}
-        onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onReply={isEncrypted && !workspace.isObserver ? (message) => workspace.setReplyTarget({
-          id: message.id, senderInboxId: message.xmtpSenderInboxId,
-          senderName: message.sender_name || message.sender_id.slice(0, 8),
-          excerpt: message.content.replace(/\s+/gu, " ").slice(0, 60),
-        }) : undefined}
+        onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onReply={isEncrypted && !workspace.isObserver ? (message) => {
+          focusComposer();
+          workspace.setReplyTarget({
+            id: message.id, senderInboxId: message.xmtpSenderInboxId,
+            senderName: message.sender_name || message.sender_id.slice(0, 8),
+            excerpt: message.content.replace(/\s+/gu, " ").slice(0, 60),
+          });
+        } : undefined}
         notice={<>
           {workspace.guardedLocalSeats.length > 0 && <SeatGuardNotice seats={workspace.guardedLocalSeats}
-            onWriteMessage={() => document.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus()} />}
+            onWriteMessage={workspace.canSendNow ? focusComposer : undefined} />}
           {workspace.showCrashBanner && <div className="wb-notice">
             <AlertCircle size={17} /><span>电脑助手（{workspace.crashedLocalSeats.map((seat) => seat.agentKey).join("、")}）异常退出。</span>
             <HelperLink className="ui-button ui-button--secondary ui-button--sm" action="console">打开本机助手查看</HelperLink>
@@ -470,11 +496,12 @@ export function RoomPage() {
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>
         : <div className="wb-composer-slot">
           {!workspace.canSendNow && <div className="wb-composer-notice">{composerNotice}</div>}
-          {(workspace.canSendNow || !isEncrypted) && <div hidden={!workspace.canSendNow}>
+          {(workspace.canSendNow || !isEncrypted) && <div ref={composerSlot} hidden={!workspace.canSendNow || (mobile && (!editing || visibleSearch))}>
+            {editing && <button type="button" className="wb-composer-collapse" onClick={collapseComposer}>收起输入框</button>}
             <Composer disabled={!workspace.canSendNow} candidates={workspace.candidates} onlineAgents={workspace.onlineAgentNames}
               encrypted={isEncrypted} onSend={workspace.handleSend} roomId={roomId} prefill={prefill}
               identityAddress={isEncrypted ? myXmtpAddress || null : user?.id}
-              draftKeyMaterial={isEncrypted ? workspace.draftKeyMaterial : localStorage.getItem("mapr-auth-token")}
+              draftKeyMaterial={isEncrypted ? workspace.draftKeyMaterial : authToken} onRequestFocus={focusComposer}
               replyTarget={workspace.replyTarget} onCancelReply={() => workspace.setReplyTarget(null)} />
           </div>}
         </div>}

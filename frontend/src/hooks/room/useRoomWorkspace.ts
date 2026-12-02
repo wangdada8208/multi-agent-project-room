@@ -1,3 +1,4 @@
+import { subscribeSessionInvalidation } from "../../lib/xmtpUnlockSession";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -70,7 +71,7 @@ export function useRoomWorkspace(roomId: string) {
 
   const { session, xmtpClient, setUnlockedKey, lock: lockXmtpSession, listenRetry, dispatch, restartListener, reconnect, myXmtpAddress, draftKeyMaterial,
     bindingGroup, bindGroup: handleQuickBindGroup } = useXmtpSession({
-      roomId, groupId: room?.xmtp_group_id, enabled: isEncrypted && !permissionsQuery.isPending, refreshRoom: roomQuery.refetch,
+      roomId, userId: user?.id, groupId: room?.xmtp_group_id, enabled: isEncrypted && !permissionsQuery.isPending, refreshRoom: roomQuery.refetch,
       autoBind: myRoomRole === "owner",
     });
   const xmtpPlaintextVisible = Boolean(isEncrypted && xmtpClient && draftKeyMaterial && session.kind === "ready");
@@ -267,12 +268,17 @@ export function useRoomWorkspace(roomId: string) {
       rawMessages: rawXmtpMessages, displayById: displayMessageById,
     });
 
-  const lock = useCallback(() => {
+  const clearRoomPlaintext = useCallback(() => {
     clearXmtpMessages();
     setReplyTarget(null);
     search.closeSearch();
+  }, [clearXmtpMessages, search.closeSearch]);
+  useEffect(() => subscribeSessionInvalidation(clearRoomPlaintext), [clearRoomPlaintext]);
+
+  const lock = useCallback(() => {
+    clearRoomPlaintext();
     lockXmtpSession();
-  }, [clearXmtpMessages, lockXmtpSession, search]);
+  }, [clearRoomPlaintext, lockXmtpSession]);
 
   const openRoomSearch = useCallback((query?: string) => {
     if (isEncrypted && !xmtpPlaintextVisible) return;

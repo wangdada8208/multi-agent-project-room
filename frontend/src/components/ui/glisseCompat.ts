@@ -36,7 +36,9 @@ if (typeof HTMLDialogElement !== "undefined") {
   }
   if (typeof HTMLDialogElement.prototype.close !== "function") {
     HTMLDialogElement.prototype.close = function close() {
+      if (!this.open) return;
       this.removeAttribute("open");
+      window.setTimeout(() => this.dispatchEvent(new Event("close")), 0);
     };
   }
 }

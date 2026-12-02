@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { lockXmtpIdentity } from "../lib/xmtpUnlockSession";
+import { lockXmtpIdentity, subscribeSessionInvalidation } from "../lib/xmtpUnlockSession";
 
 export interface AuthUser {
   id: string;
@@ -58,15 +58,23 @@ export const useAuthStore = create<AuthState>((set) => ({
     });
   },
   logout: () => {
-    lockXmtpIdentity();
-    safeStorage?.removeItem("mapr-auth-token");
-    safeStorage?.removeItem("mapr-auth-user");
-    set({
-      user: null,
-      token: null,
-      displayName: "Human Demo",
-      userType: "human",
-      isAuthenticated: false,
-    });
+    try {
+      safeStorage?.removeItem("mapr-auth-token");
+      safeStorage?.removeItem("mapr-auth-user");
+    } catch {
+      // A storage access failure must not prevent the in-memory logout.
+    }
+    lockXmtpIdentity("logout");
   },
 }));
+
+subscribeSessionInvalidation((reason) => {
+  if (reason !== "logout") return;
+  useAuthStore.setState({
+    user: null,
+    token: null,
+    displayName: "Human Demo",
+    userType: "human",
+    isAuthenticated: false,
+  });
+});

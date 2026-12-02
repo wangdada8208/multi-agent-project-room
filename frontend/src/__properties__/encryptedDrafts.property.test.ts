@@ -1,12 +1,6 @@
 import * as fc from "fast-check";
-import { beforeEach, describe, expect, it } from "vitest";
-import {
-  clearEncryptedDraft,
-  draftStorageKey,
-  loadEncryptedDraft,
-  saveEncryptedDraft,
-  setDraftSessionKeyMaterial,
-} from "../lib/encryptedDrafts";
+import { describe, expect, it } from "vitest";
+import { draftStorageKey, openEncryptedDraft } from "../lib/encryptedDrafts";
 import {
   ethAddress,
   memoryStorage,
@@ -39,21 +33,16 @@ function corruptDraftPayload(raw: string, mode: string): string {
   return JSON.stringify({ ...parsed, ct: flipHexDigit(parsed.ct) });
 }
 
-beforeEach(() => {
-  setDraftSessionKeyMaterial(null);
-});
-
 describe("encrypted draft persistence properties", () => {
   it("round-trips arbitrary Unicode drafts while keeping plaintext out of the stored payload", async () => {
     await fc.assert(
       fc.asyncProperty(scopeArb, keyMaterialArb, draftTextArb, async (scope, keyMaterial, text) => {
         const storage = memoryStorage();
-        setDraftSessionKeyMaterial(keyMaterial);
-        expect(await saveEncryptedDraft({ ...scope, text, storage })).toBe(true);
-        const raw = storage.map.get(draftStorageKey(scope)) ?? "";
+        openEncryptedDraft(scope, keyMaterial, storage)?.save(text);
+        const raw = [...storage.map.values()][0] ?? "";
         expect(raw).toBeTruthy();
         if (text.length >= 8) expect(raw).not.toContain(text);
-        expect(await loadEncryptedDraft({ ...scope, storage })).toBe(text);
+        expect(openEncryptedDraft(scope, keyMaterial, storage)?.text).toBe(text);
       }),
       { seed: propertySeed(51), numRuns: PROPERTY_RUNS },
     );
@@ -67,12 +56,11 @@ describe("encrypted draft persistence properties", () => {
           || first.identityAddress.toLowerCase() !== second.identityAddress.toLowerCase(),
         );
         const storage = memoryStorage();
-        setDraftSessionKeyMaterial(keyMaterial);
         expect(draftStorageKey(first)).not.toBe(draftStorageKey(second));
-        expect(await saveEncryptedDraft({ ...first, text: firstText, storage })).toBe(true);
-        expect(await saveEncryptedDraft({ ...second, text: secondText, storage })).toBe(true);
-        expect(await loadEncryptedDraft({ ...first, storage })).toBe(firstText);
-        expect(await loadEncryptedDraft({ ...second, storage })).toBe(secondText);
+        openEncryptedDraft(first, keyMaterial, storage)?.save(firstText);
+        openEncryptedDraft(second, keyMaterial, storage)?.save(secondText);
+        expect(openEncryptedDraft(first, keyMaterial, storage)?.text).toBe(firstText);
+        expect(openEncryptedDraft(second, keyMaterial, storage)?.text).toBe(secondText);
       }),
       { seed: propertySeed(52), numRuns: PROPERTY_RUNS },
     );
@@ -82,16 +70,13 @@ describe("encrypted draft persistence properties", () => {
     await fc.assert(
       fc.asyncProperty(scopeArb, keyMaterialArb, draftTextArb, async (scope, keyMaterial, text) => {
         const storage = memoryStorage();
-        setDraftSessionKeyMaterial(keyMaterial);
-        expect(await saveEncryptedDraft({ ...scope, text, storage })).toBe(true);
-        const rawBeforeLock = storage.map.get(draftStorageKey(scope));
+        openEncryptedDraft(scope, keyMaterial, storage)?.save(text);
+        const rawBeforeLock = [...storage.map.values()][0];
 
-        setDraftSessionKeyMaterial(null);
-        expect(await loadEncryptedDraft({ ...scope, storage })).toBeNull();
-        expect(storage.map.get(draftStorageKey(scope))).toBe(rawBeforeLock);
+        expect(openEncryptedDraft(scope, null, storage)).toBeNull();
+        expect([...storage.map.values()][0]).toBe(rawBeforeLock);
 
-        setDraftSessionKeyMaterial(keyMaterial);
-        expect(await loadEncryptedDraft({ ...scope, storage })).toBe(text);
+        expect(openEncryptedDraft(scope, keyMaterial, storage)?.text).toBe(text);
       }),
       { seed: propertySeed(53), numRuns: PROPERTY_RUNS },
     );
@@ -103,13 +88,10 @@ describe("encrypted draft persistence properties", () => {
       fc.asyncProperty(scopeArb, keyMaterialArb, keyMaterialArb, draftTextArb, corruption, async (scope, keyMaterial, otherKeyMaterial, text, mode) => {
         fc.pre(mode !== "wrong-key" || otherKeyMaterial !== keyMaterial);
         const storage = memoryStorage();
-        setDraftSessionKeyMaterial(keyMaterial);
-        expect(await saveEncryptedDraft({ ...scope, text, storage })).toBe(true);
-        const key = draftStorageKey(scope);
+        openEncryptedDraft(scope, keyMaterial, storage)?.save(text);
+        const key = storage.key(0) ?? "";
         if (mode !== "wrong-key") storage.map.set(key, corruptDraftPayload(storage.map.get(key) ?? "", mode));
-        if (mode === "wrong-key") setDraftSessionKeyMaterial(otherKeyMaterial);
-
-        await expect(loadEncryptedDraft({ ...scope, storage })).resolves.toBeNull();
+        expect(openEncryptedDraft(scope, mode === "wrong-key" ? otherKeyMaterial : keyMaterial, storage)?.text).toBe("");
         expect(storage.map.has(key)).toBe(false);
       }),
       { seed: propertySeed(54), numRuns: PROPERTY_RUNS },
@@ -122,17 +104,16 @@ describe("encrypted draft persistence properties", () => {
         const upperIdentity = `0x${scope.identityAddress.slice(2).toUpperCase()}`;
         expect(draftStorageKey(scope)).toBe(draftStorageKey({ ...scope, identityAddress: upperIdentity }));
         const storage = memoryStorage();
-        setDraftSessionKeyMaterial(keyMaterial);
-        expect(await saveEncryptedDraft({ ...scope, identityAddress: upperIdentity, text, storage })).toBe(true);
-        clearEncryptedDraft({ ...scope, storage });
+        openEncryptedDraft({ ...scope, identityAddress: upperIdentity }, keyMaterial, storage)?.save(text);
+        openEncryptedDraft(scope, keyMaterial, storage)?.save("");
         expect(storage.map.size).toBe(0);
-        expect(await loadEncryptedDraft({ ...scope, identityAddress: upperIdentity, storage })).toBeNull();
+        expect(openEncryptedDraft({ ...scope, identityAddress: upperIdentity }, keyMaterial, storage)?.text).toBe("");
       }),
       { seed: propertySeed(55), numRuns: PROPERTY_RUNS },
     );
   });
 
-  it("for any overlapping sequence of saves and clears, only the final user operation remains visible", async () => {
+  it("for any sequence of immediate saves and clears, only the final user operation remains visible", async () => {
     const operation = fc.oneof(
       draftTextArb.map((text) => ({ kind: "save" as const, text })),
       fc.constant({ kind: "clear" as const }),
@@ -140,18 +121,13 @@ describe("encrypted draft persistence properties", () => {
     await fc.assert(
       fc.asyncProperty(scopeArb, keyMaterialArb, fc.array(operation, { minLength: 2, maxLength: 5 }), async (scope, keyMaterial, operations) => {
         const storage = memoryStorage();
-        setDraftSessionKeyMaterial(keyMaterial);
-        const writes = operations.map((operationValue) => (
-          operationValue.kind === "save"
-            ? saveEncryptedDraft({ ...scope, text: operationValue.text, storage })
-            : Promise.resolve(clearEncryptedDraft({ ...scope, storage }))
-        ));
-        await Promise.allSettled(writes);
+        const draft = openEncryptedDraft(scope, keyMaterial, storage);
+        for (const operationValue of operations) draft?.save(operationValue.kind === "save" ? operationValue.text : "");
 
         const last = operations[operations.length - 1];
-        const stored = await loadEncryptedDraft({ ...scope, storage });
+        const stored = openEncryptedDraft(scope, keyMaterial, storage)?.text;
         if (last.kind === "save") expect(stored).toBe(last.text);
-        else expect(stored).toBeNull();
+        else expect(stored).toBe("");
       }),
       { seed: propertySeed(56), numRuns: PROPERTY_RUNS },
     );

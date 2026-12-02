@@ -1,126 +1,96 @@
+import { gcm } from "@noble/ciphers/aes";
+import { hkdf } from "@noble/hashes/hkdf";
+import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex, hexToBytes } from "viem";
 
-/**
- * 聊天草稿加密存储：
- * - 草稿按 (roomId, identityAddress) 隔离，localStorage 中只存 AES-GCM 密文。
- * - 加密密钥由 HKDF 派生：密钥材料 = 已解锁会话秘密（XMTP 私钥或 Hub 会话令牌），
- *   salt = 身份地址，info = 房间 ID。密钥材料只存于内存，身份锁定即不可用。
- * - 身份未解锁时读取返回 null 但保留密文（解锁后仍可恢复）；
- *   密文损坏或密钥不匹配时读取返回 null 并清除该条残损数据。
- */
-
 const DRAFT_KEY_PREFIX = "mapr-draft-v1";
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 
 export interface DraftScope {
   roomId: string;
   identityAddress: string;
 }
 
-interface StoredDraft {
-  v: 1;
-  iv: string;
-  ct: string;
-}
-
-type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-
-let sessionKeyMaterial: string | null = null;
-const draftWriteVersions = new Map<string, number>();
-
-export function setDraftSessionKeyMaterial(material: string | null): void {
-  sessionKeyMaterial = material || null;
-}
-
-export function hasDraftSession(): boolean {
-  return sessionKeyMaterial !== null;
-}
+type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
 
 export function draftStorageKey(scope: DraftScope): string {
   return `${DRAFT_KEY_PREFIX}:${scope.roomId}:${scope.identityAddress.toLowerCase()}`;
 }
 
-function nextDraftWriteVersion(storageKey: string): number {
-  const next = (draftWriteVersions.get(storageKey) ?? 0) + 1;
-  draftWriteVersions.set(storageKey, next);
-  return next;
-}
-
-function resolveStorage(storage?: DraftStorage): DraftStorage | undefined {
-  return storage ?? (typeof localStorage !== "undefined" ? localStorage : undefined);
-}
-
-async function deriveDraftKey(scope: DraftScope, material: string): Promise<CryptoKey> {
-  const enc = new TextEncoder();
-  const baseKey = await crypto.subtle.importKey("raw", enc.encode(material), "HKDF", false, [
-    "deriveKey",
-  ]);
-  return crypto.subtle.deriveKey(
-    {
-      name: "HKDF",
-      hash: "SHA-256",
-      salt: enc.encode(`mapr-draft:${scope.identityAddress.toLowerCase()}`) as unknown as BufferSource,
-      info: enc.encode(`room:${scope.roomId}`) as unknown as BufferSource,
-    },
-    baseKey,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"],
-  );
-}
-
-export async function saveEncryptedDraft(input: DraftScope & {
-  text: string;
-  storage?: DraftStorage;
-}): Promise<boolean> {
-  const storage = resolveStorage(input.storage);
-  if (!storage) return false;
-  if (!input.text) {
-    clearEncryptedDraft(input);
-    return true;
-  }
-  if (!sessionKeyMaterial) return false;
-  const storageKey = draftStorageKey(input);
-  const writeVersion = nextDraftWriteVersion(storageKey);
-  const key = await deriveDraftKey(input, sessionKeyMaterial);
-  const iv = new Uint8Array(12);
-  crypto.getRandomValues(iv);
-  const ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv: iv as unknown as BufferSource },
-    key,
-    new TextEncoder().encode(input.text),
-  );
-  if (writeVersion !== draftWriteVersions.get(storageKey)) return false;
-  const record: StoredDraft = { v: 1, iv: bytesToHex(iv), ct: bytesToHex(new Uint8Array(ciphertext)) };
-  storage.setItem(storageKey, JSON.stringify(record));
-  return true;
-}
-
-export async function loadEncryptedDraft(input: DraftScope & {
-  storage?: DraftStorage;
-}): Promise<string | null> {
-  const storage = resolveStorage(input.storage);
-  if (!storage || !sessionKeyMaterial) return null;
-  const raw = storage.getItem(draftStorageKey(input));
-  if (!raw) return null;
+function draftStorage(): Storage | undefined {
   try {
-    const parsed = JSON.parse(raw) as StoredDraft;
-    if (parsed?.v !== 1 || !parsed.iv || !parsed.ct) throw new Error("bad draft record");
-    const key = await deriveDraftKey(input, sessionKeyMaterial);
-    const plaintext = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: hexToBytes(parsed.iv as `0x${string}`) as unknown as BufferSource },
-      key,
-      hexToBytes(parsed.ct as `0x${string}`) as unknown as BufferSource,
-    );
-    return new TextDecoder().decode(plaintext);
+    return globalThis.localStorage;
   } catch {
-    // 密文损坏或密钥不匹配：清除残损条目，绝不让坏数据反复触发。
-    clearEncryptedDraft(input);
-    return null;
+    return undefined;
   }
 }
 
-export function clearEncryptedDraft(input: DraftScope & { storage?: DraftStorage }): void {
-  const storageKey = draftStorageKey(input);
-  nextDraftWriteVersion(storageKey);
-  resolveStorage(input.storage)?.removeItem(storageKey);
+function isHex(value: unknown): value is `0x${string}` {
+  return typeof value === "string" && /^0x(?:[0-9a-f]{2})+$/i.test(value);
+}
+
+function decryptDraft(raw: string, key: Uint8Array): string {
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || !("v" in parsed) || (parsed.v !== 1 && parsed.v !== 2)
+    || !("iv" in parsed) || !isHex(parsed.iv) || !("ct" in parsed) || !isHex(parsed.ct)) {
+    throw new Error("Invalid draft record");
+  }
+  return decoder.decode(gcm(key, hexToBytes(parsed.iv)).decrypt(hexToBytes(parsed.ct)));
+}
+
+export function openEncryptedDraft(scope: DraftScope, material: string | null, storage: DraftStorage | undefined = draftStorage()) {
+  if (!material || !storage) return null;
+  const key = hkdf(sha256, encoder.encode(material),
+    encoder.encode(`mapr-draft:${scope.identityAddress.toLowerCase()}`), encoder.encode(`room:${scope.roomId}`), 32);
+  const baseKey = draftStorageKey(scope);
+  const revisionPrefix = `${baseKey}:revision:`;
+  const candidates = [baseKey];
+  for (let index = 0; index < storage.length; index += 1) {
+    const candidate = storage.key(index);
+    if (candidate?.startsWith(revisionPrefix)) candidates.push(candidate);
+  }
+
+  let observed = new Map<string, string>();
+  const recovered = new Set<string>();
+  for (const candidate of candidates.sort()) {
+    const raw = storage.getItem(candidate);
+    if (raw === null) continue;
+    try {
+      recovered.add(decryptDraft(raw, key));
+      observed.set(candidate, raw);
+    } catch {
+      if (storage.getItem(candidate) === raw) storage.removeItem(candidate);
+    }
+  }
+
+  const text = [...recovered].join("\n\n");
+  let lastText = text;
+  return {
+    text,
+    conflicted: recovered.size > 1,
+    save(nextText: string) {
+      if (nextText === lastText) return;
+      const next = new Map<string, string>();
+      if (nextText) {
+        // Each revision owns its storage key. Concurrent editors can only retire
+        // revisions they have actually loaded or written.
+        const revision = `${Date.now()}-${crypto.randomUUID()}`;
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = gcm(key, iv).encrypt(encoder.encode(nextText));
+        const raw = JSON.stringify({ v: 2, iv: bytesToHex(iv), ct: bytesToHex(ct) });
+        const revisionKey = revisionPrefix + revision;
+        storage.setItem(revisionKey, raw);
+        next.set(revisionKey, raw);
+      }
+      for (const [revisionKey, raw] of observed) {
+        if (storage.getItem(revisionKey) === raw) storage.removeItem(revisionKey);
+      }
+      observed = next;
+      lastText = nextText;
+    },
+    close() {
+      key.fill(0);
+    },
+  };
 }

@@ -6,7 +6,7 @@ import {
   clearUnlockedXmtpKey,
   hasUnlockedXmtpKey,
   lockXmtpIdentity,
-  rememberUnlockedXmtpKey,
+  setUnlockedXmtpKey,
   SESSION_UNLOCK_STORAGE_KEY,
 } from "../../lib/xmtpLocalIdentity";
 import {
@@ -150,9 +150,9 @@ describe("useXmtpSession", () => {
     return finalProps;
   }
 
-  it("restores the remembered session after a simulated refresh and manual lock clears it immediately", async () => {
+  it("requires unlock after a page refresh and clears a new unlock on manual lock", async () => {
     mocks.createClient.mockImplementation(async () => clientWithGroup(vi.fn()));
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await renderSession({ groupId: "group" });
     expect(mocks.createClient).toHaveBeenCalledTimes(1);
@@ -163,9 +163,11 @@ describe("useXmtpSession", () => {
     root = createRoot(host);
     await renderSession({ groupId: "group" });
 
-    expect(mocks.createClient).toHaveBeenCalledTimes(2);
-    expect(latest.draftKeyMaterial).toBe(key);
+    expect(mocks.createClient).toHaveBeenCalledTimes(1);
+    expect(latest.session.kind).toBe("locked");
 
+    await act(async () => { latest.setUnlockedKey(key); });
+    expect(latest.draftKeyMaterial).toBe(key);
     await act(async () => latest.lock());
     await flush();
     expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
@@ -173,6 +175,30 @@ describe("useXmtpSession", () => {
     expect(latest.draftKeyMaterial).toBeNull();
     expect(latest.xmtpClient).toBeNull();
     expect(latest.session.kind).toBe("locked");
+  });
+
+  it("spends one startup budget across keyed room remounts until an explicit retry", async () => {
+    vi.useFakeTimers();
+    setUnlockedXmtpKey(key);
+    mocks.createClientTask.mockImplementation(() => ({ promise: new Promise(() => {}), cancel: vi.fn() }));
+    const refreshRoom = vi.fn(async () => undefined);
+    const renderRoom = (roomId: string) => act(async () => {
+      root.render(<Probe key={roomId} roomId={roomId} userId="same-user" groupId="group" enabled refreshRoom={refreshRoom} />);
+    });
+    await renderRoom("first");
+    await act(async () => { await vi.advanceTimersByTimeAsync(8_000); });
+    await renderRoom("second");
+    expect(mocks.createClientTask.mock.calls[1]?.[1]).toBe(7_000);
+    await act(async () => { await vi.advanceTimersByTimeAsync(6_999); });
+    expect(latest.session.kind).toBe("connecting");
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(latest.session).toMatchObject({ kind: "error", reason: "connect" });
+    await renderRoom("third");
+    expect(latest.session).toMatchObject({ kind: "error", reason: "connect" });
+    expect(mocks.createClientTask).toHaveBeenCalledTimes(2);
+    await act(async () => { latest.reconnect(); });
+    expect(latest.session.kind).toBe("connecting");
+    expect(mocks.createClientTask.mock.calls[2]?.[1]).toBe(15_000);
   });
 
   it("automatically creates and binds the missing XMTP group once for an owner", async () => {
@@ -198,7 +224,7 @@ describe("useXmtpSession", () => {
     const createGroup = vi.fn(async () => ({ id: "created-group" }));
     const refreshRoom = vi.fn(async () => ({ data: { xmtp_group_id: "already-bound-group" } }));
     mocks.createClient.mockImplementation(async () => clientWithGroup(createGroup));
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await renderSession({ groupId: null, autoBind: true, refreshRoom });
     await flush(8);
@@ -212,7 +238,7 @@ describe("useXmtpSession", () => {
   it("does not auto-create the group when the member cannot bind it", async () => {
     const createGroup = vi.fn(async () => ({ id: "created-group" }));
     mocks.createClient.mockImplementation(async () => clientWithGroup(createGroup));
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await renderSession({ groupId: null, autoBind: false });
     await flush(8);
@@ -227,7 +253,7 @@ describe("useXmtpSession", () => {
       throw new Error("network exploded upstream");
     });
     mocks.createClient.mockImplementation(async () => clientWithGroup(createGroup));
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await renderSession({ groupId: null, autoBind: true });
     await flush(8);
@@ -248,7 +274,7 @@ describe("useXmtpSession", () => {
         promise: new Promise(() => {}),
         cancel: firstCancel,
       }));
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await act(async () => root.render(<Probe
       roomId="room"
@@ -317,7 +343,7 @@ describe("useXmtpSession", () => {
       }),
       cancel: vi.fn(),
     }));
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await act(async () => root.render(<CombinedProbe
       roomId="room"
@@ -357,7 +383,7 @@ describe("useXmtpSession", () => {
     vi.useFakeTimers();
     const createGroup = vi.fn(() => new Promise(() => {}));
     mocks.createClient.mockImplementation(async () => clientWithGroup(createGroup));
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await act(async () => root.render(<Probe
       roomId="room"
@@ -395,7 +421,7 @@ describe("useXmtpSession", () => {
     const createGroup = vi.fn(async () => ({ id: "created-group" }));
     mocks.createClient.mockImplementation(async () => clientWithGroup(createGroup));
     mocks.bindGroup.mockImplementation(() => new Promise(() => {}));
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await act(async () => root.render(<Probe
       roomId="room"
@@ -425,7 +451,7 @@ describe("useXmtpSession", () => {
       .mockImplementationOnce(() => new Promise(() => {}))
       .mockImplementationOnce(async () => ({ id: "retry-group" }));
     mocks.createClient.mockImplementation(async () => clientWithGroup(createGroup));
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await act(async () => root.render(<Probe
       roomId="room"
@@ -470,7 +496,7 @@ describe("useXmtpSession", () => {
       },
     };
     mocks.createClient.mockImplementation(async () => client);
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await act(async () => root.render(<CombinedProbe
       roomId="room"
@@ -528,7 +554,7 @@ describe("useXmtpSession", () => {
     mocks.createClient
       .mockImplementationOnce(async () => firstClient)
       .mockImplementationOnce(async () => secondClient);
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await act(async () => root.render(<CombinedProbe
       roomId="room"
@@ -590,7 +616,7 @@ describe("useXmtpSession", () => {
     mocks.createClient
       .mockImplementationOnce(async () => firstClient)
       .mockImplementationOnce(async () => stalledClient);
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await act(async () => root.render(<CombinedProbe
       roomId="room"
@@ -642,7 +668,7 @@ describe("useXmtpSession", () => {
     vi.useFakeTimers();
     const client = { close: vi.fn() };
     mocks.createClient.mockImplementation(async () => client);
-    rememberUnlockedXmtpKey(key, true);
+    setUnlockedXmtpKey(key);
 
     await act(async () => root.render(<Probe roomId="room" groupId="group" enabled refreshRoom={vi.fn(async () => undefined)} />));
     for (let index = 0; index < 5; index += 1) {

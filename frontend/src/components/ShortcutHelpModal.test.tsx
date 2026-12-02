@@ -46,7 +46,7 @@ describe("ShortcutHelpModal", () => {
     expect(text).toContain("Alt + ↓");
     expect(text).toContain("左栏里 ↑ / ↓");
     expect(text).toContain("⌘ / Ctrl + K");
-    expect(text).toContain("Shift + Tab");
+    expect(text).toContain("Alt + M");
     expect(text).toContain("审批页里 J 或 ↓");
     expect(text).toContain("审批页里 K 或 ↑");
     expect(text).toContain("审批页里 A");

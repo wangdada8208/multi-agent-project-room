@@ -18,13 +18,9 @@ Grounding (current real code):
   the room from the current location at persist time, writes through the
   encrypted draft store, then clears the module and component copies:
   frontend/src/components/XmtpUnlock.tsx:121-148 and 242-248.
-- Composer consumes any same-room waiting projection that remains when it
-  mounts, restores it into the visible input, and its debounced autosave writes
-  only the existing encrypted draft representation:
-  frontend/src/components/room/Composer.tsx:202-257.
-- Draft records are keyed by ``roomId`` plus lowercase identity and encrypted
-  before storage; per-key write versions prevent same-key write reordering:
-  frontend/src/lib/encryptedDrafts.ts:38-59 and 74-126.
+- Composer synchronously restores its room-scoped projection and persists
+  changes as encrypted, immutable revisions: frontend/src/components/room/Composer.tsx
+  and frontend/src/lib/encryptedDrafts.ts.
 - XMTP message loading uses an effect-local active flag plus a generation
   counter, and clear/lock increments the generation before erasing visible
   state: frontend/src/hooks/room/useXmtpMessages.ts:40-68 and 80-208.
@@ -32,7 +28,8 @@ Grounding (current real code):
 
 Finite scope: two rooms, one waiting draft, one unlock generation at a time,
 one cancellation/relock path, one room switch, and one message/draft async
-callback per epoch.  Draft content is represented by ownership labels; the
+callback per epoch. The draft callback over-approximates the synchronous
+production draft path.  Draft content is represented by ownership labels; the
 encrypted store is modeled as either absent, ciphertext, or incorrectly stored
 plaintext.  This is enough to exercise loss, cross-room pollution and stale
 epoch callbacks without unbounded strings or browser timing detail.

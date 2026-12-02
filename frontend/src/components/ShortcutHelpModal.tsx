@@ -30,7 +30,7 @@ const SHORTCUT_GROUPS = [
       { keys: "⌘ / Ctrl + K", description: "打开命令面板" },
       { keys: "@", description: "在房间输入框里呼叫助手" },
       { keys: "/", description: "输入框外找房间；输入框内打开房间动作" },
-      { keys: "Shift + Tab", description: "在聊天和交接之间切换" },
+      { keys: "Alt + M", description: "在聊天和交办之间切换" },
       { keys: "Esc", description: "关掉当前弹窗" },
     ],
   },
