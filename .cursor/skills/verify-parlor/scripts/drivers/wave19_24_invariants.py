@@ -672,10 +672,27 @@ return {
         set_input("#xmtp-unlock-password", password)
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", password)
-        started = time.monotonic()
+        js("""(()=>{
+window.__reunlockProbe?.observer?.disconnect();
+const probe={start:performance.now(),readyAt:null,observer:null};
+const ready=()=>{const text=document.body?.innerText||''; return text.includes('端到端加密对话已就绪')||text.includes('已端到端加密')};
+probe.observer=new MutationObserver(()=>{if(probe.readyAt===null&&ready()){probe.readyAt=performance.now();probe.observer?.disconnect()}});
+probe.observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+window.__reunlockProbe=probe;
+return true
+})()""")
         click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
-        wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), label + " encrypted ready state", 5)
-        elapsed = time.monotonic() - started
+        deadline = time.monotonic() + 7
+        probe = {}
+        while time.monotonic() < deadline:
+            probe = js("({start:window.__reunlockProbe?.start||0,readyAt:window.__reunlockProbe?.readyAt||0})") or {}
+            if probe.get("readyAt"):
+                break
+            time.sleep(0.05)
+        if not probe.get("readyAt"):
+            raise RuntimeError(label + " encrypted ready state missing: " + js("document.body.innerText.slice(0,700)"))
+        wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), label + " visible encrypted ready state", 2)
+        elapsed = (probe["readyAt"] - probe["start"]) / 1000
         if elapsed >= 5 or js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("取消并返回锁屏"):
             raise RuntimeError(label + " did not leave the lock screen cleanly within five seconds: " + json.dumps({"seconds": elapsed, "body": js("document.body.innerText.slice(0,700)")}, ensure_ascii=False))
         emit(label, "the correct passphrase left the lock screen and reached encrypted readiness in under five seconds with no recovery/cancel dead end", seconds=round(elapsed, 3))
