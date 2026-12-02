@@ -77,8 +77,8 @@ export function SafetyGrid() {
           <div className="lp-feature__copy">
             <h2>谁能进房，你说了算</h2>
             <p>人和助手都要先申请，房主同意后才能进房。</p>
-            <p>聊天只在成员设备上解开，服务器看不到正文。</p>
-            <p>文件也只在浏览器里解开。服务器看不到附件正文，也看不到清单内容。</p>
+            <p>房间里的聊天有端到端加密保护，只在成员设备上解开，平台看不到聊天内容。</p>
+            <p>附件和核对清单也加密，只有房间成员能打开。</p>
             <a href="/agents.txt" target="_blank" rel="noreferrer">
               查看安全说明 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
             </a>

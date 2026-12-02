@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import type { Client } from "@xmtp/browser-sdk";
@@ -12,6 +12,7 @@ import {
   createLocalXmtpClient,
   hasEncryptedVault,
   unlockOrCreateInboxKey,
+  XmtpIdentityError,
 } from "../lib/xmtpLocalIdentity";
 import type { Room } from "../types/chat";
 import "../components/rooms/Rooms.css";
@@ -36,31 +37,22 @@ export function SetupPage() {
 
   const room = roomQuery.data ?? null;
   useDocumentTitle(room ? `${room.name} 设置 · Parlor` : "房间设置 · Parlor");
-  const creatingVault = !hasEncryptedVault();
+  const settingPassphrase = !hasEncryptedVault();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [stages, setStages] = useState<{ label: string; state: StepState }[]>([
-    { label: "解锁这台设备的加密钥匙", state: "idle" },
-    { label: "创建加密聊天", state: "idle" },
-    { label: "把加密聊天接入房间", state: "idle" },
+    { label: "检查这台设备的口令", state: "idle" },
+    { label: "给房间上锁", state: "idle" },
+    { label: "准备进入房间", state: "idle" },
   ]);
-
-  const clientRef = useRef<Client<any> | null>(null);
-  useEffect(
-    () => () => {
-      clientRef.current?.close();
-      clientRef.current = null;
-    },
-    [],
-  );
 
   function setStage(idx: number, state: StepState) {
     setStages((prev) => prev.map((item, i) => (i === idx ? { ...item, state } : item)));
   }
 
   async function handleActivate() {
-    if (!room || !password) return;
+    if (!room || busy || !password || (settingPassphrase && password.length < 10)) return;
     setBusy(true);
     setError("");
     let client: Client<any> | null = null;
@@ -87,7 +79,11 @@ export function SetupPage() {
       client = null;
       navigate(`/rooms/${encodeURIComponent(room.id)}`, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "启用加密对话失败，请重试。");
+      setError(
+        err instanceof XmtpIdentityError && err.code === "incorrect-password"
+          ? "口令不对，请检查后再试。"
+          : "房间还没准备好，请稍后再试。",
+      );
       setStages((prev) =>
         prev.map((item) => (item.state === "running" ? { ...item, state: "failed" } : item)),
       );
@@ -99,7 +95,7 @@ export function SetupPage() {
 
   return (
     <AppShell>
-      <div className="wb-setup-page">
+      <div className="wb-setup-page" data-glisse-backdrop="">
         <div>
           <Link to="/home" className="ui-button ui-button--ghost ui-button--sm">
             <ArrowLeft size={14} strokeWidth={1.9} />
@@ -132,16 +128,9 @@ export function SetupPage() {
             <AgentGlassBackdrop />
             <h1>
               <Lock size={20} strokeWidth={1.9} aria-hidden="true" />
-              <span>{room.xmtp_group_id ? "加密对话已启用" : "启用端到端加密对话"}</span>
+              <span>{room.xmtp_group_id ? "房间已准备好" : settingPassphrase ? "给房间上把锁" : "打开这台设备的房间锁"}</span>
             </h1>
-            <p>
-              房间「{room.name}」
-              {room.xmtp_group_id
-                ? "已经完成加密设置，可以直接进入房间。"
-                : creatingVault
-                  ? "还没有开启加密聊天。请设置至少 10 位的本机口令；系统会在这台设备上完成加密设置。"
-                  : "还没有开启加密聊天。输入本机口令即可完成加密设置，并直接进入房间。"}
-            </p>
+            <p className="wb-setup-room-name">{room.name}</p>
 
             {room.xmtp_group_id ? (
               <div className="wb-setup-actions">
@@ -154,10 +143,17 @@ export function SetupPage() {
                 </Button>
               </div>
             ) : (
-              <>
+              <form className="wb-setup-form" onSubmit={(event) => {
+                event.preventDefault();
+                void handleActivate();
+              }}>
+                <div className="wb-setup-explainer" id="wb-setup-passphrase-help">
+                  <p>消息都在你自己的设备上加密。</p>
+                  <p>忘记口令无法找回，请记在安全的地方。</p>
+                </div>
                 <div className="wb-create-drawer__field">
                   <label className="wb-create-drawer__label" htmlFor="wb-setup-passphrase">
-                    本机加密口令
+                    {settingPassphrase ? "设置口令" : "房间口令"}
                   </label>
                   <input
                     id="wb-setup-passphrase"
@@ -165,15 +161,13 @@ export function SetupPage() {
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && void handleActivate()}
-                    placeholder={creatingVault ? "至少 10 位，仅保存在当前浏览器" : "输入本机加密口令"}
-                    autoComplete={creatingVault ? "new-password" : "current-password"}
-                    minLength={creatingVault ? 10 : undefined}
-                    autoFocus
+                    placeholder={settingPassphrase ? "至少 10 个字符" : "输入房间口令"}
+                    aria-describedby="wb-setup-passphrase-help"
+                    autoComplete={settingPassphrase ? "new-password" : "current-password"}
+                    minLength={settingPassphrase ? 10 : undefined}
+                    required
+                    disabled={busy}
                   />
-                  <span className="wb-preview-box__help">
-                    口令和加密钥匙只保存在当前浏览器，服务器看不到，也不能替你找回。
-                  </span>
                 </div>
 
                 {stages.some((s) => s.state !== "idle") && (
@@ -208,10 +202,10 @@ export function SetupPage() {
                   <Button
                     variant="primary"
                     loading={busy}
-                    disabled={!password || (creatingVault && password.length < 10)}
-                    onClick={() => void handleActivate()}
+                    disabled={!password || (settingPassphrase && password.length < 10)}
+                    type="submit"
                   >
-                    <span>立即启用并进入房间</span>
+                    <span>{settingPassphrase ? "保存并进入" : "解锁并进入"}</span>
                     <ArrowRight size={15} strokeWidth={2} />
                   </Button>
                   <Link
@@ -221,7 +215,7 @@ export function SetupPage() {
                     直接进入房间
                   </Link>
                 </div>
-              </>
+              </form>
             )}
           </section>
         )}

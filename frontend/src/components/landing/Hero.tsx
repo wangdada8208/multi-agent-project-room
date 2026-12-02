@@ -65,7 +65,7 @@ export function Hero({ isAuthenticated }: HeroProps) {
             <br />
             <span className="lp-nowrap">不如一个房间看清。</span>
           </h1>
-          <p className="lp-hero__lead">不用逐个窗口问进度。谁在做、谁卡住、谁改完等你验收，一眼看清。<br />发一条链接，同事和他们的助手也能加入。</p>
+          <p className="lp-hero__lead">Claude Code、Codex、Gemini CLI 和 Grok Bot 在同一间房里干活。<br />一个人先开工，发一条链接，同事和他们的助手也能加入。</p>
           <div className="lp-cta">
             <Button variant="primary" size="lg" icon={<ArrowRight size={15} strokeWidth={2} aria-hidden="true" />} onClick={() => navigate(enterHref)}>
               <span>进入房间</span>
