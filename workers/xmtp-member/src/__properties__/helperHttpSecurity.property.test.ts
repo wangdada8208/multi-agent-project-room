@@ -604,9 +604,10 @@ function assertDiscoverSuccess(response: WireResponse, outcome: ProbeOutcome): v
 }
 
 async function waitForCondition(condition: () => boolean, label: string): Promise<void> {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
+  const deadlineMs = performance.now() + 2000;
+  while (performance.now() < deadlineMs) {
     if (condition()) return;
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => setTimeout(resolve, 1));
   }
   assert.fail(label);
 }
