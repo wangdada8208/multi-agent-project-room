@@ -3,12 +3,12 @@
 Grounding (real code, commit 2d1bef3):
 - Redis uses one Lua check/reserve script so concurrent requests in the shared
   store cannot both pass a stale count: backend/app/auth/rate_limit.py:58-103.
-- The fallback is per-process memory: backend/app/auth/rate_limit.py:177-192
-  and its check/reserve is at 463-484.  Redis fallback selection is at 624-656.
-- The in-process mirror is deliberately updated even for Redis-served writes:
-  backend/app/auth/rate_limit.py:708-710 and 736-738.
-- Fallback entries are merged into Redis before a Redis write:
-  backend/app/auth/rate_limit.py:516-525, 600, and 635.
+- Production/distributed authentication admission is fail-closed when shared
+  Redis is unavailable or uncertain: backend/app/auth/rate_limit.py raises a
+  503 with Retry-After instead of admitting through private process memory.
+- The bounded per-process fallback remains only as the development/test
+  mutation surface: backend/app/auth/rate_limit.py keeps private buckets and
+  merges them before a Redis write in non-production mode.
 - Work states are only an enum + server-assigned timestamp:
   backend/app/helper/work_state.py:24-29 and 61-80.  Explicit ``idle`` is a
   timestamped tombstone with the same TTL: 133-137 and 324-349.  Dirty mirror
@@ -66,15 +66,21 @@ def rate_successors(state: RateState, *, allow_outage: bool, mutate: bool = Fals
             else:
                 yield f"{name} request is rejected by the shared limiter", state
         else:
+            if not mutate:
+                # The real distributed path closes admission while the shared
+                # reservation result is unknown.  The self-loop models a 503:
+                # the client may retry, but no attempt budget is consumed.
+                yield f"{name} request is rejected fail-closed with 503", state
+                continue
             local_total = mirrored[worker] + fallback[worker]
             if local_total < MAX_ATTEMPTS:
                 new_fallback = list(fallback)
                 new_fallback[worker] += 1
-                yield f"{name} request is admitted by its private fallback bucket", (
+                yield f"mutation: {name} request is admitted by its private fallback bucket", (
                     redis_up, outage_done, shared, mirrored, tuple(new_fallback), admitted + 1,
                 )
             else:
-                yield f"{name} request is rejected by its private fallback bucket", state
+                yield f"mutation: {name} request is rejected by its private fallback bucket", state
 
 
 def rate_limit_respected(state: RateState) -> bool:
@@ -184,10 +190,10 @@ def run_checks(*, mutate: bool = False):
         model="rate-limiter-outage-fallback",
         invariant="two workers together admit at most five attempts across outage and recovery",
         initial=(RATE_INITIAL,),
-        successors=lambda s: rate_successors(s, allow_outage=True, mutate=False),
+        successors=lambda s: rate_successors(s, allow_outage=True, mutate=mutate),
         holds=rate_limit_respected,
     )
-    checks.append((outage, fmt_rate, "counterexample"))
+    checks.append((outage, fmt_rate, "counterexample" if mutate else "proved"))
 
     work = bfs_check(
         model="seat-work-state-failover",

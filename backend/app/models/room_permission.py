@@ -13,6 +13,7 @@ class RoomPermission(Base):
     __table_args__ = (
         UniqueConstraint("room_id", "user_id", name="uq_room_user"),
         Index("ix_room_permissions_xmtp", "room_id", "xmtp_address"),
+        Index("ix_room_permissions_user_room", "user_id", "room_id"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))

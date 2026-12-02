@@ -209,6 +209,17 @@ _fallback_dirty_versions: _BoundedLRUDict = _BoundedLRUDict()
 _fallback_state_lock = threading.RLock()
 
 
+def _raise_shared_rate_limit_unavailable() -> None:
+    raise HTTPException(
+        status_code=503,
+        detail="认证服务暂时不可用，请稍后重试。",
+        headers={"Retry-After": "5"},
+    )
+
+
+def _shared_rate_limit_required() -> bool:
+    return redis_settings.requires_shared_redis(get_settings())
+
 # ---------------------------------------------------------------------------
 # Redis clients and circuit breaker
 # ---------------------------------------------------------------------------
@@ -806,6 +817,8 @@ def _check_rate_limit_sync(
         except Exception:
             _trip_breaker()
 
+    if _shared_rate_limit_required():
+        _raise_shared_rate_limit_unavailable()
     _fallback_check_and_reserve(keys, now, member)
     return _Reservation(keys, now, member, False)
 
@@ -841,6 +854,8 @@ async def _check_rate_limit_async(
         except Exception:
             await _trip_breaker_async(client)
 
+    if _shared_rate_limit_required():
+        _raise_shared_rate_limit_unavailable()
     _fallback_check_and_reserve(keys, now, member)
     return _Reservation(keys, now, member, False)
 
@@ -899,8 +914,11 @@ def _record_attempt_sync(request: Request, endpoint: str, identifier: str | None
         except Exception:
             _trip_breaker()
 
-    # The in-process mirror is always updated, even when Redis served the write,
-    # so the fallback stays coherent if Redis disappears mid-window.
+    if _shared_rate_limit_required():
+        _raise_shared_rate_limit_unavailable()
+
+    # The in-process mirror is always updated in non-production environments,
+    # so the development fallback stays coherent if Redis disappears mid-window.
     _fallback_record(keys, now, member)
     _mark_fallback_dirty(keys)
 
@@ -933,8 +951,11 @@ async def _record_attempt_async(request: Request, endpoint: str, identifier: str
         except Exception:
             await _trip_breaker_async(client)
 
-    # The in-process mirror is always updated, even when Redis served the write,
-    # so the fallback stays coherent if Redis disappears mid-window.
+    if _shared_rate_limit_required():
+        _raise_shared_rate_limit_unavailable()
+
+    # The in-process mirror is a development/test fallback and is never used
+    # for admission in distributed production mode.
     _fallback_record(keys, now, member)
     _mark_fallback_dirty(keys)
 

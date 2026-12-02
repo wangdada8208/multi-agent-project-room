@@ -39,6 +39,7 @@ from typing import AsyncGenerator
 
 import pytest
 import pytest_asyncio
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -53,7 +54,7 @@ REPO_ROOT = BACKEND_DIR.parent
 ALEMBIC_INI = REPO_ROOT / "alembic.ini"
 
 # 生产环境期望的 Alembic 头（迁移脚本的最终状态）。
-HEAD_REVISION = "m30c20261120"
+HEAD_REVISION = "n40c20261202"
 # 回填用例的起点：h80 是「只有 normalized_username」的上一层，
 # 从它 upgrade 到 head 会跑 i90c20261017（回填）、j00c20261117（helper 三表）与 k10c20261118（邮箱与 OAuth 认证）。
 PRE_BACKFILL_REVISION = "h80c20261015"
@@ -483,3 +484,80 @@ async def test_backfill_uses_comparison_key_for_legacy_rows(migrated_database):
             )
             await admin.execute(f"DROP DATABASE IF EXISTS {ident}")
         await admin.close()
+
+
+async def test_core_composite_indexes_are_used_at_100k_rows(migrated_database):
+    """PERF-P1 proof: user-leading permission and agent-delivery scans avoid Seq Scan."""
+    async with migrated_database.session() as db:
+        statements = [
+            """
+            INSERT INTO users (id, username, display_name, normalized_username, comparison_username)
+            SELECT 'u' || g, 'wave55u' || g, 'wave55 u' || g, 'wave55u' || g, 'wave55u' || g
+            FROM generate_series(0, 499) g
+            """,
+            """
+            INSERT INTO rooms (id, name, created_by)
+            SELECT 'r' || g, 'wave55 room ' || g, 'u0'
+            FROM generate_series(0, 199) g
+            """,
+            """
+            INSERT INTO room_permissions (id, room_id, user_id, role, invited_by)
+            SELECT 'p' || u.id || '-' || r.id, r.id, u.id, 'member', 'u0'
+            FROM users u CROSS JOIN rooms r
+            """,
+            """
+            INSERT INTO a2a_tasks (id, source_agent, target_agent, query, status, event_seq)
+            SELECT 't' || g, 'hub', 'agent', 'synthetic', 'submitted', 0
+            FROM generate_series(1, 100000) g
+            """,
+            """
+            INSERT INTO agent_task_deliveries (
+              delivery_id, task_id, message_id, agent_user_id, target_room,
+              state, attempt, created_at, updated_at
+            )
+            SELECT
+              '00000000-0000-4000-8000-' || lpad(to_hex(g), 12, '0'),
+              't' || g,
+              'm' || g,
+              CASE WHEN g % 100 = 0 THEN 'u0' ELSE 'u1' END,
+              'r0',
+              'pending',
+              0,
+              now(),
+              now()
+            FROM generate_series(1, 100000) g
+            """,
+            "ANALYZE room_permissions",
+            "ANALYZE agent_task_deliveries",
+        ]
+        for statement in statements:
+            await db.execute(text(statement))
+        await db.commit()
+
+        permission_rows = (await db.execute(text(
+            """
+            EXPLAIN (COSTS OFF)
+            SELECT room_id
+            FROM room_permissions
+            WHERE user_id = 'u0' AND room_id = 'r42'
+            """
+        ))).all()
+        delivery_rows = (await db.execute(text(
+            """
+            EXPLAIN (COSTS OFF)
+            SELECT delivery_id
+            FROM agent_task_deliveries
+            WHERE agent_user_id = 'u0'
+              AND delivery_id > '00000000-0000-4000-8000-000000000000'
+              AND delivery_id <= '00000000-0000-4000-8000-ffffffffffff'
+            ORDER BY delivery_id
+            LIMIT 51
+            """
+        ))).all()
+
+    permission_plan = "\n".join(row[0] for row in permission_rows)
+    delivery_plan = "\n".join(row[0] for row in delivery_rows)
+    assert "ix_room_permissions_user_room" in permission_plan, permission_plan
+    assert "Seq Scan" not in permission_plan, permission_plan
+    assert "ix_agent_task_deliveries_agent_delivery" in delivery_plan, delivery_plan
+    assert "Seq Scan" not in delivery_plan, delivery_plan

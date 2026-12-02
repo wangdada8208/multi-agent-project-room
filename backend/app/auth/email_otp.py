@@ -92,6 +92,17 @@ _redis_sync_client: Any = None
 _redis_open_until: float = 0.0
 
 
+def _raise_shared_otp_unavailable() -> None:
+    raise HTTPException(
+        status_code=503,
+        detail="认证服务暂时不可用，请稍后重试。",
+        headers={"Retry-After": "5"},
+    )
+
+
+def _shared_otp_required(settings: Settings) -> bool:
+    return redis_settings.requires_shared_redis(settings)
+
 def _trip_redis_breaker() -> None:
     global _redis_async_client, _redis_async_loop, _redis_sync_client, _redis_open_until
     _redis_async_client = None
@@ -229,6 +240,9 @@ async def check_email_otp_cooldown(
         except Exception:
             _trip_redis_breaker()
 
+    if _shared_otp_required(settings):
+        _raise_shared_otp_unavailable()
+
     now = time.monotonic()
     until = _fallback_cooldowns.get(cd_key, 0.0)
     if now < until:
@@ -261,6 +275,9 @@ async def issue_email_otp(
             return code
         except Exception:
             _trip_redis_breaker()
+
+    if _shared_otp_required(settings):
+        _raise_shared_otp_unavailable()
 
     _fallback_codes[c_key] = (digest, 0, time.monotonic() + ttl)
     return code
@@ -321,6 +338,9 @@ async def verify_and_consume_email_otp(
             raise
         except Exception:
             _trip_redis_breaker()
+
+    if _shared_otp_required(settings):
+        _raise_shared_otp_unavailable()
 
     entry = _fallback_codes.get(c_key)
     now = time.monotonic()

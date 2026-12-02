@@ -4,7 +4,24 @@ import { apiFetch } from "../lib/api";
 const ANALYTICS_DEDUPE_WINDOW_MS = 500;
 const recentAnalyticsEvents = new Map<string, number>();
 
-function analyticsEventKey(eventType: string, roomId: string | undefined, metadata: Record<string, unknown> | undefined): string {
+export type AnalyticsEventMetadataMap = {
+  room_enter: undefined;
+  room_create: { via: "home_template_drawer" | "home_blank_drawer" };
+  message_send: { sender_type: "human" | "agent" | "system" };
+};
+
+export type AnalyticsEventType = keyof AnalyticsEventMetadataMap;
+export type AnalyticsTrack = <TEventType extends AnalyticsEventType>(
+  eventType: TEventType,
+  roomId?: string,
+  metadata?: AnalyticsEventMetadataMap[TEventType],
+) => Promise<void>;
+
+function analyticsEventKey(
+  eventType: AnalyticsEventType,
+  roomId: string | undefined,
+  metadata: AnalyticsEventMetadataMap[AnalyticsEventType] | undefined,
+): string {
   return JSON.stringify([eventType, roomId ?? null, metadata ?? null]);
 }
 
@@ -15,7 +32,7 @@ function pruneAnalyticsEvents(now: number) {
 }
 
 export function useAnalytics() {
-  const track = useCallback(async (eventType: string, roomId?: string, metadata?: Record<string, unknown>) => {
+  const track = useCallback<AnalyticsTrack>(async (eventType, roomId, metadata) => {
     const now = Date.now();
     const key = analyticsEventKey(eventType, roomId, metadata);
     pruneAnalyticsEvents(now);

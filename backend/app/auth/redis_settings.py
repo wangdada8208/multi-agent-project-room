@@ -31,3 +31,17 @@ def effective_redis_url(settings: Settings | None = None) -> str:
 
 def can_reset_redis() -> bool:
     return is_test_environment() or bool(os.environ.get("MAPR_ALLOW_REDIS_FLUSH"))
+
+
+def requires_shared_redis(settings: Settings | None = None) -> bool:
+    """True when authentication admission must use the shared Redis or fail closed.
+
+    Development/test environments intentionally retain the bounded in-process
+    fallback. Outside those environments a configured Redis URL is the shared
+    distributed reservation store; uncertainty there must never become private
+    per-process admission.
+    """
+    cfg = get_settings() if settings is None else settings
+    env = (cfg.environment or "").strip().lower()
+    non_distributed = {"development", "dev", "test", "testing", "local"}
+    return env not in non_distributed and bool((cfg.redis_url or "").strip())

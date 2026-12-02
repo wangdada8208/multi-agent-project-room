@@ -2,9 +2,9 @@
 from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Annotated, Literal, Optional, Union
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,10 +20,53 @@ from app.models.agent_card import AgentCardRecord
 router = APIRouter(prefix="/api/v1/analytics", tags=["analytics"])
 
 
-class TrackEventRequest(BaseModel):
-    event_type: str = Field(min_length=1, max_length=64)
-    room_id: Optional[str] = None
-    metadata: Optional[dict] = None
+class EmptyAnalyticsMetadata(BaseModel):
+    """No metadata is meaningful for this event."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class RoomCreateAnalyticsMetadata(BaseModel):
+    """Closed room-create facts: creation path only, never room text."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    via: Literal["home_template_drawer", "home_blank_drawer"]
+
+
+class MessageSendAnalyticsMetadata(BaseModel):
+    """Closed message-send fact: sender kind only, never message content."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sender_type: Literal["human", "agent", "system"]
+
+
+class AnalyticsEventBase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    room_id: Optional[str] = Field(default=None, max_length=128)
+
+
+class RoomEnterTrackEvent(AnalyticsEventBase):
+    event_type: Literal["room_enter"]
+    metadata: Optional[EmptyAnalyticsMetadata] = None
+
+
+class RoomCreateTrackEvent(AnalyticsEventBase):
+    event_type: Literal["room_create"]
+    metadata: Optional[RoomCreateAnalyticsMetadata] = None
+
+
+class MessageSendTrackEvent(AnalyticsEventBase):
+    event_type: Literal["message_send"]
+    metadata: Optional[MessageSendAnalyticsMetadata] = None
+
+
+TrackEventRequest = Annotated[
+    Union[RoomEnterTrackEvent, RoomCreateTrackEvent, MessageSendTrackEvent],
+    Field(discriminator="event_type"),
+]
 
 
 @router.post("/track")
@@ -35,7 +78,11 @@ async def track_event(
     """Record a product analytics event."""
     if payload.room_id is not None:
         await require_role(payload.room_id, current_user, db, min_role="viewer")
-    metadata_json = json.dumps(payload.metadata) if payload.metadata else None
+    metadata_json = (
+        json.dumps(payload.metadata.model_dump(exclude_none=True))
+        if payload.metadata is not None
+        else None
+    )
     if metadata_json is not None and len(metadata_json) > 4096:
         raise HTTPException(status_code=400, detail="metadata too large")
     event = AnalyticsEvent(
