@@ -104,7 +104,8 @@ function readGeneration(reason: SessionInvalidation): string | null | undefined 
   return withBrowserStorage("localStorage", (storage) => storage.getItem(generationKeys[reason]));
 }
 
-const generations = { lock: readGeneration("lock"), logout: readGeneration("logout") };
+const durableGenerations = { lock: readGeneration("lock"), logout: readGeneration("logout") };
+const deliveredGenerations = { ...durableGenerations };
 const channel = typeof window !== "undefined" && typeof window.BroadcastChannel === "function"
   ? new window.BroadcastChannel("mapr-session-invalidation")
   : null;
@@ -115,8 +116,8 @@ export function subscribeSessionInvalidation(listener: (reason: SessionInvalidat
 }
 
 function applyInvalidation(reason: SessionInvalidation, generation: string): void {
-  if (generations[reason] === generation) return;
-  generations[reason] = generation;
+  if (deliveredGenerations[reason] === generation) return;
+  deliveredGenerations[reason] = generation;
   clearUnlockedXmtpKey();
   waitingFirstDraft = "";
   for (const listener of invalidations) listener(reason);
@@ -124,8 +125,13 @@ function applyInvalidation(reason: SessionInvalidation, generation: string): voi
 
 function reconcileGeneration(reason: SessionInvalidation, eventGeneration?: string): void {
   const persisted = readGeneration(reason);
-  const generation = persisted || eventGeneration;
-  if (generation) applyInvalidation(reason, generation);
+  if (persisted) {
+    if (durableGenerations[reason] === persisted) return;
+    durableGenerations[reason] = persisted;
+    applyInvalidation(reason, persisted);
+  } else if (eventGeneration) {
+    applyInvalidation(reason, eventGeneration);
+  }
 }
 
 function reconcileGenerations(): void {
@@ -163,6 +169,7 @@ export function lockXmtpIdentity(reason: SessionInvalidation = "lock"): void {
     storage.setItem(generationKeys[reason], generation);
     return true;
   }) ?? false;
+  if (persisted) durableGenerations[reason] = generation;
   applyInvalidation(reason, generation);
   channel?.postMessage({ reason, generation, persisted });
 }

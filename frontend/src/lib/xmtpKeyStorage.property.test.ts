@@ -44,6 +44,22 @@ it("scrubs both legacy keys at page startup and declines to restore a session ke
   reopened.resetLocalXmtpIdentity();
 });
 
+it("keeps a new unlock valid after resuming from a broadcast-only lock", () => {
+  lockXmtpIdentity();
+  vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+    throw new DOMException("Shared storage temporarily unavailable", "SecurityError");
+  });
+  setUnlockedXmtpKey(sampleKey);
+  // Unlock sanitizes only legacy storage keys, so the next write is the
+  // lock generation. The previously persisted generation should stay seen.
+  lockXmtpIdentity();
+  expect(currentUnlockedXmtpKey()).toBeNull();
+
+  setUnlockedXmtpKey(sampleKey);
+  window.dispatchEvent(new Event("pageshow"));
+  expect(currentUnlockedXmtpKey()).toBe(sampleKey);
+});
+
 it("never writes a clear private key across migration, unlock, lock, logout and visibility reconciliation", async () => {
   const writes = vi.spyOn(Storage.prototype, "setItem");
   await fc.assert(fc.asyncProperty(
