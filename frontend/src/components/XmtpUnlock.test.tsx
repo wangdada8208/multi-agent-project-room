@@ -441,6 +441,52 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(host.textContent).not.toContain("同步历史消息");
   });
 
+  it("accepts a reload re-unlock handoff that finishes after ten seconds but inside the session budget", async () => {
+    vi.useFakeTimers();
+    act(() => root.unmount());
+    let resolveDone!: (outcome: { kind: "ready" }) => void;
+    const handoff = {
+      done: new Promise<{ kind: "ready" }>((resolve) => {
+        resolveDone = resolve;
+      }),
+      cancel: vi.fn(),
+      subscribeStage: vi.fn((listener: (stage: "connecting" | "syncing") => void) => {
+        listener("connecting");
+        return () => {};
+      }),
+    };
+    const unlock = vi.fn(async () => sampleKey);
+    onUnlock.mockImplementation(() => handoff);
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "加密口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "解锁").click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(onUnlock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_500);
+    });
+    expect(host.textContent).not.toContain("这次连接没有及时完成");
+    expect(handoff.cancel).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveDone({ kind: "ready" });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(handoff.cancel).not.toHaveBeenCalled();
+    expect(inputByLabel(host, "加密口令").disabled).toBe(false);
+    expect(host.textContent).not.toContain("重新尝试");
+  });
+
   it("bounds a handoff that never answers and restores the password form", async () => {
     vi.useFakeTimers();
     act(() => root.unmount());
@@ -467,7 +513,7 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(inputByLabel(host, "设置口令").disabled).toBe(true);
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(9_999);
+      await vi.advanceTimersByTimeAsync(19_999);
     });
     expect(host.textContent).not.toContain("这次连接没有及时完成");
     await act(async () => {

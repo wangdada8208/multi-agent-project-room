@@ -49,7 +49,7 @@ const RESET_CONFIRMATION_WORD = "重设";
 
 const LOCAL_UNLOCK_TIMEOUT_MS = 3_000;
 const HANDOFF_RECOVERY_HINT_MS = 8_000;
-const HANDOFF_TIMEOUT_MS = 10_000;
+const HANDOFF_TIMEOUT_MS = 20_000;
 const LOCAL_UNLOCK_TIMEOUT_MESSAGE = "这台浏览器处理口令超时。已保存的加密内容还在。请重新尝试，或取消并返回锁屏。";
 const HANDOFF_TIMEOUT_MESSAGE = "这次连接没有及时完成。你的口令和已加密的草稿还在。可以重新尝试，或取消并返回锁屏。";
 const HANDOFF_FAILURE_MESSAGE = "这次连接没有完成。你的口令和已加密的草稿还在。可以重新尝试，或取消并返回锁屏。";
