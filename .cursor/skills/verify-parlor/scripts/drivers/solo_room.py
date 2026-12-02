@@ -62,15 +62,16 @@ def body_has(text):
 def complete_unlock_after_submit():
     first_outcome = wait(lambda: (
         "ready" if body_has("端到端加密对话已就绪") else
-        "recoverable" if body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "recoverable" if body_has("重试开启") or body_has("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
         "failed" if body_has("端到端加密开启失败") or body_has("加密连接中断") else
         False
     ), "encryption first outcome", 75)
     used_recovery = False
     if first_outcome == "recoverable":
-        click_button("重新尝试")
+        recovery_label = "重试开启" if body_has("重试开启") else "重试连接" if body_has("重试连接") else "重新尝试"
+        click_button(recovery_label)
         used_recovery = True
-        emit("encryption-recovery", "the XMTP handoff exposed the designed timeout recovery; the driver clicked 重新尝试 exactly once")
+        emit("encryption-recovery", "the XMTP handoff exposed the designed timeout recovery; the driver clicked the visible recovery action exactly once", action=recovery_label)
     elif first_outcome != "ready":
         raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
