@@ -1253,7 +1253,7 @@ test("helper server：/api/seats/:id/mode 校验来源与模式，持久化并�
       });
       assert.equal((await exchange(signedModeProof(instance, "seat-2"))).status, 403);
       assert.equal((await exchange(signedModeProof(instance, "seat-1", Math.floor(Date.now() / 1000) - 1))).status, 403);
-      const proof = signedModeProof(instance, "seat-1");
+      const proof = signedModeProof(instance, "seat-1", Math.floor(Date.now() / 1000) + 35);
       const session = await exchange(proof);
       assert.equal(session.status, 200);
       assert.equal(session.headers["cache-control"], "no-store");

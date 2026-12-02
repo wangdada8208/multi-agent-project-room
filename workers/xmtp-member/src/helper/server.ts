@@ -263,6 +263,7 @@ function classifySeatWrite(body: unknown): RequestClass {
 }
 
 const SESSION_TTL_SECONDS = 30;
+const SESSION_CLOCK_SKEW_SECONDS = 10;
 const randomCapability = () => randomBytes(32).toString("base64url");
 
 function matchesCapability(expected: string, presented?: string): boolean {
@@ -285,7 +286,8 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
     createHmac("sha256", modeKey).update(`${helperId}:${seatId}:${expiresAt}`).digest("hex");
   const validExpiry = (expiresAt: number) => {
     const now = Math.floor(Date.now() / 1000);
-    return Number.isSafeInteger(expiresAt) && expiresAt > now && expiresAt <= now + SESSION_TTL_SECONDS;
+    return Number.isSafeInteger(expiresAt) && expiresAt > now &&
+      expiresAt <= now + SESSION_TTL_SECONDS + SESSION_CLOCK_SKEW_SECONDS;
   };
   let cachedDiscover: { expiresAtMs: number; report: AssistantDiscoveryReport } | null = null;
   let discoverInFlight: Promise<AssistantDiscoveryReport> | null = null;
