@@ -95,7 +95,7 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r backend/requirements.txt
+          pip install -r backend/requirements-test.txt
 
       - name: Check generated Hub response contracts
         run: python scripts/generate_hub_contracts.py --check
@@ -133,7 +133,7 @@ jobs:
         run: |
           python -m alembic heads | tee /tmp/alembic-heads.txt
           test "$(grep -c '(head)' /tmp/alembic-heads.txt)" = "1"
-          grep -q 'm30c20261120' /tmp/alembic-heads.txt
+          grep -q 'n40c20261202' /tmp/alembic-heads.txt
 
       - name: Alembic upgrade head (fresh database)
         run: python -m alembic upgrade head
@@ -142,7 +142,7 @@ jobs:
         run: |
           python -m alembic downgrade g70c20261012
           python -m alembic upgrade head
-          python -m alembic current | grep 'm30c20261120'
+          python -m alembic current | grep 'n40c20261202'
 
       - name: Stage an isolated PostgreSQL 17 binary tree
         run: |

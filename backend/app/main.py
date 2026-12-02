@@ -148,6 +148,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         item = dict(error)
         item.pop("input", None)
         item.pop("ctx", None)
+        if item.get("type") == "union_tag_invalid":
+            # Pydantic embeds the submitted discriminator in this message.
+            # Keep the machine-readable type/location but never the raw value.
+            item["msg"] = "Invalid discriminator value"
         if item.get("type") == "extra_forbidden":
             loc = item.get("loc")
             if isinstance(loc, (list, tuple)) and loc:

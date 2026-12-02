@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import get_room_permission, require_role
@@ -502,6 +502,16 @@ class XmtpBindingRequest(BaseModel):
     xmtp_group_id: str = Field(min_length=1, max_length=128)
 
 
+def _xmtp_binding_conflict() -> HTTPException:
+    return HTTPException(
+        status_code=409,
+        detail={
+            "code": "xmtp_binding_conflict",
+            "message": "Room is already bound to another group",
+        },
+    )
+
+
 @router.post("/{room_id}/xmtp-binding")
 async def bind_xmtp_group(
     room_id: str,
@@ -513,19 +523,47 @@ async def bind_xmtp_group(
     await require_role(room_id, current_user, db, min_role="owner")
 
     room = await db.get(Room, room_id)
-    if room is None:
+    if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     if room.transport != "xmtp":
         raise HTTPException(status_code=409, detail="Only xmtp rooms can be bound")
     if room.xmtp_group_id:
         if room.xmtp_group_id == payload.xmtp_group_id:
             return room.to_dict()
-        raise HTTPException(status_code=409, detail="Room is already bound to another group")
+        raise _xmtp_binding_conflict()
 
-    room.transport = "xmtp"
-    room.xmtp_group_id = payload.xmtp_group_id
-    db.add(room)
-    await db.commit()
-    await db.refresh(room)
-    return room.to_dict()
+    # The first binding is claimed in one database statement.  PostgreSQL's row
+    # lock makes a concurrent loser wait, then re-evaluate the IS NULL predicate
+    # after the winner commits; there is no Python read-then-write window.
+    result = await db.execute(
+        update(Room)
+        .where(
+            Room.id == room_id,
+            Room.transport == "xmtp",
+            Room.is_active == True,
+            Room.xmtp_group_id.is_(None),
+        )
+        .values(xmtp_group_id=payload.xmtp_group_id)
+        .execution_options(synchronize_session=False)
+    )
+    if result.rowcount == 1:
+        await db.commit()
+        refreshed = (await db.execute(
+            select(Room).where(Room.id == room_id).execution_options(populate_existing=True)
+        )).scalar_one()
+        return refreshed.to_dict()
+
+    # No row was changed.  End the now-empty transaction so the re-read is a
+    # fresh PostgreSQL snapshot, then classify idempotent retry versus conflict.
+    await db.rollback()
+    current = (await db.execute(
+        select(Room).where(Room.id == room_id).execution_options(populate_existing=True)
+    )).scalar_one_or_none()
+    if current is None or not current.is_active:
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+    if current.transport != "xmtp":
+        raise HTTPException(status_code=409, detail="Only xmtp rooms can be bound")
+    if current.xmtp_group_id == payload.xmtp_group_id:
+        return current.to_dict()
+    raise _xmtp_binding_conflict()
 

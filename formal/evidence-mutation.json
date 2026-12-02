@@ -94,6 +94,13 @@
       "found": true
     },
     {
+      "id": "m2.production.fail-closed",
+      "model": "rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "distributed production admission raises 503 before any process-local fallback reservation",
+      "found": true
+    },
+    {
       "id": "m2.workstate.server-timestamp",
       "model": "seat-work-state",
       "path": "backend/app/helper/work_state.py",
@@ -1235,18 +1242,17 @@
       "model": "rate-limiter-outage-fallback",
       "invariant": "two workers together admit at most five attempts across outage and recovery",
       "status": "counterexample",
-      "states_explored": 338,
-      "transitions_explored": 623,
+      "states_explored": 300,
+      "transitions_explored": 476,
       "max_depth": 7,
-      "shortest_counterexample": "1. Redis outage opens the circuit breaker  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=0/0, admitted=0\n2. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=1/0, admitted=1\n3. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=2/0, admitted=2\n4. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=3/0, admitted=3\n5. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=4/0, admitted=4\n6. worker1 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=5/0, admitted=5\n7. worker2 request is admitted by its private fallback bucket  →  redis=down, outageDone=True, shared=0, mirror=0/0, fallback=5/1, admitted=6\nviolation-state: redis=down, outageDone=True, shared=0, mirror=0/0, fallback=5/1, admitted=6",
+      "shortest_counterexample": "1. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=1, mirror=1/0, fallback=0/0, admitted=1\n2. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=2, mirror=2/0, fallback=0/0, admitted=2\n3. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=3, mirror=3/0, fallback=0/0, admitted=3\n4. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=4, mirror=4/0, fallback=0/0, admitted=4\n5. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=5, mirror=5/0, fallback=0/0, admitted=5\n6. worker1 request is reserved atomically in Redis  →  redis=up, outageDone=False, shared=6, mirror=6/0, fallback=0/0, admitted=6\nviolation-state: redis=up, outageDone=False, shared=6, mirror=6/0, fallback=0/0, admitted=6",
       "counterexample_actions": [
-        "Redis outage opens the circuit breaker",
-        "worker1 request is admitted by its private fallback bucket",
-        "worker1 request is admitted by its private fallback bucket",
-        "worker1 request is admitted by its private fallback bucket",
-        "worker1 request is admitted by its private fallback bucket",
-        "worker1 request is admitted by its private fallback bucket",
-        "worker2 request is admitted by its private fallback bucket"
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis",
+        "worker1 request is reserved atomically in Redis"
       ],
       "expected": "counterexample"
     },

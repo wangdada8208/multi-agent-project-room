@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 166 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
+`formal/source_anchors.py` checks 167 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
 
 ## Models and finite bounds
 
@@ -57,9 +57,9 @@ Both models were checked against `39dc89b`, which includes Wave 48C (`e1e23df`) 
 ## Current suite result
 
 - 61 checks total.
-- 59 invariants proved in the finite models.
-- 2 invariants have concrete counterexamples in the real-code-shaped models.
-- 166/166 source anchors present.
+- 60 invariants proved in the finite models.
+- 1 invariant has a concrete counterexample in the real-code-shaped models.
+- 167/167 source anchors present.
 - Mutation mode produces 65 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.

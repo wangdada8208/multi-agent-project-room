@@ -12,7 +12,7 @@ vi.mock("../lib/api", () => ({
   apiFetch: mocks.apiFetch,
 }));
 
-type Track = (eventType: string, roomId?: string, metadata?: Record<string, unknown>) => Promise<void>;
+type Track = ReturnType<typeof useAnalytics>["track"];
 
 function mountTrack() {
   let track!: Track;
@@ -71,8 +71,8 @@ describe("useAnalytics", () => {
       await act(async () => {
         await Promise.all([
           track()("room_enter", "room-different"),
-          track()("message_send", "room-different"),
-          track()("room_enter", "room-different", { source: "keyboard" }),
+          track()("message_send", "room-different", { sender_type: "human" }),
+          track()("message_send", "room-different", { sender_type: "agent" }),
         ]);
       });
 

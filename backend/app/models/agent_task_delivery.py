@@ -1,13 +1,16 @@
 """Delivery metadata only. A task ID always references an actual A2ATask."""
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import String, Integer, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import String, Integer, DateTime, ForeignKey, UniqueConstraint, Index
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 
 class AgentTaskDelivery(Base):
     __tablename__ = "agent_task_deliveries"
-    __table_args__ = (UniqueConstraint("task_id", name="uq_agent_delivery_task"),)
+    __table_args__ = (
+        UniqueConstraint("task_id", name="uq_agent_delivery_task"),
+        Index("ix_agent_task_deliveries_agent_delivery", "agent_user_id", "delivery_id"),
+    )
     delivery_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     task_id: Mapped[str] = mapped_column(String(36), ForeignKey("a2a_tasks.id", ondelete="CASCADE"), nullable=False)
     message_id: Mapped[str] = mapped_column(String(36), nullable=False)
