@@ -1112,7 +1112,7 @@ async def list_redemptions(
         select(RoomInviteRedemption)
         .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
         .where(RoomInvite.room_id == room_id)
-        .order_by(RoomInviteRedemption.created_at.desc())
+        .order_by(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id)
     )
     if status:
         stmt = stmt.where(RoomInviteRedemption.status == status)

@@ -498,7 +498,7 @@ class TaskService:
         stmt = (
             select(A2ATask)
             .where(A2ATask.room_id == room_id)
-            .order_by(A2ATask.created_at.desc())
+            .order_by(A2ATask.created_at.desc(), A2ATask.id)
         )
         if status:
             stmt = stmt.where(A2ATask.status == status)

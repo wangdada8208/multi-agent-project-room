@@ -62,6 +62,7 @@ async def list_permissions(
         select(RoomPermission, User)
         .join(User, RoomPermission.user_id == User.id)
         .where(RoomPermission.room_id == room_id)
+        .order_by(RoomPermission.created_at, RoomPermission.user_id)
     )
     result = await db.execute(stmt)
     members = []
