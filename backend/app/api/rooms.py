@@ -271,22 +271,18 @@ async def update_room_settings(
     """
     await require_role(room_id, current_user, db, min_role="owner")
 
-    validate_room_settings_payload(payload.settings)
-
-    result = await db.execute(
-        update(Room)
-        .where(Room.id == room_id, Room.is_active.is_(True))
-        .values(settings_json=payload.settings, settings_version=Room.settings_version + 1)
-        .returning(Room.settings_version)
-    )
-    version = result.scalar_one_or_none()
-    if version is None:
+    room = await db.get(Room, room_id, populate_existing=True, with_for_update=True)
+    if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+
+    validate_room_settings_payload(payload.settings)
+    room.settings_json = payload.settings
+    room.settings_version += 1
     await db.commit()
     return {
-        "room_id": room_id,
-        "settings_version": version,
-        "settings_json": payload.settings,
+        "room_id": room.id,
+        "settings_version": room.settings_version,
+        "settings_json": room.settings_json,
     }
 
 

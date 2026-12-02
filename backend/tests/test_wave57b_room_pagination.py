@@ -1,3 +1,4 @@
+import asyncio
 from datetime import datetime, timezone
 
 import pytest
@@ -41,3 +42,20 @@ async def test_room_pages_keep_tied_timestamps_and_skip_inaccessible_rooms(clien
 
         invalid = await client.get(url, params={"cursor": "broken!"}, headers=auth_headers)
         assert invalid.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_concurrent_settings_edits_use_distinct_versions(client, db, auth_headers):
+    if db.bind.dialect.name != "postgresql":
+        pytest.skip("requires PostgreSQL row locks")
+    created = await client.post("/api/v1/rooms", headers=auth_headers, json={"name": "wave57b-settings"})
+    assert created.status_code == 200, created.text
+    room_id = created.json()["room"]["id"]
+    responses = await asyncio.gather(*[
+        client.patch(f"/api/v1/rooms/{room_id}/settings", headers=auth_headers,
+                     json={"settings": {"template_key": template_key}})
+        for template_key in ("first", "second")
+    ])
+
+    assert all(response.status_code == 200 for response in responses)
+    assert sorted(response.json()["settings_version"] for response in responses) == [1, 2]
