@@ -144,7 +144,7 @@
 
 .wb-discovered__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   min-width: 0;
 }
@@ -255,6 +255,12 @@
   }
   .wb-discovered__head {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 390px) {
+  .wb-discovered__head > .wb-rescan-computer {
+    width: 100%;
   }
 }
 

@@ -85,6 +85,8 @@
   line-height: var(--lh-sm);
   font-weight: var(--fw-semibold);
   overflow-wrap: anywhere;
+  text-wrap: balance;
+  word-break: keep-all;
 }
 
 .agent-prompt-setup__client--active strong {

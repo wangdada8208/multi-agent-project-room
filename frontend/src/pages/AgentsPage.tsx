@@ -6,7 +6,7 @@ import { AgentPromptSetupPicker, type AgentPromptClientId } from "../components/
 import { CloudAgentSection } from "../components/agents/CloudAgentSection";
 import { DetectedAssistantsCard } from "../components/agents/DetectedAssistantsCard";
 import { LocalAgentSectionView } from "../components/agents/LocalAgentSection";
-import { LocalAssistantDiscoveryScope } from "../components/agents/LocalAssistantDiscoveryScope";
+import { LocalAssistantDiscoveryNotice, LocalAssistantDiscoveryScope, RescanComputerButton } from "../components/agents/LocalAssistantDiscoveryScope";
 import { installedLocalAssistants, promptClientForLocalAssistant } from "../components/agents/localAssistantDiscovery";
 import { useLocalAssistantDiscovery } from "../components/agents/useLocalAssistantDiscovery";
 import { PairedDevices } from "../components/agents/PairedDevices";
@@ -46,7 +46,8 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
   const hubOrigin = new URL(apiUrl(""), window.location.href).origin;
   const local = useLocalAgents({ roomId: target.roomId, hubOrigin });
   const probe = local.probe;
-  const paired = !phone && local.isHelperReadyAndPaired;
+  const paired = local.isHelperReadyAndPaired;
+  const showLocalSetup = !phone || paired;
   const targetRoomName = target.rooms.find(({ id }) => id === target.roomId)?.name;
   const embeddedDetection = probe?.state === "running" && Object.prototype.hasOwnProperty.call(probe.hello, "detected_assistants");
   const embeddedDetectedItems = embeddedDetection && probe?.state === "running"
@@ -55,22 +56,17 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
   const detectedQuery = useQuery({
     queryKey: ["helper", "detected-assistants"],
     queryFn: () => listDetectedAssistants(),
-    enabled: !phone && probe?.state === "running" && !embeddedDetection,
+    enabled: showLocalSetup && probe?.state === "running" && !embeddedDetection,
     staleTime: 30_000,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
     retry: false,
   });
-  const detectedItems = phone || probe?.state !== "running"
+  const detectedItems = !showLocalSetup || probe?.state !== "running"
     ? []
     : embeddedDetection ? embeddedDetectedItems : detectedQuery.data ?? [];
-  const directJoinHelperState = phone
-    ? "offline" as const
-    : !probe
-      ? "checking" as const
-      : probe.state !== "running"
-        ? "offline" as const
-        : paired ? "paired" as const : "unpaired" as const;
+  const directJoinHelperState = !probe ? "checking" : probe.state !== "running" ? "offline" : paired ? "paired" : "unpaired";
+  const showUnifiedDiscovery = paired && detectedItems.length > 0;
   const discovery = useLocalAssistantDiscovery();
   const [presetPicked, setPresetPicked] = useState(false);
   const [discoveredDefaultClient, setDiscoveredDefaultClient] = useState<AgentPromptClientId | null>(null);
@@ -139,6 +135,12 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
     local.startJoin(key);
   }
 
+  const rescanButton = <RescanComputerButton
+    checking={discovery.checking}
+    freshScanning={discovery.freshScanning}
+    onRefresh={rescanThisComputer}
+  />;
+
   return <AppShell>
     <div className="wb-agents-page">
       <header className="wb-agents-head">
@@ -149,27 +151,29 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
         <TargetRoomPicker target={target} />
       </header>
       <CreateTargetRoom target={target} />
-      {!phone && <DetectedAssistantsCard
+      {showLocalSetup && <DetectedAssistantsCard
         items={detectedItems}
         roomSelected={Boolean(target.roomId)}
         joiningKey={local.joiningKey}
         seatedKeys={local.activeSeatKeysInSelectedRoom}
-        helperPaired={local.isHelperReadyAndPaired}
         helperState={directJoinHelperState}
         roomState={target.selection.kind}
         detectionLoading={probe?.state === "running" && !embeddedDetection && detectedQuery.isPending}
         pendingUnlock={Boolean(local.pendingJoin)}
-        scanning={discovery.freshScanning || detectedQuery.isRefetching}
+        scanning={!showUnifiedDiscovery && (discovery.freshScanning || detectedQuery.isRefetching)}
+        rescanButton={showUnifiedDiscovery ? rescanButton : undefined}
         onOpenLocalSetup={openLocalSetup}
         onJoin={joinDetectedAssistant}
       />}
-      <LocalAssistantDiscoveryScope
+      {!showUnifiedDiscovery && <LocalAssistantDiscoveryNotice
         report={discovery.report}
-        checking={discovery.checking}
         freshScanning={discovery.freshScanning}
         checked={discovery.checked}
         manualUnavailable={discovery.manualUnavailable}
-        onRefresh={rescanThisComputer}
+        rescanButton={rescanButton}
+      />}
+      <LocalAssistantDiscoveryScope
+        report={discovery.report}
         onPresetPick={() => setPresetPicked(true)}
       >
         <AgentPromptSetupPicker key={`${phone ? "phone" : "desktop"}:${promptDefaultClient}`} compact mobile={phone}
@@ -184,7 +188,7 @@ function AgentsPageContent({ pairing }: { pairing: ReturnType<typeof usePairingC
         <CloudAgentSection selected={preset?.mode === "cloud-agent" ? preset : undefined} onSelect={(selected) => setParam("agent", selected?.id)}
           roomId={target.roomId} roomName={targetRoomName}
           roomsLoaded={target.roomsLoaded} hubOrigin={hubOrigin} />
-        {!phone && <>
+        {showLocalSetup && <>
           <LocalAgentSectionView local={local} roomId={target.roomId} hubOrigin={hubOrigin} onManage={() => setManaging(true)} />
           {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><PairedDevices /></Drawer>}
         </>}

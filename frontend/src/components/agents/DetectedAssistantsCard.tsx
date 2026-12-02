@@ -1,4 +1,5 @@
 import { ArrowRight, Laptop } from "lucide-react";
+import type { ReactNode } from "react";
 import type { DetectedAssistant } from "../../lib/detectedAssistants";
 import { NamedBrandIcon } from "../ui/BrandIcon";
 import { Button } from "../ui/Button";
@@ -24,6 +25,7 @@ export function DetectedAssistantsCard({
   detectionLoading = false,
   pendingUnlock = false,
   scanning = false,
+  rescanButton,
   onOpenLocalSetup,
   onJoin,
 }: {
@@ -37,6 +39,7 @@ export function DetectedAssistantsCard({
   detectionLoading?: boolean;
   pendingUnlock?: boolean;
   scanning?: boolean;
+  rescanButton?: ReactNode;
   onOpenLocalSetup?: () => void;
   onJoin: (key: string) => void;
 }) {
@@ -99,6 +102,7 @@ export function DetectedAssistantsCard({
             {pendingUnlock ? "去设置房间锁" : "查看配对方法"}
           </Button>
         )}
+        {rescanButton}
       </div>
       {items.length > 0 && <div className="wb-discovered__list">
         {items.map((item) => {
