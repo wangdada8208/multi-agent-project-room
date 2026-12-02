@@ -457,6 +457,7 @@ return {
     js("document.querySelector('button[aria-label=\"关闭现在概览\"]')?.click()")
     wait(lambda: not js("Boolean(document.querySelector('.wb-inspector--peek'))"), "level-1 inspector closed", 10)
     goto_url(web + f"/rooms/{room_id}?panel=members")
+    wait_room_ready()
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector__tabs'))"), "members inspector restored for quick-start proof", 20)
 
     wait(lambda: js("Boolean(document.querySelector('.wb-assistant-start'))"), "assistant quick-start section", 25)
