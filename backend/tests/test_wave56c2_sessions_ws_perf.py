@@ -1,6 +1,7 @@
 """Wave 56C-2 regression gates for bounded fanout and single-use credentials."""
 import uuid
 from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import Engine, event
@@ -10,6 +11,8 @@ from app.chat import delivery_service as ds
 from app.core.security import create_access_token
 from app.helper.models import AgentSeat
 from app.models.room import Room
+from app.models.room_invite import RoomInvite
+from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.ws.connection_manager import ConnectionManager
@@ -103,6 +106,27 @@ async def test_home_summary_room_page_is_bounded(client, db):
             room_id=seat_room.id, agent_user_id=agent.id, agent_key=f"key-{index}",
             kind="cloud-agent", xmtp_address=f"0x{index:040x}", source="invite",
         ))
+    invite = RoomInvite(
+        token=f"cap-{uuid.uuid4().hex[:24]}",
+        room_id=seat_room.id,
+        created_by=owner.id,
+        proposed_scopes=[],
+        expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
+        max_uses=30,
+        use_count=0,
+        requires_approval=True,
+        role="member",
+    )
+    db.add(invite)
+    for index in range(25):
+        db.add(RoomInviteRedemption(
+            id=str(uuid.uuid4()),
+            token=invite.token,
+            kind="human",
+            status="pending",
+            redeemer_address=f"0x{index + 1:040x}",
+            expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
+        ))
     await db.commit()
     response = await client.get(
         "/api/v1/home-summary",
@@ -115,3 +139,5 @@ async def test_home_summary_room_page_is_bounded(client, db):
     assert len(summary["seats"]) == 20
     assert summary["seat_count"] == 25
     assert summary["total_seat_count"] == 25
+    assert len(summary["pending_redemptions"]) == 20
+    assert summary["pending_redemption_count"] == 25

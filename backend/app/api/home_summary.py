@@ -387,6 +387,7 @@ async def home_summary(
     redemptions_by_room: dict[str, list[HomePendingRedemption]] = {
         room_id: [] for room_id in room_ids
     }
+    redemption_totals_by_room = {room_id: 0 for room_id in room_ids}
     if owned_room_ids:
         ranked_redemptions = select(
             RoomInviteRedemption,
@@ -397,6 +398,9 @@ async def home_summary(
                 partition_by=RoomInvite.room_id,
                 order_by=(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id),
             ).label("room_rank"),
+            func.count(RoomInviteRedemption.id).over(
+                partition_by=RoomInvite.room_id
+            ).label("room_total"),
         ).join(
             RoomInvite, RoomInviteRedemption.token == RoomInvite.token
         ).outerjoin(
@@ -412,9 +416,11 @@ async def home_summary(
                 ranked_redemptions.c.display_name,
                 ranked_redemptions.c.username,
                 ranked_redemptions.c.invite_room_id,
+                ranked_redemptions.c.room_total,
             ).where(ranked_redemptions.c.room_rank <= _HOME_REDEMPTIONS_PER_ROOM_LIMIT)
         )).all()
-        for redemption, display_name, username, invite_room_id in redemption_rows:
+        for redemption, display_name, username, invite_room_id, room_total in redemption_rows:
+            redemption_totals_by_room[invite_room_id] = int(room_total or 0)
             item = redemption.to_dict()
             item.pop("token", None)
             item["redeemer_display_name"] = display_name
@@ -450,7 +456,7 @@ async def home_summary(
             paused_seat_count=totals["paused_live"],
             work_state_summary=work_summary,
             work_states=work_states,
-            pending_redemption_count=len(pending_redemptions),
+            pending_redemption_count=redemption_totals_by_room.get(room.id, 0),
             pending_redemptions=pending_redemptions,
             activity_summary=HomeActivitySummary(
                 room_id=room.id,
