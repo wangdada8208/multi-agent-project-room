@@ -61,3 +61,44 @@ test("long wait wakes on an appended message and acknowledges once", async (t) =
   signal.abort();
   await assert.rejects(cancelled, /wait_cancelled/);
 });
+
+test("legacy whole-json inbox migrates to v2 without losing messages, cursors, or dedupe", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-inbox-migrate-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "inbox.json");
+  const { writeFile, chmod } = await import("node:fs/promises");
+  const legacy = {
+    entries: [
+      { id: "a", handled: true, message: message("a") },
+      { id: "b", handled: false, message: message("b") },
+    ],
+    acknowledged: 1,
+    delivered: 1,
+  };
+  await writeFile(file, JSON.stringify(legacy), { mode: 0o600 });
+  await chmod(file, 0o600);
+  let inbox = await RoomInbox.open(file);
+  assert.equal(inbox.status.unread, 1);
+  assert.equal(await inbox.claim("a", message("a")), false, "legacy handled ID remains fenced");
+  inbox = await RoomInbox.open(file);
+  const out = await inbox.read({ cursor: 0, peek: true });
+  assert.deepEqual(out.messages.map((item) => item.id), ["a", "b"]);
+  assert.equal((await stat(file)).mode & 0o777, 0o600);
+  const parsed = JSON.parse(await (await import("node:fs/promises")).readFile(file, "utf8"));
+  assert.equal(parsed.version, 2);
+});
+
+test("append segments compact atomically, replay is idempotent, and retention is bounded", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-inbox-compact-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "inbox.json");
+  let inbox = await RoomInbox.open(file, { retentionMessages: 4, dedupeLimit: 6, compactionSegments: 3 });
+  for (let index = 0; index < 8; index += 1) await inbox.claim(`m-${index}`, message(`m-${index}`));
+  inbox = await RoomInbox.open(file, { retentionMessages: 4, dedupeLimit: 6, compactionSegments: 3 });
+  assert.equal(inbox.summary().length, 4, "message bodies are bounded");
+  assert.equal(inbox.status.unread, 4);
+  assert.equal(await inbox.claim("m-7", message("m-7")), false, "recent duplicate stays fenced after replay");
+  const first = await inbox.read({ cursor: 4, peek: true });
+  assert.deepEqual(first.messages.map((item) => item.id), ["m-4", "m-5", "m-6", "m-7"]);
+  await assert.rejects(inbox.read({ cursor: 0, peek: true }), /invalid_cursor/);
+});

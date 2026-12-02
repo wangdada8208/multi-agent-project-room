@@ -14,6 +14,9 @@ import type { WorkstreamEventInput } from "../workstreamHeartbeat.ts";
 import type { HelperConfig, LocalAgent, SeatRecord, SeatStatus, SeatView } from "./types.ts";
 import type { WorkStateReporter } from "./workStateReporter.ts";
 import type { WorkstreamHeartbeatReporter } from "./workstreamHeartbeatReporter.ts";
+import { appendDiagnosticEvent } from "../diagnostics.ts";
+import { redactSensitiveText } from "../diagnostics.ts";
+import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode, type StructuredErrorInfo } from "../structuredError.ts";
 
 export const SEAT_PORT_BASE = 8791;
 
@@ -139,6 +142,7 @@ export function seatEnv(
   env.XMTP_DB_ENCRYPTION_KEY = seat.xmtpDbEncryptionKey;
   env.XMTP_DB_DIRECTORY = paths.dbDir;
   env.XMTP_LOOP_STATE_PATH = paths.statePath;
+  env.MAPR_DIAGNOSTIC_LOG = path.join(path.dirname(paths.statePath), "diagnostics.jsonl");
   env.XMTP_ALLOWED_SENDERS = seat.allowedSenders.join(",");
   // 决定 D3：同一加密群里的成员都算允许的发送者；群外私信仍按白名单。
   env.XMTP_ALLOW_GROUP_MEMBERS = "1";
@@ -240,7 +244,7 @@ const MAX_FAILURES = 5;
 const MARK_RUNNING_MS = 5_000;
 /** SIGTERM 之后等这么久仍不死就补 SIGKILL。 */
 const SIGKILL_GRACE_MS = 5_000;
-/** lastError 最多保留 stderr 尾部这么多字符，防止刷屏。 */
+/** stderr 滚动尾部只用于本地崩溃分类，保留有界长度；它不进入浏览器可见状态。 */
 const STDERR_TAIL = 400;
 /** 透传子进程日志时保留的滚动缓冲，供 lastError 使用。 */
 const PIPE_TAIL_BYTES = 4096;
@@ -328,8 +332,6 @@ export async function xmtpDbDirectory(baseDir: string, xmtpEnv: string): Promise
 }
 
 const MISSING_IDENTITY_UPDATE_RE = /missing identity update/i;
-const MISSING_IDENTITY_UPDATE_GUIDANCE =
-  "本地加密状态损坏，重试无法修复。请移除这个席位后重新加入；移除只会清理本机副本，不会删除房间。";
 
 /** 读取席位成员进程落盘的护栏计数。文件不存在、半写或损坏都不影响席位列表可用性。 */
 export async function readSeatLoopGuard(rootDir: string, seatId: string): Promise<LoopGuardStatus> {
@@ -345,7 +347,7 @@ export async function readSeatLoopGuard(rootDir: string, seatId: string): Promis
 interface ProcState {
   child: ChildProcess | null;
   status: SeatStatus;
-  lastError: string | null;
+  lastError: StructuredErrorInfo | null;
   failures: number;
   /** 主动停止中：退出属于预期，不触发重启。 */
   stopping: boolean;
@@ -390,10 +392,11 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     return state;
   };
 
-  const fail = (state: ProcState, reason: string): Error => {
+  const fail = (state: ProcState, errorCode: StructuredErrorCode): Error => {
+    const info = structuredErrorInfo(errorCode);
     state.status = "crashed";
-    state.lastError = reason;
-    return new Error(reason);
+    state.lastError = info;
+    return new StructuredOperationError(info);
   };
 
   const reportWorkState = (seat: SeatRecord, state: SeatWorkState, event?: WorkstreamEventInput): void => {
@@ -470,24 +473,24 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     state.failures = uptime >= STABLE_RUN_MS ? 1 : state.failures + 1;
     state.status = "crashed";
     const tail = errTail.trim().slice(-STDERR_TAIL);
-    state.lastError = `member exited (${why})${tail ? `: ${tail}` : ""}`;
+    const exitMatch = /^exit code (\d+)$/.exec(why);
+    const exitCode = exitMatch ? Number.parseInt(exitMatch[1], 10) : null;
     if (MISSING_IDENTITY_UPDATE_RE.test(tail)) {
       // libxmtp 把 Missing identity update 定义为不可重试。继续按退避重启只会
       // 反复吐同一句英文；直接停在 crashed，并给主人一条能执行的中文修复路径。
-      state.lastError = MISSING_IDENTITY_UPDATE_GUIDANCE;
+      state.lastError = structuredErrorInfo("identity_store_corrupt", { exitCode });
       return;
     }
-    if (state.failures >= MAX_FAILURES) {
-      state.lastError += `; gave up after ${MAX_FAILURES} consecutive failures`;
-      return;
-    }
+    const exhausted = state.failures >= MAX_FAILURES;
+    state.lastError = structuredErrorInfo(exhausted ? "member_restarts_exhausted" : "member_exited", { exitCode });
+    if (exhausted) return;
     const delay = delayFor(state.failures);
     state.restartTimer = setTimeout(() => {
       state.restartTimer = null;
       if (state.stopping) return;
       spawnMember(seatId, state, state.generation).catch((err) => {
         state.status = "crashed";
-        state.lastError = `restart failed: ${messageOf(err)}`;
+        state.lastError = structuredErrorInfo("member_restart_failed");
         reportSeatIdWorkState(seatId, "blocked");
       });
     }, delay);
@@ -496,20 +499,20 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
 
   const spawnMember = async (seatId: string, state: ProcState, generation: number): Promise<void> => {
     const seat = await deps.store.get(seatId);
-    if (!seat) throw fail(state, `seat record ${seatId} missing`);
+    if (!seat) throw fail(state, "seat_record_missing");
     const agent = (await deps.agents()).find((a) => a.key === seat.agentKey);
-    if (!agent) throw fail(state, `agent ${seat.agentKey} no longer available`);
+    if (!agent) throw fail(state, "agent_unavailable");
     let engine: EngineConfig;
     try {
       engine = await deps.engineFor(agent, seat);
-    } catch (err) {
-      throw fail(state, messageOf(err));
+    } catch {
+      throw fail(state, "engine_config_invalid");
     }
     let helper: HelperConfig;
     try {
       helper = deps.helper();
     } catch {
-      throw fail(state, "helper not paired");
+      throw fail(state, "helper_not_paired");
     }
     const paths = seatPaths(seatId);
     const dbDir = await xmtpDbDirectory(paths.dbDir, deps.xmtpEnv);
@@ -539,14 +542,32 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       }
     });
 
-    // 成员进程的日志不含房间正文与密钥，原样透传到 helper 终端便于排查；
-    // 同时留一份 stderr 滚动尾部，崩溃时写进 lastError。
+    // 成员进程输出先脱敏再透传；原始第三方 stdout/stderr 不进入 helper 状态。
+    // 排障细节只写入席位私有 0600 诊断日志。
     let errTail = "";
+    const diagnosticFile = env.MAPR_DIAGNOSTIC_LOG;
+    const appendOutputDiagnostic = (stream: "stdout" | "stderr", text: string): void => {
+      if (!diagnosticFile) return;
+      void appendDiagnosticEvent(diagnosticFile, {
+        source: "seat-supervisor",
+        event: "member_output",
+        occurredAt: new Date().toISOString(),
+        seatId,
+        stream,
+        outputTail: text,
+      }, env).catch(() => {});
+    };
     child.stderr?.on("data", (chunk: Buffer) => {
-      errTail = (errTail + chunk.toString("utf8")).slice(-PIPE_TAIL_BYTES);
-      process.stderr.write(chunk);
+      const text = redactSensitiveText(chunk.toString("utf8"), env);
+      errTail = (errTail + text).slice(-PIPE_TAIL_BYTES);
+      appendOutputDiagnostic("stderr", text);
+      process.stderr.write(text);
     });
-    child.stdout?.on("data", (chunk: Buffer) => process.stdout.write(chunk));
+    child.stdout?.on("data", (chunk: Buffer) => {
+      const text = redactSensitiveText(chunk.toString("utf8"), env);
+      appendOutputDiagnostic("stdout", text);
+      process.stdout.write(text);
+    });
 
     let settled = false;
     const finish = (why: string) => {
@@ -643,7 +664,8 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
           xmtpAddress: rec.xmtpAddress,
           consolePort: rec.consolePort,
           status: state?.status ?? "stopped",
-          lastError: state?.lastError ?? null,
+          lastError: state?.lastError?.message ?? null,
+          error: state?.lastError ?? null,
           pausedAt: rec.pausedAt ?? null,
           responseMode: rec.responseMode ?? deps.access?.mode ?? "active",
           loopGuardPaused: guard.loopGuardPaused,

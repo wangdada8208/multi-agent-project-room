@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { HelperHttpError } from "./helperHttpError.ts";
 import { HubError } from "./hubError.ts";
 import type { HelperServerDeps } from "./server.ts";
+import { structuredErrorInfo, type StructuredErrorInfo } from "../structuredError.ts";
 import type {
   CreateSeatRequest,
   SeatRecord,
@@ -18,7 +19,7 @@ function responseModeOf(deps: HelperServerDeps, rec: SeatRecord): SeatResponseMo
   return rec.responseMode ?? deps.defaultResponseMode ?? "active";
 }
 
-function viewOfRecord(deps: HelperServerDeps, rec: SeatRecord, status: SeatStatus, lastError: string | null): SeatView {
+function viewOfRecord(deps: HelperServerDeps, rec: SeatRecord, status: SeatStatus, error: StructuredErrorInfo | null): SeatView {
   return {
     seatId: rec.seatId,
     agentKey: rec.agentKey,
@@ -27,7 +28,8 @@ function viewOfRecord(deps: HelperServerDeps, rec: SeatRecord, status: SeatStatu
     xmtpAddress: rec.xmtpAddress,
     consolePort: rec.consolePort,
     status,
-    lastError,
+    lastError: error?.message ?? null,
+    error,
     pausedAt: rec.pausedAt ?? null,
     responseMode: responseModeOf(deps, rec),
     loopGuardPaused: false,
@@ -42,10 +44,6 @@ async function seatViewOf(deps: HelperServerDeps, seatId: string): Promise<SeatV
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   return viewOfRecord(deps, rec, "stopped", null);
-}
-
-function messageOf(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
 }
 
 /**
@@ -166,7 +164,8 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
     await deps.supervisor.start(grant.seat_id);
   } catch (err) {
     // 进程起不来不能假报成功：seat.json 保留（下次 start 可重试），状态如实记 crashed。
-    return viewOfRecord(deps, record, "crashed", `member process failed to start: ${messageOf(err)}`);
+    void err;
+    return viewOfRecord(deps, record, "crashed", structuredErrorInfo("member_spawn_failed"));
   }
   return await seatViewOf(deps, grant.seat_id);
 }

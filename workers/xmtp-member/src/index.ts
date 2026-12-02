@@ -56,7 +56,10 @@ import {
 import { loadHubRoomSettings, mergeHubHouseRules, type HubRoomSettings } from "./rulesEngine.ts";
 import { scoreboard } from "./scoreboard.ts";
 import { writeJsonSecure } from "./secureFile.ts";
-import { GroupMemberCache, isSenderAuthorized, parseAllowedSenders } from "./senderPolicy.ts";
+import { GroupMemberCache, parseAllowedSenders } from "./senderPolicy.ts";
+import { authorizeInboundSender, ingressSkipLog } from "./roomIngress.ts";
+import { BoundedIdentityCache } from "./identityCache.ts";
+import { syncRoomHistory, type HistoryConversationLike } from "./roomHistorySync.ts";
 import { TaskStore } from "./taskStore.ts";
 import { TriggerEngine, TriggerStore } from "./triggers.ts";
 import { startCloudSeatPolling } from "./helper/cloudSeat.ts";
@@ -191,6 +194,9 @@ export async function startMember(): Promise<void> {
       ? path.resolve("workers/xmtp-member/.state/loop.json")
       : path.resolve(".state/loop.json"));
   const stateDir = path.dirname(statePath);
+  if (!(process.env.MAPR_DIAGNOSTIC_LOG || "").trim()) {
+    process.env.MAPR_DIAGNOSTIC_LOG = path.join(stateDir, "diagnostics.jsonl");
+  }
   const ownerNotesPath = path.join(stateDir, "owner-notes.jsonl");
   const ledgerPath = path.join(stateDir, "ledger.jsonl");
   const policyPath = path.join(stateDir, "policy.json");
@@ -735,6 +741,10 @@ export async function startMember(): Promise<void> {
   expiryTimer.unref();
 
   const allowGroupMembers = process.env.XMTP_ALLOW_GROUP_MEMBERS === "1";
+  // 房间席位默认没有私聊交接通道。只有显式开关和独立白名单同时存在时才允许 DM。
+  const dmHandoffEnabled = process.env.XMTP_DM_HANDOFF === "1";
+  const dmHandoffSenders = parseAllowedSenders(process.env.XMTP_DM_HANDOFF_SENDERS);
+  const roomSeat = Boolean(config.hubRoomId || config.xmtpGroupId);
   // 本房其他席位的 XMTP 地址（连环护栏区分人/Agent 发言）。Hub 连不上时为空——
   // 全部发送者按人类处理，护栏不起作用，行为与旧版一致。
   const seatPeerAddresses = new Set<string>();
@@ -755,12 +765,46 @@ export async function startMember(): Promise<void> {
   });
   type TextContext = Parameters<Parameters<typeof agent.on<"text">>[1]>[0];
   const processText = async (ctx: TextContext, markdown: boolean) => {
-    if (cloudSeatPaused || stopping) return;
+    const isGroup = ctx.isGroup();
+    // SEC-P0-04：房间席位先按物理群绑定裁决入口。这里故意不读取正文；
+    // 非绑定会话在进入去重、工具、推理引擎或私聊策略之前就被丢弃。
+    const admissionProbe = {
+      seatAvailable: !(cloudSeatPaused || stopping),
+      roomSeat,
+      activeGroupId,
+      conversationId: ctx.conversation.id,
+      conversationActive: ctx.conversation.isActive,
+      isGroup,
+      dmHandoffEnabled,
+    };
     const sender = ((await ctx.getSenderAddress().catch(() => undefined)) || "").toLowerCase();
     if (sender && sender === selfAddress) return;
+    const admission = await authorizeInboundSender(
+      { ...admissionProbe, sender, conversationMembers: ctx.conversation.members?.bind(ctx.conversation) },
+      {
+        allowedSenders: config.allowedSenders,
+        dmHandoffSenders,
+        allowGroupMembers,
+        groupMembers,
+        revoked: revokedStore,
+      }
+    );
+    if (admission.kind === "drop") {
+      console.info(`[member] ${ingressSkipLog(admission.reason, isGroup)}`);
+      if (admission.reason === "sender_not_allowed" && access.mode === "active" && !markdown) {
+        await writeLedger(
+          buildLedgerEntry({
+            now: new Date(),
+            kind: "sender_dropped",
+            peer: sender || null,
+            reason: "sender_not_allowed",
+          })
+        );
+      }
+      return;
+    }
     const text = ctx.message.content;
-    const isRoom = Boolean(activeGroupId && ctx.conversation.id === activeGroupId &&
-      ctx.isGroup() && ctx.conversation.isActive);
+    const isRoom = admission.channel === "bound-group";
     const source = messageSource(sender, isRoom ? config.hubRoomId || ctx.conversation.id : ctx.conversation.id,
       ctx.message.sentAt);
     const plain = !text.startsWith(ENVELOPE_PREFIX);
@@ -775,34 +819,11 @@ export async function startMember(): Promise<void> {
     }).reason === "mentioned";
     // 安静旁听不主动接话；主人或同房成员明确点名时仍给一次回应。
     const active = (access.mode === "active" || (access.mode === "watch" && mentioned)) && !markdown;
-    const authorizedSender = await isSenderAuthorized(
-      {
-        sender,
-        isGroup: ctx.isGroup(),
-        conversation: ctx.conversation,
-      },
-      {
-        allowedSenders: config.allowedSenders,
-        allowGroupMembers,
-        groupMembers,
-        revoked: revokedStore,
-      }
-    );
-    const senderAllowed = active && authorizedSender;
-    if (active && !senderAllowed) {
-      await writeLedger(
-        buildLedgerEntry({
-          now: new Date(),
-          kind: "sender_dropped",
-          peer: sender || null,
-          reason: "sender_not_allowed",
-        })
-      );
-    }
+    const senderAllowed = active;
     if (cloudSeatPaused || stopping || (!senderAllowed && !message)) return;
     await routeLiveMessage({
       inbox: roomInbox, id: ctx.message.id, message, mode: senderAllowed ? "active" : "watch",
-      observe: isRoom && plain && access.mode === "watch" && authorizedSender && !senderAllowed ? async () => {
+      observe: isRoom && plain && access.mode === "watch" && !senderAllowed ? async () => {
         // 旁听席位即使不回应，也要继续观察房间节奏。这里在去重成功后运行，
         // 重启回放旧消息不会重复计数；被点名消息走 dispatchText，也不会双重计数。
         loopState = ingest(loopState, text, {
@@ -956,6 +977,7 @@ export async function startMember(): Promise<void> {
     };
   };
   let syncing = false;
+  const senderIdentities = new BoundedIdentityCache(512);
   const restoreInbox = async () => {
     if (syncing || stopping || cloudSeatPaused) return;
     syncing = true;
@@ -964,21 +986,20 @@ export async function startMember(): Promise<void> {
       const room = await joinedRoom();
       if (!room) return;
       await room.conversation.sync();
-      const messages = (await room.conversation.messages()).reverse();
-      const senders = new Map<string, string>();
-      const restored: RoomMessage[] = [];
-      for (const item of messages) {
-        if (item.senderInboxId === agent.client.inboxId ||
-            typeof item.content !== "string" || item.content.startsWith(ENVELOPE_PREFIX)) continue;
-        if (!senders.has(item.senderInboxId)) {
-          const [state] = await agent.client.preferences.getInboxStates([item.senderInboxId]).catch(() => []);
-          senders.set(item.senderInboxId, state?.identifiers[0]?.identifier.toLowerCase() || "");
-        }
-        const sender = senders.get(item.senderInboxId) || "";
-        restored.push({ id: item.id, text: item.content, source: messageSource(sender, room.id, item.sentAt),
-          verifiedOwner: ownerAddress });
+      if (!stopping && !cloudSeatPaused) {
+        await syncRoomHistory({
+          conversation: room.conversation as unknown as HistoryConversationLike,
+          selfInboxId: agent.client.inboxId,
+          inbox: roomInbox,
+          sourceFor: (sender, item) => messageSource(sender, room.id, item.sentAt),
+          verifiedOwner: ownerAddress,
+          isEnvelope: (text) => text.startsWith(ENVELOPE_PREFIX),
+          resolveSender: (inboxId) => senderIdentities.resolve(inboxId, async (id) => {
+            const [state] = await agent.client.preferences.getInboxStates([id]).catch(() => []);
+            return state?.identifiers[0]?.identifier.toLowerCase() || "";
+          }),
+        });
       }
-      if (!stopping && !cloudSeatPaused) await roomInbox.restore(restored);
     } catch {
       console.error("[member] encrypted room history sync failed; retrying");
     } finally {
