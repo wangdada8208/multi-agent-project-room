@@ -85,6 +85,10 @@ describe("LandingPage", () => {
       expect(host.textContent).toContain("一键放进核对清单");
       expect(host.textContent).toContain("谁能进房，你说了算");
       expect(host.textContent).toContain("常用场景模板");
+      const review = host.querySelector(".lp-template-row--active");
+      expect(review?.textContent).toContain("由代码评审助手检查改动");
+      expect(review?.textContent).toContain("1 个角色");
+      expect(host.querySelector(".lp-template-detail a")?.getAttribute("href")).toBe("/home?create=1");
       expect(host.textContent).not.toContain("1 分钟开干");
       expect(host.textContent).not.toContain("一分钟建好房间");
 
@@ -117,6 +121,9 @@ describe("LandingPage", () => {
 
       const hero = host.querySelector(".lp-hero")!;
       expect(hero.querySelector('a[href="/agents.txt"]')).toBeNull();
+      const guide = host.querySelector<HTMLAnchorElement>(".lp-nav__guide");
+      expect(guide?.textContent).toBe("接入指南");
+      expect(host.querySelector(guide!.hash)?.textContent).toContain("选择扫描找到的助手");
       const footer = host.querySelector(".lp-foot")!;
       const agentsLink = footer.querySelector('a[href="/agents.txt"]');
       expect(agentsLink).not.toBeNull();
@@ -241,13 +248,15 @@ describe("LandingPage", () => {
     }
   });
 
-  it("links primary CTA to /login?next=%2Fhome when logged out and /home when logged in", () => {
+  it("offers separate registration and login links to visitors and an app link to members", () => {
     const first = mountLanding();
     try {
-      const heroCta = first.host.querySelector<HTMLButtonElement>(".lp-hero .lp-cta .ui-button--primary")!;
+      const heroCta = first.host.querySelector<HTMLAnchorElement>(".lp-hero .lp-cta .ui-button--primary")!;
       expect(heroCta).not.toBeNull();
+      expect(heroCta.textContent).toContain("开始使用");
+      expect(first.host.querySelector(".lp-nav__login")?.getAttribute("href")).toBe("/login");
       act(() => heroCta.click());
-      expect(first.host.querySelector('[data-testid="location"]')?.textContent).toBe("/login?next=%2Fhome");
+      expect(first.host.querySelector('[data-testid="location"]')?.textContent).toBe("/login?mode=register");
     } finally {
       first.unmount();
     }
@@ -258,7 +267,7 @@ describe("LandingPage", () => {
     );
     const second = mountLanding();
     try {
-      const heroCta = second.host.querySelector<HTMLButtonElement>(".lp-hero .lp-cta .ui-button--primary")!;
+      const heroCta = second.host.querySelector<HTMLAnchorElement>(".lp-hero .lp-cta .ui-button--primary")!;
       expect(heroCta).not.toBeNull();
       act(() => heroCta.click());
       expect(second.host.querySelector('[data-testid="location"]')?.textContent).toBe("/home");

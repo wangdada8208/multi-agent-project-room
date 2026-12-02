@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import dockerfile from "./Dockerfile?raw";
 import nginxConf from "./nginx.conf?raw";
+import unlockSource from "./src/components/XmtpUnlock.tsx?raw";
+import keyboardHelpSource from "./src/components/ShortcutHelpModal.tsx?raw";
 
 describe("production static asset compression contract", () => {
   it("precompresses hashed WASM, JavaScript and CSS assets during the image build", () => {
@@ -23,7 +26,32 @@ describe("production static asset compression contract", () => {
 
   it("caches hashed assets immutably while keeping downloads closed", () => {
     expect(nginxConf).toMatch(/location\s+\^~\s+\/assets\/\s*\{/);
-    expect(nginxConf).toContain('Cache-Control "public, max-age=31536000, immutable"');
+    expect(nginxConf).toContain('~^/assets/ "public, max-age=31536000, immutable";');
+    expect(nginxConf).toContain("add_header Cache-Control $frontend_cache_control always;");
     expect(nginxConf).toMatch(/location\s+\^~\s+\/downloads\/\s*\{\s*return\s+404;/);
+  });
+
+  it("keeps browser protection headers inherited by all locations", () => {
+    const [serverHeaders, ...locations] = nginxConf.split(/^    location /m);
+    expect(serverHeaders).toContain('X-Content-Type-Options "nosniff" always;');
+    expect(serverHeaders).toContain('Referrer-Policy "no-referrer" always;');
+    expect(serverHeaders).toContain('X-Frame-Options "DENY" always;');
+    expect(serverHeaders).toContain('Permissions-Policy "camera=(), microphone=(), geolocation=()" always;');
+    expect(serverHeaders).toMatch(/add_header Content-Security-Policy "default-src 'none';[^"]+" always;/);
+    expect(locations.join("")).not.toContain("add_header");
+  });
+
+  it("authorizes only the known static inline styles used by the authenticated UI", () => {
+    const styleSources = nginxConf.match(/\bstyle-src ([^;]+);/)?.[1] ?? "";
+    const staticStyles = [
+      unlockSource.match(/const UNLOCK_TOUCH_CSS = `([^`]+)`;/)?.[1],
+      keyboardHelpSource.match(/const SHORTCUT_HELP_LAYOUT_CSS = `([^`]+)`;/)?.[1],
+    ];
+    const expectedHashes = staticStyles.map((style) => {
+      if (!style) throw new Error("Update the CSP when an authenticated CSS template changes.");
+      return `'sha256-${createHash("sha256").update(style).digest("base64")}'`;
+    });
+    expect(styleSources.match(/'sha256-[^']+'/g)).toEqual(expectedHashes);
+    expect(styleSources).not.toContain("'unsafe-inline'");
   });
 });

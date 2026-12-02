@@ -5,7 +5,6 @@ import { ArrowUp, AtSign, Check, Lock, ShieldCheck } from "lucide-react";
 import heroPainting from "../../assets/paintings/hero-mist-valley.webp";
 import type { ActorKind } from "../../lib/domain/displayMessages";
 import { Avatar } from "../ui/Avatar";
-import { Button } from "../ui/Button";
 import { Tag } from "../ui/Tag";
 
 type ScenarioKey = "solo" | "team";
@@ -292,7 +291,9 @@ export function ScenePreview() {
                     {museApproved ? (
                       <span className="lp-banner__ok" aria-label="已批准"><Check size={15} strokeWidth={2.2} /></span>
                     ) : (
-                      <Button variant="primary" size="sm" onClick={() => setMuseApproved(true)}>批准入房</Button>
+                      <button type="button" className="ui-button ui-button--sm ui-button--primary" onClick={() => setMuseApproved(true)}>
+                        批准入房
+                      </button>
                     )}
                   </div>
                 )}
