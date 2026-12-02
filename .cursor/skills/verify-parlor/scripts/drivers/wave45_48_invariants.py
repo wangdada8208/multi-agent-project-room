@@ -683,6 +683,8 @@ try:
 return lane?{text:lane.innerText,aria:lane.getAttribute('aria-label'),state:lane.dataset.state,count:document.querySelectorAll('.wb-assistant-workstream__lane').length}:null})()""" % json.dumps(lane_name))
         if not lane_state or lane_state["state"] != "blocked" or "去问一句" not in lane_state["text"] or wave48b_fixture["blockerHint"] not in lane_state["text"]:
             raise RuntimeError("Wave48B blocked assistant lane did not expose the one-tap ask entry: " + json.dumps(lane_state, ensure_ascii=False))
+        set_input('textarea[aria-label="输入消息"]', "")
+        wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value === ''"), "composer cleared before rhythm lane proof", 10)
         js("[...document.querySelectorAll('.wb-assistant-workstream__lane')].find(b=>b.textContent.includes(%s)).click()" % json.dumps(lane_name))
         expected_prefill = "@" + lane_name + " "
         wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.value === %s" % json.dumps(expected_prefill)), "rhythm lane composer mention prefill", 15)
