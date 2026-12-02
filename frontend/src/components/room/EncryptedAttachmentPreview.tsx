@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CircleAlert, ClipboardCheck, FileText, LockKeyhole } from "lucide-react";
+import { CircleAlert, ClipboardCheck, Download, FileText, LockKeyhole } from "lucide-react";
 import { Modal, Progress, Sheet } from "glisse";
 import "../ui/glisseCompat";
 import {
@@ -127,6 +127,48 @@ function useNarrowViewport(): boolean {
   return narrow;
 }
 
+
+export function sanitizeAttachmentDownloadName(fileName: string): string {
+  const cleaned = fileName
+    .replace(/[\\/\u0000-\u001f\u007f]/gu, "-")
+    .replace(/\.{2,}/gu, ".")
+    .replace(/^[.\-\s]+/gu, "")
+    .trim()
+    .slice(0, 120);
+  return cleaned && cleaned !== "." && cleaned !== ".." ? cleaned : "附件";
+}
+
+function saveAttachmentBytes(plaintext: XmtpAttachmentPlaintext): boolean {
+  if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function" || typeof document === "undefined") return false;
+  const copy = new Uint8Array(new ArrayBuffer(plaintext.bytes.byteLength));
+  copy.set(plaintext.bytes);
+  const url = URL.createObjectURL(new Blob([copy.buffer], { type: plaintext.mimeType || "application/octet-stream" }));
+  try {
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = sanitizeAttachmentDownloadName(plaintext.fileName);
+    anchor.rel = "noopener";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    return true;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+}
+
+function SaveOriginalButton({ plaintext }: { plaintext: XmtpAttachmentPlaintext }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="encrypted-attachment-preview__save-original">
+      <Button variant="secondary" icon={<Download aria-hidden />} onClick={() => setFailed(!saveAttachmentBytes(plaintext))}>
+        保存原文件
+      </Button>
+      {failed && <p role="alert">这个浏览器没有允许下载，请换浏览器再试。</p>}
+    </div>
+  );
+}
+
 function GenericAttachmentActions({ draft, onAddToChecklist }: {
   draft: AttachmentChecklistDraft;
   onAddToChecklist?: (draft: AttachmentChecklistDraft) => ReviewActionResult;
@@ -188,6 +230,8 @@ function ReadyPreview({ state, senderLabel, assigneeLabel, onAddToChecklist, onR
 
   if (classification.kind === "code_patch" && classification.canPreview && patchResult && textContent) {
     return (
+      <>
+      <SaveOriginalButton plaintext={plaintext} />
       <CodeChangeReview
         fileName={plaintext.fileName}
         patchText={textContent}
@@ -200,6 +244,7 @@ function ReadyPreview({ state, senderLabel, assigneeLabel, onAddToChecklist, onR
         onRequestChanges={onRequestChanges}
         requestSuccessLabel={requestSuccessLabel}
       />
+      </>
     );
   }
 
@@ -238,7 +283,10 @@ function ReadyPreview({ state, senderLabel, assigneeLabel, onAddToChecklist, onR
           </div>
         </div>
       )}
-      <GenericAttachmentActions draft={checklistDraft} onAddToChecklist={onAddToChecklist} />
+      <div className="encrypted-attachment-preview__actions-row">
+        <SaveOriginalButton plaintext={plaintext} />
+        <GenericAttachmentActions draft={checklistDraft} onAddToChecklist={onAddToChecklist} />
+      </div>
     </div>
   );
 }

@@ -1,18 +1,34 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
+  eventForChecklistItem,
+  materializeRoomChecklistItems,
+  mergeRoomChecklistEvents,
   nextRoomChecklistStatus,
   normalizeChecklistTitle,
+  sortRoomChecklistItems,
+  upsertRoomChecklistEvent,
   type RoomChecklistDraft,
+  type RoomChecklistEvent,
   type RoomChecklistItem,
 } from "../../lib/domain/roomChecklist";
-import { loadEncryptedRoomChecklist, saveEncryptedRoomChecklist } from "../../lib/encryptedRoomChecklist";
+import {
+  loadEncryptedRoomChecklist,
+  publishRoomChecklistEvent,
+  roomChecklistTransportAvailable,
+  saveEncryptedRoomChecklist,
+  subscribeRoomChecklistEvents,
+  ROOM_CHECKLIST_TRANSPORT_READY_EVENT,
+} from "../../lib/encryptedRoomChecklist";
 
 export type RoomChecklistViewState = "unavailable" | "locked" | "loading" | "ready";
+export type RoomChecklistSyncState = "idle" | "syncing" | "failed";
 
 interface ReadyChecklistState {
   kind: "ready";
   items: readonly RoomChecklistItem[];
   persistenceFailed: boolean;
+  syncState: RoomChecklistSyncState;
+  legacyCount: number;
 }
 
 type SharedChecklistState =
@@ -24,10 +40,15 @@ export interface RoomChecklistController {
   state: RoomChecklistViewState;
   items: readonly RoomChecklistItem[];
   persistenceFailed: boolean;
+  syncState: RoomChecklistSyncState;
+  legacyCount: number;
+  sharedAvailable: boolean;
   addItem: (draft: RoomChecklistDraft) => RoomChecklistItem | null;
   renameItem: (id: string, title: string) => boolean;
   advanceItem: (id: string) => boolean;
   removeItem: (id: string) => boolean;
+  syncLegacyItems: () => Promise<boolean>;
+  retrySync: () => void;
 }
 
 interface ChecklistScope {
@@ -41,6 +62,14 @@ interface ScopeRecord {
   generation: number;
   writeVersion: number;
   keyMaterial: string | null;
+  winners: Map<string, RoomChecklistEvent>;
+  legacyItems: RoomChecklistItem[];
+  pendingEvents: RoomChecklistEvent[];
+  outbox: RoomChecklistEvent[];
+  flushing: boolean;
+  xmtpGroupId: string | null;
+  unsubscribeEvents: (() => void) | null;
+  scope: ChecklistScope | null;
 }
 
 const LOCKED_STATE: SharedChecklistState = { kind: "locked" };
@@ -62,6 +91,14 @@ function getRecord(scopeKey: string): ScopeRecord {
     generation: 0,
     writeVersion: 0,
     keyMaterial: null,
+    winners: new Map(),
+    legacyItems: [],
+    pendingEvents: [],
+    outbox: [],
+    flushing: false,
+    xmtpGroupId: null,
+    unsubscribeEvents: null,
+    scope: null,
   };
   records.set(scopeKey, created);
   return created;
@@ -77,6 +114,20 @@ function replaceState(record: ScopeRecord, state: SharedChecklistState): void {
   notify(record);
 }
 
+function visibleItems(record: ScopeRecord): RoomChecklistItem[] {
+  return sortRoomChecklistItems([...materializeRoomChecklistItems(record.winners), ...record.legacyItems]);
+}
+
+function readyState(record: ScopeRecord, previous?: ReadyChecklistState): ReadyChecklistState {
+  return {
+    kind: "ready",
+    items: visibleItems(record),
+    persistenceFailed: previous?.kind === "ready" ? previous.persistenceFailed : false,
+    syncState: previous?.kind === "ready" ? previous.syncState : "idle",
+    legacyCount: record.legacyItems.length,
+  };
+}
+
 function subscribeScope(scopeKey: string, listener: () => void): () => void {
   if (!scopeKey) return () => {};
   const record = getRecord(scopeKey);
@@ -86,6 +137,12 @@ function subscribeScope(scopeKey: string, listener: () => void): () => void {
     if (record.listeners.size > 0) return;
     record.generation += 1;
     record.keyMaterial = null;
+    record.winners.clear();
+    record.legacyItems = [];
+    record.pendingEvents = [];
+    record.outbox = [];
+    record.unsubscribeEvents?.();
+    record.unsubscribeEvents = null;
     if (records.get(scopeKey) === record) records.delete(scopeKey);
   };
 }
@@ -104,6 +161,10 @@ function lockScope(scopeKey: string): void {
   if (!record) return;
   record.generation += 1;
   record.keyMaterial = null;
+  record.winners.clear();
+  record.legacyItems = [];
+  record.pendingEvents = [];
+  record.outbox = [];
   replaceState(record, LOCKED_STATE);
 }
 
@@ -113,36 +174,20 @@ function isCurrentLoad(record: ScopeRecord, scopeKey: string, generation: number
     && record.keyMaterial === keyMaterial;
 }
 
-function ensureScopeLoaded(scopeKey: string, scope: ChecklistScope, keyMaterial: string): void {
-  const record = getRecord(scopeKey);
-  if (record.keyMaterial === keyMaterial && record.state.kind !== "locked") return;
-  const generation = record.generation + 1;
-  record.generation = generation;
-  record.keyMaterial = keyMaterial;
-  replaceState(record, LOADING_STATE);
-  void loadEncryptedRoomChecklist({ ...scope, keyMaterial })
-    .then((items) => {
-      if (!isCurrentLoad(record, scopeKey, generation, keyMaterial)) return;
-      replaceState(record, { kind: "ready", items: items ?? [], persistenceFailed: false });
-    })
-    .catch(() => {
-      if (!isCurrentLoad(record, scopeKey, generation, keyMaterial)) return;
-      replaceState(record, { kind: "ready", items: [], persistenceFailed: false });
-    });
+function applyEventToRecord(record: ScopeRecord, event: RoomChecklistEvent): boolean {
+  const merged = upsertRoomChecklistEvent(record.winners, event);
+  record.winners = merged.winners;
+  return merged.changed;
 }
 
-function persistReadyItems(input: {
-  scopeKey: string;
-  scope: ChecklistScope;
-  record: ScopeRecord;
-  keyMaterial: string;
-  items: readonly RoomChecklistItem[];
-}): void {
-  const { scopeKey, scope, record, keyMaterial, items } = input;
+function persistRecord(scopeKey: string, record: ScopeRecord, keyMaterial: string): void {
+  if (!record.scope || record.state.kind !== "ready") return;
   const generation = record.generation;
   const writeVersion = record.writeVersion + 1;
   record.writeVersion = writeVersion;
-  void saveEncryptedRoomChecklist({ ...scope, keyMaterial, items }).then((saved) => {
+  const items = record.state.items;
+  const sharedEvents = [...record.winners.values()];
+  void saveEncryptedRoomChecklist({ ...record.scope, keyMaterial, items, sharedEvents }).then((saved) => {
     if (!isCurrentLoad(record, scopeKey, generation, keyMaterial)) return;
     if (record.writeVersion !== writeVersion || record.state.kind !== "ready") return;
     const persistenceFailed = !saved;
@@ -151,30 +196,106 @@ function persistReadyItems(input: {
   });
 }
 
-function mutateScope(input: {
-  scopeKey: string;
-  scope: ChecklistScope;
-  keyMaterial: string;
-  update: (items: readonly RoomChecklistItem[]) => readonly RoomChecklistItem[];
-}): boolean {
-  const record = records.get(input.scopeKey);
-  if (!record || record.keyMaterial !== input.keyMaterial) return false;
-  const current = record.state;
-  if (current.kind !== "ready") return false;
-  const items = input.update(current.items);
-  if (items === current.items) return true;
-  replaceState(record, { ...current, items });
-  persistReadyItems({
-    scopeKey: input.scopeKey,
-    scope: input.scope,
-    record,
-    keyMaterial: input.keyMaterial,
-    items,
+function refreshReady(record: ScopeRecord, patch: Partial<Pick<ReadyChecklistState, "syncState">> = {}): void {
+  if (record.state.kind !== "ready") return;
+  replaceState(record, { ...record.state, ...patch, items: visibleItems(record), legacyCount: record.legacyItems.length });
+}
+
+function applyIncomingEvent(scopeKey: string, event: RoomChecklistEvent): void {
+  const record = records.get(scopeKey);
+  if (!record || !record.keyMaterial) return;
+  if (record.state.kind === "loading") {
+    record.pendingEvents.push(event);
+    return;
+  }
+  if (record.state.kind !== "ready") return;
+  if (applyEventToRecord(record, event)) {
+    refreshReady(record);
+    persistRecord(scopeKey, record, record.keyMaterial);
+  }
+}
+
+function flushOutbox(scopeKey: string): void {
+  const record = records.get(scopeKey);
+  if (!record || record.flushing || record.state.kind !== "ready" || !record.keyMaterial) return;
+  const event = record.outbox[0];
+  if (!event) {
+    if (record.state.syncState === "syncing") refreshReady(record, { syncState: "idle" });
+    return;
+  }
+  const groupId = record.xmtpGroupId;
+  if (!groupId || !roomChecklistTransportAvailable(groupId)) {
+    refreshReady(record, { syncState: "failed" });
+    return;
+  }
+  record.flushing = true;
+  refreshReady(record, { syncState: "syncing" });
+  void publishRoomChecklistEvent(groupId, event).then(() => {
+    record.flushing = false;
+    if (records.get(scopeKey) !== record || !record.keyMaterial) return;
+    if (record.outbox[0]?.eventId === event.eventId) record.outbox.shift();
+    if (record.outbox.length) flushOutbox(scopeKey);
+    else if (record.state.kind === "ready") refreshReady(record, { syncState: "idle" });
+  }).catch(() => {
+    record.flushing = false;
+    if (records.get(scopeKey) === record && record.state.kind === "ready") refreshReady(record, { syncState: "failed" });
   });
+}
+
+function commitSharedEvent(scopeKey: string, event: RoomChecklistEvent): boolean {
+  const record = records.get(scopeKey);
+  if (!record?.keyMaterial || record.state.kind !== "ready") return false;
+  if (!applyEventToRecord(record, event)) return true;
+  record.outbox.push(event);
+  refreshReady(record, { syncState: "syncing" });
+  persistRecord(scopeKey, record, record.keyMaterial);
+  flushOutbox(scopeKey);
   return true;
 }
 
-function createChecklistItem(draft: RoomChecklistDraft): RoomChecklistItem | null {
+function mutateLegacyItems(scopeKey: string, update: (items: readonly RoomChecklistItem[]) => readonly RoomChecklistItem[]): boolean {
+  const record = records.get(scopeKey);
+  if (!record?.keyMaterial || record.state.kind !== "ready") return false;
+  const next = update(record.legacyItems);
+  if (next === record.legacyItems) return true;
+  record.legacyItems = [...next];
+  refreshReady(record);
+  persistRecord(scopeKey, record, record.keyMaterial);
+  return true;
+}
+
+function ensureScopeLoaded(scopeKey: string, scope: ChecklistScope, keyMaterial: string): void {
+  const record = getRecord(scopeKey);
+  record.scope = scope;
+  if (!record.unsubscribeEvents) {
+    record.unsubscribeEvents = subscribeRoomChecklistEvents(scope.roomId, (event) => applyIncomingEvent(scopeKey, event));
+  }
+  if (record.keyMaterial === keyMaterial && record.state.kind !== "locked") return;
+  const generation = record.generation + 1;
+  record.generation = generation;
+  record.keyMaterial = keyMaterial;
+  replaceState(record, LOADING_STATE);
+  void loadEncryptedRoomChecklist({ ...scope, keyMaterial })
+    .then((snapshot) => {
+      if (!isCurrentLoad(record, scopeKey, generation, keyMaterial)) return;
+      const events = snapshot?.sharedEvents ?? [];
+      record.winners = mergeRoomChecklistEvents(events);
+      record.legacyItems = (snapshot?.items ?? [])
+        .filter((item) => item.origin === "local" || !record.winners.has(item.id))
+        .map((item) => ({ ...item, origin: "local" as const }));
+      for (const pending of record.pendingEvents.splice(0)) applyEventToRecord(record, pending);
+      replaceState(record, readyState(record));
+      flushOutbox(scopeKey);
+    })
+    .catch(() => {
+      if (!isCurrentLoad(record, scopeKey, generation, keyMaterial)) return;
+      record.winners = new Map();
+      record.legacyItems = [];
+      replaceState(record, readyState(record));
+    });
+}
+
+function createChecklistItem(draft: RoomChecklistDraft, shared: boolean): RoomChecklistItem | null {
   const title = normalizeChecklistTitle(draft.title);
   if (!title) return null;
   const now = new Date().toISOString();
@@ -185,6 +306,10 @@ function createChecklistItem(draft: RoomChecklistDraft): RoomChecklistItem | nul
     status: "doing",
     createdAt: now,
     updatedAt: now,
+    version: 1,
+    actor: "我",
+    sourceMessageId: draft.sourceMessageId ?? null,
+    origin: shared ? "shared" : "local",
   };
 }
 
@@ -195,6 +320,24 @@ function sameChecklistEntry(item: RoomChecklistItem, draft: RoomChecklistDraft):
     && item.assigneeLabel.toLocaleLowerCase() === assignee.toLocaleLowerCase();
 }
 
+function actorForRecord(record: ScopeRecord): string {
+  return record.scope?.identityAddress || "房间成员";
+}
+
+function itemEvent(record: ScopeRecord, item: RoomChecklistItem, roomId: string, patch: Partial<RoomChecklistItem>, deleted = false): RoomChecklistEvent {
+  const next = { ...item, ...patch, updatedAt: new Date().toISOString() };
+  const current = record.winners.get(item.id);
+  return eventForChecklistItem({
+    item: next,
+    roomId,
+    eventId: newItemId(),
+    actor: actorForRecord(record),
+    updatedAt: next.updatedAt,
+    deleted,
+    version: (current?.version ?? item.version ?? 1) + 1,
+  });
+}
+
 export type ActiveRoomChecklistWrite =
   | { kind: "added"; item: RoomChecklistItem }
   | { kind: "existing"; item: RoomChecklistItem };
@@ -202,6 +345,22 @@ export type ActiveRoomChecklistWrite =
 function attachmentChecklistItemId(dedupeKey: string): string | null {
   const compact = dedupeKey.replace(/[^a-zA-Z0-9_-]/gu, "").slice(0, 80);
   return compact ? `attachment-${compact}` : null;
+}
+
+function commitItem(scopeKey: string, roomId: string, item: RoomChecklistItem): boolean {
+  const record = records.get(scopeKey);
+  if (!record?.keyMaterial || record.state.kind !== "ready") return false;
+  if (record.xmtpGroupId) {
+    return commitSharedEvent(scopeKey, eventForChecklistItem({
+      item,
+      roomId,
+      eventId: newItemId(),
+      actor: actorForRecord(record),
+      updatedAt: item.updatedAt,
+      version: 1,
+    }));
+  }
+  return mutateLegacyItems(scopeKey, (items) => [{ ...item, origin: "local" }, ...items]);
 }
 
 export function addItemToActiveRoomChecklist(roomId: string, draft: RoomChecklistDraft, options: { dedupeKey?: string } = {}): ActiveRoomChecklistWrite | null {
@@ -215,17 +374,10 @@ export function addItemToActiveRoomChecklist(roomId: string, draft: RoomChecklis
       ? record.state.items.find((item) => item.id === dedupeId)
       : record.state.items.find((item) => sameChecklistEntry(item, draft));
     if (existing) return { kind: "existing", item: existing };
-    const item = createChecklistItem(draft);
+    const item = createChecklistItem(draft, Boolean(record.xmtpGroupId));
     if (!item) return null;
     if (dedupeId) item.id = dedupeId;
-    const identityAddress = scopeKey.slice(prefix.length);
-    const added = mutateScope({
-      scopeKey,
-      scope: { roomId, identityAddress },
-      keyMaterial: record.keyMaterial,
-      update: (items) => [item, ...items],
-    });
-    if (added) return { kind: "added", item };
+    if (commitItem(scopeKey, roomId, item)) return { kind: "added", item };
   }
   return null;
 }
@@ -237,10 +389,11 @@ function newItemId(): string {
   return `item-${Date.now().toString(36)}-${[...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 
-export function useRoomChecklist({ roomId, identityAddress, keyMaterial }: {
+export function useRoomChecklist({ roomId, identityAddress, keyMaterial, xmtpGroupId }: {
   roomId: string;
   identityAddress?: string | null;
   keyMaterial?: string | null;
+  xmtpGroupId?: string | null;
 }): RoomChecklistController {
   const identity = identityAddress?.trim() ?? "";
   const scopeKey = useMemo(() => checklistScopeKey(roomId, identity), [roomId, identity]);
@@ -250,12 +403,25 @@ export function useRoomChecklist({ roomId, identityAddress, keyMaterial }: {
 
   useEffect(() => {
     if (!scopeKey) return;
+    const onTransportReady = (event: Event) => {
+      const detail = (event as CustomEvent<{ groupId?: string }>).detail;
+      if (detail?.groupId && detail.groupId === records.get(scopeKey)?.xmtpGroupId) flushOutbox(scopeKey);
+    };
+    window.addEventListener(ROOM_CHECKLIST_TRANSPORT_READY_EVENT, onTransportReady);
+    return () => window.removeEventListener(ROOM_CHECKLIST_TRANSPORT_READY_EVENT, onTransportReady);
+  }, [scopeKey]);
+
+  useEffect(() => {
+    if (!scopeKey) return;
     if (!keyMaterial) {
       lockScope(scopeKey);
       return;
     }
+    const record = getRecord(scopeKey);
+    if (xmtpGroupId !== undefined) record.xmtpGroupId = xmtpGroupId;
     ensureScopeLoaded(scopeKey, { roomId, identityAddress: identity }, keyMaterial);
-  }, [scopeKey, roomId, identity, keyMaterial]);
+    if (record.state.kind === "ready") flushOutbox(scopeKey);
+  }, [scopeKey, roomId, identity, keyMaterial, xmtpGroupId]);
 
   const unlockedScope = Boolean(keyMaterial) && scopeKeyMaterialMatches(scopeKey, keyMaterial ?? "");
   const state: RoomChecklistViewState = !roomId || !identity
@@ -266,51 +432,87 @@ export function useRoomChecklist({ roomId, identityAddress, keyMaterial }: {
         ? "loading"
         : storeState.kind;
   const ready = state === "ready" && storeState.kind === "ready" && Boolean(keyMaterial);
-
-  const commitItems = useCallback((update: (items: readonly RoomChecklistItem[]) => readonly RoomChecklistItem[]): boolean => {
-    if (!ready || !keyMaterial) return false;
-    return mutateScope({
-      scopeKey,
-      scope: { roomId, identityAddress: identity },
-      keyMaterial,
-      update,
-    });
-  }, [ready, keyMaterial, scopeKey, roomId, identity]);
+  const currentRecord = useCallback(() => records.get(scopeKey), [scopeKey]);
 
   const addItem = useCallback((draft: RoomChecklistDraft): RoomChecklistItem | null => {
     if (!ready) return null;
-    const item = createChecklistItem(draft);
+    const record = currentRecord();
+    const item = createChecklistItem(draft, Boolean(record?.xmtpGroupId));
     if (!item) return null;
-    return commitItems((items) => [item, ...items]) ? item : null;
-  }, [commitItems, ready]);
+    return commitItem(scopeKey, roomId, item) ? item : null;
+  }, [currentRecord, ready, scopeKey, roomId]);
 
   const renameItem = useCallback((id: string, title: string): boolean => {
     const normalized = normalizeChecklistTitle(title);
-    if (!normalized) return false;
-    const now = new Date().toISOString();
-    return commitItems((items) => items.map((item) => (
-      item.id === id ? { ...item, title: normalized, updatedAt: now } : item
-    )));
-  }, [commitItems]);
+    const record = currentRecord();
+    const item = record?.state.kind === "ready" ? record.state.items.find((entry) => entry.id === id) : null;
+    if (!normalized || !record || !item) return false;
+    if (item.origin === "local") {
+      const now = new Date().toISOString();
+      return mutateLegacyItems(scopeKey, (items) => items.map((entry) => entry.id === id ? { ...entry, title: normalized, updatedAt: now } : entry));
+    }
+    return commitSharedEvent(scopeKey, itemEvent(record, item, roomId, { title: normalized }));
+  }, [currentRecord, scopeKey, roomId]);
 
   const advanceItem = useCallback((id: string): boolean => {
-    const now = new Date().toISOString();
-    return commitItems((items) => items.map((item) => (
-      item.id === id ? { ...item, status: nextRoomChecklistStatus(item.status), updatedAt: now } : item
-    )));
-  }, [commitItems]);
+    const record = currentRecord();
+    const item = record?.state.kind === "ready" ? record.state.items.find((entry) => entry.id === id) : null;
+    if (!record || !item) return false;
+    const status = nextRoomChecklistStatus(item.status);
+    if (item.origin === "local") {
+      const now = new Date().toISOString();
+      return mutateLegacyItems(scopeKey, (items) => items.map((entry) => entry.id === id ? { ...entry, status, updatedAt: now } : entry));
+    }
+    return commitSharedEvent(scopeKey, itemEvent(record, item, roomId, { status }));
+  }, [currentRecord, scopeKey, roomId]);
 
-  const removeItem = useCallback((id: string): boolean => (
-    commitItems((items) => items.filter((item) => item.id !== id))
-  ), [commitItems]);
+  const removeItem = useCallback((id: string): boolean => {
+    const record = currentRecord();
+    const item = record?.state.kind === "ready" ? record.state.items.find((entry) => entry.id === id) : null;
+    if (!record || !item) return false;
+    if (item.origin === "local") return mutateLegacyItems(scopeKey, (items) => items.filter((entry) => entry.id !== id));
+    return commitSharedEvent(scopeKey, itemEvent(record, item, roomId, {}, true));
+  }, [currentRecord, scopeKey, roomId]);
 
+  const syncLegacyItems = useCallback(async (): Promise<boolean> => {
+    const record = currentRecord();
+    if (!record?.keyMaterial || record.state.kind !== "ready") return false;
+    if (!record.legacyItems.length) return true;
+    refreshReady(record, { syncState: "syncing" });
+    for (const legacy of record.legacyItems) {
+      const event = eventForChecklistItem({
+        item: { ...legacy, origin: "shared" },
+        roomId,
+        eventId: newItemId(),
+        actor: actorForRecord(record),
+        updatedAt: new Date().toISOString(),
+        version: Math.max(1, legacy.version ?? 1),
+      });
+      applyEventToRecord(record, event);
+      record.outbox.push(event);
+    }
+    record.legacyItems = [];
+    refreshReady(record, { syncState: "syncing" });
+    persistRecord(scopeKey, record, record.keyMaterial);
+    flushOutbox(scopeKey);
+    return true;
+  }, [currentRecord, roomId, scopeKey]);
+
+  const retrySync = useCallback(() => flushOutbox(scopeKey), [scopeKey]);
+
+  const readyControllerState = ready && storeState.kind === "ready" ? storeState : null;
   return {
     state,
-    items: ready && storeState.kind === "ready" ? storeState.items : EMPTY_ITEMS,
-    persistenceFailed: ready && storeState.kind === "ready" ? storeState.persistenceFailed : false,
+    items: readyControllerState?.items ?? EMPTY_ITEMS,
+    persistenceFailed: readyControllerState?.persistenceFailed ?? false,
+    syncState: readyControllerState?.syncState ?? "idle",
+    legacyCount: readyControllerState?.legacyCount ?? 0,
+    sharedAvailable: Boolean(xmtpGroupId),
     addItem,
     renameItem,
     advanceItem,
     removeItem,
+    syncLegacyItems,
+    retrySync,
   };
 }

@@ -27,6 +27,10 @@ const itemArb: fc.Arbitrary<RoomChecklistItem> = fc.record({
   status: fc.constantFrom("doing", "needs_review", "done"),
   createdAt: isoDate(),
   updatedAt: isoDate(),
+  version: fc.integer({ min: 1, max: 1000 }),
+  actor: unicodeText(1, 48),
+  sourceMessageId: fc.constant(null),
+  origin: fc.constantFrom("shared", "local"),
 });
 const itemsArb = fc.array(itemArb, { minLength: 1, maxLength: 6 });
 
@@ -60,7 +64,7 @@ describe("encrypted room checklist properties", () => {
         for (const item of items) {
           if (item.title.length >= 8) expect(raw).not.toContain(item.title);
         }
-        expect(await loadEncryptedRoomChecklist({ ...scope, keyMaterial, storage })).toEqual(items);
+        expect((await loadEncryptedRoomChecklist({ ...scope, keyMaterial, storage }))?.items).toEqual(items);
       }),
       { seed: propertySeed(1), numRuns: PROPERTY_RUNS },
     );
@@ -144,7 +148,7 @@ describe("encrypted room checklist properties", () => {
 
         const last = writes[writes.length - 1];
         const stored = await loadEncryptedRoomChecklist({ ...scope, keyMaterial, storage });
-        if (last.kind === "replace") expect(stored).toEqual(last.items);
+        if (last.kind === "replace") expect(stored?.items).toEqual(last.items);
         else expect(stored).toBeNull();
       }),
       { seed: propertySeed(5), numRuns: PROPERTY_RUNS },

@@ -504,3 +504,19 @@
   mask-image: linear-gradient(to bottom, transparent 0, black 54px, black calc(100% - 54px), transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 54px, black calc(100% - 54px), transparent 100%);
 }
+
+.wb-stream__inner--virtual {
+  position: relative;
+}
+
+.wb-stream__virtual-canvas {
+  position: relative;
+  width: 100%;
+}
+
+.wb-stream__virtual-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  min-width: 0;
+}

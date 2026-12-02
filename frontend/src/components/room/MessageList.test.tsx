@@ -198,3 +198,32 @@ describe("MessageList stream items", () => {
     }
   });
 });
+
+describe("MessageList virtualization", () => {
+  it("mounts only a bounded window for a long conversation instead of every message", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const messages = Array.from({ length: 200 }, (_, index) => message({
+      id: `long-${index}`,
+      createdAt: new Date(Date.UTC(2026, 10, 29, 10, index)).toISOString(),
+      content: index % 17 === 0 ? `代码块 ${index}\n\`\`\`ts\nconst value = ${index};\n\`\`\`` : `长会话消息 ${index}`,
+    }));
+
+    try {
+      act(() => root.render(<MessageList messages={messages} byId={byId(messages)} />));
+      const canvas = host.querySelector<HTMLElement>(".wb-stream__virtual-canvas");
+      expect(canvas).not.toBeNull();
+      const rendered = Number(canvas?.dataset.renderedCount ?? "999");
+      expect(rendered).toBeGreaterThan(0);
+      expect(rendered).toBeLessThan(50);
+      expect(host.querySelectorAll("[data-message-id]").length).toBeLessThan(50);
+      expect(host.textContent).not.toContain("长会话消息 120");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+});

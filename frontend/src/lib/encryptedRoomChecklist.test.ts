@@ -31,7 +31,8 @@ describe("encrypted room checklist storage", () => {
     expect(raw).not.toContain("验收上线说明");
     expect(JSON.parse(raw)).toMatchObject({ v: 1 });
 
-    expect(await loadEncryptedRoomChecklist({ ...scope, keyMaterial })).toEqual(items);
+    const snapshot = await loadEncryptedRoomChecklist({ ...scope, keyMaterial });
+    expect(snapshot?.items.map((entry) => ({ ...entry, version: undefined, actor: undefined, sourceMessageId: undefined, origin: undefined }))).toEqual(items);
   });
 
   it("keeps rooms isolated and cannot decrypt with another key", async () => {

@@ -142,6 +142,7 @@ export function useRoomWorkspace(roomId: string) {
     roomId,
     identityAddress: checklistIdentity,
     keyMaterial: isEncrypted ? draftKeyMaterial : authToken,
+    xmtpGroupId: isEncrypted ? room?.xmtp_group_id : null,
   });
 
   const storedMessages = useChatStore((state) => state.messages);

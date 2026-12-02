@@ -4,6 +4,18 @@
   flex: none;
 }
 
+.composer-attachment-dock__note {
+  align-self: center;
+  max-width: 13rem;
+  margin-left: 2px;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .composer-attachment-dock__input {
   position: absolute;
   width: 1px;
@@ -129,6 +141,10 @@
 }
 
 @media (max-width: 767px) {
+  .composer-attachment-dock__note {
+    max-width: 8.5rem;
+  }
+
   .composer-attachment-dock__trigger {
     width: 44px;
     height: 44px;

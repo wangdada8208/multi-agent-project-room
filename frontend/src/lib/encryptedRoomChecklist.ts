@@ -1,5 +1,11 @@
 import { bytesToHex, hexToBytes } from "viem";
-import type { RoomChecklistItem, RoomChecklistStatus } from "./domain/roomChecklist";
+import {
+  parseRoomChecklistEvent,
+  type RoomChecklistEvent,
+  type RoomChecklistItem,
+  type RoomChecklistStatus,
+  serializeRoomChecklistEvent,
+} from "./domain/roomChecklist";
 
 /**
  * 房间验收清单加密存储：
@@ -20,6 +26,11 @@ interface StoredChecklistRecord {
   v: 1;
   iv: string;
   ct: string;
+}
+
+export interface RoomChecklistSnapshot {
+  items: RoomChecklistItem[];
+  sharedEvents: RoomChecklistEvent[];
 }
 
 type ChecklistStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -68,7 +79,7 @@ function isStatus(value: unknown): value is RoomChecklistStatus {
   return value === "doing" || value === "needs_review" || value === "done";
 }
 
-function parseItem(value: unknown): RoomChecklistItem | null {
+function parseItem(value: unknown, fallbackOrigin: "shared" | "local"): RoomChecklistItem | null {
   if (!value || typeof value !== "object") return null;
   const candidate = value as Record<string, unknown>;
   if (
@@ -86,21 +97,28 @@ function parseItem(value: unknown): RoomChecklistItem | null {
     status: candidate.status,
     createdAt: candidate.createdAt,
     updatedAt: candidate.updatedAt,
+    version: typeof candidate.version === "number" && Number.isSafeInteger(candidate.version) && candidate.version >= 1 ? candidate.version : 1,
+    actor: typeof candidate.actor === "string" && candidate.actor ? candidate.actor.slice(0, 80) : "本机旧条目",
+    sourceMessageId: typeof candidate.sourceMessageId === "string" ? candidate.sourceMessageId : null,
+    origin: candidate.origin === "shared" || candidate.origin === "local" ? candidate.origin : fallbackOrigin,
   };
 }
 
-function parseItems(plaintext: string): RoomChecklistItem[] {
+function parseSnapshot(plaintext: string): RoomChecklistSnapshot {
   const parsed: unknown = JSON.parse(plaintext);
   if (!parsed || typeof parsed !== "object") throw new Error("bad checklist payload");
-  const container = parsed as { v?: unknown; items?: unknown };
-  if (container.v !== 1 || !Array.isArray(container.items)) throw new Error("bad checklist payload");
+  const container = parsed as { v?: unknown; items?: unknown; sharedEvents?: unknown };
+  if ((container.v !== 1 && container.v !== 2) || !Array.isArray(container.items)) throw new Error("bad checklist payload");
   const items: RoomChecklistItem[] = [];
   for (const value of container.items) {
-    const item = parseItem(value);
+    const item = parseItem(value, container.v === 1 ? "local" : "shared");
     if (!item) throw new Error("bad checklist item");
     items.push(item);
   }
-  return items;
+  const sharedEvents = container.v === 2 && Array.isArray(container.sharedEvents)
+    ? container.sharedEvents.map(parseRoomChecklistEvent).filter((event): event is RoomChecklistEvent => event !== null)
+    : [];
+  return { items, sharedEvents };
 }
 
 function subtleCryptoAvailable(): boolean {
@@ -115,6 +133,7 @@ function checkedHexToBytes(value: string): Uint8Array {
 export async function saveEncryptedRoomChecklist(input: RoomChecklistScope & {
   keyMaterial: string | null;
   items: readonly RoomChecklistItem[];
+  sharedEvents?: readonly RoomChecklistEvent[];
   storage?: ChecklistStorage;
 }): Promise<boolean> {
   const storage = resolveStorage(input.storage);
@@ -123,7 +142,7 @@ export async function saveEncryptedRoomChecklist(input: RoomChecklistScope & {
   const storageKey = roomChecklistStorageKey(input);
   try {
     return await enqueueWrite(storageKey, async () => {
-      if (input.items.length === 0) {
+      if (input.items.length === 0 && !input.sharedEvents?.length) {
         storage.removeItem(storageKey);
         return true;
       }
@@ -133,7 +152,7 @@ export async function saveEncryptedRoomChecklist(input: RoomChecklistScope & {
       const ciphertext = await crypto.subtle.encrypt(
         { name: "AES-GCM", iv: iv as unknown as BufferSource },
         key,
-        new TextEncoder().encode(JSON.stringify({ v: 1, items: input.items })),
+        new TextEncoder().encode(JSON.stringify({ v: 2, items: input.items, sharedEvents: input.sharedEvents ?? [] })),
       );
       const record: StoredChecklistRecord = { v: 1, iv: bytesToHex(iv), ct: bytesToHex(new Uint8Array(ciphertext)) };
       storage.setItem(storageKey, JSON.stringify(record));
@@ -147,7 +166,7 @@ export async function saveEncryptedRoomChecklist(input: RoomChecklistScope & {
 export async function loadEncryptedRoomChecklist(input: RoomChecklistScope & {
   keyMaterial: string | null;
   storage?: ChecklistStorage;
-}): Promise<RoomChecklistItem[] | null> {
+}): Promise<RoomChecklistSnapshot | null> {
   const storage = resolveStorage(input.storage);
   const keyMaterial = input.keyMaterial;
   if (!storage || !keyMaterial || !subtleCryptoAvailable()) return null;
@@ -170,7 +189,7 @@ export async function loadEncryptedRoomChecklist(input: RoomChecklistScope & {
       key,
       checkedHexToBytes(parsed.ct) as unknown as BufferSource,
     );
-    return parseItems(new TextDecoder().decode(plaintext));
+    return parseSnapshot(new TextDecoder().decode(plaintext));
   } catch {
     try {
       storage.removeItem(storageKey);
@@ -179,4 +198,51 @@ export async function loadEncryptedRoomChecklist(input: RoomChecklistScope & {
     }
     return null;
   }
+}
+
+interface ChecklistConversationLike {
+  sendText(content: string, options?: { idempotencyKey?: string }): Promise<unknown>;
+}
+
+export const ROOM_CHECKLIST_TRANSPORT_READY_EVENT = "parlor:room-checklist-transport-ready";
+
+const transports = new Map<string, ChecklistConversationLike>();
+const listenersByRoom = new Map<string, Set<(event: RoomChecklistEvent) => void>>();
+
+export function registerRoomChecklistTransport(groupId: string, conversation: ChecklistConversationLike): () => void {
+  transports.set(groupId, conversation);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(ROOM_CHECKLIST_TRANSPORT_READY_EVENT, { detail: { groupId } }));
+  }
+  return () => {
+    if (transports.get(groupId) === conversation) transports.delete(groupId);
+  };
+}
+
+export function roomChecklistTransportAvailable(groupId: string | null | undefined): boolean {
+  return Boolean(groupId && transports.has(groupId));
+}
+
+export async function publishRoomChecklistEvent(groupId: string, event: RoomChecklistEvent): Promise<void> {
+  const conversation = transports.get(groupId);
+  if (!conversation) throw new Error("加密房间还没有准备好，稍后再试");
+  await conversation.sendText(serializeRoomChecklistEvent(event), { idempotencyKey: `room-checklist-${event.eventId}` });
+}
+
+export function subscribeRoomChecklistEvents(roomId: string, listener: (event: RoomChecklistEvent) => void): () => void {
+  let listeners = listenersByRoom.get(roomId);
+  if (!listeners) {
+    listeners = new Set();
+    listenersByRoom.set(roomId, listeners);
+  }
+  listeners.add(listener);
+  return () => {
+    const current = listenersByRoom.get(roomId);
+    current?.delete(listener);
+    if (!current?.size) listenersByRoom.delete(roomId);
+  };
+}
+
+export function receiveRoomChecklistEvent(event: RoomChecklistEvent): void {
+  for (const listener of listenersByRoom.get(event.roomId) ?? []) listener(event);
 }

@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encryptXmtpAttachment } from "../../lib/xmtpAttachments";
-import { EncryptedAttachmentPreview } from "./EncryptedAttachmentPreview";
+import { EncryptedAttachmentPreview, sanitizeAttachmentDownloadName } from "./EncryptedAttachmentPreview";
 
 const patchText = `--- a/src/price.ts
 +++ b/src/price.ts
@@ -54,6 +54,12 @@ afterEach(() => {
 });
 
 describe("EncryptedAttachmentPreview", () => {
+  it("sanitizes missing and path-shaped filenames before download", () => {
+    expect(sanitizeAttachmentDownloadName("../../secret.bin")).toBe("secret.bin");
+    expect(sanitizeAttachmentDownloadName("a/b\\c.bin")).toBe("a-b-c.bin");
+    expect(sanitizeAttachmentDownloadName("")).toBe("附件");
+  });
+
   it("decrypts a code change locally in a Glisse modal and renders the review actions", async () => {
     const attachment = await encrypted("price.patch", "text/plain", patchText);
     const onOpenChange = vi.fn();
@@ -142,5 +148,38 @@ describe("EncryptedAttachmentPreview", () => {
     expect(document.querySelector<HTMLIFrameElement>("iframe")?.src).toBe("blob:local-pdf");
     expect(document.body.textContent).toContain("这份 PDF 只在这台设备上解开显示");
     expect(document.body.textContent).not.toContain("endobj");
+  });
+});
+
+
+describe("EncryptedAttachmentPreview save original", () => {
+  it("offers 保存原文件 for an unknown binary attachment after decryption", async () => {
+    const attachment = await encrypted("bundle.parlorpack", "application/x-unknown-binary", new Uint8Array([0, 159, 3, 4]));
+    renderPreview({
+      open: true,
+      onOpenChange: vi.fn(),
+      envelope: attachment.envelope,
+      attachmentKey: attachment.key,
+      layout: "modal",
+    });
+
+    await flushUntil(() => document.body.textContent?.includes("保存原文件") === true, "save original button");
+    expect(document.body.textContent).toContain("bundle.parlorpack");
+  });
+
+  it("offers 保存原文件 for a PDF and for an attachment with no filename", async () => {
+    const pdf = await encrypted("plan.pdf", "application/pdf", new TextEncoder().encode("%PDF-1.4\n"));
+    renderPreview({ open: true, onOpenChange: vi.fn(), envelope: pdf.envelope, attachmentKey: pdf.key, layout: "modal" });
+    await flushUntil(() => document.body.textContent?.includes("保存原文件") === true, "PDF save original");
+    act(() => root.unmount());
+    host.remove();
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+
+    const unnamed = await encrypted("", "application/octet-stream", new Uint8Array([7, 7, 7]));
+    renderPreview({ open: true, onOpenChange: vi.fn(), envelope: unnamed.envelope, attachmentKey: unnamed.key, layout: "modal" });
+    await flushUntil(() => document.body.textContent?.includes("未命名附件") === true, "unnamed attachment");
+    expect(document.body.textContent).toContain("保存原文件");
   });
 });

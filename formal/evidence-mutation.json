@@ -262,10 +262,10 @@
       "found": true
     },
     {
-      "id": "m3.render.messages-unconditional",
+      "id": "m3.render.virtual-window",
       "model": "xmtp-frontend",
       "path": "frontend/src/components/room/MessageList.tsx",
-      "meaning": "MessageList renders every supplied message",
+      "meaning": "long lists mount a bounded virtual window while short/static fallback paths still render their supplied items",
       "found": true
     },
     {
