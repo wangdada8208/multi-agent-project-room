@@ -1,4 +1,3 @@
-import { ArrowDown } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import type { StreamItem } from "../../lib/domain/streamItems";
@@ -134,7 +133,7 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
       </div>
       {(jump.away || jump.leaving) && (
         <Button variant="secondary" size="sm" className={`wb-stream-jump${jump.leaving ? " wb-stream-jump--leaving" : ""}`}
-          icon={<ArrowDown aria-hidden="true" />} onClick={scrollToBottom}
+          onClick={scrollToBottom}
           aria-label={`${jumpText}，点按滚动到最新消息`} tabIndex={jump.leaving ? -1 : 0}>
           <span className="wb-stream-jump__text">{jumpText}</span>
         </Button>
