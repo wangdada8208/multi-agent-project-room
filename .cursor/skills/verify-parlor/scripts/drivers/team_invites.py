@@ -608,18 +608,18 @@ const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-sum
 return {
  attention:Boolean(document.querySelector('.wb-attention')),
  attentionText:document.querySelector('.wb-attention')?.innerText||'',
- railPills:document.querySelectorAll('.app-rail__status-pill').length,
- cardPills:document.querySelectorAll('.wb-room-status-pill').length,
+ railPills:[...document.querySelectorAll('.app-rail__status-pill')].map(x=>x.textContent.trim()),
+ cardPills:[...document.querySelectorAll('.wb-room-status-pill')].map(x=>x.textContent.trim()),
  homeSummary:rows.filter(r=>r.path==='/api/v1/home-summary').length,
  roomsList:rows.filter(r=>r.path==='/api/v1/rooms').length,
  fanout
 }})()""")
-    if calm_state["attention"] or calm_state["railPills"] or calm_state["cardPills"]:
-        raise RuntimeError("calm home still rendered attention or status pills: " + json.dumps(calm_state, ensure_ascii=False))
+    if calm_state["attention"] or any(text != "空闲" for text in calm_state["railPills"] + calm_state["cardPills"]):
+        raise RuntimeError("calm home did not settle into the Wave53A idle four-state pills: " + json.dumps(calm_state, ensure_ascii=False))
     if calm_state["homeSummary"] != 1 or calm_state["roomsList"] != 0 or calm_state["fanout"] != 0:
         raise RuntimeError("calm /home fanout invariant failed: " + json.dumps(calm_state, ensure_ascii=False))
-    shot("05-home-calm-no-pills.png")
-    emit("wave31b-home-calm", "once approval and work states were resolved the entire attention queue and every left-rail/room-card status pill disappeared while /home still used exactly one home-summary request", counts={key: calm_state[key] for key in ("homeSummary", "roomsList", "fanout")})
+    shot("05-home-calm-idle-pills.png")
+    emit("wave31b-home-calm", "once approval and work states were resolved the attention queue disappeared and every left-rail/room-card pill settled to 空闲 while /home still used exactly one home-summary request", counts={key: calm_state[key] for key in ("homeSummary", "roomsList", "fanout")})
     (proof / "05-team-results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
 finally:
     for ctx in contexts:
