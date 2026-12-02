@@ -7,9 +7,7 @@ import {
   encryptPrivateKey,
   hasEncryptedVault,
   inboxAddress,
-  LEGACY_STORAGE_KEY,
   loadEncryptedVault,
-  rememberUnlockedXmtpKey,
   resetLocalXmtpIdentity,
   unlockPrivateKey,
   VAULT_STORAGE_KEY,
@@ -23,12 +21,17 @@ import {
   isXmtpUnlockHandoff,
   markXmtpUnlockStage,
   rememberFirstUnlockDraft,
+  finishLegacyXmtpMigration,
+  hasPendingLegacyXmtpKey,
+  legacyXmtpKeyForMigration,
+  setUnlockedXmtpKey,
+  subscribeSessionInvalidation,
   type XmtpUnlockHandoff,
   type XmtpUnlockHandoffResult,
   type XmtpUnlockProgressStage,
 } from "../lib/xmtpUnlockSession";
 import { prewarmXmtpModuleForIntent, type XmtpPrewarmIntent } from "../lib/xmtpModulePrewarm";
-import { hasDraftSession, saveEncryptedDraft, setDraftSessionKeyMaterial } from "../lib/encryptedDrafts";
+import { openEncryptedDraft } from "../lib/encryptedDrafts";
 import { FirstUnlockProgress } from "./room/FirstUnlockProgress";
 import { Button } from "./ui/Button";
 
@@ -43,7 +46,6 @@ type UnlockHandoffWait =
 
 const RESET_CONFIRMATION_WORD = "重设";
 
-const KEEP_UNLOCKED_HELP = "已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。";
 const LOCAL_UNLOCK_TIMEOUT_MS = 3_000;
 const HANDOFF_RECOVERY_HINT_MS = 8_000;
 const HANDOFF_TIMEOUT_MS = 10_000;
@@ -163,14 +165,15 @@ export async function persistFirstUnlockDraft(privateKey: string, text: string):
   if (!text.trim()) return true;
   const roomId = roomIdFromLocation();
   if (!roomId) return false;
-  const alreadyHadDraftSession = hasDraftSession();
-  if (!alreadyHadDraftSession) setDraftSessionKeyMaterial(privateKey);
+  const draft = openEncryptedDraft({ roomId, identityAddress: inboxAddress(privateKey) }, privateKey);
+  if (!draft) return false;
   try {
-    return await saveEncryptedDraft({ roomId, identityAddress: inboxAddress(privateKey), text });
+    draft.save([...new Set([draft.text, text].filter(Boolean))].join("\n\n"));
+    return true;
   } catch {
     return false;
   } finally {
-    if (!alreadyHadDraftSession) setDraftSessionKeyMaterial(null);
+    draft.close();
   }
 }
 
@@ -178,9 +181,12 @@ export async function unlockOrCreateInboxKeySinglePass(
   password: string,
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = localStorage,
 ): Promise<string> {
-  if (loadEncryptedVault(storage)) return unlockPrivateKey(password, storage);
+  const legacy = legacyXmtpKeyForMigration(storage);
+  if (loadEncryptedVault(storage)) {
+    finishLegacyXmtpMigration(storage);
+    return unlockPrivateKey(password, storage);
+  }
   if (password.length < 10) throw new XmtpIdentityError("password-too-short");
-  const legacy = storage.getItem(LEGACY_STORAGE_KEY);
   if (legacy && !/^0x[0-9a-fA-F]{64}$/.test(legacy)) {
     throw new XmtpIdentityError("invalid-legacy-identity");
   }
@@ -195,7 +201,7 @@ export async function unlockOrCreateInboxKeySinglePass(
     const serialized = JSON.stringify(vault);
     storage.setItem(VAULT_STORAGE_KEY, serialized);
     if (storage.getItem(VAULT_STORAGE_KEY) !== serialized) throw new XmtpIdentityError("identity-save-failed");
-    storage.removeItem(LEGACY_STORAGE_KEY);
+    finishLegacyXmtpMigration(storage);
     return key;
   } catch (error) {
     if (error instanceof XmtpIdentityError && error.code !== "incorrect-password") throw error;
@@ -212,7 +218,6 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [keepUnlocked, setKeepUnlocked] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [resetConfirmation, setResetConfirmation] = useState("");
   const [workState, setWorkState] = useState<UnlockWorkState>({ kind: "idle" });
@@ -221,7 +226,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const [draftPreserved] = useState(() => hasEncryptedDraftCiphertext());
   const [waitingDraft, setWaitingDraft] = useState(() => currentFirstUnlockDraft());
   const creating = !vaultExists;
-  const migrating = creating && Boolean(localStorage.getItem(LEGACY_STORAGE_KEY));
+  const migrating = creating && hasPendingLegacyXmtpKey();
   const pending = workState.kind === "working";
   const failureMessage = workState.kind === "failed" ? workState.message : "";
   const showRecoveryActions = (workState.kind === "working" && workState.offerRecovery) || workState.kind === "failed";
@@ -229,7 +234,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const prewarmStarted = useRef(false);
   const unlockAttempt = useRef<UnlockAttempt | null>(null);
   const attemptSequence = useRef(0);
-  const activeHandoffCancel = useRef<(() => void) | null>(null);
+  const activeHandoff = useRef<XmtpUnlockHandoff | null>(null);
   const startPrewarm = useCallback((intent: Exclude<XmtpPrewarmIntent, "none">) => {
     if (prewarmStarted.current) return;
     let request: Promise<void> | null = null;
@@ -245,9 +250,20 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
 
   useEffect(() => () => {
     attemptSequence.current += 1;
-    activeHandoffCancel.current?.();
-    activeHandoffCancel.current = null;
+    const handoff = activeHandoff.current;
+    (handoff?.detach ?? handoff?.cancel)?.();
+    activeHandoff.current = null;
   }, []);
+
+  useEffect(() => subscribeSessionInvalidation(() => {
+    attemptSequence.current += 1;
+    unlockAttempt.current = null;
+    activeHandoff.current = null;
+    setPassword("");
+    setConfirmation("");
+    setWaitingDraft("");
+    setWorkState({ kind: "idle" });
+  }), []);
 
   function beginUnlockAttempt(secret: string): Promise<string> {
     const existing = unlockAttempt.current;
@@ -292,7 +308,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
       await Promise.resolve();
       const key = await withLocalUnlockTimeout(beginUnlockAttempt(password));
       if (!isCurrent()) return;
-      rememberUnlockedXmtpKey(key, keepUnlocked);
+      setUnlockedXmtpKey(key);
       markXmtpUnlockStage("connecting");
       setWorkState({ kind: "working", stage: "connecting", offerRecovery: false });
       handoffStarted = true;
@@ -309,7 +325,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
       }
 
       let handoffStage: XmtpUnlockProgressStage = "connecting";
-      activeHandoffCancel.current = handoff.cancel;
+      activeHandoff.current = handoff;
       const unsubscribe = handoff.subscribeStage((stage) => {
         handoffStage = stage;
         markXmtpUnlockStage(stage);
@@ -321,7 +337,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         setWorkState((current) => current.kind === "working" ? { ...current, offerRecovery: true } : current);
       });
       unsubscribe();
-      activeHandoffCancel.current = null;
+      activeHandoff.current = null;
       if (!isCurrent()) return;
 
       if (wait.kind === "timeout") {
@@ -347,8 +363,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
       setWorkState({ kind: "failed", stage: handoffStage, message: HANDOFF_FAILURE_MESSAGE });
     } catch (err) {
       if (!isCurrent()) return;
-      activeHandoffCancel.current?.();
-      activeHandoffCancel.current = null;
+      activeHandoff.current?.cancel();
+      activeHandoff.current = null;
       if (err instanceof LocalUnlockTimeoutError) {
         setWorkState({ kind: "failed", stage: "opening", message: LOCAL_UNLOCK_TIMEOUT_MESSAGE });
         return;
@@ -378,15 +394,15 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   }
 
   function retryUnlock() {
-    activeHandoffCancel.current?.();
-    activeHandoffCancel.current = null;
+    activeHandoff.current?.cancel();
+    activeHandoff.current = null;
     void performUnlock();
   }
 
   function cancelUnlock() {
     attemptSequence.current += 1;
-    activeHandoffCancel.current?.();
-    activeHandoffCancel.current = null;
+    activeHandoff.current?.cancel();
+    activeHandoff.current = null;
     setError("");
     setWorkState({ kind: "idle" });
     setNotice(UNLOCK_CANCELLED_MESSAGE);
@@ -429,7 +445,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
       <div id="unlock-passphrase-help" className="unlock-desc">
         <p>消息都在你自己的设备上加密。</p>
         <p>忘记口令无法找回，请记在安全的地方。</p>
-        {migrating && <p>设置口令后，仍然可以打开原来的房间。</p>}
+        {migrating && <p>请先保存口令，再刷新或退出，以保留原来的房间身份。</p>}
       </div>
       {!creating && draftPreserved && <p className="unlock-draft-cue">草稿已安全保留</p>}
       <form onSubmit={(event) => void handleSubmit(event)}>
@@ -485,16 +501,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
           </div>
         )}
 
-        <label className="unlock-keep">
-          <input
-            type="checkbox"
-            checked={keepUnlocked}
-            onChange={(event) => setKeepUnlocked(event.target.checked)}
-            disabled={pending}
-          />
-          <span>刷新页面时保持解锁</span>
-        </label>
-        {keepUnlocked && <p className="unlock-help">{KEEP_UNLOCKED_HELP}</p>}
+        <p className="unlock-help">刷新页面后需要重新输入口令。</p>
 
         {workState.kind === "working" && activeStage && (
           <FirstUnlockProgress stage={activeStage} slow={workState.offerRecovery} />

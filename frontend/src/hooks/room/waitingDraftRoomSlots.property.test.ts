@@ -1,12 +1,7 @@
 // @vitest-environment jsdom
 import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  clearEncryptedDraft,
-  loadEncryptedDraft,
-  saveEncryptedDraft,
-  setDraftSessionKeyMaterial,
-} from "../../lib/encryptedDrafts";
+import { openEncryptedDraft } from "../../lib/encryptedDrafts";
 import {
   clearFirstUnlockDraft,
   currentFirstUnlockDraft,
@@ -71,7 +66,6 @@ class WaitingDraftProductHarness {
     clearWaitingDraftRoomSlots();
     lockXmtpIdentity();
     clearFirstUnlockDraft();
-    setDraftSessionKeyMaterial(null);
     localStorage.clear();
     sessionStorage.clear();
     useAuthStore.setState({ user, token: "property-token", isAuthenticated: true });
@@ -93,8 +87,7 @@ class WaitingDraftProductHarness {
     const waitingDraft = peekWaitingDraftForRoom(this.activeRoom);
     if (!waitingDraft) return;
     discardWaitingDraftForRoom(this.activeRoom);
-    setDraftSessionKeyMaterial(KEY_MATERIAL);
-    await saveEncryptedDraft({ roomId: this.activeRoom, identityAddress: IDENTITY, text: waitingDraft });
+    openEncryptedDraft({ roomId: this.activeRoom, identityAddress: IDENTITY }, KEY_MATERIAL)?.save(waitingDraft);
     this.composer[this.activeRoom] = waitingDraft;
     this.waiting[this.activeRoom] = null;
   }
@@ -140,9 +133,8 @@ class WaitingDraftProductHarness {
   async completeUnlock(): Promise<void> {
     if (this.terminated || !this.handoffActive) return;
     const draft = currentFirstUnlockDraft();
-    setDraftSessionKeyMaterial(KEY_MATERIAL);
     if (draft.trim()) {
-      await saveEncryptedDraft({ roomId: this.activeRoom, identityAddress: IDENTITY, text: draft });
+      openEncryptedDraft({ roomId: this.activeRoom, identityAddress: IDENTITY }, KEY_MATERIAL)?.save(draft);
       this.composer[this.activeRoom] = draft;
       this.waiting[this.activeRoom] = null;
     }
@@ -155,14 +147,13 @@ class WaitingDraftProductHarness {
   async typeComposer(text: string): Promise<void> {
     if (this.terminated || !this.unlocked) return;
     this.trackPlaintext(text);
-    setDraftSessionKeyMaterial(KEY_MATERIAL);
-    await saveEncryptedDraft({ roomId: this.activeRoom, identityAddress: IDENTITY, text });
+    openEncryptedDraft({ roomId: this.activeRoom, identityAddress: IDENTITY }, KEY_MATERIAL)?.save(text);
     this.composer[this.activeRoom] = nonemptyOrNull(text);
   }
 
   async sendComposer(): Promise<void> {
     if (this.terminated || !this.unlocked) return;
-    clearEncryptedDraft({ roomId: this.activeRoom, identityAddress: IDENTITY });
+    openEncryptedDraft({ roomId: this.activeRoom, identityAddress: IDENTITY }, KEY_MATERIAL)?.save("");
     this.composer[this.activeRoom] = null;
   }
 
@@ -170,7 +161,6 @@ class WaitingDraftProductHarness {
     if (this.terminated) return;
     clearWaitingDraftRoomSlots();
     lockXmtpIdentity();
-    setDraftSessionKeyMaterial(null);
     this.waiting = { "room-a": null, "room-b": null };
     this.handoffActive = false;
     this.unlocked = false;
@@ -180,7 +170,6 @@ class WaitingDraftProductHarness {
   logout(): void {
     if (this.terminated) return;
     useAuthStore.getState().logout();
-    setDraftSessionKeyMaterial(null);
     this.waiting = { "room-a": null, "room-b": null };
     this.handoffActive = false;
     this.unlocked = false;
@@ -217,11 +206,9 @@ class WaitingDraftProductHarness {
     for (const room of ["room-a", "room-b"] as const) {
       expect(peekWaitingDraftForRoom(room)).toBe(this.waiting[room] ?? "");
     }
-    setDraftSessionKeyMaterial(KEY_MATERIAL);
     for (const room of ["room-a", "room-b"] as const) {
-      expect(await loadEncryptedDraft({ roomId: room, identityAddress: IDENTITY })).toBe(this.composer[room]);
+      expect(openEncryptedDraft({ roomId: room, identityAddress: IDENTITY }, KEY_MATERIAL)?.text || null).toBe(this.composer[room]);
     }
-    setDraftSessionKeyMaterial(this.unlocked ? KEY_MATERIAL : null);
 
     const stored = storedWebStorageText();
     for (const plaintext of this.plaintexts) {
@@ -251,7 +238,6 @@ beforeEach(() => {
   sessionStorage.clear();
   clearWaitingDraftRoomSlots();
   lockXmtpIdentity();
-  setDraftSessionKeyMaterial(null);
   useAuthStore.setState({ user, token: "property-token", isAuthenticated: true });
 });
 

@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 163 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
+`formal/source_anchors.py` checks 166 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
 
 ## Models and finite bounds
 
@@ -29,7 +29,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 |---|---|---|
 | room membership / invite approval | `model1_room_membership.py` | one single-use invite, one applicant, two owners, one XMTP group membership bit, explicit in-flight owner demotions |
 | rate limiter / seat work state | `model2_rate_limit_work_state.py` | two workers, one fixed rate-limit window, ten request budget, one Redis outage/recovery cycle, one seat |
-| frontend XMTP session | `model3_xmtp_frontend.py` | two rooms, one keyed remount boundary, one retained-history bit, lock/retry/room-switch actions, connecting-cycle analysis |
+| frontend XMTP session | `model3_xmtp_frontend.py` | two rooms, one keyed remount boundary, one retained-history bit, lock/retry/room-switch actions, monotonic startup budget and time-divergent cycle analysis |
 | zero-plaintext dataflow | `model4_zero_plaintext.py` | one XMTP room, one of each designated write surface, labels for plaintext/ciphertext/safe enum only |
 | attention queue isolation | `model5_attention_queue.py` | one room, one requester in each owner/member/viewer/non-member role, one item of each attention category |
 | tactile lock / encrypted checklist | `model6_tactile_lock_checklist.py` | one badge lock episode with full/reduced motion and one unmount/remount cycle; one checklist item and write surface |
@@ -57,9 +57,9 @@ Both models were checked against `39dc89b`, which includes Wave 48C (`e1e23df`) 
 ## Current suite result
 
 - 61 checks total.
-- 58 invariants proved in the finite models.
-- 3 invariants have concrete counterexamples in the real-code-shaped models.
-- 163/163 source anchors present.
+- 59 invariants proved in the finite models.
+- 2 invariants have concrete counterexamples in the real-code-shaped models.
+- 166/166 source anchors present.
 - Mutation mode produces 65 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.

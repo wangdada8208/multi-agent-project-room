@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { attemptSend, Composer, isSubmitKeyDown } from "./Composer";
 import { ROOM_CHECKLIST_FOCUS_EVENT } from "./roomChecklistFocus";
-import { draftStorageKey, saveEncryptedDraft, setDraftSessionKeyMaterial } from "../../lib/encryptedDrafts";
+import { draftStorageKey, openEncryptedDraft } from "../../lib/encryptedDrafts";
 import { rememberFirstUnlockDraft } from "../../lib/xmtpUnlockSession";
 import {
   parseEncryptedAttachmentMessage,
@@ -222,7 +222,6 @@ describe("Composer input synchronization", () => {
   afterEach(() => {
     localStorage.clear();
     clearWaitingDraftRoomSlots();
-    setDraftSessionKeyMaterial(null);
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -263,9 +262,7 @@ describe("Composer input synchronization", () => {
     const identityAddress = "0xabc0000000000000000000000000000000000001";
     const material = "draft-key-material";
     const draft = "这是上次没有发出的草稿";
-    setDraftSessionKeyMaterial(material);
-    expect(await saveEncryptedDraft({ roomId, identityAddress, text: draft })).toBe(true);
-    setDraftSessionKeyMaterial(null);
+    openEncryptedDraft({ roomId, identityAddress }, material)?.save(draft);
 
     const host = document.createElement("div");
     document.body.append(host);
@@ -305,8 +302,8 @@ describe("Composer input synchronization", () => {
       if (!input) throw new Error("Missing composer textarea");
       await flushUntil(() => input.value === draft, "waiting draft restoration");
       expect(peekWaitingDraftForRoom(roomId)).toBe("");
-      await flushUntil(() => Boolean(localStorage.getItem(draftStorageKey({ roomId, identityAddress }))), "waiting draft ciphertext autosave");
-      const stored = localStorage.getItem(draftStorageKey({ roomId, identityAddress })) ?? "";
+      await flushUntil(() => Boolean(Object.keys(localStorage).find((key) => key.startsWith(draftStorageKey({ roomId, identityAddress })))), "waiting draft ciphertext autosave");
+      const stored = Object.values(localStorage).join("\n");
       expect(stored).toBeTruthy();
       expect(stored).not.toContain(draft);
     } finally {
@@ -339,41 +336,26 @@ describe("Composer input synchronization", () => {
     }
   });
 
-  it("does not resurrect an old draft when a fast send wins the hydration race", async () => {
+  it("immediately replaces an old draft and leaves no draft after a successful send", async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const roomId = "room-draft-send-race";
     const identityAddress = "0xabc0000000000000000000000000000000000002";
     const material = "draft-key-material-race";
-    setDraftSessionKeyMaterial(material);
-    expect(await saveEncryptedDraft({ roomId, identityAddress, text: "不应恢复的旧草稿" })).toBe(true);
-    setDraftSessionKeyMaterial(null);
+    openEncryptedDraft({ roomId, identityAddress }, material)?.save("不应恢复的旧草稿");
 
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    const originalDecrypt = crypto.subtle.decrypt.bind(crypto.subtle);
-    let releaseDecrypt: () => void = () => {};
-    let finishDecrypt: () => void = () => {};
-    const decryptionHeld = new Promise<void>((resolve) => { releaseDecrypt = resolve; });
-    const decryptionFinished = new Promise<void>((resolve) => { finishDecrypt = resolve; });
-    const decryptSpy = vi.spyOn(crypto.subtle, "decrypt").mockImplementation(async (algorithm, key, data) => {
-      await decryptionHeld;
-      const plaintext = await originalDecrypt(algorithm, key, data);
-      finishDecrypt();
-      return plaintext;
-    });
     try {
       act(() => root.render(<Composer disabled={false} onlineAgents={[]} onSend={() => true}
         roomId={roomId} identityAddress={identityAddress} draftKeyMaterial={material} />));
       const input = host.querySelector<HTMLTextAreaElement>("textarea");
       const button = host.querySelector<HTMLButtonElement>(".wb-send");
       if (!input || !button) throw new Error("Missing composer controls");
-      await flushUntil(() => decryptSpy.mock.calls.length > 0, "encrypted draft decryption to start");
+      expect(input.value).toBe("不应恢复的旧草稿");
       typeText(input, "先发出这条新消息");
+      expect(openEncryptedDraft({ roomId, identityAddress }, material)?.text).toBe("先发出这条新消息");
       await act(async () => { button.click(); });
-      expect(input.value).toBe("");
-      releaseDecrypt();
-      await act(async () => { await decryptionFinished; });
       await flushAsync(2);
       expect(input.value).toBe("");
       expect(button.dataset.state).toBe("empty");
@@ -498,11 +480,13 @@ describe("Composer 2.0 pills intents and actions", () => {
     }
   });
 
-  it("toggles chat and handoff with Shift+Tab and sends plain Chinese handoff framing", async () => {
+  it("preserves reverse Tab and toggles chat and handoff with Alt+M and sends plain Chinese handoff framing", async () => {
     const { host, root, input, send } = renderComposer();
     try {
       expect(input.placeholder).toContain("发消息");
       act(() => key(input, "Tab", { shiftKey: true }));
+      expect(input.placeholder).toContain("发消息");
+      act(() => key(input, "m", { code: "KeyM", altKey: true }));
       expect(input.placeholder).toBe("说清要助手做成什么样…");
       expect(host.textContent).toContain("当前是交办方式");
       expect(host.querySelector('button[aria-label="交办"]')).not.toBeNull();
@@ -601,6 +585,8 @@ describe("Composer 2.0 pills intents and actions", () => {
     const { host, root, input, send } = renderComposer();
     try {
       act(() => key(input, "Tab", { shiftKey: true }));
+      expect(input.placeholder).toContain("发消息");
+      act(() => key(input, "m", { code: "KeyM", altKey: true }));
       expect(input.placeholder).toBe("说清要助手做成什么样…");
       typeText(input, "/交办");
       await act(async () => key(input, "Enter"));

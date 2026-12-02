@@ -195,7 +195,7 @@
   .wb-room-head { min-height: 54px; padding: 0 8px 0 4px; gap: 4px; }
   .wb-room-head .wb-desktop { display: none; }
   .wb-room-head .wb-mobile { display: inline-flex; align-items: center; }
-  .wb-room-back { justify-content: center; width: 44px; height: 44px; flex: none; color: var(--text-1); }
+  .wb-room-back { justify-content: center; width: 44px; height: 44px; flex: none; border-radius: var(--r-full); background: var(--bg-surface); color: var(--text-1); }
   .wb-room-head__actions .ui-icon-button { width: 44px; min-height: 44px; }
   .wb-room-head__title { flex-direction: column; align-items: flex-start; gap: 0; flex: 1; }
   .wb-room-head__title h1 { font-size: 15px; max-width: 100%; }
@@ -739,8 +739,7 @@
 .wb-status,
 .wb-peek-card,
 .wb-panel-card,
-.wb-notice,
-.wb-checklist-card {
+.wb-notice {
   border-color: color-mix(in srgb, var(--border-2) 76%, transparent);
   background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
   backdrop-filter: blur(18px) saturate(1.25);
@@ -934,14 +933,12 @@
 }
 
 .wb-decision-card,
-.wb-assistant-strip,
-.wb-checklist-card {
+.wb-assistant-strip {
   position: relative;
 }
 
 .wb-decision-card__glass,
-.wb-assistant-strip__glass,
-.wb-checklist-card__glass {
+.wb-assistant-strip__glass {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -950,8 +947,7 @@
 }
 
 .wb-decision-card > :not(.wb-decision-card__glass),
-.wb-assistant-strip > :not(.wb-assistant-strip__glass),
-.wb-checklist-card > :not(.wb-checklist-card__glass) {
+.wb-assistant-strip > :not(.wb-assistant-strip__glass) {
   position: relative;
   z-index: 1;
 }
@@ -1313,5 +1309,98 @@
   .wb-encryption__label-full,
   .wb-encryption__label-short {
     display: none;
+  }
+}
+
+
+.wb-chat--searching .wb-checklist-card {
+  display: none;
+}
+
+.wb-chat--searching {
+  padding-top: calc(76px + var(--safe-top));
+}
+
+.wb-room:has(.wb-inspector-status-pill-wrap) .wb-chat--searching {
+  padding-top: calc(128px + var(--safe-top));
+}
+
+.wb-chat:is(.wb-chat--searching, :has(.wb-checklist-card)) .wb-stream-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.wb-room .wb-chat:is(.wb-chat--searching, :has(.wb-checklist-card)) .wb-stream-shell .wb-stream__inner {
+  padding-top: var(--s-3);
+}
+
+.wb-search {
+  position: relative;
+  z-index: calc(var(--z-sticky) + 7);
+  background: var(--bg-surface);
+}
+
+.search-coverage,
+.composer-draft-status {
+  margin: 0;
+  padding: 6px 14px;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+}
+
+.wb-composer-collapse {
+  display: block;
+  min-height: 44px;
+  margin-inline: auto 12px;
+  padding-inline: 10px;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  color: var(--text-1);
+}
+
+.wb-composer-collapse:focus-visible,
+.wb-room-back:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 767px) {
+  .wb-room-back:hover {
+    background: var(--bg-hover);
+  }
+
+  .wb-chat .wb-checklist-card {
+    margin-top: calc(76px + var(--safe-top));
+  }
+
+  .wb-room:has(.wb-inspector-status-pill-wrap) .wb-chat .wb-checklist-card {
+    margin-top: calc(128px + var(--safe-top));
+  }
+}
+
+@media (max-width: 640px) {
+  .wb-chat--editing .wb-room-dock,
+  .wb-chat--searching .wb-room-dock {
+    padding-bottom: 0;
+  }
+
+  .wb-chat .wb-composer {
+    display: block;
+    background: var(--bg-surface);
+    color: var(--text-1);
+  }
+
+  .wb-chat .wb-composer__glass,
+  .wb-chat .wb-composer > .wb-mention-trigger {
+    display: none;
+  }
+
+  .wb-chat .wb-composer__bar > .wb-mention-trigger {
+    display: grid;
+  }
+
+  .wb-chat .wb-composer .wb-composer__input {
+    min-height: 64px;
+    padding: 10px 12px;
   }
 }

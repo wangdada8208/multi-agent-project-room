@@ -1,3 +1,4 @@
+export const LEGACY_STORAGE_KEY = "mapr-xmtp-inbox-key";
 export const SESSION_UNLOCK_STORAGE_KEY = "mapr-xmtp-session-unlock";
 
 export type XmtpUnlockHandoffStage = "connecting" | "syncing";
@@ -11,6 +12,7 @@ export type XmtpUnlockHandoffResult =
 export interface XmtpUnlockHandoff {
   done: Promise<XmtpUnlockHandoffResult>;
   cancel: () => void;
+  detach?: () => void;
   subscribeStage: (listener: (stage: XmtpUnlockHandoffStage) => void) => () => void;
 }
 
@@ -30,49 +32,131 @@ export function isXmtpUnlockHandoff(value: unknown): value is XmtpUnlockHandoff 
   );
 }
 
+type SessionInvalidation = "lock" | "logout";
+const generationKeys = {
+  lock: "mapr-xmtp-lock-generation",
+  logout: "mapr-auth-logout-generation",
+} as const;
+const invalidations = new Set<(reason: SessionInvalidation) => void>();
 let unlockedPrivateKey: string | null = null;
-
-function sessionStorageOrNull(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | null {
-  return typeof sessionStorage !== "undefined" ? sessionStorage : null;
-}
-
-function validPrivateKey(candidate: string | null): candidate is string {
-  return Boolean(candidate && /^0x[0-9a-fA-F]{64}$/.test(candidate));
-}
-
-function readRememberedSessionKey(): string | null {
-  const storage = sessionStorageOrNull();
-  if (!storage) return null;
-  try {
-    const stored = storage.getItem(SESSION_UNLOCK_STORAGE_KEY);
-    if (validPrivateKey(stored)) return stored;
-    if (stored) storage.removeItem(SESSION_UNLOCK_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-  return null;
-}
-
+let unlockedIdentity: object | null = null;
 let waitingFirstDraft = "";
+let pendingLegacyKey: string | null = null;
+let pendingLegacyByStorage = new WeakMap<object, string>();
 
-export function rememberUnlockedXmtpKey(privateKey: string, keepInThisTab: boolean): void {
-  unlockedPrivateKey = privateKey;
-  const storage = sessionStorageOrNull();
-  if (!storage) return;
+function withBrowserStorage<T>(kind: "localStorage" | "sessionStorage", action: (storage: Storage) => T): T | undefined {
   try {
-    if (keepInThisTab) storage.setItem(SESSION_UNLOCK_STORAGE_KEY, privateKey);
-    else storage.removeItem(SESSION_UNLOCK_STORAGE_KEY);
+    if (typeof window !== "undefined") return action(window[kind]);
   } catch {
-    // An in-memory unlock still works when browser storage is blocked.
+    // A browser can revoke storage access while a tab is open.
   }
+}
+
+function scrubLegacyXmtpStorage(preserveForMigration = false): void {
+  for (const kind of ["localStorage", "sessionStorage"] as const) {
+    withBrowserStorage(kind, (storage) => {
+      if (preserveForMigration) pendingLegacyKey ??= storage.getItem(LEGACY_STORAGE_KEY);
+      storage.removeItem(LEGACY_STORAGE_KEY);
+      storage.removeItem(SESSION_UNLOCK_STORAGE_KEY);
+    });
+  }
+}
+
+scrubLegacyXmtpStorage(true);
+
+export function legacyXmtpKeyForMigration(storage: Pick<Storage, "getItem" | "removeItem">): string | null {
+  const legacy = storage.getItem(LEGACY_STORAGE_KEY);
+  if (legacy !== null) pendingLegacyByStorage.set(storage, legacy);
+  storage.removeItem(LEGACY_STORAGE_KEY);
+  storage.removeItem(SESSION_UNLOCK_STORAGE_KEY);
+  scrubLegacyXmtpStorage(true);
+  return pendingLegacyByStorage.get(storage) ?? pendingLegacyKey;
+}
+
+export function hasPendingLegacyXmtpKey(): boolean {
+  return pendingLegacyKey !== null;
+}
+
+export function finishLegacyXmtpMigration(storage?: object): void {
+  if (storage) pendingLegacyByStorage.delete(storage);
+  else pendingLegacyByStorage = new WeakMap();
+  pendingLegacyKey = null;
+  scrubLegacyXmtpStorage();
+}
+
+function readGeneration(reason: SessionInvalidation): string | null | undefined {
+  return withBrowserStorage("localStorage", (storage) => storage.getItem(generationKeys[reason]));
+}
+
+const generations = { lock: readGeneration("lock"), logout: readGeneration("logout") };
+const channel = typeof window !== "undefined" && typeof window.BroadcastChannel === "function"
+  ? new window.BroadcastChannel("mapr-session-invalidation")
+  : null;
+
+export function subscribeSessionInvalidation(listener: (reason: SessionInvalidation) => void): () => void {
+  invalidations.add(listener);
+  return () => { invalidations.delete(listener); };
+}
+
+function applyInvalidation(reason: SessionInvalidation, generation: string): void {
+  if (generations[reason] === generation) return;
+  generations[reason] = generation;
+  clearUnlockedXmtpKey();
+  waitingFirstDraft = "";
+  for (const listener of invalidations) listener(reason);
+}
+
+function reconcileGeneration(reason: SessionInvalidation, eventGeneration?: string): void {
+  const persisted = readGeneration(reason);
+  const generation = persisted || eventGeneration;
+  if (generation) applyInvalidation(reason, generation);
+}
+
+function reconcileGenerations(): void {
+  reconcileGeneration("logout");
+  reconcileGeneration("lock");
+}
+
+channel?.addEventListener("message", (event: MessageEvent<unknown>) => {
+  const data = event.data;
+  if (!data || typeof data !== "object" || !("reason" in data) || !("generation" in data)) return;
+  if ((data.reason === "lock" || data.reason === "logout") && typeof data.generation === "string") {
+    // Prefer the durable generation when the publisher confirmed the write.
+    if ("persisted" in data && data.persisted === true) reconcileGeneration(data.reason, data.generation);
+    else applyInvalidation(data.reason, data.generation);
+  }
+});
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.newValue && (event.key === LEGACY_STORAGE_KEY || event.key === SESSION_UNLOCK_STORAGE_KEY)) {
+      scrubLegacyXmtpStorage(true);
+    }
+    if (event.key === generationKeys.lock) reconcileGeneration("lock", event.newValue ?? undefined);
+    if (event.key === generationKeys.logout) reconcileGeneration("logout", event.newValue ?? undefined);
+  });
+  window.addEventListener("pageshow", reconcileGenerations);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") reconcileGenerations();
+  });
+}
+
+export function lockXmtpIdentity(reason: SessionInvalidation = "lock"): void {
+  const generation = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+  const persisted = withBrowserStorage("localStorage", (storage) => {
+    storage.setItem(generationKeys[reason], generation);
+    return true;
+  }) ?? false;
+  applyInvalidation(reason, generation);
+  channel?.postMessage({ reason, generation, persisted });
 }
 
 export function currentUnlockedXmtpKey(): string | null {
-  if (validPrivateKey(unlockedPrivateKey)) return unlockedPrivateKey;
-  unlockedPrivateKey = null;
-  const remembered = readRememberedSessionKey();
-  if (remembered) unlockedPrivateKey = remembered;
-  return remembered;
+  return unlockedPrivateKey;
+}
+
+export function currentUnlockedXmtpIdentity(): object | null {
+  return unlockedIdentity;
 }
 
 export function rememberFirstUnlockDraft(text: string): void {
@@ -87,22 +171,16 @@ export function clearFirstUnlockDraft(): void {
   waitingFirstDraft = "";
 }
 
-export function lockXmtpIdentity(): void {
-  unlockedPrivateKey = null;
-  waitingFirstDraft = "";
-  try {
-    sessionStorageOrNull()?.removeItem(SESSION_UNLOCK_STORAGE_KEY);
-  } catch {
-    // Clearing remains best-effort when browser storage is blocked.
-  }
-}
-
 export function setUnlockedXmtpKey(privateKey: string | null): void {
+  finishLegacyXmtpMigration();
+  if (unlockedPrivateKey !== privateKey) unlockedIdentity = privateKey ? {} : null;
   unlockedPrivateKey = privateKey;
 }
 
 export function clearUnlockedXmtpKey(): void {
   unlockedPrivateKey = null;
+  unlockedIdentity = null;
+  finishLegacyXmtpMigration();
 }
 
 export function hasUnlockedXmtpKey(): boolean {

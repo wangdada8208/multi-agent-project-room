@@ -146,7 +146,28 @@
       "id": "m3.lock.clears-key",
       "model": "xmtp-frontend",
       "path": "frontend/src/hooks/room/useXmtpSession.ts",
-      "meaning": "session lock clears the private key and reducer state",
+      "meaning": "lock generations clear the hook key and reducer state",
+      "found": true
+    },
+    {
+      "id": "m3.deadline.monotonic",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "an absolute monotonic deadline defines remaining startup time",
+      "found": true
+    },
+    {
+      "id": "m3.deadline.identity-scope",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "identity-scoped deadlines survive replacement of the keyed room component",
+      "found": true
+    },
+    {
+      "id": "m3.deadline.expired-remount",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "a new room mounted with an exhausted budget enters retryable error",
       "found": true
     },
     {
@@ -356,21 +377,21 @@
       "id": "m6.lock.finish-clears-class",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "the tactile finish path removes the interaction-blocking class before the latest workspace lock callback",
+      "meaning": "the tactile finish path only clears the visual state",
       "found": true
     },
     {
-      "id": "m6.lock.finish-idempotent",
+      "id": "m6.lock.press-clears-key",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "the tactile finish path consumes a sealing episode once before invoking the lock callback",
+      "meaning": "each accepted lock press reaches the workspace lock before animation",
       "found": true
     },
     {
       "id": "m6.lock.reduced-motion-immediate",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "reduced motion takes the immediate lock path",
+      "meaning": "reduced motion clears the identity and skips the visual timer",
       "found": true
     },
     {
@@ -384,14 +405,14 @@
       "id": "m6.lock.unmount-cleanup",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "unmount cleanup reuses the finish path, so pending locks settle while timer and body class are cleared",
+      "meaning": "unmount cleanup reuses the finish path, so animation state cannot survive its room",
       "found": true
     },
     {
       "id": "m6.identity.module-session-key",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/lib/xmtpUnlockSession.ts",
-      "meaning": "the unlocked private key survives room-component unmount in module/session state",
+      "meaning": "the unlocked private key survives room-component unmount in page memory",
       "found": true
     },
     {
@@ -720,14 +741,14 @@
       "id": "m10.draft.write-version",
       "model": "draft-session-epoch-isolation",
       "path": "frontend/src/lib/encryptedDrafts.ts",
-      "meaning": "same-key asynchronous draft writes cannot commit out of order",
+      "meaning": "editors publish independent immutable revisions and retire only observed ones",
       "found": true
     },
     {
       "id": "m10.composer.epoch-guard",
       "model": "draft-session-epoch-isolation",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "a late draft load is ignored unless its epoch is still current",
+      "meaning": "draft restoration is synchronous and scoped to a room and identity",
       "found": true
     },
     {
@@ -1221,34 +1242,28 @@
       "model": "xmtp-frontend-session",
       "invariant": "decrypted history shown in a room originated in that same room",
       "status": "proved",
-      "states_explored": 9,
-      "transitions_explored": 27,
-      "max_depth": 3,
+      "states_explored": 13,
+      "transitions_explored": 43,
+      "max_depth": 5,
       "expected": "proved"
     },
     {
       "model": "xmtp-frontend-session",
       "invariant": "after immediate lock, decrypted history is no longer visible in the room",
       "status": "proved",
-      "states_explored": 9,
-      "transitions_explored": 27,
-      "max_depth": 3,
+      "states_explored": 13,
+      "transitions_explored": 43,
+      "max_depth": 5,
       "expected": "proved"
     },
     {
       "model": "xmtp-frontend-session",
       "invariant": "no UI path remains continuously connecting forever under rapid room switching",
-      "status": "counterexample",
-      "states_explored": 9,
-      "transitions_explored": 27,
+      "status": "proved",
+      "states_explored": 13,
+      "transitions_explored": 43,
       "max_depth": 0,
-      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\n2. switch rooms; keyed remount discards per-room React state  →  room=roomB, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\n3. switch rooms; keyed remount discards per-room React state  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\nviolation-state: room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False",
-      "counterexample_actions": [
-        "user unlocks the local identity",
-        "switch rooms; keyed remount discards per-room React state",
-        "switch rooms; keyed remount discards per-room React state"
-      ],
-      "expected": "counterexample"
+      "expected": "proved"
     },
     {
       "model": "zero-plaintext-dataflow",
@@ -1315,7 +1330,7 @@
     },
     {
       "model": "tactile-lock-convergence",
-      "invariant": "every tactile lock request converges to locked zero-plaintext even across unmount",
+      "invariant": "every tactile lock request immediately establishes the zero-plaintext boundary",
       "status": "proved",
       "states_explored": 5,
       "transitions_explored": 8,

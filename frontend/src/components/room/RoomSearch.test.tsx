@@ -4,7 +4,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useMessageSearch } from "../../hooks/room/useMessageSearch";
 import type { DisplayMessage, RawXmtpMessage } from "../../lib/domain/displayMessages";
+import { searchMessages } from "../../lib/api";
 import { RoomSearch } from "./RoomSearch";
+
+vi.mock("../../lib/api", () => ({ searchMessages: vi.fn() }));
 
 const createdAt = "2026-11-29T08:00:00.000Z";
 const rawMessages: RawXmtpMessage[] = [
@@ -24,15 +27,19 @@ const displayMessage: DisplayMessage = {
   xmtpSenderInboxId: "sender-inbox",
 };
 
-function Harness({ onSelectMessage }: { onSelectMessage: (messageId: string) => void }) {
+function Harness({ onSelectMessage, messages = rawMessages, transport = "xmtp" }: {
+  onSelectMessage: (messageId: string) => void;
+  messages?: RawXmtpMessage[];
+  transport?: "hub" | "xmtp";
+}) {
   const displayById = useMemo(() => new Map([[displayMessage.id, displayMessage]]), []);
   const search = useMessageSearch({
-    roomId: "room", transport: "xmtp", groupId: "group", rawMessages, displayById,
+    roomId: "room", transport, groupId: "group", rawMessages: messages, displayById,
   });
   useEffect(() => {
     search.setShowSearch(true);
-  }, [search]);
-  return <RoomSearch search={search} encrypted onSelectMessage={onSelectMessage} />;
+  }, [search.setShowSearch]);
+  return <RoomSearch search={search} encrypted={transport === "xmtp"} onSelectMessage={onSelectMessage} />;
 }
 
 
@@ -50,6 +57,9 @@ function staticSearch(overrides: Partial<ReturnType<typeof useMessageSearch>> = 
     handleSearch: vi.fn(async () => {}),
     closeSearch: vi.fn(),
     searchError: "",
+    totalMatches: overrides.searchResults?.length ?? 0,
+    range: null,
+    loadMore: vi.fn(),
     ...overrides,
   };
 }
@@ -108,6 +118,38 @@ describe("RoomSearch mobile structure and result actions", () => {
     expect(result?.textContent).toContain("这里有一条 needle 消息");
     await act(async () => result?.click());
     expect(onSelectMessage).toHaveBeenCalledWith("message-1");
+  });
+
+  it("paginates earlier matches and clears the count and results immediately on blank input", async () => {
+    const messages = Array.from({ length: 101 }, (_, index) => ({
+      ...rawMessages[0], id: `message-${index}`, createdAt: new Date(Date.parse(createdAt) - index * 86_400_000).toISOString(),
+    }));
+    await act(async () => root.render(<Harness onSelectMessage={vi.fn()} messages={messages} />));
+    await typeSearch("needle");
+    expect(host.querySelectorAll(".search-result")).toHaveLength(100);
+    expect(host.textContent).toContain("找到 101 条结果，已显示最近 100 条");
+    const loadMore = [...host.querySelectorAll("button")].find((button) => button.textContent === "加载更早的结果");
+    await act(async () => loadMore?.click());
+    expect(host.querySelectorAll(".search-result")).toHaveLength(101);
+
+    await typeSearch("   ");
+    expect(host.querySelectorAll(".search-result")).toHaveLength(0);
+    expect(host.textContent).not.toContain("找到 101 条结果");
+    expect(host.textContent).toContain("已加载的 101 条消息");
+  });
+
+  it("ignores a Hub result that resolves after the user clears the query", async () => {
+    let resolveSearch: (messages: Awaited<ReturnType<typeof searchMessages>>) => void = () => {};
+    vi.mocked(searchMessages).mockImplementationOnce(() => new Promise((resolve) => { resolveSearch = resolve; }));
+    await act(async () => root.render(<Harness onSelectMessage={vi.fn()} transport="hub" />));
+    await typeSearch("needle");
+    await act(async () => host.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    expect(searchMessages).toHaveBeenCalledWith("room", "needle");
+
+    await typeSearch("");
+    await act(async () => { resolveSearch([displayMessage]); });
+    expect(host.querySelector(".search-result")).toBeNull();
+    expect(host.textContent).not.toContain("找到 1 条结果");
   });
 
   it("shows a clear empty state after a search finds nothing", async () => {

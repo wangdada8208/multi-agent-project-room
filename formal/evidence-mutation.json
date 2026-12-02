@@ -146,7 +146,28 @@
       "id": "m3.lock.clears-key",
       "model": "xmtp-frontend",
       "path": "frontend/src/hooks/room/useXmtpSession.ts",
-      "meaning": "session lock clears the private key and reducer state",
+      "meaning": "lock generations clear the hook key and reducer state",
+      "found": true
+    },
+    {
+      "id": "m3.deadline.monotonic",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "an absolute monotonic deadline defines remaining startup time",
+      "found": true
+    },
+    {
+      "id": "m3.deadline.identity-scope",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "identity-scoped deadlines survive replacement of the keyed room component",
+      "found": true
+    },
+    {
+      "id": "m3.deadline.expired-remount",
+      "model": "xmtp-frontend",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "a new room mounted with an exhausted budget enters retryable error",
       "found": true
     },
     {
@@ -356,21 +377,21 @@
       "id": "m6.lock.finish-clears-class",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "the tactile finish path removes the interaction-blocking class before the latest workspace lock callback",
+      "meaning": "the tactile finish path only clears the visual state",
       "found": true
     },
     {
-      "id": "m6.lock.finish-idempotent",
+      "id": "m6.lock.press-clears-key",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "the tactile finish path consumes a sealing episode once before invoking the lock callback",
+      "meaning": "each accepted lock press reaches the workspace lock before animation",
       "found": true
     },
     {
       "id": "m6.lock.reduced-motion-immediate",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "reduced motion takes the immediate lock path",
+      "meaning": "reduced motion clears the identity and skips the visual timer",
       "found": true
     },
     {
@@ -384,14 +405,14 @@
       "id": "m6.lock.unmount-cleanup",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/components/room/E2eeBadge.tsx",
-      "meaning": "unmount cleanup reuses the finish path, so pending locks settle while timer and body class are cleared",
+      "meaning": "unmount cleanup reuses the finish path, so animation state cannot survive its room",
       "found": true
     },
     {
       "id": "m6.identity.module-session-key",
       "model": "tactile-lock-and-checklist-zero-plaintext",
       "path": "frontend/src/lib/xmtpUnlockSession.ts",
-      "meaning": "the unlocked private key survives room-component unmount in module/session state",
+      "meaning": "the unlocked private key survives room-component unmount in page memory",
       "found": true
     },
     {
@@ -720,14 +741,14 @@
       "id": "m10.draft.write-version",
       "model": "draft-session-epoch-isolation",
       "path": "frontend/src/lib/encryptedDrafts.ts",
-      "meaning": "same-key asynchronous draft writes cannot commit out of order",
+      "meaning": "editors publish independent immutable revisions and retire only observed ones",
       "found": true
     },
     {
       "id": "m10.composer.epoch-guard",
       "model": "draft-session-epoch-isolation",
       "path": "frontend/src/components/room/Composer.tsx",
-      "meaning": "a late draft load is ignored unless its epoch is still current",
+      "meaning": "draft restoration is synchronous and scoped to a room and identity",
       "found": true
     },
     {
@@ -1250,15 +1271,15 @@
       "model": "xmtp-frontend-session",
       "invariant": "decrypted history shown in a room originated in that same room",
       "status": "counterexample",
-      "states_explored": 18,
-      "transitions_explored": 36,
+      "states_explored": 22,
+      "transitions_explored": 49,
       "max_depth": 5,
-      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\n2. client creation and group sync succeed  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=None, asyncPending=True\n3. an encrypted message for the current group is decrypted into history  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA, asyncPending=True\n4. switch rooms without remounting the room page (mutation)  →  room=roomB, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA, asyncPending=True\nviolation-state: room=roomB, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA, asyncPending=True",
+      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False, remainingTicks=3\n2. client creation and group sync succeed  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=None, asyncPending=True, remainingTicks=0\n3. a message for the current group is decrypted  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA, asyncPending=True, remainingTicks=0\n4. switch rooms without resetting retained history (mutation)  →  room=roomB, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA, asyncPending=True, remainingTicks=0\nviolation-state: room=roomB, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA, asyncPending=True, remainingTicks=0",
       "counterexample_actions": [
         "user unlocks the local identity",
         "client creation and group sync succeed",
-        "an encrypted message for the current group is decrypted into history",
-        "switch rooms without remounting the room page (mutation)"
+        "a message for the current group is decrypted",
+        "switch rooms without resetting retained history (mutation)"
       ],
       "expected": "counterexample"
     },
@@ -1266,14 +1287,14 @@
       "model": "xmtp-frontend-session",
       "invariant": "after immediate lock, decrypted history is no longer visible in the room",
       "status": "counterexample",
-      "states_explored": 16,
-      "transitions_explored": 33,
-      "max_depth": 4,
-      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\n2. client creation and group sync succeed  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=None, asyncPending=True\n3. an encrypted message for the current group is decrypted into history  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA, asyncPending=True\n4. user presses immediate lock  →  room=roomA, keyUnlocked=False, client=False, session=locked, retainedHistoryFrom=roomA, asyncPending=True\nviolation-state: room=roomA, keyUnlocked=False, client=False, session=locked, retainedHistoryFrom=roomA, asyncPending=True",
+      "states_explored": 20,
+      "transitions_explored": 46,
+      "max_depth": 5,
+      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False, remainingTicks=3\n2. client creation and group sync succeed  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=None, asyncPending=True, remainingTicks=0\n3. a message for the current group is decrypted  →  room=roomA, keyUnlocked=True, client=True, session=ready, retainedHistoryFrom=roomA, asyncPending=True, remainingTicks=0\n4. user presses immediate lock  →  room=roomA, keyUnlocked=False, client=False, session=locked, retainedHistoryFrom=roomA, asyncPending=True, remainingTicks=0\nviolation-state: room=roomA, keyUnlocked=False, client=False, session=locked, retainedHistoryFrom=roomA, asyncPending=True, remainingTicks=0",
       "counterexample_actions": [
         "user unlocks the local identity",
         "client creation and group sync succeed",
-        "an encrypted message for the current group is decrypted into history",
+        "a message for the current group is decrypted",
         "user presses immediate lock"
       ],
       "expected": "counterexample"
@@ -1282,14 +1303,15 @@
       "model": "xmtp-frontend-session",
       "invariant": "no UI path remains continuously connecting forever under rapid room switching",
       "status": "counterexample",
-      "states_explored": 36,
-      "transitions_explored": 105,
+      "states_explored": 13,
+      "transitions_explored": 43,
       "max_depth": 0,
-      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\n2. switch rooms without remounting the room page (mutation)  →  room=roomB, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\n3. switch rooms without remounting the room page (mutation)  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False\nviolation-state: room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False",
+      "shortest_counterexample": "1. user unlocks the local identity  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False, remainingTicks=3\n2. monotonic startup time advances  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False, remainingTicks=2\n3. switch rooms and reset the startup deadline (mutation)  →  room=roomB, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False, remainingTicks=3\n4. switch rooms and reset the startup deadline (mutation)  →  room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False, remainingTicks=3\nviolation-state: room=roomA, keyUnlocked=True, client=False, session=connecting, retainedHistoryFrom=None, asyncPending=False, remainingTicks=3",
       "counterexample_actions": [
         "user unlocks the local identity",
-        "switch rooms without remounting the room page (mutation)",
-        "switch rooms without remounting the room page (mutation)"
+        "monotonic startup time advances",
+        "switch rooms and reset the startup deadline (mutation)",
+        "switch rooms and reset the startup deadline (mutation)"
       ],
       "expected": "counterexample"
     },
@@ -1399,27 +1421,26 @@
       "model": "tactile-lock-convergence",
       "invariant": "parlor-room-locking never survives after the 170ms timer or unmount cleanup",
       "status": "counterexample",
-      "states_explored": 7,
+      "states_explored": 8,
       "transitions_explored": 8,
       "max_depth": 3,
-      "shortest_counterexample": "1. user requests lock with full motion; 170ms exit timer starts  →  mounted=True, identityLocked=False, plaintextVisible=True, lockRequested=True, timerPending=True, lockingClass=True, lockCallback=False\n2. room component unmounts before any pending tactile timer completes  →  mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False\nviolation-state: mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False",
+      "shortest_counterexample": "1. user requests lock with full motion; only the visual exit waits  →  mounted=True, identityLocked=False, plaintextVisible=True, lockRequested=True, timerPending=True, lockingClass=True, lockCallback=False\n2. room component unmounts and clears the visual timer  →  mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False\nviolation-state: mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False",
       "counterexample_actions": [
-        "user requests lock with full motion; 170ms exit timer starts",
-        "room component unmounts before any pending tactile timer completes"
+        "user requests lock with full motion; only the visual exit waits",
+        "room component unmounts and clears the visual timer"
       ],
       "expected": "counterexample"
     },
     {
       "model": "tactile-lock-convergence",
-      "invariant": "every tactile lock request converges to locked zero-plaintext even across unmount",
+      "invariant": "every tactile lock request immediately establishes the zero-plaintext boundary",
       "status": "counterexample",
-      "states_explored": 7,
-      "transitions_explored": 8,
-      "max_depth": 3,
-      "shortest_counterexample": "1. user requests lock with full motion; 170ms exit timer starts  →  mounted=True, identityLocked=False, plaintextVisible=True, lockRequested=True, timerPending=True, lockingClass=True, lockCallback=False\n2. room component unmounts before any pending tactile timer completes  →  mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False\nviolation-state: mounted=False, identityLocked=False, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=True, lockCallback=False",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "shortest_counterexample": "1. user requests lock with full motion; only the visual exit waits  →  mounted=True, identityLocked=False, plaintextVisible=True, lockRequested=True, timerPending=True, lockingClass=True, lockCallback=False\nviolation-state: mounted=True, identityLocked=False, plaintextVisible=True, lockRequested=True, timerPending=True, lockingClass=True, lockCallback=False",
       "counterexample_actions": [
-        "user requests lock with full motion; 170ms exit timer starts",
-        "room component unmounts before any pending tactile timer completes"
+        "user requests lock with full motion; only the visual exit waits"
       ],
       "expected": "counterexample"
     },
@@ -1427,13 +1448,13 @@
       "model": "tactile-lock-convergence",
       "invariant": "a locked identity never leaves decrypted room plaintext visible",
       "status": "counterexample",
-      "states_explored": 8,
-      "transitions_explored": 9,
+      "states_explored": 10,
+      "transitions_explored": 10,
       "max_depth": 3,
-      "shortest_counterexample": "1. user requests lock with reduced motion; finish runs synchronously  →  mounted=True, identityLocked=True, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\n2. room component unmounts before any pending tactile timer completes  →  mounted=False, identityLocked=True, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\n3. room component remounts with the still-current identity state  →  mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\nviolation-state: mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True",
+      "shortest_counterexample": "1. user requests lock with reduced motion; key clears immediately  →  mounted=True, identityLocked=True, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\n2. room component unmounts and clears the visual timer  →  mounted=False, identityLocked=True, plaintextVisible=False, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\n3. room component remounts with the still-current identity state  →  mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True\nviolation-state: mounted=True, identityLocked=True, plaintextVisible=True, lockRequested=True, timerPending=False, lockingClass=False, lockCallback=True",
       "counterexample_actions": [
-        "user requests lock with reduced motion; finish runs synchronously",
-        "room component unmounts before any pending tactile timer completes",
+        "user requests lock with reduced motion; key clears immediately",
+        "room component unmounts and clears the visual timer",
         "room component remounts with the still-current identity state"
       ],
       "expected": "counterexample"

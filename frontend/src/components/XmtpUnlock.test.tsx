@@ -178,20 +178,13 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(onUnlock).not.toHaveBeenCalled();
   });
 
-  it("creates the vault only after matching confirmation and remembers only this tab after explicit opt-in", async () => {
+  it("creates an encrypted vault and requires the passphrase again after refresh", async () => {
     await act(async () => {
       setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
       setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
     });
-    const keepUnlocked = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    expect(keepUnlocked?.checked).toBe(false);
-    expect(host.textContent).toContain("刷新页面时保持解锁");
-    expect(host.textContent).not.toContain("关闭标签页、退出登录或手动上锁后");
-    expect(host.textContent).not.toContain("已勾选：本标签页内刷新不用重输口令");
-    expect(host.textContent).not.toContain("本次浏览器会话保持打开");
-    await act(async () => keepUnlocked?.click());
-    expect(host.textContent).toContain("已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。");
-    expect(host.textContent).not.toContain("不勾选：刷新页面或关闭标签页后需要重新输入口令。");
+    expect(host.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(host.textContent).toContain("刷新页面后需要重新输入口令");
 
     await act(async () => buttonByText(host, "保存并进入").click());
     await waitForUnlockAssertion(() => expect(onUnlock).toHaveBeenCalledTimes(1));
@@ -200,26 +193,9 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     const key = onUnlock.mock.calls[0][0];
     expect(key).toMatch(/^0x[0-9a-fA-F]{64}$/);
     expect(hasEncryptedVault()).toBe(true);
-    expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBe(key);
+    expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
     expect(localStorage.getItem(LEGACY_STORAGE_KEY)).toBeNull();
     expect(localStorage.getItem(VAULT_STORAGE_KEY)).not.toContain(key);
-  });
-
-  it("keeps the unlock memory-only when the session option is unchecked", async () => {
-    const keepUnlocked = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    expect(keepUnlocked).not.toBeNull();
-    expect(keepUnlocked?.checked).toBe(false);
-    expect(host.textContent).not.toContain("关闭标签页、退出登录或手动上锁后");
-    expect(host.textContent).not.toContain("已勾选：本标签页内刷新不用重输口令");
-    await act(async () => {
-      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
-      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
-    });
-    await act(async () => buttonByText(host, "保存并进入").click());
-    await waitForUnlockAssertion(() => expect(onUnlock).toHaveBeenCalledTimes(1));
-
-    expect(onUnlock).toHaveBeenCalledTimes(1);
-    expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
   });
 
   it("shows an actionable Chinese error for a wrong password without leaking the English exception", async () => {
@@ -557,7 +533,7 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
 
     const keys = storedKeys();
     const stored = localStorage.getItem(keys[0]) ?? "";
-    expect(stored).toContain('"v":1');
+    expect(stored).toContain('"v":2');
     expect(stored).not.toContain(draft);
     window.history.pushState({}, "", "/");
   });

@@ -210,6 +210,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
             aria-expanded={paletteOpen}
             aria-keyshortcuts={usesCommandKey ? "Meta+K" : "Control+K"}
             onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
               paletteTrigger.current = { button: event.currentTarget, locationKey: location.key };
               setPaletteOpen(true);
             }}

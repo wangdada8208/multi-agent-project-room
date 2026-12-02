@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { Modal } from "glisse";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getHomeSummary, roomsFromHomeSummary, type HomeSummaryResponse } from "../lib/api";
@@ -422,8 +422,8 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
   const location = useLocation();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
-  const wasOpenRef = useRef(false);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const normalizedQuery = normalizeFuzzyText(query);
@@ -482,22 +482,21 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
   const active = Math.max(0, entries.findIndex((entry) => entry.key === activeKey));
 
   useEffect(() => {
-    if (open && !wasOpenRef.current) {
-      restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    }
-    if (!open && wasOpenRef.current) {
-      const target = restoreFocusRef.current;
-      restoreFocusRef.current = null;
-      if (target?.isConnected) target.focus({ preventScroll: true });
-    }
-    wasOpenRef.current = open;
-  }, [open]);
-
-  useEffect(() => () => {
-    const target = restoreFocusRef.current;
-    restoreFocusRef.current = null;
-    if (target?.isConnected) target.focus({ preventScroll: true });
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const restoreFocus = () => {
+      const target = returnFocusRef.current;
+      returnFocusRef.current = null;
+      const active = document.activeElement;
+      if (target?.isConnected && (active === document.body || dialog.contains(active))) target.focus({ preventScroll: true });
+    };
+    dialog.addEventListener("close", restoreFocus);
+    return () => dialog.removeEventListener("close", restoreFocus);
   }, []);
+
+  useLayoutEffect(() => {
+    if (open) returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -512,8 +511,6 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
     const item = listRef.current?.querySelector<HTMLElement>(`[data-command-index="${active}"]`);
     item?.scrollIntoView?.({ block: "nearest" });
   }, [active, entries, open]);
-
-  if (!open) return null;
 
   function executeCommand(entry: Extract<PaletteEntry, { kind: "command" }>) {
     switch (entry.id) {
@@ -617,6 +614,7 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
       open={open}
       onOpenChange={(next) => { if (!next) onClose(); }}
       className="command-palette"
+      ref={dialogRef}
       closeButton={false}
       size="lg"
       aria-label="命令面板"

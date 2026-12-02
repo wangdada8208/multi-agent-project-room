@@ -3,13 +3,8 @@ import { ArrowUp, AtSign, LoaderCircle, LockKeyhole, Paperclip, RefreshCw, X } f
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
 import type { SenderType } from "../../types/chat";
-import {
-  clearEncryptedDraft,
-  hasDraftSession,
-  loadEncryptedDraft,
-  saveEncryptedDraft,
-  setDraftSessionKeyMaterial,
-} from "../../lib/encryptedDrafts";
+import { openEncryptedDraft } from "../../lib/encryptedDrafts";
+import { subscribeSessionInvalidation } from "../../lib/xmtpUnlockSession";
 import { filterMentionCandidates, parseMentionQuery, type MentionCandidate } from "../../lib/domain/mentions";
 import {
   extractComposerCommand,
@@ -55,6 +50,7 @@ interface ChatInputProps {
   candidates?: readonly MentionCandidate[];
   prefill?: { text: string };
   encrypted?: boolean;
+  onRequestFocus?: () => void;
 }
 
 interface InputState {
@@ -109,6 +105,7 @@ export function Composer({
   candidates,
   prefill,
   encrypted,
+  onRequestFocus,
 }: ChatInputProps) {
   const [inputState, setInputState] = useState<InputState>(EMPTY_INPUT);
   const { text, cursor } = inputState;
@@ -118,8 +115,11 @@ export function Composer({
   const [sendFailed, setSendFailed] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const attachmentTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const draftReadyRef = useRef(false);
-  const draftEpochRef = useRef(0);
+  const draftRef = useRef<ReturnType<typeof openEncryptedDraft>>(null);
+  const draftTextRef = useRef("");
+  const [draftConflict, setDraftConflict] = useState(false);
+  const [draftSaveFailed, setDraftSaveFailed] = useState(false);
+  const [online, setOnline] = useState(() => navigator.onLine);
   const sendInFlight = useRef(false);
   const pickerId = useId();
   const commandMenuId = useId();
@@ -170,7 +170,8 @@ export function Composer({
     const onWrite = (event: Event) => {
       const detail = (event as CustomEvent<{ roomId?: string; text?: string }>).detail;
       if (detail?.roomId !== roomKey || typeof detail.text !== "string" || !detail.text.trim()) return;
-      const base = inputRef.current?.value ?? text;
+      onRequestFocus?.();
+      const base = inputRef.current?.value ?? draftTextRef.current;
       const next = base.trim() ? `${base}\n${detail.text}` : detail.text;
       updateText(next, next.length);
       setDismissed(true);
@@ -179,11 +180,10 @@ export function Composer({
     };
     window.addEventListener(ROOM_COMPOSER_WRITE_EVENT, onWrite);
     return () => window.removeEventListener(ROOM_COMPOSER_WRITE_EVENT, onWrite);
-  }, [roomKey]);
+  }, [roomKey, onRequestFocus]);
 
   useEffect(() => {
     if (!prefill) return;
-    draftEpochRef.current += 1;
     setInputState((previous) => {
       const next = previous.text.trim() ? `${previous.text}\n${prefill.text}` : prefill.text;
       return { text: next, cursor: next.length };
@@ -193,54 +193,72 @@ export function Composer({
     inputRef.current?.focus();
   }, [prefill]);
 
-  // 会话密钥材料只驻留内存；本组件是唯一持有方，随 prop 更新、卸载即清除。
-  useEffect(() => {
-    setDraftSessionKeyMaterial(draftKeyMaterial ?? null);
-    return () => setDraftSessionKeyMaterial(null);
-  }, [draftKeyMaterial]);
-
-  // 身份解锁后按 (roomId, identityAddress) 恢复加密草稿；身份未就绪时不清空输入。
-  useEffect(() => {
-    draftReadyRef.current = false;
-    if (!roomId || !identityAddress || !hasDraftSession()) return;
-    const waitingDraft = peekWaitingDraftForRoom(roomId);
-    let cancelled = false;
-    const epoch = ++draftEpochRef.current;
-    void loadEncryptedDraft({ roomId, identityAddress })
-      .then((draft) => {
-        if (!cancelled && epoch === draftEpochRef.current) {
-          const restored = waitingDraft || draft;
-          if (!restored) return;
-          draftReadyRef.current = true;
-          if (waitingDraft) discardWaitingDraftForRoom(roomId);
-          setInputState((previous) => {
-            if (!previous.text) return { text: restored, cursor: restored.length };
-            if (!waitingDraft || previous.text === waitingDraft) return previous;
-            const merged = `${waitingDraft}\n${previous.text}`;
-            return { text: merged, cursor: merged.length };
-          });
-          setDismissed(true);
-          setCommandDismissed(true);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) draftReadyRef.current = true;
-      });
+  useLayoutEffect(() => {
+    if (!roomId || !identityAddress || !draftKeyMaterial) return;
+    try {
+      const draft = openEncryptedDraft({ roomId, identityAddress }, draftKeyMaterial);
+      if (!draft) return;
+      draftRef.current = draft;
+      const waiting = peekWaitingDraftForRoom(roomId);
+      const restored = [...new Set([draft.text, waiting].filter(Boolean))].join("\n\n");
+      draftTextRef.current = restored;
+      setDraftConflict(draft.conflicted);
+      setDraftSaveFailed(false);
+      setInputState({ text: restored, cursor: restored.length });
+      if (waiting) {
+        draft.save(restored);
+        discardWaitingDraftForRoom(roomId);
+      }
+    } catch {
+      setDraftSaveFailed(true);
+    }
+    function flush() {
+      try {
+        draftRef.current?.save(draftTextRef.current);
+      } catch {
+        setDraftSaveFailed(true);
+      }
+    }
+    function close() {
+      flush();
+      draftRef.current?.close();
+      draftRef.current = null;
+    }
+    const unsubscribe = subscribeSessionInvalidation(close);
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
     return () => {
-      cancelled = true;
+      close();
+      unsubscribe();
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
     };
   }, [roomId, identityAddress, draftKeyMaterial]);
 
-  // 草稿防抖落盘（密文）；身份锁定或初次恢复未完成前不写。
+  function saveDraft(next: string) {
+    draftTextRef.current = next;
+    try {
+      draftRef.current?.save(next);
+      if (draftRef.current) setDraftSaveFailed(false);
+    } catch {
+      setDraftSaveFailed(true);
+    }
+  }
+
+  useLayoutEffect(() => {
+    // The draft opened above owns its restored text until React commits it.
+    if (inputState !== EMPTY_INPUT) saveDraft(text);
+  }, [text]);
+
   useEffect(() => {
-    if (!roomId || !identityAddress || !draftReadyRef.current || !hasDraftSession()) return;
-    const timer = window.setTimeout(() => {
-      if (sendInFlight.current) return;
-      void saveEncryptedDraft({ roomId, identityAddress, text }).catch(() => {});
-    }, 200);
-    return () => window.clearTimeout(timer);
-  }, [text, roomId, identityAddress]);
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
 
   // 多行输入框随内容自适应高度（封顶后内部滚动）。
   useLayoutEffect(() => {
@@ -253,8 +271,7 @@ export function Composer({
   }, [text]);
 
   const updateText = (next: string, selection: number) => {
-    draftEpochRef.current += 1;
-    draftReadyRef.current = true;
+    saveDraft(next);
     setAttachmentSendError(null);
     setInputState((previous) => (
       previous.text === next && previous.cursor === selection ? previous : { text: next, cursor: selection }
@@ -311,7 +328,6 @@ export function Composer({
   };
 
   const insertMention = (name: string) => {
-    draftEpochRef.current += 1;
     addRecipient({ key: `quick:${name}`, label: name, kind: "assistant" });
     inputRef.current?.focus();
   };
@@ -382,9 +398,8 @@ export function Composer({
     void attemptSend({ text: input.commandText, onSend: (content) => onSend(content, "human") })
       .then((result) => {
         if (result === "sent") {
-          draftEpochRef.current += 1;
           input.cleanup();
-          if (input.clearDraft && roomId && identityAddress) clearEncryptedDraft({ roomId, identityAddress });
+          if (input.clearDraft) saveDraft("");
         } else if (result === "failed") {
           setSendFailed(true);
         }
@@ -430,7 +445,7 @@ export function Composer({
   const submit = () => {
     const visibleText = inputRef.current?.value ?? text;
     const attachment = pendingAttachment;
-    if ((!visibleText.trim() && !attachment) || disabled || sendInFlight.current) return;
+    if ((!visibleText.trim() && !attachment) || disabled || !navigator.onLine || sendInFlight.current) return;
 
     const commandMatch = extractComposerCommand(visibleText);
     if (commandMatch) {
@@ -468,21 +483,21 @@ export function Composer({
         return;
       }
     }
+    const sendingDraft = draftRef.current;
     sendInFlight.current = true;
     setSending(true);
     setSendFailed(false);
     void attemptSend({ text: outbound, onSend: (content) => onSend(content, "human") })
       .then((result) => {
-        if (result === "sent") {
-          draftEpochRef.current += 1;
-          setInputState(EMPTY_INPUT);
+        if (result === "sent" && sendingDraft === draftRef.current) {
+          if (draftTextRef.current === visibleText) {
+            saveDraft("");
+            setInputState(EMPTY_INPUT);
+          }
           setRecipients([]);
           setPendingAttachment(null);
           setAttachmentPreviewOpen(false);
           setAttachmentSendError(null);
-          if (roomId && identityAddress) {
-            clearEncryptedDraft({ roomId, identityAddress });
-          }
         } else if (result === "failed") {
           setSendFailed(true);
         }
@@ -632,7 +647,7 @@ export function Composer({
           aria-label="输入消息"
           aria-controls={controls}
           aria-activedescendant={activeDescendant}
-          aria-keyshortcuts="Shift+Tab"
+          aria-keyshortcuts="Alt+M"
           rows={1}
           value={text}
           onInput={(event) => syncInputElement(event.currentTarget)}
@@ -652,7 +667,7 @@ export function Composer({
           }}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-            if (e.key === "Tab" && e.shiftKey) {
+            if (e.code === "KeyM" && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
               e.preventDefault();
               setIntent((current) => current === "chat" ? "handoff" : "chat");
               return;
@@ -720,7 +735,7 @@ export function Composer({
         <div className="wb-composer__bar">
           <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled || !encrypted} onReady={attachmentReady} triggerRef={attachmentTriggerRef} />
           <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
-          <div className="composer-intent" role="group" aria-label="选择发送方式">
+          <div className="composer-intent" role="group" aria-label="选择发送方式" title="Alt+M 切换聊天与交办">
             <button type="button" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
             <button type="button" aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
           </div>
@@ -733,7 +748,7 @@ export function Composer({
             aria-label={sending ? "发送中" : intent === "handoff" ? "交办" : "发送"}
             aria-busy={sending || undefined}
             onClick={submit}
-            disabled={disabled || sending || !canSend}
+            disabled={disabled || !online || sending || !canSend}
           >
             {sending
               ? <LoaderCircle size={15} strokeWidth={2.2} className="wb-send__spinner wb-spin" />
@@ -743,6 +758,9 @@ export function Composer({
           </button>
         </div>
       </div>
+      {!online && <p className="composer-draft-status" role="status">网络已断开。恢复连接后可以发送。</p>}
+      {draftSaveFailed && <p className="composer-draft-status" role="status">草稿未能保存，离开房间前请保留这段文字。</p>}
+      {draftConflict && <p className="composer-draft-status" role="status">已恢复多个标签页中的草稿，请检查后再发送。</p>}
       {pendingAttachment && (
         <EncryptedAttachmentPreview
           open={attachmentPreviewOpen}

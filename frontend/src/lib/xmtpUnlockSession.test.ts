@@ -8,7 +8,7 @@ import {
   lockXmtpIdentity,
   markXmtpUnlockStage,
   rememberFirstUnlockDraft,
-  rememberUnlockedXmtpKey,
+  setUnlockedXmtpKey,
   SESSION_UNLOCK_STORAGE_KEY,
 } from "./xmtpUnlockSession";
 
@@ -31,7 +31,7 @@ describe("xmtpUnlockSession waiting draft", () => {
   });
 
   it("clears waiting draft together with the unlocked key at the lock boundary", () => {
-    rememberUnlockedXmtpKey(sampleKey, true);
+    setUnlockedXmtpKey(sampleKey);
     rememberFirstUnlockDraft("锁定时不能残留的明文");
     expect(currentUnlockedXmtpKey()).toBe(sampleKey);
     lockXmtpIdentity();

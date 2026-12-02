@@ -12,8 +12,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { Glass } from "glisse";
-import "../ui/glisseCompat";
 import type { RoomChecklistController } from "../../hooks/room/useRoomChecklist";
 import {
   roomChecklistActionLabel,
@@ -113,7 +111,6 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
 
   if (checklist.state === "locked") {
     return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card wb-checklist-card--quiet" aria-label="核对清单">
-      <Glass variant="regular" className="wb-checklist-card__glass" aria-hidden />
       <div className="wb-checklist-card__head">
         <div className="wb-checklist-card__summary wb-checklist-card__summary--static">
           <ClipboardCheck size={16} strokeWidth={1.9} />
@@ -154,7 +151,6 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
   };
 
   return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card" aria-label="核对清单">
-    <Glass variant="regular" className="wb-checklist-card__glass" aria-hidden />
     <div className="wb-checklist-card__head">
       <button type="button" className="wb-checklist-card__summary" aria-expanded={open} aria-controls={bodyId}
         onClick={() => setOpenChoice(!open)}>

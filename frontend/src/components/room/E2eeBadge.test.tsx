@@ -59,7 +59,7 @@ describe("EncryptionDetails", () => {
       <EncryptionDetails ready groupId="group" address={ADDRESS} onLock={onLock} />,
     ));
 
-    expect(host.textContent).toContain("本机加密身份已解锁");
+    expect(host.textContent).toContain("此标签页已解锁");
     await act(async () => immediateLock(host).click());
     expect(onLock).toHaveBeenCalledTimes(1);
     unmount(root, host);
@@ -165,7 +165,7 @@ describe("EncryptionDetails", () => {
   });
 
   it("shows the calm lock toast and preserves only the ciphertext draft cue", async () => {
-    localStorage.setItem(`mapr-draft-v1:room-1:${ADDRESS}`, JSON.stringify({ v: 1, iv: "0x12", ct: "0x34" }));
+    localStorage.setItem(`mapr-draft-v1:room-1:${ADDRESS}:revision:example`, JSON.stringify({ v: 2, iv: "0x12", ct: "0x34" }));
     const onLock = vi.fn();
     const { host, root } = mount();
     act(() => root.render(<>
@@ -177,7 +177,7 @@ describe("EncryptionDetails", () => {
     await act(async () => immediateLock(host).click());
 
     expect(onLock).toHaveBeenCalledTimes(1);
-    expect(host.textContent).toContain("已上锁，这台设备上的聊天内容已收起");
+    expect(host.textContent).toContain("已上锁，同一浏览器中的聊天内容已收起");
     expect(host.textContent).toContain("草稿已安全保留");
     expect(host.textContent).not.toContain("0x34");
     unmount(root, host);
@@ -203,7 +203,7 @@ describe("EncryptionDetails", () => {
     unmount(root, host);
   });
 
-  it("waits for one short tactile exit in full motion but locks instantly for reduced motion", async () => {
+  it("locks before the tactile exit in both motion modes", async () => {
     vi.useFakeTimers();
     const matchMedia = stubMotion(false);
     const onLock = vi.fn();
@@ -214,7 +214,7 @@ describe("EncryptionDetails", () => {
 
     await openPopover(host);
     await act(async () => immediateLock(host).click());
-    expect(onLock).not.toHaveBeenCalled();
+    expect(onLock).toHaveBeenCalledTimes(1);
     expect(document.body.classList.contains("parlor-room-locking")).toBe(true);
     await act(async () => {
       vi.advanceTimersByTime(170);
@@ -250,7 +250,7 @@ describe("EncryptionDetails", () => {
 
     await openPopover(host);
     await act(async () => immediateLock(host).click());
-    expect(onLock).not.toHaveBeenCalled();
+    expect(onLock).toHaveBeenCalledTimes(1);
     expect(document.body.classList.contains("parlor-room-locking")).toBe(true);
 
     await act(async () => {

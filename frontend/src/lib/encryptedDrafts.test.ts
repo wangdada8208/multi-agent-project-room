@@ -1,142 +1,51 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import {
-  clearEncryptedDraft,
-  draftStorageKey,
-  hasDraftSession,
-  loadEncryptedDraft,
-  saveEncryptedDraft,
-  setDraftSessionKeyMaterial,
-} from "./encryptedDrafts";
+import { describe, expect, it } from "vitest";
+import { bytesToHex } from "viem";
+import { draftStorageKey, openEncryptedDraft } from "./encryptedDrafts";
+import { memoryStorage } from "../__properties__/propertyTestUtils";
 
-function makeStorage(): Storage & { map: Map<string, string> } {
-  const map = new Map<string, string>();
-  return {
-    map,
-    getItem: (k: string) => map.get(k) ?? null,
-    setItem: (k: string, v: string) => void map.set(k, v),
-    removeItem: (k: string) => void map.delete(k),
-    clear: () => map.clear(),
-    key: () => null,
-    get length() {
-      return map.size;
-    },
-  } as Storage & { map: Map<string, string> };
-}
+const scope = { roomId: "room-1", identityAddress: "0xAbCDef" };
+const material = "test draft material";
 
-const scope = { roomId: "room-1", identityAddress: "0xAbCDef0123456789000000000000000000000000" };
-
-beforeEach(() => {
-  setDraftSessionKeyMaterial(null);
-});
-
-describe("draft session gating", () => {
-  it("does not save or load while the identity is locked", async () => {
-    const storage = makeStorage();
-    expect(hasDraftSession()).toBe(false);
-    expect(await saveEncryptedDraft({ ...scope, text: "秘密草稿", storage })).toBe(false);
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBeNull();
-    expect(storage.map.size).toBe(0);
-  });
-});
-
-describe("encrypted draft round-trip", () => {
-  it("stores ciphertext (never plaintext) and restores the draft", async () => {
-    const storage = makeStorage();
-    setDraftSessionKeyMaterial("0xpvtsessionmaterial");
-    const secret = "给 @agent 的秘密草稿：明早九点发邮件";
-    expect(await saveEncryptedDraft({ ...scope, text: secret, storage })).toBe(true);
-    const raw = storage.map.get(draftStorageKey(scope));
-    expect(raw).toBeTruthy();
-    expect(raw).not.toContain("秘密草稿");
-    expect(raw).not.toContain(secret);
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBe(secret);
+describe("encrypted drafts", () => {
+  it("commits immediately and restores across editor lifecycles", () => {
+    const storage = memoryStorage();
+    const draft = openEncryptedDraft(scope, material, storage);
+    expect(draft?.text).toBe("");
+    draft?.save("最后一笔");
+    draft?.close();
+    expect([...storage.map.values()][0]).not.toContain("最后一笔");
+    expect(openEncryptedDraft(scope, null, storage)).toBeNull();
+    expect(openEncryptedDraft(scope, material, storage)?.text).toBe("最后一笔");
   });
 
-  it("isolates drafts per room and identity", async () => {
-    const storage = makeStorage();
-    setDraftSessionKeyMaterial("session-material");
-    await saveEncryptedDraft({ ...scope, text: "房间一草稿", storage });
-    await saveEncryptedDraft({ ...scope, roomId: "room-2", text: "房间二草稿", storage });
-    const other = { ...scope, identityAddress: "0x1111111111111111111111111111111111111111" };
-    await saveEncryptedDraft({ ...other, text: "另一个身份的草稿", storage });
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBe("房间一草稿");
-    expect(await loadEncryptedDraft({ ...scope, roomId: "room-2", storage })).toBe("房间二草稿");
-    expect(await loadEncryptedDraft({ ...other, storage })).toBe("另一个身份的草稿");
-  });
-
-  it("normalizes identity address case for the storage key", () => {
-    expect(draftStorageKey(scope)).toBe(draftStorageKey({ ...scope, identityAddress: scope.identityAddress.toLowerCase() }));
-    expect(draftStorageKey(scope)).toContain("room-1");
-  });
-
-  it("clears the stored draft", async () => {
-    const storage = makeStorage();
-    setDraftSessionKeyMaterial("session-material");
-    await saveEncryptedDraft({ ...scope, text: "待清除", storage });
-    clearEncryptedDraft({ ...scope, storage });
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBeNull();
-    expect(storage.map.size).toBe(0);
-  });
-
-  it("saving empty text removes the stored draft", async () => {
-    const storage = makeStorage();
-    setDraftSessionKeyMaterial("session-material");
-    await saveEncryptedDraft({ ...scope, text: "x", storage });
-    await saveEncryptedDraft({ ...scope, text: "", storage });
-    expect(storage.map.size).toBe(0);
-  });
-});
-
-
-
-describe("asynchronous write ordering", () => {
-  it("does not resurrect a draft when clear happens while save is encrypting", async () => {
-    const storage = makeStorage();
-    setDraftSessionKeyMaterial("session-material");
-    const write = saveEncryptedDraft({ ...scope, text: "发送前的旧草稿", storage });
-    clearEncryptedDraft({ ...scope, storage });
-    await expect(write).resolves.toBe(false);
-    expect(storage.map.size).toBe(0);
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBeNull();
-  });
-
-  it("keeps only the newest save when two writes overlap", async () => {
-    const storage = makeStorage();
-    setDraftSessionKeyMaterial("session-material");
-    const first = saveEncryptedDraft({ ...scope, text: "旧内容", storage });
-    const second = saveEncryptedDraft({ ...scope, text: "新内容", storage });
-    await expect(first).resolves.toBe(false);
-    await expect(second).resolves.toBe(true);
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBe("新内容");
-  });
-});
-
-describe("fail-safe cleanup", () => {
-  it("removes corrupted entries instead of throwing", async () => {
-    const storage = makeStorage();
-    setDraftSessionKeyMaterial("session-material");
-    storage.map.set(draftStorageKey(scope), "{not-json");
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBeNull();
-    expect(storage.map.size).toBe(0);
-  });
-
-  it("removes entries written under a different session key", async () => {
-    const storage = makeStorage();
-    setDraftSessionKeyMaterial("key-material-A");
-    await saveEncryptedDraft({ ...scope, text: "用 A 密钥存的草稿", storage });
-    setDraftSessionKeyMaterial("key-material-B");
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBeNull();
-    expect(storage.map.size).toBe(0);
-  });
-
-  it("keeps the ciphertext while locked so it can restore after unlock", async () => {
-    const storage = makeStorage();
-    setDraftSessionKeyMaterial("session-material");
-    await saveEncryptedDraft({ ...scope, text: "锁定前的草稿", storage });
-    setDraftSessionKeyMaterial(null);
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBeNull();
+  it("preserves two independently edited versions and retires only observed revisions", () => {
+    const storage = memoryStorage();
+    const first = openEncryptedDraft(scope, material, storage);
+    const second = openEncryptedDraft(scope, material, storage);
+    first?.save("标签页 A");
+    second?.save("标签页 B");
+    first?.save("");
+    expect(openEncryptedDraft(scope, material, storage)?.text).toBe("标签页 B");
+    first?.save("A 的新版本");
+    const recovered = openEncryptedDraft(scope, material, storage);
+    expect(recovered?.conflicted).toBe(true);
+    expect(recovered?.text).toContain("A 的新版本");
+    expect(recovered?.text).toContain("标签页 B");
+    recovered?.save("合并内容");
     expect(storage.map.size).toBe(1);
-    setDraftSessionKeyMaterial("session-material");
-    expect(await loadEncryptedDraft({ ...scope, storage })).toBe("锁定前的草稿");
+    expect(openEncryptedDraft(scope, material, storage)?.text).toBe("合并内容");
+  });
+
+  it("restores a v1 ciphertext created by the previous Web Crypto implementation", async () => {
+    const storage = memoryStorage();
+    const encoder = new TextEncoder();
+    const secret = await crypto.subtle.importKey("raw", encoder.encode(material), "HKDF", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({
+      name: "HKDF", hash: "SHA-256", salt: encoder.encode("mapr-draft:0xabcdef"), info: encoder.encode("room:room-1"),
+    }, secret, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoder.encode("旧版草稿"));
+    storage.setItem(draftStorageKey(scope), JSON.stringify({ v: 1, iv: bytesToHex(iv), ct: bytesToHex(new Uint8Array(ct)) }));
+    expect(openEncryptedDraft(scope, material, storage)?.text).toBe("旧版草稿");
   });
 });
