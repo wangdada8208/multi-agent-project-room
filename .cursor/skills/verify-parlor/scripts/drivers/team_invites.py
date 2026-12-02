@@ -495,14 +495,18 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "member unlock card after automatic approval recheck", 30)
     emit("member-auto-recheck", "pending page automatically rechecked after owner approval and offered encryption unlock")
     member_recovery_clicks = unlock_current_user("member", pump_owner=True)
-    # The owner browser must be visible for XMTP group synchronization.
+    # Both sides of a real invite are normally open on two visible machines.
+    # The product intentionally pauses XMTP reconciliation in hidden tabs, so
+    # alternate foreground time instead of leaving the invitee permanently hidden.
     member_ready = False
     member_wait_started = time.monotonic()
     for _cycle in range(8):
         switch_tab(owner_tab)
         activate_tab(owner_tab)
-        time.sleep(8)
+        time.sleep(4)
         switch_tab(member_tab)
+        activate_tab(member_tab)
+        time.sleep(4)
         if body_has("端到端加密对话已就绪") or body_has("已端到端加密"):
             member_ready = True
             break
@@ -527,8 +531,10 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     for _cycle in range(8):
         switch_tab(owner_tab)
         activate_tab(owner_tab)
-        time.sleep(8)
+        time.sleep(4)
         switch_tab(observer_tab)
+        activate_tab(observer_tab)
+        time.sleep(4)
         if body_has("端到端加密对话已就绪") or body_has("已端到端加密"):
             viewer_state = True
             break
