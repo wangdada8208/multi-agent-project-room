@@ -203,6 +203,9 @@ return {x:r.left+r.width/2,y:r.top+r.height/2};
     if not url.startswith(web + "/rooms/" + room_id + "?invite=") or len(url.split("invite=", 1)[1]) < 20:
         raise RuntimeError("expanded invite link is not a complete usable room invite")
     emit("invite-copy-" + label, "real pointer copy wrote the complete usable invite link while the default card remained compact", copyInvocations=len(copies), linkTail=url[-4:])
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner lock or ready state after invite generation", 45)
+    unlock_owner_if_locked()
+    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready after invite generation", 75)
     return url
 
 
