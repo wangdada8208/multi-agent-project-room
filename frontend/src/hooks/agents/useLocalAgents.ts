@@ -63,20 +63,22 @@ export function usePairingCode() {
 
 export const PairingCodeContext = createContext<ReturnType<typeof usePairingCode> | null>(null);
 
-export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin }: {
+export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin, mobile }: {
   roomId: string;
   hubOrigin: string;
+  mobile?: boolean;
 }) {
-  const isMobile = isMobileBrowser();
+  const isMobile = mobile ?? isMobileBrowser();
   const sharedPairing = useContext(PairingCodeContext);
-  const { probe, refresh: refreshProbe } = useLocalHelper();
+  const { probe: cachedProbe, refresh: refreshProbe } = useLocalHelper(!isMobile);
+  const probe = isMobile ? null : cachedProbe;
   const standalonePairing = usePairingCode();
   const { pairing, pairingError, ensurePairing } = sharedPairing ?? standalonePairing;
   const [guideNotice, setGuideNotice] = useState("");
   const [pendingPreset, setPendingPreset] = useState<{ presetId: string; label: string } | null>(null);
   const [highlightStepOne, setHighlightStepOne] = useState(false);
   const [expandAnotherComputer, setExpandAnotherComputer] = useState(false);
-  const pairingSectionRef = useRef<HTMLDivElement>(null);
+  const pairingSectionRef = useRef<HTMLDetailsElement>(null);
   const presetContinueRef = useRef<HTMLDivElement>(null);
   const highlightTimerRef = useRef<number>(0);
 
@@ -108,7 +110,12 @@ export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin }: {
     void refreshLocal().catch((err) => {
       if (active) setListError(formatConnectionError(err, "local-helper", "读取本机助手失败"));
     });
-    return () => { active = false; };
+    const timer = window.setInterval(() => {
+      void listLocalSeats().then((seatList) => {
+        if (active) setSeats(seatList);
+      }).catch(() => {});
+    }, 10_000);
+    return () => { active = false; window.clearInterval(timer); };
   }, [helperRunning, refreshLocal]);
 
   const isHelperReadyAndPaired = !isMobile && probe?.state === "running" && probe.hello.paired;
@@ -146,10 +153,10 @@ export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin }: {
     return () => {
       cancelled = true;
     };
-  }, [isHelperReadyAndPaired]);
+  }, [isHelperReadyAndPaired, probe?.state === "running" ? probe.hello.owner_display_name : null]);
 
   const needPairingCode =
-    (probe !== null && !isHelperReadyAndPaired) || expandAnotherComputer;
+    (helperRunning && !isHelperReadyAndPaired) || expandAnotherComputer;
 
   useEffect(() => {
     if (needPairingCode) {
@@ -284,6 +291,7 @@ export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin }: {
     window.clearTimeout(highlightTimerRef.current);
     highlightTimerRef.current = window.setTimeout(() => setHighlightStepOne(false), 2400);
     window.requestAnimationFrame(() => {
+      if (pairingSectionRef.current) pairingSectionRef.current.open = true;
       pairingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }
@@ -303,7 +311,7 @@ export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin }: {
   }, [seats, effectiveRoomId]);
 
   const activeSeatsForDisplay = useMemo(
-    () => seats.filter((s) => s.status !== "revoked" && s.status !== "stopped"),
+    () => seats.filter((s) => s.status !== "revoked"),
     [seats],
   );
 

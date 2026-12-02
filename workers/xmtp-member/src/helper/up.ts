@@ -4,10 +4,11 @@ import { access, chmod, constants as fsConstants, mkdir, readFile, rm, stat, wri
 import os from "node:os";
 import path from "node:path";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
+import { ConsentQueue } from "../consentQueue.ts";
 import type { EngineConfig, ReplyEngine } from "../engines/types.ts";
 import { writeJsonSecure } from "../secureFile.ts";
 import { HubError } from "./hubError.ts";
-import type { HubClient } from "./hubClient.ts";
+import { createHubClient, createSeatLease, SEAT_POLL_INTERVAL_MS, type HubClient, type LeaseState } from "./hubClient.ts";
 import {
   defaultAssistantDetectDeps,
   detectAssistants,
@@ -88,12 +89,14 @@ export interface HelperRuntime {
   store: SeatStore;
   supervisor: SeatSupervisor;
   heartbeat: () => Promise<void>;
+  leaseState: () => LeaseState;
+  stopHubRequests: () => void;
   workStateReporter: WorkStateReporter;
   workstreamHeartbeatReporter: WorkstreamHeartbeatReporter;
 }
 
 export const DEFAULT_HUB_ORIGIN = "https://hub.wangdada8208.xyz";
-const HEARTBEAT_INTERVAL_MS = 30_000;
+const TOKEN_REFRESH_MARGIN_MS = 10 * 60_000;
 /** 成员进程单次回复的默认超时，与 engines/index.ts 的 DEFAULT_TIMEOUT_MS 一致。 */
 const ENGINE_TIMEOUT_MS = 120_000;
 /** 连通性测试探针超时（15 秒）。 */
@@ -105,6 +108,18 @@ const BROWSER_MARKER = ".ui-opened";
 
 /** 房间元数据本机副本的文件名，位于 <rootDir>/seats/<seatId>/state/ 下。 */
 export const ROOM_SETTINGS_FILENAME = "hub-room-settings.json";
+
+function tokenNeedsRenewal(token: string): boolean {
+  const [, payload] = token.split(".");
+  if (!payload) return false;
+  try {
+    const claims: unknown = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    return Boolean(claims && typeof claims === "object" && "exp" in claims && typeof claims.exp === "number" &&
+      claims.exp * 1000 <= Date.now() + TOKEN_REFRESH_MARGIN_MS);
+  } catch {
+    return false;
+  }
+}
 
 /**
  * 把心跳下发的房间安全元数据写进每个本机席位的 state 目录。
@@ -245,11 +260,15 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   const rootDir = options.rootDir;
   const runtimePlatform = options.platform ?? process.platform;
   const fetchImpl = options.fetchImpl ?? fetch;
+  const lifetime = new AbortController();
+  const newDeviceLease = () => createSeatLease({
+    onState: (state) => console.info(`[helper] authorization lease: ${state}`),
+  });
+  let deviceLease = newDeviceLease();
   const isExecutable = options.checkExecutable ?? defaultCheckExecutable;
   const makeHub = async (origin: string, token: string | null): Promise<HubClient> => {
     if (options.hubClientFactory) return options.hubClientFactory(origin, token);
-    const { createHubClient } = await import("./hubClient.ts");
-    return createHubClient(origin, token);
+    return createHubClient(origin, token, fetchImpl, lifetime.signal);
   };
 
   await mkdir(rootDir, { recursive: true, mode: 0o700 });
@@ -311,6 +330,8 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       manualAgents: config?.manualAgents ?? [],
     };
     await writeConfig(next);
+    deviceLease.suspend("revoked");
+    deviceLease = newDeviceLease();
     hub = await makeHub(next.hubOrigin, next.helperToken);
     return next;
   };
@@ -404,6 +425,22 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   const removeSeatFully = async (seatId: string): Promise<void> => {
     if (!SEAT_ID_RE.test(seatId)) return;
     await supervisor.stop(seatId);
+    const queue = new ConsentQueue(path.join(rootDir, "seats", seatId, "state", "consents.json"));
+    await queue.load();
+    const uncertain = queue.list().filter((item) =>
+      item.kind === "action" &&
+      (item.status === "executing" || item.status === "uncertain" || item.result_status === "uncertain")
+    ).map((item) => ({
+      request_id: item.request_id,
+      scope: item.scope,
+      attempt_at: item.attempt_at,
+      status: "uncertain",
+    }));
+    if (uncertain.length) {
+      const report = path.join(rootDir, `uncertain-${seatId}.json`);
+      await writeJsonSecure(report, uncertain);
+      console.warn(`[helper] review uncertain external actions in ${report}`);
+    }
     await store.remove(seatId);
     await rm(path.join(rootDir, "sandbox", seatId), { recursive: true, force: true });
   };
@@ -528,9 +565,12 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
 
     const secretsToScrub: string[] = [];
     const probe = async (engine: ReplyEngine): Promise<AgentTestResult> => {
+      if (deviceLease.signal().aborted) await heartbeat();
+      const authorization = deviceLease.signal();
+      authorization.throwIfAborted();
       const reply = await engine.reply({
         prompt: "连通性测试：请仅回复 OK",
-        signal: AbortSignal.timeout(TEST_PROBE_TIMEOUT_MS),
+        signal: AbortSignal.any([authorization, AbortSignal.timeout(TEST_PROBE_TIMEOUT_MS)]),
       });
       const latencyMs = Math.max(0, Date.now() - startedAt);
       const preview = scrubSecrets(reply.trim().replace(/\s+/g, " "), secretsToScrub).slice(0, 100);
@@ -615,6 +655,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   async function retirePairing(client: HubClient) {
     if (hub !== client || !config) return;
     console.warn("[helper] device pairing revoked; pair this device again");
+    deviceLease.suspend("revoked");
     await supervisor.stopAll();
     for (const seat of await store.list()) await removeSeatFully(seat.seatId);
     if (hub !== client || !config) return;
@@ -627,28 +668,37 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     if (!client || !config?.helperToken) return;
     try {
       const [agentList, views] = await Promise.all([agents(), supervisor.views()]);
+      const verifiedAt = performance.now();
       const res = await client.heartbeat({
         agents: agentList.map((a) => ({ key: a.key, kind: a.kind, version: a.version })),
         seats: views.map((v) => ({ seat_id: v.seatId, status: v.status })),
       });
-      if (hub !== client) return;
-      if (res.revoked) {
+      if (hub !== client || lifetime.signal.aborted) return;
+      if (res.revoked === true) {
         await retirePairing(client);
         return;
       }
-      for (const seatId of res.seats_to_stop) {
+      const validSeatIds = (value: unknown): value is string[] =>
+        Array.isArray(value) && value.every((id) => typeof id === "string" && SEAT_ID_RE.test(id));
+      if (res.revoked !== false || !validSeatIds(res.seats_to_stop) ||
+          (res.seats_to_pause !== undefined && !validSeatIds(res.seats_to_pause))) return;
+      // Initiate every stop before waiting for disk writes or child exit.
+      const pauseSet = new Set(res.seats_to_pause ?? []);
+      const removed = new Set(res.seats_to_stop);
+      for (const seatId of removed) pauseSet.delete(seatId);
+      const paused = new Map([...pauseSet].map((seatId) => [seatId, supervisor.stop(seatId)]));
+      const removing = [...removed].map(async (seatId) => {
         await removeSeatFully(seatId);
         console.warn("[helper] seat revoked; pair this seat again");
-      }
+      });
+      await Promise.all([...removing, ...paused.values()]);
       // WP5：seats_to_pause 只停进程不删数据——绝不复用 seats_to_stop（后者物理删除）。
       // Hub 端恢复 = 席位不再出现在列表里，此时清标记并重启；本机手动暂停（"local"）不受对账影响。
-      const pauseSet = new Set(res.seats_to_pause ?? []);
       for (const rec of await store.list()) {
         if (pauseSet.has(rec.seatId)) {
           if (!rec.pausedAt) rec.pausedAt = new Date().toISOString();
           if (rec.pausedSource !== "local") rec.pausedSource = "hub";
           await store.save(rec);
-          await supervisor.stop(rec.seatId);
         } else if (rec.pausedAt && rec.pausedSource !== "local") {
           rec.pausedAt = null;
           rec.pausedSource = null;
@@ -660,25 +710,33 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
           }
         }
       }
+      deviceLease.verify(verifiedAt);
       // WP9：房间安全元数据随心跳下发；settings_version 前进才重写，写进席位 state 目录。
       await syncRoomSettings(rootDir, store, res.rooms ?? []);
       // WP4：增量上报各席位的安全元数据活动事件与签名检查点（不带正文，失败不影响心跳）。
       await syncSeatActivityToHub(rootDir, store, client, activityProgress);
-      // 房主晚于入座才建群：补上缺失的群号并重启成员进程让它生效。
+      // 补上晚绑定的群号和即将过期的凭据，成员重启也要能再次通过验权。
       for (const rec of await store.list()) {
-        if (rec.xmtpGroupId) continue;
+        const renew = !rec.pausedAt && tokenNeedsRenewal(rec.agentToken);
+        if (rec.xmtpGroupId && !renew) continue;
         try {
-          const st = await client.getSeat(rec.seatId);
-          if (st.group_status === "removed") {
-            await removeSeatFully(rec.seatId);
-          } else if (st.xmtp_group_id) {
-            rec.xmtpGroupId = st.xmtp_group_id;
-            await store.save(rec);
-            const running = (await supervisor.views()).find((v) => v.seatId === rec.seatId);
-            if (running && running.status !== "stopped") {
-              await supervisor.stop(rec.seatId);
-              await supervisor.start(rec.seatId);
+          let groupId = rec.xmtpGroupId;
+          if (!groupId) {
+            const st = await client.getSeat(rec.seatId);
+            if (st.group_status === "removed") {
+              await removeSeatFully(rec.seatId);
+              continue;
             }
+            groupId = st.xmtp_group_id;
+          }
+          const nextToken = renew ? (await client.refreshAgentToken(rec.seatId)).agent_token : rec.agentToken;
+          if (hub !== client || lifetime.signal.aborted || typeof nextToken !== "string" || !nextToken) continue;
+          if (groupId === rec.xmtpGroupId && nextToken === rec.agentToken) continue;
+          await store.save({ ...rec, xmtpGroupId: groupId, agentToken: nextToken });
+          const view = (await supervisor.views()).find((v) => v.seatId === rec.seatId);
+          if (!rec.pausedAt && view && view.status !== "stopped") {
+            await supervisor.stop(rec.seatId);
+            if (hub === client && !lifetime.signal.aborted) await supervisor.start(rec.seatId);
           }
         } catch {
           // 单个席位刷新失败，下一次心跳再来。
@@ -696,12 +754,19 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   let reconciling: Promise<void> | undefined;
   const heartbeat = () => reconciling ??= reconcile().finally(() => { reconciling = undefined; });
 
-  return { deps, store, supervisor, heartbeat, workStateReporter, workstreamHeartbeatReporter };
+  return {
+    deps, store, supervisor, heartbeat, workStateReporter, workstreamHeartbeatReporter,
+    leaseState: () => deviceLease.state(),
+    stopHubRequests: () => {
+      lifetime.abort();
+      deviceLease.suspend("paused");
+    },
+  };
 }
 
 export async function runHelper(options: UpOptions): Promise<number> {
   const rootDir = options.rootDir;
-  const { deps, store, supervisor, heartbeat, workStateReporter, workstreamHeartbeatReporter } = await createHelperRuntime({
+  const { deps, store, supervisor, heartbeat, stopHubRequests, workStateReporter, workstreamHeartbeatReporter } = await createHelperRuntime({
     hubOrigin: options.hubOrigin,
     pairCode: options.pairCode,
     rootDir,
@@ -739,7 +804,7 @@ export async function runHelper(options: UpOptions): Promise<number> {
   // ── 5. 心跳 ──
   const heartbeatTimer = setInterval(() => {
     void heartbeat();
-  }, HEARTBEAT_INTERVAL_MS);
+  }, SEAT_POLL_INTERVAL_MS);
   heartbeatTimer.unref();
 
   // ── 6. 首次启动打开本机页面 ──
@@ -764,6 +829,7 @@ export async function runHelper(options: UpOptions): Promise<number> {
       if (shuttingDown) return;
       shuttingDown = true;
       clearInterval(heartbeatTimer);
+      stopHubRequests();
       try {
         await supervisor.stopAll();
       } catch {

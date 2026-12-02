@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { appendFile, mkdir } from "node:fs/promises";
@@ -62,7 +63,7 @@ import { BoundedIdentityCache } from "./identityCache.ts";
 import { syncRoomHistory, type HistoryConversationLike } from "./roomHistorySync.ts";
 import { TaskStore } from "./taskStore.ts";
 import { TriggerEngine, TriggerStore } from "./triggers.ts";
-import { startCloudSeatPolling } from "./helper/cloudSeat.ts";
+import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
 import { ROOM_SETTINGS_FILENAME } from "./helper/up.ts";
 import type { Connector } from "./connectors/types.ts";
 import { LocalCalendarConnector } from "./connectors/localCalendar.ts";
@@ -222,8 +223,24 @@ export async function startMember(): Promise<void> {
     rules: mergeHubHouseRules(policy, hubRoomSettings),
   };
   let currentHubToken = config.hubToken || "";
-  let cloudSeatPaused = false;
+  const localSeatId = (process.env.MAPR_HELPER_SEAT_ID || "").trim();
+  const cloudSeatId = (process.env.MAPR_SEAT_ID || "").trim();
+  const managedSeatId = localSeatId || cloudSeatId;
+  const lifetime = new AbortController();
+  const unverified = AbortSignal.abort(new DOMException("stale_lease", "AbortError"));
+  const operation = new AsyncLocalStorage<AbortSignal>();
+  const approvals = new Set<Promise<unknown>>();
+  let seatPoller: CloudSeatPoller | undefined;
   let stopping = false;
+  const seatSignal = () => stopping ? lifetime.signal
+    : managedSeatId ? seatPoller?.signal() ?? unverified : lifetime.signal;
+  const operationSignal = () => operation.getStore() ?? seatSignal();
+  const seatUnavailable = () => seatSignal().aborted;
+  const guardedFetch: typeof fetch = (input, init) => {
+    const signal = operationSignal();
+    signal.throwIfAborted();
+    return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([signal, init.signal]) : signal });
+  };
   let lastUploadedCheckpointSeq = -1;
   const queue = new ConsentQueue(consentsPath);
   await queue.load();
@@ -261,13 +278,13 @@ export async function startMember(): Promise<void> {
 
   const connectors: Connector[] = [];
   if (existsSync(googleCred)) {
-    connectors.push(new GoogleCalendarConnector({ credentialPath: googleCred }));
+    connectors.push(new GoogleCalendarConnector({ fetchImpl: guardedFetch, credentialPath: googleCred }));
   } else {
     connectors.push(new LocalCalendarConnector(calendarPath));
   }
   if (existsSync(gmailCred)) {
-    connectors.push(new GmailReceiptConnector({ credentialPath: gmailCred }));
-    connectors.push(new GmailSendConnector({ credentialPath: gmailCred }));
+    connectors.push(new GmailReceiptConnector({ fetchImpl: guardedFetch, credentialPath: gmailCred }));
+    connectors.push(new GmailSendConnector({ fetchImpl: guardedFetch, credentialPath: gmailCred }));
   }
   // WP7 多账户：accounts.json 里每个登记账户额外挂一个 accountId 绑定的连接器。
   // cred_path 非法（目录穿越等）时该账户不挂连接器——路由自然落空成 no_connector。
@@ -279,10 +296,10 @@ export async function startMember(): Promise<void> {
       continue;
     }
     if (account.service === "gmail") {
-      connectors.push(new GmailReceiptConnector({ credentialPath: credPath, accountId: account.id }));
-      connectors.push(new GmailSendConnector({ credentialPath: credPath, accountId: account.id }));
+      connectors.push(new GmailReceiptConnector({ fetchImpl: guardedFetch, credentialPath: credPath, accountId: account.id }));
+      connectors.push(new GmailSendConnector({ fetchImpl: guardedFetch, credentialPath: credPath, accountId: account.id }));
     } else if (account.service === "google_calendar") {
-      connectors.push(new GoogleCalendarConnector({ credentialPath: credPath, accountId: account.id }));
+      connectors.push(new GoogleCalendarConnector({ fetchImpl: guardedFetch, credentialPath: credPath, accountId: account.id }));
     }
   }
 
@@ -308,8 +325,13 @@ export async function startMember(): Promise<void> {
 
   // watch 也要保留响应引擎：它仍不主动接话，但明确点名时需要给出真实回答，不能用占位回复假报处理。
   const engineConfig = engineConfigFromEnv(process.env);
-  const complete = engineConfig
-    ? completeWithWorkState(engineToComplete(createReplyEngine(engineConfig), engineConfig.timeoutMs), emitWorkState)
+  const engine = engineConfig ? createReplyEngine(engineConfig) : undefined;
+  const complete = engine && engineConfig
+    ? completeWithWorkState((prompt) => {
+        const signal = operationSignal();
+        signal.throwIfAborted();
+        return engineToComplete(engine, engineConfig.timeoutMs, signal)(prompt);
+      }, emitWorkState)
     : undefined;
 
   const writeLedger = (entry: LedgerEntry) => appendLedger(ledgerPath, entry);
@@ -385,13 +407,15 @@ export async function startMember(): Promise<void> {
   });
 
   async function sendToConversation(conversationId: string, text: string): Promise<void> {
-    if (stopping || cloudSeatPaused) throw new Error("seat_unavailable");
+    const signal = operationSignal();
+    signal.throwIfAborted();
     let ctx = await agent.getConversationContext(conversationId);
     if (!ctx) {
       await agent.client.conversations.syncAll();
       ctx = await agent.getConversationContext(conversationId);
     }
-    if (!ctx || stopping || cloudSeatPaused) throw new Error("seat_unavailable");
+    signal.throwIfAborted();
+    if (!ctx) throw new Error("seat_unavailable");
     await ctx.conversation.sendText(text);
   }
 
@@ -493,6 +517,8 @@ export async function startMember(): Promise<void> {
   emitConsentWorkState(consentWorkState() ?? (recovered.length > 0 ? "blocked" : "idle"));
 
   const approveWithWorkState = async (id: string) => {
+    const signal = operationSignal();
+    signal.throwIfAborted();
     const wasPending = queue.get(id)?.status === "pending";
     if (wasPending) emitWorkState("working", "approval_execution_started");
     const executionBlocked = () => {
@@ -500,7 +526,9 @@ export async function startMember(): Promise<void> {
       return item?.status === "uncertain" || item?.result_status === "failed" || item?.result_summary === "auth_required";
     };
     try {
-      const result = await approveConsent(id, actionDeps);
+      const approval = operation.run(signal, () => approveConsent(id, actionDeps));
+      approvals.add(approval);
+      const result = await approval.finally(() => approvals.delete(approval));
       if (wasPending) {
         if (result.ok && executionBlocked()) {
           emitWorkState("blocked", "approval_execution_blocked");
@@ -559,7 +587,7 @@ export async function startMember(): Promise<void> {
               Authorization: `Bearer ${currentHubToken}`,
             },
             body: JSON.stringify({ checkpoints: [projectHubCheckpoint(checkpoint)] }),
-            signal: AbortSignal.timeout(10_000),
+            signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(10_000)]),
           }
         );
         if (res.ok) lastUploadedCheckpointSeq = checkpoint.head_seq;
@@ -597,7 +625,7 @@ export async function startMember(): Promise<void> {
     ledgerCheckpointFile: checkpointPath,
     activitySeatId: process.env.MAPR_HELPER_SEAT_ID,
     policy: runtimePolicy,
-    onTriggersChanged: () => { if (access.mode === "active") triggerEngine.refresh(); },
+    onTriggersChanged: () => { if (access.mode === "active" && !seatUnavailable()) triggerEngine.refresh(); },
     readLedger: () => readLedger(ledgerPath),
     readInbox: () => readInbox(inboxPath),
     readOwnerNotes: () => readOwnerNotesFile(ownerNotesPath),
@@ -728,7 +756,7 @@ export async function startMember(): Promise<void> {
 
   let revocationReady = false;
   const expiryTimer = setInterval(() => {
-    if (access.mode === "active") void reconcileConsentLifecycle();
+    if (access.mode === "active" && !seatUnavailable()) void reconcileConsentLifecycle();
     writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error:", err.message));
     loadHubRoomSettings(hubRoomSettingsPath)
       .then((next) => {
@@ -769,7 +797,7 @@ export async function startMember(): Promise<void> {
     // SEC-P0-04：房间席位先按物理群绑定裁决入口。这里故意不读取正文；
     // 非绑定会话在进入去重、工具、推理引擎或私聊策略之前就被丢弃。
     const admissionProbe = {
-      seatAvailable: !(cloudSeatPaused || stopping),
+      seatAvailable: !seatUnavailable(),
       roomSeat,
       activeGroupId,
       conversationId: ctx.conversation.id,
@@ -820,7 +848,7 @@ export async function startMember(): Promise<void> {
     // 安静旁听不主动接话；主人或同房成员明确点名时仍给一次回应。
     const active = (access.mode === "active" || (access.mode === "watch" && mentioned)) && !markdown;
     const senderAllowed = active;
-    if (cloudSeatPaused || stopping || (!senderAllowed && !message)) return;
+    if (seatUnavailable() || (!senderAllowed && !message)) return;
     await routeLiveMessage({
       inbox: roomInbox, id: ctx.message.id, message, mode: senderAllowed ? "active" : "watch",
       observe: isRoom && plain && access.mode === "watch" && !senderAllowed ? async () => {
@@ -835,7 +863,8 @@ export async function startMember(): Promise<void> {
       arrived: isRoom && plain && access.caps.has("notify") ?
         () => console.info("[member] new encrypted room message available") : undefined,
       dispatch: async () => {
-        if (!cloudSeatPaused && !stopping && !markdown) await dispatchText(ctx, text, source);
+        const signal = seatSignal();
+        if (!signal.aborted && !markdown) await operation.run(signal, () => dispatchText(ctx, text, source));
       },
     });
   };
@@ -883,7 +912,7 @@ export async function startMember(): Promise<void> {
         },
         onWorkState: emitWorkState,
         sendText: async (body: string) => {
-          if (stopping || cloudSeatPaused) return;
+          operationSignal().throwIfAborted();
           await ctx.conversation.sendText(body);
         },
         saveState: async (nextState: LocalLoopState) => {
@@ -905,7 +934,7 @@ export async function startMember(): Promise<void> {
   if (captureRoom) agent.on("markdown", (ctx) => enqueue(ctx, true));
 
   const hubConfigured = Boolean(config.hubBaseUrl && config.hubRoomId && config.hubToken);
-  const hubGroupId = hubConfigured
+  const hubGroupId = hubConfigured && !config.xmtpGroupId
     ? await fetchHubGroupId({
         hubBaseUrl: config.hubBaseUrl!,
         hubRoomId: config.hubRoomId!,
@@ -919,7 +948,7 @@ export async function startMember(): Promise<void> {
         const peers = await fetchHubSeatPeers({
           hubBaseUrl: config.hubBaseUrl!,
           hubRoomId: config.hubRoomId!,
-          hubToken: config.hubToken!,
+          hubToken: currentHubToken,
         });
         if (peers === null) return; // 旧版 Hub 没有此接口或暂时失败，保留上一份名单
         seatPeerAddresses.clear();
@@ -939,15 +968,12 @@ export async function startMember(): Promise<void> {
     peerTimer.unref();
   }
 
-  const plan = resolveGroupPlan({
-    envGroupId: config.xmtpGroupId,
-    hubGroupId,
-    peerAddresses: config.xmtpPeerAddresses || [],
-  });
+  const peerAddresses = managedSeatId ? [] : config.xmtpPeerAddresses || [];
+  const plan = resolveGroupPlan({ envGroupId: config.xmtpGroupId, hubGroupId, peerAddresses });
 
   if (plan.action === "create") {
     const group = await agent.createGroupWithAddresses(
-      (config.xmtpPeerAddresses || []) as `0x${string}`[]
+      peerAddresses as `0x${string}`[]
     );
     activeGroupId = group.id;
     console.log(`[member] created group ${group.id}`);
@@ -957,7 +983,7 @@ export async function startMember(): Promise<void> {
   } else if (plan.action === "use") {
     activeGroupId = plan.groupId;
     console.log(`[member] using group ${plan.groupId} from ${plan.source}`);
-    await ensurePeersInGroup(plan.groupId, config.xmtpPeerAddresses || []);
+    await ensurePeersInGroup(plan.groupId, peerAddresses);
   } else {
     console.log("[member] no group configured; listening only");
   }
@@ -966,7 +992,7 @@ export async function startMember(): Promise<void> {
     .update(JSON.stringify([selfAddress, config.xmtpEnv, activeGroupId])).digest("hex").slice(0, 24);
   roomInbox = await RoomInbox.open(path.join(stateDir, `room-inbox-${journalId}.json`));
   const joinedRoom = async () => {
-    if (!activeGroupId || cloudSeatPaused || stopping) return null;
+    if (!activeGroupId || seatUnavailable()) return null;
     const ctx = await agent.getConversationContext(activeGroupId);
     if (!ctx || !ctx.isGroup() || !ctx.conversation.isActive) return null;
     return {
@@ -979,14 +1005,14 @@ export async function startMember(): Promise<void> {
   let syncing = false;
   const senderIdentities = new BoundedIdentityCache(512);
   const restoreInbox = async () => {
-    if (syncing || stopping || cloudSeatPaused) return;
+    if (syncing || seatUnavailable()) return;
     syncing = true;
     try {
       await agent.client.conversations.sync();
       const room = await joinedRoom();
       if (!room) return;
       await room.conversation.sync();
-      if (!stopping && !cloudSeatPaused) {
+      if (!seatUnavailable()) {
         await syncRoomHistory({
           conversation: room.conversation as unknown as HistoryConversationLike,
           selfInboxId: agent.client.inboxId,
@@ -1011,12 +1037,14 @@ export async function startMember(): Promise<void> {
     ...access,
     stateDir,
     room: () => connected ? joinedRoom() : Promise.resolve(null),
-    connected: () => connected && !stopping && !cloudSeatPaused,
+    connected: () => connected && !seatUnavailable(),
     audit: (reason) => console.warn(`[member] MCP: ${reason}`),
     onWorkState: emitWorkState,
     send: async (id, text) => {
+      const signal = seatSignal();
       const room = await joinedRoom();
-      if (stopping || cloudSeatPaused || !room || room.id !== id) throw new Error("room_unavailable");
+      signal.throwIfAborted();
+      if (!room || room.id !== id) throw new Error("room_unavailable");
       const filtered = filterOutbound({ content: text, approvedDays: config.approvedDays,
         sensitiveKeywords: config.sensitiveKeywords });
       if (filtered.blocked || filtered.text !== text || !text.trim() || text.trimStart().startsWith(ENVELOPE_PREFIX)) {
@@ -1032,29 +1060,34 @@ export async function startMember(): Promise<void> {
 
   console.log(`[member] address ${selfAddress}`);
   console.log(`[member] owner console http://127.0.0.1:${consolePort}/`);
-  const cloudSeatId = (process.env.MAPR_SEAT_ID || "").trim();
-  const cloudHubOrigin = (config.hubBaseUrl || "").trim().replace(/\/+$/, "");
-  let stopCloudSeat: (() => void) | null = null;
-  if (cloudSeatId && cloudHubOrigin && currentHubToken) {
-    const poller = startCloudSeatPolling({
-      hubOrigin: cloudHubOrigin,
-      seatId: cloudSeatId,
+  const seatHubOrigin = (config.hubBaseUrl || "").trim().replace(/\/+$/, "");
+  process.on("SIGINT", stopTimers);
+  process.on("SIGTERM", stopTimers);
+  if (managedSeatId && seatHubOrigin && currentHubToken) {
+    console.info("[member] authorization lease: stale_lease");
+    seatPoller = startCloudSeatPolling({
+      hubOrigin: seatHubOrigin,
+      seatId: managedSeatId,
       agentToken: currentHubToken,
       renewToken: true,
       onToken: (nextToken) => {
         currentHubToken = nextToken;
       },
-      onPaused: (paused) => {
-        const wasPaused = cloudSeatPaused;
-        cloudSeatPaused = paused;
-        if (paused && !wasPaused) emitWorkState("idle", "idle");
-        if (!paused && wasPaused) emitConsentSettledWorkState();
+      onState: (state) => {
+        console.info(`[member] authorization lease: ${state}`);
+        if (state === "online") {
+          if (connected && access.mode === "active") {
+            void reconcileConsentLifecycle();
+            triggerEngine.refresh();
+          }
+        } else {
+          triggerEngine.stop();
+          emitWorkState("idle", "idle");
+        }
       },
       onRemoved: async (confirmed) => {
-        console.warn(confirmed ? "[member] cloud seat revoked; pair this seat again" :
-          "[member] cloud seat unavailable; check seat registration");
         await stopTimers();
-        if (confirmed) {
+        if (confirmed && cloudSeatId && !localSeatId) {
           await clearRevokedPairing({
             envFile: path.resolve(process.env.MAPR_PAIRING_ENV_FILE || ".env"),
             stateDir,
@@ -1065,14 +1098,13 @@ export async function startMember(): Promise<void> {
         process.exit(0);
       },
     });
-    stopCloudSeat = () => poller.stop();
-    await poller.checkNow();
+    await seatPoller.checkNow();
   }
   if (stopping) return;
   await agent.start();
   if (captureRoom) void restoreInbox();
   // Reconcile existing receipts and triggers only for active seats.
-  if (access.mode === "active") {
+  if (access.mode === "active" && !seatUnavailable()) {
     void reconcileConsentLifecycle();
     triggerEngine.refresh();
   }
@@ -1081,17 +1113,17 @@ export async function startMember(): Promise<void> {
   async function stopTimers() {
     if (stopping) return;
     stopping = true;
+    lifetime.abort();
     emitWorkState("idle", "idle");
     clearInterval(expiryTimer);
     clearInterval(historyTimer);
     triggerEngine.stop();
-    stopCloudSeat?.();
+    seatPoller?.stop();
     consoleServer.close();
     consoleServer.closeAllConnections();
-    await Promise.allSettled([agent.stop(), mcp?.stop()]);
+    await Promise.allSettled([agent.stop(), mcp?.stop(), ...approvals, inbound]);
+    if (process.connected) process.disconnect?.();
   }
-  process.on("SIGINT", stopTimers);
-  process.on("SIGTERM", stopTimers);
 }
 
 if (process.argv[1] && process.argv[1].endsWith("index.ts")) {

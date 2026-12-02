@@ -19,6 +19,62 @@ import type {
  */
 export { HubError };
 
+export type LeaseState = "online" | "stale_lease" | "paused" | "revoked";
+
+export const SEAT_POLL_INTERVAL_MS = 30_000;
+// One missed verification cannot extend authorization. Use a monotonic clock
+// so changing the system time cannot resurrect a deadline.
+export const SEAT_LEASE_MS = 45_000;
+
+export function createSeatLease({
+  now = () => performance.now(),
+  onState,
+}: { now?: () => number; onState?: (state: LeaseState) => void } = {}) {
+  let state: LeaseState = "stale_lease";
+  let deadline = 0;
+  let controller = new AbortController();
+  let expiry: ReturnType<typeof setTimeout> | undefined;
+  controller.abort(new DOMException(state, "AbortError"));
+
+  function suspend(next: Exclude<LeaseState, "online">) {
+    if (state === "revoked") return;
+    clearTimeout(expiry);
+    deadline = 0;
+    if (state === next) return;
+    state = next;
+    controller.abort(new DOMException(next, "AbortError"));
+    onState?.(next);
+  }
+
+  function expire() {
+    if (state === "online" && now() >= deadline) suspend("stale_lease");
+  }
+
+  return {
+    verify(verifiedAt: number) {
+      expire();
+      if (state === "revoked" || verifiedAt + SEAT_LEASE_MS <= now()) return;
+      deadline = verifiedAt + SEAT_LEASE_MS;
+      clearTimeout(expiry);
+      expiry = setTimeout(expire, Math.ceil(deadline - now()));
+      expiry.unref();
+      if (state === "online") return;
+      controller = new AbortController();
+      state = "online";
+      onState?.(state);
+    },
+    suspend,
+    state() {
+      expire();
+      return state;
+    },
+    signal() {
+      expire();
+      return controller.signal;
+    },
+  };
+}
+
 export interface HubClient {
   /** POST /api/v1/helpers/pair（无登录，配对码本身就是授权） */
   pair(code: string, deviceName: string, platform: string): Promise<PairResponse>;
@@ -46,7 +102,12 @@ export interface HubClient {
 /** 所有 Hub 调用共用的超时；本机助手不能被一个卡住的 Hub 拖死。 */
 const REQUEST_TIMEOUT_MS = 15_000;
 
-export function createHubClient(hubOrigin: string, helperToken: string | null, fetchImpl: typeof fetch = fetch): HubClient {
+export function createHubClient(
+  hubOrigin: string,
+  helperToken: string | null,
+  fetchImpl: typeof fetch = fetch,
+  lifetime?: AbortSignal,
+): HubClient {
   const base = hubOrigin.replace(/\/+$/, "");
 
   async function call<T>(method: string, apiPath: string, body?: unknown, authed = true): Promise<T> {
@@ -62,7 +123,9 @@ export function createHubClient(hubOrigin: string, helperToken: string | null, f
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: lifetime
+          ? AbortSignal.any([lifetime, AbortSignal.timeout(REQUEST_TIMEOUT_MS)])
+          : AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         redirect: "error",
       });
     } catch {

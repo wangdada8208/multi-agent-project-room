@@ -1,7 +1,6 @@
 import { Cloud } from "lucide-react";
 import { useId } from "react";
 import { AGENT_PRESETS, type CloudAgentPreset } from "../../lib/agentPresets";
-import { Tag } from "../ui/Tag";
 import { CloudAgentCard } from "./CloudAgentCard";
 import { CloudConnectPanel } from "./CloudConnectPanel";
 
@@ -15,15 +14,21 @@ export function CloudAgentSection({ selected, onSelect, roomId, roomName, roomsL
   wizard?: boolean;
 }) {
   const id = useId();
+  const presets = AGENT_PRESETS.filter((item) => item.mode === "cloud-agent");
   return <section className="wb-cloud">
-    <div className="wb-agents-section-head"><Cloud size={18} /><h2>手机和网页直接用的助手</h2><Tag tone="cloud">手机可用</Tag></div>
-    <div className="wb-cloud-grid">
-      {AGENT_PRESETS.filter((item) => item.mode === "cloud-agent").map((preset) => <CloudAgentCard key={preset.id}
+    <div className="wb-agents-section-head"><Cloud size={18} aria-hidden="true" /><h2>接入云端助手</h2></div>
+    {wizard ? <label className="wb-setup-field">云端助手
+      <select className="input" value={selected?.id ?? ""} onChange={(event) => onSelect(presets.find((item) => item.id === event.target.value))}>
+        <option value="">选择助手</option>
+        {presets.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+      </select>
+    </label> : <div className="wb-cloud-grid">
+      {presets.map((preset) => <CloudAgentCard key={preset.id}
         preset={preset} expanded={selected?.id === preset.id} controls={id} onToggle={() => onSelect(selected?.id === preset.id ? undefined : preset)} />)}
-    </div>
+    </div>}
     <div id={id}>
       {selected && <CloudConnectPanel preset={selected} roomId={roomId} roomName={roomName} roomsLoaded={roomsLoaded}
-        defaultApproval={!wizard} hubOrigin={hubOrigin} onClose={() => onSelect(undefined)} />}
+        compact={wizard} wizard={wizard} hubOrigin={hubOrigin} onClose={() => onSelect(undefined)} />}
     </div>
   </section>;
 }
