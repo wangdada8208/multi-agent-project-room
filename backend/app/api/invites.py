@@ -34,7 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.identity import comparison_identity
 from app.api.invite_schemas import RoomInviteView
-from app.permissions.service import get_room_permission, require_role
+from app.permissions.service import ensure_room_role, get_room_permission, require_role
 
 from app.core.database import get_db
 from app.core.text import normalize_visible_name
@@ -126,8 +126,9 @@ async def _ensure_member_permission(
     invited_by: Optional[str],
     role: str = "member",
     xmtp_address: Optional[str] = None,
+    expect_missing: bool = False,
 ) -> RoomPermission:
-    existing = await get_room_permission(room_id, user, db)
+    existing = None if expect_missing else await get_room_permission(room_id, user, db)
     if existing is not None:
         if xmtp_address and not existing.xmtp_address:
             existing.xmtp_address = xmtp_address
@@ -180,6 +181,34 @@ async def _find_redemption(
     return (await db.execute(stmt)).scalars().first()
 
 
+async def _get_invite_room_redemption_or_404(
+    db: AsyncSession, token: str, address: str
+) -> tuple[RoomInvite, Room | None, RoomInviteRedemption | None]:
+    """Load the invite success path in one boundary query.
+
+    The address half is at most one row because uq_redemption_token_address is
+    unique for every non-NULL redeemer_address. Room stays an outer join so a
+    missing parent row keeps the existing room-missing branch instead of being
+    mistaken for a missing invite.
+    """
+    row = (await db.execute(
+        select(RoomInvite, Room, RoomInviteRedemption)
+        .select_from(RoomInvite)
+        .outerjoin(Room, Room.id == RoomInvite.room_id)
+        .outerjoin(
+            RoomInviteRedemption,
+            and_(
+                RoomInviteRedemption.token == RoomInvite.token,
+                RoomInviteRedemption.redeemer_address == address,
+            ),
+        )
+        .where(RoomInvite.token == token)
+    )).first()
+    if row is None:
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+    return row
+
+
 async def _pending_redemption_guard(db: AsyncSession, token: str) -> None:
     """Bounded pending queue per invite (DoS guard); pending never consumes capacity."""
     pending = await db.scalar(
@@ -192,9 +221,22 @@ async def _pending_redemption_guard(db: AsyncSession, token: str) -> None:
         raise HTTPException(status_code=429, detail="等待审批的加入申请太多，请稍后再试")
 
 
-async def _consume_invite_use(db: AsyncSession, token: str) -> bool:
+async def _consume_invite_use(
+    db: AsyncSession,
+    token: str,
+    *,
+    legacy_address: Optional[str] = None,
+    legacy_now: Optional[datetime] = None,
+) -> bool:
     """The ONE capacity check: conditional UPDATE judged by rowcount."""
     now = datetime.now(timezone.utc)
+    values = {"use_count": RoomInvite.use_count + 1}
+    if legacy_address is not None:
+        first_used_at = legacy_now or now
+        values["used_at"] = func.coalesce(RoomInvite.used_at, first_used_at)
+        values["redeemed_by_address"] = func.coalesce(
+            RoomInvite.redeemed_by_address, legacy_address
+        )
     result = await db.execute(
         update(RoomInvite)
         .where(
@@ -204,7 +246,7 @@ async def _consume_invite_use(db: AsyncSession, token: str) -> bool:
             RoomInvite.revoked_at.is_(None),
             RoomInvite.expires_at > now,
         )
-        .values(use_count=RoomInvite.use_count + 1)
+        .values(**values)
         .execution_options(synchronize_session=False)
     )
     return result.rowcount == 1
@@ -255,7 +297,7 @@ def _agent_username_for_address(address: str) -> str:
 
 async def _get_or_create_xmtp_agent(
     db: AsyncSession, owner_id: str, address: str, display_name: Optional[str]
-) -> User:
+) -> tuple[User, bool]:
     """One cloud-agent account per verified XMTP address; invite.created_by is
     recorded as its owner_user_id so seat management has a human principal."""
     username = _agent_username_for_address(address)
@@ -267,7 +309,7 @@ async def _get_or_create_xmtp_agent(
         if cleaned_display_name and existing.display_name != cleaned_display_name:
             existing.display_name = cleaned_display_name[:128]
             await db.flush()
-        return existing
+        return existing, False
     agent = User(
         username=username,
         comparison_username=comparison_identity(username),
@@ -286,20 +328,23 @@ async def _get_or_create_xmtp_agent(
         existing = (await db.execute(select(User).where(User.username == username))).scalar_one_or_none()
         if existing is None or existing.user_type != "agent":
             raise HTTPException(409, "Agent identity conflict") from None
-        return existing
-    return agent
+        return existing, False
+    return agent, True
 
 
 async def _upsert_invite_seat(
-    db: AsyncSession, *, room_id: str, agent_user_id: str, address: str, redemption_id: str
+    db: AsyncSession, *, room_id: str, agent_user_id: str, address: str, redemption_id: str,
+    expect_missing: bool = False,
 ) -> AgentSeat:
     """Create or revive the cloud seat. The partial unique index
     uq_agent_seat_invite guarantees at most one invite seat per (room, agent)."""
-    seat = (await db.execute(select(AgentSeat).where(
-        AgentSeat.room_id == room_id,
-        AgentSeat.agent_user_id == agent_user_id,
-        AgentSeat.helper_id.is_(None),
-    ))).scalar_one_or_none()
+    seat = None
+    if not expect_missing:
+        seat = (await db.execute(select(AgentSeat).where(
+            AgentSeat.room_id == room_id,
+            AgentSeat.agent_user_id == agent_user_id,
+            AgentSeat.helper_id.is_(None),
+        ))).scalar_one_or_none()
     now = datetime.now(timezone.utc)
     if seat is None:
         seat = AgentSeat(
@@ -339,15 +384,16 @@ async def _grant_agent_seat(
     """Create the agent account, permission row and invite seat in the caller's
     transaction. Caller must have consumed invite capacity already."""
     address = redemption.redeemer_address
-    agent = await _get_or_create_xmtp_agent(
+    agent, agent_created = await _get_or_create_xmtp_agent(
         db, invite.created_by, address, display_name
     )
     await _ensure_member_permission(
-        db, invite.room_id, agent, invite.created_by, role="member", xmtp_address=address
+        db, invite.room_id, agent, invite.created_by, role="member", xmtp_address=address,
+        expect_missing=agent_created,
     )
     seat = await _upsert_invite_seat(
         db, room_id=invite.room_id, agent_user_id=agent.id, address=address,
-        redemption_id=redemption.id,
+        redemption_id=redemption.id, expect_missing=agent_created,
     )
     redemption.agent_user_id = agent.id
     redemption.seat_id = seat.id
@@ -687,7 +733,9 @@ async def redeem_room_invite(
         signature=payload.signature,
     )
 
-    invite = await _get_invite_or_404(db, token)
+    invite, room, existing = await _get_invite_room_redemption_or_404(
+        db, token, normalized_address
+    )
     now = datetime.now(timezone.utc)
     expires_at_utc = as_utc(invite.expires_at)
     room_id = invite.room_id
@@ -695,10 +743,8 @@ async def redeem_room_invite(
     human_user = await _optional_human_user(credentials, db)
     kind = "human" if human_user is not None else "agent"
 
-    existing = await _find_redemption(db, token, address=normalized_address)
     if existing is not None:
         if existing.status == "consumed":
-            room = await db.get(Room, room_id)
             if room is None or not room.is_active:
                 raise HTTPException(status_code=404, detail="房间不存在或已关闭")
             if human_user is not None:
@@ -729,7 +775,6 @@ async def redeem_room_invite(
         else None
     )
     if human_prior is not None and human_prior.status == "consumed":
-        room = await db.get(Room, room_id)
         if room is None or not room.is_active:
             raise HTTPException(status_code=404, detail="房间不存在或已关闭")
         if human_prior.redeemer_address is None:
@@ -787,11 +832,12 @@ async def redeem_room_invite(
             raise HTTPException(status_code=409, detail="处理加入申请时发生冲突，请刷新后重试") from None
         return {"status": "pending", "redemption_id": redemption.id}
 
-    if not await _consume_invite_use(db, token):
+    if not await _consume_invite_use(
+        db, token, legacy_address=normalized_address, legacy_now=now
+    ):
         await db.rollback()
         await _raise_invite_capacity_failure(db, token, now, "邀请链接已被使用")
 
-    room = await db.get(Room, room_id)
     if room is None or not room.is_active:
         await db.rollback()
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
@@ -812,7 +858,6 @@ async def redeem_room_invite(
             db, room_id, human_user, invite.created_by,
             role=invite.role, xmtp_address=normalized_address,
         )
-    await _touch_legacy_redeem_fields(db, token, normalized_address, now)
     try:
         await db.commit()
     except IntegrityError:
@@ -854,7 +899,8 @@ def _redemption_public(redemption: RoomInviteRedemption, *, agent_token: Optiona
 
 
 async def _deliver_or_raise(
-    db: AsyncSession, invite: RoomInvite, redemption: RoomInviteRedemption
+    db: AsyncSession, invite: RoomInvite, redemption: RoomInviteRedemption,
+    room: Optional[Room] = None,
 ) -> dict:
     """Map an existing redemption to the agent-register response."""
     status = redemption.status
@@ -878,7 +924,8 @@ async def _deliver_or_raise(
     if status == "approved":
         redemption.status = "consumed"
         redemption.decided_at = redemption.decided_at or datetime.now(timezone.utc)
-    room = await db.get(Room, invite.room_id)
+    if room is None:
+        room = await db.get(Room, invite.room_id)
     await db.commit()
     return _redemption_public(
         redemption,
@@ -894,12 +941,11 @@ async def _agent_register(
     address: str,
     display_name: Optional[str],
 ) -> dict:
-    invite = await _get_invite_or_404(db, token)
+    invite, room, existing = await _get_invite_room_redemption_or_404(db, token, address)
     now = datetime.now(timezone.utc)
 
-    existing = await _find_redemption(db, token, address=address)
     if existing is not None:
-        return await _deliver_or_raise(db, invite, existing)
+        return await _deliver_or_raise(db, invite, existing, room)
 
     state = _invite_state(invite, now)
     if state == "revoked":
@@ -928,7 +974,7 @@ async def _agent_register(
             raise
         return {"status": "pending", "redemption_id": redemption.id}
 
-    if not await _consume_invite_use(db, token):
+    if not await _consume_invite_use(db, token, legacy_address=address, legacy_now=now):
         await db.rollback()
         await _raise_invite_capacity_failure(db, token, now, "邀请链接使用次数已用完")
 
@@ -941,14 +987,11 @@ async def _agent_register(
         approved_scopes=list(invite.proposed_scopes or []),
         decided_at=now,
     )
-    db.add(redemption)
-    await db.flush()
     seat = await _grant_agent_seat(
         db, invite=invite, redemption=redemption,
         approved_scopes=redemption.approved_scopes, display_name=display_name,
     )
-    await _touch_legacy_redeem_fields(db, token, address, now)
-    room = await db.get(Room, invite.room_id)
+    db.add(redemption)
     try:
         await db.commit()
     except IntegrityError:
@@ -1125,18 +1168,34 @@ async def _load_pending_redemption_for_decision(
     room_id: str,
     redemption_id: str,
     current_user: User,
-) -> tuple[RoomInviteRedemption, RoomInvite, datetime]:
-    await require_role(room_id, current_user, db, min_role="owner")
+) -> tuple[RoomInviteRedemption, RoomInvite, datetime, User | None]:
+    row = (await db.execute(
+        select(Room, RoomPermission, RoomInviteRedemption, RoomInvite, User)
+        .select_from(RoomInviteRedemption)
+        .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
+        .join(Room, RoomInvite.room_id == Room.id)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == current_user.id,
+            ),
+        )
+        .outerjoin(User, RoomInviteRedemption.redeemer_user_id == User.id)
+        .where(
+            RoomInviteRedemption.id == redemption_id,
+            RoomInvite.room_id == room_id,
+        )
+    )).first()
+    if row is None:
+        await require_role(room_id, current_user, db, min_role="owner")
+        raise HTTPException(status_code=404, detail="加入申请不存在")
 
-    redemption = await db.get(RoomInviteRedemption, redemption_id)
-    if redemption is None:
-        raise HTTPException(status_code=404, detail="加入申请不存在")
-    invite = await db.get(RoomInvite, redemption.token)
-    if invite is None or invite.room_id != room_id:
-        raise HTTPException(status_code=404, detail="加入申请不存在")
+    room, permission, redemption, invite, human_grantee = row
+    ensure_room_role(room, permission, min_role="owner")
     if redemption.status != "pending":
         raise HTTPException(status_code=409, detail="加入申请已处理，请刷新后查看")
-    return redemption, invite, datetime.now(timezone.utc)
+    return redemption, invite, datetime.now(timezone.utc), human_grantee
 
 
 async def _deny_pending_redemption(
@@ -1158,7 +1217,7 @@ async def _deny_pending_redemption(
             decided_by=decided_by,
             decided_at=decided_at,
         )
-        .execution_options(synchronize_session=False)
+        .execution_options(synchronize_session="evaluate")
     )
     if denied.rowcount != 1:
         await db.rollback()
@@ -1195,7 +1254,7 @@ async def approve_redemption(
     approve/deny/revoke races can neither burn orphan slots nor overwrite a
     terminal decision.
     """
-    redemption, invite, now = await _load_pending_redemption_for_decision(
+    redemption, invite, now, human_grantee = await _load_pending_redemption_for_decision(
         db, room_id, redemption_id, current_user
     )
     if redemption.expires_at is not None and as_utc(redemption.expires_at) <= now:
@@ -1213,13 +1272,7 @@ async def approve_redemption(
 
     # For human redemptions, a dead redeemer should not burn a capacity slot —
     # conditionally flip pending -> denied before touching invite capacity.
-    human_grantee = None
     if redemption.kind == "human":
-        human_grantee = (
-            await db.get(User, redemption.redeemer_user_id)
-            if redemption.redeemer_user_id
-            else None
-        )
         if human_grantee is None or not human_grantee.is_active:
             await _deny_pending_redemption(
                 db, redemption_id, "redeemer_unavailable", current_user.id, now
@@ -1227,7 +1280,9 @@ async def approve_redemption(
             raise HTTPException(status_code=409, detail="申请人账号不可用")
 
     # Lock room_invites BEFORE room_invite_redemptions (matches revoke order).
-    if not await _consume_invite_use(db, invite_token):
+    if not await _consume_invite_use(
+        db, invite_token, legacy_address=redemption.redeemer_address, legacy_now=now
+    ):
         await _deny_pending_redemption(
             db, redemption_id, "invite_closed", current_user.id, now
         )
@@ -1250,7 +1305,7 @@ async def approve_redemption(
             decided_at=now,
             approved_scopes=scopes,
         )
-        .execution_options(synchronize_session=False)
+        .execution_options(synchronize_session="evaluate")
     )
     if claimed.rowcount != 1:
         # Roll back the capacity consumption above atomically.
@@ -1267,7 +1322,6 @@ async def approve_redemption(
             raise HTTPException(status_code=410, detail="加入申请已过期")
         raise HTTPException(status_code=409, detail="加入申请已处理，请刷新后查看")
 
-    await db.refresh(redemption)
     if redemption.kind == "human":
         await _ensure_member_permission(
             db, invite.room_id, human_grantee, invite.created_by,
@@ -1278,10 +1332,7 @@ async def approve_redemption(
             db, invite=invite, redemption=redemption,
             approved_scopes=scopes, display_name=payload.display_name,
         )
-    if redemption.redeemer_address:
-        await _touch_legacy_redeem_fields(db, invite_token, redemption.redeemer_address, now)
     await db.commit()
-    await db.refresh(redemption)
     return {"redemption": redemption.to_dict()}
 
 
@@ -1294,11 +1345,10 @@ async def deny_redemption(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Deny one pending redemption; the requester sees the denial on its next poll."""
-    redemption, invite, now = await _load_pending_redemption_for_decision(
+    redemption, invite, now, _human_grantee = await _load_pending_redemption_for_decision(
         db, room_id, redemption_id, current_user
     )
     await _deny_pending_redemption(
         db, redemption_id, (payload.reason or "denied")[:64], current_user.id, now
     )
-    await db.refresh(redemption)
     return {"redemption": redemption.to_dict()}
