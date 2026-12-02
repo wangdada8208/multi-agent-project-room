@@ -934,7 +934,7 @@ export async function startMember(): Promise<void> {
   if (captureRoom) agent.on("markdown", (ctx) => enqueue(ctx, true));
 
   const hubConfigured = Boolean(config.hubBaseUrl && config.hubRoomId && config.hubToken);
-  const hubGroupId = hubConfigured
+  const hubGroupId = hubConfigured && !config.xmtpGroupId
     ? await fetchHubGroupId({
         hubBaseUrl: config.hubBaseUrl!,
         hubRoomId: config.hubRoomId!,
@@ -968,15 +968,12 @@ export async function startMember(): Promise<void> {
     peerTimer.unref();
   }
 
-  const plan = resolveGroupPlan({
-    envGroupId: config.xmtpGroupId,
-    hubGroupId,
-    peerAddresses: config.xmtpPeerAddresses || [],
-  });
+  const peerAddresses = managedSeatId ? [] : config.xmtpPeerAddresses || [];
+  const plan = resolveGroupPlan({ envGroupId: config.xmtpGroupId, hubGroupId, peerAddresses });
 
   if (plan.action === "create") {
     const group = await agent.createGroupWithAddresses(
-      (config.xmtpPeerAddresses || []) as `0x${string}`[]
+      peerAddresses as `0x${string}`[]
     );
     activeGroupId = group.id;
     console.log(`[member] created group ${group.id}`);
@@ -986,7 +983,7 @@ export async function startMember(): Promise<void> {
   } else if (plan.action === "use") {
     activeGroupId = plan.groupId;
     console.log(`[member] using group ${plan.groupId} from ${plan.source}`);
-    await ensurePeersInGroup(plan.groupId, config.xmtpPeerAddresses || []);
+    await ensurePeersInGroup(plan.groupId, peerAddresses);
   } else {
     console.log("[member] no group configured; listening only");
   }

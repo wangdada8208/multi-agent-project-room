@@ -14,8 +14,6 @@ import { CopyButton } from "../CopyButton";
 import { HelperIntroDemo } from "../HelperIntroDemo";
 import { HelperLink } from "../HelperLink";
 import { Button } from "../ui/Button";
-import { Segmented } from "../ui/Segmented";
-import { AgentGlassBackdrop } from "./GlassBackdrop";
 
 export const PAIRING_TROUBLESHOOT_AFTER_SECONDS = 75;
 
@@ -91,13 +89,16 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
   }
 
   return <section className={`wb-pairing${highlighted ? " step-one-highlight" : ""}`}>
-    <AgentGlassBackdrop />
     <header>
       <div>
-        <h3><Terminal size={17} />{helperRunning ? "电脑助手已连接" : secondary ? "连接另一台电脑" : "第 1 步：在电脑「终端」运行配对命令"}</h3>
+        <h3><Terminal size={17} />{helperRunning ? "安装命令与配对码" : secondary ? "连接电脑助手" : "在电脑安装助手"}</h3>
         <p>在电脑的终端粘贴配对命令。每台电脑只需配对一次。</p>
       </div>
-      <Segmented label="切换操作系统" options={[{ value: "unix", label: "macOS / Linux" }, { value: "windows", label: "Windows" }]} value={platform} onChange={setPlatform} />
+      <select aria-label="选择操作系统" className="input" value={platform}
+        onChange={(event) => setPlatform(event.target.value === "windows" ? "windows" : "unix")}>
+        <option value="unix">macOS / Linux</option>
+        <option value="windows">Windows</option>
+      </select>
     </header>
     {notice && <p className="wb-notice">{notice}</p>}
     {command && pairing ? <>

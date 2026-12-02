@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { roomSeatsKey } from "../../hooks/room/useRoomData";
 import type { useLocalAgents } from "../../hooks/agents/useLocalAgents";
 import { AGENT_PRESETS } from "../../lib/agentPresets";
 import { helperPackageUrl, listRoomSeats } from "../../lib/localHelper";
@@ -43,7 +44,7 @@ export function LocalAgentSectionView({ room, hubOrigin, local }: {
   const [selectedKey, setSelectedKey] = useState("");
   const [confirmLeave, setConfirmLeave] = useState(false);
   const seats = useQuery({
-    queryKey: ["room-seats", room?.id],
+    queryKey: roomSeatsKey(room?.id ?? ""),
     queryFn: () => room ? listRoomSeats(room.id) : Promise.resolve([]),
     enabled: Boolean(room && hello?.paired),
     refetchInterval: 5_000,

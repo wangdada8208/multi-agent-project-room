@@ -155,3 +155,37 @@
     padding: var(--s-3) var(--s-4);
   }
 }
+
+.wb-agents-page .wb-target > select {
+  width: auto;
+  max-width: 100%;
+  color: var(--text-1);
+  background: var(--bg-surface);
+}
+
+.wb-agents-page .ui-glisse-button.ui-button,
+.wb-agents-page .ui-glisse-button.ui-button:disabled {
+  color: var(--text-1);
+  background: var(--bg-button-secondary);
+  backdrop-filter: none;
+  transition-property: box-shadow, transform;
+}
+
+.wb-agents-page .ui-glisse-button.ui-button:hover:not(:disabled),
+.wb-agents-page .ui-glisse-button.ui-button:active:not(:disabled) {
+  background: var(--bg-muted);
+}
+
+.wb-agents-page .ui-glisse-button.ui-button--primary[data-variant="filled"] {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+.wb-agents-page .ui-glisse-button.ui-button--primary[data-variant="filled"]:hover:not(:disabled),
+.wb-agents-page .ui-glisse-button.ui-button--primary[data-variant="filled"]:active:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.wb-agents-page .ui-glisse-button.ui-button:focus-visible {
+  box-shadow: var(--focus-ring);
+}

@@ -41,7 +41,7 @@ it.each(["Codex", "Gemini CLI"])("verifies %s only from the matching sender and 
     const sent = vi.mocked(sendXmtpMessage).mock.calls[0]?.[0];
     expect(sent.groupId).toBe("group");
     expect(sent.content).toContain(`@${name}`);
-    const code = sent.content.match(/PARLOR-[a-f0-9]{8}$/u)?.[0];
+    const code = sent.content.match(/PARLOR-[a-f0-9-]{36}$/u)?.[0];
     if (!code) throw new Error("the test request omitted its challenge");
     const createdAt = new Date().toISOString();
     history.rawXmtpMessages = [

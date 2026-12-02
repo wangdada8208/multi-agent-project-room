@@ -36,14 +36,13 @@ function ReplyCheck({ roomId, groupId, seat, step: Step }: {
     client: xmtpClient, groupId, retry: listenRetry, dispatch,
     identityUnlocked: Boolean(draftKeyMaterial), plaintextVisible: ready,
   });
-  const [test, setTest] = useState<{ code: string; sentAt: number }>();
+  const [test, setTest] = useState<string>();
   const [sending, setSending] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
   const [error, setError] = useState(false);
   const reply = test && rawXmtpMessages.find((message) =>
-    Date.parse(message.createdAt) >= test.sentAt &&
     inboxAddresses[message.senderInboxId]?.toLowerCase() === seat.xmtp_address.toLowerCase() &&
-    message.content.trim() === test.code
+    message.content.trim() === test
   );
 
   useEffect(() => {
@@ -54,8 +53,8 @@ function ReplyCheck({ roomId, groupId, seat, step: Step }: {
 
   async function sendTest() {
     if (!ready || !xmtpClient || sending) return;
-    const code = `PARLOR-${crypto.randomUUID().slice(0, 8)}`;
-    setTest({ code, sentAt: Date.now() });
+    const code = `PARLOR-${crypto.randomUUID()}`;
+    setTest(code);
     setSending(true);
     setTimedOut(false);
     setError(false);

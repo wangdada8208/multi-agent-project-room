@@ -10,6 +10,7 @@ import type { DetectDeps } from "./knownAgents.ts";
 import { checkpointFromVerification, signLedgerCheckpoint, type SignedLedgerCheckpoint } from "../activity.ts";
 import type { HubSafeActivityEvent } from "../hubContracts.generated.ts";
 import { appendLedger, buildLedgerEntry, verifyLedger } from "../ledger.ts";
+import { openAiCompatibleEngine } from "../engines/httpEngines.ts";
 import { writeJsonSecure } from "../secureFile.ts";
 import { createSeatStore, type SeatStore, type SeatSupervisor } from "./seats.ts";
 import { createHelperServer, HelperHttpError, type HelperServerDeps } from "./server.ts";
@@ -947,11 +948,23 @@ test("Hub pause aborts a running request in the same verification turn", async (
   try {
     await poller.checkNow();
     const signal = poller.signal();
-    const running = new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
-    const aborted = assert.rejects(running, { name: "AbortError", message: "paused" });
+    let fetchSignal: AbortSignal | undefined;
+    const engine = openAiCompatibleEngine({
+      kind: "openai-compatible", baseUrl: "http://127.0.0.1:8080/v1", apiKey: "test-key", model: "test-model",
+      timeoutMs: 10_000,
+    }, async (_, init) => {
+      const requestSignal = init?.signal;
+      assert.ok(requestSignal);
+      fetchSignal = requestSignal;
+      return await new Promise((_, reject) => {
+        requestSignal.addEventListener("abort", () => reject(requestSignal.reason), { once: true });
+      });
+    });
+    const aborted = assert.rejects(engine.reply({ prompt: "test prompt", signal }), { name: "AbortError", message: "paused" });
+    assert.equal(fetchSignal, signal, "the running model request received the lease signal");
     paused = true;
     await poller.checkNow();
-    assert.equal(signal.aborted, true);
+    assert.equal(fetchSignal?.aborted, true);
     await aborted;
     assert.equal(poller.state(), "paused");
     paused = false;

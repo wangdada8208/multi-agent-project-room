@@ -130,6 +130,10 @@ export async function checkCloudSeat(
           "detail" in renew.body && renew.body.detail === "Seat removed")) {
       return { ...fail("removed", renew.status), confirmedRemoval: true };
     }
+    if (renew.status === 409 && renew.body && typeof renew.body === "object" &&
+        "detail" in renew.body && renew.body.detail === "Seat paused") {
+      return fail("paused", renew.status);
+    }
     const tok =
       renew.body && typeof renew.body === "object"
         ? (renew.body as Record<string, unknown>).agent_token
