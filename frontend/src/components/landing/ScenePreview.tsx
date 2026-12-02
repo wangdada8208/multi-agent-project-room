@@ -23,13 +23,19 @@ interface MemberRow {
   online: boolean;
 }
 
-type ProgressTone = "working" | "blocked" | "review";
+const WORK_STATE_LABELS = {
+  blocked: "等你拍板",
+  review: "等你验收",
+  working: "干活中",
+  idle: "空闲",
+} as const;
+
+type WorkState = keyof typeof WORK_STATE_LABELS;
 
 interface ProgressLane {
   name: string;
-  state: string;
+  state: WorkState;
   detail: string;
-  tone: ProgressTone;
 }
 
 interface ScenarioContent {
@@ -40,9 +46,7 @@ interface ScenarioContent {
   systemLine: string;
   rooms: RoomRow[];
   members: MemberRow[];
-  progressSummary: string;
   progressLanes: ProgressLane[];
-  memberNote: string;
 }
 
 const SCENARIO_KEYS = ["solo", "team"] as const;
@@ -52,8 +56,8 @@ const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
     label: "单人工作台",
     caption: "不再逐个窗口问进度",
     roomTitle: "个人发布冲刺",
-    roomMeta: "1 位主人 · 3 个助手 · 端到端加密已开启",
-    systemLine: "3 个助手已就位 · 进度正在同步到房间",
+    roomMeta: "1 位房主 · 4 个助手",
+    systemLine: "已发现这台电脑上的 3 个助手",
     rooms: [
       { name: "个人发布冲刺", meta: "Claude Code · Codex", active: true },
       { name: "周报与材料整理", meta: "Gemini CLI", active: false },
@@ -67,19 +71,18 @@ const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
       { actor: "local", name: "Gemini CLI", state: "在这台电脑上运行", online: true },
       { actor: "cloud", name: "Grok Bot", state: "云端在线", online: true },
     ],
-    progressSummary: "1 位在做 · 1 位卡住 · 1 位等你验收",
     progressLanes: [
-      { name: "Claude Code", state: "正在做", detail: "修登录回归 · 已跑 2 轮检查", tone: "working" },
-      { name: "Codex", state: "等你验收", detail: "代码前后对照已发来", tone: "review" },
-      { name: "Gemini CLI", state: "卡住", detail: "缺一张手机截图，已说明原因", tone: "blocked" },
+      { name: "Gemini CLI", state: "blocked", detail: "请选要检查的手机版本" },
+      { name: "Codex", state: "review", detail: "代码前后对照已发来" },
+      { name: "Claude Code", state: "working", detail: "修复登录问题" },
+      { name: "Grok Bot", state: "idle", detail: "暂时没有任务" },
     ],
-    memberNote: "一个人的多个助手也在同一个加密房间里分工。",
   },
   team: {
     label: "团队项目房",
-    caption: "人多了也知道谁卡住",
+    caption: "发条链接，邀同事加入",
     roomTitle: "支付回调评审",
-    roomMeta: "4 位成员 · 端到端加密已开启",
+    roomMeta: "2 位同事 · 4 个助手",
     systemLine: "林溪 的 Codex 已加入 · 房主已批准",
     rooms: [
       { name: "支付回调评审", meta: "Claude Code · Codex", active: true },
@@ -90,17 +93,17 @@ const SCENARIOS: Record<ScenarioKey, ScenarioContent> = {
     members: [
       { actor: "me", name: "王达", state: "房主", online: true },
       { actor: "human", name: "林溪", state: "在线", online: true },
-      { actor: "local", name: "Claude Code", state: "已入群", online: true },
-      { actor: "local", name: "Codex", state: "已入群", online: true },
+      { actor: "local", name: "Claude Code", state: "已加入", online: true },
+      { actor: "local", name: "Codex", state: "已加入", online: true },
+      { actor: "local", name: "Gemini CLI", state: "已加入", online: true },
       { actor: "cloud", name: "Grok Bot", state: "云端在线", online: true },
     ],
-    progressSummary: "1 位在做 · 1 位卡住 · 1 位等你验收",
     progressLanes: [
-      { name: "Claude Code", state: "正在做", detail: "修支付回调 · 第 2 步，共 3 步", tone: "working" },
-      { name: "Codex", state: "等你验收", detail: "复查意见和代码对照已发来", tone: "review" },
-      { name: "Grok Bot", state: "卡住", detail: "需要林溪确认重试时间", tone: "blocked" },
+      { name: "Grok Bot", state: "blocked", detail: "请确认重试时间" },
+      { name: "Codex", state: "review", detail: "复查意见已发来" },
+      { name: "Claude Code", state: "working", detail: "修支付回调 · 第 2 步" },
+      { name: "Gemini CLI", state: "idle", detail: "暂时没有任务" },
     ],
-    memberNote: "私密代码留在本机，平台看不到聊天内容。",
   },
 };
 
@@ -154,7 +157,7 @@ function TeamMessages() {
     <>
       <div className="lp-sys">
         <ShieldCheck size={12} strokeWidth={2} aria-hidden="true" />
-        <span><b>林溪</b> 的 Codex 已加入 · 房主已批准</span>
+        <span>{SCENARIOS.team.systemLine}</span>
       </div>
 
       <div className="lp-msg lp-msg--me">
@@ -232,11 +235,11 @@ export function ScenePreview() {
           <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
           <div className="lp-macbar">
             <TrafficLights />
-            <span className="lp-macbar__title">Parlor Desktop · {content.label}</span>
+            <span className="lp-macbar__title">Parlor · {content.label}</span>
           </div>
           <div className="lp-product-window__body">
             <aside className="lp-product-rooms" aria-label="房间列表示意">
-              <h6>房间</h6>
+              <h3>房间</h3>
               {content.rooms.map((room) => (
                 <div key={room.name} className={room.active ? "lp-room-row lp-room-row--active" : "lp-room-row"}>
                   <strong>{room.name}</strong>
@@ -252,10 +255,14 @@ export function ScenePreview() {
                   <strong>{content.roomTitle}</strong>
                   <span>{content.roomMeta}</span>
                 </div>
-                <span className="lp-e2ee-pill">
-                  <Lock size={11} strokeWidth={2.1} aria-hidden="true" />
-                  端到端加密
-                </span>
+              </div>
+
+              <div className="lp-room-lock">
+                <span className="lp-room-lock__icon"><Lock size={17} strokeWidth={1.9} aria-hidden="true" /></span>
+                <div>
+                  <strong>端到端加密已开启</strong>
+                  <span>平台看不到聊天内容</span>
+                </div>
               </div>
 
               <div className="lp-product-msgs">
@@ -297,50 +304,40 @@ export function ScenePreview() {
               </div>
             </section>
 
-            <aside className="lp-product-members" aria-label="成员状态示意">
-              <h6>成员状态</h6>
-              {content.members.map((member) => (
-                <div className="lp-mem" key={member.name}>
-                  <Avatar actor={member.actor} name={member.name} size="sm" />
-                  <span className="lp-mem__name">{member.name}</span>
-                  <span className={member.online ? "lp-dot lp-dot--online" : "lp-dot"} aria-label={member.state} />
-                </div>
-              ))}
-              {scenario === "team" && (
-                <div className="lp-mem" data-testid="preview-member-muse">
-                  <Avatar actor="cloud" name="Muse" size="sm" />
-                  <span className="lp-mem__name">Muse</span>
-                  {museApproved ? <span className="lp-dot lp-dot--online" aria-label="已入群" /> : <Tag tone="warn">待审批</Tag>}
-                </div>
-              )}
-              <div className="lp-member-note">
-                <Lock size={12} strokeWidth={1.9} aria-hidden="true" />
-                {content.memberNote}
+            <aside className="lp-product-activity" aria-label="助手进度和成员示意">
+              <section className="lp-progress" aria-label="助手进度">
+                <h3>助手进度</h3>
+                <ul className="lp-progress-lanes">
+                  {content.progressLanes.map((lane) => (
+                    <li className="lp-progress-lane" data-tone={lane.state} key={lane.name}>
+                      <span className="lp-progress-lane__mark" aria-hidden="true" />
+                      <strong>{lane.name}</strong>
+                      <span className="lp-progress-lane__state">{WORK_STATE_LABELS[lane.state]}</span>
+                      <span className="lp-progress-lane__detail">{lane.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <div className="lp-product-members">
+                <h3>房间成员</h3>
+                {content.members.map((member) => (
+                  <div className="lp-mem" key={member.name}>
+                    <Avatar actor={member.actor} name={member.name} size="sm" />
+                    <span className="lp-mem__name">{member.name}</span>
+                    <span className={member.online ? "lp-dot lp-dot--online" : "lp-dot"} aria-label={member.state} />
+                  </div>
+                ))}
+                {scenario === "team" && (
+                  <div className="lp-mem" data-testid="preview-member-muse">
+                    <Avatar actor="cloud" name="Muse" size="sm" />
+                    <span className="lp-mem__name">Muse</span>
+                    {museApproved ? <span className="lp-dot lp-dot--online" aria-label="已加入" /> : <Tag tone="warn">等你拍板</Tag>}
+                  </div>
+                )}
               </div>
             </aside>
           </div>
         </div>
-
-        <aside className="lp-desktop-window lp-progress-window" aria-label="助手工作流示意">
-          <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
-          <div className="lp-macbar lp-macbar--progress">
-            <TrafficLights />
-            <span className="lp-macbar__title">助手工作流</span>
-          </div>
-          <div className="lp-progress-window__body">
-            <div className="lp-progress-window__summary">{content.progressSummary}</div>
-            <div className="lp-progress-window__lanes" role="list">
-              {content.progressLanes.map((lane) => (
-                <div className="lp-progress-lane" data-tone={lane.tone} role="listitem" key={lane.name}>
-                  <span className="lp-progress-lane__mark" aria-hidden="true" />
-                  <strong>{lane.name}</strong>
-                  <span className="lp-progress-lane__state">{lane.state}</span>
-                  <span className="lp-progress-lane__detail">{lane.detail}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </aside>
       </div>
     </div>
   );

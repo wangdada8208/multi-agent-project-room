@@ -44,7 +44,6 @@ type UnlockHandoffWait =
 const RESET_CONFIRMATION_WORD = "重设";
 
 const KEEP_UNLOCKED_HELP = "已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。";
-const MEMORY_ONLY_HELP = "不勾选：刷新页面或关闭标签页后需要重新输入口令。";
 const LOCAL_UNLOCK_TIMEOUT_MS = 3_000;
 const HANDOFF_RECOVERY_HINT_MS = 8_000;
 const HANDOFF_TIMEOUT_MS = 10_000;
@@ -53,17 +52,45 @@ const HANDOFF_TIMEOUT_MESSAGE = "这次连接没有及时完成。你的口令�
 const HANDOFF_FAILURE_MESSAGE = "这次连接没有完成。你的口令和已加密的草稿还在。可以重新尝试，或取消并返回锁屏。";
 const UNLOCK_CANCELLED_MESSAGE = "已取消。口令仍只留在这台设备；要进入房间，请再次解锁。";
 const UNLOCK_TOUCH_CSS = `
-.unlock-card .unlock-eye{width:40px;height:40px;min-width:40px;min-height:40px}
-.unlock-card .unlock-submit{min-height:40px}
-.unlock-card .unlock-reset-link{min-height:40px;display:inline-flex;align-items:center;padding-inline:4px}
-.unlock-card .unlock-keep{min-height:40px;align-items:center}
-.unlock-card .unlock-help{color:var(--text-2)}
-@media (max-width:767px){
-.unlock-card .unlock-eye{width:44px;height:44px;min-width:44px;min-height:44px}
-.unlock-card .unlock-submit{min-height:44px}
-.unlock-card .unlock-reset-link{min-height:44px}
-.unlock-card .unlock-keep{min-height:44px}
-}`;
+.unlock-card.unlock-card--glass {
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  padding: clamp(16px, 5vw, 24px);
+  border-radius: var(--r-xl);
+}
+.unlock-card .unlock-field {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.unlock-card .unlock-field .input,
+.unlock-card .unlock-submit {
+  min-height: 44px;
+  min-width: 0;
+}
+.unlock-card .unlock-field .input {
+  background: var(--bg-surface);
+  color: var(--text-1);
+}
+.unlock-card .unlock-field .input::placeholder {
+  color: var(--text-2);
+  opacity: 1;
+}
+.unlock-card .unlock-password-row .input { padding-right: 52px; }
+.unlock-card .unlock-eye { width: 44px; height: 44px; }
+.unlock-card .unlock-submit {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.unlock-card .unlock-submit:hover:not(:disabled) { background: var(--accent-hover); }
+.unlock-card .unlock-reset-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 4px;
+}
+.unlock-card .unlock-keep { min-height: 44px; align-items: center; }
+.unlock-card .unlock-help { color: var(--text-2); }
+`;
 
 class LocalUnlockTimeoutError extends Error {
   constructor() {
@@ -397,15 +424,13 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         ) : (
           <Lock size={18} strokeWidth={1.9} />
         )}
-        <span>{creating ? "给你的私密房间上把锁" : "这个房间已在本机上锁"}</span>
+        <span>{creating ? "给你的私密房间上把锁" : "输入口令，打开房间锁"}</span>
       </h3>
-      <p className="unlock-desc">
-        {migrating
-          ? "现有房间锁会安全迁移，你仍能打开原来的房间。口令只留在当前浏览器，平台看不到你的聊天内容。"
-          : creating
-            ? "这把锁保护房间里的私密聊天。口令只留在当前浏览器，平台看不到，也不能替你找回。"
-            : "输入口令后只在这台设备解开。"}
-      </p>
+      <div id="unlock-passphrase-help" className="unlock-desc">
+        <p>消息都在你自己的设备上加密。</p>
+        <p>忘记口令无法找回，请记在安全的地方。</p>
+        {migrating && <p>设置口令后，仍然可以打开原来的房间。</p>}
+      </div>
       {!creating && draftPreserved && <p className="unlock-draft-cue">草稿已安全保留</p>}
       <form onSubmit={(event) => void handleSubmit(event)}>
         <div className="unlock-field">
@@ -420,8 +445,9 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
                 if (e.target.value) startPrewarm("type");
                 setPassword(e.target.value);
               }}
-              placeholder={creating ? "至少 10 位" : "输入加密口令"}
+              placeholder={creating ? "至少 10 个字符" : "输入加密口令"}
               aria-label={creating ? "设置口令" : "加密口令"}
+              aria-describedby="unlock-passphrase-help"
               autoComplete={creating ? "new-password" : "current-password"}
               minLength={creating ? 10 : undefined}
               required
@@ -466,9 +492,9 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
             onChange={(event) => setKeepUnlocked(event.target.checked)}
             disabled={pending}
           />
-          <span>本标签页内保持打开（关闭此标签页后自动上锁）</span>
+          <span>刷新页面时保持解锁</span>
         </label>
-        <p className="unlock-help">{keepUnlocked ? KEEP_UNLOCKED_HELP : MEMORY_ONLY_HELP}</p>
+        {keepUnlocked && <p className="unlock-help">{KEEP_UNLOCKED_HELP}</p>}
 
         {workState.kind === "working" && activeStage && (
           <FirstUnlockProgress stage={activeStage} slow={workState.offerRecovery} />

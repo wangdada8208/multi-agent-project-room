@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import fc from "fast-check";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -87,6 +88,36 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     vi.unstubAllGlobals();
   });
 
+  it("keeps first-time and returning lock screens free of engineering terms", async () => {
+    await storeEncryptedKey(sampleKey, goodPassword);
+    const serialized = localStorage.getItem(VAULT_STORAGE_KEY);
+    expect(serialized).not.toBeNull();
+
+    fc.assert(fc.property(
+      fc.constantFrom("new", "returning", "existing-room"),
+      fc.boolean(),
+      (mode, revealPassphrase) => {
+        localStorage.clear();
+        if (mode === "returning" && serialized) localStorage.setItem(VAULT_STORAGE_KEY, serialized);
+        if (mode === "existing-room") localStorage.setItem(LEGACY_STORAGE_KEY, sampleKey);
+        act(() => root.render(null));
+        act(() => root.render(<XmtpUnlock onUnlock={onUnlock} />));
+
+        expect(host.textContent).toContain("消息都在你自己的设备上加密。");
+        expect(host.textContent).toContain("忘记口令无法找回，请记在安全的地方。");
+        if (revealPassphrase) act(() => buttonByLabel(host, "显示口令").click());
+
+        const labels = [...host.querySelectorAll("[aria-label], [title], [placeholder]")]
+          .flatMap((element) => ["aria-label", "title", "placeholder"].map((name) => element.getAttribute(name)));
+        expect([host.innerText ?? host.textContent, ...labels].join(" "))
+          .not.toMatch(/XMTP|PBKDF2|salt|vault|cipher|keystore|0x/iu);
+      },
+    ), {
+      examples: [["new", false], ["returning", false], ["existing-room", false]],
+      numRuns: 12,
+    });
+  });
+
   it("does not prewarm on mount and warms exactly once when the password field gains focus", async () => {
     act(() => root.unmount());
     vi.useFakeTimers();
@@ -124,7 +155,8 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
   });
 
   it("blocks mismatched creation passwords, explains the local-only passphrase, and toggles visibility", async () => {
-    expect(host.textContent).toContain("口令只留在当前浏览器，平台看不到，也不能替你找回");
+    expect(host.textContent).toContain("消息都在你自己的设备上加密。");
+    expect(host.textContent).toContain("忘记口令无法找回，请记在安全的地方。");
     const password = inputByLabel(host, "设置口令");
     const confirmation = inputByLabel(host, "确认口令");
     expect(password.type).toBe("password");
@@ -153,8 +185,8 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     });
     const keepUnlocked = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
     expect(keepUnlocked?.checked).toBe(false);
-    expect(host.textContent).toContain("本标签页内保持打开（关闭此标签页后自动上锁）");
-    expect(host.textContent).toContain("不勾选：刷新页面或关闭标签页后需要重新输入口令。");
+    expect(host.textContent).toContain("刷新页面时保持解锁");
+    expect(host.textContent).not.toContain("关闭标签页、退出登录或手动上锁后");
     expect(host.textContent).not.toContain("已勾选：本标签页内刷新不用重输口令");
     expect(host.textContent).not.toContain("本次浏览器会话保持打开");
     await act(async () => keepUnlocked?.click());
@@ -177,7 +209,7 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     const keepUnlocked = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
     expect(keepUnlocked).not.toBeNull();
     expect(keepUnlocked?.checked).toBe(false);
-    expect(host.textContent).toContain("不勾选：刷新页面或关闭标签页后需要重新输入口令。");
+    expect(host.textContent).not.toContain("关闭标签页、退出登录或手动上锁后");
     expect(host.textContent).not.toContain("已勾选：本标签页内刷新不用重输口令");
     await act(async () => {
       setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
@@ -339,8 +371,8 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
       root.render(<XmtpUnlock onUnlock={onUnlock} />);
     });
 
-    expect(host.textContent).toContain("这个房间已在本机上锁");
-    expect(host.textContent).toContain("输入口令后只在这台设备解开");
+    expect(host.textContent).toContain("输入口令，打开房间锁");
+    expect(host.textContent).toContain("忘记口令无法找回，请记在安全的地方");
     expect(host.textContent).toContain("只在这台设备解开");
     expect(host.textContent).toContain("草稿已安全保留");
     expect(host.textContent).not.toContain("0x34");
@@ -566,13 +598,13 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(host.querySelector('textarea[aria-label="等待时先写第一句话"]')).toBeNull();
   });
 
-  it("exposes touch-target and readable-help CSS for desktop and mobile minimums", () => {
-    expect(host.querySelector(".unlock-eye")).not.toBeNull();
-    expect(host.querySelector(".unlock-submit")).not.toBeNull();
-    expect(host.textContent).toContain("min-width:40px");
-    expect(host.textContent).toContain("min-width:44px");
-    expect(host.textContent).toContain("min-height:44px");
-    expect(host.textContent).toContain(".unlock-card .unlock-help{color:var(--text-2)}");
+  it("gives the passphrase fields, reveal control, and submit button 44px targets", () => {
+    expect(getComputedStyle(inputByLabel(host, "设置口令")).minHeight).toBe("44px");
+    expect(getComputedStyle(inputByLabel(host, "确认口令")).minHeight).toBe("44px");
+    const eye = getComputedStyle(buttonByLabel(host, "显示口令"));
+    expect(eye.width).toBe("44px");
+    expect(eye.height).toBe("44px");
+    expect(getComputedStyle(buttonByText(host, "保存并进入")).minHeight).toBe("44px");
   });
 
   it("cancels an active handoff when the component unmounts", async () => {

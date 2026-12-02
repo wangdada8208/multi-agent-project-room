@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import fc from "fast-check";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
@@ -7,7 +8,7 @@ import { useAuthStore } from "../stores/authStore";
 import { LandingPage } from "./LandingPage";
 
 const ENGINEERING_JARGON = /(?<![A-Za-z])(?:Hub|XMTP|MCP|Webhook|diff)(?![A-Za-z])/iu;
-const FORBIDDEN_VISIBLE_JARGON = /XMTP|MCP|Webhook|Hub API|scope|0x|vault|API Key|diff|payload|token|智能体|智能助手/iu;
+const FORBIDDEN_VISIBLE_JARGON = /XMTP|PBKDF2|salt|vault|cipher|keystore|0x|MCP|Webhook|Hub API|scope|API Key|diff|payload|token|智能体|智能助手/iu;
 
 function LocationEcho() {
   const loc = useLocation();
@@ -71,12 +72,12 @@ describe("LandingPage", () => {
     try {
       expect(host.textContent).toContain("5 个窗口来回切，");
       expect(host.textContent).toContain("不如一个房间看清。");
-      expect(host.textContent).toContain("不用逐个窗口问进度");
-      expect(host.textContent).toContain("谁在做、谁卡住、谁改完等你验收");
+      expect(host.textContent).toContain("Claude Code、Codex、Gemini CLI 和 Grok Bot 在同一间房里干活");
       expect(host.textContent).toContain("发一条链接，同事和他们的助手也能加入");
       expect(host.textContent).toContain("不再逐个窗口问进度");
-      expect(host.textContent).toContain("人多了也知道谁卡住");
-      expect(host.textContent).toContain("1 位在做 · 1 位卡住 · 1 位等你验收");
+      expect(host.textContent).toContain("发条链接，邀同事加入");
+      expect([...host.querySelectorAll(".lp-progress-lane__state")].map((state) => state.textContent))
+        .toEqual(["等你拍板", "等你验收", "干活中", "空闲"]);
       expect(host.textContent).toContain("代码前后对照已发来");
       expect(host.textContent).toContain("电脑里装好的助手，点一下就能进房");
       expect(host.textContent).toContain("已经装好的 Claude Code、Codex、Gemini CLI 和 Devin");
@@ -119,8 +120,7 @@ describe("LandingPage", () => {
       const footer = host.querySelector(".lp-foot")!;
       const agentsLink = footer.querySelector('a[href="/agents.txt"]');
       expect(agentsLink).not.toBeNull();
-      expect(agentsLink?.textContent).toContain("给助手的接口说明");
-      expect(footer.textContent).toContain("服务运行正常");
+      expect(agentsLink?.textContent).toContain("给助手的接入指南");
       expect(footer.textContent).toContain("端到端加密保护");
       expect(footer.textContent).not.toContain("hub.");
       expect(footer.textContent).not.toContain(window.location.host);
@@ -145,7 +145,7 @@ describe("LandingPage", () => {
     const { host, unmount } = mountLanding();
     try {
       expect(host.textContent).toContain("个人发布冲刺");
-      expect(host.textContent).toContain("一个人的多个助手也在同一个加密房间里分工。");
+      expect(host.textContent).toContain("随时变成团队房");
       expect(host.textContent).not.toContain("支付回调评审");
 
       const teamTab = Array.from(host.querySelectorAll("button")).find((button) => button.textContent?.includes("团队项目房"))!;
@@ -154,7 +154,7 @@ describe("LandingPage", () => {
       });
 
       expect(host.textContent).toContain("支付回调评审");
-      expect(host.textContent).toContain("私密代码留在本机，平台看不到聊天内容。");
+      expect(host.textContent).toContain("平台看不到聊天内容");
       expect(host.textContent).toContain("Muse 申请加入房间");
 
       const soloTab = Array.from(host.querySelectorAll("button")).find((button) => button.textContent?.includes("单人工作台"))!;
@@ -166,6 +166,28 @@ describe("LandingPage", () => {
       unmount();
     }
   });
+
+  it("keeps visible copy and control labels free of engineering terms across preview switches", () => {
+    const { host, unmount } = mountLanding();
+    function checkCopy() {
+      const labels = [...host.querySelectorAll("[aria-label], [title], [placeholder]")]
+        .flatMap((element) => ["aria-label", "title", "placeholder"].map((name) => element.getAttribute(name)));
+      expect([host.textContent, ...labels].join(" ")).not.toMatch(FORBIDDEN_VISIBLE_JARGON);
+    }
+
+    try {
+      checkCopy();
+      fc.assert(fc.property(fc.array(fc.constantFrom("solo", "team"), { minLength: 1, maxLength: 4 }), (choices) => {
+        act(() => host.querySelector<HTMLButtonElement>("#lp-scenario-tab-solo")?.click());
+        for (const choice of choices) {
+          act(() => host.querySelector<HTMLButtonElement>(`#lp-scenario-tab-${choice}`)?.click());
+          checkCopy();
+        }
+      }), { numRuns: 12 });
+    } finally {
+      unmount();
+    }
+  }, 20_000);
 
   it("exposes scenario switching as keyboard-operable tabs", () => {
     const { host, unmount } = mountLanding();
@@ -201,7 +223,7 @@ describe("LandingPage", () => {
         teamTab.click();
       });
       const museRow = host.querySelector('[data-testid="preview-member-muse"]')!;
-      expect(museRow.textContent).toContain("待审批");
+      expect(museRow.textContent).toContain("等你拍板");
       expect(host.textContent).toContain("Muse 申请加入房间");
 
       const approveBtn = Array.from(host.querySelectorAll("button")).find(
@@ -212,7 +234,7 @@ describe("LandingPage", () => {
       });
 
       expect(host.textContent).toContain("Muse 已加入房间");
-      expect(museRow.textContent).not.toContain("待审批");
+      expect(museRow.textContent).not.toContain("等你拍板");
       expect(museRow.querySelector(".lp-dot--online")).not.toBeNull();
     } finally {
       unmount();
