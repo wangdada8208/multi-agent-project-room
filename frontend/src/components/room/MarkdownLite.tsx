@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Copy } from "lucide-react";
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { describeEnvelope } from "../../lib/envelopeView";
 
@@ -15,7 +15,7 @@ type TableAlign = "left" | "center" | "right";
 
 type BlockNode =
   | { kind: "paragraph"; text: string }
-  | { kind: "code"; language: string; code: string }
+  | { kind: "code"; language: string; code: string; lineCount: number }
   | { kind: "list"; ordered: boolean; items: string[] }
   | { kind: "heading"; level: 1 | 2 | 3; text: string }
   | { kind: "quote"; children: BlockNode[] }
@@ -329,7 +329,7 @@ function parseBlocks(lines: readonly string[], quoteDepth = 0): BlockNode[] {
         index += 1;
       }
       if (index < lines.length) index += 1;
-      blocks.push({ kind: "code", language: line.slice(3).trim(), code: body.join("\n") });
+      blocks.push({ kind: "code", language: line.slice(3).trim(), code: body.join("\n"), lineCount: body.length });
       continue;
     }
 
@@ -412,10 +412,7 @@ function renderBlocks(
       case "paragraph":
         return <p key={index}>{format(block.text)}</p>;
       case "code":
-        return <div className="wb-code" key={index}>
-          <header><span className="wb-code__lang">{block.language || "代码"}</span><CodeCopyButton text={block.code} /></header>
-          <pre tabIndex={0}><code>{block.code}</code></pre>
-        </div>;
+        return <CodeBlock key={index} language={block.language} code={block.code} lineCount={block.lineCount} />;
       case "list": {
         const List = block.ordered ? "ol" : "ul";
         return <List key={index} className={checklist ? "wb-checklist" : undefined}>{block.items.map((item, itemIndex) => <li key={itemIndex}>{checklist && <Check size={14} />}<span>{format(item)}</span></li>)}</List>;
@@ -450,27 +447,145 @@ function renderBlocks(
   });
 }
 
+const COLLAPSED_CODE_LINE_COUNT = 14;
+
+const LANGUAGE_LABELS: Record<string, string> = {
+  bash: "终端命令",
+  c: "C",
+  cpp: "C++",
+  css: "CSS 样式",
+  diff: "差异对比",
+  go: "Go",
+  html: "HTML 页面",
+  java: "Java",
+  javascript: "JavaScript",
+  js: "JavaScript",
+  json: "JSON 数据",
+  jsx: "React JSX",
+  markdown: "Markdown 文本",
+  md: "Markdown 文本",
+  patch: "差异补丁",
+  py: "Python",
+  python: "Python",
+  rs: "Rust",
+  rust: "Rust",
+  sh: "终端命令",
+  shell: "终端命令",
+  sql: "SQL 查询",
+  ts: "TypeScript",
+  tsx: "React TSX",
+  typescript: "TypeScript",
+  yaml: "YAML 配置",
+  yml: "YAML 配置",
+};
+
+function languageLabel(language: string) {
+  const trimmed = language.trim();
+  if (!trimmed) return "代码";
+  return LANGUAGE_LABELS[trimmed.toLowerCase()] ?? trimmed;
+}
+
+function splitCodeLines(code: string, lineCount: number) {
+  if (lineCount === 0) return [];
+  if (code.length === 0) return Array.from({ length: lineCount }, () => "");
+  const lines = code.split("\n");
+  return lines.length === lineCount ? lines : lines.slice(0, lineCount);
+}
+
+function isDiffLikeBlock(language: string, lines: readonly string[]) {
+  const normalized = language.trim().toLowerCase();
+  if (normalized === "diff" || normalized === "patch") return true;
+  const hasHunk = lines.some((line) => line.startsWith("@@"));
+  const hasFilePair = lines.some((line) => line.startsWith("--- ")) && lines.some((line) => line.startsWith("+++ "));
+  const hasGitHeader = lines.some((line) => line.startsWith("diff --git "));
+  const hasChangedLine = lines.some((line) => (
+    (line.startsWith("+") && !line.startsWith("+++")) || (line.startsWith("-") && !line.startsWith("---"))
+  ));
+  return hasChangedLine && (hasHunk || hasFilePair || hasGitHeader);
+}
+
+function diffLineKind(line: string) {
+  if (line.startsWith("@@")) return "hunk";
+  if (
+    line.startsWith("+++")
+    || line.startsWith("---")
+    || line.startsWith("diff --git ")
+    || line.startsWith("index ")
+    || line.startsWith("new file ")
+    || line.startsWith("deleted file ")
+    || line.startsWith("similarity ")
+    || line.startsWith("rename ")
+  ) return "meta";
+  if (line.startsWith("+")) return "add";
+  if (line.startsWith("-")) return "del";
+  return "context";
+}
+
+function DiffCodeLines({ lines }: { lines: readonly string[] }) {
+  return <>{lines.map((line, index) => {
+    const kind = diffLineKind(line);
+    return <span key={index} className={`wb-code-line wb-code-line--${kind}`} data-diff-kind={kind}>{line || "\u00a0"}</span>;
+  })}</>;
+}
+
 function CodeCopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const copy = async () => {
+  const copy = () => {
     try {
-      await navigator.clipboard.writeText(text);
+      const writing = navigator.clipboard.writeText(text);
       window.clearTimeout(timer.current);
       setCopied(true);
-      timer.current = window.setTimeout(() => setCopied(false), 1500);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+      void writing.catch(() => {
+        window.clearTimeout(timer.current);
+        setCopied(false);
+      });
     } catch {
     }
   };
 
   return (
-    <button type="button" className={`wb-code-copy${copied ? " wb-code-copy--copied" : ""}`}
-      aria-label={copied ? "已复制代码" : "复制代码"} onClick={() => void copy()}>
-      {copied ? <Check size={13} strokeWidth={2.2} /> : <Copy size={13} strokeWidth={1.9} />}
-      <span>{copied ? "已复制" : "复制代码"}</span>
-    </button>
+    <>
+      <button type="button" className={`wb-code-copy${copied ? " wb-code-copy--copied" : ""}`}
+        aria-label={copied ? "已复制代码" : "复制代码"} onClick={copy}>
+        {copied ? <Check size={13} strokeWidth={2.2} aria-hidden="true" /> : <Copy size={13} strokeWidth={1.9} aria-hidden="true" />}
+        <span>{copied ? "已复制 ✓" : "复制代码"}</span>
+      </button>
+      <span className="sr-only" role="status">{copied ? "代码已复制" : ""}</span>
+    </>
+  );
+}
+
+function CodeBlock({ language, code, lineCount }: { language: string; code: string; lineCount: number }) {
+  const [expanded, setExpanded] = useState(false);
+  const lines = splitCodeLines(code, lineCount);
+  const diff = isDiffLikeBlock(language, lines);
+  const collapsible = lineCount > COLLAPSED_CODE_LINE_COUNT;
+  const collapsed = collapsible && !expanded;
+  const bodyId = useId();
+
+  return (
+    <div className={`wb-code${diff ? " wb-code--diff" : ""}`} data-line-count={lineCount} data-collapsible={collapsible ? "true" : "false"} data-collapsed={collapsed ? "true" : "false"} data-diff={diff ? "true" : "false"}>
+      <header>
+        <span className="wb-code__lang">{languageLabel(language)}</span>
+        <span className="wb-code__actions">
+          {collapsible && (
+            <button type="button" className="wb-code-toggle" aria-expanded={!collapsed} aria-controls={bodyId}
+              onClick={() => setExpanded((current) => !current)}>
+              {collapsed ? <ChevronDown size={13} strokeWidth={2} aria-hidden="true" /> : <ChevronUp size={13} strokeWidth={2} aria-hidden="true" />}
+              <span>{collapsed ? `展开全部 ${lineCount} 行` : "收起"}</span>
+            </button>
+          )}
+          <CodeCopyButton text={code} />
+        </span>
+      </header>
+      <div id={bodyId} className={`wb-code__body${collapsed ? " wb-code__body--collapsed" : ""}`}>
+        <pre tabIndex={0}><code>{diff ? <DiffCodeLines lines={lines} /> : code}</code></pre>
+      </div>
+    </div>
   );
 }
 
