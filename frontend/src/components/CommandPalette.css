@@ -1,4 +1,6 @@
-.command-palette.lg-dialog .lg-dialog-card,
+.command-palette.lg-dialog[data-ahead]:not([open]) {
+  display: none !important;
+}
 .shortcut-help.lg-dialog .lg-dialog-card {
   width: min(calc(100% - 32px), 560px);
   max-height: calc(100dvh - 96px);
@@ -12,17 +14,50 @@
 .shortcut-help.lg-dialog .lg-modal-body {
   padding: 0;
 }
+.command-palette.lg-dialog > .lg-dialog-card.lg-glass {
+  --lg-surface: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+  --lg-modal-width: 560px;
+  --lg-modal-radius: var(--r-2xl);
+  max-height: calc(100dvh - 32px);
+}
+.command-palette.lg-dialog .command-palette__body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 .command-palette__search {
   display: flex;
   align-items: center;
+  flex: none;
   gap: var(--s-2);
   min-height: 56px;
-  padding: 6px 8px 6px 10px;
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4);
   border-bottom: 1px solid var(--lg-separator);
   color: var(--text-2);
 }
-.command-palette__search .lg-input {
-  max-width: none;
+.command-palette__search > svg {
+  flex: none;
+}
+.command-palette__search > input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-body);
+}
+.command-palette__search > input::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+.command-palette .command-palette__search > input:focus-visible {
+  outline: none;
+  box-shadow: none !important;
+}
+.command-palette__search:has(input:focus-visible) {
+  border-bottom-color: var(--text-3);
 }
 .command-palette__search > button,
 .shortcut-help__header > button {
@@ -43,8 +78,10 @@
   color: var(--text-1);
 }
 .command-palette__list {
-  max-height: min(420px, calc(100dvh - 180px));
+  min-height: 0;
+  max-height: 528px;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: var(--s-2);
 }
 .command-palette__item {
@@ -64,7 +101,8 @@
 }
 .command-palette__item:hover { background: var(--lg-hover); }
 .command-palette__item:active { transform: scale(0.995); }
-.command-palette__item--active { background: var(--lg-sidebar-selection); box-shadow: inset 0 0 0 1px var(--border-2); }
+.command-palette__item--active,
+.command-palette__item--active:hover { background: var(--bg-subtle); box-shadow: inset 0 0 0 1px var(--border-2); }
 .command-palette__item--attention .command-palette__icon { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn); }
 .command-palette__item--blocked .command-palette__icon { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger); }
 .command-palette__item--needsReview .command-palette__icon { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
@@ -75,9 +113,36 @@
 .command-palette__copy strong, .command-palette__copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .command-palette__copy strong { font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 .command-palette__copy small { color: var(--text-3); font-size: var(--fs-caption); }
-.command-palette kbd, .shortcut-help kbd { padding: 2px 6px; border: 1px solid var(--border-2); border-radius: var(--r-sm); background: var(--bg-subtle); color: var(--text-2); font: var(--fs-caption)/var(--lh-caption) var(--font-mono); }
+.command-palette__status,
+.command-palette__intent {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--s-1);
+  padding: 2px var(--s-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  white-space: nowrap;
+}
+.command-palette__status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--text-3);
+}
+.command-palette__status--decide::before { background: var(--warn); border-radius: var(--r-xs); }
+.command-palette__status--review::before { background: var(--ok); border-radius: var(--r-xs); transform: rotate(45deg); }
+.command-palette__status--working::before { background: var(--info); width: 8px; height: 3px; }
+.command-palette__status--idle::before { background: none; border: 1px solid var(--text-3); }
+.command-palette__intent { border-color: transparent; background: transparent; color: var(--text-3); }
+.shortcut-help kbd { padding: 2px 6px; border: 1px solid var(--border-2); border-radius: var(--r-sm); background: var(--bg-subtle); color: var(--text-2); font: var(--fs-caption)/var(--lh-caption) var(--font-mono); }
 .command-palette__empty { padding: var(--s-6); color: var(--text-2); text-align: center; }
-.command-palette__footer { display: flex; align-items: center; justify-content: center; min-height: var(--s-8); padding-inline: var(--s-4); border-top: 1px solid var(--lg-separator); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); white-space: nowrap; }
+.command-palette__footer { display: flex; flex: none; align-items: center; justify-content: center; min-height: var(--s-8); padding-inline: var(--s-4); border-top: 1px solid var(--lg-separator); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); white-space: nowrap; }
 .shortcut-help__header { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-3); }
 .shortcut-help__header h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--tracking-display); }
 .shortcut-help__header p, .shortcut-help__note { color: var(--text-2); font-size: var(--fs-sm); }
@@ -88,7 +153,13 @@
 .shortcut-help__note { margin-top: var(--s-4); }
 .command-palette button:focus-visible, .shortcut-help button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (max-width: 640px) {
-  .command-palette__item { min-height: 52px; }
+  .command-palette.lg-dialog { padding-bottom: var(--kb, 0px); }
+  .command-palette.lg-dialog > .lg-dialog-card.lg-glass {
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 32px - var(--kb, 0px));
+  }
+  .command-palette__list { max-height: 660px; }
+  .command-palette__item { min-height: 52px; gap: var(--s-2); padding-inline: var(--s-2); }
   .command-palette__search > button, .shortcut-help__header > button { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
