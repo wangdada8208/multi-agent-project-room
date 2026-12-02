@@ -545,8 +545,9 @@ return {
         set_input('input[aria-label="搜索消息"]', plain)
         click_button("搜索")
         wait(lambda: body_has("找到 1 条结果") or body_has("找到"), "encrypted search result", 15)
-        if not body_has("仅覆盖本机已同步消息"):
-            raise RuntimeError("local encrypted-search limitation copy missing")
+        coverage_copy = js("document.querySelector('.search-coverage')?.textContent.trim()||''")
+        if "搜索这间房间已加载的" not in coverage_copy or "条消息" not in coverage_copy:
+            raise RuntimeError("local encrypted-search coverage copy missing: " + coverage_copy)
         click_selector(".search-result")
         wait(lambda: js("Boolean(document.querySelector('.wb-search-hit'))"), "search jump highlight", 10)
         emit("search", "390px two-row local encrypted search found the message, disclosed local-only scope, and jumped with a visible highlight", layout=search_layout)
