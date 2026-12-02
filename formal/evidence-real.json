@@ -960,6 +960,188 @@
       "path": "backend/tests/test_activity_workstream.py",
       "meaning": "the workstreams ratchet locks constant three-SQL behavior from one to twelve seats",
       "found": true
+    },
+    {
+      "id": "m14.discover.ttl-and-priority",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "ordinary reads check a strict 3-second expiry before joining an in-flight probe",
+      "found": true
+    },
+    {
+      "id": "m14.discover.success-only",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "publish the promise before yielding, cache its sanitized success at completion, and release on either outcome",
+      "found": true
+    },
+    {
+      "id": "m14.discover.fresh-aliases",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "both refresh aliases bypass cache and a rejected probe yields a generic error",
+      "found": true
+    },
+    {
+      "id": "m14.discover.report-fields",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "the report is reconstructed from the fixed assistant specs and validated timestamps",
+      "found": true
+    },
+    {
+      "id": "m14.discover.assistant-fields",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "the installed assistant has fixed fields and only a grammar-checked optional version",
+      "found": true
+    },
+    {
+      "id": "m14.discover.version-grammar",
+      "model": "helper-discover-cache",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "the optional version is length bounded and must match the version grammar",
+      "found": true
+    },
+    {
+      "id": "m14.guard.loopback",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "Host must parse to a loopback hostname before the Origin policy",
+      "found": true
+    },
+    {
+      "id": "m14.guard.loopback-allowlist",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "loopback is classified by the local hostname allowlist",
+      "found": true
+    },
+    {
+      "id": "m14.guard.origin-classification",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "origins are classified by HTTP(S) loopback or equality with the configured Hub origin",
+      "found": true
+    },
+    {
+      "id": "m14.guard.route-classes",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "both reads share the owner-read policy, and the seat write is separately classified",
+      "found": true
+    },
+    {
+      "id": "m14.guard.origin-before-dispatch",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the HTTP handler denies before reaching discover or seats reads",
+      "found": true
+    },
+    {
+      "id": "m14.guard.origin-policy",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "both reads and ticket-based seat creation allow only absent, loopback, or configured Hub Origin",
+      "found": true
+    },
+    {
+      "id": "m14.guard.seat-owner-policy",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "local seat creation requires the owner header and loopback or absent Origin",
+      "found": true
+    },
+    {
+      "id": "m14.guard.preflight",
+      "model": "helper-discover-seat-guard",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "preflight is subject to the public-read Host and Origin policy",
+      "found": true
+    },
+    {
+      "id": "m15.activity.typed-null",
+      "model": "activity-union-projection",
+      "path": "backend/app/core/tagged_union.py",
+      "meaning": "tagged UNION branches fill omitted columns with typed NULL",
+      "found": true
+    },
+    {
+      "id": "m15.activity.merged-metadata-branches",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "merged activity and task-event branches use exactly their metadata expressions",
+      "found": true
+    },
+    {
+      "id": "m15.activity.batched-metadata-branches",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched activity and task-event branches use exactly their metadata expressions",
+      "found": true
+    },
+    {
+      "id": "m15.activity.merged-title-sql",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the merged feed projects the title only for a non-XMTP room before UNION ALL",
+      "found": true
+    },
+    {
+      "id": "m15.activity.batched-title-sql",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "batched UNION ALL masks titles by the row's room, even when both transports share the query",
+      "found": true
+    },
+    {
+      "id": "m15.activity.merged-title-wire",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the per-room response also masks approval titles",
+      "found": true
+    },
+    {
+      "id": "m15.activity.batched-title-wire",
+      "model": "activity-union-projection",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the batched response masks approval titles by row room",
+      "found": true
+    },
+    {
+      "id": "m15.seat.one-join",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "room seats join current caller permission, preserve empty rooms, and check an active viewer-or-higher room",
+      "found": true
+    },
+    {
+      "id": "m15.seat.tombstone",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "room seat lists retain a tombstone that cannot be represented as live",
+      "found": true
+    },
+    {
+      "id": "m15.seat.committed-removal",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "seat removal sets the timestamp and removed status in the same write",
+      "found": true
+    },
+    {
+      "id": "m15.seat.peer-permission",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "peer reads require a live own seat for agents or current viewer-or-higher permission for humans",
+      "found": true
+    },
+    {
+      "id": "m15.seat.peer-live-filter",
+      "model": "room-seat-projection",
+      "path": "backend/app/helper/service.py",
+      "meaning": "only live seats from the requested room join the peer projection",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -1462,6 +1644,78 @@
       "states_explored": 31,
       "transitions_explored": 30,
       "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-discover-cache",
+      "invariant": "rejected probes never enter the cache",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 189,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-discover-cache",
+      "invariant": "cache holds only allowlisted reports",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 189,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-discover-cache",
+      "invariant": "ordinary hot reads use cache; refreshes and misses use the probe",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 189,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-discover-cache",
+      "invariant": "all concurrent misses share one probe",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 189,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-discover-seat-guard",
+      "invariant": "non-allowlisted Host or Origin never passes the guard",
+      "status": "proved",
+      "states_explored": 145,
+      "transitions_explored": 144,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "activity-union-projection",
+      "invariant": "activity UNION and response exclude private fields (including approval titles in XMTP)",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "room-seat-projection",
+      "invariant": "removed seats never appear as live",
+      "status": "proved",
+      "states_explored": 126,
+      "transitions_explored": 143,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "room-seat-projection",
+      "invariant": "unauthorized callers cannot read seats",
+      "status": "proved",
+      "states_explored": 126,
+      "transitions_explored": 143,
+      "max_depth": 3,
       "expected": "proved"
     }
   ]

@@ -30,6 +30,8 @@ import model10_draft_epoch as m10  # noqa: E402
 import model11_rate_limit_circuit as m11  # noqa: E402
 import model12_global_approvals as m12  # noqa: E402
 import model13_removed_member_read_paths as m13  # noqa: E402
+import model14_discover_cache as m14  # noqa: E402
+import model15_merged_projections as m15  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -65,6 +67,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m11.run_checks(mutate=mutate))
     checks.extend(m12.run_checks(mutate=mutate))
     checks.extend(m13.run_checks(mutate=mutate))
+    checks.extend(m14.run_checks(mutate=mutate))
+    checks.extend(m15.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 137 exact source anchors before the models run.  If a covered implementation changes shape, the suite reports missing anchors.  Treat that as a possible modeling error or stale proof, not as a product bug, until the model is resynchronized.
+`formal/source_anchors.py` checks 163 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
 
 ## Models and finite bounds
 
@@ -40,17 +40,27 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 | rate-limit circuit breaker / in-flight reservations | `model11_rate_limit_circuit.py` | six request budget over a five-attempt limit, Redis closed/open/half-open breaker states, serialized fallback reservations, in-flight reservation accounting, dirty writeback, and release paths |
 | global approvals isolation / redemption monotonicity | `model12_global_approvals.py` | three rooms covering owner, member, and outsider caller positions, active/archive bits, owner demotion/removal transitions, and pending/approved/rejected/expired/consumed redemption states |
 | removed-member read-path revocation / aggregation shape | `model13_removed_member_read_paths.py` | one room and caller across owner/member/viewer positions, permission-row removal, seat removal, live heartbeat and pending redemption facts, four read endpoints, and room counts 1/2/4/8/12/25 for constant-query shape |
+| helper discovery cache and HTTP allowlist | `model14_discover_cache.py` | one server, up to two requests awaiting probes, three clock ticks, ordinary and both forced reads, successful and rejected probes, 144 route and header combinations |
+| activity UNION and seat projections | `model15_merged_projections.py` | one XMTP and one legacy Hub room, one candidate per activity branch and room, per-room and mixed batched queries, one target seat and an independent agent caller seat, committed seat removal and permission snapshots |
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
+## Models 14 and 15 source scope
+
+Both models were checked against `39dc89b`, which includes Wave 48C (`e1e23df`) and Wave 50A (`5c74aba`).
+
+- **Model 14.** `createHelperServer` checks the cache before the pending promise for ordinary requests. A forced read skips the cache and may still join a pending probe. A successful probe starts a three-second lifetime at completion. A rejected promise releases the pending slot and preserves the previous cache entry. The model samples a forward-moving clock at whole seconds, including the exact expiry boundary. The sanitizer rebuilds the report from fixed fields, a validated timestamp, and an optional bounded SemVer. The proof treats those formats as public values. It covers private fields and raw error text. The format check can preserve a value that already looks like a version.
+- **Model 14 headers.** Every parsed Host falls into loopback, absent, or outside the allowlist. Every parsed Origin falls into absent, loopback, configured Hub, or outside the allowlist. The model covers these classes after parsing and checks both GET routes, both seat creation classes with valid bodies, and OPTIONS. URL parsing, browser behavior, and downstream ticket verification are outside the model.
+- **Model 15 activity.** `merged_activity_feed` and `batched_activity_summaries` are checked at the SQL projection and response boundaries. Each candidate carries the provenance of any sensitive field. Filters, order, and limits can only remove candidate rows for this property. The batched query takes a room map already restricted by its caller. The metadata fields are assumed to have passed their input validation.
+- **Model 15 seats.** `list_room_seats` retains an authorized historical row with `group_status="removed"`. `list_seat_peers` filters removed rows in SQL. Human reads use current active-room permissions. Agent peer reads use a live own seat, which is the guard in that branch. Each read observes a committed snapshot after any modeled removal or revocation. Concurrent database isolation between statements is outside the model.
+
 ## Current suite result
 
-- 53 checks total.
-- 50 invariants proved in the finite models.
+- 61 checks total.
+- 58 invariants proved in the finite models.
 - 3 invariants have concrete counterexamples in the real-code-shaped models.
-- 137/137 source anchors present.
-- Mutation mode produces 51 intended counterexample witnesses, including the Wave 49A privilege-escalation, leak, fanout, and rate-limit races.
-- Real-code exploration covers 186,397 states and 501,951 transitions across the per-check searches; mutation witnesses cover 10,683 states and 28,631 transitions.
+- 163/163 source anchors present.
+- Mutation mode produces 65 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
 
