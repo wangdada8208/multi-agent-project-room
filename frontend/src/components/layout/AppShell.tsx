@@ -1,9 +1,9 @@
-import { Bot, Check, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
+import { Bot, Check, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, Search, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
 import { Glass, Menu } from "glisse";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { roomTemplateKey } from "../../lib/roomTemplate";
-import { roomAttentionRank, type RoomAttentionVm } from "../../lib/domain/attentionQueue";
+import { roomAttentionRank } from "../../lib/domain/attentionQueue";
 import { useApprovalCenter } from "../../hooks/useApprovalCenter";
 import { useWorkspaceAttention } from "../../hooks/useWorkspaceAttention";
 import { setThemePreference, useThemePreference, type ThemePreference } from "../../lib/theme";
@@ -11,6 +11,7 @@ import { useGlobalShortcuts } from "../../hooks/useGlobalShortcuts";
 import { useAuthStore } from "../../stores/authStore";
 import { useWorkspaceUiStore } from "../../stores/workspaceUiStore";
 import { CommandPalette } from "../CommandPalette";
+import { HOME_STATUS_LABELS, homeRoomStatusFrom, type HomePlainStatusKind } from "../home/plainStatus";
 import { ShortcutHelpModal } from "../ShortcutHelpModal";
 import { CreateRoomDrawer } from "../rooms/CreateRoomDrawer";
 import "../ui/glisseCompat";
@@ -35,16 +36,6 @@ function roomIdFromPath(pathname: string): string | null {
   }
 }
 
-function RailStatusPill({ attention }: { attention: RoomAttentionVm }) {
-  if (attention.kind === "idle" || !attention.label) return null;
-  return (
-    <em className={`app-rail__status-pill app-rail__status-pill--${attention.kind}`}>
-      <i aria-hidden="true" />
-      <span>{attention.label}</span>
-    </em>
-  );
-}
-
 export function AppShell({ children, roomId, pending }: { children: ReactNode; roomId?: string; pending?: number }) {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
@@ -63,31 +54,32 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
   }
   const theme = useThemePreference();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const paletteTrigger = useRef<{ button: HTMLButtonElement; locationKey: string } | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const createRoomOpen = useWorkspaceUiStore((state) => state.createRoomOpen);
   const openCreateRoom = useWorkspaceUiStore((state) => state.openCreateRoom);
   const closeCreateRoom = useWorkspaceUiStore((state) => state.closeCreateRoom);
   const name = user?.display_name || user?.username || "我的账号";
+  const usesCommandKey = /^(Mac|iPhone|iPad|iPod)/i.test(navigator.platform);
+
+  useEffect(() => {
+    if (paletteOpen || !paletteTrigger.current) return;
+    const { button, locationKey } = paletteTrigger.current;
+    paletteTrigger.current = null;
+    if (location.key === locationKey && !shortcutsOpen && !createRoomOpen) {
+      button.focus({ preventScroll: true });
+    }
+  }, [paletteOpen, location.key, shortcutsOpen, createRoomOpen]);
 
   const roomsWithAttention = rooms.map((room, index) => {
-    const cached = workspaceAttention.byRoomId.get(room.id);
-    let attention = cached && cached.kind !== "idle" ? cached : undefined;
-    if (!attention && pendingRoomIds.has(room.id)) {
-      const groupCount = roomId === room.id && pending !== undefined
-        ? pending
-        : pendingGroups.find((group) => group.room.id === room.id)?.items.length ?? 1;
-      attention = {
-        roomId: room.id,
-        kind: "decide",
-        label: "等你拍板",
-        count: Math.max(1, groupCount),
-      };
+    const attention = workspaceAttention.byRoomId.get(room.id);
+    if (attention && attention.kind !== "idle") {
+      return { room, status: homeRoomStatusFrom(attention).kind, rank: roomAttentionRank(attention.kind), index };
     }
-    return { room, attention, index };
+    const status: HomePlainStatusKind = pendingRoomIds.has(room.id) ? "decide" : "idle";
+    return { room, status, rank: roomAttentionRank(status), index };
   }).sort((left, right) => {
-    const rankDiff = roomAttentionRank(left.attention?.kind ?? "idle")
-      - roomAttentionRank(right.attention?.kind ?? "idle");
-    return rankDiff || left.index - right.index;
+    return left.rank - right.rank || left.index - right.index;
   });
 
   const focusRoomSearch = useCallback(() => {
@@ -211,6 +203,21 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
           <span><Infinity size={17} /></span><strong>Parlor</strong>
         </Link>
         <nav className="app-rail__nav" aria-label="主导航">
+          <button
+            type="button"
+            className="app-rail__quick-jump"
+            aria-haspopup="dialog"
+            aria-expanded={paletteOpen}
+            aria-keyshortcuts={usesCommandKey ? "Meta+K" : "Control+K"}
+            onClick={(event) => {
+              paletteTrigger.current = { button: event.currentTarget, locationKey: location.key };
+              setPaletteOpen(true);
+            }}
+          >
+            <Search size={16} aria-hidden="true" />
+            <span>快速跳转</span>
+            <kbd aria-hidden="true">{usesCommandKey ? "⌘K" : "Ctrl K"}</kbd>
+          </button>
           <NavLink to="/home" title="房间"><LayoutGrid size={17} /><span>房间</span></NavLink>
           <NavLink to="/approvals" title="待审批">
             <Hand size={17} /><span>待审批</span>{count > 0 && <b className="app-nav-badge" aria-label={`${count} 条待审批`}>{count}</b>}
@@ -219,11 +226,13 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
         </nav>
         <nav className="app-rail__rooms" aria-label="我的房间">
           <h2>我的房间 <Link to="/setup" aria-label="创建房间" title="创建房间"><Plus size={16} /></Link></h2>
-          {roomsWithAttention.map(({ room, attention }) => {
+          {roomsWithAttention.map(({ room, status }) => {
             const Icon = roomIcons.get(roomTemplateKey(room) ?? "") ?? Folder;
             return <NavLink key={room.id} to={`/rooms/${encodeURIComponent(room.id)}`} title={room.name}>
               <span><Icon size={13} /></span><strong>{room.name}</strong>
-              {attention && <RailStatusPill attention={attention} />}
+              <span className={`app-rail__status-pill app-rail__status-pill--${status}`}>
+                {HOME_STATUS_LABELS[status]}
+              </span>
             </NavLink>;
           })}
         </nav>
@@ -244,9 +253,15 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} />
       {!roomId && <nav className="app-mobile-tabs" aria-label="主导航">
         <Glass variant="regular" className="app-mobile-tabs__glass" aria-hidden="true" />
-        <NavLink to="/home"><LayoutGrid size={20} />房间</NavLink>
-        <NavLink to="/approvals"><Hand size={20} />待审批{count > 0 && <span className="app-nav-badge" aria-label={`${count} 条待审批`}>{count}</span>}</NavLink>
-        <NavLink to="/agents"><Bot size={20} />接入助手</NavLink>
+        <NavLink to="/home"><LayoutGrid size={20} aria-hidden="true" /><span>房间</span></NavLink>
+        <NavLink to="/approvals" aria-label={count > 0 ? `待审批，${count} 条` : undefined}>
+          <span className="app-mobile-tabs__icon" aria-hidden="true">
+            <Hand size={20} />
+            {count > 0 && <span className="app-nav-badge">{count > 99 ? "99+" : count}</span>}
+          </span>
+          <span>待审批</span>
+        </NavLink>
+        <NavLink to="/agents"><Bot size={20} aria-hidden="true" /><span>接入助手</span></NavLink>
         {account(true)}
       </nav>}
     </div>
