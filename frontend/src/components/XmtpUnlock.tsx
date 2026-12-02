@@ -22,6 +22,7 @@ import {
   markXmtpUnlockStage,
   rememberFirstUnlockDraft,
   finishLegacyXmtpMigration,
+  hasLegacyXmtpMigration,
   hasPendingLegacyXmtpKey,
   legacyXmtpKeyForMigration,
   setUnlockedXmtpKey,
@@ -190,6 +191,7 @@ export async function unlockOrCreateInboxKeySinglePass(
   if (legacy && !/^0x[0-9a-fA-F]{64}$/.test(legacy)) {
     throw new XmtpIdentityError("invalid-legacy-identity");
   }
+  if (!legacy && hasLegacyXmtpMigration(storage)) throw new XmtpIdentityError("legacy-migration-interrupted");
   const key = legacy || generatePrivateKey();
   try {
     inboxAddress(key);
@@ -227,6 +229,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const [waitingDraft, setWaitingDraft] = useState(() => currentFirstUnlockDraft());
   const creating = !vaultExists;
   const migrating = creating && hasPendingLegacyXmtpKey();
+  const interruptedMigration = creating && !migrating && hasLegacyXmtpMigration();
+  const canReset = vaultExists || interruptedMigration;
   const pending = workState.kind === "working";
   const failureMessage = workState.kind === "failed" ? workState.message : "";
   const showRecoveryActions = (workState.kind === "working" && workState.offerRecovery) || workState.kind === "failed";
@@ -540,12 +544,12 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
           </div>
         )}
 
-        {!creating && !confirmingReset && (
+        {canReset && !confirmingReset && (
           <button type="button" className="unlock-reset-link" onClick={() => setConfirmingReset(true)}>
-            忘记口令？重设这把房间锁
+            {interruptedMigration ? "无法恢复旧身份？重设这把房间锁" : "忘记口令？重设这把房间锁"}
           </button>
         )}
-        {!creating && confirmingReset && (
+        {canReset && confirmingReset && (
           <div className="unlock-reset-panel">
             <div className="ui-confirm">
               <div>

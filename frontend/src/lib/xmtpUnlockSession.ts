@@ -1,4 +1,5 @@
 export const LEGACY_STORAGE_KEY = "mapr-xmtp-inbox-key";
+const LEGACY_MIGRATION_STORAGE_KEY = "mapr-xmtp-legacy-migration";
 export const SESSION_UNLOCK_STORAGE_KEY = "mapr-xmtp-session-unlock";
 
 export type XmtpUnlockHandoffStage = "connecting" | "syncing";
@@ -60,16 +61,26 @@ function scrubLegacyXmtpStorage(preserveForMigration = false): void {
       storage.removeItem(SESSION_UNLOCK_STORAGE_KEY);
     });
   }
+  if (preserveForMigration && pendingLegacyKey !== null) {
+    withBrowserStorage("localStorage", (storage) => storage.setItem(LEGACY_MIGRATION_STORAGE_KEY, "1"));
+  }
 }
 
 scrubLegacyXmtpStorage(true);
 
-export function legacyXmtpKeyForMigration(storage: Pick<Storage, "getItem" | "removeItem">): string | null {
+export function legacyXmtpKeyForMigration(storage: Pick<Storage, "getItem" | "removeItem" | "setItem">): string | null {
   const legacy = storage.getItem(LEGACY_STORAGE_KEY);
   if (legacy !== null) pendingLegacyByStorage.set(storage, legacy);
   storage.removeItem(LEGACY_STORAGE_KEY);
   storage.removeItem(SESSION_UNLOCK_STORAGE_KEY);
   scrubLegacyXmtpStorage(true);
+  if (legacy !== null) {
+    try {
+      storage.setItem(LEGACY_MIGRATION_STORAGE_KEY, "1");
+    } catch {
+      // The legacy key remains available in this page for a retry.
+    }
+  }
   return pendingLegacyByStorage.get(storage) ?? pendingLegacyKey;
 }
 
@@ -77,9 +88,14 @@ export function hasPendingLegacyXmtpKey(): boolean {
   return pendingLegacyKey !== null;
 }
 
-export function finishLegacyXmtpMigration(storage?: object): void {
-  if (storage) pendingLegacyByStorage.delete(storage);
-  else pendingLegacyByStorage = new WeakMap();
+export function hasLegacyXmtpMigration(storage?: Pick<Storage, "getItem">): boolean {
+  const hasMarker = (area: Pick<Storage, "getItem">) => area.getItem(LEGACY_MIGRATION_STORAGE_KEY) === "1";
+  return storage ? hasMarker(storage) : withBrowserStorage("localStorage", hasMarker) ?? false;
+}
+
+export function finishLegacyXmtpMigration(storage?: Pick<Storage, "removeItem">): void {
+  if (storage) storage.removeItem(LEGACY_MIGRATION_STORAGE_KEY);
+  pendingLegacyByStorage = new WeakMap();
   pendingLegacyKey = null;
   scrubLegacyXmtpStorage();
 }

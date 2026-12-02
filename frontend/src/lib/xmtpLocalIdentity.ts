@@ -2,7 +2,7 @@ import { bytesToHex, hexToBytes } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import type { Client, IdentifierKind, Signer } from "@xmtp/browser-sdk";
 import { xmtpEnvFromVite } from "./xmtpEnv";
-import { currentUnlockedXmtpKey, finishLegacyXmtpMigration, legacyXmtpKeyForMigration, LEGACY_STORAGE_KEY, lockXmtpIdentity } from "./xmtpUnlockSession";
+import { currentUnlockedXmtpKey, finishLegacyXmtpMigration, hasLegacyXmtpMigration, legacyXmtpKeyForMigration, LEGACY_STORAGE_KEY, lockXmtpIdentity } from "./xmtpUnlockSession";
 
 export {
   clearUnlockedXmtpKey,
@@ -24,6 +24,7 @@ const identityErrorMessages = {
   "missing-vault": "没有找到本机加密身份，请设置新口令",
   "unsupported-vault": "这台设备上的房间锁版本不受支持，请重设这把房间锁",
   "password-too-short": "新口令至少需要 10 个字符",
+  "legacy-migration-interrupted": "请回到最先打开的标签页保存口令，或使用备份恢复原来的身份。若无法恢复，可重设这把房间锁",
   "invalid-legacy-identity": "原加密身份已损坏，请先恢复备份，不能自动替换身份",
   "identity-save-failed": "无法把加密身份保存到当前浏览器，请检查浏览器存储设置后重试",
 } as const;
@@ -67,6 +68,7 @@ export async function unlockOrCreateInboxKey(
   if (legacy && !/^0x[0-9a-fA-F]{64}$/.test(legacy)) {
     throw new XmtpIdentityError("invalid-legacy-identity");
   }
+  if (!legacy && hasLegacyXmtpMigration(storage)) throw new XmtpIdentityError("legacy-migration-interrupted");
   const key = legacy || generatePrivateKey();
   // Validate the legacy identity before changing storage.
   try {
@@ -368,6 +370,7 @@ export function resetLocalXmtpIdentity(
 ): void {
   storage?.removeItem(VAULT_STORAGE_KEY);
   storage?.removeItem(LEGACY_STORAGE_KEY);
+  finishLegacyXmtpMigration(storage);
   lockXmtpIdentity();
 }
 

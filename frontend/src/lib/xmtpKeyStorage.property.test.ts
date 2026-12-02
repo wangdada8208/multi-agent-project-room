@@ -35,6 +35,13 @@ it("scrubs both legacy keys at page startup and declines to restore a session ke
   expect(freshPage.currentUnlockedXmtpKey()).toBeNull();
   expect([...storedValues(localStorage), ...storedValues(sessionStorage)]).not.toContain(sampleKey);
   freshPage.lockXmtpIdentity();
+  vi.resetModules();
+  const reopened = await import("./xmtpLocalIdentity");
+  await expect(reopened.unlockOrCreateInboxKey(password, localStorage, 1000)).rejects.toMatchObject({
+    code: "legacy-migration-interrupted",
+  });
+  expect(localStorage.getItem(reopened.VAULT_STORAGE_KEY)).toBeNull();
+  reopened.resetLocalXmtpIdentity();
 });
 
 it("never writes a clear private key across migration, unlock, lock, logout and visibility reconciliation", async () => {
