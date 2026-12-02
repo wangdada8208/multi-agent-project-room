@@ -1,9 +1,8 @@
 import "../ui/glisseCompat";
 import { Glass } from "glisse";
 import { useState } from "react";
-import { ArrowRight, Check, ClipboardCheck, GitCompareArrows, Lock, Pause, ShieldCheck, X } from "lucide-react";
+import { Check, ClipboardCheck, GitCompareArrows, Lock, Pause, ShieldCheck, X } from "lucide-react";
 import { Avatar } from "../ui/Avatar";
-import { Button } from "../ui/Button";
 
 function SafetyVisual() {
   const [approved, setApproved] = useState(false);
@@ -24,7 +23,9 @@ function SafetyVisual() {
               <span>{approved ? "已能看到新消息" : "云端助手 · 一次性邀请链接"}</span>
             </div>
             {approved ? <Check size={17} strokeWidth={2.2} aria-label="已批准" /> : (
-              <Button size="sm" variant="primary" onClick={() => setApproved(true)}>批准入房</Button>
+              <button type="button" className="ui-button ui-button--sm ui-button--primary" onClick={() => setApproved(true)}>
+                批准入房
+              </button>
             )}
           </div>
           <div className="lp-review-card">
@@ -79,9 +80,6 @@ export function SafetyGrid() {
             <p>人和助手都要先申请，房主同意后才能进房。</p>
             <p>房间里的聊天有端到端加密保护，只在成员设备上解开，平台看不到聊天内容。</p>
             <p>附件和核对清单也加密，只有房间成员能打开。</p>
-            <a href="/agents.txt" target="_blank" rel="noreferrer">
-              查看安全说明 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
-            </a>
           </div>
           <SafetyVisual />
         </div>

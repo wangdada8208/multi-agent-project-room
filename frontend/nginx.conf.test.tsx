@@ -23,7 +23,18 @@ describe("production static asset compression contract", () => {
 
   it("caches hashed assets immutably while keeping downloads closed", () => {
     expect(nginxConf).toMatch(/location\s+\^~\s+\/assets\/\s*\{/);
-    expect(nginxConf).toContain('Cache-Control "public, max-age=31536000, immutable"');
+    expect(nginxConf).toContain('~^/assets/ "public, max-age=31536000, immutable";');
+    expect(nginxConf).toContain("add_header Cache-Control $frontend_cache_control always;");
     expect(nginxConf).toMatch(/location\s+\^~\s+\/downloads\/\s*\{\s*return\s+404;/);
+  });
+
+  it("keeps browser protection headers inherited by all locations", () => {
+    const [serverHeaders, ...locations] = nginxConf.split(/^    location /m);
+    expect(serverHeaders).toContain('X-Content-Type-Options "nosniff" always;');
+    expect(serverHeaders).toContain('Referrer-Policy "no-referrer" always;');
+    expect(serverHeaders).toContain('X-Frame-Options "DENY" always;');
+    expect(serverHeaders).toContain('Permissions-Policy "camera=(), microphone=(), geolocation=()" always;');
+    expect(serverHeaders).toMatch(/add_header Content-Security-Policy "default-src 'none';[^"]+" always;/);
+    expect(locations.join("")).not.toContain("add_header");
   });
 });

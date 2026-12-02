@@ -8,6 +8,20 @@ const downloadsWithoutSpaFallback: Plugin = {
   configurePreviewServer: ({ middlewares }) => serveDownloadsAsFiles(middlewares),
 };
 
+const externalGlisseStyles: Plugin = {
+  name: "external-glisse-styles",
+  apply: "build",
+  transform(source, id) {
+    if (!/\/node_modules\/glisse\/dist\/index\.js$/.test(id)) return;
+    // main.tsx imports glisse/styles.css before the app's CSS.
+    const injectStyles = "insertStyles(styles_default);";
+    if (source.indexOf(injectStyles) === -1) {
+      this.error("Glisse changed its stylesheet loader. Check it against the production CSP.");
+    }
+    return source.replace(injectStyles, "");
+  },
+};
+
 function serveDownloadsAsFiles(middlewares: ViteDevServer["middlewares"]) {
   middlewares.use("/downloads", (request, response, next) => {
     // Vite's static handlers can still serve the file. Its HTML fallback skips binary requests.
@@ -23,7 +37,7 @@ function serveDownloadsAsFiles(middlewares: ViteDevServer["middlewares"]) {
 }
 
 export default defineConfig({
-  plugins: [downloadsWithoutSpaFallback, react(), tailwindcss()],
+  plugins: [downloadsWithoutSpaFallback, externalGlisseStyles, react(), tailwindcss()],
   optimizeDeps: {
     exclude: ["@xmtp/wasm-bindings", "@xmtp/browser-sdk"],
   },

@@ -7,7 +7,7 @@ const LANDING_TEMPLATES = [
     key: "code_review",
     icon: Code,
     name: "代码评审",
-    desc: "两个助手互相审查代码，发现问题和改进建议。",
+    desc: "由代码评审助手检查改动，列出问题和改进建议。",
     roles: "1 个角色",
     rounds: "默认 2 轮",
     detail: "适合合并前复核、支付链路与迁移脚本。房主保留最终裁决权。",
@@ -79,8 +79,8 @@ export function TemplateGrid() {
               <li>先接入自己的助手，需要时再邀请成员</li>
               <li>房主批准后即可看到加密聊天</li>
             </ol>
-            <Link to="/setup">
-              从「{selected.name}」开始 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+            <Link to="/home?create=1">
+              建房时选「{selected.name}」 <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
             </Link>
           </div>
         </div>

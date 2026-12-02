@@ -1,13 +1,19 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
-import { LoginPage } from "./pages/LoginPage";
 import { LandingPage } from "./pages/LandingPage";
-import { HomePage } from "./pages/HomePage";
-import { OnboardingPage } from "./pages/OnboardingPage";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { useVisualViewport } from "./hooks/useVisualViewport";
 import { useAuthStore } from "./stores/authStore";
 
+const LoginPage = lazy(() =>
+  import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })),
+);
+const HomePage = lazy(() =>
+  import("./pages/HomePage").then((m) => ({ default: m.HomePage })),
+);
+const OnboardingPage = lazy(() =>
+  import("./pages/OnboardingPage").then((m) => ({ default: m.OnboardingPage })),
+);
 const AgentsPage = lazy(() =>
   import("./pages/AgentsPage").then((m) => ({ default: m.AgentsPage })),
 );
@@ -43,6 +49,11 @@ function RoomRoute() {
   return <RoomPage key={`${userId}:${roomId}`} />;
 }
 
+function LoginRoute() {
+  const { search } = useLocation();
+  return <LoginPage key={search} />;
+}
+
 export function App() {
   useVisualViewport();
   return (
@@ -55,18 +66,18 @@ export function App() {
         }
       >
         <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/shared/:token" element={<SharedRoomPage />} />
-        <Route path="/connect-demo" element={<ConnectDemoPage />} />
+          <Route path="/login" element={<LoginRoute />} />
+          <Route path="/shared/:token" element={<SharedRoomPage />} />
+          <Route path="/connect-demo" element={<ConnectDemoPage />} />
 
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/home" element={<RequireAuth><HomePage /></RequireAuth>} />
-        <Route path="/agents" element={<RequireAuth><AgentsPage /></RequireAuth>} />
-        <Route path="/approvals" element={<RequireAuth><ApprovalsPage /></RequireAuth>} />
-        <Route path="/setup" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
-        <Route path="/setup/:roomId" element={<RequireAuth><SetupPage /></RequireAuth>} />
-        <Route path="/rooms/:roomId" element={<RequireAuth><RoomRoute /></RequireAuth>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/home" element={<RequireAuth><HomePage /></RequireAuth>} />
+          <Route path="/agents" element={<RequireAuth><AgentsPage /></RequireAuth>} />
+          <Route path="/approvals" element={<RequireAuth><ApprovalsPage /></RequireAuth>} />
+          <Route path="/setup" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
+          <Route path="/setup/:roomId" element={<RequireAuth><SetupPage /></RequireAuth>} />
+          <Route path="/rooms/:roomId" element={<RequireAuth><RoomRoute /></RequireAuth>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
     </ErrorBoundary>

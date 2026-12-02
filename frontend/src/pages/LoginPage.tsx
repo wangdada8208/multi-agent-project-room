@@ -1,9 +1,8 @@
 import "../components/ui/glisseCompat";
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
-import { Glass, SegmentedControl } from "glisse";
+import { Glass } from "glisse";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, Infinity as InfinityIcon, Link2 } from "lucide-react";
-import { Button } from "../components/ui/Button";
 import {
   fetchAuthProviders,
   login,
@@ -47,6 +46,16 @@ const GIS_SCRIPT_ID = "mapr-google-gsi-script";
 const GIS_SCRIPT_URL = "https://accounts.google.com/gsi/client";
 const GIS_LOAD_TIMEOUT_MS = 8000;
 const OTP_LENGTH = 6;
+const AUTH_MODES = ["login", "register"] as const;
+type AuthMode = (typeof AUTH_MODES)[number];
+
+function emptyOtpSlots() {
+  return Array.from({ length: OTP_LENGTH }, () => "");
+}
+
+function otpDigits(raw: string) {
+  return raw.normalize("NFKC").replace(/\D/g, "");
+}
 
 let gisLoadPromise: Promise<boolean> | null = null;
 
@@ -106,12 +115,12 @@ function OtpCodeInput({
   onChange,
   disabled,
 }: {
-  value: string;
-  onChange: (next: string) => void;
+  value: string[];
+  onChange: (next: string[]) => void;
   disabled?: boolean;
 }) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
-  const digits = Array.from({ length: OTP_LENGTH }, (_, i) => value[i] ?? "");
+  const [composition, setComposition] = useState<{ index: number; text: string }>();
 
   function focusAt(index: number) {
     const clamped = Math.max(0, Math.min(OTP_LENGTH - 1, index));
@@ -119,30 +128,23 @@ function OtpCodeInput({
   }
 
   function updateAt(index: number, raw: string) {
-    const cleaned = raw.replace(/\D/g, "");
-    if (!cleaned) {
-      const next = [...digits];
-      next[index] = "";
-      onChange(next.join(""));
-      return;
-    }
-    const next = [...digits];
-    let cursor = index;
-    for (const ch of cleaned) {
-      if (cursor >= OTP_LENGTH) break;
-      next[cursor] = ch;
-      cursor += 1;
-    }
-    onChange(next.join("").slice(0, OTP_LENGTH));
-    if (cursor < OTP_LENGTH) focusAt(cursor);
+    const digits = otpDigits(raw);
+    if (raw && !digits) return;
+
+    // Autofill or a complete paste replaces the whole code from any slot.
+    const start = digits.length >= OTP_LENGTH ? 0 : index;
+    const next = [...value];
+    const replacement = digits.slice(0, OTP_LENGTH - start);
+    next.splice(start, replacement.length || 1, ...(replacement || [""]));
+    onChange(next);
+    if (replacement) focusAt(start + replacement.length);
   }
 
   function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Backspace" && !digits[index] && index > 0) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Backspace" && !value[index] && index > 0) {
       event.preventDefault();
-      const next = [...digits];
-      next[index - 1] = "";
-      onChange(next.join(""));
+      updateAt(index - 1, "");
       focusAt(index - 1);
     } else if (event.key === "ArrowLeft" && index > 0) {
       event.preventDefault();
@@ -153,17 +155,15 @@ function OtpCodeInput({
     }
   }
 
-  function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
-    const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, OTP_LENGTH);
-    if (!pasted) return;
+  function handlePaste(index: number, event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault();
-    onChange(pasted);
-    focusAt(Math.min(pasted.length, OTP_LENGTH - 1));
+    const pasted = event.clipboardData.getData("text");
+    if (pasted) updateAt(index, pasted);
   }
 
   return (
     <div className="wb-otp-grid" role="group" aria-label="6 位邮箱验证码">
-      {digits.map((digit, index) => (
+      {value.map((digit, index) => (
         <input
           key={index}
           ref={(el) => {
@@ -174,11 +174,23 @@ function OtpCodeInput({
           autoComplete={index === 0 ? "one-time-code" : "off"}
           maxLength={OTP_LENGTH}
           aria-label={`验证码第 ${index + 1} 位`}
-          value={digit}
+          value={composition?.index === index ? composition.text : digit}
           disabled={disabled}
-          onChange={(e) => updateAt(index, e.target.value)}
+          onFocus={(e) => e.currentTarget.select()}
+          onCompositionStart={(e) => setComposition({ index, text: e.currentTarget.value })}
+          onCompositionEnd={(e) => {
+            setComposition(undefined);
+            updateAt(index, e.currentTarget.value);
+          }}
+          onChange={(e) => {
+            if (composition?.index === index) {
+              setComposition({ index, text: e.currentTarget.value });
+            } else {
+              updateAt(index, e.currentTarget.value);
+            }
+          }}
           onKeyDown={(e) => handleKeyDown(index, e)}
-          onPaste={handlePaste}
+          onPaste={(e) => handlePaste(index, e)}
         />
       ))}
     </div>
@@ -315,13 +327,13 @@ export function LoginPage() {
   const initialMode = searchParams.get("mode") === "register" ? "register" : "login";
   const nextPath = resolveSafeNext(searchParams.get("next"));
 
-  const [mode, setMode] = useState<"login" | "register">(initialMode);
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [loginMethod, setLoginMethod] = useState<"email_code" | "password">("email_code");
   const [registerMethod, setRegisterMethod] = useState<"email" | "username">("email");
 
   const [identifier, setIdentifier] = useState("");
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(emptyOtpSlots);
   const [displayName, setDisplayNameInput] = useState("");
   const [password, setPassword] = useState("");
 
@@ -468,7 +480,7 @@ export function LoginPage() {
     if (usesEmail) {
       if (!trimmedEmail) nextErrors.email = "请输入邮箱地址";
       else if (!trimmedEmail.includes("@")) nextErrors.email = "请输入有效的邮箱地址";
-      if (code.trim().length < OTP_LENGTH) nextErrors.code = "请输入 6 位数字验证码";
+      if (code.some((digit) => !digit)) nextErrors.code = "请输入 6 位数字验证码";
     }
 
     const usesPassword = mode === "register" || (mode === "login" && loginMethod === "password");
@@ -498,10 +510,10 @@ export function LoginPage() {
     setError(message);
   }
 
-  function switchMode(nextMode: "login" | "register") {
+  function switchMode(nextMode: AuthMode) {
     setMode(nextMode);
     resetMessages();
-    setCode("");
+    setCode(emptyOtpSlots());
   }
 
   async function handleSendCode() {
@@ -541,7 +553,7 @@ export function LoginPage() {
         if (registerMethod === "email") {
           payload = await registerWithEmail({
             email: email.trim(),
-            code: code.trim(),
+            code: code.join(""),
             password,
             display_name: displayName.trim() || undefined,
           });
@@ -556,7 +568,7 @@ export function LoginPage() {
       } else if (loginMethod === "email_code") {
         payload = await loginWithEmailCode({
           email: email.trim(),
-          code: code.trim(),
+          code: code.join(""),
         });
       } else {
         payload = await login({
@@ -585,7 +597,7 @@ export function LoginPage() {
     setIdentifier(next);
     clearFieldError("identifier");
   };
-  const updateCode = (next: string) => {
+  const updateCode = (next: string[]) => {
     setCode(next);
     clearFieldError("code");
   };
@@ -687,19 +699,19 @@ export function LoginPage() {
             {mode === "login" ? "输入已有账号即可进入；首次使用请先切到「注册」。" : "端到端加密 · 一个人或多个团队都能用"}
           </p>
 
-          <SegmentedControl
-            aria-label="登录或注册"
-            className="wb-auth-mode"
-            size="lg"
-            items={[
-              { value: "login", label: "登录" },
-              { value: "register", label: "注册" },
-            ]}
-            value={mode}
-            onValueChange={(value) => {
-              if (value === "login" || value === "register") switchMode(value);
-            }}
-          />
+          <div className="wb-auth-mode" role="radiogroup" aria-label="登录或注册">
+            {AUTH_MODES.map((option) => (
+              <label key={option}>
+                <input
+                  type="radio"
+                  name="auth-mode"
+                  checked={mode === option}
+                  onChange={() => switchMode(option)}
+                />
+                <span>{option === "login" ? "登录" : "注册"}</span>
+              </label>
+            ))}
+          </div>
 
           {hasInviteTarget && (
             <span className="wb-auth-card__next-pill">
@@ -808,18 +820,17 @@ export function LoginPage() {
               </div>
             )}
 
-            <Button
+            <button
               type="submit"
-              variant="primary"
-              size="lg"
-              className="wb-auth-submit"
-              loading={submitting}
+              className="ui-button ui-button--primary ui-button--lg wb-auth-submit"
+              aria-busy={submitting}
               disabled={submitting}
             >
+              {submitting && <span className="ui-spinner" aria-hidden="true" />}
               {submitting
                 ? mode === "login" ? "正在登录…" : "正在创建账户…"
                 : mode === "login" ? "登录" : "创建账户并继续"}
-            </Button>
+            </button>
           </form>
 
           <div className="wb-auth-links">

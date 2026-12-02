@@ -1,11 +1,10 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { AgentKinds } from "../components/landing/AgentKinds";
 import { Hero } from "../components/landing/Hero";
 import { SafetyGrid } from "../components/landing/SafetyGrid";
 import { TemplateGrid } from "../components/landing/TemplateGrid";
 import { BrandIcon, type BrandKey } from "../components/ui/BrandIcon";
-import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useAuthStore } from "../stores/authStore";
 import "../components/landing/Landing.css";
@@ -51,12 +50,11 @@ const ASSISTANT_ROLES = [
 export function LandingPage() {
   useDocumentTitle("Parlor");
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const navigate = useNavigate();
-  const enterHref = isAuthenticated ? "/home" : "/login?next=%2Fhome";
+  const startHref = isAuthenticated ? "/home" : "/login?mode=register";
 
   return (
     <div className="lp">
-      <Hero isAuthenticated={isAuthenticated} />
+      <Hero isAuthenticated={isAuthenticated} startHref={startHref} />
 
       <section className="lp-ecosystem" aria-label="支持的助手生态">
         <div className="lp-wrap">
@@ -111,9 +109,10 @@ export function LandingPage() {
             <h2>一个人先开工，团队随时加入。</h2>
             <p>先带自己的助手开工。要一起做时，在同一个房间发邀请，同事和他们的助手就能加入。</p>
           </div>
-          <Button variant="primary" size="lg" icon={<ArrowRight size={15} strokeWidth={2} aria-hidden="true" />} onClick={() => navigate(enterHref)}>
-            <span>进入房间</span>
-          </Button>
+          <Link to={startHref} className="ui-button ui-button--primary ui-button--lg">
+            <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+            {isAuthenticated ? "进入房间" : "开始使用"}
+          </Link>
         </div>
       </section>
 
