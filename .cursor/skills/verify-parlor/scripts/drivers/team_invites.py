@@ -357,7 +357,7 @@ return {
     expected_queue_actions = ["进房看", "看看", "去验收"]
     if attention_state["actions"] != expected_queue_actions or attention_state["itemCount"] != 3:
         raise RuntimeError("home attention queue did not order approval, blocked, and review work correctly: " + json.dumps(attention_state, ensure_ascii=False))
-    for required in ("Wave6B Member", "卡住了", "等你验收"):
+    for required in ("Wave6B Member", "需要你拍板", "等你验收"):
         if required not in attention_state["queueText"]:
             raise RuntimeError("home attention queue missing " + required + ": " + attention_state["queueText"])
     if attention_state["homeSummary"] != 1 or attention_state["roomsList"] != 0 or attention_state["fanout"] != 0:

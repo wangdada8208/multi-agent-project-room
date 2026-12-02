@@ -110,8 +110,8 @@ const controlRows=[...document.querySelectorAll('button,input,select,summary,a[h
   return {key:el.tagName.toLowerCase()+(cls?'.'+cls:''),text:(el.textContent||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,48),width:rect.width,height:rect.height,left:rect.left,right:rect.right,disabled:Boolean(el.disabled)};
  })
  .filter(row=>row.width>0&&row.height>0);
-const steps=[...document.querySelectorAll('.wb-onb-progress__step')].map(step=>{
- const index=step.querySelector('.wb-onb-progress__index');
+const steps=[...document.querySelectorAll('.wb-home-start__steps li,.wb-onb-progress__step')].map(step=>{
+ const index=step.querySelector('.wb-home-start__index,.wb-onb-progress__index');
  if(!index) return {missing:true,label:(step.textContent||'').replace(/\s+/g,' ').trim()};
  const style=getComputedStyle(index);
  const background=effectiveBackground(index);
@@ -119,7 +119,7 @@ const steps=[...document.querySelectorAll('.wb-onb-progress__step')].map(step=>{
  return {
   missing:false,
   label:(step.textContent||'').replace(/\s+/g,' ').trim(),
-  state:step.classList.contains('wb-onb-progress__step--active')?'active':step.classList.contains('wb-onb-progress__step--done')?'done':'inactive',
+  state:step.classList.contains('is-current')||step.classList.contains('wb-onb-progress__step--active')?'active':step.classList.contains('is-done')||step.classList.contains('wb-onb-progress__step--done')?'done':'inactive',
   color:style.color,
   background:`rgb(${background.slice(0,3).map(Math.round).join(' ')}`,
   ratio:contrast(foreground,background),
@@ -179,7 +179,7 @@ try:
     wait(lambda: body_has("房间"), "rooms page")
     # The first-run account normally shows the focused onboarding card. Existing accounts use the ordinary action.
     # Wait for the asynchronous rooms query before choosing; the header word 房间 renders first.
-    wait(lambda: body_has("用模板开第一个房间") or body_has("新建房间"), "room creation entry", 20)
+    wait(lambda: body_has("用模板开第一个房间") or body_has("新建加密房间") or body_has("新建房间"), "room creation entry", 20)
     if js("Boolean(document.querySelector('.wb-home-status'))"):
         raise RuntimeError("zero-room first-run home must not render the cross-room status strip")
     emit("home-zero-status", "zero-room first-run home did not render the cross-room status strip")
@@ -197,13 +197,15 @@ try:
         step_rows = home_light["steps"] + home_dark["steps"]
         low_steps = [row for row in step_rows if row.get("missing") or not row.get("visible") or row.get("ratio", 0) < 4.5]
         inactive = [row for row in step_rows if row.get("state") == "inactive"]
-        if home_light["horizontalOverflow"] or home_light["smallControls"] or len(home_light["steps"]) != 3 or not inactive or low_steps:
+        if home_light["horizontalOverflow"] or home_light["smallControls"] or len(home_light["steps"]) != 2 or not inactive or low_steps:
             raise RuntimeError("390px empty-home touch/contrast invariant failed: " + json.dumps({"light": home_light, "darkSteps": home_dark["steps"], "lowSteps": low_steps}, ensure_ascii=False)[:1800])
         shot("02-mobile-empty-home.png")
         (proof / "02-mobile-empty-home.json").write_text(json.dumps({"light": home_light, "darkSteps": home_dark["steps"]}, ensure_ascii=False, indent=2) + "\n")
         emit("wave29b-empty-home-touch-contrast", "390px empty home kept every visible interactive control at least 44px square and all onboarding step numbers at least 4.5:1 in light and dark", controlCount=len(home_light["controls"]), minStepContrast=min(row["ratio"] for row in step_rows), inactiveStepContrast=min(row["ratio"] for row in inactive))
 
-        if body_has("用模板开第一个房间"):
+        if body_has("新建加密房间"):
+            click_button("新建加密房间")
+        elif body_has("用模板开第一个房间"):
             click_button("用模板开第一个房间")
             emit("onboarding", "zero-room home focuses on one primary template action")
         else:
@@ -240,8 +242,8 @@ try:
     emit("create", "blank room created from the browser and opened directly", room_id=room_id)
 
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "in-room encryption unlock card", 20)
-    if not body_has("不勾选：刷新页面或关闭标签页后需要重新输入口令。"):
-        raise RuntimeError("unchecked unlock-help copy is not honest: " + js("document.body.innerText.slice(0,900)"))
+    if body_has("已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。"):
+        raise RuntimeError("checked-only unlock-help copy is visible before the user opts in")
     if body_has("刷新本页不用重输口令；新开标签页或退出登录需要重新解锁。"):
         raise RuntimeError("stale unconditional refresh unlock-help copy is still visible")
     creating_vault = js("Boolean(document.querySelector('#xmtp-unlock-confirm'))")
@@ -251,7 +253,7 @@ try:
         set_input("#xmtp-unlock-confirm", effective_password)
     click_selector(".unlock-keep input")
     wait(lambda: body_has("已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。"), "checked unlock-help copy", 10)
-    emit("unlock-copy", "unchecked and checked session-restore explanations matched the real tab-scoped behavior")
+    emit("unlock-copy", "the tab-scoped session-restore explanation stayed hidden before opt-in and matched the real checked behavior after opt-in")
     click_button("保存并进入" if creating_vault else "解锁")
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
     if not body_has("端到端加密对话已就绪"):

@@ -202,7 +202,8 @@ try:
     time.sleep(0.3)
 
     open_palette()
-    arrow_until_selected("去接入助手")
+    set_input('input[aria-label="搜索房间或命令"]', "去接入助手")
+    wait(lambda: js("document.querySelector('.command-palette [role=option][aria-selected=true]')?.textContent.includes('去接入助手')"), "agents command selected after keyboard-search filtering", 8)
     press_key("Enter")
     wait(lambda: js("location.pathname==='/agents'"), "agents route from command palette")
     wait(lambda: js("document.title==='接入助手 · Parlor'"), "agents document title")
