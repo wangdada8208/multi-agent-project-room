@@ -39,6 +39,11 @@ def click_button(text):
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)})).click()")
 
 
+def click_exact_button(text, timeout=25):
+    wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled))"), "exact button " + text, timeout)
+    js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
+
+
 def click_selector(selector):
     exists = f"Boolean(document.querySelector({json.dumps(selector)}))"
     wait(lambda: js(exists), selector)
@@ -85,7 +90,7 @@ def complete_unlock_after_submit():
         set_input("#xmtp-unlock-password", password)
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", password)
-        click_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
+        click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
         used_recovery = True
         emit("encryption-relock-recovery", "the bounded interactive unlock returned to the password card; the driver re-entered the correct passphrase exactly once")
     elif first_outcome != "ready":
@@ -293,7 +298,7 @@ try:
     set_input("#xmtp-unlock-password", effective_password)
     if creating_vault:
         set_input("#xmtp-unlock-confirm", effective_password)
-    click_button("保存并进入" if creating_vault else "解锁")
+    click_exact_button("保存并进入" if creating_vault else "解锁")
     used_recovery = complete_unlock_after_submit()
     emit("encryption", "first unlock kept the key in memory only; owner automatic group binding completed", usedRecovery=used_recovery)
     first_step = "1. 接入电脑端或云端助手，或直接发消息交代任务"
@@ -520,7 +525,7 @@ return {
     if js("sessionStorage.getItem('mapr-xmtp-session-unlock') !== null || localStorage.getItem('mapr-xmtp-session-unlock') !== null"):
         raise RuntimeError("plaintext session key material is present in Web Storage after reload")
     set_input("#xmtp-unlock-password", password)
-    click_button("解锁")
+    click_exact_button("解锁")
     used_recovery = complete_unlock_after_submit()
     wait(lambda: body_has(plain), "restored XMTP history after passphrase re-entry", 45)
     emit("memory-lock-reload", "full reload required the passphrase again, kept key material out of Web Storage, and still restored authorized XMTP history", usedRecovery=used_recovery)
