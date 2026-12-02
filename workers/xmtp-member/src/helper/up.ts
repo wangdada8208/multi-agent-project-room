@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { access, chmod, constants as fsConstants, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -103,9 +103,6 @@ const ENGINE_TIMEOUT_MS = 120_000;
 const TEST_PROBE_TIMEOUT_MS = 15_000;
 /** 版本号写死在这里而不是读 package.json：发布包可能不含完整 package.json。 */
 const HELPER_VERSION = "0.1.0";
-/** 打开过本机页面后写这个标记文件，之后开机自启不再弹浏览器。 */
-const BROWSER_MARKER = ".ui-opened";
-
 /** 房间元数据本机副本的文件名，位于 <rootDir>/seats/<seatId>/state/ 下。 */
 export const ROOM_SETTINGS_FILENAME = "hub-room-settings.json";
 
@@ -134,13 +131,7 @@ async function syncRoomSettings(rootDir: string, store: SeatStore, rooms: Heartb
     for (const seat of seats) {
       if (seat.roomId !== room.id || !SEAT_ID_RE.test(seat.seatId)) continue;
       const file = path.join(rootDir, "seats", seat.seatId, "state", ROOM_SETTINGS_FILENAME);
-      let currentVersion = -1;
-      try {
-        const cur = JSON.parse(await readFile(file, "utf8")) as Record<string, unknown> | null;
-        if (typeof cur?.settings_version === "number") currentVersion = cur.settings_version;
-      } catch {
-        // 首次写入或损坏副本——覆盖重写即可。
-      }
+      const currentVersion = await readRoomSettingsVersion(file);
       if (currentVersion >= room.settings_version) continue;
       await writeJsonSecure(file, {
         settings_version: room.settings_version,
@@ -148,6 +139,20 @@ async function syncRoomSettings(rootDir: string, store: SeatStore, rooms: Heartb
       });
     }
   }
+}
+
+async function readRoomSettingsVersion(file: string): Promise<number> {
+  try {
+    const current: unknown = JSON.parse(await readFile(file, "utf8"));
+    if (current && typeof current === "object" && "settings_version" in current &&
+        typeof current.settings_version === "number" && Number.isInteger(current.settings_version) &&
+        current.settings_version >= 0 && current.settings_version <= 2147483647) {
+      return current.settings_version;
+    }
+  } catch {
+    // Missing or unreadable settings are fetched on the next heartbeat.
+  }
+  return -1;
 }
 
 import type { ActivitySyncProgress } from "./activitySync.ts";
@@ -630,10 +635,32 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     }
   };
 
+  let unpairing = false;
   const deps: HelperServerDeps = {
     version: HELPER_VERSION,
     config: () => config,
     pair: doPair,
+    unpair: async () => {
+      const client = hub;
+      const paired = config;
+      if (!client || !paired?.helperToken) throw new HelperHttpError(409, "not_paired");
+      unpairing = true;
+      deviceLease.suspend("stale_lease");
+      try {
+        const response = await fetchImpl(`${paired.hubOrigin.replace(/\/+$/, "")}/api/v1/helpers/me`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${paired.helperToken}` },
+          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(15_000)]),
+          redirect: "error",
+        });
+        if (!response.ok) throw new HelperHttpError(502, "unpair_unconfirmed");
+        await retirePairing(client);
+      } catch {
+        throw new HelperHttpError(502, "unpair_unconfirmed");
+      } finally {
+        unpairing = false;
+      }
+    },
     hub: () => hub,
     agents,
     rescan,
@@ -663,17 +690,45 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     hub = null;
   }
 
+  let previousHeartbeat: { client: HubClient; revocationCursor?: string } | undefined;
   const reconcile = async (): Promise<void> => {
     const client = hub;
-    if (!client || !config?.helperToken) return;
+    if (!client || !config?.helperToken || unpairing) return;
     try {
-      const [agentList, views] = await Promise.all([agents(), supervisor.views()]);
+      const [agentList, views, records] = await Promise.all([agents(), supervisor.views(), store.list()]);
+      const settingsVersions: Record<string, number> = Object.create(null);
+      const previous = previousHeartbeat?.client === client ? previousHeartbeat : undefined;
+      if (previous) {
+        for (const seat of records) {
+          const file = path.join(rootDir, "seats", seat.seatId, "state", ROOM_SETTINGS_FILENAME);
+          const version = await readRoomSettingsVersion(file);
+          settingsVersions[seat.roomId] = Math.min(settingsVersions[seat.roomId] ?? version, version);
+        }
+      }
+      const seats = views.map((view) => ({ seat_id: view.seatId, status: view.status }));
+      const listedSeats = new Set(seats.map((seat) => seat.seat_id));
+      for (const seat of records) {
+        if (!listedSeats.has(seat.seatId)) seats.push({ seat_id: seat.seatId, status: "stopped" });
+      }
       const verifiedAt = performance.now();
-      const res = await client.heartbeat({
+      const baseHeartbeat = {
         agents: agentList.map((a) => ({ key: a.key, kind: a.kind, version: a.version })),
-        seats: views.map((v) => ({ seat_id: v.seatId, status: v.status })),
-      });
-      if (hub !== client || lifetime.signal.aborted) return;
+        seats,
+      };
+      const request = previous ? {
+        ...baseHeartbeat,
+        since_revocation_ts: previous.revocationCursor,
+        settings_version: settingsVersions,
+      } : baseHeartbeat;
+      let res;
+      try {
+        res = await client.heartbeat(request);
+      } catch (err) {
+        if (!previous || !(err instanceof HubError) || err.status !== 422) throw err;
+        previousHeartbeat = undefined;
+        res = await client.heartbeat(baseHeartbeat);
+      }
+      if (hub !== client || lifetime.signal.aborted || unpairing) return;
       if (res.revoked === true) {
         await retirePairing(client);
         return;
@@ -710,9 +765,19 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
           }
         }
       }
+      if (hub !== client || lifetime.signal.aborted || unpairing) return;
       deviceLease.verify(verifiedAt);
       // WP9：房间安全元数据随心跳下发；settings_version 前进才重写，写进席位 state 目录。
       await syncRoomSettings(rootDir, store, res.rooms ?? []);
+      if ("revocation_cursor" in res) {
+        const cursor = res.revocation_cursor;
+        previousHeartbeat = {
+          client,
+          revocationCursor: typeof cursor === "string" && Number.isFinite(Date.parse(cursor)) ? cursor : undefined,
+        };
+      } else {
+        previousHeartbeat = undefined;
+      }
       // WP4：增量上报各席位的安全元数据活动事件与签名检查点（不带正文，失败不影响心跳）。
       await syncSeatActivityToHub(rootDir, store, client, activityProgress);
       // 补上晚绑定的群号和即将过期的凭据，成员重启也要能再次通过验权。
@@ -774,7 +839,8 @@ export async function runHelper(options: UpOptions): Promise<number> {
   });
 
   // ── 3. 本机接口 ──
-  const server = createHelperServer(deps);
+  const localBootstrap = options.openBrowser ? randomBytes(32).toString("base64url") : undefined;
+  const server = createHelperServer(deps, localBootstrap);
 
   try {
     await new Promise<void>((resolve, reject) => {
@@ -807,19 +873,9 @@ export async function runHelper(options: UpOptions): Promise<number> {
   }, SEAT_POLL_INTERVAL_MS);
   heartbeatTimer.unref();
 
-  // ── 6. 首次启动打开本机页面 ──
-  const markerPath = path.join(rootDir, BROWSER_MARKER);
-  if (options.openBrowser) {
-    let marked = false;
-    try {
-      marked = (await stat(markerPath)).isFile();
-    } catch {
-      marked = false;
-    }
-    if (!marked) {
-      openBrowser(`http://${HELPER_BIND}:${HELPER_PORT}/`);
-      await writeFile(markerPath, `opened ${new Date().toISOString()}\n`, { encoding: "utf8", mode: 0o600 });
-    }
+  // The one-time fragment goes straight to the browser and is removed by the page.
+  if (localBootstrap) {
+    openBrowser(`http://${HELPER_BIND}:${HELPER_PORT}/${deps.config()?.helperToken ? "#local=" + localBootstrap : ""}`);
   }
 
   // ── 关停：席位是子进程，helper 退出时必须全部带走。 ──

@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import re
+from base64 import b64decode, urlsafe_b64encode
 from datetime import datetime, timezone
-from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated, Literal
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import select, update
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import get_room_permission, require_role
@@ -22,6 +23,34 @@ from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["rooms"])
+
+ROOM_PAGE_SIZE = 100
+RoomCursor = Annotated[str | None, Query(max_length=160)]
+
+
+def encode_room_cursor(created_at: datetime, room_id: str) -> str:
+    payload = json.dumps([created_at.isoformat(), room_id], separators=(",", ":"))
+    return urlsafe_b64encode(payload.encode()).decode().rstrip("=")
+
+
+def room_page_after(cursor: str | None):
+    if cursor is None:
+        return True
+    try:
+        payload = b64decode(cursor + "=" * (-len(cursor) % 4), altchars=b"-_", validate=True)
+        values = json.loads(payload)
+        if not isinstance(values, list) or len(values) != 2:
+            raise ValueError
+        created_at, room_id = values
+        created_at = datetime.fromisoformat(created_at)
+        if not isinstance(room_id, str) or not 1 <= len(room_id) <= 36 or "\0" in room_id:
+            raise ValueError
+    except (TypeError, ValueError):
+        raise HTTPException(422, "Invalid room cursor") from None
+    return or_(
+        Room.created_at < created_at,
+        and_(Room.created_at == created_at, Room.id > room_id),
+    )
 
 # settings_json size guard: metadata only, never a place for document bodies.
 _MAX_SETTINGS_BYTES = 8 * 1024
@@ -242,19 +271,22 @@ async def update_room_settings(
     """
     await require_role(room_id, current_user, db, min_role="owner")
 
-    room = await db.get(Room, room_id)
-    if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
-
     validate_room_settings_payload(payload.settings)
 
-    room.settings_json = payload.settings
-    room.settings_version = (room.settings_version or 0) + 1
+    result = await db.execute(
+        update(Room)
+        .where(Room.id == room_id, Room.is_active.is_(True))
+        .values(settings_json=payload.settings, settings_version=Room.settings_version + 1)
+        .returning(Room.settings_version)
+    )
+    version = result.scalar_one_or_none()
+    if version is None:
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     await db.commit()
     return {
-        "room_id": room.id,
-        "settings_version": room.settings_version,
-        "settings_json": room.settings_json,
+        "room_id": room_id,
+        "settings_version": version,
+        "settings_json": payload.settings,
     }
 
 
@@ -262,27 +294,29 @@ async def update_room_settings(
 async def list_rooms(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    cursor: RoomCursor = None,
 ) -> dict:
-    """List rooms the current user has permission to access."""
-    # Get rooms where user has any permission
-    perm_stmt = select(RoomPermission.room_id).where(
-        RoomPermission.user_id == current_user.id,
-        RoomPermission.role.in_(("viewer", "member", "owner")),
-    )
-    perm_result = await db.execute(perm_stmt)
-    accessible_room_ids = [row[0] for row in perm_result.all()]
-
-    if not accessible_room_ids:
-        return {"rooms": []}
-
+    """List up to 100 active rooms the current user may access."""
     result = await db.execute(
-        select(Room).where(
-            Room.is_active == True,
-            Room.id.in_(accessible_room_ids),
-        ).order_by(Room.created_at.desc())
+        select(Room)
+        .join(RoomPermission, RoomPermission.room_id == Room.id)
+        .where(
+            RoomPermission.user_id == current_user.id,
+            RoomPermission.role.in_(("viewer", "member", "owner")),
+            Room.is_active.is_(True),
+            room_page_after(cursor),
+        )
+        .order_by(Room.created_at.desc(), Room.id)
+        .limit(ROOM_PAGE_SIZE + 1)
     )
     rooms = result.scalars().all()
-    return {"rooms": [r.to_dict() for r in rooms]}
+    has_more = len(rooms) > ROOM_PAGE_SIZE
+    page = rooms[:ROOM_PAGE_SIZE]
+    return {
+        "rooms": [room.to_dict() for room in page],
+        "has_more": has_more,
+        "next_cursor": encode_room_cursor(page[-1].created_at, page[-1].id) if has_more else None,
+    }
 
 
 @router.post("")

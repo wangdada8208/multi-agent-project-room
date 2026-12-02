@@ -637,22 +637,31 @@ describe("room invite Hub API helpers", () => {
 });
 
 describe("setLocalSeatMode", () => {
-  it("posts only active/watch to the local helper with the owner header", async () => {
-    let seenUrl = "";
-    let seenMethod = "";
-    let seenOwner = "";
-    let seenBody = "";
-    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
-      seenUrl = String(input);
-      seenMethod = init?.method ?? "";
-      seenOwner = String((init?.headers as Record<string, string>)["X-MAPR-Owner"] ?? "");
-      seenBody = String(init?.body ?? "");
-      return jsonResponse({ seatId: "seat-1", responseMode: "watch" });
-    }) as typeof fetch;
-    await expect(setLocalSeatMode("seat-1", "watch", fetchImpl)).resolves.toMatchObject({ responseMode: "watch" });
-    expect(seenUrl).toBe(`${HELPER_ORIGIN}/api/seats/seat-1/mode`);
-    expect(seenMethod).toBe("POST");
-    expect(seenOwner).toBe("1");
-    expect(JSON.parse(seenBody)).toEqual({ mode: "watch" });
+  it("exchanges a Hub grant for a seat capability before changing the local mode", async () => {
+    const instance = "a".repeat(43);
+    const fetchImpl = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ app: "mapr-helper", local_session: { helper_id: "helper-1", instance } }))
+      .mockResolvedValueOnce(jsonResponse({ capability: "per-seat" }))
+      .mockResolvedValueOnce(jsonResponse({ seatId: "seat-1", responseMode: "watch" }));
+    const hubFetch = vi.fn().mockResolvedValue(jsonResponse({ proof: "signed-grant" }));
+    await expect(setLocalSeatMode("seat-1", "watch", fetchImpl, hubFetch)).resolves.toMatchObject({ responseMode: "watch" });
+    expect(hubFetch).toHaveBeenCalledWith("/api/v1/helpers/helper-1/local-session", expect.objectContaining({
+      method: "POST", body: JSON.stringify({ instance, seat_id: "seat-1" }),
+    }));
+    expect(fetchImpl).toHaveBeenNthCalledWith(2, `${HELPER_ORIGIN}/api/session`, expect.objectContaining({
+      body: JSON.stringify({ proof: "signed-grant", seat_id: "seat-1" }),
+    }));
+    expect(fetchImpl).toHaveBeenNthCalledWith(3, `${HELPER_ORIGIN}/api/seats/seat-1/mode`, expect.objectContaining({
+      method: "POST", body: JSON.stringify({ mode: "watch" }),
+      headers: expect.objectContaining({ "X-MAPR-Capability": "per-seat" }),
+    }));
+  });
+
+  it("discovers an older helper without issuing a write", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ app: "mapr-helper" }));
+    const hubFetch = vi.fn();
+    await expect(setLocalSeatMode("seat-1", "watch", fetchImpl, hubFetch)).rejects.toThrow("更新");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(hubFetch).not.toHaveBeenCalled();
   });
 });

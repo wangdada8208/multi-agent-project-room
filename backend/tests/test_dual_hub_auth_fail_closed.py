@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import uuid
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -27,7 +29,7 @@ pytestmark = [
 class RedisTcpProxy:
     """Small loopback TCP proxy whose close also resets in-flight client connections."""
 
-    def __init__(self, upstream_host: str = "127.0.0.1", upstream_port: int = 6379):
+    def __init__(self, upstream_host: str, upstream_port: int):
         self.upstream_host = upstream_host
         self.upstream_port = upstream_port
         self.server: asyncio.base_events.Server | None = None
@@ -96,12 +98,11 @@ class RedisTcpProxy:
             await asyncio.sleep(0.01)
 
 
-def _clear_rate_limit_keys() -> None:
-    client = redis.Redis.from_url("redis://127.0.0.1:6379/15", decode_responses=True)
-    keys = list(client.scan_iter("mapr:ratelimit:*"))
-    if keys:
-        client.delete(*keys)
-    client.close()
+def _clear_rate_limit_keys(redis_url: str) -> None:
+    with redis.Redis.from_url(redis_url, decode_responses=True) as client:
+        keys = list(client.scan_iter("mapr:ratelimit:*"))
+        if keys:
+            client.delete(*keys)
 
 
 async def _wrong_login(client: httpx.AsyncClient, hub_url: str, username: str) -> httpx.Response:
@@ -115,14 +116,20 @@ async def test_two_production_hubs_share_global_limit_then_fail_closed_on_redis_
     base = _base_database_name()
     admin = await _pg_connect_admin()
     created = None
+    upstream = urlsplit(os.environ.get("MAPR_TEST_REDIS_URL") or "redis://127.0.0.1:6379")
+    proxy = RedisTcpProxy(upstream.hostname or "127.0.0.1", upstream.port or 6379)
+    # Use a separate database so clearing rate-limit keys cannot affect fixture clients.
+    upstream = upstream._replace(path="/15", query="", fragment="")
     try:
         created, database_url = _fresh_database_url(base)
         ident = await _quote_ident(admin, created)
         await admin.execute(f"CREATE DATABASE {ident} TEMPLATE template0")
         _alembic_upgrade(database_url)
 
-        proxy = RedisTcpProxy()
         await proxy.start()
+        _, separator, _ = upstream.netloc.rpartition("@")
+        credentials = upstream.netloc.rsplit("@", 1)[0] + separator if separator else ""
+        proxy_url = upstream._replace(netloc=f"{credentials}127.0.0.1:{proxy.port}").geturl()
         username = f"prod-limit-{uuid.uuid4().hex[:10]}"
         secret = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
         extra_env = {
@@ -130,7 +137,7 @@ async def test_two_production_hubs_share_global_limit_then_fail_closed_on_redis_
             "ENVIRONMENT": "production",
             "MAPR_AUTH_SECRET_KEY": secret,
             "MAPR_DATABASE_URL": database_url,
-            "MAPR_REDIS_URL": f"redis://127.0.0.1:{proxy.port}/15",
+            "MAPR_REDIS_URL": proxy_url,
             "MAPR_TEST_REDIS_URL": "",
             "MAPR_TEST_DATABASE_URL": "",
             "MAPR_TESTING": "",
@@ -139,13 +146,13 @@ async def test_two_production_hubs_share_global_limit_then_fail_closed_on_redis_
             tmp_path, None, crash_type="none", extra_env=extra_env,
         ) as hubs:
             async with httpx.AsyncClient(trust_env=False, timeout=8) as client:
-                _clear_rate_limit_keys()
+                _clear_rate_limit_keys(upstream.geturl())
                 registered = await client.post(
                     hubs.a.url + "/api/v1/auth/register",
                     json={"username": username, "password": "correct-horse-123", "display_name": username},
                 )
                 assert registered.status_code == 200, registered.text
-                _clear_rate_limit_keys()
+                _clear_rate_limit_keys(upstream.geturl())
 
                 responses = await asyncio.gather(*(
                     [_wrong_login(client, hubs.a.url, username) for _ in range(3)]
@@ -157,7 +164,7 @@ async def test_two_production_hubs_share_global_limit_then_fail_closed_on_redis_
 
                 # Restart the global window, then make the shared reservation
                 # store unreachable without restarting either application.
-                _clear_rate_limit_keys()
+                _clear_rate_limit_keys(upstream.geturl())
                 await proxy.close()
                 outage = await asyncio.gather(
                     _wrong_login(client, hubs.a.url, username),
@@ -168,6 +175,7 @@ async def test_two_production_hubs_share_global_limit_then_fail_closed_on_redis_
                 ]
                 assert all(response.headers.get("retry-after") == "5" for response in outage)
     finally:
+        await proxy.close()
         if created is not None:
             ident = await _quote_ident(admin, created)
             await admin.execute(

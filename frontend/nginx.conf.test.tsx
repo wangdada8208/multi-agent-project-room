@@ -41,6 +41,14 @@ describe("production static asset compression contract", () => {
     expect(locations.join("")).not.toContain("add_header");
   });
 
+  it.each(["/api/", "/a2a"])("sends a single edge security policy for %s proxy responses", (path) => {
+    const block = nginxConf.split(`location ${path} {`)[1]?.split("}")[0];
+    expect(block).toContain("proxy_pass http://backend:8000;");
+    for (const header of ["X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options"]) {
+      expect(block).toContain(`proxy_hide_header ${header};`);
+    }
+  });
+
   it("authorizes only the known static inline styles used by the authenticated UI", () => {
     const styleSources = nginxConf.match(/\bstyle-src ([^;]+);/)?.[1] ?? "";
     const staticStyles = [

@@ -182,6 +182,7 @@ export interface HeartbeatResponse {
   seats_to_pause?: string[];
   /** WP9：主人可见房间的 settings_version/settings_json，版本前进时才重写本机副本。 */
   rooms?: HeartbeatRoom[];
+  revocation_cursor?: string | null;
 }
 
 export type CreateSeatRequest =

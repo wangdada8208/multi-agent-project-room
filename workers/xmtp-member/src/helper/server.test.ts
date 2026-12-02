@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
@@ -317,14 +317,35 @@ test("handleCreateSeat via local：Hub 侧已移除的席位清掉重建", async
 
 // ── 真 HTTP 服务（端口 0）──
 
+const LOCAL_BOOTSTRAP = "test-bootstrap";
+const OWNER = { "X-MAPR-Owner": "1" };
+const HUB_OWNER = { ...OWNER, Origin: "https://hub.example" };
+
 async function withServer(deps: HelperServerDeps, fn: (port: number) => Promise<void>): Promise<void> {
-  const server = createHelperServer(deps);
+  const server = createHelperServer(deps, LOCAL_BOOTSTRAP);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   try {
     await fn((server.address() as AddressInfo).port);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+}
+
+async function localOwnerHeaders(port: number) {
+  const headers = { ...OWNER, Origin: `http://127.0.0.1:${port}` };
+  const session = await rawRequest(port, {
+    method: "POST", path: "/api/local-session", headers, body: { bootstrap: LOCAL_BOOTSTRAP },
+  });
+  assert.equal(session.status, 200);
+  return { ...headers, "X-MAPR-Capability": session.body.capability };
+}
+
+function signedModeProof(instance: string, seatId: string, expiresAt = Math.floor(Date.now() / 1000) + 20) {
+  const salt = "a".repeat(32);
+  const key = createHash("sha256").update(`${salt}:${CFG.helperToken}`).digest();
+  const signature = createHmac("sha256", key)
+    .update(`mapr-helper-mode-v1:${CFG.helperId}:${instance}:${seatId}:${expiresAt}`).digest("hex");
+  return `${expiresAt}.${salt}.${signature}`;
 }
 
 function rawRequest(
@@ -376,11 +397,38 @@ test("helper server：hello、页面、Host 伪造拦截", async () => {
       assert.equal(hello.body.app, "mapr-helper");
       assert.equal(hello.body.paired, true);
       assert.equal(hello.body.owner_display_name, "主人");
+      const health = await rawRequest(port, { path: "/api/health", headers: { Origin: CFG.hubOrigin } });
+      assert.equal(health.status, 200);
+      assert.deepEqual(health.body, { ok: true, version: deps.version, paired: true });
       const page = await rawRequest(port, { path: "/" });
       assert.equal(page.status, 200);
       assert.match(page.headers["content-type"] ?? "", /text\/html/);
       const bad = await rawRequest(port, { path: "/api/hello", headers: { Host: "evil.com" } });
       assert.equal(bad.status, 403);
+    });
+  });
+});
+
+test("helper server requires a local session to unpair and consumes the startup bootstrap", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    let calls = 0;
+    const deps = { ...fakeDeps(store, sup.supervisor, fakeHub()), unpair: async () => { calls += 1; } };
+    await withServer(deps, async (port) => {
+      const unpair = (headers: Record<string, string>) => rawRequest(port, {
+        method: "POST", path: "/api/unpair", headers,
+      });
+      assert.equal((await unpair(OWNER)).status, 403);
+      assert.equal((await unpair(HUB_OWNER)).status, 403);
+      const authorized = await localOwnerHeaders(port);
+      const replay = await rawRequest(port, {
+        method: "POST", path: "/api/local-session", headers: authorized, body: { bootstrap: LOCAL_BOOTSTRAP },
+      });
+      assert.equal(replay.status, 403);
+      assert.equal((await unpair(authorized)).status, 200);
+      assert.equal((await unpair(authorized)).status, 403);
+      assert.equal(calls, 1);
     });
   });
 });
@@ -394,13 +442,17 @@ test("helper server：owner-write 要 owner 头；hubOrigin 只能走票据", as
       // owner-write 没有 owner 头 → 403（连业务层都到不了）
       const del1 = await rawRequest(port, { method: "DELETE", path: "/api/seats/s-1" });
       assert.equal(del1.status, 403);
-      // 有 owner 头、无 Origin → 过 guard，业务 404
       const del2 = await rawRequest(port, {
         method: "DELETE",
         path: "/api/seats/s-1",
         headers: { "X-MAPR-Owner": "1" },
       });
-      assert.equal(del2.status, 404);
+      assert.equal(del2.status, 403);
+      const localHeaders = await localOwnerHeaders(port);
+      const authorizedMissing = await rawRequest(port, {
+        method: "DELETE", path: "/api/seats/s-1", headers: localHeaders,
+      });
+      assert.equal(authorizedMissing.status, 404);
       // hubOrigin 做 owner-write，伪造 owner 头也没用
       const del3 = await rawRequest(port, {
         method: "DELETE",
@@ -430,7 +482,7 @@ test("helper server：owner-write 要 owner 头；hubOrigin 只能走票据", as
       const joinLoop = await rawRequest(port, {
         method: "POST",
         path: "/api/seats",
-        headers: { Origin: "http://127.0.0.1:8790", "X-MAPR-Owner": "1" },
+        headers: localHeaders,
         body: { via: "local", room_id: "room-1", agent_key: "claude-code" },
       });
       assert.equal(joinLoop.status, 200);
@@ -1018,6 +1070,7 @@ test("HELPER_PAGE_HTML：已配对助手打开 #pair=mpc_old&preset=grok&room=r1
   const sandbox: Record<string, any> = {
     URL,
     URLSearchParams,
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     document: {
       getElementById: (id: string) => getEl(id),
       createElement: (tag: string) => makeElement(tag),
@@ -1128,18 +1181,23 @@ test("helper server：/api/seats/:id/pause 只停进程不删数据，resume 恢
         headers: { "X-MAPR-Owner": "1", Origin: "https://hub.example" },
       });
       assert.equal(forged.status, 403);
+      const staticHeader = await rawRequest(port, {
+        method: "POST", path: "/api/seats/seat-1/pause", headers: OWNER,
+      });
+      assert.equal(staticHeader.status, 403);
+      const localHeaders = await localOwnerHeaders(port);
       // 不存在的席位 → 404
       const missing = await rawRequest(port, {
         method: "POST",
         path: "/api/seats/nope/pause",
-        headers: { "X-MAPR-Owner": "1" },
+        headers: localHeaders,
       });
       assert.equal(missing.status, 404);
       // pause → 200：进程停了，但 seat.json 完整保留（绝不走删除语义）
       const paused = await rawRequest(port, {
         method: "POST",
         path: "/api/seats/seat-1/pause",
-        headers: { "X-MAPR-Owner": "1" },
+        headers: localHeaders,
       });
       assert.equal(paused.status, 200);
       assert.deepEqual(sup.calls.stops, ["seat-1"]);
@@ -1153,7 +1211,7 @@ test("helper server：/api/seats/:id/pause 只停进程不删数据，resume 恢
       const resumed = await rawRequest(port, {
         method: "POST",
         path: "/api/seats/seat-1/resume",
-        headers: { "X-MAPR-Owner": "1" },
+        headers: localHeaders,
       });
       assert.equal(resumed.status, 200);
       assert.deepEqual(sup.calls.starts, ["seat-1"]);
@@ -1183,15 +1241,43 @@ test("helper server：/api/seats/:id/mode 校验来源与模式，持久化并�
         headers: { "X-MAPR-Owner": "1", Origin: "https://evil.example" },
       });
       assert.equal(evil.status, 403);
+      const staticOwner = await rawRequest(port, {
+        method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" }, headers: HUB_OWNER,
+      });
+      assert.equal(staticOwner.status, 403);
+      const hello = await rawRequest(port, { path: "/api/hello" });
+      const instance = hello.body.local_session.instance;
+      assert.match(instance, /^[A-Za-z0-9_-]{43}$/);
+      const exchange = (proof: string, p = port) => rawRequest(p, {
+        method: "POST", path: "/api/session", headers: HUB_OWNER, body: { proof, seat_id: "seat-1" },
+      });
+      assert.equal((await exchange(signedModeProof(instance, "seat-2"))).status, 403);
+      assert.equal((await exchange(signedModeProof(instance, "seat-1", Math.floor(Date.now() / 1000) - 1))).status, 403);
+      const proof = signedModeProof(instance, "seat-1");
+      const session = await exchange(proof);
+      assert.equal(session.status, 200);
+      assert.equal(session.headers["cache-control"], "no-store");
+      const hubHeaders = { ...HUB_OWNER, "X-MAPR-Capability": session.body.capability };
+      await withServer(deps, async (nextPort) => {
+        assert.equal((await exchange(proof, nextPort)).status, 403);
+        const stale = await rawRequest(nextPort, {
+          method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" }, headers: hubHeaders,
+        });
+        assert.equal(stale.status, 403);
+      });
+      const wrongSeat = await rawRequest(port, {
+        method: "POST", path: "/api/seats/seat-2/mode", body: { mode: "watch" }, headers: hubHeaders,
+      });
+      assert.equal(wrongSeat.status, 403);
       const badMode = await rawRequest(port, {
         method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "off" },
-        headers: { "X-MAPR-Owner": "1", Origin: "https://hub.example" },
+        headers: hubHeaders,
       });
       assert.equal(badMode.status, 400);
 
       const changed = await rawRequest(port, {
         method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" },
-        headers: { "X-MAPR-Owner": "1", Origin: "https://hub.example" },
+        headers: hubHeaders,
       });
       assert.equal(changed.status, 200);
       assert.equal(changed.body.responseMode, "watch");
@@ -1201,7 +1287,7 @@ test("helper server：/api/seats/:id/mode 校验来源与模式，持久化并�
 
       const same = await rawRequest(port, {
         method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" },
-        headers: { "X-MAPR-Owner": "1" },
+        headers: await localOwnerHeaders(port),
       });
       assert.equal(same.status, 200);
       assert.deepEqual(sup.calls.stops, ["seat-1"], "same mode must not restart again");
@@ -1218,7 +1304,7 @@ test("helper server：paused seat mode switch persists without restarting the st
     await withServer(deps, async (port) => {
       const changed = await rawRequest(port, {
         method: "POST", path: "/api/seats/seat-1/mode", body: { mode: "watch" },
-        headers: { "X-MAPR-Owner": "1" },
+        headers: await localOwnerHeaders(port),
       });
       assert.equal(changed.status, 200);
       assert.equal(changed.body.responseMode, "watch");

@@ -26,7 +26,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import and_, delete, func, select, update
+from sqlalchemy import and_, case, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -47,6 +47,7 @@ from app.helper.schemas import (
     HubRoom,
     JoinTicketRequest,
     JoinTicketResponse,
+    LocalHelperSessionRequest,
     PairingCodeResponse,
     PairResponse,
     SeatGrant,
@@ -431,10 +432,10 @@ async def list_helpers(db: AsyncSession, owner: User) -> list[HelperDeviceView]:
         revoked=h.revoked_at is not None) for h in rows]
 
 
-async def revoke_helper(db: AsyncSession, owner: User, helper_id: str) -> None:
+async def revoke_helper(db: AsyncSession, owner_user_id: str, helper_id: str) -> None:
     """Sets revoked_at and marks all its seats removed. Next heartbeat returns revoked=true."""
     helper = await db.get(HelperDevice, helper_id)
-    if helper is None or helper.owner_user_id != owner.id:
+    if helper is None or helper.owner_user_id != owner_user_id:
         raise HTTPException(404, "Helper not found")
     now = _now()
     if helper.revoked_at is None:
@@ -442,8 +443,23 @@ async def revoke_helper(db: AsyncSession, owner: User, helper_id: str) -> None:
     live = (await db.execute(select(AgentSeat).where(
         AgentSeat.helper_id == helper.id, AgentSeat.removed_at.is_(None)))).scalars().all()
     for seat in live:
-        await _retire_seat(db, seat, requested_by=owner.id, reason="helper_revoked")
+        await _retire_seat(db, seat, requested_by=owner_user_id, reason="helper_revoked")
     await db.commit()
+
+
+async def issue_local_helper_session(
+    db: AsyncSession, owner: User, helper_id: str, req: LocalHelperSessionRequest
+) -> str:
+    device = await db.get(HelperDevice, helper_id)
+    if device is None or device.owner_user_id != owner.id or device.revoked_at is not None:
+        raise HTTPException(404, "Helper not found")
+    seat = await db.get(AgentSeat, req.seat_id)
+    if seat is None or seat.helper_id != device.id or seat.removed_at is not None:
+        raise HTTPException(404, "Seat not found")
+    expires_at = int(time.time()) + 30
+    message = f"mapr-helper-mode-v1:{device.id}:{req.instance}:{req.seat_id}:{expires_at}"
+    signature = hmac.new(bytes.fromhex(device.token_hash), message.encode(), hashlib.sha256).hexdigest()
+    return f"{expires_at}.{device.token_salt}.{signature}"
 
 
 async def issue_join_ticket(db: AsyncSession, owner: User, helper_id: str, req: JoinTicketRequest) -> JoinTicketResponse:
@@ -1010,22 +1026,46 @@ async def heartbeat(db: AsyncSession, helper: HelperDevice, req: HeartbeatReques
     seats_to_stop would trigger local cleanup. rooms carries the owner's room
     metadata versions so workers can re-pull settings_json on change.
     """
-    rows = (await db.execute(select(AgentSeat.id).where(
+    revoked = select(AgentSeat.id, AgentSeat.removed_at).where(
         AgentSeat.helper_id == helper.id,
-        AgentSeat.removed_at.isnot(None)).order_by(AgentSeat.id))).scalars().all()
+        AgentSeat.removed_at.is_not(None),
+    )
+    since = req.since_revocation_ts
+    if since is not None:
+        # Include revoked seats still reported by the client, including writes
+        # that acquired an earlier timestamp but committed after the last heartbeat.
+        revoked = revoked.where(or_(
+            AgentSeat.removed_at > since,
+            AgentSeat.id.in_([seat.seat_id for seat in req.seats]),
+        ))
+    rows = (await db.execute(revoked.order_by(AgentSeat.id))).all()
+    dates = [as_utc(removed_at) for _, removed_at in rows]
+    if since is not None:
+        dates.append(as_utc(since))
+    cursor = max(dates, default=None)
     paused = (await db.execute(select(AgentSeat.id).where(
         AgentSeat.helper_id == helper.id,
         AgentSeat.paused_at.isnot(None),
         AgentSeat.removed_at.is_(None)).order_by(AgentSeat.id))).scalars().all()
-    room_rows = (await db.execute(
+    room_query = (
         select(Room.id, Room.settings_version, Room.settings_json)
         .join(RoomPermission, (RoomPermission.room_id == Room.id)
               & (RoomPermission.user_id == helper.owner_user_id))
         .where(Room.is_active == True)  # noqa: E712
-        .order_by(Room.created_at, Room.id))).all()
+        .order_by(Room.created_at, Room.id)
+    )
+    versions = req.settings_version
+    if versions:
+        room_query = room_query.where(
+            Room.id.in_(versions),
+            Room.settings_version != case(versions, value=Room.id),
+        )
+    room_rows = (await db.execute(room_query)).all() if versions != {} else []
     return HeartbeatResponse(
         revoked=helper.revoked_at is not None,
-        seats_to_stop=list(rows),
+        seats_to_stop=[seat_id for seat_id, _ in rows],
         seats_to_pause=list(paused),
         rooms=[HeartbeatRoom(id=room_id, settings_version=version, settings_json=settings)
-               for room_id, version, settings in room_rows])
+               for room_id, version, settings in room_rows],
+        revocation_cursor=cursor.isoformat() if cursor else None,
+    )
