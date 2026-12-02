@@ -251,7 +251,7 @@ async def room_bootstrap(
         AgentSeat.room_id == room.id
     )
     member_seat_rows = (await db.execute(
-        union_all(member_select, seat_select)
+        union_all(member_select, seat_select).order_by("permission_created_at", "permission_user_id")
     )).mappings().all()
 
     members = [
@@ -320,7 +320,7 @@ async def room_bootstrap(
         A2ATask.event_seq.label("task_event_seq"),
         A2ATask.created_at.label("task_created_at"),
         A2ATask.completed_at.label("task_completed_at"),
-        func.row_number().over(order_by=A2ATask.created_at.desc()).label("sort_order"),
+        func.row_number().over(order_by=(A2ATask.created_at.desc(), A2ATask.id)).label("sort_order"),
     ).where(A2ATask.room_id == room.id).subquery("bootstrap_ranked_tasks")
     task_select = tagged_select(_REDEMPTION_TASK_COLUMNS, "task", {
         "sort_order": ranked_tasks.c.sort_order,
@@ -341,7 +341,9 @@ async def room_bootstrap(
     tail_statement = task_select
     if role == "owner":
         redemption_select = tagged_select(_REDEMPTION_TASK_COLUMNS, "redemption", {
-            "sort_order": func.row_number().over(order_by=RoomInviteRedemption.created_at.desc()),
+            "sort_order": func.row_number().over(
+                order_by=(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id),
+            ),
             "redemption_id": RoomInviteRedemption.id,
             "redemption_token": RoomInviteRedemption.token,
             "redemption_kind": RoomInviteRedemption.kind,

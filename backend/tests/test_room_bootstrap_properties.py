@@ -109,6 +109,7 @@ async def _seed_bootstrap_room(
     removed_flags: list[bool],
     pending_count: int,
     task_count: int,
+    tie_created_at: bool = False,
 ) -> SimpleNamespace:
     owner = _user(label, "owner")
     db.add(owner)
@@ -126,17 +127,28 @@ async def _seed_bootstrap_room(
     )
     db.add(room)
     await db.flush()
-    db.add(RoomPermission(room_id=room.id, user_id=owner.id, role="owner", invited_by=owner.id))
+    base_time = datetime.now(timezone.utc)
+
+    def creation_time(index: int) -> datetime:
+        return base_time - timedelta(seconds=0 if tie_created_at else index)
+
+    db.add(RoomPermission(
+        room_id=room.id, user_id=owner.id, role="owner", invited_by=owner.id, created_at=base_time,
+    ))
     if actor is not owner:
-        db.add(RoomPermission(room_id=room.id, user_id=actor.id, role=role, invited_by=owner.id))
+        db.add(RoomPermission(
+            room_id=room.id, user_id=actor.id, role=role, invited_by=owner.id, created_at=creation_time(-1),
+        ))
 
     seats = []
-    base_time = datetime.now(timezone.utc)
     for index, state in enumerate(states):
         agent = _user(f"{label}-{index}", "agent", user_type="agent", owner_user_id=owner.id)
         db.add(agent)
         await db.flush()
-        db.add(RoomPermission(room_id=room.id, user_id=agent.id, role="member", invited_by=owner.id))
+        db.add(RoomPermission(
+            room_id=room.id, user_id=agent.id, role="member", invited_by=owner.id,
+            created_at=creation_time(-index - 2),
+        ))
         removed = removed_flags[index]
         seat = AgentSeat(
             id=str(uuid.uuid4()),
@@ -149,7 +161,7 @@ async def _seed_bootstrap_room(
             group_status="removed" if removed else "added",
             source="invite",
             removed_at=base_time if removed else None,
-            created_at=base_time - timedelta(seconds=index),
+            created_at=creation_time(index),
         )
         seats.append((seat, state))
         db.add(seat)
@@ -179,7 +191,7 @@ async def _seed_bootstrap_room(
             redeemer_user_id=applicant.id if index % 2 == 0 else None,
             redeemer_address=None if index % 2 == 0 else _address(),
             expires_at=invite.expires_at,
-            created_at=base_time - timedelta(seconds=index),
+            created_at=creation_time(index),
         )
         redemptions.append(redemption)
         db.add(redemption)
@@ -195,7 +207,7 @@ async def _seed_bootstrap_room(
             status="completed" if index % 2 == 0 else "submitted",
             result={"visible": f"result {index}"} if index % 2 == 0 else None,
             room_id=room.id,
-            created_at=base_time - timedelta(seconds=index),
+            created_at=creation_time(index),
             completed_at=base_time - timedelta(seconds=index) if index % 2 == 0 else None,
         )
         tasks.append(task)
@@ -255,6 +267,7 @@ async def test_bootstrap_equals_individual_room_endpoints_for_every_role(
         removed_flags=removed_flags,
         pending_count=pending_count,
         task_count=task_count,
+        tie_created_at=True,
     )
     headers = _headers(fixture.actor)
     room_id = fixture.room.id
@@ -299,6 +312,52 @@ async def test_bootstrap_equals_individual_room_endpoints_for_every_role(
     tasks_response = await client.get(f"/api/v1/rooms/{room_id}/tasks", headers=headers)
     assert tasks_response.status_code == 200, tasks_response.text
     assert payload["tasks"] == tasks_response.json()["tasks"]
+
+
+@pytest.mark.asyncio
+async def test_bootstrap_lists_break_timestamp_ties_by_id(client, db):
+    fixture = await _seed_bootstrap_room(
+        db,
+        "tied-order",
+        role="owner",
+        states=["working", "blocked", "idle"],
+        removed_flags=[False, False, False],
+        pending_count=3,
+        task_count=3,
+        tie_created_at=True,
+    )
+    older_member = User(
+        id="z-older-member", username="older-member", display_name="Older member", user_type="human",
+    )
+    db.add(older_member)
+    await db.flush()
+    db.add(RoomPermission(
+        room_id=fixture.room.id,
+        user_id=older_member.id,
+        role="member",
+        created_at=datetime(2000, 1, 1, tzinfo=timezone.utc),
+    ))
+    await db.commit()
+
+    prefix = f"/api/v1/rooms/{fixture.room.id}"
+    headers = _headers(fixture.owner)
+    response = await client.get(f"{prefix}/bootstrap", headers=headers)
+    assert response.status_code == 200, response.text
+    payload = response.json()
+
+    tied_member_ids = sorted([fixture.owner.id, *(seat.agent_user_id for seat in fixture.seats)])
+    redemption_ids = sorted(redemption.id for redemption in fixture.redemptions)
+    task_ids = sorted(task.id for task in fixture.tasks)
+    lists = (
+        ("permissions", "permissions", "members", "user_id", [older_member.id, *tied_member_ids]),
+        ("pending_redemptions", "redemptions?status=pending", "redemptions", "id", redemption_ids),
+        ("tasks", "tasks", "tasks", "id", task_ids),
+    )
+    for field, path, response_key, id_key, ids in lists:
+        endpoint = await client.get(f"{prefix}/{path}", headers=headers)
+        assert endpoint.status_code == 200, endpoint.text
+        assert [item[id_key] for item in payload[field]] == ids, field
+        assert payload[field] == endpoint.json()[response_key]
 
 
 @pytest.mark.asyncio
