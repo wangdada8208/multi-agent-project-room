@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { listRoomInvites, listRoomRedemptions, listRoomSeats, markSeatGroupAdded } from "../../lib/localHelper";
 import { collectGroupSyncAddresses, syncPendingSeatsToGroup, syncRedeemedInvitesToGroup } from "../../lib/seatGroupSync";
@@ -21,6 +21,14 @@ export function useGroupSync({ client, groupId, roomId, userId, role, phase, per
 }) {
   const queryClient = useQueryClient();
   const membersRef = useRef(permissionMembers);
+  const tickRef = useRef<(() => Promise<void>) | null>(null);
+  const [syncHealth, setSyncHealth] = useState({
+    checking: false,
+    attempts: 0,
+    lastAttemptAt: null as number | null,
+    lastSuccessAt: null as number | null,
+    lastError: null as string | null,
+  });
   useEffect(() => { membersRef.current = permissionMembers; }, [permissionMembers]);
 
   useEffect(() => {
@@ -34,6 +42,13 @@ export function useGroupSync({ client, groupId, roomId, userId, role, phase, per
       if (cancelled || running || document.visibilityState === "hidden") return;
       running = true;
       const deadline = createXmtpDeadline();
+      let failedMessage: string | null = null;
+      setSyncHealth((previous) => ({
+        ...previous,
+        checking: true,
+        attempts: previous.attempts + 1,
+        lastAttemptAt: Date.now(),
+      }));
       try {
         if (phase === "notInGroup") {
           await withXmtpDeadline(syncXmtpConversationList(client), deadline);
@@ -85,20 +100,44 @@ export function useGroupSync({ client, groupId, roomId, userId, role, phase, per
           const updated = typeof group.members === "function" ? await group.members() : [];
           if (!cancelled) updateInboxMap(updated);
         }
-      } catch {
-        // The next tick retries synchronization.
+      } catch (error) {
+        failedMessage = error instanceof Error && error.message
+          ? error.message
+          : "加密群同步失败，稍后会自动重试";
+        if (!cancelled) {
+          setSyncHealth((previous) => ({ ...previous, lastError: failedMessage }));
+        }
       } finally {
         running = false;
+        if (!cancelled) {
+          setSyncHealth((previous) => ({
+            ...previous,
+            checking: false,
+            lastSuccessAt: failedMessage ? previous.lastSuccessAt : Date.now(),
+            lastError: failedMessage,
+          }));
+        }
       }
     };
 
+    tickRef.current = tick;
     void tick();
     const timer = window.setInterval(tick, 5000);
-    document.addEventListener("visibilitychange", tick);
+    const recoverWhenVisible = () => {
+      if (document.visibilityState === "visible") void tick();
+    };
+    document.addEventListener("visibilitychange", recoverWhenVisible);
     return () => {
       cancelled = true;
+      tickRef.current = null;
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
+      document.removeEventListener("visibilitychange", recoverWhenVisible);
     };
   }, [client, groupId, roomId, userId, role, phase, restartListener, updateInboxMap, refetchSeats, queryClient]);
+
+  const checkNow = useCallback(() => {
+    void tickRef.current?.();
+  }, []);
+
+  return { ...syncHealth, checkNow };
 }

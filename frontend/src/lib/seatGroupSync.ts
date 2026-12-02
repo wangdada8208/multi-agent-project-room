@@ -8,7 +8,158 @@
  */
 import type { Identifier } from "@xmtp/browser-sdk";
 import type { HubSeatView } from "./localHelper";
+import { apiJson } from "./apiError";
 import { isEthAddress, memberIdentifier } from "./xmtpGroup";
+
+
+export type RoomRevocationStatus = "revoking" | "revoked";
+
+export interface RoomRevocationView {
+  id: string;
+  room_id: string;
+  target_type: "member" | "seat" | string;
+  target_user_id?: string | null;
+  target_seat_id?: string | null;
+  target_xmtp_address?: string | null;
+  xmtp_group_id?: string | null;
+  generation: number;
+  status: RoomRevocationStatus;
+  reason?: string;
+  requested_by?: string | null;
+  confirmed_by?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  confirmed_at?: string | null;
+}
+
+export function unclosedRevocations(revocations: readonly RoomRevocationView[] | undefined | null): RoomRevocationView[] {
+  return (revocations ?? []).filter((item) => item.status === "revoking");
+}
+
+export async function listRoomRevocations(roomId: string): Promise<RoomRevocationView[]> {
+  const payload = await apiJson<{ revocations: RoomRevocationView[] }>(
+    `/api/v1/rooms/${encodeURIComponent(roomId)}/revocations`,
+    { cache: "no-store" },
+  );
+  return payload.revocations ?? [];
+}
+
+export async function confirmRoomRevocation(roomId: string, revocation: RoomRevocationView): Promise<RoomRevocationView> {
+  const payload = await apiJson<{ revocation: RoomRevocationView }>(
+    `/api/v1/rooms/${encodeURIComponent(roomId)}/revocations/${encodeURIComponent(revocation.id)}/confirm`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        confirmed_absent: true,
+        generation: revocation.generation,
+        xmtp_group_id: revocation.xmtp_group_id ?? null,
+        target_xmtp_address: revocation.target_xmtp_address ?? null,
+      }),
+    },
+  );
+  return payload.revocation;
+}
+
+export class RevocationTimeoutError extends Error {
+  constructor(readonly phase: string, message: string) {
+    super(message);
+    this.name = "RevocationTimeoutError";
+  }
+}
+
+export const REVOCATION_STEP_TIMEOUT_MS = {
+  sync: 8_000,
+  remove: 8_000,
+  verify: 6_000,
+  confirm: 5_000,
+  notify: 4_000,
+} as const;
+
+export type RevocationPhase = keyof typeof REVOCATION_STEP_TIMEOUT_MS;
+
+async function boundedRevocationStep<T>(phase: RevocationPhase, work: () => Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work(),
+      new Promise<T>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new RevocationTimeoutError(phase, phase)), REVOCATION_STEP_TIMEOUT_MS[phase]);
+      }),
+    ]);
+  } catch (error) {
+    if (error instanceof RevocationTimeoutError) {
+      const labels: Record<RevocationPhase, string> = {
+        sync: "同步加密群成员超时",
+        remove: "移出加密群超时",
+        verify: "重新核对加密群成员超时",
+        confirm: "向房间服务确认超时",
+        notify: "通知其他成员刷新群成员超时",
+      };
+      throw new RevocationTimeoutError(phase, `${labels[phase]}，请检查网络后重试`);
+    }
+    throw error;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * Execute the client side of one durable revocation intent: re-read the group,
+ * remove the target only when still present, re-read again, then attest the
+ * exact generation back to the Hub.  Every phase is separately time bounded.
+ */
+export async function executeRevocationIntent(input: {
+  client: XmtpClientLike | null | undefined;
+  revocation: RoomRevocationView;
+  onPhase?: (phase: RevocationPhase) => void;
+}): Promise<"revoked" | "still-present" | "missing-address"> {
+  const { revocation } = input;
+  const address = revocation.target_xmtp_address?.trim().toLowerCase();
+  if (!address || !isEthAddress(address)) return "missing-address";
+  if (!input.client || !revocation.xmtp_group_id) {
+    throw new Error("请先在聊天区解锁你的加密身份，再重新核对并移出");
+  }
+
+  input.onPhase?.("sync");
+  const synced = await boundedRevocationStep("sync", async () => {
+    const resolved = await resolveGroup(input.client!, revocation.xmtp_group_id!);
+    if (!resolved) throw new Error("当前浏览器还没有加入这个加密群，请解锁后重试");
+    await resolved.sync?.();
+    return { group: resolved, present: memberAddressSet((await resolved.members?.()) ?? []) };
+  });
+  const group = synced.group;
+  const presentBefore = synced.present;
+
+  if (presentBefore.has(address)) {
+    if (typeof group.removeMembersByIdentifiers !== "function") {
+      throw new Error("当前加密客户端不支持移出群成员，请换房主已解锁的设备重试");
+    }
+    input.onPhase?.("remove");
+    await boundedRevocationStep("remove", async () => {
+      await group.removeMembersByIdentifiers!([memberIdentifier(address)]);
+    });
+    if (typeof group.send === "function") {
+      input.onPhase?.("notify");
+      try {
+        await boundedRevocationStep("notify", () => group.send!(memberRevokedNotice(address, revocation.reason ?? "owner_removed")));
+      } catch {
+        // The membership re-read below is authoritative; the notice is only a cache hint.
+      }
+    }
+  }
+
+  input.onPhase?.("verify");
+  const presentAfter = await boundedRevocationStep("verify", async () => {
+    await group.sync?.();
+    return memberAddressSet((await group.members?.()) ?? []);
+  });
+  if (presentAfter.has(address)) return "still-present";
+
+  input.onPhase?.("confirm");
+  await boundedRevocationStep("confirm", () => confirmRoomRevocation(revocation.room_id, revocation));
+  return "revoked";
+}
 
 export interface XmtpGroupLike {
   sync?(): Promise<unknown>;

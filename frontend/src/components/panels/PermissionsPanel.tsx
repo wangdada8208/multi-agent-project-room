@@ -26,7 +26,11 @@ import {
 } from "../../lib/localHelper";
 import {
   addAddressToXmtpGroup,
-  removeAddressFromXmtpGroup,
+  executeRevocationIntent,
+  listRoomRevocations,
+  unclosedRevocations,
+  type RevocationPhase,
+  type RoomRevocationView,
   type XmtpClientLike,
 } from "../../lib/seatGroupSync";
 import { hasUnlockedXmtpKey, signXmtpMessage } from "../../lib/xmtpLocalIdentity";
@@ -49,14 +53,50 @@ const HOUSE_RULE_DECISION_LABEL: Record<HouseRuleDecision, string> = {
   cannot: "建议一律禁止",
 };
 
-/** 成员的加密地址移除计划（纯函数，可测）。 */
+/** 成员的加密地址移除计划（纯函数，可测）。
+ *
+ * Wave 56A 起 Hub 授权先终止并持久化 revoking 意图；已登记地址不再要求
+ * 浏览器先完成群移出。只有地址缺失、无法自动核实时才需要二次确认。
+ */
 export function planMemberRemoval(
   member: Pick<RoomMember, "xmtp_address">,
   isEncrypted: boolean,
-): "direct" | "must-leave-group" | "needs-confirm" {
+): "direct" | "needs-confirm" {
   if (!isEncrypted) return "direct";
-  if (member.xmtp_address && isEthAddress(member.xmtp_address)) return "must-leave-group";
+  if (member.xmtp_address && isEthAddress(member.xmtp_address)) return "direct";
   return "needs-confirm";
+}
+
+const REVOCATION_PHASE_LABEL: Record<RevocationPhase, string> = {
+  sync: "正在同步加密群成员",
+  remove: "正在移出加密群",
+  verify: "正在重新核对群成员",
+  confirm: "正在记录撤权确认",
+  notify: "正在通知其他成员刷新",
+};
+
+type RevocationUiState = {
+  state: "working" | "retry" | "done" | "blocked";
+  message: string;
+  phase?: RevocationPhase | "hub";
+};
+
+function revocationTargetLabel(revocation: RoomRevocationView, members: RoomMember[]): string {
+  const member = members.find((item) => item.user_id === revocation.target_user_id);
+  if (member) return member.display_name || member.username || member.user_id;
+  const address = revocation.target_xmtp_address;
+  if (address) return `${address.slice(0, 8)}…${address.slice(-4)}`;
+  return revocation.target_type === "seat" ? "一个助手席位" : "一位未登记地址的成员";
+}
+
+async function apiFetchWithTimeout(input: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await apiFetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 interface RuleScopeDraft {
@@ -143,10 +183,13 @@ export function PermissionsPanel({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  // 成员移除：S2 不变量（先移出加密群、再删 Hub 行）相关状态
+  // 成员移除：Hub 立即终止授权，XMTP 域由持久 revoking 意图收口。
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState("");
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [revocations, setRevocations] = useState<RoomRevocationView[]>([]);
+  const [revocationUi, setRevocationUi] = useState<Record<string, RevocationUiState>>({});
+  const [revocationBusyId, setRevocationBusyId] = useState<string | null>(null);
 
   // 绑定本人加密地址（EIP-191 nonce 签名）
   const [bindingAddress, setBindingAddress] = useState(false);
@@ -229,6 +272,27 @@ export function PermissionsPanel({
   const effectiveIsOwner =
     isOwner ?? members.some((m) => m.user_id === currentUser?.id && m.role === "owner");
 
+  const refreshRevocations = useCallback(async () => {
+    if (!isEncrypted) {
+      setRevocations([]);
+      return;
+    }
+    try {
+      setRevocations(await listRoomRevocations(roomId));
+    } catch {
+      // 读取失败时房间输入门禁会失败关闭；这里保留上一次可见状态。
+    }
+  }, [isEncrypted, roomId]);
+
+  useEffect(() => {
+    void refreshRevocations();
+    if (!isEncrypted) return undefined;
+    const timer = window.setInterval(() => void refreshRevocations(), 5_000);
+    return () => window.clearInterval(timer);
+  }, [refreshRevocations, isEncrypted]);
+
+  const activeRevocations = unclosedRevocations(revocations);
+
   const refreshInvites = useCallback(async () => {
     if (!effectiveIsOwner || (section && section !== "invite")) return;
     try {
@@ -296,59 +360,123 @@ export function PermissionsPanel({
     }
   }
 
+  function writeRevocationUi(key: string, value: RevocationUiState) {
+    setRevocationUi((previous) => ({ ...previous, [key]: value }));
+  }
+
+  async function settleOneRevocation(revocation: RoomRevocationView): Promise<boolean> {
+    if (revocation.status !== "revoking") return true;
+    setRevocationBusyId(revocation.id);
+    writeRevocationUi(revocation.id, {
+      state: "working",
+      phase: "sync",
+      message: REVOCATION_PHASE_LABEL.sync,
+    });
+    try {
+      const outcome = await executeRevocationIntent({
+        client: xmtpClient,
+        revocation,
+        onPhase: (phase) => writeRevocationUi(revocation.id, {
+          state: "working",
+          phase,
+          message: REVOCATION_PHASE_LABEL[phase],
+        }),
+      });
+      if (outcome === "revoked") {
+        writeRevocationUi(revocation.id, { state: "done", message: "已确认对方不在加密群，撤权完成" });
+        return true;
+      }
+      if (outcome === "missing-address") {
+        writeRevocationUi(revocation.id, {
+          state: "blocked",
+          message: "这条撤权缺少加密地址，无法自动核对。房间权限已收回；为保护内容，旧群已暂停发送新消息。",
+        });
+        return false;
+      }
+      writeRevocationUi(revocation.id, {
+        state: "retry",
+        message: "对方仍显示在加密群里。房间权限已收回，请点「重新核对并移出」。",
+      });
+      return false;
+    } catch (error) {
+      writeRevocationUi(revocation.id, {
+        state: "retry",
+        message: error instanceof Error ? error.message : "网络中断，撤权还没有核对完成，请重试",
+      });
+      return false;
+    } finally {
+      setRevocationBusyId(null);
+    }
+  }
+
+  async function settleRevocations(rows: RoomRevocationView[]): Promise<boolean> {
+    let settled = true;
+    for (const row of rows) {
+      if (row.status !== "revoking") continue;
+      const ok = await settleOneRevocation(row);
+      settled = settled && ok;
+    }
+    await refreshRevocations();
+    return settled;
+  }
+
   async function handleRemove(member: RoomMember) {
-    const name = member.display_name || member.username;
+    const name = member.display_name || member.username || member.user_id;
     const plan = planMemberRemoval(member, isEncrypted);
 
-    // S2 不变量：有已登记加密地址的成员，必须先出加密群、再删 Hub 行；
-    // 任何一步失败都不删 Hub 行，避免留下仍能解密新消息的孤儿成员。
-    if (plan === "must-leave-group") {
-      if (!xmtpClient || !xmtpGroupId) {
-        setRemoveError(
-          `无法移除 ${name}：你的加密身份未解锁，无法先把对方移出加密群。房间权限未删除——请在聊天区解锁后重试，或等待房主客户端移出加密群。`,
-        );
-        return;
-      }
-      setRemovingId(member.user_id);
+    if (plan === "needs-confirm" && confirmRemoveId !== member.user_id) {
+      setConfirmRemoveId(member.user_id);
       setRemoveError("");
-      try {
-        await removeAddressFromXmtpGroup(xmtpClient, xmtpGroupId, member.xmtp_address as string);
-      } catch {
-        setRemovingId(null);
-        setRemoveError(
-          `无法把 ${name} 移出加密群（群管理操作通常需要房主客户端执行）。房间权限未删除——等待房主客户端移出加密群。`,
-        );
-        return;
-      }
-    } else if (plan === "needs-confirm") {
-      // 未登记加密地址：无法核实对方是否在群里——先如实提示，二次确认才删权限。
-      if (confirmRemoveId !== member.user_id) {
-        setConfirmRemoveId(member.user_id);
-        setRemoveError("");
-        return;
-      }
-      setConfirmRemoveId(null);
+      return;
     }
+    setConfirmRemoveId(null);
 
     setRemovingId(member.user_id);
     setRemoveError("");
+    writeRevocationUi(member.user_id, {
+      state: "working",
+      phase: "hub",
+      message: "正在收回房间权限",
+    });
     try {
-      const res = await apiFetch(`/api/v1/rooms/${roomId}/members/${member.user_id}`, {
+      const res = await apiFetchWithTimeout(`/api/v1/rooms/${roomId}/members/${member.user_id}`, {
         method: "DELETE",
-      });
-      if (res.ok) {
-        void fetchPermissions();
-        onPermissionsChanged?.();
-      } else {
+      }, 8_000);
+      if (!res.ok) {
         const data = await res.json().catch(() => ({ detail: "移除失败" }));
-        setRemoveError(typeof data.detail === "string" ? data.detail : "移除成员失败");
+        const text = typeof data.detail === "string" ? data.detail : "移除成员失败";
+        writeRevocationUi(member.user_id, { state: "retry", message: text });
+        setRemoveError(text);
+        return;
       }
-    } catch {
-      setRemoveError("网络错误，移除失败");
+      const data = await res.json().catch(() => ({})) as { revocations?: RoomRevocationView[] };
+      const created = (data.revocations ?? []).filter((row) => row.status === "revoking");
+      void fetchPermissions();
+      onPermissionsChanged?.();
+      await refreshRevocations();
+      if (created.length === 0) {
+        writeRevocationUi(member.user_id, { state: "done", message: `已移出 ${name}` });
+        setMessage(`已移出 ${name}`);
+        return;
+      }
+      const settled = await settleRevocations(created);
+      if (settled) {
+        writeRevocationUi(member.user_id, { state: "done", message: `已移出 ${name}，并确认对方不在加密群` });
+        setMessage(`已移出 ${name}，加密群核对完成`);
+      } else {
+        setRemoveError(`${name} 的房间权限已收回，但加密群核对还没完成。请在下方撤权状态里点「重新核对并移出」。`);
+      }
+    } catch (error) {
+      const text = error instanceof DOMException && error.name === "AbortError"
+        ? "收回房间权限超时，请检查网络后重试"
+        : "网络错误，移除失败";
+      writeRevocationUi(member.user_id, { state: "retry", message: text });
+      setRemoveError(text);
     } finally {
       setRemovingId(null);
     }
   }
+
 
   // ── 绑定我的加密地址（EIP-191 nonce → sign → PUT） ──
   const myMember = members.find((m) => m.user_id === currentUser?.id);
@@ -969,6 +1097,50 @@ export function PermissionsPanel({
       {message && <p className="ok-text">{message}</p>}
       {removeError && <p className="panel-error">{removeError}</p>}
 
+      {isEncrypted && activeRevocations.length > 0 && (
+        <div
+          role="status"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+            padding: "10px",
+            margin: "8px 0",
+            borderRadius: 10,
+            border: "1px solid var(--warn)",
+            background: "var(--warn-bg)",
+            color: "var(--text-1)",
+          }}
+        >
+          <strong style={{ fontSize: 13 }}>撤权还未完全收口</strong>
+          <span style={{ fontSize: 12, color: "var(--text-2)" }}>
+            房间权限已经收回。加密群核对完成前，房间会暂停向旧群发送新消息。
+          </span>
+          {activeRevocations.map((revocation) => {
+            const ui = revocationUi[revocation.id];
+            const canRetry = Boolean(revocation.target_xmtp_address) && revocationBusyId !== revocation.id;
+            return (
+              <div key={revocation.id} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span style={{ flex: 1, minWidth: 210, fontSize: 12 }}>
+                  {revocationTargetLabel(revocation, members)}：{ui?.message ?? "等待重新核对加密群成员"}
+                </span>
+                {revocation.target_xmtp_address && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ minWidth: 44, minHeight: 44, padding: "8px 12px" }}
+                    disabled={!canRetry || Boolean(removingId)}
+                    onClick={() => void settleOneRevocation(revocation).then(() => refreshRevocations())}
+                  >
+                    {revocationBusyId === revocation.id ? "正在核对…" : "重新核对并移出"}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {loading && members.length === 0 && <p className="panel-empty">加载中…</p>}
       {!loading && members.length === 0 && !loadError && <p className="panel-empty">暂无成员</p>}
 
@@ -1050,15 +1222,27 @@ export function PermissionsPanel({
                 <button
                   type="button"
                   className="icon-btn"
-                  style={{ width: 26, height: 26 }}
-                  disabled={removingId === m.user_id}
+                  style={{ width: 44, height: 44, minWidth: 44, minHeight: 44 }}
+                  disabled={removingId === m.user_id || revocationBusyId !== null}
                   onClick={() => void handleRemove(m)}
-                  title="移除成员（先移出加密群，再删房间权限）"
+                  title="移除成员（先收回房间权限，再核对加密群）"
                 >
                   <X size={14} strokeWidth={1.9} />
                 </button>
               )}
             </div>
+            {revocationUi[m.user_id] && (
+              <div
+                role="status"
+                style={{
+                  fontSize: 11.5,
+                  color: revocationUi[m.user_id].state === "done" ? "var(--ok)" : "var(--warn)",
+                  padding: "4px 10px 6px 38px",
+                }}
+              >
+                {revocationUi[m.user_id].message}
+              </div>
+            )}
             {confirmRemoveId === m.user_id && (
               <div
                 style={{
@@ -1074,8 +1258,8 @@ export function PermissionsPanel({
                 }}
               >
                 <span style={{ flex: 1, minWidth: 200 }}>
-                  该成员未登记加密地址，无法核实是否仍在加密群。若对方曾被手动拉入群，
-                  请先让房主在群成员管理中移除，否则对方可能继续读取历史加密内容。
+                  该成员未登记加密地址。删除后房间权限会立刻收回，但系统无法自动核实
+                  对方是否仍在加密群；核对完成前，房间会暂停向旧群发送新消息。
                 </span>
                 <button
                   type="button"
@@ -1083,7 +1267,7 @@ export function PermissionsPanel({
                   style={{ fontSize: 11, padding: "2px 8px" }}
                   onClick={() => void handleRemove(m)}
                 >
-                  仍要删除权限
+                  仍要移出并记录撤权
                 </button>
                 <button
                   type="button"

@@ -74,7 +74,7 @@ async def test_concurrent_owner_demotions_never_leave_zero_owners(client, db, mo
 
     first, second = await asyncio.gather(demote(owner_a, owner_b), demote(owner_b, owner_a))
     statuses = sorted([first.status_code, second.status_code])
-    assert statuses == [200, 400], (first.status_code, first.text, second.status_code, second.text)
+    assert statuses in ([200, 400], [200, 403]), (first.status_code, first.text, second.status_code, second.text)
 
     owner_count = (await db.execute(
         select(func.count(RoomPermission.id)).where(

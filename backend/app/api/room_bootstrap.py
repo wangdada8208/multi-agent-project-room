@@ -402,15 +402,18 @@ async def room_bootstrap(
         (row for row in tail_rows if row["section"] == "task"),
         key=lambda row: row["sort_order"],
     )
+    encrypted_transport = room.transport == "xmtp"
     tasks = [
         BootstrapTask.model_validate({
             "id": row["task_id"],
             "context_id": row["task_context_id"],
             "source_agent": row["task_source_agent"],
             "target_agent": row["task_target_agent"],
-            "query": row["task_query"],
+            # Defense in depth: bootstrap is metadata-only for encrypted rooms;
+            # never fan legacy plaintext task bodies back out through it.
+            "query": "" if encrypted_transport else row["task_query"],
             "status": row["task_status"],
-            "result": row["task_result"],
+            "result": None if encrypted_transport else row["task_result"],
             "room_id": room.id,
             "source_message_id": row["task_source_message_id"],
             "approval_id": row["task_approval_id"],

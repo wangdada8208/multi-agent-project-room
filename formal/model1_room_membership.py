@@ -1,21 +1,11 @@
-"""Model 1 — room membership, invite approval, removal, and owner survival.
+"""Model 1 — room membership, invite approval, dual-domain revocation, owner survival.
 
-Grounding (real code, commit 2d1bef3):
-- Pending approval creates no permission: backend/app/api/invites.py:571-603,
-  744-783 and 924-943.
-- Approval atomically consumes capacity and flips only a still-pending row:
-  backend/app/api/invites.py:1170-1247; denial uses the same conditional claim
-  at 1272-1290; revocation cascades pending rows at 477-488.
-- Membership is the Hub access key: backend/app/permissions/service.py:29-38;
-  seats and member reads use backend/app/helper/service.py:352-389 and 437-449.
-- Owner survival locks the parent Room row before the count and role change or
-  removal: backend/app/api/permissions.py:24-33, 135-143 and 177-185.  On
-  PostgreSQL that SELECT ... FOR UPDATE serializes concurrent owner transitions
-  until each transaction commits or rolls back.
-- Frontend honors group-before-Hub removal for a bound XMTP address:
-  frontend/src/components/panels/PermissionsPanel.tsx:299-350, but the backend
-  DELETE endpoint itself only documents that caller duty at
-  backend/app/api/permissions.py:143-151 and deletes at 184-185.
+The revocation contract modeled here is deliberately small but exact:
+Hub authorization ends immediately; an encrypted-room target then owes a durable
+``revoking`` intent.  Only a client re-read that finds the target absent may
+confirm the pinned generation as ``revoked``.  While ``revoking`` exists, new
+plaintext sends into the old group are gated.  The mutation harness can skip
+the group-absence confirmation or send anyway, and both must produce witnesses.
 """
 from __future__ import annotations
 
@@ -34,6 +24,8 @@ State = tuple[
     str,  # joiner Hub role: none | member | viewer
     str,  # joiner seat: none | live | removed
     bool,  # joiner is still inside the XMTP group
+    str,  # dual-domain revocation: none | revoking | revoked
+    bool,  # a new plaintext send occurred since this revocation generation began
 ]
 
 INITIAL: State = (
@@ -45,6 +37,8 @@ INITIAL: State = (
     "none",
     "none",
     False,
+    "none",
+    False,
 )
 
 
@@ -53,71 +47,88 @@ def owner_count(state: State) -> int:
 
 
 def successors(state: State, *, mutate: bool = False) -> Iterable[tuple[str, State]]:
-    invite, redemption, uses, roles, demoting, joiner_role, seat, in_group = state
+    invite, redemption, uses, roles, demoting, joiner_role, seat, in_group, revocation, sent = state
 
-    # An approval-gated request is only a request.  It creates no permission.
+    # An approval-gated request is only a request. It creates no permission.
     if invite == "open" and redemption == "none" and joiner_role == "none":
         yield "joiner files a pending join request", (
-            invite, "pending", uses, roles, demoting, joiner_role, seat, in_group,
+            invite, "pending", uses, roles, demoting, joiner_role, seat, in_group, revocation, sent,
         )
 
     if redemption == "pending":
         yield "owner denies the pending request", (
-            invite, "denied", uses, roles, demoting, joiner_role, seat, in_group,
+            invite, "denied", uses, roles, demoting, joiner_role, seat, in_group, revocation, sent,
         )
 
     if mutate and redemption == "pending" and joiner_role == "none":
-        # Mutation witness: break the conditional pending-row claim/atomicity,
-        # so access is written while the redemption is still pending.  The
-        # checker must reject the previously proved pending-isolation invariant.
         yield "mutation: approval writes membership without claiming the pending row", (
-            invite, "pending", uses, roles, demoting, "member", "live", in_group,
+            invite, "pending", uses, roles, demoting, "member", "live", in_group, revocation, sent,
         )
 
-    # approve_redemption's capacity UPDATE and pending-row claim are one
-    # transaction.  Modeling it as one linearizable atomic transition is the
-    # faithful database interleaving: either approval or revocation wins.
+    # Capacity, approval, Hub membership and seat creation are one atomic commit.
     if invite == "open" and redemption == "pending" and uses == 0:
         yield "owner approves: capacity, membership, and seat commit atomically", (
-            invite, "approved", 1, roles, demoting, "member", "live", in_group,
+            invite, "approved", 1, roles, demoting, "member", "live", in_group, revocation, sent,
         )
 
     if redemption == "approved":
         yield "approved joiner collects the seat credential", (
-            invite, "consumed", uses, roles, demoting, joiner_role, seat, in_group,
+            invite, "consumed", uses, roles, demoting, joiner_role, seat, in_group, revocation, sent,
         )
 
     if invite == "open":
         cascaded = "revoked" if redemption == "pending" else redemption
         yield "owner revokes the invite link", (
-            "revoked", cascaded, uses, roles, demoting, joiner_role, seat, in_group,
+            "revoked", cascaded, uses, roles, demoting, joiner_role, seat, in_group, revocation, sent,
         )
 
-    # Group addition is a separate client/XMTP step after admission.  The Hub
-    # approval itself does not and cannot remove old group membership later.
-    if joiner_role in ("member", "viewer") and not in_group:
+    # Group addition remains a separate client/XMTP step after admission.
+    if joiner_role in ("member", "viewer") and not in_group and revocation == "none":
         yield "client adds admitted joiner to the encrypted XMTP group", (
-            invite, redemption, uses, roles, demoting, joiner_role, seat, True,
+            invite, redemption, uses, roles, demoting, joiner_role, seat, True, revocation, sent,
         )
 
-    # Correct client choreography for a bound address: group first, Hub second.
-    if joiner_role in ("member", "viewer") and in_group:
-        yield "owner client removes joiner from the XMTP group first", (
-            invite, redemption, uses, roles, demoting, joiner_role, seat, False,
-        )
-
-    # The Hub API can also be called directly.  Its implementation deletes the
-    # Hub row regardless of whether XMTP removal already succeeded.
-    if joiner_role in ("member", "viewer"):
-        yield "caller invokes backend member removal directly", (
+    # Wave 56A: Hub authorization terminates first.  If the target is still in
+    # the physical group, that fact is not hidden; it becomes explicit debt in
+    # the persistent revoking generation and the send gate closes immediately.
+    if joiner_role in ("member", "viewer") and revocation == "none":
+        yield "backend terminates Hub authorization and writes a revoking intent", (
             invite, redemption, uses, roles, demoting, "none",
-            "removed" if seat == "live" else seat, in_group,
+            "removed" if seat == "live" else seat, in_group, "revoking", False,
         )
 
-    # In the real endpoint the parent room row lock makes the count+write one
-    # serialized critical section.  Mutation removes that lock and returns to
-    # the old snapshot interleaving: a boolean means "this actor has already
-    # read a snapshot count > 1 but has not committed yet".
+    # The executor must mutate XMTP and then re-read it.  This transition is
+    # deliberately not confirmation: it only records the verified-absent fact.
+    if revocation == "revoking" and in_group:
+        yield "managing client removes target from XMTP and re-reads the roster", (
+            invite, redemption, uses, roles, demoting, joiner_role, seat, False, "revoking", sent,
+        )
+
+    # Confirmation is pinned to the same target/group/generation and is legal
+    # only after the re-read says the target is absent.
+    if revocation == "revoking" and not in_group:
+        yield "managing client confirms the pinned revocation generation", (
+            invite, redemption, uses, roles, demoting, joiner_role, seat, False, "revoked", sent,
+        )
+
+    if mutate and revocation == "revoking":
+        yield "mutation: confirmation is recorded without removing the group member", (
+            invite, redemption, uses, roles, demoting, joiner_role, seat, in_group, "revoked", sent,
+        )
+        yield "mutation: client sends new plaintext into the gated old group", (
+            invite, redemption, uses, roles, demoting, joiner_role, seat, in_group, revocation, True,
+        )
+
+    # New plaintext sends are allowed only outside an open revocation generation.
+    # The flag is reset when a generation starts, so it means "sent since then".
+    if revocation != "revoking":
+        yield "a current authorized member sends a new encrypted-room message", (
+            invite, redemption, uses, roles, demoting, joiner_role, seat, in_group, revocation, True,
+        )
+
+    # Owner survival critical section.  The real implementation locks the room
+    # row before re-reading operator/target/owner state; mutation reopens the
+    # stale snapshot interleaving.
     for index, actor in enumerate(OWNERS):
         target = 1 - index
         if not mutate:
@@ -125,7 +136,7 @@ def successors(state: State, *, mutate: bool = False) -> Iterable[tuple[str, Sta
                 new_roles = list(roles)
                 new_roles[target] = "member"
                 yield f"{actor} demotes the other owner inside the room-row lock", (
-                    invite, redemption, uses, tuple(new_roles), demoting, joiner_role, seat, in_group,
+                    invite, redemption, uses, tuple(new_roles), demoting, joiner_role, seat, in_group, revocation, sent,
                 )
             continue
         if roles[index] == "owner" and roles[target] == "owner" and not demoting[index]:
@@ -133,7 +144,7 @@ def successors(state: State, *, mutate: bool = False) -> Iterable[tuple[str, Sta
                 new_demoting = list(demoting)
                 new_demoting[index] = True
                 yield f"mutation: {actor} reads owner count without the room-row lock", (
-                    invite, redemption, uses, roles, tuple(new_demoting), joiner_role, seat, in_group,
+                    invite, redemption, uses, roles, tuple(new_demoting), joiner_role, seat, in_group, revocation, sent,
                 )
         if demoting[index] and roles[target] == "owner":
             new_roles = list(roles)
@@ -141,12 +152,12 @@ def successors(state: State, *, mutate: bool = False) -> Iterable[tuple[str, Sta
             new_demoting = list(demoting)
             new_demoting[index] = False
             yield f"mutation: {actor} commits the demotion using its earlier snapshot", (
-                invite, redemption, uses, tuple(new_roles), tuple(new_demoting), joiner_role, seat, in_group,
+                invite, redemption, uses, tuple(new_roles), tuple(new_demoting), joiner_role, seat, in_group, revocation, sent,
             )
 
 
 def pending_is_not_membership(state: State) -> bool:
-    _invite, redemption, _uses, _roles, _demoting, joiner_role, seat, _in_group = state
+    _invite, redemption, _uses, _roles, _demoting, joiner_role, seat, _in_group, _revocation, _sent = state
     if redemption in ("pending", "denied", "revoked"):
         return joiner_role == "none" and seat == "none"
     return True
@@ -156,39 +167,51 @@ def owner_survival(state: State) -> bool:
     return owner_count(state) >= 1
 
 
-def no_orphan_group_secret_access(state: State) -> bool:
-    _invite, _redemption, _uses, _roles, _demoting, joiner_role, _seat, in_group = state
-    return not (joiner_role == "none" and in_group)
+def revoked_completion_excludes_old_group_member(state: State) -> bool:
+    _invite, _redemption, _uses, _roles, _demoting, joiner_role, _seat, in_group, revocation, _sent = state
+    return not (revocation == "revoked" and joiner_role == "none" and in_group)
+
+
+def revoking_generation_blocks_new_sends(state: State) -> bool:
+    _invite, _redemption, _uses, _roles, _demoting, _joiner_role, _seat, _in_group, revocation, sent = state
+    return not (revocation == "revoking" and sent)
 
 
 def fmt(state: State) -> str:
-    invite, redemption, uses, roles, demoting, joiner_role, seat, in_group = state
+    invite, redemption, uses, roles, demoting, joiner_role, seat, in_group, revocation, sent = state
     return (
         f"invite={invite}, redemption={redemption}, uses={uses}, owners={roles[0]}/{roles[1]}, "
-        f"demotionSnapshots={demoting[0]}/{demoting[1]}, joiner={joiner_role}, seat={seat}, inXmtpGroup={in_group}"
+        f"demotionSnapshots={demoting[0]}/{demoting[1]}, joiner={joiner_role}, seat={seat}, "
+        f"inXmtpGroup={in_group}, revocation={revocation}, sentSinceRevocation={sent}"
     )
 
 
 def run_checks(*, mutate: bool = False):
+    expectation = "counterexample" if mutate else "proved"
     specs = [
         (
             "pending/denied/revoked requester never holds Hub membership or a seat",
             pending_is_not_membership,
-            "counterexample" if mutate else "proved",
+            expectation,
         ),
         (
             "at least one room owner always remains",
             owner_survival,
-            "counterexample" if mutate else "proved",
+            expectation,
         ),
         (
-            "a removed member is never left inside the encrypted group",
-            no_orphan_group_secret_access,
-            "counterexample",
+            "revoked completion never coexists with the old XMTP group member",
+            revoked_completion_excludes_old_group_member,
+            expectation,
+        ),
+        (
+            "a revoking generation never carries a new plaintext send",
+            revoking_generation_blocks_new_sends,
+            expectation,
         ),
     ]
     out = []
-    for name, predicate, expectation in specs:
+    for name, predicate, expected in specs:
         result = bfs_check(
             model="room-membership-invite-approval",
             invariant=name,
@@ -196,5 +219,5 @@ def run_checks(*, mutate: bool = False):
             successors=lambda s: successors(s, mutate=mutate),
             holds=predicate,
         )
-        out.append((result, fmt, expectation))
+        out.append((result, fmt, expected))
     return out

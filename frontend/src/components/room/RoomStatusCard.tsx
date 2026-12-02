@@ -11,7 +11,45 @@ const labels = {
   notInGroup: ["这台设备还看不到房间里的加密聊天", "请向房主索取邀请链接，或把这台设备的入场地址发给房主。"],
 };
 
-export function RoomStatusCard({ view, address, roomId, accepted, binding, canBind, isOwner, hasOtherMembers, onUnlock, onBind, onReconnect, onRetryInvite, onInvite, starters, onStarter }: {
+
+export interface InviteRelayProgress {
+  approvalPassed: boolean;
+  deviceKeyRegistered: boolean;
+  groupConfirmed: boolean;
+  checking: boolean;
+  lastError?: string | null;
+  onCheckNow?: () => void;
+}
+
+function RelaySteps({ relay }: { relay: InviteRelayProgress }) {
+  const steps = [
+    { label: "审批通过", done: relay.approvalPassed },
+    { label: "设备钥匙已登记", done: relay.deviceKeyRegistered },
+    { label: "等待加密群确认", done: relay.groupConfirmed },
+  ];
+  return <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
+    <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
+      {steps.map((step, index) => {
+        const current = !step.done && steps.slice(0, index).every((item) => item.done);
+        return <li key={step.label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: step.done ? "var(--ok)" : current ? "var(--text-1)" : "var(--text-2)" }}>
+          <span aria-hidden="true" style={{
+            width: 20, height: 20, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center",
+            border: `1px solid ${step.done ? "var(--ok-border)" : current ? "var(--warn-border)" : "var(--border-1)"}`,
+            background: step.done ? "var(--ok-bg)" : current ? "var(--warn-bg)" : "var(--bg-canvas)",
+            fontSize: 11, flex: "0 0 auto",
+          }}>{step.done ? "✓" : index + 1}</span>
+          <span>{step.label}{current && relay.checking ? "：正在检查" : current ? "：等待中" : step.done ? "：已完成" : ""}</span>
+        </li>;
+      })}
+    </ol>
+    {relay.lastError && <p role="alert" style={{ margin: 0, fontSize: 12, color: "var(--warn)" }}>上次检查没有成功：{relay.lastError}</p>}
+    {relay.onCheckNow && <div className="wb-actions">
+      <Button size="sm" variant="secondary" loading={relay.checking} onClick={relay.onCheckNow} style={{ minHeight: 44 }}>立即检查</Button>
+    </div>}
+  </div>;
+}
+
+export function RoomStatusCard({ view, address, roomId, accepted, binding, canBind, isOwner, hasOtherMembers, onUnlock, onBind, onReconnect, onRetryInvite, onInvite, starters, onStarter, inviteRelay }: {
   view: RoomStatusView;
   address: string;
   roomId: string;
@@ -27,6 +65,7 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
   onInvite: () => void;
   starters: string[];
   onStarter?: (text: string) => void;
+  inviteRelay?: InviteRelayProgress;
 }) {
   const addressDetails = address ? <details><summary>我的入场地址（技术信息）</summary><code>{address}</code> <CopyButton text={address} label="复制我的加密地址" /></details> : null;
 
@@ -65,6 +104,7 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
         <LockKeyhole size={24} />
         <strong>{labels[view.kind][0]}</strong>
         <p>{labels[view.kind][1]}</p>
+        {inviteRelay && <RelaySteps relay={inviteRelay} />}
         {addressDetails}
       </section>;
     case "notInGroup":

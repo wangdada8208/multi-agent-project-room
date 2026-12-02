@@ -35,7 +35,7 @@ from app.permissions.service import PermissionDenied, ensure_room_role, require_
 from app.core.security import create_access_token
 from app.core.timestamps import as_utc
 from app.helper import work_state as work_state_store
-from app.helper.models import AgentSeat, HelperCode, HelperDevice
+from app.helper.models import AgentSeat, HelperCode, HelperDevice, RevocationIntent
 from app.helper.schemas import (
     AgentSeatStatus,
     CreateSeatRequest,
@@ -189,11 +189,11 @@ async def _get_or_create_agent_user(db: AsyncSession, owner_id: str, agent_key: 
         password_hash=None,
         last_seen_at=_now(),
     )
-    db.add(agent)
     try:
-        await db.flush()
+        async with db.begin_nested():
+            db.add(agent)
+            await db.flush()
     except IntegrityError:
-        await db.rollback()
         existing = (await db.execute(select(User).where(User.username == username))).scalar_one_or_none()
         if existing is None or existing.user_type != "agent" or existing.owner_user_id != owner_id:
             raise HTTPException(409, "Agent identity conflict") from None
@@ -216,8 +216,119 @@ async def _release_membership(db: AsyncSession, agent_user_id: str, room_id: str
         RoomPermission.room_id == room_id, RoomPermission.user_id == agent_user_id))
 
 
-async def _retire_seat(db: AsyncSession, seat: AgentSeat) -> None:
-    """Mark one seat removed and release its room membership if it was the last live one."""
+async def _active_revocation(db: AsyncSession, target_key: str) -> RevocationIntent | None:
+    return (await db.execute(select(RevocationIntent).where(
+        RevocationIntent.target_key == target_key,
+        RevocationIntent.status == "revoking",
+    ).order_by(RevocationIntent.generation.desc()).limit(1))).scalar_one_or_none()
+
+
+async def ensure_revocation_intent(
+    db: AsyncSession,
+    *,
+    room_id: str,
+    target_type: str,
+    target_key: str,
+    target_user_id: str | None,
+    target_seat_id: str | None,
+    target_xmtp_address: str | None,
+    requested_by: str | None,
+    reason: str,
+) -> RevocationIntent | None:
+    """Create or reuse the durable ``revoking`` intent for one encrypted-room target.
+
+    Plain Hub rooms have no second XMTP membership domain, so they return None.
+    Reusing an active target intent makes owner retries idempotent; a new intent
+    gets the next generation only after the previous generation was confirmed.
+    """
+    room = await db.get(Room, room_id)
+    if room is None or room.transport != "xmtp":
+        return None
+    existing = await _active_revocation(db, target_key)
+    if existing is not None:
+        return existing
+    generation = int((await db.scalar(select(func.max(RevocationIntent.generation)).where(
+        RevocationIntent.target_key == target_key))) or 0) + 1
+    row = RevocationIntent(
+        room_id=room_id,
+        target_type=target_type,
+        target_key=target_key,
+        target_user_id=target_user_id,
+        target_seat_id=target_seat_id,
+        target_xmtp_address=(target_xmtp_address or "").strip() or None,
+        xmtp_group_id=room.xmtp_group_id,
+        generation=generation,
+        status="revoking",
+        reason=reason,
+        requested_by=requested_by,
+    )
+    try:
+        async with db.begin_nested():
+            db.add(row)
+            await db.flush()
+    except IntegrityError:
+        existing = await _active_revocation(db, target_key)
+        if existing is not None:
+            return existing
+        raise HTTPException(409, "Revocation intent conflict") from None
+    return row
+
+
+async def ensure_seat_revocation(
+    db: AsyncSession,
+    seat: AgentSeat,
+    *,
+    requested_by: str | None,
+    reason: str,
+) -> RevocationIntent | None:
+    return await ensure_revocation_intent(
+        db,
+        room_id=seat.room_id,
+        target_type="seat",
+        target_key=f"seat:{seat.id}",
+        target_user_id=seat.agent_user_id,
+        target_seat_id=seat.id,
+        target_xmtp_address=seat.xmtp_address,
+        requested_by=requested_by,
+        reason=reason,
+    )
+
+
+async def ensure_member_revocation(
+    db: AsyncSession,
+    *,
+    room_id: str,
+    user_id: str,
+    xmtp_address: str | None,
+    requested_by: str | None,
+    reason: str,
+) -> RevocationIntent | None:
+    return await ensure_revocation_intent(
+        db,
+        room_id=room_id,
+        target_type="member",
+        target_key=f"member:{room_id}:{user_id}",
+        target_user_id=user_id,
+        target_seat_id=None,
+        target_xmtp_address=xmtp_address,
+        requested_by=requested_by,
+        reason=reason,
+    )
+
+
+async def active_revocation_for_seat(db: AsyncSession, seat: AgentSeat) -> RevocationIntent | None:
+    return await _active_revocation(db, f"seat:{seat.id}")
+
+
+async def _retire_seat(
+    db: AsyncSession,
+    seat: AgentSeat,
+    *,
+    requested_by: str | None = None,
+    reason: str = "seat_removed",
+) -> None:
+    """Terminate Hub authorization now and persist the XMTP removal debt."""
+    await ensure_seat_revocation(db, seat, requested_by=requested_by, reason=reason)
     if seat.removed_at is not None:
         return
     now = _now()
@@ -225,6 +336,18 @@ async def _retire_seat(db: AsyncSession, seat: AgentSeat) -> None:
     seat.group_status = "removed"
     await db.flush()
     await _release_membership(db, seat.agent_user_id, seat.room_id)
+
+
+
+async def retire_seat_with_revocation(
+    db: AsyncSession,
+    seat: AgentSeat,
+    *,
+    requested_by: str | None,
+    reason: str,
+) -> None:
+    """Public cross-API form of seat retirement used by room membership removal."""
+    await _retire_seat(db, seat, requested_by=requested_by, reason=reason)
 
 
 def _seat_view(seat: AgentSeat, owner_user_id: str, agent_display_name: str) -> SeatView:
@@ -319,11 +442,7 @@ async def revoke_helper(db: AsyncSession, owner: User, helper_id: str) -> None:
     live = (await db.execute(select(AgentSeat).where(
         AgentSeat.helper_id == helper.id, AgentSeat.removed_at.is_(None)))).scalars().all()
     for seat in live:
-        seat.removed_at = now
-        seat.group_status = "removed"
-    await db.flush()
-    for seat in live:
-        await _release_membership(db, seat.agent_user_id, seat.room_id)
+        await _retire_seat(db, seat, requested_by=owner.id, reason="helper_revoked")
     await db.commit()
 
 
@@ -588,7 +707,7 @@ async def remove_seat_by_human(db: AsyncSession, user: User, room_id: str, seat_
         raise HTTPException(404, "Seat not found")
     if not await _can_manage_seat(db, seat, user):
         raise HTTPException(403, "Requires seat owner or room owner")
-    await _retire_seat(db, seat)
+    await _retire_seat(db, seat, requested_by=user.id, reason="seat_removed")
     await db.commit()
 
 
@@ -713,26 +832,22 @@ async def list_helper_rooms(db: AsyncSession, helper: HelperDevice) -> list[HubR
 
 
 async def create_seat(db: AsyncSession, helper: HelperDevice, req: CreateSeatRequest) -> SeatGrant:
+    """Create or replay a seat as one database transaction.
+
+    Ticket validation/consumption, owner authorization, agent membership and the
+    seat row now commit together.  A response lost after commit is replayed from
+    the durable seat row; a different address for the same consumed ticket still
+    receives 409.
     """
-    1. via=ticket: consume a kind='join' code bound to this helper; room_id/agent_key come from the code.
-       via=local: room_id from the body; owner role checked.
-    2. Get or create the owner's agent User for agent_key.
-    3. Ensure RoomPermission(role='member', invited_by=owner).
-    4. Upsert AgentSeat (helper_id, agent_key, room_id): new xmtp_address, group_status='pending', removed_at=None.
-    5. allowed_senders = [owner_xmtp_address] when via=ticket, else []. Other room members are
-       accepted by the member process through XMTP_ALLOW_GROUP_MEMBERS (see plan, decision D3).
-    6. agent_token = create_access_token(agent_user_id, "agent").
-    """
-    # Snapshot helper fields: the IntegrityError recovery below rolls the session
-    # back, which expires every ORM row loaded so far.
     helper_id = helper.id
     helper_owner_id = helper.owner_user_id
+    presented = None
+    code_id = None
     if isinstance(req, CreateSeatViaTicket):
         presented = req.ticket.get_secret_value()
         code_row = await _find_code(db, presented, JOIN_TICKET_PREFIX, "join")
         if code_row is None or code_row.helper_id != helper_id:
             _reject_join()
-        # Snapshot the code's fields before any rollback can expire the ORM row.
         code_id = code_row.id
         room_id = code_row.room_id
         agent_key = code_row.agent_key
@@ -740,8 +855,15 @@ async def create_seat(db: AsyncSession, helper: HelperDevice, req: CreateSeatReq
         owner_xmtp = code_row.owner_xmtp_address
         if agent_key != req.agent_key:
             _reject_join()
+        # PostgreSQL serializes concurrent uses of the same bearer ticket before
+        # the conditional consume below.  SQLite ignores the absence of a row lock
+        # and relies on the same conditional UPDATE plus the seat uniqueness test.
+        if db.get_bind().dialect.name == "postgresql":
+            await db.execute(select(HelperCode.id).where(HelperCode.id == code_row.id).with_for_update())
+            code_row = await db.get(HelperCode, code_row.id, populate_existing=True)
+            if code_row is None or not hmac.compare_digest(_digest(presented, code_row.code_salt), code_row.code_hash):
+                _reject_join()
     else:
-        code_id = None
         room_id = req.room_id
         agent_key = req.agent_key
         owner_id = helper_owner_id
@@ -759,10 +881,6 @@ async def create_seat(db: AsyncSession, helper: HelperDevice, req: CreateSeatReq
     if owner_perm is None or owner_perm.role not in ("owner", "member"):
         raise HTTPException(403, "Requires owner or member role")
 
-    agent = await _get_or_create_agent_user(db, owner_id, agent_key, req.display_name)
-    agent_user_id = agent.id
-    agent_username = agent.username
-
     if code_id is not None:
         now = _now()
         consumed = await db.execute(update(HelperCode).where(
@@ -772,58 +890,81 @@ async def create_seat(db: AsyncSession, helper: HelperDevice, req: CreateSeatReq
             HelperCode.expires_at > now,
         ).values(consumed_at=now).execution_options(synchronize_session=False))
         if consumed.rowcount != 1:
-            await db.rollback()
+            replay = (await db.execute(select(AgentSeat).where(
+                AgentSeat.helper_id == helper_id,
+                AgentSeat.agent_key == agent_key,
+                AgentSeat.room_id == room_id,
+            ))).scalar_one_or_none()
+            if (
+                replay is not None
+                and replay.xmtp_address == req.xmtp_address
+                and replay.kind == req.kind
+                and replay.removed_at is None
+            ):
+                replay_agent = await db.get(User, replay.agent_user_id)
+                if replay_agent is not None:
+                    return SeatGrant(
+                        seat_id=replay.id,
+                        room_id=room_id,
+                        room_name=room_name,
+                        agent_user_id=replay_agent.id,
+                        agent_username=replay_agent.username,
+                        agent_token=create_access_token(replay_agent.id, "agent"),
+                        xmtp_group_id=room_group_id,
+                        allowed_senders=[owner_xmtp] if owner_xmtp else [],
+                    )
             _reject_join()
-        await db.commit()
+
+    agent = await _get_or_create_agent_user(db, owner_id, agent_key, req.display_name)
+    agent_user_id = agent.id
+    agent_username = agent.username
 
     if (await _room_permission(db, room_id, agent_user_id)) is None:
-        db.add(RoomPermission(room_id=room_id, user_id=agent_user_id,
-                              role="member", invited_by=owner_id))
+        permission = RoomPermission(room_id=room_id, user_id=agent_user_id,
+                                    role="member", invited_by=owner_id)
+        try:
+            async with db.begin_nested():
+                db.add(permission)
+                await db.flush()
+        except IntegrityError:
+            pass
 
     now = _now()
     seat = (await db.execute(select(AgentSeat).where(
         AgentSeat.helper_id == helper_id,
         AgentSeat.agent_key == agent_key,
         AgentSeat.room_id == room_id))).scalar_one_or_none()
+    if seat is not None and seat.removed_at is not None:
+        pending_revocation = await active_revocation_for_seat(db, seat)
+        if pending_revocation is not None:
+            raise HTTPException(409, "Seat revocation pending encrypted-group confirmation")
     if seat is None:
         seat = AgentSeat(helper_id=helper_id, agent_user_id=agent_user_id, room_id=room_id,
                          agent_key=agent_key, kind=req.kind, xmtp_address=req.xmtp_address,
                          group_status="pending", created_at=now)
-        db.add(seat)
-    else:
-        seat.agent_user_id = agent_user_id
-        seat.kind = req.kind
-        seat.xmtp_address = req.xmtp_address
-        seat.group_status = "pending"
-        seat.group_added_at = None
-        seat.removed_at = None
-    try:
-        await db.commit()
-    except IntegrityError:
-        # A concurrent request created the same (helper, agent_key, room) seat
-        # first; fold this request's data into the winner's row. The rollback
-        # also dropped our uncommitted agent User row, so the winning account
-        # is re-read rather than trusting the dead id.
-        await db.rollback()
-        agent = await _get_or_create_agent_user(db, owner_id, agent_key, req.display_name)
-        agent_user_id = agent.id
-        agent_username = agent.username
-        seat = (await db.execute(select(AgentSeat).where(
-            AgentSeat.helper_id == helper_id,
-            AgentSeat.agent_key == agent_key,
-            AgentSeat.room_id == room_id))).scalar_one_or_none()
-        if seat is None:
-            raise HTTPException(503, "Seat storage temporarily unavailable") from None
-        seat.agent_user_id = agent_user_id
-        seat.kind = req.kind
-        seat.xmtp_address = req.xmtp_address
-        seat.group_status = "pending"
-        seat.group_added_at = None
-        seat.removed_at = None
-        if (await _room_permission(db, room_id, agent_user_id)) is None:
-            db.add(RoomPermission(room_id=room_id, user_id=agent_user_id,
-                                  role="member", invited_by=owner_id))
-        await db.commit()
+        try:
+            async with db.begin_nested():
+                db.add(seat)
+                await db.flush()
+        except IntegrityError:
+            seat = (await db.execute(select(AgentSeat).where(
+                AgentSeat.helper_id == helper_id,
+                AgentSeat.agent_key == agent_key,
+                AgentSeat.room_id == room_id))).scalar_one_or_none()
+            if seat is None:
+                raise HTTPException(503, "Seat storage temporarily unavailable") from None
+    if seat.removed_at is not None:
+        pending_revocation = await active_revocation_for_seat(db, seat)
+        if pending_revocation is not None:
+            raise HTTPException(409, "Seat revocation pending encrypted-group confirmation")
+    seat.agent_user_id = agent_user_id
+    seat.kind = req.kind
+    seat.xmtp_address = req.xmtp_address
+    seat.group_status = "pending"
+    seat.group_added_at = None
+    seat.removed_at = None
+    await db.commit()
+
     return SeatGrant(
         seat_id=seat.id, room_id=room_id, room_name=room_name,
         agent_user_id=agent_user_id, agent_username=agent_username,
@@ -857,7 +998,7 @@ async def delete_seat_by_helper(db: AsyncSession, helper: HelperDevice, seat_id:
     seat = await db.get(AgentSeat, seat_id)
     if seat is None or seat.helper_id != helper.id:
         raise HTTPException(404, "Seat not found")
-    await _retire_seat(db, seat)
+    await _retire_seat(db, seat, requested_by=helper.owner_user_id, reason="helper_left")
     await db.commit()
 
 

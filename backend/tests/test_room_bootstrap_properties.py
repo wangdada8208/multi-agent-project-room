@@ -82,6 +82,14 @@ def fake_work_state_backend(monkeypatch):
     work_state.reset_work_state_circuit_for_tests()
 
 
+
+
+def _bootstrap_task_projection(endpoint_task: dict, *, encrypted: bool) -> dict:
+    """The bootstrap aggregate deliberately strips plaintext task bodies for XMTP rooms."""
+    if not encrypted:
+        return endpoint_task
+    return {**endpoint_task, "query": "", "result": None}
+
 def _headers(user: User) -> dict[str, str]:
     return {"Authorization": "Bearer " + create_access_token(user.id, user.user_type)}
 
@@ -311,7 +319,13 @@ async def test_bootstrap_equals_individual_room_endpoints_for_every_role(
 
     tasks_response = await client.get(f"/api/v1/rooms/{room_id}/tasks", headers=headers)
     assert tasks_response.status_code == 200, tasks_response.text
-    assert payload["tasks"] == tasks_response.json()["tasks"]
+    expected_tasks = [
+        _bootstrap_task_projection(task, encrypted=True)
+        for task in tasks_response.json()["tasks"]
+    ]
+    assert payload["tasks"] == expected_tasks
+    if tasks_response.json()["tasks"]:
+        assert all(task["query"] == "" and task["result"] is None for task in payload["tasks"])
 
 
 @pytest.mark.asyncio
@@ -357,7 +371,10 @@ async def test_bootstrap_lists_break_timestamp_ties_by_id(client, db):
         endpoint = await client.get(f"{prefix}/{path}", headers=headers)
         assert endpoint.status_code == 200, endpoint.text
         assert [item[id_key] for item in payload[field]] == ids, field
-        assert payload[field] == endpoint.json()[response_key]
+        expected = endpoint.json()[response_key]
+        if field == "tasks":
+            expected = [_bootstrap_task_projection(task, encrypted=True) for task in expected]
+        assert payload[field] == expected
 
 
 @pytest.mark.asyncio
