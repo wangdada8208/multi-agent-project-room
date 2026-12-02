@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import fc from "fast-check";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HOME_SUMMARY_QUERY_KEY } from "../../hooks/useWorkspaceAttention";
 import { fetchRooms, getHomeSummary, type HomeRoomSummary, type HomeSummaryResponse } from "../../lib/api";
 import { listRoomRedemptions } from "../../lib/localHelper";
 import { setThemePreference } from "../../lib/theme";
@@ -190,6 +192,67 @@ describe("AppShell approvals navigation", () => {
     return host.querySelector('[data-testid="location"]')?.textContent ?? "";
   }
 
+  it.each([
+    ["MacIntel", "⌘K", "Meta+K"],
+    ["Win32", "Ctrl K", "Control+K"],
+  ])("opens the command palette from the quick jump button on %s", async (platform, keycap, shortcut) => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
+    await renderShell();
+
+    const trigger = host.querySelector<HTMLButtonElement>(".app-rail__quick-jump");
+    if (!trigger) throw new Error("missing quick jump button");
+    expect(trigger.textContent).toContain("快速跳转");
+    expect(trigger.querySelector("kbd")?.textContent).toBe(keycap);
+    expect(trigger.getAttribute("aria-keyshortcuts")).toBe(shortcut);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    trigger.focus();
+    await act(async () => trigger.click());
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="combobox"][aria-label="搜索房间或命令"]')).toBe(document.activeElement);
+    });
+
+    press("Escape");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("keeps rail and command palette room labels in the same four-state vocabulary", async () => {
+    await renderShell();
+    press("k", { ctrlKey: true });
+    const labels = ["等你拍板", "等你验收", "干活中", "空闲"];
+
+    await fc.assert(fc.asyncProperty(
+      fc.integer({ min: 1, max: 3 }),
+      fc.array(fc.constantFrom("idle", "working", "blocked", "needs_review"), { maxLength: 5 }),
+      async (pendingCount, generatedStates) => {
+        const payload = homeSummaryPayload(pendingCount);
+        addSummaryRoom(payload, "room-generated", "组合房间", generatedStates.map((workState, index) => ({
+          seatId: `seat-${index}`,
+          workState,
+          updatedAt: null,
+        })));
+        addSummaryRoom(payload, "room-review", "验收房间", [{ seatId: "review", workState: "needs_review", updatedAt: null }]);
+        addSummaryRoom(payload, "room-working", "施工房间", [{ seatId: "working", workState: "working", updatedAt: null }]);
+        addSummaryRoom(payload, "room-idle", "安静房间");
+
+        await act(async () => { queryClient.setQueryData(HOME_SUMMARY_QUERY_KEY, payload); });
+        const rail = new Map([...host.querySelectorAll(".app-rail__rooms > a")].map((row) => [
+          row.querySelector("strong")?.textContent,
+          row.querySelector(".app-rail__status-pill")?.textContent,
+        ]));
+        const palette = new Map([...document.querySelectorAll(".command-palette__item--room")].map((row) => [
+          row.querySelector("strong")?.textContent,
+          row.querySelector(".command-palette__status")?.textContent,
+        ]));
+        expect(rail.size).toBe(5);
+        expect(rail).toEqual(palette);
+        expect(new Set(rail.values())).toEqual(new Set(labels));
+      },
+    ), { numRuns: 80 });
+  });
+
   it("marks the scrolling shell content as the glass substrate and keeps navigation accessible", async () => {
     await renderShell();
 
@@ -345,13 +408,23 @@ describe("AppShell approvals navigation", () => {
     expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
   });
 
-  it("keeps idle rail rows completely clean", async () => {
+  it("keeps large approval counts compact in the mobile tab and exposes the full count", async () => {
+    vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(120));
+    await renderShell();
+
+    const tab = host.querySelector('.app-mobile-tabs a[href="/approvals"]');
+    expect(tab?.getAttribute("aria-label")).toBe("待审批，120 条");
+    expect(tab?.querySelector(".app-nav-badge")?.textContent).toBe("99+");
+    expect(tab?.querySelector(".app-nav-badge")?.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it("labels idle rail rows 空闲", async () => {
     vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(0, [
       { seatId: "seat-1", workState: "idle", updatedAt: null },
     ]));
     await renderShell();
 
-    expect(host.querySelector(".app-rail__status-pill")).toBeNull();
+    expect(host.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲");
     expect(host.querySelector(".app-rail__pending-dot")).toBeNull();
   });
 
@@ -362,8 +435,7 @@ describe("AppShell approvals navigation", () => {
     await renderShell();
 
     const pill = host.querySelector(".app-rail__status-pill");
-    expect(pill?.textContent).toBe("卡住了");
-    expect(pill?.className).toContain("app-rail__status-pill--blocked");
+    expect(pill?.textContent).toBe("等你拍板");
     expect(host.querySelector(".app-rail__pending-dot")).toBeNull();
   });
 
@@ -388,7 +460,7 @@ describe("AppShell approvals navigation", () => {
     const railRoomLinks = [...host.querySelectorAll(".app-rail__rooms > a")];
     expect(railRoomLinks[0]?.textContent).toContain("产品讨论");
     expect(railRoomLinks[1]?.textContent).toContain("安静房间");
-    expect(railRoomLinks[1]?.querySelector(".app-rail__status-pill")).toBeNull();
+    expect(railRoomLinks[1]?.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲");
   });
 
   it.each(["/agents", "/rooms/room-1"])("uses home-summary metadata outside the approvals queue: %s", async (path) => {
