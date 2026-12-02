@@ -1,6 +1,6 @@
 import { Bot, Check, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, Search, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
 import { Glass, Menu } from "glisse";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { roomTemplateKey } from "../../lib/roomTemplate";
 import { roomAttentionRank } from "../../lib/domain/attentionQueue";
@@ -54,12 +54,22 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
   }
   const theme = useThemePreference();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const paletteTrigger = useRef<{ button: HTMLButtonElement; locationKey: string } | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const createRoomOpen = useWorkspaceUiStore((state) => state.createRoomOpen);
   const openCreateRoom = useWorkspaceUiStore((state) => state.openCreateRoom);
   const closeCreateRoom = useWorkspaceUiStore((state) => state.closeCreateRoom);
   const name = user?.display_name || user?.username || "我的账号";
   const usesCommandKey = /^(Mac|iPhone|iPad|iPod)/i.test(navigator.platform);
+
+  useEffect(() => {
+    if (paletteOpen || !paletteTrigger.current) return;
+    const { button, locationKey } = paletteTrigger.current;
+    paletteTrigger.current = null;
+    if (location.key === locationKey && !shortcutsOpen && !createRoomOpen) {
+      button.focus({ preventScroll: true });
+    }
+  }, [paletteOpen, location.key, shortcutsOpen, createRoomOpen]);
 
   const roomsWithAttention = rooms.map((room, index) => {
     const attention = workspaceAttention.byRoomId.get(room.id);
@@ -199,7 +209,10 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
             aria-haspopup="dialog"
             aria-expanded={paletteOpen}
             aria-keyshortcuts={usesCommandKey ? "Meta+K" : "Control+K"}
-            onClick={() => setPaletteOpen(true)}
+            onClick={(event) => {
+              paletteTrigger.current = { button: event.currentTarget, locationKey: location.key };
+              setPaletteOpen(true);
+            }}
           >
             <Search size={16} aria-hidden="true" />
             <span>快速跳转</span>
