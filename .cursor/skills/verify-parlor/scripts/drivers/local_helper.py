@@ -153,26 +153,25 @@ helper_log = proof / "03-helper.log"
 try:
     activate_tab(owner_tab)
     wait_for_load()
-    wait(lambda: js("Boolean(document.querySelector('.wb-local-detail'))"), "manual assistant catalog", 25)
-    if not body_has("更多方式：手动配置与已连接助手管理"):
-        raise RuntimeError("collapsed manual catalog summary is missing")
-    if js("document.querySelector('.wb-local-detail')?.open === true"):
-        raise RuntimeError("manual assistant catalog should start collapsed on a first /agents visit")
-    if body_has("第 1 步：在电脑「终端」运行配对命令"):
-        raise RuntimeError("manual assistant catalog content is visible while collapsed")
+    wait(lambda: js("document.querySelectorAll('.wb-setup-steps > li').length===4"), "four-step assistant setup path", 25)
+    step_titles = js("[...document.querySelectorAll('.wb-setup-steps > li h3')].map(x=>x.textContent.trim())")
+    if step_titles != ["电脑在线", "已绑定此账号", "助手已入房", "收到首条真实回复"]:
+        raise RuntimeError("assistant setup steps changed unexpectedly: " + json.dumps(step_titles, ensure_ascii=False))
+    if not body_has("下载电脑助手") or not body_has("管理已配对电脑"):
+        raise RuntimeError("assistant setup download or paired-device management entry missing")
+    wait(lambda: js("Boolean(document.querySelector('#install-pair-section'))"), "advanced install details before pairing", 20)
+    if js("document.querySelector('#install-pair-section')?.open === true"):
+        raise RuntimeError("advanced install and pairing details should start closed")
+    if body_has("在电脑的终端粘贴配对命令"):
+        raise RuntimeError("advanced pairing command content is visible before its disclosure is opened")
     shot("03-agents-collapsed.png")
-    emit("agents-catalog-collapsed", "first /agents visit kept manual setup and connected-assistant management collapsed by default")
-    js("document.querySelector('.wb-local-detail summary').click()")
-    wait(lambda: js("document.querySelector('.wb-local-detail')?.open === true"), "manual assistant catalog expanded", 10)
-    wait(lambda: body_has("在电脑上运行的助手"), "manual assistant catalog visible after expansion", 10)
-    shot("03-agents-expanded.png")
-    emit("agents-catalog-expand", "one click expanded the manual assistant catalog")
+    emit("agents-setup-path", "first /agents visit showed the four-step verification path while keeping install commands inside closed advanced details")
 
     def open_pairing_demo():
-        wait(lambda: js("Boolean(document.querySelector('.wb-local-detail summary'))"), "manual assistant catalog summary", 20)
-        if not js("document.querySelector('.wb-local-detail')?.open === true"):
-            js("document.querySelector('.wb-local-detail summary').click()")
-        wait(lambda: js("document.querySelector('.wb-local-detail')?.open === true"), "manual assistant catalog open for demo", 10)
+        wait(lambda: js("Boolean(document.querySelector('#install-pair-section summary'))"), "advanced install details summary", 20)
+        if not js("document.querySelector('#install-pair-section')?.open === true"):
+            js("document.querySelector('#install-pair-section summary').click()")
+        wait(lambda: js("document.querySelector('#install-pair-section')?.open === true"), "advanced install details open for demo", 10)
         wait(lambda: js("Boolean(document.querySelector('.wb-pairing__demo'))"), "pairing demo details", 20)
         if not js("document.querySelector('.wb-pairing__demo')?.open === true"):
             js("document.querySelector('.wb-pairing__demo summary').click()")
@@ -317,7 +316,7 @@ return {
     # A retried verification iteration may find that the seat already exists; that is a valid continuation.
     wait(lambda: js(f"document.querySelector('select[aria-label=\\\"目标房间\\\"]')?.value === {json.dumps(room_id)}"), "target room selected", 25)
     join_available = "Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes('加入房间') && !b.disabled))"
-    wait(lambda: js(join_available) or body_has("已在当前房间"), "local join state", 35)
+    wait(lambda: js(join_available) or body_has("席位已建立") or body_has("已加入「"), "local join state", 35)
     if js(join_available):
         click_button("加入房间")
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
@@ -325,7 +324,7 @@ return {
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", password)
         click_exact_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入")
-    wait(lambda: body_has("助手已启动") or body_has("已在当前房间"), "seat join acknowledgement", 60)
+    wait(lambda: body_has("席位已建立") or body_has("等待完成加密加入") or body_has("打开房间并完成加密加入") or body_has("助手已启动") or body_has("已在当前房间"), "seat join acknowledgement", 60)
     emit("seat-join", "browser submitted a join ticket and the helper started a local seat")
     status, seats = helper_api("/api/seats")
     if status != 200 or not seats:
@@ -334,7 +333,7 @@ return {
     seat_id = seat["seatId"]
     (proof / "03-seat.json").write_text(json.dumps({k: seat.get(k) for k in ("seatId", "agentKey", "roomId", "roomName", "xmtpAddress", "status")}, ensure_ascii=False, indent=2) + "\n")
 
-    click_any("a", "进入房间")
+    click_any("a", "打开房间")
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room for seat sync")
     activate_tab(owner_tab)
     wait(lambda: js("Boolean(document.querySelector('button[aria-label=\\\"打开成员\\\"]'))"), "desktop members button", 20)

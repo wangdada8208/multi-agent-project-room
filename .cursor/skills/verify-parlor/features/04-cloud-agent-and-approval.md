@@ -11,7 +11,7 @@ An owner can issue a scoped cloud-assistant invitation, approve or reject the ru
 
 ## How to get to it (user POV)
 
-- Open **接入助手** at `/agents` and expand **更多方式：手动配置与已连接助手管理** on a clean first visit. Then expand **Grok Bot** or **Muse** under **手机和网页直接用的助手**. A room-specific deep link such as `/agents?room=<roomId>&agent=grok` intentionally opens the catalog because it selects that cloud assistant.
+- Open **接入助手** at `/agents` and select **Grok Bot** or **Muse** in the cloud-assistant section. A room-specific deep link such as `/agents?room=<roomId>&agent=grok` intentionally opens that cloud assistant panel.
 - The room **邀请** tab embeds **快速接入云端助手**; there is no visible room link literally named **接入 Agent**. Onboarding's next-step card may link to `/agents` as **去接入智能助手**.
 - Decide in the cloud card's **入房审批**, the inline room decision card, or the room **成员** panel. The desktop navigation **待审批** reaches the pending room. The old wide top approval banner must not duplicate the inline card.
 
@@ -23,7 +23,7 @@ Preconditions: a signed-in owner, an XMTP-bound room, Node 22.6+, and a disposab
 .cursor/skills/verify-parlor/scripts/drive-cloud.sh "$PARLOR_RUN"
 ```
 
-The driver generates the approval-required command in the browser, confirms the approval switch and 72-hour/one-use/room-scope facts, runs a local disposable bridge with a unique `--state-dir`, requires `等待房主审批` and no seat while pending, verifies the cross-room approvals decision center answers who is coming, what approval allows, and what rejection prevents; approves through the five-second undo state with **立即执行**, confirms `/home` refreshes its waiting count to zero, keeps the owner room visible/unlocked until the bridge reports `已进群`, verifies inbound mailbox capture, writes one synthetic outbox file and confirms it in the browser room, then rejects a fresh redemption through the inline **等你拍板** card without leaving the room URL and requires the bridge to fail closed with HTTP 409.
+The driver generates the approval-required command in the browser, opens **修改** to confirm the approval switch and 72-hour/one-use/room-scope facts, runs a local disposable bridge with a unique `--state-dir`, requires `等待房主审批` and no seat while pending, verifies the cross-room approvals decision center answers who is coming, what approval allows, and what rejection prevents; approves through the five-second undo state with **立即执行**, confirms `/home` refreshes its waiting count to zero, keeps the owner room visible/unlocked until the bridge reports `已进群`, verifies inbound mailbox capture, writes one synthetic outbox file and confirms it in the browser room, then rejects a fresh redemption through the inline **等你拍板** card without leaving the room URL and requires the bridge to fail closed with HTTP 409.
 
 The generated production command is a chained download/install command ending in `node --experimental-strip-types .../cli.ts bridge ...`; it is not literally a preinstalled `mapr bridge` command. Verification may use the checkout-matched CLI directly, but must preserve the invite URL, XMTP environment, and an isolated `--state-dir`.
 

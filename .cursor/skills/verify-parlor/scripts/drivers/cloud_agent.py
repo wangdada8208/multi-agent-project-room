@@ -126,9 +126,11 @@ try:
     activate_tab(owner_tab)
     wait_for_load()
     wait(lambda: body_has("接入 Grok Bot"), "cloud connect panel", 25)
+    click_button("修改")
     wait(lambda: body_has("只能进入所选房间"), "cloud invite facts", 25)
     if not body_has("入房需要我批准") or not body_has("72 小时内有效") or not body_has("仅可使用 1 次"):
         raise RuntimeError("plain-language cloud invite constraints missing: " + js("document.body.innerText.slice(0,1200)"))
+    click_button("收起")
     click_button("生成接入指令")
     wait(lambda: body_has("邀请已生成"), "cloud invite generated", 20)
     emit("invite", "browser generated approval-required cloud command with plain-language constraints")
