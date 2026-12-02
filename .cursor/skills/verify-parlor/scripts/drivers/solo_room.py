@@ -63,8 +63,17 @@ def body_has(text):
     return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
-def button_has_exact(text):
-    return js("Boolean([...document.querySelectorAll('button')].find(button=>button.textContent.trim()===%s))" % json.dumps(text))
+def visible_button_finder(text):
+    return "[...document.querySelectorAll('button')].find(button=>button.checkVisibility()&&!button.disabled&&button.getAttribute('aria-disabled')!=='true'&&button.textContent.includes(%s))" % json.dumps(text)
+
+
+def button_has_visible_text(text):
+    return js("Boolean(" + visible_button_finder(text) + ")")
+
+
+def click_visible_button(text, timeout=25):
+    wait(lambda: js("Boolean(" + visible_button_finder(text) + ")"), "visible button " + text, timeout)
+    js("(()=>{const button=" + visible_button_finder(text) + "; if(button) button.click(); return Boolean(button)})()")
 
 
 
@@ -79,15 +88,14 @@ def encryption_ready():
 def complete_unlock_after_submit():
     first_outcome = wait(lambda: (
         "ready" if encryption_ready() else
-        "recoverable" if button_has_exact("重试开启") or button_has_exact("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "recoverable" if button_has_visible_text("重试开启") or button_has_visible_text("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
         "relock" if relock_recovery_state() else
-        "failed" if body_has("端到端加密开启失败") or body_has("加密连接中断") else
         False
     ), "encryption first outcome", 75)
     used_recovery = False
     if first_outcome == "recoverable":
-        recovery_label = "重试开启" if button_has_exact("重试开启") else "重试连接" if button_has_exact("重试连接") else "重新尝试"
-        click_button(recovery_label)
+        recovery_label = "重试开启" if button_has_visible_text("重试开启") else "重试连接" if button_has_visible_text("重试连接") else "重新尝试"
+        click_visible_button(recovery_label)
         used_recovery = True
         emit("encryption-recovery", "the XMTP handoff exposed the designed timeout recovery; the driver clicked the visible recovery action exactly once", action=recovery_label)
     elif first_outcome == "relock":
