@@ -230,6 +230,7 @@ def unlock_current_user(name, pump_owner=False):
             # deadline appears first, exercise its plain-language recovery once.
             switch_tab(owner_tab)
             activate_tab(owner_tab)
+            unlock_owner_if_locked()
             time.sleep(1.5)
             switch_tab(target_id)
             activate_tab(target_id)
@@ -467,6 +468,9 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     emit("wave32a-focus-inspector", "the level-1 full-management member entry opened the level-2 four-tab focus inspector at panel=members")
 
     goto_url(web + "/rooms/" + room_id)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner lock or ready state after returning to collapsed room", 45)
+    unlock_owner_if_locked()
+    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready after returning to collapsed room", 75)
     wait(lambda: js("Boolean(document.querySelector('.wb-stream__inner .wb-decision-card'))"), "inline decision card after returning to collapsed room", 30)
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector-status-pill')) && !document.querySelector('.wb-inspector')"), "desktop inspector collapsed again", 20)
     write_work_state(helper_seat_id, "idle")

@@ -408,19 +408,19 @@ return {labels:rows.map(row=>row.label),rows,footer:menu?.querySelector('footer'
     wait(lambda: not js("Boolean(document.querySelector('.composer-command-menu'))"), "slash action menu closed after clearing", 10)
 
     js("document.querySelector('textarea[aria-label=\"输入消息\"]').focus()")
-    wait(lambda: js("document.activeElement===document.querySelector('textarea[aria-label=\"输入消息\"]')"), "composer focused for Shift+Tab", 10)
-    press_key("Tab", modifiers=8)
-    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder==='说清要助手做成什么样…'"), "Shift+Tab handoff mode", 10)
+    wait(lambda: js("document.activeElement===document.querySelector('textarea[aria-label=\"输入消息\"]')"), "composer focused for Alt+M", 10)
+    press_key("m", modifiers=1)
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder==='说清要助手做成什么样…'"), "Alt+M handoff mode", 10)
     handoff_state = js("""(()=>({
 pressed:[...document.querySelectorAll('.composer-intent button')].map(b=>({text:b.textContent.trim(),pressed:b.getAttribute('aria-pressed')})),
 sendLabel:document.querySelector('button.wb-send')?.getAttribute('aria-label')||'',
 live:document.querySelector('.composer-sr-only')?.textContent||''
 }))()""")
     if handoff_state["sendLabel"] != "交办" or "当前是交办方式" not in handoff_state["live"] or not any(row["text"] == "交办" and row["pressed"] == "true" for row in handoff_state["pressed"]):
-        raise RuntimeError("Shift+Tab did not enter handoff mode: " + json.dumps(handoff_state, ensure_ascii=False))
-    press_key("Tab", modifiers=8)
-    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder.includes('发消息')"), "Shift+Tab returned to chat mode", 10)
-    emit("composer-shift-tab-handoff", "Shift+Tab toggled the composer between 聊天 and 交办 and exposed the pressed state, live text, placeholder, and handoff send label")
+        raise RuntimeError("Alt+M did not enter handoff mode: " + json.dumps(handoff_state, ensure_ascii=False))
+    press_key("m", modifiers=1)
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder.includes('发消息')"), "Alt+M returned to chat mode", 10)
+    emit("composer-alt-m-handoff", "Alt+M toggled the composer between 聊天 and 交办 and exposed the pressed state, live text, placeholder, and handoff send label")
     shot("03-composer2-pills-actions.png")
 
     conn = helper_dir / "seats" / seat_id / "state" / "mcp.json"
