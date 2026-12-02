@@ -157,7 +157,7 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
         <ClipboardCheck size={16} strokeWidth={1.9} />
         <span className="wb-checklist-card__title-wrap">
           <strong>核对清单</strong>
-          <small>{summaryText(items)}</small>
+          <small>{summaryText(items)}{checklist.sharedAvailable ? " · 同房共见" : " · 仅本机"}</small>
         </span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
@@ -168,6 +168,21 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
     </div>
 
     {open && <div className="wb-checklist-card__body" id={bodyId}>
+      {(checklist.legacyCount > 0 || checklist.syncState === "failed") && (
+        <div className="wb-checklist-card__sync" role={checklist.syncState === "failed" ? "alert" : "note"}>
+          {checklist.legacyCount > 0 ? (
+            <>
+              <span>{checklist.legacyCount} 条旧待办只在这台设备上。</span>
+              <button type="button" className="wb-checklist-card__primary" disabled={checklist.syncState === "syncing"}
+                onClick={() => void checklist.syncLegacyItems()}>
+                {checklist.syncState === "syncing" ? "同步中…" : "同步到房间"}
+              </button>
+            </>
+          ) : <span>房间同步暂时没有成功。</span>}
+          {checklist.syncState === "failed" && <button type="button" className="wb-checklist-card__secondary" onClick={checklist.retrySync}>重试</button>}
+        </div>
+      )}
+
       {manualOpen && (
         <form className="wb-checklist-card__editor" onSubmit={(event) => { event.preventDefault(); saveManual(); }}>
           <input ref={manualInputRef} value={manualTitle} maxLength={96} aria-label="新待办内容"
@@ -202,7 +217,7 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
                     <StatusIcon status={item.status} />{roomChecklistStatusLabel[item.status]}
                   </span>
                   <strong>{item.title}</strong>
-                  <small>交给 {item.assigneeLabel}</small>
+                  <small>交给 {item.assigneeLabel}{item.origin === "local" ? " · 仅本机" : ""}</small>
                 </div>
                 <div className="wb-checklist-item__actions">
                   <button type="button" className="wb-checklist-item__action" aria-label={`${action}：${item.title}`}

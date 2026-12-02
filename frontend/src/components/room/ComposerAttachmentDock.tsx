@@ -141,13 +141,15 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
         type="button"
         ref={triggerRef}
         className="composer-attachment-dock__trigger"
-        aria-label="添加加密附件"
-        title="添加加密附件"
+        aria-label="添加加密附件。单个文件最大 240 KB；图片、PDF、文本和代码补丁可以直接预览，其他类型可以保存原文件。"
+        aria-describedby="composer-attachment-limit-note"
+        title="单个文件最大 240 KB；图片、PDF、文本和代码补丁可以直接预览"
         disabled={disabled || encrypting}
         onClick={() => inputRef.current?.click()}
       >
         <Paperclip size={17} strokeWidth={2} aria-hidden />
       </button>
+      <span id="composer-attachment-limit-note" className="composer-attachment-dock__note">≤240 KB · 图/PDF/文本可预览</span>
 
       {state.kind === "encrypting" && (
         <div className="composer-attachment-dock__card" role="status" aria-live="polite">

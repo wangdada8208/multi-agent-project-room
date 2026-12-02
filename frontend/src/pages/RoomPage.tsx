@@ -7,7 +7,7 @@ import { HelperLink } from "../components/HelperLink";
 import { toast } from "../components/ui/Toast";
 import { IconButton } from "../components/ui/IconButton";
 import { Composer } from "../components/room/Composer";
-import { MessageList } from "../components/room/MessageList";
+import { MessageList, MESSAGE_LIST_SCROLL_TO_EVENT } from "../components/room/MessageList";
 import { MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
 import { RoomHeader } from "../components/room/RoomHeader";
 import { inspectorTab, InspectorStatusPill, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
@@ -210,6 +210,7 @@ export function RoomPage() {
     roomId,
     identityAddress: checklistIdentity,
     keyMaterial: workspace.isEncrypted ? workspace.draftKeyMaterial : authToken,
+    xmtpGroupId: workspace.isEncrypted ? workspace.room?.xmtp_group_id : null,
   });
   const checklistLocked = workspace.isEncrypted && !workspace.draftKeyMaterial;
   useDocumentTitle(workspace.room?.name ? `${workspace.room.name} · Parlor` : "房间 · Parlor");
@@ -404,10 +405,12 @@ export function RoomPage() {
   function jumpToMessage(messageId: string) {
     if (!renderedMessages.some((message) => message.id === messageId)) return;
     const inner = document.querySelector<HTMLElement>(".wb-stream__inner");
-    if (!inner) return;
-    const target = [...inner.querySelectorAll<HTMLElement>("[data-message-id]")]
-      .find((element) => element.dataset.messageId === messageId);
-    if (!target) return;
+    const target = inner ? [...inner.querySelectorAll<HTMLElement>("[data-message-id]")]
+      .find((element) => element.dataset.messageId === messageId) : undefined;
+    if (!target) {
+      window.dispatchEvent(new CustomEvent(MESSAGE_LIST_SCROLL_TO_EVENT, { detail: { messageId } }));
+      return;
+    }
     document.querySelectorAll(".wb-search-hit").forEach((node) => node.classList.remove("wb-search-hit"));
     target.scrollIntoView({ behavior: "smooth", block: "center" });
     target.classList.add("wb-search-hit");

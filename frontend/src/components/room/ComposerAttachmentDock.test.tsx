@@ -63,6 +63,13 @@ afterEach(() => {
 });
 
 describe("ComposerAttachmentDock", () => {
+  it("discloses the 240 KB cap and preview types before the picker opens", () => {
+    renderDock();
+    expect(host.textContent).toContain("≤240 KB");
+    expect(host.textContent).toContain("图/PDF/文本可预览");
+    expect(host.querySelector("button")?.getAttribute("aria-label")).toContain("单个文件最大 240 KB");
+  });
+
   it("encrypts a chosen patch locally and reports only ciphertext plus the local key handle", async () => {
     const readyAttachments: PreparedEncryptedAttachment[] = [];
     const { input, onReady } = renderDock(vi.fn((attachment: PreparedEncryptedAttachment) => {
@@ -103,6 +110,19 @@ describe("ComposerAttachmentDock", () => {
     release();
     await flushUntil(() => true, "release");
     expect(onReady).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["240 KiB - 1", MAX_INLINE_ATTACHMENT_SOURCE_BYTES - 1, false],
+    ["240 KiB", MAX_INLINE_ATTACHMENT_SOURCE_BYTES, false],
+    ["240 KiB + 1", MAX_INLINE_ATTACHMENT_SOURCE_BYTES + 1, true],
+  ])("applies one boundary rule at %s", (_label, byteSize, rejected) => {
+    const { input, onReady } = renderDock();
+    const file = new File(["x"], "boundary.bin", { type: "application/octet-stream" });
+    Object.defineProperty(file, "size", { configurable: true, value: byteSize });
+    chooseFile(input, file);
+    expect(host.textContent?.includes("超过 240 KB 上限") ?? false).toBe(rejected);
+    if (rejected) expect(onReady).not.toHaveBeenCalled();
   });
 
   it("uses a plain inline size limit warning without starting encryption", () => {

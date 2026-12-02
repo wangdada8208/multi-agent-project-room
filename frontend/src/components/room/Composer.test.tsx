@@ -89,7 +89,7 @@ describe("Composer static markup", () => {
     );
     expect(html).toContain("<textarea");
     expect(html).toContain("type=\"file\"");
-    expect(html).toContain("aria-label=\"添加加密附件\"");
+    expect(html).toContain("aria-label=\"添加加密附件。单个文件最大 240 KB");
     expect(html).not.toContain("chat-input__send-error");
     expect(html).not.toContain("chat-input__reply-banner");
   });

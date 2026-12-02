@@ -1,13 +1,20 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import type { StreamItem } from "../../lib/domain/streamItems";
 import { Button } from "../ui/Button";
 import { MessageItem, StreamItemView, type StreamItemDecisionActions } from "./MessageItem";
+import { XMTP_LOAD_OLDER_MESSAGES_EVENT } from "../../hooks/room/useXmtpMessages";
 import "./MessageStream.css";
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 const BOTTOM_DISTANCE_PX = 240;
 const JUMP_FADE_MS = 180;
+const VIRTUALIZE_AFTER = 80;
+const ESTIMATED_ROW_HEIGHT = 96;
+const ROW_GAP_PX = 3;
+const OVERSCAN_PX = 640;
+const LOAD_OLDER_DISTANCE_PX = 260;
+export const MESSAGE_LIST_SCROLL_TO_EVENT = "parlor:message-list-scroll-to";
 
 function isContinuation(message: DisplayMessage, previous: DisplayMessage | undefined) {
   if (!previous || message.msg_type === "system" || previous.msg_type === "system") return false;
@@ -23,6 +30,99 @@ function messageStreamItems(messages: readonly DisplayMessage[]): StreamItem[] {
   return messages.map((message) => ({ type: "message", id: message.id, message }));
 }
 
+function lowerBound(values: readonly number[], target: number): number {
+  let low = 0;
+  let high = values.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (values[middle] < target) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+function setInstantScrollTop(element: HTMLDivElement, top: number): void {
+  const previous = element.style.scrollBehavior;
+  element.style.scrollBehavior = "auto";
+  element.scrollTop = top;
+  element.style.scrollBehavior = previous;
+}
+
+interface VirtualGeometry {
+  starts: number[];
+  ends: number[];
+  total: number;
+}
+
+function measureGeometry(items: readonly StreamItem[], measurements: ReadonlyMap<string, number>): VirtualGeometry {
+  const starts: number[] = [];
+  const ends: number[] = [];
+  let cursor = 0;
+  for (const item of items) {
+    starts.push(cursor);
+    cursor += measurements.get(item.id) ?? ESTIMATED_ROW_HEIGHT;
+    ends.push(cursor);
+  }
+  return { starts, ends, total: cursor };
+}
+
+function VirtualRow({ itemId, top, highlighted, onMeasure, children }: {
+  itemId: string;
+  top: number;
+  highlighted: boolean;
+  onMeasure: (itemId: string, height: number) => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const measure = useCallback(() => {
+    const element = ref.current;
+    if (!element) return;
+    const height = element.getBoundingClientRect().height;
+    if (height > 0) onMeasure(itemId, Math.ceil(height) + ROW_GAP_PX);
+  }, [itemId, onMeasure]);
+  useLayoutEffect(measure, [measure, children]);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [measure]);
+  return <div ref={ref} className={`wb-stream__virtual-row${highlighted ? " wb-search-hit" : ""}`}
+    data-virtual-item-id={itemId} style={{ top }}>{children}</div>;
+}
+
+function StaticMessageList({ messages, streamItems, notice, renderItem, decisionCount, jump, scrollToBottom, updateScrollState, refObject }: {
+  messages: DisplayMessage[];
+  streamItems: StreamItem[];
+  notice?: ReactNode;
+  renderItem: (item: StreamItem, index: number, allItems: readonly StreamItem[]) => ReactNode;
+  decisionCount: number;
+  jump: { away: boolean; unread: number; leaving: boolean };
+  scrollToBottom: () => void;
+  updateScrollState: (element: HTMLDivElement) => void;
+  refObject: React.RefObject<HTMLDivElement | null>;
+}) {
+  const jumpText = `${jump.unread > 0 ? `${jump.unread} 条新消息 ↓` : "回到最新消息 ↓"}${decisionCount > 0 ? ` · ${decisionCount} 件等你拍板` : ""}`;
+  return <div className="wb-stream-shell">
+    <div className="wb-stream" ref={refObject} role="log" aria-label="房间消息" data-glisse-backdrop=""
+      onScroll={({ currentTarget: el }) => updateScrollState(el)}>
+      <div className="wb-stream__inner" data-rendered-count={streamItems.length}>
+        {notice}
+        {streamItems.map((item, index) => renderItem(item, index, streamItems))}
+        {messages.length === 0 ? null : null}
+      </div>
+    </div>
+    {(jump.away || jump.leaving) && (
+      <Button variant="secondary" size="sm" className={`wb-stream-jump${jump.leaving ? " wb-stream-jump--leaving" : ""}`}
+        onClick={scrollToBottom}
+        aria-label={`${jumpText}，点按滚动到最新消息`} tabIndex={jump.leaving ? -1 : 0}>
+        <span className="wb-stream-jump__text">{jumpText}</span>
+      </Button>
+    )}
+  </div>;
+}
+
 export function MessageList({ messages, byId, notice, items, decisionActions, onAssistantStatusSelect, ...actions }: Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued"> & {
   messages: DisplayMessage[];
   byId: ReadonlyMap<string, DisplayMessage>;
@@ -32,9 +132,18 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
   onAssistantStatusSelect?: ComponentProps<typeof StreamItemView>["onAssistantStatusSelect"];
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
   const seenLastId = useRef<string | undefined>(undefined);
+  const previousFirstId = useRef<string | undefined>(undefined);
   const fadeTimer = useRef<number | undefined>(undefined);
+  const highlightTimer = useRef<number | undefined>(undefined);
+  const scrollFrame = useRef<number | undefined>(undefined);
+  const lastOlderRequest = useRef(0);
+  const measurements = useRef(new Map<string, number>());
+  const [measurementVersion, setMeasurementVersion] = useState(0);
+  const [viewport, setViewport] = useState({ top: 0, height: 760 });
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [jump, setJumpState] = useState({ away: false, unread: 0, leaving: false });
   const jumpRef = useRef(jump);
   const setJump = (update: typeof jump | ((current: typeof jump) => typeof jump)) => {
@@ -49,31 +158,54 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
       setJump((current) => current.leaving ? { away: false, unread: 0, leaving: false } : current);
     }, JUMP_FADE_MS);
   };
-  useEffect(() => () => window.clearTimeout(fadeTimer.current), []);
-  const lastId = messages.at(-1)?.id;
-  const streamItems = items ?? messageStreamItems(messages);
-  const streamSignature = streamItems.map((item) => item.id).join("\n");
+  useEffect(() => () => {
+    window.clearTimeout(fadeTimer.current);
+    window.clearTimeout(highlightTimer.current);
+    if (scrollFrame.current !== undefined) window.cancelAnimationFrame(scrollFrame.current);
+  }, []);
+  const lastId = streamItemsLastId(items, messages);
+  const fallbackStreamItems = useMemo(() => messageStreamItems(messages), [messages]);
+  const streamItems = items ?? fallbackStreamItems;
   const decisionCount = streamItems.reduce((count, item) => count + (item.type === "decision" ? 1 : 0), 0);
+  const virtualized = streamItems.length > VIRTUALIZE_AFTER;
+  const geometry = useMemo(() => measureGeometry(streamItems, measurements.current), [streamItems, measurementVersion]);
 
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const previousLastId = seenLastId.current;
-    const previousIndex = previousLastId ? messages.findIndex((message) => message.id === previousLastId) : -1;
-    const appended = previousIndex >= 0 ? messages.length - previousIndex - 1 : 0;
-    if (atBottom.current) {
-      el.scrollTop = el.scrollHeight;
-      setJump((current) => current.unread === 0 ? current : { ...current, unread: 0 });
-    } else if (appended > 0) {
-      setJump((current) => ({ away: true, unread: current.unread + appended, leaving: false }));
-    }
-    seenLastId.current = lastId;
-  }, [lastId, messages, streamSignature]);
+  const renderItem = useCallback((item: StreamItem, index: number, allItems: readonly StreamItem[]) => {
+    const previous = allItems[index - 1];
+    const previousMessage = item.type === "message" && previous?.type === "message" ? previous.message : undefined;
+    const message = item.type === "message" ? item.message : undefined;
+    return <StreamItemView key={item.id} item={item}
+      continued={Boolean(message && previousMessage && isContinuation(message, previousMessage))}
+      replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
+      decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />;
+  }, [byId, decisionActions, onAssistantStatusSelect, actions]);
 
-  const updateScrollState = (el: HTMLDivElement) => {
+  const measureItem = useCallback((itemId: string, height: number) => {
+    const current = measurements.current.get(itemId) ?? ESTIMATED_ROW_HEIGHT;
+    if (Math.abs(current - height) < 1) return;
+    measurements.current.set(itemId, height);
+    setMeasurementVersion((version) => version + 1);
+  }, []);
+
+  const updateViewport = useCallback((el: HTMLDivElement) => {
+    setViewport((current) => {
+      const next = { top: el.scrollTop, height: el.clientHeight || current.height || 760 };
+      return Math.abs(current.top - next.top) < 1 && Math.abs(current.height - next.height) < 1 ? current : next;
+    });
+  }, []);
+
+  const updateScrollState = useCallback((el: HTMLDivElement) => {
+    updateViewport(el);
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
     const nearBottom = distance <= BOTTOM_DISTANCE_PX;
     atBottom.current = nearBottom;
+    if (virtualized && el.scrollTop <= LOAD_OLDER_DISTANCE_PX) {
+      const now = performance.now();
+      if (now - lastOlderRequest.current > 900) {
+        lastOlderRequest.current = now;
+        window.dispatchEvent(new Event(XMTP_LOAD_OLDER_MESSAGES_EVENT));
+      }
+    }
     const current = jumpRef.current;
     if (nearBottom) {
       if (current.away) {
@@ -86,9 +218,13 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
     }
     clearFadeTimer();
     if (!current.away || current.leaving) setJump({ away: true, unread: current.unread, leaving: false });
-  };
+  }, [updateViewport, virtualized]);
 
-  const scrollToBottom = () => {
+  const onScroll = useCallback((el: HTMLDivElement) => {
+    updateScrollState(el);
+  }, [updateScrollState]);
+
+  const scrollToBottom = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     atBottom.current = true;
@@ -104,31 +240,101 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
     } else {
       el.scrollTop = top;
     }
-  };
+  }, []);
 
-  const renderItem = (item: StreamItem, index: number, allItems: readonly StreamItem[]) => {
-    const previous = allItems[index - 1];
-    const previousMessage = item.type === "message" && previous?.type === "message" ? previous.message : undefined;
-    const message = item.type === "message" ? item.message : undefined;
-    return <StreamItemView key={item.id} item={item}
-      continued={Boolean(message && previousMessage && isContinuation(message, previousMessage))}
-      replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
-      decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />;
-  };
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const previousLastId = seenLastId.current;
+    const previousIndex = previousLastId ? streamItems.findIndex((item) => item.id === previousLastId) : -1;
+    const appended = previousIndex >= 0 ? streamItems.length - previousIndex - 1 : 0;
+    if (atBottom.current) {
+      setInstantScrollTop(el, el.scrollHeight);
+      updateViewport(el);
+      setJump((current) => current.unread === 0 ? current : { ...current, unread: 0 });
+    } else if (appended > 0) {
+      setJump((current) => ({ away: true, unread: current.unread + appended, leaving: false }));
+    }
+    seenLastId.current = lastId;
+  }, [lastId, streamItems, updateViewport]);
 
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !virtualized || !atBottom.current) return;
+    setInstantScrollTop(el, el.scrollHeight);
+    updateViewport(el);
+  }, [geometry.total, virtualized, updateViewport]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const firstId = streamItems[0]?.id;
+    if (!el || !virtualized) {
+      previousFirstId.current = firstId;
+      return;
+    }
+    const previous = previousFirstId.current;
+    if (previous && firstId && previous !== firstId) {
+      const index = streamItems.findIndex((item) => item.id === previous);
+      if (index > 0) {
+        const canvasTop = canvasRef.current?.offsetTop ?? 0;
+        setInstantScrollTop(el, canvasTop + geometry.starts[index] - 24);
+        updateViewport(el);
+      }
+    }
+    previousFirstId.current = firstId;
+  }, [streamItems, virtualized, geometry, updateViewport]);
+
+  useEffect(() => {
+    const onScrollTo = (event: Event) => {
+      const detail = (event as CustomEvent<{ messageId?: string }>).detail;
+      const messageId = detail?.messageId;
+      const el = ref.current;
+      if (!messageId || !el) return;
+      const index = streamItems.findIndex((item) => item.id === messageId);
+      if (index < 0) return;
+      const canvasTop = canvasRef.current?.offsetTop ?? 0;
+      const rowHeight = geometry.ends[index] - geometry.starts[index];
+      const top = Math.max(0, canvasTop + geometry.starts[index] - ((el.clientHeight - rowHeight) / 2));
+      const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (typeof el.scrollTo === "function") el.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
+      else el.scrollTop = top;
+      setHighlightedId(messageId);
+      window.clearTimeout(highlightTimer.current);
+      highlightTimer.current = window.setTimeout(() => setHighlightedId((current) => current === messageId ? null : current), 1500);
+    };
+    window.addEventListener(MESSAGE_LIST_SCROLL_TO_EVENT, onScrollTo);
+    return () => window.removeEventListener(MESSAGE_LIST_SCROLL_TO_EVENT, onScrollTo);
+  }, [streamItems, geometry]);
+
+  if (typeof window === "undefined" || !virtualized) {
+    return <StaticMessageList messages={messages} streamItems={streamItems} notice={notice} renderItem={renderItem}
+      decisionCount={decisionCount} jump={jump} scrollToBottom={scrollToBottom} updateScrollState={updateScrollState} refObject={ref} />;
+  }
+
+  const canvasTop = canvasRef.current?.offsetTop ?? 0;
+  const visibleTop = Math.max(0, viewport.top - canvasTop - OVERSCAN_PX);
+  const visibleBottom = viewport.top - canvasTop + viewport.height + OVERSCAN_PX;
+  const start = Math.min(streamItems.length - 1, lowerBound(geometry.ends, visibleTop));
+  let end = lowerBound(geometry.starts, visibleBottom);
+  if (end <= start) end = Math.min(streamItems.length, start + 1);
+  const rendered = streamItems.slice(start, end);
   const jumpText = `${jump.unread > 0 ? `${jump.unread} 条新消息 ↓` : "回到最新消息 ↓"}${decisionCount > 0 ? ` · ${decisionCount} 件等你拍板` : ""}`;
 
   return (
     <div className="wb-stream-shell">
       <div className="wb-stream" ref={ref} role="log" aria-label="房间消息" data-glisse-backdrop=""
-        onScroll={({ currentTarget: el }) => updateScrollState(el)}>
-        <div className="wb-stream__inner">
+        onScroll={({ currentTarget: el }) => onScroll(el)}>
+        <div className="wb-stream__inner wb-stream__inner--virtual">
           {notice}
-          {items
-            ? streamItems.map((item, index) => renderItem(item, index, streamItems))
-            : <>
-              {messages.map((message, index) => renderItem({ type: "message", id: message.id, message }, index, streamItems))}
-            </>}
+          <div ref={canvasRef} className="wb-stream__virtual-canvas" data-rendered-count={rendered.length} style={{ height: geometry.total }}>
+            {rendered.map((item, offset) => {
+              const index = start + offset;
+              return <VirtualRow key={item.id} itemId={item.id} top={geometry.starts[index]}
+                highlighted={highlightedId === item.id} onMeasure={measureItem}>
+                {renderItem(item, index, streamItems)}
+              </VirtualRow>;
+            })}
+          </div>
         </div>
       </div>
       {(jump.away || jump.leaving) && (
@@ -140,4 +346,9 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
       )}
     </div>
   );
+}
+
+function streamItemsLastId(items: readonly StreamItem[] | undefined, messages: readonly DisplayMessage[]): string | undefined {
+  if (items?.length) return items[items.length - 1]?.id;
+  return messages.at(-1)?.id;
 }

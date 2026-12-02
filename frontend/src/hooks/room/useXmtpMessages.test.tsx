@@ -2,13 +2,15 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useXmtpMessages } from "./useXmtpMessages";
+import { useXmtpMessages, XMTP_LOAD_OLDER_MESSAGES_EVENT } from "./useXmtpMessages";
 import { markXmtpGroupCreatedLocally } from "./useXmtpSession";
 import {
   encryptedAttachmentForMessage,
   serializeEncryptedAttachmentMessage,
   type XmtpAttachmentTransfer,
 } from "../../lib/xmtp/attachmentMessages";
+import { serializeRoomChecklistEvent, type RoomChecklistEvent } from "../../lib/domain/roomChecklist";
+import { subscribeRoomChecklistEvents } from "../../lib/encryptedRoomChecklist";
 
 type HookResult = ReturnType<typeof useXmtpMessages>;
 type TestMessage = {
@@ -509,5 +511,90 @@ describe("useXmtpMessages history catch-up", () => {
     await act(async () => root.render(<Probe client={null} dispatch={vi.fn()} identityUnlocked={false} plaintextVisible={false} />));
     expect(latest.rawXmtpMessages).toEqual([]);
     expect(encryptedAttachmentForMessage("attachment-message")).toBeNull();
+  });
+});
+
+
+describe("useXmtpMessages pagination and checklist envelopes", () => {
+  let host: HTMLDivElement;
+  let root: Root;
+  beforeEach(() => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("reads the newest page first, hides machine checklist envelopes, and loads older pages on demand", async () => {
+    const wireEvent: RoomChecklistEvent = {
+      v: 1,
+      kind: "room-checklist-item",
+      roomId: "room-wire",
+      eventId: "event-wire-1",
+      itemId: "item-wire-1",
+      sourceMessageId: null,
+      title: "验收加密同步",
+      assignee: "队友",
+      status: "review",
+      actor: "0xdef",
+      version: 4,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      updatedAt: "2026-12-01T00:01:00.000Z",
+      deleted: false,
+    };
+    const firstPage = [
+      {
+        id: "wire-checklist", conversationId: "group-1", senderInboxId: "peer",
+        content: serializeRoomChecklistEvent(wireEvent), sentAt: new Date("2026-01-02T00:00:01Z"), sentAtNs: 2000n,
+      },
+      {
+        id: "normal", conversationId: "group-1", senderInboxId: "peer", content: "正常消息",
+        sentAt: new Date("2026-01-02T00:00:00Z"), sentAtNs: 1000n,
+      },
+    ];
+    const olderPage = [{
+      id: "older", conversationId: "group-1", senderInboxId: "peer", content: "更早消息",
+      sentAt: new Date("2026-01-01T23:59:59Z"), sentAtNs: 900n,
+    }];
+    const live = controlledStream();
+    const group = {
+      sync: vi.fn(async () => {}),
+      members: vi.fn(async () => []),
+      sendText: vi.fn(async () => "sent"),
+      messages: vi.fn()
+        .mockResolvedValueOnce(firstPage)
+        .mockResolvedValueOnce(olderPage),
+    };
+    const client = {
+      inboxId: "mine",
+      conversations: {
+        streamAllMessages: vi.fn(async () => live.stream),
+        sync: vi.fn(async () => {}),
+        syncAll: vi.fn(async () => {}),
+        getConversationById: vi.fn(async () => group),
+      },
+    };
+    const received: RoomChecklistEvent[] = [];
+    const unsubscribe = subscribeRoomChecklistEvents("room-wire", (event) => received.push(event));
+    await act(async () => root.render(<Probe client={client} dispatch={vi.fn()} />));
+    await flush();
+    await flush();
+
+    expect(group.messages).toHaveBeenNthCalledWith(1, expect.objectContaining({ limit: 120n, direction: 1 }));
+    expect(received).toEqual([wireEvent]);
+    expect(latest.rawXmtpMessages.map((entry) => entry.id)).toEqual(["normal"]);
+
+    act(() => window.dispatchEvent(new Event(XMTP_LOAD_OLDER_MESSAGES_EVENT)));
+    await flush();
+    await flush();
+    expect(group.messages).toHaveBeenNthCalledWith(2, expect.objectContaining({ limit: 120n, direction: 1, sentBeforeNs: 1000n }));
+    expect(latest.rawXmtpMessages.map((entry) => entry.id)).toEqual(["older", "normal"]);
+    unsubscribe();
   });
 });

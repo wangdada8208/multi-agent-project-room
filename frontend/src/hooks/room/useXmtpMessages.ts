@@ -17,9 +17,41 @@ import {
   type RoomXmtpClient,
 } from "./useXmtpSession";
 import type { DecodedMessage } from "@xmtp/browser-sdk";
+import { parseRoomChecklistEventEnvelope } from "../../lib/domain/roomChecklist";
+import { receiveRoomChecklistEvent, registerRoomChecklistTransport } from "../../lib/encryptedRoomChecklist";
+import { sendXmtpMessage } from "../../lib/xmtpSend";
 
 const emptyMessages: RawXmtpMessage[] = [];
 const emptyAddresses: Record<string, string> = {};
+const INITIAL_MESSAGE_PAGE_SIZE = 120n;
+const OLDER_MESSAGE_PAGE_SIZE = 120n;
+export const XMTP_LOAD_OLDER_MESSAGES_EVENT = "parlor:xmtp-load-older-messages";
+
+function insertSorted(messages: RawXmtpMessage[], additions: RawXmtpMessage[]): RawXmtpMessage[] {
+  if (additions.length === 0) return messages;
+  if (messages.length === 0) return [...additions].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id));
+  const sorted = [...additions].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id));
+  const first = messages[0];
+  const last = messages[messages.length - 1];
+  const compare = (a: RawXmtpMessage, b: RawXmtpMessage) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id);
+  if (compare(sorted[0], last) >= 0) {
+    const append = sorted.filter((entry) => compare(entry, last) > 0);
+    return append.length ? [...messages, ...append] : messages;
+  }
+  if (compare(sorted[sorted.length - 1], first) < 0) return [...sorted, ...messages];
+  const output = [...messages];
+  for (const entry of sorted) {
+    let low = 0;
+    let high = output.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (compare(output[middle], entry) < 0) low = middle + 1;
+      else high = middle;
+    }
+    if (output[low]?.id !== entry.id) output.splice(low, 0, entry);
+  }
+  return output;
+}
 
 function sameInboxAddressMap(previous: { groupId: string; map: Record<string, string> } | undefined, groupId: string, map: Record<string, string>): boolean {
   return previous?.groupId === groupId
@@ -77,6 +109,11 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
       if (message.conversationId !== groupId) return null;
       const extracted = extractXmtpMessageText(message);
       if (!extracted) return null;
+      const checklistEvent = parseRoomChecklistEventEnvelope(extracted.text);
+      if (checklistEvent) {
+        receiveRoomChecklistEvent(checklistEvent);
+        return null;
+      }
       return {
         id: String(message.id),
         senderInboxId: String(message.senderInboxId ?? ""),
@@ -86,20 +123,22 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
       };
     }
 
+    const knownMessageIds = new Set<string>();
     function upsert(targetGroupId: string, entries: RawXmtpMessage[]) {
       if (!isCurrent() || entries.length === 0) return;
-      const displayEntries = entries.map((entry) => ({
-        ...entry,
-        content: prepareIncomingXmtpMessage(entry.id, entry.content),
-      }));
+      const displayEntries = entries
+        .filter((entry) => !knownMessageIds.has(entry.id))
+        .map((entry) => ({
+          ...entry,
+          content: prepareIncomingXmtpMessage(entry.id, entry.content),
+        }));
+      if (!displayEntries.length) return;
+      for (const entry of displayEntries) knownMessageIds.add(entry.id);
       setHistory((previous) => {
         if (!isCurrent()) return previous;
-        const byId = new Map(previous?.groupId === targetGroupId ? previous.messages.map((entry) => [entry.id, entry]) : []);
-        const oldSize = byId.size;
-        for (const entry of displayEntries) if (!byId.has(entry.id)) byId.set(entry.id, entry);
-        if (byId.size === oldSize) return previous;
-        const messages = [...byId.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id));
-        return { groupId: targetGroupId, messages };
+        const base = previous?.groupId === targetGroupId ? previous.messages : [];
+        const messages = insertSorted(base, displayEntries);
+        return messages === base ? previous : { groupId: targetGroupId, messages };
       });
     }
 
@@ -142,7 +181,43 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
           dispatch({ type: "notInGroup", groupId: targetGroupId });
           return;
         }
-        const readEntries = async () => (await group.messages()).map(toEntry).filter((entry) => entry !== null);
+        const unregisterChecklistTransport = registerRoomChecklistTransport(targetGroupId, {
+          sendText: (content, options) => sendXmtpMessage({
+            groupId: targetGroupId,
+            content,
+            client: listeningClient,
+            idempotencyKey: options?.idempotencyKey,
+          }),
+        });
+        let oldestSentAtNs: bigint | null = null;
+        let olderHistoryExhausted = false;
+        let olderLoading: Promise<unknown> | null = null;
+        const rememberPageBounds = (messages: readonly DecodedMessage[]) => {
+          for (const message of messages) {
+            const ns = typeof message.sentAtNs === "bigint" ? message.sentAtNs : null;
+            if (ns !== null && (oldestSentAtNs === null || ns < oldestSentAtNs)) oldestSentAtNs = ns;
+          }
+        };
+        const readEntries = async () => {
+          const page = await group.messages({ limit: INITIAL_MESSAGE_PAGE_SIZE, direction: 1 });
+          rememberPageBounds(page);
+          return page.map(toEntry).filter((entry) => entry !== null);
+        };
+        const loadOlderMessages = () => {
+          if (!isCurrent() || oldestSentAtNs === null || olderHistoryExhausted || olderLoading) return olderLoading;
+          olderLoading = Promise.resolve().then(async () => {
+            const page = await group.messages({ limit: OLDER_MESSAGE_PAGE_SIZE, direction: 1, sentBeforeNs: oldestSentAtNs ?? undefined });
+            if (!isCurrent()) return;
+            rememberPageBounds(page);
+            if (page.length < Number(OLDER_MESSAGE_PAGE_SIZE)) olderHistoryExhausted = true;
+            upsert(targetGroupId, page.map(toEntry).filter((entry) => entry !== null));
+          }).catch(() => {}).finally(() => {
+            olderLoading = null;
+          });
+          return olderLoading;
+        };
+        const onLoadOlder = () => void loadOlderMessages();
+        window.addEventListener(XMTP_LOAD_OLDER_MESSAGES_EVENT, onLoadOlder);
         let messageSyncTail: Promise<unknown> = Promise.resolve();
         const syncMessages = (startupDeadline?: ReturnType<typeof createXmtpDeadline>, beforeRead?: Promise<unknown>) => {
           const run = messageSyncTail.then(async (): Promise<RawXmtpMessage[] | null> => {
@@ -175,6 +250,8 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
         document.addEventListener("visibilitychange", onVisibilityResume);
         stop = () => {
           document.removeEventListener("visibilitychange", onVisibilityResume);
+          window.removeEventListener(XMTP_LOAD_OLDER_MESSAGES_EVENT, onLoadOlder);
+          unregisterChecklistTransport();
           void stream.return().catch(() => {});
         };
         if (!isCurrent()) return;
