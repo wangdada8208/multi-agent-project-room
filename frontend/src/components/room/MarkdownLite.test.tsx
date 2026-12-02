@@ -83,8 +83,8 @@ describe("MarkdownLite safe rich inline rendering", () => {
 
     expect(html).toContain('<mark data-actor="local">@助手</mark>');
     expect(html).toContain('<code class="wb-inline-code">**code**</code>');
-    expect(html).toContain('<div class="wb-code">');
-    expect(html).toContain('<span class="wb-code__lang">ts</span>');
+    expect(html).toContain('<div class="wb-code"');
+    expect(html).toContain('<span class="wb-code__lang">TypeScript</span>');
     expect(html).toContain('aria-label="复制代码"');
     expect(html).toContain("const x = 1;");
   });
@@ -110,7 +110,74 @@ describe("MarkdownLite safe rich inline rendering", () => {
     expect(html).toContain("&lt;script&gt;alert(2)&lt;/script&gt;");
   });
 
-  it("copies the exact code block text", async () => {
+  it("collapses code blocks longer than fourteen lines and expands them on demand", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const code = Array.from({ length: 15 }, (_, index) => `const line${index + 1} = ${index + 1};`).join("\n");
+
+    try {
+      act(() => root.render(<MarkdownLite text={`\`\`\`ts\n${code}\n\`\`\``} />));
+      const block = host.querySelector<HTMLElement>(".wb-code");
+      const toggle = host.querySelector<HTMLButtonElement>(".wb-code-toggle");
+      if (!block || !toggle) throw new Error("Missing collapsible code block");
+
+      expect(block.dataset.lineCount).toBe("15");
+      expect(block.dataset.collapsible).toBe("true");
+      expect(block.dataset.collapsed).toBe("true");
+      expect(toggle.textContent).toContain("展开全部 15 行");
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+      act(() => toggle.click());
+      expect(block.dataset.collapsed).toBe("false");
+      expect(toggle.textContent).toContain("收起");
+      expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+      act(() => toggle.click());
+      expect(block.dataset.collapsed).toBe("true");
+      expect(toggle.textContent).toContain("展开全部 15 行");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("does not add a collapse control at exactly fourteen lines", () => {
+    const code = Array.from({ length: 14 }, (_, index) => `line ${index + 1}`).join("\n");
+    const doc = new DOMParser().parseFromString(render(`\`\`\`text\n${code}\n\`\`\``), "text/html");
+    const block = doc.querySelector<HTMLElement>(".wb-code");
+
+    expect(block?.dataset.lineCount).toBe("14");
+    expect(block?.dataset.collapsible).toBe("false");
+    expect(doc.querySelector(".wb-code-toggle")).toBeNull();
+  });
+
+  it("marks diff rows with semantic add, delete, hunk, and metadata classes", () => {
+    const diff = [
+      "diff --git a/app.ts b/app.ts",
+      "index 1111111..2222222 100644",
+      "--- a/app.ts",
+      "+++ b/app.ts",
+      "@@ -1,2 +1,2 @@",
+      "-const oldName = \"room\";",
+      "+const newName = \"parlor\";",
+      " export const ready = true;",
+    ].join("\n");
+    const doc = new DOMParser().parseFromString(render(`\`\`\`diff\n${diff}\n\`\`\``), "text/html");
+
+    expect(doc.querySelector(".wb-code")?.getAttribute("data-diff")).toBe("true");
+    expect(doc.querySelector('[data-diff-kind="add"]')?.textContent).toBe("+const newName = \"parlor\";");
+    expect(doc.querySelector('[data-diff-kind="del"]')?.textContent).toBe("-const oldName = \"room\";");
+    expect(doc.querySelector('[data-diff-kind="hunk"]')?.textContent).toBe("@@ -1,2 +1,2 @@");
+    expect(doc.querySelector('[data-diff-kind="meta"]')?.textContent).toBe("diff --git a/app.ts b/app.ts");
+    expect(doc.querySelectorAll('[data-diff-kind="meta"]')[3]?.textContent).toBe("+++ b/app.ts");
+    expect(doc.querySelector('[data-diff-kind="context"]')?.textContent).toBe(" export const ready = true;");
+  });
+
+  it("copies the exact code block text with instant feedback that resets after two seconds", async () => {
+    vi.useFakeTimers();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: { writeText } });
@@ -124,15 +191,22 @@ describe("MarkdownLite safe rich inline rendering", () => {
       const button = host.querySelector<HTMLButtonElement>('button[aria-label="复制代码"]');
       if (!button) throw new Error("Missing code copy button");
 
-      await act(async () => {
+      act(() => {
         button.click();
-        await Promise.resolve();
       });
       expect(writeText).toHaveBeenCalledWith(code);
-      expect(button.textContent).toContain("已复制");
+      expect(button.textContent).toContain("已复制 ✓");
+      expect(host.querySelector('[role="status"]')?.textContent).toBe("代码已复制");
+
+      act(() => vi.advanceTimersByTime(1999));
+      expect(button.textContent).toContain("已复制 ✓");
+      act(() => vi.advanceTimersByTime(1));
+      expect(button.textContent).toContain("复制代码");
+      expect(button.textContent).not.toContain("已复制 ✓");
     } finally {
       act(() => root.unmount());
       host.remove();
+      vi.useRealTimers();
       vi.unstubAllGlobals();
     }
   });

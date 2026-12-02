@@ -580,6 +580,7 @@
 }
 
 .wb-chat {
+  --wb-composer-clearance: 136px;
   position: relative;
   height: 100%;
   background: transparent;
@@ -599,7 +600,7 @@
 
 .wb-stream-shell .wb-stream__inner {
   padding-top: 82px;
-  padding-bottom: 136px;
+  padding-bottom: var(--wb-composer-clearance, 136px);
 }
 
 .wb-room-dock {
@@ -849,9 +850,12 @@
     font-size: 11.5px;
   }
 
+  .wb-chat {
+    --wb-composer-clearance: 164px;
+  }
+
   .wb-stream-shell .wb-stream__inner {
     padding-top: 86px;
-    padding-bottom: 164px;
   }
 
   .wb-room-dock {
@@ -919,8 +923,8 @@
 }
 
 @media (max-width: 640px) {
-  .wb-stream-shell .wb-stream__inner {
-    padding-bottom: 218px;
+  .wb-chat {
+    --wb-composer-clearance: 218px;
   }
 
   .wb-room-dock {
