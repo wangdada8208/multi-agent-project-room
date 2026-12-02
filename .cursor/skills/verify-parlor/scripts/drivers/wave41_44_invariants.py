@@ -35,6 +35,10 @@ def body_has(text):
     return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
+def button_has_exact(text):
+    return js("Boolean([...document.querySelectorAll('button')].find(button=>button.textContent.trim()===%s))" % json.dumps(text))
+
+
 def click_exact_button(text, timeout=25):
     wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled))"), "exact button " + text, timeout)
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
@@ -139,11 +143,11 @@ def ensure_room_unlocked():
         unlock_now()
     outcome = wait(lambda: (
         "ready" if js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") else
-        "recoverable" if body_has("重试开启") or body_has("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "recoverable" if button_has_exact("重试开启") or button_has_exact("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
         False
     ), "unlocked composer or bounded recovery", 90)
     if outcome == "recoverable":
-        recovery_label = "重试开启" if body_has("重试开启") else "重试连接" if body_has("重试连接") else "重新尝试"
+        recovery_label = "重试开启" if button_has_exact("重试开启") else "重试连接" if button_has_exact("重试连接") else "重新尝试"
         click_exact_button(recovery_label)
         emit("xmtp-unlock-recovery", "the room unlock exposed the designed timeout recovery; the driver clicked the visible recovery action exactly once", action=recovery_label)
     wait_room_unlocked()
