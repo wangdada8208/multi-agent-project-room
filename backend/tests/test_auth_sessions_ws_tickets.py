@@ -43,6 +43,29 @@ async def test_logout_revokes_exact_human_session_for_http_and_a2a(client):
 
 
 @pytest.mark.asyncio
+async def test_logout_rejects_sse_subscription_admission(client):
+    username = f"logout_sse_{uuid.uuid4().hex[:8]}"
+    registered = await client.post(
+        "/api/v1/auth/register",
+        json={"username": username, "password": "password123", "display_name": "Logout SSE User"},
+    )
+    assert registered.status_code == 200, registered.text
+    token = registered.json()["access_token"]
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "A2A-Version": "1.0",
+        "Accept": "text/event-stream",
+        "Last-Event-ID": "0",
+    }
+    path = "/a2a/tasks/not-a-task:subscribe"
+    assert (await client.get(path, headers=headers)).status_code != 401
+
+    revoked = await client.post("/api/v1/auth/logout", headers=headers)
+    assert revoked.status_code == 200, revoked.text
+    assert (await client.get(path, headers=headers)).status_code == 401
+
+
+@pytest.mark.asyncio
 async def test_ws_ticket_is_bound_single_use_and_revoked_with_session(db: AsyncSession):
     user, token = await _create_test_user(db, f"ticket_{uuid.uuid4().hex[:6]}")
     claims = decode_access_token(token)
