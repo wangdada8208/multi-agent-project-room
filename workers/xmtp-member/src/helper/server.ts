@@ -1,6 +1,6 @@
 import http from "node:http";
 import { createHash } from "node:crypto";
-import { isLoopbackHostname } from "../localGuard.ts";
+import { hostnameFromHostHeader, isLoopbackHostname } from "../localGuard.ts";
 import { sanitizeAssistantDiscoveryReport, type AssistantDiscoveryReport } from "./discoverAssistants.ts";
 import { HelperHttpError } from "./helperHttpError.ts";
 import { HubError } from "./hubError.ts";
@@ -49,33 +49,37 @@ export interface GuardInput {
 
 export type GuardResult = { ok: true; corsOrigin: string | null } | { ok: false; status: 403 };
 
-/** Host 头剥离端口与 IPv6 方括号，拿到主机名。 */
-function hostHostname(host: string): string {
-  const h = host.trim().toLowerCase();
-  if (h.startsWith("[")) {
-    const end = h.indexOf("]");
-    return end > 0 ? h.slice(1, end) : h;
+function parseHttpOrigin(origin: string): URL | null {
+  if (!origin || /[\s\x00-\x1f\x7f]/.test(origin)) return null;
+  try {
+    const url = new URL(origin);
+    if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) return null;
+    return url;
+  } catch {
+    return null;
   }
-  return h.split(":")[0];
 }
 
 function isLoopbackOrigin(origin: string): boolean {
-  try {
-    const url = new URL(origin);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
-    return isLoopbackHostname(url.hostname.replace(/^\[|\]$/g, ""));
-  } catch {
-    return false;
-  }
+  const url = parseHttpOrigin(origin);
+  if (!url) return false;
+  if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+  return isLoopbackHostname(url.hostname.replace(/^\[|\]$/g, ""));
 }
 
 function isHubOrigin(origin: string, hubOrigin: string | null): boolean {
   if (!hubOrigin) return false;
+  const url = parseHttpOrigin(origin);
+  if (!url || (url.protocol !== "http:" && url.protocol !== "https:")) return false;
   try {
     return new URL(origin).origin === new URL(hubOrigin).origin;
   } catch {
     return false;
   }
+}
+
+function hostHostname(host: string): string {
+  return hostnameFromHostHeader(host) ?? "";
 }
 
 /**
@@ -144,8 +148,8 @@ export interface HelperServerDeps {
   rescan: () => Promise<LocalAgent[]>;
   /** 固定目录的只读探测结果；实现必须不含路径、主目录或环境变量。 */
   detectedAssistants: () => Promise<DetectedAssistant[]>;
-  /** 自动发现五类常见助手的只读结果；服务端仍会再做一次白名单净化。 */
-  discoverAssistants: () => Promise<AssistantDiscoveryReport>;
+  /** 自动发现五类常见助手的只读结果；这是跨边界输入，服务端仍会再做一次白名单净化。 */
+  discoverAssistants: () => Promise<unknown>;
   store: SeatStore;
   supervisor: SeatSupervisor;
   /**
@@ -189,10 +193,6 @@ function messageOf(err: unknown): string {
 
 const MAX_BODY = 16 * 1024;
 const DISCOVER_CACHE_TTL_MS = 3_000;
-
-function first(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 function readBody(req: http.IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
@@ -281,9 +281,20 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
   };
 
   return http.createServer(async (req, res) => {
-    const host = first(req.headers.host);
-    const origin = first(req.headers.origin);
-    const ownerHeader = first(req.headers["x-mapr-owner"]);
+    const securityHeader = (name: string): string[] => {
+      const values: string[] = [];
+      for (let index = 0; index < req.rawHeaders.length; index += 2) {
+        if (req.rawHeaders[index].toLowerCase() === name) values.push(req.rawHeaders[index + 1]);
+      }
+      return values;
+    };
+    const hostHeaders = securityHeader("host");
+    const originHeaders = securityHeader("origin");
+    const ownerHeaders = securityHeader("x-mapr-owner");
+    const host = hostHeaders.length === 1 ? hostHeaders[0] : undefined;
+    const origin = originHeaders.length === 1 ? originHeaders[0] : undefined;
+    const ownerHeader = ownerHeaders.length === 1 ? ownerHeaders[0] : undefined;
+    const ambiguousSecurityHeader = hostHeaders.length !== 1 || originHeaders.length > 1 || ownerHeaders.length > 1;
     const method = (req.method || "GET").toUpperCase();
     const url = new URL(req.url || "/", "http://127.0.0.1");
     const hubOrigin = deps.config()?.hubOrigin ?? null;
@@ -311,6 +322,10 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
     }
     if (requestClass === null) {
       send(404, { ok: false, reason: "not_found" });
+      return;
+    }
+    if (ambiguousSecurityHeader) {
+      send(403, { ok: false, reason: "forbidden" });
       return;
     }
 
