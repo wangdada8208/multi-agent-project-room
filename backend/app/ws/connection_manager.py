@@ -18,13 +18,34 @@ class ConnectionManager:
         self._connections: dict[str, set[WebSocket]] = defaultdict(set)
         self._participants: dict[str, dict[WebSocket, dict]] = defaultdict(dict)
         self._authorization_checks: dict[WebSocket, Callable[[], Awaitable[bool]]] = {}
+        self._batch_authorization_checks: dict[
+            str, Callable[[list[WebSocket]], Awaitable[dict[WebSocket, bool]]]
+        ] = {}
+        self._credential_contexts: dict[WebSocket, dict] = {}
 
     async def connect(self, room_id: str, websocket: WebSocket) -> None:
         await websocket.accept()
         self._connections[room_id].add(websocket)
 
-    def set_authorization_check(self, websocket: WebSocket, authorize: Callable[[], Awaitable[bool]]) -> None:
+    def set_authorization_check(
+        self,
+        websocket: WebSocket,
+        authorize: Callable[[], Awaitable[bool]],
+        credential_context: dict | None = None,
+    ) -> None:
         self._authorization_checks[websocket] = authorize
+        if credential_context is not None:
+            self._credential_contexts[websocket] = credential_context
+
+    def credential_context(self, websocket: WebSocket) -> dict | None:
+        return self._credential_contexts.get(websocket)
+
+    def set_batch_authorization_check(
+        self,
+        room_id: str,
+        authorize: Callable[[list[WebSocket]], Awaitable[dict[WebSocket, bool]]],
+    ) -> None:
+        self._batch_authorization_checks[room_id] = authorize
 
     def register(self, websocket, channel, user_id, connection_id):
         self.online[websocket] = (channel, user_id, connection_id)
@@ -57,10 +78,12 @@ class ConnectionManager:
         self.online.pop(websocket, None)
         self._connections[room_id].discard(websocket)
         self._authorization_checks.pop(websocket, None)
+        self._credential_contexts.pop(websocket, None)
         participant = self._participants[room_id].pop(websocket, None)
         if not self._connections[room_id]:
             self._connections.pop(room_id, None)
             self._participants.pop(room_id, None)
+            self._batch_authorization_checks.pop(room_id, None)
         if self.room_sync:
             self.room_sync.wake()
         return participant
@@ -102,14 +125,26 @@ class ConnectionManager:
         if self.room_sync and not room_id.startswith("_agent_") and payload.get("type") in {"message", "presence_snapshot", "user_online", "user_offline"}:
             self.room_sync.wake()
             return
+        targets = list(self._connections.get(room_id, set()).copy())
+        batch_results: dict[WebSocket, bool] | None = None
+        batch_authorize = self._batch_authorization_checks.get(room_id)
+        if batch_authorize is not None and targets:
+            try:
+                # One authorization snapshot per outbound broadcast. The snapshot
+                # is intentionally outside each per-socket send timeout.
+                batch_results = await batch_authorize(targets)
+            except Exception:
+                batch_results = {websocket: False for websocket in targets}
+
         async def send_one(websocket):
             try:
-                async def checked_send():
+                if batch_results is None:
                     authorize = self._authorization_checks.get(websocket)
                     if authorize is not None and not await authorize():
                         raise PermissionError()
-                    await websocket.send_json(payload)
-                await asyncio.wait_for(checked_send(), timeout=min(self.send_timeout, 3.0))
+                elif not batch_results.get(websocket, False):
+                    raise PermissionError()
+                await asyncio.wait_for(websocket.send_json(payload), timeout=min(self.send_timeout, 3.0))
             except Exception:
                 # One stalled/broken client must not delay delivery to the others.
                 self.disconnect(room_id, websocket)
@@ -118,13 +153,15 @@ class ConnectionManager:
                 except Exception:
                     pass
 
-        await asyncio.gather(*(send_one(ws) for ws in self._connections.get(room_id, set()).copy()))
+        await asyncio.gather(*(send_one(ws) for ws in targets))
 
     def reset(self) -> None:
         self.online.clear()
         self._connections.clear()
         self._participants.clear()
         self._authorization_checks.clear()
+        self._credential_contexts.clear()
+        self._batch_authorization_checks.clear()
 
 
 connection_manager = ConnectionManager()

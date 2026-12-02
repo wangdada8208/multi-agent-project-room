@@ -13,9 +13,19 @@ interface SendMessageInput {
   sendToXmtp?: (groupId: string, content: string) => Promise<void>;
 }
 
-function getWebSocketUrl(roomId: string): string {
-  const token = localStorage.getItem("mapr-auth-token") ?? "";
-  return websocketUrl(`/ws/chat/${roomId}?token=${encodeURIComponent(token)}`);
+function getWebSocketUrl(roomId: string, ticket: string): string {
+  return websocketUrl(`/ws/chat/${roomId}?ticket=${encodeURIComponent(ticket)}`);
+}
+
+async function fetchWebSocketTicket(): Promise<string | null> {
+  try {
+    const response = await apiFetch("/api/v1/auth/ws-ticket", { method: "POST" });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return typeof data.ticket === "string" && data.ticket ? data.ticket : null;
+  } catch {
+    return null;
+  }
 }
 
 const RECONNECT_BASE_DELAY_MS = 1000;
@@ -71,17 +81,17 @@ export function useWebSocket(roomId: string, transport: string = "xmtp", enabled
       }
     };
 
-    const scheduleReconnect = (socket: WebSocket) => {
+    const scheduleReconnect = (socket: WebSocket | null) => {
       if (disposed || reconnectTimerRef.current !== null) return;
       if (socketRef.current === socket) socketRef.current = null;
 
-      if (!needsCatchUp) {
+      if (socket && !needsCatchUp) {
         // Use server timestamps, not the client clock; overlap equal timestamps.
         const timestamps = useChatStore.getState().messages.filter((message) => message.room_id === roomId && !message.id.startsWith("sys-"))
           .map((message) => Date.parse(message.created_at)).filter(Number.isFinite);
         gapTimestamp = timestamps.length ? new Date(Math.max(...timestamps) - 1).toISOString() : null;
       }
-      needsCatchUp = true;
+      if (socket) needsCatchUp = true;
 
       reconnectAttemptRef.current += 1;
       const delay = getReconnectDelay(reconnectAttemptRef.current);
@@ -117,7 +127,9 @@ export function useWebSocket(roomId: string, transport: string = "xmtp", enabled
       }
     };
 
+    let connectGeneration = 0;
     const connect = () => {
+      const generation = ++connectGeneration;
       clearReconnectTimer();
       const token = localStorage.getItem("mapr-auth-token");
       if (!token) {
@@ -126,7 +138,15 @@ export function useWebSocket(roomId: string, transport: string = "xmtp", enabled
       }
       setConnectionStatus("connecting");
 
-      const socket = new WebSocket(getWebSocketUrl(roomId));
+      void (async () => {
+      const ticket = await fetchWebSocketTicket();
+      if (disposed || generation !== connectGeneration) return;
+      if (!ticket) {
+        setConnectionStatus("error");
+        scheduleReconnect(null);
+        return;
+      }
+      const socket = new WebSocket(getWebSocketUrl(roomId, ticket));
       socketRef.current = socket;
 
       socket.addEventListener("open", () => {
@@ -255,6 +275,12 @@ export function useWebSocket(roomId: string, transport: string = "xmtp", enabled
 
         if (payload.type === "agent_dialogue_ended") {
           console.log("Dialogue ended", payload.dialogue);
+        }
+      });
+      })().catch(() => {
+        if (!disposed && generation === connectGeneration) {
+          setConnectionStatus("error");
+          scheduleReconnect(null);
         }
       });
     };

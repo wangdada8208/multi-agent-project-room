@@ -64,6 +64,7 @@ async def test_no_session_retained_at_snapshot_or_event_yield(client, actors, mo
 @pytest.mark.asyncio
 async def test_disconnect_during_sql_read_allows_rollback_and_close(monkeypatch):
     entered = anyio.Event()
+    finish_read = anyio.Event()
     closed = []
 
     @asynccontextmanager
@@ -72,20 +73,21 @@ async def test_disconnect_during_sql_read_allows_rollback_and_close(monkeypatch)
             yield object()
         finally:
             # Multiple awaits expose AnyIO level cancellation during close.
-            await anyio.sleep(.01)
-            await anyio.sleep(.01)
+            await anyio.lowlevel.checkpoint()
+            await anyio.lowlevel.checkpoint()
             closed.append(True)
 
     monkeypatch.setattr(protocol, 'sessions', session)
     async def producer():
         async with protocol.sse_session():
             entered.set()
-            await anyio.sleep(.03)
+            await finish_read.wait()
 
     async with anyio.create_task_group() as group:
         group.start_soon(producer)
         await entered.wait()
         group.cancel_scope.cancel()
+        finish_read.set()
     assert closed == [True]
 
 
@@ -98,7 +100,7 @@ async def test_sql_read_timeout_closes_session_and_emits_safe_error(monkeypatch)
         try:
             yield object()
         finally:
-            await asyncio.sleep(.01)
+            await anyio.lowlevel.checkpoint()
             closed.append(True)
 
     async def stall(*args):
@@ -115,19 +117,35 @@ async def test_sql_read_timeout_closes_session_and_emits_safe_error(monkeypatch)
 @pytest.mark.asyncio
 async def test_read_deadline_does_not_interrupt_session_exit(monkeypatch):
     closed = []
+    close_started = anyio.Event()
+    close_gate = anyio.Event()
+    read_timeout = .01
 
     @asynccontextmanager
     async def session():
         try:
             yield object()
         finally:
-            await asyncio.sleep(.03)
+            close_started.set()
+            await close_gate.wait()
             closed.append(True)
 
+    async def release_after_read_deadline():
+        # Release only after the same deadline that governs the yield. The event
+        # pair proves session close is outside that deadline without a fixed sleep.
+        await close_started.wait()
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + read_timeout
+        while loop.time() <= deadline:
+            await asyncio.sleep(0)
+        close_gate.set()
+
     monkeypatch.setattr(protocol, 'sessions', session)
-    monkeypatch.setattr(protocol, 'SSE_DB_SECONDS', .01)
-    async with protocol.sse_session():
-        await asyncio.sleep(.005)
+    monkeypatch.setattr(protocol, 'SSE_DB_SECONDS', read_timeout)
+    async with anyio.create_task_group() as group:
+        group.start_soon(release_after_read_deadline)
+        async with protocol.sse_session():
+            await anyio.lowlevel.checkpoint()
     assert closed == [True]
 
 
@@ -143,7 +161,7 @@ async def test_response_closes_suspended_generator_and_releases_quota(mode):
             yield {'id': '1', 'data': '{}'}
             await asyncio.Future()
         finally:
-            await anyio.sleep(.01)
+            await anyio.lowlevel.checkpoint()
             closed.append(True)
     async def receive():
         await entered.wait()
@@ -290,8 +308,8 @@ async def first_frame(iterator, persisted=False):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize('rpc,gap', [(False, 0), (True, .06), (False, .5)])
-async def test_25_fast_disconnects_release_pool_and_allow_subsequent_send(live_sse, rpc, gap):
+@pytest.mark.parametrize('rpc', [False, True])
+async def test_25_fast_disconnects_release_pool_and_allow_subsequent_send(live_sse, rpc):
     live = live_sse
     tid = await live.create()
     for index in range(25):
@@ -303,7 +321,7 @@ async def test_25_fast_disconnects_release_pool_and_allow_subsequent_send(live_s
             iterator = response.aiter_lines()
             await first_frame(iterator, persisted=bool(index % 2))
         await live.state()  # bounded cleanup, checks both quota AND real DB pool
-        await asyncio.sleep(gap)
+        await anyio.lowlevel.checkpoint()
     assert await live.create() != tid
     await live.state()
 
@@ -366,7 +384,13 @@ async def test_live_heartbeat_renews_then_lost_lease_stops_stream(live_sse):
         await first_frame(iterator)
         async with live.sessions() as db:
             before = (await db.execute(select(LEASE_TABLE.c.expires_at))).scalar_one()
-        await asyncio.sleep(1.1)  # Beyond the test lease TTL, without event production.
+        async with asyncio.timeout(2):
+            while True:
+                async with live.sessions() as db:
+                    after = (await db.execute(select(LEASE_TABLE.c.expires_at))).scalar_one()
+                if after > before:
+                    break
+                await asyncio.sleep(.01)
         async with live.sessions() as db:
             after = (await db.execute(select(LEASE_TABLE.c.expires_at))).scalar_one()
             assert after > before

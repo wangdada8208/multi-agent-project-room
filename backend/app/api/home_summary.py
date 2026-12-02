@@ -12,8 +12,9 @@ from typing import Literal, Mapping, Optional
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import Integer, func, select, union_all
+from sqlalchemy import Integer, case, func, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.activity import service as activity_service
 from app.activity.schemas import ActivityItem
@@ -33,6 +34,9 @@ from app.models.user import User
 router = APIRouter(tags=["home-summary"])
 
 _ACTIVITY_LIMIT = 5
+_HOME_ROOM_LIMIT = 100
+_HOME_SEATS_PER_ROOM_LIMIT = 20
+_HOME_REDEMPTIONS_PER_ROOM_LIMIT = 20
 
 _HOME_CORE_COLUMNS = union_column_types(
     ("sort_order", Integer()),
@@ -58,6 +62,12 @@ _HOME_CORE_COLUMNS = union_column_types(
     ("seat_removed_at", AgentSeat.removed_at.type),
     ("seat_owner_user_id", User.owner_user_id.type),
     ("seat_agent_display_name", User.display_name.type),
+    ("seat_room_total", Integer()),
+    ("seat_live_total", Integer()),
+    ("seat_paused_live_total", Integer()),
+    ("seat_pending_total", Integer()),
+    ("seat_added_total", Integer()),
+    ("seat_removed_total", Integer()),
 )
 
 
@@ -172,7 +182,7 @@ async def home_summary(
     user: User = Depends(get_current_user),
 ) -> HomeSummaryResponse:
     """One bounded, constant-query summary of every room this user may read."""
-    accessible_rooms = (
+    accessible_room_candidates = (
         select(
             Room.id.label("room_id"),
             RoomPermission.role.label("role"),
@@ -192,6 +202,9 @@ async def home_summary(
             RoomPermission.role.in_(("viewer", "member", "owner")),
             Room.is_active == True,  # noqa: E712
         )
+    ).cte("home_accessible_room_candidates")
+    accessible_rooms = select(accessible_room_candidates).where(
+        accessible_room_candidates.c.sort_order <= _HOME_ROOM_LIMIT
     ).cte("home_accessible_rooms")
 
     room_select = tagged_select(_HOME_CORE_COLUMNS, "room", {
@@ -217,26 +230,68 @@ async def home_summary(
     ).where(
         User.user_type != "agent",
     ).group_by(RoomPermission.room_id)
-    seat_select = tagged_select(_HOME_CORE_COLUMNS, "seat", {
-        "sort_order": func.row_number().over(order_by=(AgentSeat.created_at, AgentSeat.id)),
-        "room_id": AgentSeat.room_id,
-        "seat_id": AgentSeat.id,
-        "seat_agent_user_id": AgentSeat.agent_user_id,
-        "seat_kind": AgentSeat.kind,
-        "seat_xmtp_address": AgentSeat.xmtp_address,
-        "seat_group_status": AgentSeat.group_status,
-        "seat_source": AgentSeat.source,
-        "seat_created_at": AgentSeat.created_at,
-        "seat_paused_at": AgentSeat.paused_at,
-        "seat_removed_at": AgentSeat.removed_at,
-        "seat_owner_user_id": func.coalesce(HelperDevice.owner_user_id, User.owner_user_id),
-        "seat_agent_display_name": User.display_name,
-    }).select_from(AgentSeat).outerjoin(
+    seat_candidates = select(
+        AgentSeat.room_id.label("room_id"),
+        AgentSeat.id.label("seat_id"),
+        AgentSeat.agent_user_id.label("seat_agent_user_id"),
+        AgentSeat.kind.label("seat_kind"),
+        AgentSeat.xmtp_address.label("seat_xmtp_address"),
+        AgentSeat.group_status.label("seat_group_status"),
+        AgentSeat.source.label("seat_source"),
+        AgentSeat.created_at.label("seat_created_at"),
+        AgentSeat.paused_at.label("seat_paused_at"),
+        AgentSeat.removed_at.label("seat_removed_at"),
+        func.coalesce(HelperDevice.owner_user_id, User.owner_user_id).label("seat_owner_user_id"),
+        User.display_name.label("seat_agent_display_name"),
+        func.row_number().over(
+            partition_by=AgentSeat.room_id,
+            order_by=(AgentSeat.created_at, AgentSeat.id),
+        ).label("seat_room_rank"),
+        func.count(AgentSeat.id).over(partition_by=AgentSeat.room_id).label("seat_room_total"),
+        func.sum(case((AgentSeat.removed_at.is_(None), 1), else_=0)).over(
+            partition_by=AgentSeat.room_id
+        ).label("seat_live_total"),
+        func.sum(case(((AgentSeat.removed_at.is_(None)) & (AgentSeat.paused_at.is_not(None)), 1), else_=0)).over(
+            partition_by=AgentSeat.room_id
+        ).label("seat_paused_live_total"),
+        func.sum(case((AgentSeat.group_status == "pending", 1), else_=0)).over(
+            partition_by=AgentSeat.room_id
+        ).label("seat_pending_total"),
+        func.sum(case((AgentSeat.group_status == "added", 1), else_=0)).over(
+            partition_by=AgentSeat.room_id
+        ).label("seat_added_total"),
+        func.sum(case((AgentSeat.group_status == "removed", 1), else_=0)).over(
+            partition_by=AgentSeat.room_id
+        ).label("seat_removed_total"),
+    ).select_from(AgentSeat).outerjoin(
         HelperDevice, AgentSeat.helper_id == HelperDevice.id
     ).join(
         User, AgentSeat.agent_user_id == User.id
     ).join(
         accessible_rooms, accessible_rooms.c.room_id == AgentSeat.room_id
+    ).subquery("home_seat_candidates")
+    seat_select = tagged_select(_HOME_CORE_COLUMNS, "seat", {
+        "sort_order": seat_candidates.c.seat_room_rank,
+        "room_id": seat_candidates.c.room_id,
+        "seat_id": seat_candidates.c.seat_id,
+        "seat_agent_user_id": seat_candidates.c.seat_agent_user_id,
+        "seat_kind": seat_candidates.c.seat_kind,
+        "seat_xmtp_address": seat_candidates.c.seat_xmtp_address,
+        "seat_group_status": seat_candidates.c.seat_group_status,
+        "seat_source": seat_candidates.c.seat_source,
+        "seat_created_at": seat_candidates.c.seat_created_at,
+        "seat_paused_at": seat_candidates.c.seat_paused_at,
+        "seat_removed_at": seat_candidates.c.seat_removed_at,
+        "seat_owner_user_id": seat_candidates.c.seat_owner_user_id,
+        "seat_agent_display_name": seat_candidates.c.seat_agent_display_name,
+        "seat_room_total": seat_candidates.c.seat_room_total,
+        "seat_live_total": seat_candidates.c.seat_live_total,
+        "seat_paused_live_total": seat_candidates.c.seat_paused_live_total,
+        "seat_pending_total": seat_candidates.c.seat_pending_total,
+        "seat_added_total": seat_candidates.c.seat_added_total,
+        "seat_removed_total": seat_candidates.c.seat_removed_total,
+    }).select_from(seat_candidates).where(
+        seat_candidates.c.seat_room_rank <= _HOME_SEATS_PER_ROOM_LIMIT
     )
 
     core_rows = (await db.execute(
@@ -284,7 +339,16 @@ async def home_summary(
         (row for row in core_rows if row["section"] == "seat"),
         key=lambda row: row["sort_order"],
     )
+    seat_totals_by_room = {}
     for row in seat_rows:
+        seat_totals_by_room.setdefault(row["room_id"], {
+            "total": int(row["seat_room_total"] or 0),
+            "live": int(row["seat_live_total"] or 0),
+            "paused_live": int(row["seat_paused_live_total"] or 0),
+            "pending": int(row["seat_pending_total"] or 0),
+            "added": int(row["seat_added_total"] or 0),
+            "removed": int(row["seat_removed_total"] or 0),
+        })
         seat = SimpleNamespace(
             id=row["seat_id"],
             room_id=row["room_id"],
@@ -319,21 +383,44 @@ async def home_summary(
     total_work_counts = work_aggregation.total_counts
 
     owned_room_ids = [room_id for room_id in room_ids if role_by_room[room_id] == "owner"]
+    pending_redemption_status = RoomInviteRedemption.status == "pending"
     redemptions_by_room: dict[str, list[HomePendingRedemption]] = {
         room_id: [] for room_id in room_ids
     }
+    redemption_totals_by_room = {room_id: 0 for room_id in room_ids}
     if owned_room_ids:
+        ranked_redemptions = select(
+            RoomInviteRedemption,
+            User.display_name.label("display_name"),
+            User.username.label("username"),
+            RoomInvite.room_id.label("invite_room_id"),
+            func.row_number().over(
+                partition_by=RoomInvite.room_id,
+                order_by=(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id),
+            ).label("room_rank"),
+            func.count(RoomInviteRedemption.id).over(
+                partition_by=RoomInvite.room_id
+            ).label("room_total"),
+        ).join(
+            RoomInvite, RoomInviteRedemption.token == RoomInvite.token
+        ).outerjoin(
+            User, RoomInviteRedemption.redeemer_user_id == User.id
+        ).where(
+            RoomInvite.room_id.in_(owned_room_ids),
+            pending_redemption_status,
+        ).subquery("home_pending_redemptions")
+        redemption_entity = aliased(RoomInviteRedemption, ranked_redemptions)
         redemption_rows = (await db.execute(
-            select(RoomInviteRedemption, User.display_name, User.username, RoomInvite.room_id)
-            .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
-            .outerjoin(User, RoomInviteRedemption.redeemer_user_id == User.id)
-            .where(
-                RoomInvite.room_id.in_(owned_room_ids),
-                RoomInviteRedemption.status == "pending",
-            )
-            .order_by(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id)
+            select(
+                redemption_entity,
+                ranked_redemptions.c.display_name,
+                ranked_redemptions.c.username,
+                ranked_redemptions.c.invite_room_id,
+                ranked_redemptions.c.room_total,
+            ).where(ranked_redemptions.c.room_rank <= _HOME_REDEMPTIONS_PER_ROOM_LIMIT)
         )).all()
-        for redemption, display_name, username, invite_room_id in redemption_rows:
+        for redemption, display_name, username, invite_room_id, room_total in redemption_rows:
+            redemption_totals_by_room[invite_room_id] = int(room_total or 0)
             item = redemption.to_dict()
             item.pop("token", None)
             item["redeemer_display_name"] = display_name
@@ -347,11 +434,10 @@ async def home_summary(
     summaries: dict[str, HomeRoomSummary] = {}
     for room in rooms:
         seats = seats_by_room.get(room.id, [])
-        status_counts = {"pending": 0, "added": 0, "removed": 0}
-        for seat in seats:
-            if seat.group_status in status_counts:
-                status_counts[seat.group_status] += 1
-        live_seats = [seat for seat in seats if seat.group_status != "removed"]
+        totals = seat_totals_by_room.get(room.id, {
+            "total": 0, "live": 0, "paused_live": 0, "pending": 0, "added": 0, "removed": 0,
+        })
+        status_counts = {"pending": totals["pending"], "added": totals["added"], "removed": totals["removed"]}
         pending_redemptions = redemptions_by_room.get(room.id, [])
         activity_items = activity_by_room.get(room.id, [])
         work_summary = None
@@ -364,13 +450,13 @@ async def home_summary(
             role=role_by_room[room.id],
             human_member_count=human_member_count_by_room.get(room.id, 0),
             seats=seats,
-            seat_count=len(live_seats),
-            total_seat_count=len(seats),
+            seat_count=totals["live"],
+            total_seat_count=totals["total"],
             seat_status_counts=SeatStatusCounts(**status_counts),
-            paused_seat_count=sum(1 for seat in live_seats if seat.paused_at is not None),
+            paused_seat_count=totals["paused_live"],
             work_state_summary=work_summary,
             work_states=work_states,
-            pending_redemption_count=len(pending_redemptions),
+            pending_redemption_count=redemption_totals_by_room.get(room.id, 0),
             pending_redemptions=pending_redemptions,
             activity_summary=HomeActivitySummary(
                 room_id=room.id,

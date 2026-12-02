@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     auth_secret_key: str = "dev-change-me"
     agent_enrollment_secret: SecretStr = SecretStr("")
     auth_token_ttl_minutes: int = 60 * 24 * 7
+    auth_ws_ticket_ttl_seconds: int = 45
+    auth_ws_allow_legacy_bearer: bool = False
     environment: str = "development"
     trusted_proxies: list[str] = ["127.0.0.1", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
 
@@ -76,6 +78,13 @@ class Settings(BaseSettings):
                     pass
             return [item.strip() for item in v.split(",") if item.strip()]
         return v
+
+    @field_validator("auth_ws_ticket_ttl_seconds")
+    @classmethod
+    def validate_ws_ticket_ttl(cls, value: int) -> int:
+        if not 1 <= value <= 60:
+            raise ValueError("MAPR_AUTH_WS_TICKET_TTL_SECONDS must be between 1 and 60 seconds")
+        return value
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":

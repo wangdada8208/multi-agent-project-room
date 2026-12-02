@@ -40,7 +40,23 @@ if (storedUser) {
   }
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
+
+function revokeSessionOnServer(token: string | null): void {
+  if (!token) return;
+  // Raw fetch intentionally avoids api.ts: api.ts imports this store for logout
+  // on 401, so importing it here would create a circular module dependency.
+  void fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: "omit",
+    keepalive: true,
+  }).catch(() => {
+    // Local logout must still complete when the network or server is unavailable.
+  });
+}
+
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: initialUser,
   token: storedToken,
   displayName: initialUser?.display_name ?? "Human Demo",
@@ -58,6 +74,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     });
   },
   logout: () => {
+    revokeSessionOnServer(get().token);
     try {
       safeStorage?.removeItem("mapr-auth-token");
       safeStorage?.removeItem("mapr-auth-user");
