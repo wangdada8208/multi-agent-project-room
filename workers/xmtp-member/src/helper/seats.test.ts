@@ -141,7 +141,7 @@ test("seatEnv: HUB_TOKEN 是 agent_token，父进程秘密不下发，只放行�
   const expected = new Set([
     "PATH", "HOME", "LANG",
     "XMTP_SELF_NAME", "XMTP_ENV", "XMTP_WALLET_KEY", "XMTP_DB_ENCRYPTION_KEY", "XMTP_DB_DIRECTORY",
-    "XMTP_LOOP_STATE_PATH", "XMTP_ALLOWED_SENDERS", "XMTP_ALLOW_GROUP_MEMBERS", "XMTP_MENTION_ONLY", "XMTP_GROUP_ID",
+    "XMTP_LOOP_STATE_PATH", "MAPR_DIAGNOSTIC_LOG", "XMTP_ALLOWED_SENDERS", "XMTP_ALLOW_GROUP_MEMBERS", "XMTP_MENTION_ONLY", "XMTP_GROUP_ID",
     "HUB_BASE_URL", "HUB_ROOM_ID", "HUB_TOKEN", "MAPR_HELPER_SEAT_ID", "MAPR_ROOM_NAME", "OWNER_NOTES_PORT",
     "MEMBER_AGENT_KIND", "MEMBER_AGENT_TIMEOUT_MS", "MEMBER_AGENT_BIN", "MEMBER_AGENT_SANDBOX_DIR",
     "MEMBER_AGENT_MODEL", "MEMBER_AGENT_BWRAP_RO", "MEMBER_AGENT_BWRAP_RW",
@@ -311,12 +311,13 @@ test("SeatSupervisor: 成员进程崩溃按退避重启，连续 5 次后放弃"
     });
     await waitFor(async () => {
       const view = (await sup.views()).find((v) => v.seatId === "s-1");
-      return Boolean(view?.lastError?.includes("gave up"));
+      return view?.error?.errorCode === "member_restarts_exhausted";
     });
     const view = (await sup.views()).find((v) => v.seatId === "s-1");
     assert.equal(view?.status, "crashed");
-    assert.match(view?.lastError ?? "", /exit code 1/);
-    assert.match(view?.lastError ?? "", /gave up/);
+    assert.equal(view?.error?.errorCode, "member_restarts_exhausted");
+    assert.equal(view?.error?.exitCode, 1);
+    assert.equal((view?.lastError ?? "").includes("exit code"), false);
     // 再等一拍，确认没有第 6 次重启
     await new Promise((r) => setTimeout(r, 300));
     const hits = (await readFile(hitsLog, "utf8")).trim().split("\n").length;

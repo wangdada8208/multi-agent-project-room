@@ -4,7 +4,9 @@ import { accessSync, closeSync, constants, existsSync, openSync, readdirSync, re
 import { mkdir, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { appendDiagnosticEvent, diagnosticLogPath } from "../diagnostics.ts";
 import { buildExpandedPath } from "../helper/knownAgents.ts";
+import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode } from "../structuredError.ts";
 import { PROVIDER_ENV_KEYS, cliAgentSpec } from "./cliAgentSpecs.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
 import { MAX_REPLY_BYTES } from "./types.ts";
@@ -29,15 +31,31 @@ export interface CliResult {
 }
 
 const SIGKILL_AFTER_MS = 5_000;
-const STDERR_TAIL = 300;
 
 function abortError(): Error {
   return new DOMException("The operation was aborted", "AbortError");
 }
 
-function stderrTail(stderr: string): string {
-  const tail = stderr.trim().slice(-STDERR_TAIL);
-  return tail ? `: ${tail}` : "";
+async function cliFailure(
+  engine: string,
+  errorCode: StructuredErrorCode,
+  result: Pick<CliResult, "code" | "stdout" | "stderr">,
+  env: NodeJS.ProcessEnv
+): Promise<StructuredOperationError> {
+  const info = structuredErrorInfo(errorCode, { exitCode: result.code });
+  const log = diagnosticLogPath(env);
+  if (log) {
+    await appendDiagnosticEvent(log, {
+      source: "cli-engine",
+      event: errorCode,
+      occurredAt: info.occurredAt,
+      requestId: info.requestId,
+      errorCode,
+      exitCode: result.code,
+      detail: { engine, stdoutTail: result.stdout, stderrTail: result.stderr },
+    }, env).catch(() => {});
+  }
+  return new StructuredOperationError(info);
 }
 
 /**
@@ -265,11 +283,10 @@ export function claudeCodeEngine(config: CliConfig<"claude-code">): ReplyEngine 
       }
       const resultText = typeof data?.result === "string" ? data.result : null;
       if (result.code !== 0 || data?.is_error) {
-        const detail = resultText ? `: ${resultText.slice(0, STDERR_TAIL)}` : stderrTail(result.stderr);
-        throw new Error(`claude failed${result.code !== 0 ? ` (code ${result.code})` : ""}${detail}`);
+        throw await cliFailure("claude-code", "cli_exited", result, process.env);
       }
       if (resultText === null) {
-        throw new Error("claude output missing result field");
+        throw await cliFailure("claude-code", "cli_output_missing", result, process.env);
       }
       return resultText;
     },
@@ -671,13 +688,13 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
         });
         if (result.code !== 0) {
           await rm(outFile, { force: true });
-          throw new Error(`codex exited with code ${result.code}${stderrTail(result.stderr)}`);
+          throw await cliFailure("codex", "cli_exited", result, envSrc);
         }
         let text: string;
         try {
           text = await readFile(outFile, "utf8");
         } catch {
-          throw new Error("codex did not write an output file");
+          throw await cliFailure("codex", "cli_output_missing", result, envSrc);
         } finally {
           await rm(outFile, { force: true });
         }
@@ -719,13 +736,13 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
       });
       if (result.code !== 0) {
         await rm(outFile, { force: true });
-        throw new Error(`codex exited with code ${result.code}${stderrTail(result.stderr)}`);
+        throw await cliFailure("codex", "cli_exited", result, envSrc);
       }
       let text: string;
       try {
         text = await readFile(outFile, "utf8");
       } catch {
-        throw new Error("codex did not write an output file");
+        throw await cliFailure("codex", "cli_output_missing", result, envSrc);
       } finally {
         await rm(outFile, { force: true });
       }
@@ -766,7 +783,7 @@ export function geminiCliEngine(
         maxOutputBytes: MAX_REPLY_BYTES,
       });
       if (result.code !== 0) {
-        throw new Error(`gemini exited with code ${result.code}${stderrTail(result.stderr)}`);
+        throw await cliFailure("gemini-cli", "cli_exited", result, envSrc);
       }
       return result.stdout.trimEnd();
     },
@@ -814,10 +831,10 @@ export function cliAgentEngine(
         maxOutputBytes: MAX_REPLY_BYTES,
       });
       if (result.code !== 0) {
-        throw new Error(`${spec.key} exited with code ${result.code}${stderrTail(result.stderr)}`);
+        throw await cliFailure(spec.key, "cli_exited", result, envSrc);
       }
       const text = result.stdout.trimEnd();
-      if (!text) throw new Error(`${spec.key} produced empty reply`);
+      if (!text) throw await cliFailure(spec.key, "cli_empty_reply", result, envSrc);
       return text;
     },
   };

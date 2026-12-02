@@ -342,7 +342,15 @@ test("cliAgentEngine 用规格 argv 跑通并回 stdout；非零退出带 stderr
       env: {},
     }
   );
-  await assert.rejects(() => failing.reply({ prompt: "x", signal: AbortSignal.timeout(1000) }), /code 2.*auth missing/);
+  await assert.rejects(
+    () => failing.reply({ prompt: "x", signal: AbortSignal.timeout(1000) }),
+    (err: unknown) => {
+      assert.equal((err as { info?: { errorCode?: string; exitCode?: number } }).info?.errorCode, "cli_exited");
+      assert.equal((err as { info?: { errorCode?: string; exitCode?: number } }).info?.exitCode, 2);
+      assert.equal(String(err).includes("auth missing"), false);
+      return true;
+    }
+  );
 });
 
 test("cliAgentEngine 环境透传服务商密钥但不传其它敏感变量", async () => {

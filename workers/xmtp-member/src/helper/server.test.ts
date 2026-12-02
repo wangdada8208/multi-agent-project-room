@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { mkdtemp, rm, stat } from "node:fs/promises";
+import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -19,6 +19,7 @@ import {
 } from "./server.ts";
 import type { HelperConfig, LocalAgent, SeatGrant, SeatRecord, SeatView } from "./types.ts";
 import { createLocalLoop, ingest, saveLoopState } from "../localLoop.ts";
+import type { EngineConfig } from "../engines/types.ts";
 
 async function withTmp(fn: (dir: string) => Promise<void>): Promise<void> {
   const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-server-"));
@@ -267,7 +268,8 @@ test("handleCreateSeat：进程启动失败保留 seat.json 并如实返回 cras
       agent_key: "claude-code",
     })) as SeatView;
     assert.equal(view.status, "crashed");
-    assert.match(view.lastError ?? "", /failed to start/);
+    assert.equal(view.error?.errorCode, "member_spawn_failed");
+    assert.equal((view.lastError ?? "").includes("spawn boom"), false);
     const rec = await store.get(view.seatId);
     assert.ok(rec, "seat.json 应保留以便重试");
     assert.equal(rec.agentToken, "agent-token-1");
@@ -1260,5 +1262,52 @@ test("helper server：GET /api/seats 返回 responseMode 与结构化六轮护�
       assert.equal(cleared.body[0].loopGuardPaused, false);
       assert.equal(cleared.body[0].consecutiveAgentTurns, 0);
     });
+  });
+});
+
+
+test("SEC-P1-08 sentinel: crashing member stderr never appears in Helper HTTP seat state", async () => {
+  await withTmp(async (root) => {
+    const sentinel = "SECRET_SENTINEL_STDERR_99182";
+    const member = path.join(root, "sentinel-member.mjs");
+    await writeFile(
+      member,
+      `console.error("Missing identity update ${sentinel} Bearer abcdef123456"); process.exit(1);`,
+      "utf8"
+    );
+    const store = createSeatStore(root);
+    await store.save(seatRecordFor("s-sentinel"));
+    const supervisor = createSeatSupervisor({
+      store,
+      helper: () => CFG,
+      agents: async () => [CLAUDE],
+      engineFor: async (): Promise<EngineConfig> => ({ kind: "http-model", url: "http://127.0.0.1/x", apiKey: "k", timeoutMs: 1000 }),
+      memberEntry: member,
+      rootDir: root,
+      xmtpEnv: "dev",
+      restartDelayMs: () => 10,
+    });
+    await supervisor.start("s-sentinel");
+    const deadline = Date.now() + 5000;
+    let view = null as SeatView | null;
+    while (Date.now() < deadline) {
+      view = (await supervisor.views()).find((item) => item.seatId === "s-sentinel") ?? null;
+      if (view?.error?.errorCode === "identity_store_corrupt") break;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    assert.equal(view?.error?.errorCode, "identity_store_corrupt");
+    const deps = fakeDeps(store, supervisor, fakeHub());
+    await withServer(deps, async (port) => {
+      const res = await rawRequest(port, { method: "GET", path: "/api/seats" });
+      assert.equal(res.status, 200);
+      const serialized = JSON.stringify(res.body);
+      assert.equal(serialized.includes(sentinel), false, serialized);
+      assert.equal(serialized.includes("Bearer abcdef123456"), false, serialized);
+      const seat = res.body.find((item: SeatView) => item.seatId === "s-sentinel");
+      assert.equal(seat.error.errorCode, "identity_store_corrupt");
+      assert.equal(typeof seat.error.requestId, "string");
+      assert.equal(typeof seat.error.occurredAt, "string");
+    });
+    await supervisor.stopAll();
   });
 });

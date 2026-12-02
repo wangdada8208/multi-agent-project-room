@@ -1,4 +1,5 @@
 import type { AgentKind } from "../engines/types.ts";
+import type { StructuredErrorInfo } from "../structuredError.ts";
 
 /**
  * 本机助手（mapr helper）的领域模型。
@@ -129,6 +130,8 @@ export interface SeatView {
   consolePort: number;
   status: SeatStatus;
   lastError: string | null;
+  /** 封闭结构化错误；只含错误码、退出码、时间、requestId 与固定白话摘要。 */
+  error?: StructuredErrorInfo | null;
   pausedAt: string | null;
   /** 座位当前发言模式；旧记录缺省按 helper 启动模式或 active 处理。 */
   responseMode: SeatResponseMode;
