@@ -212,8 +212,6 @@ def unlock_current_user(name, pump_owner=False):
     set_input("#xmtp-unlock-password", password)
     if creating:
         set_input("#xmtp-unlock-confirm", password)
-    click_selector = "document.querySelector('.unlock-keep input')?.click()"
-    js(click_selector)
     click_button("保存并进入" if creating else "解锁", exact=True)
     target_id = current_tab()["targetId"]
     deadline = time.monotonic() + 65
@@ -244,16 +242,13 @@ def unlock_current_user(name, pump_owner=False):
 def unlock_owner_if_locked():
     """Fill and submit the owner unlock card only while it is still present.
 
-    The owner opted into tab-session restore in feature 02, so the room can
-    auto-unlock while the password card is being filled; the card then unmounts
-    and the submit button is gone. Clicking unconditionally races that restore.
+    The room may already be unlocked in memory while the password card is being filled; the card then unmounts and the submit button is gone. Clicking unconditionally races that state.
     """
     if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         return
     set_input("#xmtp-unlock-password", password)
     if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
         set_input("#xmtp-unlock-confirm", password)
-    js("document.querySelector('.unlock-keep input')?.click()")
     js("(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='解锁'||x.textContent.trim()==='保存并进入'); if(b) b.click()})()")
 
 

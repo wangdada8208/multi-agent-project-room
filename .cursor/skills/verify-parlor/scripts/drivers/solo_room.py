@@ -58,6 +58,28 @@ def body_has(text):
     return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
+
+def complete_unlock_after_submit():
+    first_outcome = wait(lambda: (
+        "ready" if body_has("端到端加密对话已就绪") else
+        "recoverable" if body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "failed" if body_has("端到端加密开启失败") or body_has("加密连接中断") else
+        False
+    ), "encryption first outcome", 75)
+    used_recovery = False
+    if first_outcome == "recoverable":
+        click_button("重新尝试")
+        used_recovery = True
+        emit("encryption-recovery", "the XMTP handoff exposed the designed timeout recovery; the driver clicked 重新尝试 exactly once")
+    elif first_outcome != "ready":
+        raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
+    wait(lambda: body_has("端到端加密对话已就绪") or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
+    if not body_has("端到端加密对话已就绪"):
+        raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
+    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=输入消息]'))"), "ready composer")
+    return used_recovery
+
+
 def evalp(expression):
     response = cdp("Runtime.evaluate", expression=expression, awaitPromise=True, returnByValue=True)
     if "exceptionDetails" in response:
@@ -242,37 +264,21 @@ try:
     emit("create", "blank room created from the browser and opened directly", room_id=room_id)
 
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "in-room encryption unlock card", 20)
-    if body_has("已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。"):
-        raise RuntimeError("checked-only unlock-help copy is visible before the user opts in")
-    if body_has("刷新本页不用重输口令；新开标签页或退出登录需要重新解锁。"):
-        raise RuntimeError("stale unconditional refresh unlock-help copy is still visible")
+    if not body_has("刷新页面后需要重新输入口令。"):
+        raise RuntimeError("memory-only unlock copy missing")
+    if body_has("刷新页面时保持解锁") or body_has("本标签页内保持打开") or body_has("本次浏览器会话保持打开"):
+        raise RuntimeError("stale persistent-unlock copy is still visible")
+    if js("sessionStorage.getItem('mapr-xmtp-session-unlock') !== null || localStorage.getItem('mapr-xmtp-session-unlock') !== null"):
+        raise RuntimeError("plaintext session key material is present in Web Storage before unlock")
+    emit("unlock-copy", "the lock card honestly says refresh requires the passphrase again, with no persistent-unlock option or Web Storage key copy")
     creating_vault = js("Boolean(document.querySelector('#xmtp-unlock-confirm'))")
     effective_password = password if creating_vault else "wave6b-test-passphrase"
     set_input("#xmtp-unlock-password", effective_password)
     if creating_vault:
         set_input("#xmtp-unlock-confirm", effective_password)
-    click_selector(".unlock-keep input")
-    wait(lambda: body_has("已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。"), "checked unlock-help copy", 10)
-    emit("unlock-copy", "the tab-scoped session-restore explanation stayed hidden before opt-in and matched the real checked behavior after opt-in")
     click_button("保存并进入" if creating_vault else "解锁")
-    first_outcome = wait(lambda: (
-        "ready" if body_has("端到端加密对话已就绪") else
-        "recoverable" if body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
-        "failed" if body_has("端到端加密开启失败") or body_has("加密连接中断") else
-        False
-    ), "encryption first outcome", 75)
-    used_recovery = False
-    if first_outcome == "recoverable":
-        click_button("重新尝试")
-        used_recovery = True
-        emit("encryption-recovery", "the first XMTP handoff exposed the designed timeout recovery; the driver clicked 重新尝试 exactly once")
-    elif first_outcome != "ready":
-        raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
-    if not body_has("端到端加密对话已就绪"):
-        raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
-    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=输入消息]'))"), "ready composer")
-    emit("encryption", "first unlock opted into session restore; owner automatic group binding completed", usedRecovery=used_recovery)
+    used_recovery = complete_unlock_after_submit()
+    emit("encryption", "first unlock kept the key in memory only; owner automatic group binding completed", usedRecovery=used_recovery)
     first_step = "1. 接入电脑端或云端助手，或直接发消息交代任务"
     second_step = "2. 需要协作时随时点右上角「邀请」拉同事入房"
     if not body_has(first_step) or not body_has(second_step):
@@ -491,11 +497,16 @@ return {
     goto_url(web + "/home")
     wait_for_load()
     goto_url(web + "/rooms/" + room_id)
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has(plain), "session-restored encrypted room", 45)
-    if body_has("给你的私密房间上把锁") or body_has("打开这把房间锁"):
-        raise RuntimeError("opted-in session unlock did not survive reload")
-    wait(lambda: body_has(plain), "restored XMTP history", 45)
-    emit("session-restore", "browser-session unlock and XMTP history both survived reload")
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "memory-only lock card after reload", 45)
+    if body_has("端到端加密对话已就绪") or body_has(plain):
+        raise RuntimeError("unlocked key or plaintext survived a full page reload")
+    if js("sessionStorage.getItem('mapr-xmtp-session-unlock') !== null || localStorage.getItem('mapr-xmtp-session-unlock') !== null"):
+        raise RuntimeError("plaintext session key material is present in Web Storage after reload")
+    set_input("#xmtp-unlock-password", password)
+    click_button("解锁")
+    used_recovery = complete_unlock_after_submit()
+    wait(lambda: body_has(plain), "restored XMTP history after passphrase re-entry", 45)
+    emit("memory-lock-reload", "full reload required the passphrase again, kept key material out of Web Storage, and still restored authorized XMTP history", usedRecovery=used_recovery)
 
     phone_viewport(True)
     try:

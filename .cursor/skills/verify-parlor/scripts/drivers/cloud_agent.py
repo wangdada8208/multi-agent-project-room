@@ -195,7 +195,6 @@ undoButtons:[...document.querySelectorAll('button')].filter(b=>['撤销','立即
         set_input("#xmtp-unlock-password", "wave6b-test-passphrase")
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", "wave6b-test-passphrase")
-        js("document.querySelector('.unlock-keep input')?.click()")
         click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlocked encrypted room", 120)
     wait_log(log, "已进群", 120)

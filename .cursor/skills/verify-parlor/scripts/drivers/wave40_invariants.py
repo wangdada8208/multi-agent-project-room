@@ -235,6 +235,9 @@ try:
     cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
     try:
         wait(lambda: js("innerWidth===390"), "390px viewport", 10)
+        wait(lambda: js("Boolean(document.querySelector('.wb-mobile-command-deck__button'))"), "mobile reply command", 15)
+        js("document.querySelector('.wb-mobile-command-deck__button')?.click()")
+        wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]')?.checkVisibility())"), "mobile composer opened through reply command", 15)
         dock = js("""(()=>{const el=document.querySelector('.composer-attachment-dock__trigger'); if(!el) return {missing:true}; const r=el.getBoundingClientRect(); return {missing:false,width:r.width,height:r.height,left:r.left,right:r.right,overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)}})()""")
         if dock.get("missing") or dock["height"] < 39.5 or dock["width"] < 39.5 or dock["right"] > 390.5:
             raise RuntimeError("390px attachment entry geometry failed: " + json.dumps(dock))

@@ -324,7 +324,6 @@ return {
         set_input("#xmtp-unlock-password", password)
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", password)
-        js("document.querySelector('.unlock-keep input')?.click()")
         click_exact_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入")
     wait(lambda: body_has("助手已启动") or body_has("已在当前房间"), "seat join acknowledgement", 60)
     emit("seat-join", "browser submitted a join ticket and the helper started a local seat")

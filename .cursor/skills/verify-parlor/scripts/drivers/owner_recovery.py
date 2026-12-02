@@ -138,11 +138,13 @@ try:
     emit("recovery-room", "created a separate sole-owner encrypted room for the destructive lock-reset proof", room_id=room_id)
 
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "existing-vault unlock card", 25)
-    if not body_has("刷新页面时保持解锁"):
-        raise RuntimeError("tab-scoped session checkbox copy missing")
-    if body_has("本次浏览器会话保持打开"):
-        raise RuntimeError("stale whole-browser-session checkbox copy is still visible")
-    emit("session-copy", "unlock card uses the honest current-tab session copy and not the stale browser-session wording")
+    if not body_has("刷新页面后需要重新输入口令。"):
+        raise RuntimeError("memory-only unlock copy missing")
+    if body_has("刷新页面时保持解锁") or body_has("本标签页内保持打开") or body_has("本次浏览器会话保持打开"):
+        raise RuntimeError("stale persistent-unlock copy is still visible")
+    if js("sessionStorage.getItem('mapr-xmtp-session-unlock') !== null || localStorage.getItem('mapr-xmtp-session-unlock') !== null"):
+        raise RuntimeError("plaintext session key material is present in Web Storage")
+    emit("session-copy", "unlock card uses the honest memory-only session copy and keeps key material out of Web Storage")
     wait(lambda: "加密未解锁" in badge_state()["desktopText"], "locked desktop encryption badge", 20)
     require_badge("加密未解锁", mobile=False)
     phone_viewport(True)

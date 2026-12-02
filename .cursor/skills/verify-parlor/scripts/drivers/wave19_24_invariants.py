@@ -124,7 +124,6 @@ def unlock_if_needed():
     set_input("#xmtp-unlock-password", password)
     if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
         set_input("#xmtp-unlock-confirm", password)
-    js("document.querySelector('.unlock-keep input')?.click()")
     click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
     wait(lambda: js("performance.getEntriesByType('resource').filter(e=>e.name.includes('bindings_wasm_bg.wasm')).length") > wasm_before, "deferred WASM load after explicit unlock intent", 8)
     emit("xmtp-wasm-deferred-prewarm", "the encryption WASM resource was absent before intent and loaded after the user focused, typed, or submitted unlock; focus-only prewarm may defer on constrained networks", before=wasm_before)
