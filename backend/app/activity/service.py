@@ -30,6 +30,7 @@ from fastapi import HTTPException
 from sqlalchemy import DateTime, Integer, String, case, func, literal, or_, select, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.a2a.models import A2ATask, TaskEvent
 from app.activity.models import ActivityCheckpoint, ActivityEvent
@@ -800,20 +801,24 @@ async def merged_activity_feed(
     items.sort(key=lambda i: (i.created_at or "", i.id), reverse=True)
 
     # Latest verified checkpoint per stream in this room (all streams).
-    cp_rows = (
-        await db.execute(
-            select(ActivityCheckpoint)
-            .where(ActivityCheckpoint.room_id == room_id)
-            .order_by(
-                ActivityCheckpoint.stream_id,
+    ranked_checkpoints = select(
+        ActivityCheckpoint,
+        func.row_number().over(
+            partition_by=ActivityCheckpoint.stream_id,
+            order_by=(
                 ActivityCheckpoint.head_seq.desc(),
                 ActivityCheckpoint.created_at.desc(),
-            )
+                ActivityCheckpoint.id.desc(),
+            ),
+        ).label("stream_rank"),
+    ).where(ActivityCheckpoint.room_id == room_id).subquery()
+    checkpoint_entity = aliased(ActivityCheckpoint, ranked_checkpoints)
+    cp_rows = (
+        await db.execute(
+            select(checkpoint_entity).where(ranked_checkpoints.c.stream_rank == 1)
         )
     ).scalars().all()
-    heads: dict[str, ActivityCheckpoint] = {}
-    for row in cp_rows:
-        heads.setdefault(row.stream_id, row)
+    heads: dict[str, ActivityCheckpoint] = {row.stream_id: row for row in cp_rows}
     checkpoints = [
         CheckpointView(
             id=row.id,

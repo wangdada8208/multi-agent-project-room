@@ -26,7 +26,8 @@ from fastapi import WebSocket, WebSocketDisconnect, Query
 from sqlalchemy import select, func
 
 from app.core.database import async_session
-from app.core.security import decode_access_token
+from app.config import get_settings
+from app.core.security import consume_ws_ticket, decode_access_token, is_session_revoked, revoked_session_ids
 from app.chat import service as chat_service
 from app.a2a import task_manager as tm
 from app.ws.connection_manager import connection_manager
@@ -207,25 +208,71 @@ async def persist_incoming_message(
         )
 
 
-async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(default=""), message_cursor: str = "0") -> None:
+async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(default=""), ticket: str = Query(default=""), message_cursor: str = "0") -> None:
     """WebSocket endpoint for a chat room.
 
     Requires ?token=<access_token> query parameter for authentication.
     """
+    # Direct unit tests invoke the ASGI function without FastAPI's Query resolution.
+    if not isinstance(ticket, str):
+        ticket = ""
+    if not isinstance(token, str):
+        token = ""
+    if not isinstance(message_cursor, str):
+        message_cursor = "0"
     # ── Authenticate before accepting connection ──
-    try:
-        payload = decode_access_token(token)
-    except Exception:
-        await websocket.close(code=4001, reason="Authentication required")
-        return
+    auth_mode = "ticket" if ticket else "bearer"
+    if ticket:
+        payload = consume_ws_ticket(ticket)
+        if payload is None:
+            await websocket.close(code=4001, reason="Invalid or consumed WebSocket ticket")
+            return
+    else:
+        try:
+            payload = decode_access_token(token)
+        except Exception:
+            await websocket.close(code=4001, reason="Authentication required")
+            return
 
     authenticated_user_id = payload.get("sub", "")
     token_user_type = payload.get("typ")
+    session_id = payload.get("sid")
+    settings = get_settings()
+    is_agent_channel = room_id.startswith("_agent_")
+    legacy_allowed = bool(
+        token_user_type == "agent"
+        or is_agent_channel
+        or settings.auth_ws_allow_legacy_bearer
+        or settings.environment in {"development", "test"}
+    )
+    if auth_mode == "bearer" and token_user_type == "human" and not legacy_allowed:
+        await websocket.close(code=4001, reason="WebSocket ticket required")
+        return
+
+    credential_context = {
+        "mode": auth_mode,
+        "token": token,
+        "claims": dict(payload),
+        "user_id": authenticated_user_id,
+        "user_type": token_user_type,
+        "sid": session_id,
+    }
+
+    def live_claims(context, validate_revocation=True):
+        if context["mode"] == "ticket":
+            sid = context.get("sid")
+            if sid and is_session_revoked(str(sid)):
+                raise ValueError("session revoked")
+            return context["claims"]
+        claims = decode_access_token(context["token"], validate_session=False)
+        sid = claims.get("sid")
+        if validate_revocation and sid and is_session_revoked(str(sid)):
+            raise ValueError("session revoked")
+        return claims
 
     # Resolve identity and authorization before accepting or announcing presence.
     user = None
     role = None
-    is_agent_channel = room_id.startswith("_agent_")
     async with async_session() as db:
         user = await db.get(User, authenticated_user_id)
         if user is None or token_user_type != user.user_type or not getattr(user, "is_active", True):
@@ -273,32 +320,87 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
     authenticated_sender_id = user.id
     authenticated_sender_name = user.username if user.user_type == "agent" else user.display_name
 
-    async def authorize_outbound():
-        # Idle sockets must lose subscriptions too, even without another inbound frame.
+    async def authorize_batch(websockets):
+        """Authorize one outbound fanout with a single account/permission snapshot."""
+        contexts = {ws: connection_manager.credential_context(ws) for ws in websockets}
+        result = {ws: False for ws in websockets}
+        claims_by_ws = {}
+        sids = []
         try:
-            claims = decode_access_token(token)
+            for ws, context in contexts.items():
+                if context is None:
+                    continue
+                try:
+                    claims = live_claims(context, validate_revocation=False)
+                except Exception:
+                    continue
+                if claims.get("sub") != context.get("user_id") or claims.get("typ") != context.get("user_type"):
+                    continue
+                sid = claims.get("sid")
+                if claims.get("typ") == "human":
+                    if not sid:
+                        continue
+                    sids.append(str(sid))
+                claims_by_ws[ws] = claims
+            revoked = revoked_session_ids(sids)
+            claims_by_ws = {
+                ws: claims for ws, claims in claims_by_ws.items()
+                if not claims.get("sid") or str(claims.get("sid")) not in revoked
+            }
+            user_ids = list({str(claims["sub"]) for claims in claims_by_ws.values()})
+            if not user_ids:
+                return result
             async with async_session() as db:
-                actor = await db.get(User, authenticated_user_id)
-                if not (actor and getattr(actor, "is_active", True) and actor.user_type == authenticated_user_type
-                        and claims.get("sub") == actor.id and claims.get("typ") == actor.user_type):
-                    return False
+                users = (await db.execute(
+                    select(User).where(User.id.in_(user_ids)).execution_options(populate_existing=True)
+                )).scalars().all()
+                actors = {actor.id: actor for actor in users}
+                active_ws = {}
+                for ws, claims in claims_by_ws.items():
+                    actor = actors.get(str(claims["sub"]))
+                    if (actor and getattr(actor, "is_active", True)
+                            and actor.user_type == claims.get("typ")):
+                        active_ws[ws] = actor
                 if is_agent_channel:
-                    actor_slug = _agent_slug(actor.username)
-                    actor_clean = actor.username.strip().lower()
+                    requested_slug = room_id[len("_agent_"):]
                     stmt = select(User).where(
-                        (func.lower(User.username) == actor_clean)
-                        | (func.lower(func.replace(User.username, " ", "_")) == actor_slug)
-                        | (User.id == actor.id)
+                        (func.lower(User.username) == requested_slug)
+                        | (func.lower(func.replace(User.username, " ", "_")) == requested_slug)
+                        | (User.id.in_([actor.id for actor in active_ws.values()] or [""]))
                     )
                     identities = (await db.execute(stmt)).scalars().all()
-                    matches = [item for item in identities if _agent_slug(item.username) == actor_slug]
-                    return (actor.user_type == "agent" and len(matches) == 1
-                            and room_id == "_agent_" + actor_slug)
-                room = await db.get(Room, room_id)
-                permission = (await db.execute(select(RoomPermission).where(
-                    RoomPermission.room_id == room_id, RoomPermission.user_id == actor.id))).scalar_one_or_none()
-                return bool(room and room.is_active and room.transport == authenticated_transport
-                            and permission and permission.role in {"viewer", "member", "owner"})
+                    matching = [item for item in identities if _agent_slug(item.username) == requested_slug]
+                    for ws, actor in active_ws.items():
+                        result[ws] = bool(
+                            actor.user_type == "agent"
+                            and requested_slug
+                            and len(matching) == 1
+                            and matching[0].id == actor.id
+                            and room_id == "_agent_" + requested_slug
+                        )
+                    return result
+                room = (await db.execute(
+                    select(Room).where(Room.id == room_id).execution_options(populate_existing=True)
+                )).scalar_one_or_none()
+                if not (room and room.is_active and room.transport == authenticated_transport):
+                    return result
+                permissions = (await db.execute(select(RoomPermission).where(
+                    RoomPermission.room_id == room_id,
+                    RoomPermission.user_id.in_([actor.id for actor in active_ws.values()] or [""]),
+                ))).scalars().all()
+                roles = {permission.user_id: permission.role for permission in permissions}
+                for ws, actor in active_ws.items():
+                    result[ws] = roles.get(actor.id) in {"viewer", "member", "owner"}
+                return result
+        except Exception:
+            logger.exception("batch websocket authorization failed room=%s", room_id[:8])
+            return result
+
+    async def authorize_outbound():
+        # Idle sockets must lose subscriptions too, even without another inbound frame.
+        # The one-item call intentionally shares the same fail-closed batch path.
+        try:
+            return bool((await authorize_batch([websocket])).get(websocket))
         except Exception:
             return False
 
@@ -318,7 +420,8 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
     connection_id = str(uuid.uuid4())
     await connection_manager.connect(room_id, websocket)
     logger.info("ws connected room=%s user=%s", room_id[:8], authenticated_user_id[:8])
-    connection_manager.set_authorization_check(websocket, authorize_outbound)
+    connection_manager.set_authorization_check(websocket, authorize_outbound, credential_context)
+    connection_manager.set_batch_authorization_check(room_id, authorize_batch)
     connection_manager.register(websocket, room_id, authenticated_user_id, connection_id)
     if connection_manager.room_sync and not is_agent_channel:
         connection_manager.room_sync.set_cursor(websocket, initial_cursor)
@@ -344,12 +447,12 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
             msg_type = raw.get("type", "")
             # Apply the same live JWT/account check to control, message and cancel frames.
             try:
-                live_claims = decode_access_token(token)
+                live_claims_now = live_claims(credential_context)
                 async with async_session() as db:
                     live_user = await db.get(User, authenticated_user_id, populate_existing=True)
                     valid_identity = bool(live_user and getattr(live_user, "is_active", True) and live_user.user_type == authenticated_user_type
-                        and live_claims.get("sub") == authenticated_user_id
-                        and live_claims.get("typ") == authenticated_user_type)
+                        and live_claims_now.get("sub") == authenticated_user_id
+                        and live_claims_now.get("typ") == authenticated_user_type)
                 if not valid_identity:
                     raise ValueError()
             except Exception:

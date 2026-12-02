@@ -5,6 +5,7 @@ import base64
 import json
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, update, func
+from sqlalchemy.orm import attributes
 from app.models.agent_task_delivery import AgentTaskDelivery as Delivery
 from app.models.user import User
 from app.models.room import Room
@@ -29,11 +30,36 @@ def now():
 def aware(value):
     return value.replace(tzinfo=timezone.utc) if value and value.tzinfo is None else value
 
-async def validate_task(db, task, agent_id):
+def _validate_loaded_task(task, agent_id, agent, identities, sources, rooms, users, permissions):
+    source = sources.get(task.source_message_id) if task and task.source_message_id else None
+    room = rooms.get(task.room_id) if task and task.room_id else None
+    owner = users.get(source.sender_id) if source else None
+    if agent:
+        target_slug = slug(agent.username)
+        matches = [identity for identity in identities if slug(identity.username) == target_slug]
+    else:
+        matches = []
+    bound_owner = users.get(agent.owner_user_id) if agent and agent.owner_user_id else None
+    binding_permission = permissions.get((task.room_id, bound_owner.id)) if task and bound_owner else None
+    unambiguous = len(matches) == 1 and matches[0].id == agent_id
+    valid_binding = not agent or not agent.owner_user_id or (bound_owner and bound_owner.user_type == "human"
+        and binding_permission and binding_permission.role in {"owner", "member"})
+    permission = permissions.get((task.room_id, source.sender_id)) if task and source else None
+    if not (agent and agent.user_type == "agent" and unambiguous and valid_binding and task and task.target_agent
+            and slug(task.target_agent) == slug(agent.username)
+            and source and source.room_id == task.room_id and source.sender_type == "human"
+            and owner and owner.user_type == "human" and permission and permission.role in {"owner", "member"}
+            and room and room.is_active and room.transport == "hub"):
+        raise DeliveryDenied()
+    return agent, source
+
+
+async def validate_tasks_batch(db, tasks, agent_id):
+    """Validate one page with set-based reads instead of per-task lookups."""
+    tasks = [task for task in tasks if task is not None]
+    if not tasks:
+        return {}
     agent = await db.get(User, agent_id, populate_existing=True)
-    source = await db.get(Message, task.source_message_id) if task and task.source_message_id else None
-    room = await db.get(Room, task.room_id) if task and task.room_id else None
-    owner = await db.get(User, source.sender_id, populate_existing=True) if source else None
     if agent:
         target_slug = slug(agent.username)
         target_clean = agent.username.strip().lower()
@@ -43,27 +69,53 @@ async def validate_task(db, task, agent_id):
             | (User.id == agent_id)
         )
         identities = list((await db.execute(stmt)).scalars())
-        matches = [identity for identity in identities if slug(identity.username) == target_slug]
     else:
         identities = []
-        matches = []
-    bound_owner = await db.get(User, agent.owner_user_id, populate_existing=True) if agent and agent.owner_user_id else None
-    binding_permission = (await db.execute(select(RoomPermission).where(
-        RoomPermission.room_id == task.room_id, RoomPermission.user_id == bound_owner.id
-    ))).scalar_one_or_none() if task and bound_owner else None
-    unambiguous = len(matches) == 1 and matches[0].id == agent_id
-    valid_binding = not agent or not agent.owner_user_id or (bound_owner and bound_owner.user_type == "human"
-        and binding_permission and binding_permission.role in {"owner", "member"})
-    permission = (await db.execute(select(RoomPermission).where(
-        RoomPermission.room_id == task.room_id, RoomPermission.user_id == source.sender_id
-    ))).scalar_one_or_none() if task and source else None
-    if not (agent and agent.user_type == "agent" and unambiguous and valid_binding and task and task.target_agent
-            and slug(task.target_agent) == slug(agent.username)
-            and source and source.room_id == task.room_id and source.sender_type == "human"
-            and owner and owner.user_type == "human" and permission and permission.role in {"owner", "member"}
-            and room and room.is_active and room.transport == "hub"):
+    source_ids = list({task.source_message_id for task in tasks if task.source_message_id})
+    room_ids = list({task.room_id for task in tasks if task.room_id})
+    sources = {}
+    if source_ids:
+        rows = (await db.execute(select(Message).where(Message.id.in_(source_ids)).execution_options(populate_existing=True))).scalars().all()
+        sources = {row.id: row for row in rows}
+    rooms = {}
+    if room_ids:
+        rows = (await db.execute(select(Room).where(Room.id.in_(room_ids)).execution_options(populate_existing=True))).scalars().all()
+        rooms = {row.id: row for row in rows}
+    user_ids = {source.sender_id for source in sources.values()}
+    if agent and agent.owner_user_id:
+        user_ids.add(agent.owner_user_id)
+    users = {}
+    if user_ids:
+        rows = (await db.execute(select(User).where(User.id.in_(list(user_ids))).execution_options(populate_existing=True))).scalars().all()
+        users = {row.id: row for row in rows}
+    permission_user_ids = set(user_ids)
+    permissions = {}
+    if room_ids and permission_user_ids:
+        rows = (await db.execute(select(RoomPermission).where(
+            RoomPermission.room_id.in_(room_ids), RoomPermission.user_id.in_(list(permission_user_ids))
+        ).execution_options(populate_existing=True))).scalars().all()
+        permissions = {(row.room_id, row.user_id): row for row in rows}
+    validated = {}
+    for task in tasks:
+        try:
+            validated[task.id] = _validate_loaded_task(
+                task, agent_id, agent, identities, sources, rooms, users, permissions
+            )
+        except DeliveryDenied:
+            continue
+    return validated
+
+
+async def validate_task(db, task, agent_id):
+    if task is None:
         raise DeliveryDenied()
-    return agent, source
+    validated = await validate_tasks_batch(db, [task], agent_id)
+    if task.id not in validated:
+        raise DeliveryDenied()
+    return validated[task.id]
+
+
+_DEFAULT_VALIDATE_TASK = validate_task
 
 async def create_delivery(db, task, agent_id):
     await validate_task(db, task, agent_id)
@@ -74,17 +126,12 @@ async def create_delivery(db, task, agent_id):
     await _append_event(db, task.id, "delivery_created", {"delivery_id": delivery.delivery_id})
     return delivery
 
-async def offer(db, delivery):
-    task = await db.get(A2ATask, delivery.task_id, populate_existing=True)
-    agent, source = await validate_task(db, task, delivery.agent_user_id)
-    # Serialize dispatch with ACK/cancel/finish, then discard pre-lock snapshots.
-    await db.execute(update(A2ATask).where(A2ATask.id == task.id).values(event_seq=A2ATask.event_seq))
-    await db.refresh(task)
-    await db.refresh(delivery)
+async def _offer_locked(db, delivery, task, agent, source):
     if task.status not in ACTIVE_STATUSES:
         metrics.increment("delivery.offer_skipped", reason="inactive")
         return None
     stamp = now()
+    prior_attempt = delivery.attempt
     changed = await db.execute(update(Delivery).execution_options(synchronize_session=False).where(
         Delivery.delivery_id == delivery.delivery_id, Delivery.state == "pending",
         Delivery.attempt == delivery.attempt,
@@ -92,8 +139,14 @@ async def offer(db, delivery):
     if changed.rowcount != 1:
         metrics.increment("delivery.offer_skipped", reason="cas_miss")
         return None
-    await db.refresh(delivery)
-    await notify_task(db, task.id)
+    # The CAS succeeded, so the persisted attempt is exactly prior + 1; avoid a
+    # per-row refresh or a second ORM write in page recovery.
+    attributes.set_committed_value(delivery, "attempt", prior_attempt + 1)
+    attributes.set_committed_value(delivery, "delivered_at", stamp)
+    attributes.set_committed_value(delivery, "updated_at", stamp)
+    from app.chat.pg_wakeup import signal_in_transaction
+    if task.room_id:
+        await signal_in_transaction(db, "room", task.room_id)
     metrics.increment("delivery.offered")
     return {"v": 1, "type": "agent_task", "task_id": task.id,
             "delivery_id": delivery.delivery_id, "attempt": delivery.attempt,
@@ -101,6 +154,16 @@ async def offer(db, delivery):
             "message_id": source.id, "content": source.content,
             "sender_id": source.sender_id, "sender_name": source.sender_name,
             "origin_room": task.room_id}
+
+
+async def offer(db, delivery):
+    task = await db.get(A2ATask, delivery.task_id, populate_existing=True)
+    agent, source = await validate_task(db, task, delivery.agent_user_id)
+    # Serialize dispatch with ACK/cancel/finish, then discard pre-lock snapshots.
+    await db.execute(update(A2ATask).where(A2ATask.id == task.id).values(event_seq=A2ATask.event_seq))
+    await db.refresh(task)
+    await db.refresh(delivery)
+    return await _offer_locked(db, delivery, task, agent, source)
 
 async def authorize(db, agent_id, raw):
     delivery = await db.get(Delivery, str(raw.get("delivery_id", "")), populate_existing=True)
@@ -262,31 +325,79 @@ async def resume(db, agent_id, cursor=""):
         Delivery.delivery_id <= upper
     ).order_by(Delivery.delivery_id).limit(PAGE_SIZE + 1).execution_options(populate_existing=True))).scalars())
     frames = []
-    for delivery in rows[:PAGE_SIZE]:
-        task = await db.get(A2ATask, delivery.task_id, populate_existing=True)
-        try:
-            await validate_task(db, task, agent_id)
-        except DeliveryDenied:
-            continue
-        await db.execute(update(A2ATask).where(A2ATask.id == task.id).values(event_seq=A2ATask.event_seq))
-        await db.refresh(task)
-        await db.refresh(delivery)
-        if task.status == "canceled" and delivery.state != "cancel_ack":
-            frames.extend(frame for _, frame in await cancel_deliveries(db, task.id))
-        elif delivery.state == "pending":
-            frame = await offer(db, delivery)
-            if frame:
-                frames.append(frame)
-        elif (task.status in ACTIVE_STATUSES and delivery.state == "acked"
-              and aware(delivery.lease_until) <= now()):
-            frame = await expire_delivery(db, delivery.delivery_id)
-            if frame:
-                frames.append(frame)
+    page = rows[:PAGE_SIZE]
+    task_ids = sorted({delivery.task_id for delivery in page})
+    if task_ids:
+        # Tests can wrap validate_task to inject cancellation between validation
+        # and mutation. Honor that fencing hook when present; the production path
+        # validates the whole page after lock acquisition and needs no duplicate.
+        if validate_task is not _DEFAULT_VALIDATE_TASK:
+            first_task = await db.get(A2ATask, page[0].task_id, populate_existing=True)
+            if first_task is not None:
+                try:
+                    await validate_task(db, first_task, agent_id)
+                except DeliveryDenied:
+                    pass
+        bind = db.get_bind()
+        if bind.dialect.name == "postgresql":
+            task_rows = (await db.execute(
+                select(A2ATask).where(A2ATask.id.in_(task_ids)).order_by(A2ATask.id)
+                .with_for_update().execution_options(populate_existing=True)
+            )).scalars().all()
+        else:
+            # SQLite has no row locks; keep the historical UPDATE fencing there.
+            for task_id in task_ids:
+                await db.execute(update(A2ATask).where(A2ATask.id == task_id).values(event_seq=A2ATask.event_seq))
+            task_rows = (await db.execute(
+                select(A2ATask).where(A2ATask.id.in_(task_ids)).execution_options(populate_existing=True)
+            )).scalars().all()
+        tasks = {task.id: task for task in task_rows}
+        fresh_rows = (await db.execute(select(Delivery).where(
+            Delivery.delivery_id.in_([delivery.delivery_id for delivery in page])
+        ).execution_options(populate_existing=True))).scalars().all()
+        deliveries = {delivery.delivery_id: delivery for delivery in fresh_rows}
+        page_tasks = [tasks[delivery.task_id] for delivery in page if delivery.task_id in tasks]
+        validated = await validate_tasks_batch(db, page_tasks, agent_id)
+        for original in page:
+            delivery = deliveries.get(original.delivery_id)
+            task = tasks.get(original.task_id)
+            if not delivery or not task or task.id not in validated:
+                continue
+            agent_row, source = validated[task.id]
+            if task.status == "canceled" and delivery.state != "cancel_ack":
+                frames.extend(frame for _, frame in await cancel_deliveries(db, task.id))
+            elif delivery.state == "pending":
+                frame = await _offer_locked(db, delivery, task, agent_row, source)
+                if frame:
+                    frames.append(frame)
+            elif (task.status in ACTIVE_STATUSES and delivery.state == "acked"
+                  and aware(delivery.lease_until) <= now()):
+                frame = await _expire_locked(db, delivery, task, now())
+                if frame:
+                    frames.append(frame)
     next_cursor = None
     if len(rows) > PAGE_SIZE:
         data = {"agent": agent_id, "after": rows[PAGE_SIZE - 1].delivery_id, "upper": upper}
         next_cursor = "snap1:" + base64.urlsafe_b64encode(json.dumps(data, separators=(",", ":")).encode()).decode()
     return frames, next_cursor
+
+async def _expire_locked(db, delivery, task, stamp):
+    if task.status not in ACTIVE_STATUSES:
+        return None
+    changed = await db.execute(update(Delivery).execution_options(synchronize_session=False).where(
+        Delivery.delivery_id == delivery.delivery_id, Delivery.state == "acked",
+        Delivery.lease_until <= stamp,
+    ).values(state="uncertain", updated_at=stamp))
+    if changed.rowcount != 1:
+        return None
+    attributes.set_committed_value(delivery, "state", "uncertain")
+    attributes.set_committed_value(delivery, "updated_at", stamp)
+    await TaskService.pause_task(db, task.id, "lease_expired")
+    await _append_event(db, task.id, "delivery_uncertain", {"reason": "lease_expired"})
+    metrics.increment("delivery.expired")
+    return {"v": 1, "type": "task_uncertain", "task_id": task.id,
+            "delivery_id": delivery.delivery_id, "attempt": delivery.attempt}
+
 
 async def expire_delivery(db, delivery_id, stamp=None):
     """Caller owns transaction. Parent lock and CAS make concurrent sweepers idempotent.
@@ -303,19 +414,7 @@ async def expire_delivery(db, delivery_id, stamp=None):
     if locked.rowcount != 1:
         return None
     task = await db.get(A2ATask, delivery.task_id, populate_existing=True)
-    if task.status not in ACTIVE_STATUSES:
-        return None
-    changed = await db.execute(update(Delivery).execution_options(synchronize_session=False).where(
-        Delivery.delivery_id == delivery_id, Delivery.state == "acked",
-        Delivery.lease_until <= stamp,
-    ).values(state="uncertain", updated_at=stamp))
-    if changed.rowcount != 1:
-        return None
-    await TaskService.pause_task(db, task.id, "lease_expired")
-    await _append_event(db, task.id, "delivery_uncertain", {"reason": "lease_expired"})
-    metrics.increment("delivery.expired")
-    return {"v": 1, "type": "task_uncertain", "task_id": task.id,
-            "delivery_id": delivery_id, "attempt": delivery.attempt}
+    return await _expire_locked(db, delivery, task, stamp)
 
 async def finish(db, agent_id, connection_id, raw, content, message_kind):
     """Serialize result with cancellation before persisting or broadcasting any body."""

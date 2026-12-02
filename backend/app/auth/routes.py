@@ -8,6 +8,7 @@ from typing import Literal, Optional
 import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -27,7 +28,16 @@ from app.auth.email_otp import (
 from app.auth.google_oauth import verify_google_id_token
 from app.config import get_settings
 from app.core.database import get_db
-from app.core.security import create_access_token, get_current_user, hash_password, verify_password
+from app.core.security import (
+    bearer_scheme,
+    create_access_token,
+    decode_access_token,
+    get_current_user,
+    hash_password,
+    issue_ws_ticket,
+    revoke_session,
+    verify_password,
+)
 from app.core.text import normalize_visible_name
 from app.models.oauth_account import UserOAuthAccount
 from app.models.user import User
@@ -491,6 +501,47 @@ async def login_with_google(
     if reservation is not None:
         await reservation.release()
     return _auth_response(user)
+
+
+def _bearer_payload(credentials: HTTPAuthorizationCredentials | None) -> dict:
+    if credentials is None:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return decode_access_token(credentials.credentials)
+
+
+@router.post("/logout")
+async def logout(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Revoke exactly the browser session carried by this bearer token."""
+    payload = _bearer_payload(credentials)
+    sid = payload.get("sid")
+    if current_user.user_type != "human" or payload.get("typ") != "human" or not sid:
+        raise HTTPException(status_code=400, detail="Session revocation is only available for human sessions")
+    if not revoke_session(str(sid), int(payload.get("exp", 0))):
+        raise HTTPException(status_code=503, detail="Session revocation store unavailable")
+    return {"revoked": True}
+
+
+@router.post("/ws-ticket")
+async def create_ws_ticket(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Exchange a human session for a bounded, single-use WebSocket ticket."""
+    payload = _bearer_payload(credentials)
+    sid = payload.get("sid")
+    if current_user.user_type != "human" or payload.get("typ") != "human" or not sid:
+        raise HTTPException(status_code=403, detail="WebSocket tickets are only available for human sessions")
+    ticket = issue_ws_ticket(current_user.id, current_user.user_type, str(sid))
+    if ticket is None:
+        raise HTTPException(status_code=503, detail="WebSocket ticket store unavailable")
+    return {
+        "ticket": ticket,
+        "token_type": "websocket_ticket",
+        "expires_in": int(get_settings().auth_ws_ticket_ttl_seconds),
+    }
 
 
 @router.get("/me")

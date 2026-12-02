@@ -16,6 +16,7 @@ Covers:
 import asyncio
 import os
 import signal
+import socket
 import uuid
 import pytest
 from httpx import AsyncClient
@@ -375,20 +376,35 @@ async def test_trusted_runner_process_group_termination_and_discard():
     """Scenario 10: TrustedRunner terminates process group on cancellation and discards output."""
     runner = TrustedRunner(agent_name="Codex")
 
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    port = listener.getsockname()[1]
+    # The child connects back before sleeping. Accepting that connection is the
+    # explicit readiness signal; no fixed process-start wall-clock wait remains.
+    child = (
+        "import socket,time;"
+        f"s=socket.create_connection(('127.0.0.1',{port}));"
+        "s.close();time.sleep(10);print('FINISH')"
+    )
     task_coro = runner.execute_task(
         task_id="run-task-1",
-        cmd=["python3", "-c", "import time; time.sleep(10); print('FINISH')"],
+        cmd=["python3", "-c", child],
     )
 
     task_future = asyncio.create_task(task_coro)
-    await asyncio.sleep(0.1)
+    try:
+        connection, _ = await asyncio.wait_for(asyncio.to_thread(listener.accept), 1)
+        connection.close()
+    finally:
+        listener.close()
 
     assert runner.controller.proc is not None
     killed = runner.cancel_current_execution()
     assert killed is True
     assert runner.is_canceled is True
 
-    result = await task_future
+    result = await asyncio.wait_for(task_future, 2)
     assert result["status"] == "canceled"
     assert result["result"] is None
     assert "discarded" in result["info"]
