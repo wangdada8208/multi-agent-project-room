@@ -176,8 +176,10 @@ def revoke_session(sid: str, expires_at: int | float) -> bool:
     if not sid:
         return False
     ttl = max(1, int(float(expires_at) - time.time()))
-    with _memory_lock:
-        _memory_revoked[sid] = time.time() + ttl
+    if _memory_fallback_allowed():
+        _prune_memory()
+        with _memory_lock:
+            _memory_revoked[sid] = time.time() + ttl
     client = _get_redis_sync()
     if client is not None:
         try:
