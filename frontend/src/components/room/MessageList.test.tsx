@@ -67,7 +67,36 @@ describe("MessageList bottom control", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows a bottom pill after scrolling up, counts appended messages, and returns to bottom", () => {
+  it("shows the liquid pill only beyond 240px from the bottom", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const base = [message({ id: "m1", createdAt: "2026-11-29T10:00:00.000Z" })];
+
+    try {
+      act(() => root.render(<MessageList messages={base} byId={byId(base)} />));
+      const stream = host.querySelector<HTMLDivElement>(".wb-stream");
+      if (!stream) throw new Error("Missing message stream");
+      Object.defineProperty(stream, "scrollHeight", { configurable: true, value: 1000 });
+      Object.defineProperty(stream, "clientHeight", { configurable: true, value: 400 });
+
+      stream.scrollTop = 360;
+      act(() => stream.dispatchEvent(new Event("scroll", { bubbles: true })));
+      expect(host.querySelector(".wb-stream-jump")).toBeNull();
+
+      stream.scrollTop = 359;
+      act(() => stream.dispatchEvent(new Event("scroll", { bubbles: true })));
+      expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("回到最新消息 ↓");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("counts appended messages while away, clears the count on click, and fades out after reaching bottom", () => {
+    vi.useFakeTimers();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");
     document.body.append(host);
@@ -86,17 +115,26 @@ describe("MessageList bottom control", () => {
       stream.scrollTop = 100;
       act(() => stream.dispatchEvent(new Event("scroll", { bubbles: true })));
 
-      expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("回到底部");
+      expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("回到最新消息 ↓");
 
       const extended = [...base, message({ id: "m3", createdAt: "2026-11-29T10:02:00.000Z", content: "新回复" })];
       act(() => root.render(<MessageList messages={extended} byId={byId(extended)} />));
-      expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("有 1 条新消息");
+      expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("1 条新消息 ↓");
 
       act(() => host.querySelector<HTMLButtonElement>(".wb-stream-jump")?.click());
+      expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("回到最新消息 ↓");
+      expect(host.querySelector(".wb-stream-jump")?.textContent).not.toContain("1 条新消息");
+
+      stream.scrollTop = 600;
+      act(() => stream.dispatchEvent(new Event("scroll", { bubbles: true })));
+      expect(host.querySelector(".wb-stream-jump")?.className).toContain("wb-stream-jump--leaving");
+      act(() => vi.advanceTimersByTime(180));
       expect(host.querySelector(".wb-stream-jump")).toBeNull();
     } finally {
       act(() => root.unmount());
       host.remove();
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
     }
   });
 });

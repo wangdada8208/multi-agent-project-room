@@ -1,12 +1,13 @@
-import { ArrowDown } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import type { StreamItem } from "../../lib/domain/streamItems";
+import { Button } from "../ui/Button";
 import { MessageItem, StreamItemView, type StreamItemDecisionActions } from "./MessageItem";
 import "./MessageStream.css";
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
-const BOTTOM_DISTANCE_PX = 120;
+const BOTTOM_DISTANCE_PX = 240;
+const JUMP_FADE_MS = 180;
 
 function isContinuation(message: DisplayMessage, previous: DisplayMessage | undefined) {
   if (!previous || message.msg_type === "system" || previous.msg_type === "system") return false;
@@ -33,7 +34,22 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
   const ref = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
   const seenLastId = useRef<string | undefined>(undefined);
-  const [jump, setJump] = useState({ away: false, unread: 0 });
+  const fadeTimer = useRef<number | undefined>(undefined);
+  const [jump, setJumpState] = useState({ away: false, unread: 0, leaving: false });
+  const jumpRef = useRef(jump);
+  const setJump = (update: typeof jump | ((current: typeof jump) => typeof jump)) => {
+    const next = typeof update === "function" ? update(jumpRef.current) : update;
+    jumpRef.current = next;
+    setJumpState(next);
+  };
+  const clearFadeTimer = () => window.clearTimeout(fadeTimer.current);
+  const scheduleJumpRemoval = () => {
+    clearFadeTimer();
+    fadeTimer.current = window.setTimeout(() => {
+      setJump((current) => current.leaving ? { away: false, unread: 0, leaving: false } : current);
+    }, JUMP_FADE_MS);
+  };
+  useEffect(() => () => window.clearTimeout(fadeTimer.current), []);
   const lastId = messages.at(-1)?.id;
   const streamItems = items ?? messageStreamItems(messages);
   const streamSignature = streamItems.map((item) => item.id).join("\n");
@@ -49,7 +65,7 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
       el.scrollTop = el.scrollHeight;
       setJump((current) => current.unread === 0 ? current : { ...current, unread: 0 });
     } else if (appended > 0) {
-      setJump((current) => ({ away: true, unread: current.unread + appended }));
+      setJump((current) => ({ away: true, unread: current.unread + appended, leaving: false }));
     }
     seenLastId.current = lastId;
   }, [lastId, messages, streamSignature]);
@@ -58,24 +74,30 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
     const nearBottom = distance <= BOTTOM_DISTANCE_PX;
     atBottom.current = nearBottom;
-    setJump((current) => {
-      const unread = nearBottom ? 0 : current.unread;
-      const away = !nearBottom;
-      return current.away === away && current.unread === unread ? current : { away, unread };
-    });
+    const current = jumpRef.current;
+    if (nearBottom) {
+      if (current.away) {
+        setJump({ away: false, unread: 0, leaving: true });
+        scheduleJumpRemoval();
+      } else if (!current.leaving && current.unread !== 0) {
+        setJump({ away: false, unread: 0, leaving: false });
+      }
+      return;
+    }
+    clearFadeTimer();
+    if (!current.away || current.leaving) setJump({ away: true, unread: current.unread, leaving: false });
   };
 
   const scrollToBottom = () => {
     const el = ref.current;
     if (!el) return;
     atBottom.current = true;
-    setJump({ away: false, unread: 0 });
+    setJump((current) => ({ ...current, unread: 0 }));
     const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const top = el.scrollHeight;
     if (typeof el.scrollTo === "function") {
       try {
         el.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
-        return;
       } catch {
         el.scrollTop = top;
       }
@@ -94,7 +116,7 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
       decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />;
   };
 
-  const jumpText = `${jump.unread > 0 ? `有 ${jump.unread} 条新消息` : "回到底部"}${decisionCount > 0 ? ` · ${decisionCount} 件等你拍板` : ""}`;
+  const jumpText = `${jump.unread > 0 ? `${jump.unread} 条新消息 ↓` : "回到最新消息 ↓"}${decisionCount > 0 ? ` · ${decisionCount} 件等你拍板` : ""}`;
 
   return (
     <div className="wb-stream-shell">
@@ -109,12 +131,12 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
             </>}
         </div>
       </div>
-      {jump.away && (
-        <button type="button" className="wb-stream-jump" onClick={scrollToBottom}
-          aria-label={`${jumpText}${jump.unread > 0 ? "，回到底部" : ""}`}>
-          <ArrowDown size={14} strokeWidth={2} />
-          <span>{jumpText}</span>
-        </button>
+      {(jump.away || jump.leaving) && (
+        <Button variant="secondary" size="sm" className={`wb-stream-jump${jump.leaving ? " wb-stream-jump--leaving" : ""}`}
+          onClick={scrollToBottom}
+          aria-label={`${jumpText}，点按滚动到最新消息`} tabIndex={jump.leaving ? -1 : 0}>
+          <span className="wb-stream-jump__text">{jumpText}</span>
+        </Button>
       )}
     </div>
   );
