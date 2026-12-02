@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import fc from "fast-check";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HomePendingRedemption, HomeRoomSummary, HomeSummaryResponse, HomeSummaryRoom } from "../lib/api";
 import type { SeatView } from "../hubContracts.generated";
@@ -145,15 +146,17 @@ describe("CommandPalette", () => {
     vi.useRealTimers();
   });
 
-  function renderPalette(initialPath = "/home", open = true, before?: React.ReactNode) {
+  function renderPalette(initialPath = "/home", open = true, before?: React.ReactNode, browserHistory = false) {
+    const Router = browserHistory ? BrowserRouter : MemoryRouter;
+    if (browserHistory) window.history.replaceState(null, "", initialPath);
     act(() => root.render(
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={[initialPath]}>
+        <Router initialEntries={[initialPath]}>
           {before}
           <CommandPalette open={open} rooms={fallbackRooms} onClose={onClose}
             onCreateRoom={onCreateRoom} onShowShortcuts={onShowShortcuts} />
           <LocationProbe />
-        </MemoryRouter>
+        </Router>
       </QueryClientProvider>,
     ));
   }
@@ -177,6 +180,122 @@ describe("CommandPalette", () => {
       await Promise.resolve();
     });
   }
+
+  function roomOptions(): HTMLElement[] {
+    return [...host.querySelectorAll<HTMLElement>(".command-palette__item--room")];
+  }
+
+  it("puts urgent rooms first, renders all four plain statuses, and follows cache updates without moving a keyboard selection", async () => {
+    const queryKey = ["home-summary"];
+    const workState = { seatId: "seat-1", updatedAt: null };
+    const summary = homeSummary({
+      idle: { name: "空白画板" },
+      working: { name: "方案草稿", workStates: [{ ...workState, workState: "working" }] },
+      viewer: { name: "旁观房间", role: "viewer", workStates: [{ ...workState, workState: "blocked" }] },
+      review: { name: "设计稿", workStates: [{ ...workState, workState: "needs_review" }] },
+      decide: { name: "发版前检查", workStates: [{ ...workState, workState: "blocked" }] },
+    });
+    queryClient.setQueryData(queryKey, summary);
+    renderPalette();
+
+    expect(roomOptions().map((node) => node.querySelector(".command-palette__status")?.textContent))
+      .toEqual(["等你拍板", "等你验收", "干活中", "空闲", "空闲"]);
+    expect(host.querySelector('[role="option"]')).toBe(roomOptions()[0]);
+    await type("deng ni yan shou");
+    expect(roomOptions().map((node) => node.querySelector("strong")?.textContent)).toEqual(["设计稿"]);
+    await type("");
+    await press("ArrowDown");
+    expect(roomOptions()[1].getAttribute("aria-selected")).toBe("true");
+
+    await act(async () => {
+      queryClient.setQueryData(queryKey, {
+        ...summary,
+        room_summaries: {
+          ...summary.room_summaries,
+          decide: { ...summary.room_summaries.decide, workStates: [] },
+        },
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(roomOptions()[0].getAttribute("aria-label")).toContain("设计稿");
+    expect(roomOptions()[0].getAttribute("aria-selected")).toBe("true");
+    await press("Enter");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/review");
+  });
+
+  it("can reach every room via the keyboard, even after the first twelve rows", async () => {
+    queryClient.setQueryData(["home-summary"], homeSummary(Object.fromEntries(
+      Array.from({ length: 24 }, (_, index) => [`room-${index}`, { name: `房间 ${String(index).padStart(2, "0")}` }]),
+    )));
+    renderPalette();
+    await type("房间");
+    expect(roomOptions()).toHaveLength(24);
+    const index = [...host.querySelectorAll('[role="option"]')].indexOf(roomOptions()[23]);
+    for (let step = 0; step < index; step += 1) await press("ArrowDown");
+    expect(roomOptions()[23].getAttribute("aria-selected")).toBe("true");
+    await press("Enter");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-23");
+  });
+
+  it("opens the existing rescan control once it is ready and leaves IME confirmation in the search field", async () => {
+    vi.useFakeTimers();
+    const rescan = vi.fn();
+    renderPalette("/home", true,
+      <section className="wb-local-discovery">
+        <button type="button">重新扫描本电脑</button>
+      </section>,
+      true,
+    );
+    const button = host.querySelector<HTMLButtonElement>(".wb-local-discovery > button")!;
+    button.addEventListener("click", rescan);
+    button.disabled = true;
+    await type("ｑｊｒｙｃｓｄｎｚｓ");
+    expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain("去接入页重扫电脑助手");
+    await act(async () => {
+      input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }));
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    await press("Enter");
+    expect(window.location.pathname).toBe("/agents");
+    await act(async () => vi.advanceTimersByTime(50));
+    expect(rescan).not.toHaveBeenCalled();
+    button.disabled = false;
+    await act(async () => vi.advanceTimersByTime(250));
+    expect(rescan).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps arbitrary Unicode search stable and shows plain interface copy", async () => {
+    const engineeringCopy = /\/agents|\b(?:xmtp|redemption|scope|webhook|token|rpc|api)\b/iu;
+    renderPalette("/rooms/legacy-room");
+    await fc.assert(fc.asyncProperty(fc.string({ unit: "binary", maxLength: 120 }), async (query) => {
+      await type(query);
+      const options = [...host.querySelectorAll('[role="option"]')];
+      expect(options.filter((option) => option.getAttribute("aria-selected") === "true"))
+        .toHaveLength(options.length ? 1 : 0);
+      expect(host.querySelector(".command-palette")?.textContent).not.toMatch(engineeringCopy);
+    }), { numRuns: 100 });
+  });
+
+  it("keeps canonical pinyin and initials usable with arbitrary casing and syllable separators", async () => {
+    renderPalette();
+    const actions = [
+      { full: ["dai", "wo", "pai", "ban"], initials: "dwpb", label: "待我拍板" },
+      { full: ["qie", "huan", "dao", "shen", "se", "wai", "guan"], initials: "qhdsswg", label: "切换到深色外观" },
+      { full: ["qu", "jie", "ru", "ye", "chong", "sao", "dian", "nao", "zhu", "shou"], initials: "qjrycsdnzs", label: "去接入页重扫电脑助手" },
+      { full: ["cha", "kan", "kuai", "jie", "jian", "shuo", "ming"], initials: "ckkjjsm", label: "查看快捷键说明" },
+    ];
+    await fc.assert(fc.asyncProperty(
+      fc.constantFrom(...actions),
+      fc.boolean(),
+      fc.boolean(),
+      fc.constantFrom("", " ", "  ", "\t"),
+      async ({ full, initials, label }, short, uppercase, separator) => {
+        const query = (short ? [...initials] : full).join(separator);
+        await type(uppercase ? query.toUpperCase() : query);
+        expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain(label);
+      },
+    ), { numRuns: 60 });
+  });
 
   it("reads cached home-summary rooms without fetching and enters a room after two keystrokes", async () => {
     const fetcher = vi.fn<typeof fetch>();
@@ -209,6 +328,23 @@ describe("CommandPalette", () => {
     expect(fetcher).not.toHaveBeenCalled();
     expect(host.textContent).toContain("旧入口房间");
     expect(host.textContent).not.toContain("/api/v1/rooms");
+  });
+
+  it("loads one shared room summary when opened directly from approvals", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json(homeSummary({
+      "room-1": { name: "发布冲刺", pending_redemption_count: 1, pending_redemptions: [redemption("join-1")] },
+    })));
+    vi.stubGlobal("fetch", fetcher);
+    renderPalette("/approvals", false);
+    expect(fetcher).not.toHaveBeenCalled();
+
+    renderPalette("/approvals");
+    await act(async () => {
+      await vi.waitFor(() => expect(queryClient.getQueryState(["home-summary"])?.status).toBe("success"));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("/api/v1/home-summary"), expect.any(Object));
+    expect(roomOptions()[0]?.getAttribute("aria-label")).toContain("等你拍板");
   });
 
   it("shows live decision and working-assistant counts without fetching", async () => {
