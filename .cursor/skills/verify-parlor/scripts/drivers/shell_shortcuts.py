@@ -121,6 +121,8 @@ return {
  bootstrap:rows.filter(r=>r.path===roomPrefix+'/bootstrap').length,
  analytics:rows.filter(r=>r.path==='/api/v1/analytics/track').length,
  revocations:rows.filter(r=>r.path===roomPrefix+'/revocations').length,
+ homeSummary:rows.filter(r=>r.path==='/api/v1/home-summary').length,
+ wsTickets:rows.filter(r=>r.path==='/api/v1/auth/ws-ticket').length,
  legacy:legacy.length,
  paths:rows.map(r=>r.path+r.search+':'+r.status),
 };
@@ -294,9 +296,12 @@ columns:getComputedStyle(document.querySelector('.shortcut-help section[aria-lab
     wait(lambda: js("performance.getEntriesByType('resource').filter(e=>new URL(e.name,location.href).pathname==='/api/v1/analytics/track').length") >= 1, "room-enter analytics request", 10)
     time.sleep(1.0)
     room_entry_counts = room_entry_api_counts(rail_order[0])
-    if room_entry_counts["bootstrap"] != 1 or room_entry_counts["analytics"] != 1 or room_entry_counts.get("revocations") != 1 or room_entry_counts["legacy"] != 0 or room_entry_counts["total"] > 4:
+    accounted = sum(room_entry_counts[key] for key in ("bootstrap", "analytics", "revocations", "homeSummary", "wsTickets"))
+    if (room_entry_counts["bootstrap"] != 1 or room_entry_counts["analytics"] != 1 or room_entry_counts.get("revocations") != 1
+            or room_entry_counts["homeSummary"] > 1 or not 1 <= room_entry_counts["wsTickets"] <= 2
+            or room_entry_counts["legacy"] != 0 or room_entry_counts["total"] != accounted):
         raise RuntimeError("/home first-screen room bootstrap invariant failed: " + json.dumps(room_entry_counts, ensure_ascii=False))
-    emit("room-entry-bootstrap-ratchet", "entering a cold room from /home used one bootstrap request, one analytics event, and one Wave56A revocation-gate read, with zero legacy first-screen fanout and at most four Hub API requests", counts={key: room_entry_counts[key] for key in ("total", "bootstrap", "analytics", "revocations", "legacy")}, roomId=rail_order[0])
+    emit("room-entry-bootstrap-ratchet", "entering a cold room from /home used one bootstrap request, one analytics event, one Wave56A revocation-gate read, at most one home-summary refresh, and one or two Wave56C-2 websocket-ticket mints, with zero legacy first-screen fanout and zero unaccounted Hub API requests", counts={key: room_entry_counts[key] for key in ("total", "bootstrap", "analytics", "revocations", "homeSummary", "wsTickets", "legacy")}, roomId=rail_order[0])
     emit("room-tour-next-first", "] moved from home into the first rail room", roomId=rail_order[0])
     time.sleep(0.5)
     js("document.activeElement?.blur()")
