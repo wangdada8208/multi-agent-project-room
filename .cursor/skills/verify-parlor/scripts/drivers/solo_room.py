@@ -63,10 +63,15 @@ def button_has_exact(text):
 
 
 
+
+def relock_recovery_state():
+    return js("""(()=>{const input=document.querySelector('#xmtp-unlock-password'); const mark=performance.getEntriesByName('mapr-unlock-stage:connecting').pop(); return Boolean(input && !input.disabled && mark && performance.now()-mark.startTime>1000)})()""")
+
 def complete_unlock_after_submit():
     first_outcome = wait(lambda: (
         "ready" if body_has("端到端加密对话已就绪") else
         "recoverable" if button_has_exact("重试开启") or button_has_exact("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "relock" if relock_recovery_state() else
         "failed" if body_has("端到端加密开启失败") or body_has("加密连接中断") else
         False
     ), "encryption first outcome", 75)
@@ -76,6 +81,13 @@ def complete_unlock_after_submit():
         click_button(recovery_label)
         used_recovery = True
         emit("encryption-recovery", "the XMTP handoff exposed the designed timeout recovery; the driver clicked the visible recovery action exactly once", action=recovery_label)
+    elif first_outcome == "relock":
+        set_input("#xmtp-unlock-password", password)
+        if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+            set_input("#xmtp-unlock-confirm", password)
+        click_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
+        used_recovery = True
+        emit("encryption-relock-recovery", "the bounded interactive unlock returned to the password card; the driver re-entered the correct passphrase exactly once")
     elif first_outcome != "ready":
         raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)

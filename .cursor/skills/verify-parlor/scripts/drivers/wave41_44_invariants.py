@@ -124,6 +124,10 @@ def horizontal_overflow():
     return js("Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth,document.body.scrollWidth-document.documentElement.clientWidth)")
 
 
+
+def relock_recovery_state():
+    return js("""(()=>{const input=document.querySelector('#xmtp-unlock-password'); const mark=performance.getEntriesByName('mapr-unlock-stage:connecting').pop(); return Boolean(input && !input.disabled && mark && performance.now()-mark.startTime>1000)})()""")
+
 def unlock_now():
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card", 20)
     set_input("#xmtp-unlock-password", password)
@@ -144,12 +148,16 @@ def ensure_room_unlocked():
     outcome = wait(lambda: (
         "ready" if js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") else
         "recoverable" if button_has_exact("重试开启") or button_has_exact("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "relock" if relock_recovery_state() else
         False
     ), "unlocked composer or bounded recovery", 90)
     if outcome == "recoverable":
         recovery_label = "重试开启" if button_has_exact("重试开启") else "重试连接" if button_has_exact("重试连接") else "重新尝试"
         click_exact_button(recovery_label)
         emit("xmtp-unlock-recovery", "the room unlock exposed the designed timeout recovery; the driver clicked the visible recovery action exactly once", action=recovery_label)
+    elif outcome == "relock":
+        unlock_now()
+        emit("xmtp-unlock-relock-recovery", "the bounded interactive unlock returned to the password card; the driver re-entered the correct passphrase exactly once")
     wait_room_unlocked()
 
 
