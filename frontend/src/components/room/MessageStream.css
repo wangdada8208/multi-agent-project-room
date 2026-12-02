@@ -277,7 +277,7 @@
   --wb-diff-del-bg: color-mix(in srgb, firebrick 13%, var(--code-bg));
   --wb-diff-del-text: darkred;
   --wb-diff-hunk-bg: var(--bg-hover);
-  --wb-diff-hunk-text: var(--text-2);
+  --wb-diff-hunk-text: var(--text-1);
   --wb-diff-meta-text: var(--text-3);
 }
 
