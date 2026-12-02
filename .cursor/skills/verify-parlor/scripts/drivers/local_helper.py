@@ -154,7 +154,7 @@ try:
     activate_tab(owner_tab)
     wait_for_load()
     wait(lambda: js("document.querySelectorAll('.wb-setup-steps > li').length===4"), "four-step assistant setup path", 25)
-    step_titles = js("[...document.querySelectorAll('.wb-setup-steps > li h3')].map(x=>x.textContent.trim())")
+    step_titles = js("[...document.querySelectorAll('.wb-setup-steps > li > .wb-setup-step__content > h3')].map(x=>x.textContent.trim())")
     if step_titles != ["电脑在线", "已绑定此账号", "助手已入房", "收到首条真实回复"]:
         raise RuntimeError("assistant setup steps changed unexpectedly: " + json.dumps(step_titles, ensure_ascii=False))
     if not body_has("下载电脑助手") or not body_has("管理已配对电脑"):
