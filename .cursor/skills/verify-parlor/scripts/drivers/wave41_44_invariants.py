@@ -447,8 +447,9 @@ window.__wave45DraftObserver=observer;
         restored_before_submit = js("document.querySelector('#xmtp-first-draft')?.value||''") or ""
         if draft_marker not in restored_before_submit:
             raise RuntimeError("waiting draft was lost after switching rooms: " + json.dumps({"restored": restored_before_submit[:100], "marker": draft_marker}, ensure_ascii=False))
-        set_input("#xmtp-unlock-password", password)
-        click_exact_button("解锁", 15)
+        filled = js("""(()=>{const el=document.querySelector('#xmtp-unlock-password'); if(!el) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,%s); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); return el.value===%s})()""" % (json.dumps(password), json.dumps(password)))
+        if filled:
+            click_exact_button("解锁", 15)
     wait_room_unlocked()
     deadline = time.monotonic() + 12
     restored = ""
