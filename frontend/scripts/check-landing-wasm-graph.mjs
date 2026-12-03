@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const frontendRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const entry = path.join(frontendRoot, "src", "main.tsx");
+const entry = path.join(frontendRoot, "src", "pages", "LandingPage.tsx");
 const wasmMarker = "bindings_wasm_bg";
 
 const importPattern = /(?:^|\n)\s*import\s+(?!type\b)(?:[^"';]*?\s+from\s+)?["']([^"']+)["']/g;

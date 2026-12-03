@@ -68,9 +68,17 @@ export default defineConfig({
           ) {
             return "vendor-crypto";
           }
-          if (has("lucide-react")) {
-            return "vendor-icons";
+          if (
+            has("/lucide-react/dist/esm/icons/copy.mjs") ||
+            has("/lucide-react/dist/esm/icons/house.mjs") ||
+            has("/lucide-react/dist/esm/icons/refresh-cw.mjs") ||
+            has("/lucide-react/dist/esm/icons/triangle-exclamation-point.mjs") ||
+            has("/lucide-react/dist/esm/icons/x.mjs") ||
+            (has("/lucide-react/") && !has("/lucide-react/dist/esm/icons/"))
+          ) {
+            return "vendor-icons-entry";
           }
+          if (has("lucide-react")) return "vendor-icons-routes";
           return undefined;
         },
       },
