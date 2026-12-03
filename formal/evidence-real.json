@@ -1275,6 +1275,146 @@
       "path": "workers/xmtp-member/src/roomInbox.ts",
       "meaning": "GCM authentication or JSON failure is converted to a fail-closed corruption error",
       "found": true
+    },
+    {
+      "id": "m17.ws.initial-room-permission",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a room socket is accepted only after a current viewer/member/owner permission row is found",
+      "found": true
+    },
+    {
+      "id": "m17.ws.batch-session-revocation",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "every outbound batch re-checks human session IDs against the shared revocation set",
+      "found": true
+    },
+    {
+      "id": "m17.ws.batch-current-permission",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "every outbound batch re-reads the current room permission row and admits only viewer/member/owner",
+      "found": true
+    },
+    {
+      "id": "m17.ws.batch-fail-closed",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the fanout result starts false and an authorization exception returns that false result",
+      "found": true
+    },
+    {
+      "id": "m17.manager.checked-send-before-write",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "send_checked repeats authorization immediately before the network write",
+      "found": true
+    },
+    {
+      "id": "m17.manager.checked-send-removes",
+      "model": "ws-revocation-subscription-removal",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "a failed checked send removes the subscription and closes the socket",
+      "found": true
+    },
+    {
+      "id": "m17.manager.batch-default-deny",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "direct fanout treats batch-authorization failure or absence as denial",
+      "found": true
+    },
+    {
+      "id": "m17.manager.sync-owns-message-fanout",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "message and presence frames use the synchronized pipeline instead of bypassing cursor/order ownership",
+      "found": true
+    },
+    {
+      "id": "m17.sync.idle-check-close",
+      "model": "ws-revocation-subscription-removal",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "idle sockets are reauthorized and closed even when no frame is waiting",
+      "found": true
+    },
+    {
+      "id": "m17.sync.every-frame-send-checked",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "every synchronized message frame passes send_checked before its cursor can advance",
+      "found": true
+    },
+    {
+      "id": "m17.permission.delete-commit",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member removal commits deletion of the Hub permission row",
+      "found": true
+    },
+    {
+      "id": "m17.session.revocation-fail-closed",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/core/security.py",
+      "meaning": "when the shared revocation store cannot prove a production session unrevoked, all candidate session IDs are treated as revoked",
+      "found": true
+    },
+    {
+      "id": "m18.schema.unique-room-seq",
+      "model": "message-order-pagination-monotone",
+      "path": "backend/app/chat/models.py",
+      "meaning": "the schema enforces one message id per (room_id, room_seq)",
+      "found": true
+    },
+    {
+      "id": "m18.alloc.transactional-counter",
+      "model": "message-order-commit-causality",
+      "path": "backend/app/chat/models.py",
+      "meaning": "room_seq allocation is a transactional counter update returning the next value under the room row lock",
+      "found": true
+    },
+    {
+      "id": "m18.alloc.no-time-or-sequence-cursor",
+      "model": "message-order-commit-causality",
+      "path": "backend/app/chat/models.py",
+      "meaning": "the implementation contract forbids sequence objects and created_at as commit cursors",
+      "found": true
+    },
+    {
+      "id": "m18.rest.stable-filter-order",
+      "model": "message-order-pagination-monotone",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "stable REST pagination uses an exclusive cursor filter, room_seq order, and limit+1 lookahead",
+      "found": true
+    },
+    {
+      "id": "m18.rest.next-cursor-last-row",
+      "model": "message-order-pagination-coverage",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "next_cursor is the last returned row, never the room high water, and has_more comes from limit+1",
+      "found": true
+    },
+    {
+      "id": "m18.ws.cursor-upper-bound",
+      "model": "message-order-pagination-coverage",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "websocket resume cursors are bounded by the room high water",
+      "found": true
+    },
+    {
+      "id": "m18.sync.query-room-seq-order",
+      "model": "message-order-pagination-monotone",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "websocket replay filters by exclusive cursor and orders by room_seq",
+      "found": true
+    },
+    {
+      "id": "m18.sync.cursor-after-checked-send",
+      "model": "message-order-pagination-coverage",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "a synchronized socket cursor advances only after the checked frame write succeeds",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -1889,6 +2029,51 @@
       "states_explored": 7,
       "transitions_explored": 18,
       "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-revocation-outbound-fanout",
+      "invariant": "a direct or synchronized outbound frame generated after permission/session revocation never reaches the revoked socket",
+      "status": "proved",
+      "states_explored": 2376,
+      "transitions_explored": 6185,
+      "max_depth": 17,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-revocation-subscription-removal",
+      "invariant": "every authorization denial removes the target subscription before any later network write",
+      "status": "proved",
+      "states_explored": 2376,
+      "transitions_explored": 6185,
+      "max_depth": 17,
+      "expected": "proved"
+    },
+    {
+      "model": "message-order-commit-causality",
+      "invariant": "same-room commits never overtake the transactional (room_seq, id) order",
+      "status": "proved",
+      "states_explored": 1780,
+      "transitions_explored": 2993,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "message-order-pagination-monotone",
+      "invariant": "stable pagination emits a strictly monotone duplicate-free (room_seq, id) stream",
+      "status": "proved",
+      "states_explored": 1780,
+      "transitions_explored": 2993,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "message-order-pagination-coverage",
+      "invariant": "a completed stable pagination session has zero silent loss for messages committed before its final page",
+      "status": "proved",
+      "states_explored": 1780,
+      "transitions_explored": 2993,
+      "max_depth": 12,
       "expected": "proved"
     }
   ]

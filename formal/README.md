@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 182 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
+`formal/source_anchors.py` checks 202 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
 
 ## Models and finite bounds
 
@@ -43,6 +43,8 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 | helper discovery cache and HTTP allowlist | `model14_discover_cache.py` | one server, up to two requests awaiting probes, three clock ticks, ordinary and both forced reads, successful and rejected probes, 144 route and header combinations |
 | activity UNION and seat projections | `model15_merged_projections.py` | one XMTP and one legacy Hub room, one candidate per activity branch and room, per-room and mixed batched queries, one target seat and an independent agent caller seat, committed seat removal and permission snapshots |
 | atomic upload recovery / encrypted inbox retention | `model16_atomic_inbox_retention.py` | one upload with partial/complete byte labels across write, database-commit, rename, crash and reconciliation states; one mixed v1/v2/v3 inbox with one fresh and one expired event plus ciphertext, IV, tag, AAD and cross-room tamper actions |
+| realtime WebSocket revocation fanout | `model17_ws_revocation.py` | one target socket in one Hub room, independent permission/session revocation, one pre/post direct frame, one pre/post synchronized frame, and repeated bounded scan rounds |
+| room message commit and pagination order | `model18_message_order.py` | three concurrent writers, commit/rollback, one exclusive-cursor paginating reader, page size one, irreversible retention expiry, high-water cursor validation, and at most five reads |
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
@@ -62,12 +64,19 @@ Model 16 was checked against `6d735a0`, which includes Wave 58A (`backend/app/fi
 - **Atomic upload recovery.** Byte contents are partial/complete labels. The model exhausts the ordering of hidden temporary writes, durable completion, database commit, atomic rename, crashes, and reconciliation. It proves that no visible file is partial, every visible complete file has a committed row, and converged recovery does not repeat writes. Random byte equality, permissions, exact-size orphan recovery, dry-run inertness, and randomized file graphs are covered by the executable Hypothesis tests.
 - **Encrypted inbox retention.** Message bodies and ciphertext are labels. The model exhausts mixed legacy/plaintext and authentic v3 input, migration compaction, seven-day retention, and the five persisted-data tamper classes. It proves no post-migration plaintext persistence, exact fresh/expired retention partitioning, and fail-closed tamper handling. Unicode and high-entropy body round-trips plus byte-level AES-GCM tampering are covered by the executable fast-check tests.
 
+## Models 17 and 18 source scope
+
+Both models were checked against the Wave 62C worktree implementation.
+
+- **Model 17 revocation fanout.** Frame generation is the direct broadcast payload construction point or the synchronized message database commit. A frame generated before revocation may finish an already authorized in-flight network write; that in-flight write is outside the stated post-generation guarantee. Every post-revocation direct fanout must take a fresh fail-closed batch authorization snapshot. Every synchronized frame must also pass `send_checked` immediately before the network write. Mutations prove that stale direct batch results, skipped per-frame rechecks, omitted session revocation, or omitted permission revocation each produce a non-vacuous leak witness.
+- **Model 18 message order.** ORM writes allocate `room_seq` by updating the room counter row inside the writer transaction; PostgreSQL holds that row lock until commit or rollback. Commit makes the counter and message visible atomically. REST and WebSocket replay use exclusive `room_seq` cursors, `ORDER BY room_seq`, `limit+1` lookahead for REST, and cursor advancement only after a checked synchronized write. The final page query is the coverage snapshot boundary: later commits belong to a later reader session. Mutations prove that start-of-transaction sequence assignment, inclusive cursors, or high-water cursor jumps produce shortest inversion, duplication, or silent-loss witnesses. Direct SQL insertion outside the ORM hook is outside the application contract, matching the source comment.
+
 ## Current suite result
 
-- 68 checks total.
-- 68 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
-- 182/182 source anchors present.
-- Mutation mode produces 73 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses; Wave 61B adds atomic-upload recovery and encrypted-inbox retention witnesses.
+- 73 checks total.
+- 73 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
+- 202/202 source anchors present.
+- Mutation mode produces 81 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses; Wave 61B adds atomic-upload recovery and encrypted-inbox retention witnesses; Wave 62C adds realtime revocation-fanout and message-order witnesses.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
 

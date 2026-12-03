@@ -1275,6 +1275,146 @@
       "path": "workers/xmtp-member/src/roomInbox.ts",
       "meaning": "GCM authentication or JSON failure is converted to a fail-closed corruption error",
       "found": true
+    },
+    {
+      "id": "m17.ws.initial-room-permission",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a room socket is accepted only after a current viewer/member/owner permission row is found",
+      "found": true
+    },
+    {
+      "id": "m17.ws.batch-session-revocation",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "every outbound batch re-checks human session IDs against the shared revocation set",
+      "found": true
+    },
+    {
+      "id": "m17.ws.batch-current-permission",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "every outbound batch re-reads the current room permission row and admits only viewer/member/owner",
+      "found": true
+    },
+    {
+      "id": "m17.ws.batch-fail-closed",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the fanout result starts false and an authorization exception returns that false result",
+      "found": true
+    },
+    {
+      "id": "m17.manager.checked-send-before-write",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "send_checked repeats authorization immediately before the network write",
+      "found": true
+    },
+    {
+      "id": "m17.manager.checked-send-removes",
+      "model": "ws-revocation-subscription-removal",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "a failed checked send removes the subscription and closes the socket",
+      "found": true
+    },
+    {
+      "id": "m17.manager.batch-default-deny",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "direct fanout treats batch-authorization failure or absence as denial",
+      "found": true
+    },
+    {
+      "id": "m17.manager.sync-owns-message-fanout",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "message and presence frames use the synchronized pipeline instead of bypassing cursor/order ownership",
+      "found": true
+    },
+    {
+      "id": "m17.sync.idle-check-close",
+      "model": "ws-revocation-subscription-removal",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "idle sockets are reauthorized and closed even when no frame is waiting",
+      "found": true
+    },
+    {
+      "id": "m17.sync.every-frame-send-checked",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "every synchronized message frame passes send_checked before its cursor can advance",
+      "found": true
+    },
+    {
+      "id": "m17.permission.delete-commit",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member removal commits deletion of the Hub permission row",
+      "found": true
+    },
+    {
+      "id": "m17.session.revocation-fail-closed",
+      "model": "ws-revocation-outbound-fanout",
+      "path": "backend/app/core/security.py",
+      "meaning": "when the shared revocation store cannot prove a production session unrevoked, all candidate session IDs are treated as revoked",
+      "found": true
+    },
+    {
+      "id": "m18.schema.unique-room-seq",
+      "model": "message-order-pagination-monotone",
+      "path": "backend/app/chat/models.py",
+      "meaning": "the schema enforces one message id per (room_id, room_seq)",
+      "found": true
+    },
+    {
+      "id": "m18.alloc.transactional-counter",
+      "model": "message-order-commit-causality",
+      "path": "backend/app/chat/models.py",
+      "meaning": "room_seq allocation is a transactional counter update returning the next value under the room row lock",
+      "found": true
+    },
+    {
+      "id": "m18.alloc.no-time-or-sequence-cursor",
+      "model": "message-order-commit-causality",
+      "path": "backend/app/chat/models.py",
+      "meaning": "the implementation contract forbids sequence objects and created_at as commit cursors",
+      "found": true
+    },
+    {
+      "id": "m18.rest.stable-filter-order",
+      "model": "message-order-pagination-monotone",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "stable REST pagination uses an exclusive cursor filter, room_seq order, and limit+1 lookahead",
+      "found": true
+    },
+    {
+      "id": "m18.rest.next-cursor-last-row",
+      "model": "message-order-pagination-coverage",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "next_cursor is the last returned row, never the room high water, and has_more comes from limit+1",
+      "found": true
+    },
+    {
+      "id": "m18.ws.cursor-upper-bound",
+      "model": "message-order-pagination-coverage",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "websocket resume cursors are bounded by the room high water",
+      "found": true
+    },
+    {
+      "id": "m18.sync.query-room-seq-order",
+      "model": "message-order-pagination-monotone",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "websocket replay filters by exclusive cursor and orders by room_seq",
+      "found": true
+    },
+    {
+      "id": "m18.sync.cursor-after-checked-send",
+      "model": "message-order-pagination-coverage",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "a synchronized socket cursor advances only after the checked frame write succeeds",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2390,6 +2530,144 @@
         "startup migration decrypts legacy input, compacts AES-GCM v3, and deletes plaintext files",
         "attacker tampers with persisted inbox data: one ciphertext byte flips",
         "mutation: corrupted ciphertext is accepted and returned as plaintext"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ws-revocation-outbound-fanout/stale-direct-batch",
+      "invariant": "mutation reusing a pre-revocation direct batch snapshot leaks a post-revocation frame",
+      "status": "counterexample",
+      "states_explored": 179,
+      "transitions_explored": 286,
+      "max_depth": 5,
+      "shortest_counterexample": "1. owner commits removal of the target room-permission row  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=absent, preSync=absent, postSync=absent\n2. a direct fanout frame is generated after revocation is effective  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=created, preSync=absent, postSync=absent\n3. mutation: direct fanout reuses a pre-revocation batch authorization snapshot  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=authorized, preSync=absent, postSync=absent\n4. network write completes for post_direct  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=sent, preSync=absent, postSync=absent\nviolation-state: permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=sent, preSync=absent, postSync=absent",
+      "counterexample_actions": [
+        "owner commits removal of the target room-permission row",
+        "a direct fanout frame is generated after revocation is effective",
+        "mutation: direct fanout reuses a pre-revocation batch authorization snapshot",
+        "network write completes for post_direct"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ws-revocation-outbound-fanout/skip-sync-recheck",
+      "invariant": "mutation trusting the scan-only authorization without send_checked leaks a post-revocation frame",
+      "status": "counterexample",
+      "states_explored": 819,
+      "transitions_explored": 1768,
+      "max_depth": 7,
+      "shortest_counterexample": "1. the idle-socket authorization check passes and the scan opens  →  permissionRevoked=False, sessionRevoked=False, targetOnline=True, scan=open, preDirect=absent, postDirect=absent, preSync=absent, postSync=absent\n2. owner commits removal of the target room-permission row  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=open, preDirect=absent, postDirect=absent, preSync=absent, postSync=absent\n3. a room message commits after revocation is effective  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=open, preDirect=absent, postDirect=absent, preSync=absent, postSync=committed\n4. the scan query atomically collects post_sync  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=queried, preDirect=absent, postDirect=absent, preSync=absent, postSync=collected\n5. mutation: the scan-only pre-revocation authorization is reused without send_checked  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=queried, preDirect=absent, postDirect=absent, preSync=absent, postSync=checked\n6. network write completes for synchronized post_sync  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=queried, preDirect=absent, postDirect=absent, preSync=absent, postSync=sent\nviolation-state: permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=queried, preDirect=absent, postDirect=absent, preSync=absent, postSync=sent",
+      "counterexample_actions": [
+        "the idle-socket authorization check passes and the scan opens",
+        "owner commits removal of the target room-permission row",
+        "a room message commits after revocation is effective",
+        "the scan query atomically collects post_sync",
+        "mutation: the scan-only pre-revocation authorization is reused without send_checked",
+        "network write completes for synchronized post_sync"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ws-revocation-outbound-fanout/ignore-session-revocation",
+      "invariant": "mutation omitting the shared session-revocation check leaks a post-logout frame",
+      "status": "counterexample",
+      "states_explored": 161,
+      "transitions_explored": 271,
+      "max_depth": 5,
+      "shortest_counterexample": "1. logout commits the target session id to the shared revocation store  →  permissionRevoked=False, sessionRevoked=True, targetOnline=True, scan=not-started, preDirect=absent, postDirect=absent, preSync=absent, postSync=absent\n2. a direct fanout frame is generated after revocation is effective  →  permissionRevoked=False, sessionRevoked=True, targetOnline=True, scan=not-started, preDirect=absent, postDirect=created, preSync=absent, postSync=absent\n3. fresh batch authorization allows post_direct while the target is still authorized  →  permissionRevoked=False, sessionRevoked=True, targetOnline=True, scan=not-started, preDirect=absent, postDirect=authorized, preSync=absent, postSync=absent\n4. network write completes for post_direct  →  permissionRevoked=False, sessionRevoked=True, targetOnline=True, scan=not-started, preDirect=absent, postDirect=sent, preSync=absent, postSync=absent\nviolation-state: permissionRevoked=False, sessionRevoked=True, targetOnline=True, scan=not-started, preDirect=absent, postDirect=sent, preSync=absent, postSync=absent",
+      "counterexample_actions": [
+        "logout commits the target session id to the shared revocation store",
+        "a direct fanout frame is generated after revocation is effective",
+        "fresh batch authorization allows post_direct while the target is still authorized",
+        "network write completes for post_direct"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ws-revocation-outbound-fanout/ignore-permission-revocation",
+      "invariant": "mutation omitting the current room-permission check leaks a post-removal frame",
+      "status": "counterexample",
+      "states_explored": 161,
+      "transitions_explored": 269,
+      "max_depth": 5,
+      "shortest_counterexample": "1. owner commits removal of the target room-permission row  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=absent, preSync=absent, postSync=absent\n2. a direct fanout frame is generated after revocation is effective  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=created, preSync=absent, postSync=absent\n3. fresh batch authorization allows post_direct while the target is still authorized  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=authorized, preSync=absent, postSync=absent\n4. network write completes for post_direct  →  permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=sent, preSync=absent, postSync=absent\nviolation-state: permissionRevoked=True, sessionRevoked=False, targetOnline=True, scan=not-started, preDirect=absent, postDirect=sent, preSync=absent, postSync=absent",
+      "counterexample_actions": [
+        "owner commits removal of the target room-permission row",
+        "a direct fanout frame is generated after revocation is effective",
+        "fresh batch authorization allows post_direct while the target is still authorized",
+        "network write completes for post_direct"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "message-order-commit-causality/sequence-at-start",
+      "invariant": "mutation assigning sequence numbers at transaction start allows reverse commit order",
+      "status": "counterexample",
+      "states_explored": 233,
+      "transitions_explored": 366,
+      "max_depth": 5,
+      "shortest_counterexample": "1. mutation: writer-a is assigned room_seq 1 at transaction start without the room row lock  →  counter=0, lock=free, writers=writer-a:allocated:1,writer-b:idle:0,writer-c:idle:0, committed=none, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n2. mutation: writer-b is assigned room_seq 2 at transaction start without the room row lock  →  counter=0, lock=free, writers=writer-a:allocated:1,writer-b:allocated:2,writer-c:idle:0, committed=none, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n3. writer-b commits room_seq 2; counter and message become visible atomically  →  counter=2, lock=free, writers=writer-a:allocated:1,writer-b:done:2,writer-c:idle:0, committed=2/writer-b-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n4. writer-a commits room_seq 1; counter and message become visible atomically  →  counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=2/writer-b-message,1/writer-a-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\nviolation-state: counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=2/writer-b-message,1/writer-a-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none",
+      "counterexample_actions": [
+        "mutation: writer-a is assigned room_seq 1 at transaction start without the room row lock",
+        "mutation: writer-b is assigned room_seq 2 at transaction start without the room row lock",
+        "writer-b commits room_seq 2; counter and message become visible atomically",
+        "writer-a commits room_seq 1; counter and message become visible atomically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "message-order-pagination-monotone/inclusive-cursor",
+      "invariant": "mutation using an inclusive cursor comparison duplicates the page boundary message",
+      "status": "counterexample",
+      "states_explored": 394,
+      "transitions_explored": 576,
+      "max_depth": 7,
+      "shortest_counterexample": "1. writer-a allocates room_seq 1 inside the transactional room row lock  →  counter=0, lock=writer-a, writers=writer-a:allocated:1,writer-b:idle:0,writer-c:idle:0, committed=none, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n2. writer-a commits room_seq 1; counter and message become visible atomically  →  counter=1, lock=free, writers=writer-a:done:1,writer-b:idle:0,writer-c:idle:0, committed=1/writer-a-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n3. writer-b allocates room_seq 2 inside the transactional room row lock  →  counter=1, lock=writer-b, writers=writer-a:done:1,writer-b:allocated:2,writer-c:idle:0, committed=1/writer-a-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n4. writer-b commits room_seq 2; counter and message become visible atomically  →  counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=1/writer-a-message,2/writer-b-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n5. stable pagination reads page 1/writer-a-message; next_cursor becomes the last returned room_seq 1  →  counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=1/writer-a-message,2/writer-b-message, cursor=1, read=1/writer-a-message, pages=1, hasMore=True, done=False, snapshot=none\n6. stable pagination reads page 1/writer-a-message; next_cursor becomes the last returned room_seq 1  →  counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=1/writer-a-message,2/writer-b-message, cursor=1, read=1/writer-a-message,1/writer-a-message, pages=2, hasMore=True, done=False, snapshot=none\nviolation-state: counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=1/writer-a-message,2/writer-b-message, cursor=1, read=1/writer-a-message,1/writer-a-message, pages=2, hasMore=True, done=False, snapshot=none",
+      "counterexample_actions": [
+        "writer-a allocates room_seq 1 inside the transactional room row lock",
+        "writer-a commits room_seq 1; counter and message become visible atomically",
+        "writer-b allocates room_seq 2 inside the transactional room row lock",
+        "writer-b commits room_seq 2; counter and message become visible atomically",
+        "stable pagination reads page 1/writer-a-message; next_cursor becomes the last returned room_seq 1",
+        "stable pagination reads page 1/writer-a-message; next_cursor becomes the last returned room_seq 1"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "message-order-pagination-coverage/highwater-cursor",
+      "invariant": "mutation advancing next_cursor to the room high water silently skips unconsumed page rows",
+      "status": "counterexample",
+      "states_explored": 401,
+      "transitions_explored": 576,
+      "max_depth": 7,
+      "shortest_counterexample": "1. writer-a allocates room_seq 1 inside the transactional room row lock  →  counter=0, lock=writer-a, writers=writer-a:allocated:1,writer-b:idle:0,writer-c:idle:0, committed=none, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n2. writer-a commits room_seq 1; counter and message become visible atomically  →  counter=1, lock=free, writers=writer-a:done:1,writer-b:idle:0,writer-c:idle:0, committed=1/writer-a-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n3. writer-b allocates room_seq 2 inside the transactional room row lock  →  counter=1, lock=writer-b, writers=writer-a:done:1,writer-b:allocated:2,writer-c:idle:0, committed=1/writer-a-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n4. writer-b commits room_seq 2; counter and message become visible atomically  →  counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=1/writer-a-message,2/writer-b-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n5. stable pagination reads page 1/writer-a-message; mutation: next_cursor jumps to the room high water 2  →  counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=1/writer-a-message,2/writer-b-message, cursor=2, read=1/writer-a-message, pages=1, hasMore=True, done=False, snapshot=none\n6. stable pagination reads page empty; the empty page leaves next_cursor unchanged  →  counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=1/writer-a-message,2/writer-b-message, cursor=2, read=1/writer-a-message, pages=2, hasMore=False, done=True, snapshot=writer-a-message,writer-b-message\nviolation-state: counter=2, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:idle:0, committed=1/writer-a-message,2/writer-b-message, cursor=2, read=1/writer-a-message, pages=2, hasMore=False, done=True, snapshot=writer-a-message,writer-b-message",
+      "counterexample_actions": [
+        "writer-a allocates room_seq 1 inside the transactional room row lock",
+        "writer-a commits room_seq 1; counter and message become visible atomically",
+        "writer-b allocates room_seq 2 inside the transactional room row lock",
+        "writer-b commits room_seq 2; counter and message become visible atomically",
+        "stable pagination reads page 1/writer-a-message; mutation: next_cursor jumps to the room high water 2",
+        "stable pagination reads page empty; the empty page leaves next_cursor unchanged"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "message-order-pagination-coverage/sequence-at-start",
+      "invariant": "mutation assigning sequence numbers at transaction start silently loses a late smaller sequence after an early reader cursor",
+      "status": "counterexample",
+      "states_explored": 3467,
+      "transitions_explored": 6535,
+      "max_depth": 9,
+      "shortest_counterexample": "1. mutation: writer-a is assigned room_seq 1 at transaction start without the room row lock  →  counter=0, lock=free, writers=writer-a:allocated:1,writer-b:idle:0,writer-c:idle:0, committed=none, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n2. mutation: writer-b is assigned room_seq 2 at transaction start without the room row lock  →  counter=0, lock=free, writers=writer-a:allocated:1,writer-b:allocated:2,writer-c:idle:0, committed=none, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n3. mutation: writer-c is assigned room_seq 3 at transaction start without the room row lock  →  counter=0, lock=free, writers=writer-a:allocated:1,writer-b:allocated:2,writer-c:allocated:3, committed=none, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n4. writer-b commits room_seq 2; counter and message become visible atomically  →  counter=2, lock=free, writers=writer-a:allocated:1,writer-b:done:2,writer-c:allocated:3, committed=2/writer-b-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n5. writer-c commits room_seq 3; counter and message become visible atomically  →  counter=3, lock=free, writers=writer-a:allocated:1,writer-b:done:2,writer-c:done:3, committed=2/writer-b-message,3/writer-c-message, cursor=0, read=none, pages=0, hasMore=False, done=False, snapshot=none\n6. stable pagination reads page 2/writer-b-message; next_cursor becomes the last returned room_seq 2  →  counter=3, lock=free, writers=writer-a:allocated:1,writer-b:done:2,writer-c:done:3, committed=2/writer-b-message,3/writer-c-message, cursor=2, read=2/writer-b-message, pages=1, hasMore=True, done=False, snapshot=none\n7. writer-a commits room_seq 1; counter and message become visible atomically  →  counter=3, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:done:3, committed=2/writer-b-message,3/writer-c-message,1/writer-a-message, cursor=2, read=2/writer-b-message, pages=1, hasMore=True, done=False, snapshot=none\n8. stable pagination reads page 3/writer-c-message; next_cursor becomes the last returned room_seq 3  →  counter=3, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:done:3, committed=2/writer-b-message,3/writer-c-message,1/writer-a-message, cursor=3, read=2/writer-b-message,3/writer-c-message, pages=2, hasMore=False, done=True, snapshot=writer-b-message,writer-c-message,writer-a-message\nviolation-state: counter=3, lock=free, writers=writer-a:done:1,writer-b:done:2,writer-c:done:3, committed=2/writer-b-message,3/writer-c-message,1/writer-a-message, cursor=3, read=2/writer-b-message,3/writer-c-message, pages=2, hasMore=False, done=True, snapshot=writer-b-message,writer-c-message,writer-a-message",
+      "counterexample_actions": [
+        "mutation: writer-a is assigned room_seq 1 at transaction start without the room row lock",
+        "mutation: writer-b is assigned room_seq 2 at transaction start without the room row lock",
+        "mutation: writer-c is assigned room_seq 3 at transaction start without the room row lock",
+        "writer-b commits room_seq 2; counter and message become visible atomically",
+        "writer-c commits room_seq 3; counter and message become visible atomically",
+        "stable pagination reads page 2/writer-b-message; next_cursor becomes the last returned room_seq 2",
+        "writer-a commits room_seq 1; counter and message become visible atomically",
+        "stable pagination reads page 3/writer-c-message; next_cursor becomes the last returned room_seq 3"
       ],
       "expected": "counterexample"
     }
