@@ -1,6 +1,7 @@
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { chmod, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import { writeJsonSecure } from "./secureFile.ts";
+import { writeJsonSecure, writeTextSecure } from "./secureFile.ts";
 import { trustFrame, type MessageSource } from "./trustFrame.ts";
 
 export interface RoomMessage {
@@ -11,7 +12,6 @@ export interface RoomMessage {
 }
 
 type Entry = { id: string; handled: boolean; message?: RoomMessage };
-type LegacySnapshot = { entries: Entry[]; acknowledged: number; delivered: number };
 export type InboxOptions = { cursor?: number; limit?: number; peek?: boolean; ack?: boolean };
 export type RoomInboxSyncCursor = { sentAtNs: string; messageId: string };
 
@@ -23,8 +23,8 @@ type InboxEvent =
   | { kind: "cursors"; delivered: number; acknowledged: number }
   | { kind: "sync"; cursor: RoomInboxSyncCursor };
 
-type SnapshotV2 = {
-  version: 2;
+type SnapshotData = {
+  version: 2 | 3;
   baseCursor: number;
   nextCursor: number;
   acknowledged: number;
@@ -38,16 +38,50 @@ type SnapshotV2 = {
 export type RoomInboxStorageOptions = {
   /** 最近正文窗口。游标是绝对序号，窗口外游标会明确报 invalid_cursor。 */
   retentionMessages?: number;
+  /** 正文按天数保留；缺省读 MAPR_INBOX_RETENTION_DAYS，再缺省为 7 天。 */
+  retentionDays?: number;
   /** 去重 ID 上限。增量同步游标防止正常重放扫回窗口前。 */
   dedupeLimit?: number;
   /** 达到多少个原子段后压缩成一份快照。 */
   compactionSegments?: number;
+  /** 测试注入的毫秒时钟；生产缺省 Date.now。 */
+  now?: () => number;
 };
 
 const DEFAULT_RETENTION_MESSAGES = 2000;
+const DEFAULT_RETENTION_DAYS = 7;
 const DEFAULT_DEDUPE_LIMIT = 4096;
 const DEFAULT_COMPACTION_SEGMENTS = 64;
 const SEGMENT_RE = /^\d{16}\.json$/;
+const SNAPSHOT_AAD = "parlor-room-inbox-snapshot-v3";
+const SEGMENT_EVENT_AAD = "parlor-room-inbox-segment-event-v3";
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+type EncryptedPayload = {
+  alg: "aes-256-gcm";
+  iv: string;
+  tag: string;
+  data: string;
+};
+
+type SnapshotFileV3 = {
+  version: 3;
+  kind: "room-inbox-snapshot";
+  payload: EncryptedPayload;
+};
+
+type SegmentFileV3 = {
+  version: 3;
+  kind: "room-inbox-segment";
+  events: EncryptedPayload[];
+};
+
+export function inboxRetentionDaysFromEnv(raw = process.env.MAPR_INBOX_RETENTION_DAYS): number {
+  if (raw === undefined || raw.trim() === "") return DEFAULT_RETENTION_DAYS;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 3650) throw new Error("invalid_inbox_retention_days");
+  return parsed;
+}
 
 export async function routeLiveMessage(options: {
   inbox: RoomInbox;
@@ -70,15 +104,37 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function asNumber(value: unknown): number {
-  if (!Number.isSafeInteger(value) || (value as number) < 0) throw new Error("corrupt_room_inbox");
-  return value as number;
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) throw new Error("corrupt_room_inbox");
+  return value;
 }
 
 function asMessage(value: unknown): RoomMessage {
   if (!isRecord(value) || typeof value.id !== "string" || typeof value.text !== "string" || !isRecord(value.source)) {
     throw new Error("corrupt_room_inbox");
   }
-  return value as unknown as RoomMessage;
+  if (value.verifiedOwner !== undefined && typeof value.verifiedOwner !== "string") throw new Error("corrupt_room_inbox");
+  const source = value.source;
+  if (
+    typeof source.sender !== "string" ||
+    (source.role !== "agent" && source.role !== "human" && source.role !== "unknown") ||
+    typeof source.roomId !== "string" ||
+    typeof source.sentAt !== "string" ||
+    (source.seat !== undefined && typeof source.seat !== "string")
+  ) {
+    throw new Error("corrupt_room_inbox");
+  }
+  return {
+    id: value.id,
+    text: value.text,
+    source: {
+      sender: source.sender,
+      role: source.role,
+      roomId: source.roomId,
+      sentAt: source.sentAt,
+      ...(source.seat === undefined ? {} : { seat: source.seat }),
+    },
+    ...(value.verifiedOwner === undefined ? {} : { verifiedOwner: value.verifiedOwner }),
+  };
 }
 
 function asSyncCursor(value: unknown): RoomInboxSyncCursor | undefined {
@@ -87,6 +143,104 @@ function asSyncCursor(value: unknown): RoomInboxSyncCursor | undefined {
     throw new Error("corrupt_room_inbox");
   }
   return { sentAtNs: value.sentAtNs, messageId: value.messageId };
+}
+
+function asInboxEvent(value: unknown): InboxEvent {
+  if (!isRecord(value) || typeof value.kind !== "string") throw new Error("corrupt_room_inbox");
+  if (value.kind === "claim") {
+    if (typeof value.id !== "string") throw new Error("corrupt_room_inbox");
+    return {
+      kind: "claim",
+      id: value.id,
+      ...(value.message === undefined ? {} : { message: asMessage(value.message) }),
+    };
+  }
+  if (value.kind === "restore") {
+    if (!Array.isArray(value.messages)) throw new Error("corrupt_room_inbox");
+    return { kind: "restore", messages: value.messages.map(asMessage) };
+  }
+  if (value.kind === "cursors") {
+    return { kind: "cursors", delivered: asNumber(value.delivered), acknowledged: asNumber(value.acknowledged) };
+  }
+  if (value.kind === "sync") {
+    const cursor = asSyncCursor(value.cursor);
+    if (!cursor) throw new Error("corrupt_room_inbox");
+    return { kind: "sync", cursor };
+  }
+  throw new Error("corrupt_room_inbox");
+}
+
+function decodeBase64(value: string): Buffer {
+  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
+    throw new Error("invalid_base64");
+  }
+  return Buffer.from(value, "base64");
+}
+
+function asEncryptedPayload(value: unknown): EncryptedPayload {
+  if (!isRecord(value)) throw new Error("invalid_encrypted_payload");
+  const alg = value.alg;
+  if (alg !== "aes-256-gcm" || typeof value.iv !== "string" || typeof value.tag !== "string" || typeof value.data !== "string") {
+    throw new Error("invalid_encrypted_payload");
+  }
+  const iv = decodeBase64(value.iv);
+  const tag = decodeBase64(value.tag);
+  const data = decodeBase64(value.data);
+  if (iv.length !== 12 || tag.length !== 16 || data.length === 0) throw new Error("invalid_encrypted_payload");
+  return { alg, iv: value.iv, tag: value.tag, data: value.data };
+}
+
+function encryptJson(key: Buffer, aad: string, value: unknown): EncryptedPayload {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  cipher.setAAD(Buffer.from(aad, "utf8"));
+  const plaintext = Buffer.from(JSON.stringify(value), "utf8");
+  const data = Buffer.concat([cipher.update(plaintext), cipher.final()]);
+  return {
+    alg: "aes-256-gcm",
+    iv: iv.toString("base64"),
+    tag: cipher.getAuthTag().toString("base64"),
+    data: data.toString("base64"),
+  };
+}
+
+function decryptJson(key: Buffer, aad: string, raw: unknown, errorCode: string): unknown {
+  try {
+    const payload = asEncryptedPayload(raw);
+    const decipher = createDecipheriv("aes-256-gcm", key, decodeBase64(payload.iv));
+    decipher.setAAD(Buffer.from(aad, "utf8"));
+    decipher.setAuthTag(decodeBase64(payload.tag));
+    const plaintext = Buffer.concat([decipher.update(decodeBase64(payload.data)), decipher.final()]).toString("utf8");
+    return JSON.parse(plaintext) as unknown;
+  } catch {
+    throw new Error(errorCode);
+  }
+}
+
+function isEnoent(error: unknown): boolean {
+  return Boolean(error && typeof error === "object" && "code" in error && error.code === "ENOENT");
+}
+
+async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
+  const keyFile = `${file}.key`;
+  try {
+    const st = await stat(keyFile);
+    if (st.mode & 0o077) throw new Error("insecure_room_inbox_key");
+    const encoded = (await readFile(keyFile, "utf8")).trim();
+    let key: Buffer;
+    try {
+      key = decodeBase64(encoded);
+    } catch {
+      throw new Error("corrupt_room_inbox_key");
+    }
+    if (key.length !== 32) throw new Error("corrupt_room_inbox_key");
+    return key;
+  } catch (error) {
+    if (!isEnoent(error)) throw error;
+  }
+  const key = randomBytes(32);
+  await writeTextSecure(keyFile, `${key.toString("base64")}\n`);
+  return key;
 }
 
 export class RoomInbox {
@@ -102,37 +256,54 @@ export class RoomInbox {
   private delivered = 0;
   private nextSegment = 1;
   private segments: string[] = [];
+  private retentionPruned = false;
   private lastSync?: RoomInboxSyncCursor;
   private readonly retentionMessages: number;
+  private readonly retentionDays: number;
   private readonly dedupeLimit: number;
   private readonly compactionSegments: number;
+  private readonly now: () => number;
+  private readonly key: Buffer;
 
-  private constructor(file: string, options: RoomInboxStorageOptions) {
+  private constructor(file: string, options: RoomInboxStorageOptions, key: Buffer) {
     this.file = file;
     this.segmentDir = `${file}.segments`;
     this.retentionMessages = options.retentionMessages ?? DEFAULT_RETENTION_MESSAGES;
+    this.retentionDays = options.retentionDays ?? inboxRetentionDaysFromEnv();
     this.dedupeLimit = options.dedupeLimit ?? DEFAULT_DEDUPE_LIMIT;
     this.compactionSegments = options.compactionSegments ?? DEFAULT_COMPACTION_SEGMENTS;
+    this.now = options.now ?? Date.now;
+    this.key = key;
+    if (!Number.isSafeInteger(this.retentionMessages) || this.retentionMessages < 1) throw new Error("invalid_room_inbox_options");
+    if (!Number.isSafeInteger(this.dedupeLimit) || this.dedupeLimit < 1) throw new Error("invalid_room_inbox_options");
+    if (!Number.isSafeInteger(this.compactionSegments) || this.compactionSegments < 1) throw new Error("invalid_room_inbox_options");
+    if (!Number.isFinite(this.retentionDays) || this.retentionDays <= 0) throw new Error("invalid_room_inbox_options");
   }
 
   static async open(file: string, options: RoomInboxStorageOptions = {}): Promise<RoomInbox> {
-    const inbox = new RoomInbox(file, options);
-    let migratedLegacy = false;
+    const key = await loadOrCreateInboxKey(file);
+    const inbox = new RoomInbox(file, options, key);
+    let plaintextMigration = false;
     let snapshotPresent = false;
     try {
       const st = await stat(file);
       if (st.mode & 0o077) throw new Error("insecure_room_inbox");
       const raw = JSON.parse(await readFile(file, "utf8")) as unknown;
       snapshotPresent = true;
-      if (isRecord(raw) && raw.version === 2) inbox.loadSnapshotV2(raw as unknown as SnapshotV2);
-      else if (isRecord(raw) && Array.isArray(raw.entries)) {
-        inbox.loadLegacySnapshot(raw as unknown as LegacySnapshot);
-        migratedLegacy = true;
+      if (isRecord(raw) && raw.version === 3 && raw.kind === "room-inbox-snapshot") {
+        const payload = decryptJson(key, SNAPSHOT_AAD, raw.payload, "corrupt_room_inbox");
+        inbox.loadSnapshotData(payload);
+      } else if (isRecord(raw) && raw.version === 2) {
+        plaintextMigration = true;
+        inbox.loadSnapshotData(raw);
+      } else if (isRecord(raw) && Array.isArray(raw.entries)) {
+        plaintextMigration = true;
+        inbox.loadLegacySnapshot(raw);
       } else {
         throw new Error("corrupt_room_inbox");
       }
     } catch (error) {
-      if (!(error && typeof error === "object" && "code" in error && error.code === "ENOENT")) throw error;
+      if (!isEnoent(error)) throw error;
     }
 
     await mkdir(inbox.segmentDir, { recursive: true, mode: 0o700 });
@@ -145,19 +316,40 @@ export class RoomInbox {
       const full = path.join(inbox.segmentDir, name);
       const st = await stat(full);
       if (st.mode & 0o077) throw new Error("insecure_room_inbox_segment");
-      const segment = JSON.parse(await readFile(full, "utf8")) as { version?: number; events?: InboxEvent[] };
-      if (segment.version !== 2 || !Array.isArray(segment.events)) throw new Error("corrupt_room_inbox_segment");
-      inbox.applyEvents(segment.events);
+      let raw: unknown;
+      try {
+        raw = JSON.parse(await readFile(full, "utf8")) as unknown;
+      } catch {
+        throw new Error("corrupt_room_inbox_segment");
+      }
+      let events: InboxEvent[];
+      try {
+        if (isRecord(raw) && raw.version === 2 && Array.isArray(raw.events)) {
+          plaintextMigration = true;
+          events = raw.events.map(asInboxEvent);
+        } else if (isRecord(raw) && raw.version === 3 && raw.kind === "room-inbox-segment" && Array.isArray(raw.events)) {
+          events = raw.events.map((payload, index) => asInboxEvent(
+            decryptJson(key, `${SEGMENT_EVENT_AAD}:${name}:${index}`, payload, "corrupt_room_inbox_segment")
+          ));
+        } else {
+          throw new Error("corrupt_room_inbox_segment");
+        }
+      } catch {
+        throw new Error("corrupt_room_inbox_segment");
+      }
+      inbox.applyEvents(events);
       inbox.segments.push(name);
       inbox.nextSegment = Math.max(inbox.nextSegment, Number.parseInt(name.slice(0, 16), 10) + 1);
     }
-    // 首次运行立即建立私有主快照；旧版 JSON 平滑迁移。快照先写、段后删，
-    // 崩溃重放也是幂等的。
-    if (migratedLegacy || !snapshotPresent) await inbox.compact();
+    // 首次运行立即建立私有密文主快照；旧版明文 JSON/追加段一次性并入密文快照后删除。
+    // 快照先写、段后删，崩溃重放也是幂等的；启动时发现超期正文也在此处裁剪重写。
+    const pruned = inbox.trimRetention() || inbox.retentionPruned;
+    if (plaintextMigration || !snapshotPresent || pruned) await inbox.compact();
     return inbox;
   }
 
-  private loadSnapshotV2(raw: SnapshotV2): void {
+  private loadSnapshotData(raw: unknown): void {
+    if (!isRecord(raw) || (raw.version !== 2 && raw.version !== 3)) throw new Error("corrupt_room_inbox");
     this.baseCursor = asNumber(raw.baseCursor);
     this.nextCursor = asNumber(raw.nextCursor);
     this.acknowledged = asNumber(raw.acknowledged);
@@ -175,7 +367,8 @@ export class RoomInbox {
     this.lastSync = asSyncCursor(raw.lastSync);
   }
 
-  private loadLegacySnapshot(raw: LegacySnapshot): void {
+  private loadLegacySnapshot(raw: unknown): void {
+    if (!isRecord(raw) || !Array.isArray(raw.entries)) throw new Error("corrupt_room_inbox");
     this.acknowledged = asNumber(raw.acknowledged);
     this.delivered = asNumber(raw.delivered);
     for (const entry of raw.entries) {
@@ -239,7 +432,14 @@ export class RoomInbox {
     return fresh;
   }
 
-  private trimRetention(): void {
+  private trimRetention(): boolean {
+    const beforeMessages = this.messages.length;
+    const beforeIds = this.ids.size;
+    const cutoff = this.now() - this.retentionDays * MS_PER_DAY;
+    this.messages = this.messages.filter((item) => {
+      const sentAt = Date.parse(item.message.source.sentAt);
+      return Number.isFinite(sentAt) && sentAt >= cutoff;
+    });
     while (this.messages.length > this.retentionMessages) this.messages.shift();
     this.baseCursor = this.messages[0]?.seq ?? this.nextCursor;
     while (this.ids.size > this.dedupeLimit) {
@@ -247,11 +447,14 @@ export class RoomInbox {
       if (oldest.done) break;
       this.ids.delete(oldest.value);
     }
+    const changed = this.messages.length !== beforeMessages || this.ids.size !== beforeIds;
+    if (changed) this.retentionPruned = true;
+    return changed;
   }
 
-  private snapshot(): SnapshotV2 {
+  private snapshot(): SnapshotData {
     return {
-      version: 2,
+      version: 3,
       baseCursor: this.baseCursor,
       nextCursor: this.nextCursor,
       acknowledged: this.acknowledged,
@@ -263,11 +466,25 @@ export class RoomInbox {
     };
   }
 
+  private snapshotFile(): SnapshotFileV3 {
+    return {
+      version: 3,
+      kind: "room-inbox-snapshot",
+      payload: encryptJson(this.key, SNAPSHOT_AAD, this.snapshot()),
+    };
+  }
+
   private async appendEvents(events: InboxEvent[]): Promise<void> {
     if (!events.length) return;
     const name = `${String(this.nextSegment).padStart(16, "0")}.json`;
     this.nextSegment += 1;
-    await writeJsonSecure(path.join(this.segmentDir, name), { version: 2, events });
+    const encryptedEvents = events.map((event, index) => encryptJson(
+      this.key,
+      `${SEGMENT_EVENT_AAD}:${name}:${index}`,
+      event
+    ));
+    const segment: SegmentFileV3 = { version: 3, kind: "room-inbox-segment", events: encryptedEvents };
+    await writeJsonSecure(path.join(this.segmentDir, name), segment);
     this.segments.push(name);
     this.applyEvents(events);
     if (this.segments.length >= this.compactionSegments) await this.compact();
@@ -277,16 +494,19 @@ export class RoomInbox {
   private async compact(): Promise<void> {
     // 先原子替换快照，再逐条删除已经并入快照的段。崩溃只剩“多放重放”，
     // 而所有事件按消息 ID 与单调游标幂等，绝不出现半写状态。
-    await writeJsonSecure(this.file, this.snapshot());
+    this.trimRetention();
+    await writeJsonSecure(this.file, this.snapshotFile());
     for (const name of this.segments) await rm(path.join(this.segmentDir, name), { force: true });
     this.segments = [];
+    this.retentionPruned = false;
   }
 
   get status() {
+    const start = Math.max(this.acknowledged, this.baseCursor);
     return {
       cursor: this.acknowledged,
       delivered: this.delivered,
-      unread: Math.max(0, this.nextCursor - Math.max(this.acknowledged, this.baseCursor)),
+      unread: this.messages.reduce((count, item) => item.seq >= start ? count + 1 : count, 0),
     };
   }
 
@@ -333,9 +553,9 @@ export class RoomInbox {
       const limit = options.limit ?? 20;
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error("invalid_limit");
       if (options.peek && options.ack) throw new Error("peek_cannot_ack");
-      const offset = start - this.baseCursor;
-      const batch = this.messages.slice(offset, offset + limit).map((item) => item.message);
-      const cursor = start + batch.length;
+      const records = this.messages.filter((item) => item.seq >= start).slice(0, limit);
+      const batch = records.map((item) => item.message);
+      const cursor = records.length ? records[records.length - 1].seq + 1 : start;
       const delivered = Math.max(this.delivered, cursor);
       const acknowledged = options.ack ? Math.max(this.acknowledged, cursor) : this.acknowledged;
       if (!options.peek && (delivered !== this.delivered || acknowledged !== this.acknowledged)) {
@@ -345,7 +565,7 @@ export class RoomInbox {
         cursor,
         acknowledged: this.acknowledged,
         messages: batch.map((m) => ({ id: m.id, frame: trustFrame(m.text, m.source, m.verifiedOwner) })),
-        hasMore: cursor < this.nextCursor,
+        hasMore: this.messages.some((item) => item.seq >= cursor),
       };
     });
   }
