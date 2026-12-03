@@ -376,10 +376,6 @@
     gap: 1px;
   }
 
-  .wb-checklist-card__title-wrap small {
-    white-space: normal;
-  }
-
   .wb-checklist-card__add {
     min-height: 44px;
     padding-inline: 10px;

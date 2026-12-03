@@ -67,26 +67,15 @@
   flex-wrap: wrap;
   gap: 5px;
   width: fit-content;
-  margin: -4px 0 14px;
-  padding: 0;
-  border: 0;
   border-radius: 0;
-  color: var(--ws-ink-3);
-  background: transparent;
   font-size: var(--fs-caption);
   line-height: 20px;
 }
 
 .approvals-kbd-hints kbd {
-  min-width: auto;
-  min-height: auto;
   display: inline-grid;
   place-items: center;
-  padding: 0;
-  border: 0;
   border-radius: 0;
-  color: var(--ws-ink-2);
-  background: transparent;
   font: 500 11.5px/16px var(--font-sans);
 }
 
@@ -273,7 +262,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 17px;
-  font-weight: 600;
   letter-spacing: var(--tracking-tight);
 }
 
@@ -302,11 +290,6 @@
   gap: 12px;
   min-width: 0;
   margin-bottom: 12px;
-  padding: 18px 20px;
-  border: 1px solid var(--ws-hairline);
-  border-radius: 14px;
-  background: var(--ws-surface);
-  box-shadow: var(--ws-rim-top), var(--ws-shadow-card);
   transition: border-color var(--dur-2) var(--ease-standard), opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
 }
 
@@ -414,7 +397,6 @@
 
 .approval-item__kind {
   flex: none;
-  padding: 2px 7px;
   border: 1px solid var(--border-1);
   border-radius: var(--r-full);
   color: var(--text-2);
@@ -453,12 +435,7 @@
 
 .approval-facts {
   display: grid;
-  gap: 5px;
   margin: 6px 0 0;
-  padding: 10px 13px;
-  border: 1px solid var(--ws-hairline);
-  border-radius: 10px;
-  background: var(--ws-surface-subtle);
 }
 
 .approval-facts div {
@@ -690,13 +667,8 @@
 .approval-item__state {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   min-height: 22px;
-  padding: 0;
-  border: 0;
   border-radius: 0;
-  color: var(--ws-decide-ink);
-  background: transparent;
   font-size: 12px;
   font-weight: var(--fw-medium);
   line-height: 15px;

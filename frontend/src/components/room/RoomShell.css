@@ -24,29 +24,7 @@
 .wb-room summary { cursor: pointer; }
 .wb-stream { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px 0 8px; }
 .wb-stream__inner { max-width: var(--composer-max); margin-inline: auto; padding-inline: 24px; display: flex; flex-direction: column; gap: 2px; }
-.wb-pending {
-  flex-shrink: 0;
-  margin: 12px auto 8px;
-  max-width: var(--composer-max);
-  width: calc(100% - 48px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 10px 10px 12px;
-  border-radius: 14px;
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-border);
-  transition: background var(--dur-2) var(--ease-standard), border-color var(--dur-2) var(--ease-standard);
-}
-.wb-pending > svg { color: var(--warn); flex: none; }
-.wb-pending--syncing { background: var(--info-bg); border-color: var(--info-border); min-height: 56px; }
-.wb-pending--syncing > svg { color: var(--info); }
-.wb-pending__label { flex: 1; min-width: 0; font-size: 13.5px; line-height: 20px; overflow-wrap: anywhere; }
-.wb-pending__label small { display: block; font-size: 12px; line-height: 18px; color: var(--text-2); }
-.wb-pending__label small button { cursor: pointer; color: var(--text-link); }
 .wb-request-actions, .wb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.wb-pending .wb-error { width: 100%; }
 .wb-error { color: var(--danger); font-size: 13px; overflow-wrap: anywhere; }
 .wb-muted { font-size: 12px; color: var(--text-2); }
 .wb-notice, .wb-composer-notice { padding: 10px 12px; font-size: 13px; color: var(--text-2); background: var(--bg-subtle); }
@@ -123,7 +101,7 @@
 .wb-composer .wb-composer__input { width: 100%; resize: none; border: 0; outline: none; box-shadow: none; background: transparent; padding: 12px 14px 4px; font-size: var(--fs-chat); line-height: 22px; min-height: 48px; max-height: 160px; display: block; }
 .wb-composer__input::placeholder { color: var(--text-3); }
 .wb-composer__bar { display: flex; align-items: center; gap: 4px; padding: 4px 8px 8px; }
-.wb-composer__bar > span { font-size: 12px; color: var(--text-3); margin-left: 4px; display: flex; align-items: center; gap: 4px; }
+.wb-composer__bar > span { color: var(--text-3); margin-left: 4px; display: flex; align-items: center; gap: 4px; }
 .wb-mention-trigger, .wb-send { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--r-md); cursor: pointer; }
 .wb-composer > .wb-mention-trigger { display: none; }
 .wb-mention-trigger { color: var(--text-2); }
@@ -208,8 +186,6 @@
   .wb-message > .ui-avatar { --avatar-size: 32px; }
   .wb-markdown { font-size: 15px; line-height: 24px; }
   .wb-message__actions:not(.wb-message__actions--open) { display: none; }
-  .wb-pending { width: calc(100% - 24px); margin: 10px auto 10px; padding: 10px 12px; }
-  .wb-pending .wb-request-actions { flex-basis: 100%; }
   .wb-request-actions button { flex: 1; min-height: 40px; font-size: 14px; }
   .wb-status__first-actions { width: 100%; }
   .wb-status__first-actions .ui-button { flex: 1; min-height: 44px; justify-content: center; text-align: center; }
@@ -228,7 +204,6 @@
   .wb-inspector__body { padding: 14px 14px calc(16px + var(--safe-bottom)); }
   .wb-seat__actions .ui-icon-button { width: 40px; min-height: 40px; }
 }
-.wb-pending > .ui-avatar { --avatar-size: 36px; }
 .wb-inspector__tabs button { font-weight: 500; }
 .wb-seat { min-height: 64px; gap: 10px; padding: 9px 10px; flex-wrap: nowrap; }
 .wb-seat--pending, .wb-seat:has(> .ui-confirm) { flex-wrap: wrap; }
@@ -273,7 +248,7 @@
 .wb-room-head .ui-avatar-stack .ui-avatar { border: 0; }
 .wb-room-head .ui-avatar-stack .ui-avatar__mark { display: none; }
 .wb-room-head .ui-icon-button[aria-pressed="true"] { background: var(--bg-muted); color: var(--text-1); }
-.wb-room-head .ui-button, .wb-pending .ui-button, .wb-seat .ui-button, .wb-conclusion .ui-button { font-weight: 500; }
+.wb-room-head .ui-button, .wb-seat .ui-button, .wb-conclusion .ui-button { font-weight: 500; }
 .wb-room .ui-tag--owner { background: var(--bg-surface); color: var(--text-2); border-color: var(--border-2); font-weight: 500; }
 .wb-code > header { padding: 1px 10px 1px 12px; }
 .wb-code > header .copy-btn { background: transparent; border-color: transparent; min-height: 27px; height: 27px; padding-inline: 5px; }
@@ -286,8 +261,7 @@
 .wb-room-head{min-height:48px;background:var(--bg-surface);border-bottom-color:var(--border-1)}
 .wb-encryption__badge{border:0;background:transparent;color:var(--text-2);padding:2px 4px;font-weight:400}
 .wb-encryption__badge svg{color:var(--text-3)}.wb-privacy svg{color:var(--text-3)}
-.wb-stream__inner{max-width:740px}.wb-pending{max-width:740px;border-radius:8px;background:var(--bg-subtle);border-color:var(--border-1)}
-.wb-pending::before{display:none}.wb-pending>svg{color:var(--text-2)}
+.wb-stream__inner{max-width:740px}
 .wb-message{border-radius:12px}.wb-message--me{background:transparent;border:0}
 .wb-message:not(.wb-message--me){background:transparent;border:0}
 .wb-message:not(.wb-message--me):hover{background:var(--ws-surface-hover)}
@@ -504,44 +478,24 @@
 @media (prefers-reduced-motion: reduce) {
   .wb-spin { animation: none; }
 }
-.wb-pending--compact { min-height: 0; width: auto; max-width: none; margin: 8px auto 0; padding: 4px 6px; display: inline-flex; border-radius: var(--r-full); background: var(--bg-raised); }
-.wb-pending__jump { min-height: 32px; padding: 0 10px; border-radius: var(--r-full); color: var(--text-1); font-size: 12.5px; font-weight: var(--fw-medium); cursor: pointer; }
-.wb-pending__jump:hover { background: var(--bg-hover); }
-.wb-pending__jump:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.wb-pending__sync { display: inline-flex; align-items: center; min-height: 32px; padding-inline: 9px; color: var(--text-2); font-size: 12.5px; }
-
 /* Wave 60B: architectural frosted room workspace (zero floating pill header or double-ring focus) */
 .wb-room {
   position: relative;
   overflow: hidden;
-  background: var(--ws-canvas);
 }
 
 .wb-room-head-wrap {
   position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
   z-index: calc(var(--z-sticky, 30) + 8);
   display: block;
-  padding-top: var(--safe-top);
   pointer-events: none;
 }
 
 .wb-room-head-wrap .wb-room-head {
   position: relative;
-  min-height: 54px;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--ws-hairline);
-  background: var(--ws-glass-surface);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
   pointer-events: auto;
-}
-
-.wb-room-head__glass {
-  display: none;
 }
 
 .wb-room-head__content {
@@ -550,8 +504,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 54px;
-  padding: 4px 14px 4px 20px;
 }
 
 .wb-room-head__title {
@@ -597,7 +549,6 @@
 }
 
 .wb-stream-shell .wb-stream__inner {
-  padding-top: 72px;
   padding-bottom: var(--wb-composer-clearance, 136px);
 }
 
@@ -630,10 +581,6 @@
   box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
 }
 
-.wb-composer__glass {
-  display: none;
-}
-
 .wb-composer > :not(.wb-composer__glass) {
   position: relative;
   z-index: 1;
@@ -654,20 +601,6 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-}
-
-.wb-encryption__capsule {
-  position: relative;
-  display: inline-flex;
-  min-width: 0;
-  border-radius: var(--r-full);
-}
-
-.wb-encryption__capsule-glass {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--r-full);
-  pointer-events: none;
 }
 
 .wb-encryption__badge {
@@ -756,8 +689,6 @@
 .wb-assistant-start__commands button,
 .wb-seat__review,
 .wb-loop-guard--room button,
-.wb-pending__jump,
-.wb-pending__sync,
 .wb-filters button,
 .wb-add {
   min-height: 40px;
@@ -793,8 +724,6 @@
   .wb-assistant-start__commands button,
   .wb-seat__review,
   .wb-loop-guard--room button,
-  .wb-pending__jump,
-  .wb-pending__sync,
   .wb-filters button,
   .wb-add,
   .wb-code > header .copy-btn,
@@ -1061,13 +990,6 @@
   }
 }
 
-@media (min-width: 1024px) {
-  .wb-room:has(.wb-room-body > .wb-inspector) .wb-room-head-wrap {
-    right: 280px;
-  }
-}
-
-
 /* Wave 49C tactile E2EE trust pill and one-hand inspector refinement */
 .wb-encryption {
   position: relative;
@@ -1310,10 +1232,6 @@
 
 .wb-chat--searching .wb-checklist-card {
   display: none;
-}
-
-.wb-chat--searching {
-  padding-top: calc(55px + var(--safe-top));
 }
 
 .wb-room:has(.wb-inspector-status-pill-wrap) .wb-chat--searching {
