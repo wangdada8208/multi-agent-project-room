@@ -2,7 +2,8 @@ import "../components/ui/glisseCompat";
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Glass } from "glisse";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Eye, EyeOff, Infinity as InfinityIcon, Link2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Link2, Lock } from "lucide-react";
+import { ParlorMark } from "../components/BrandMark";
 import {
   fetchAuthProviders,
   login,
@@ -12,7 +13,6 @@ import {
   registerWithEmail,
   sendEmailCode,
 } from "../lib/api";
-import heroPainting from "../assets/paintings/hero-mist-valley.webp";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useAuthStore } from "../stores/authStore";
 import "./LoginPage.css";
@@ -672,9 +672,9 @@ export function LoginPage() {
       <header className="wb-auth__top">
         <Link to="/" className="wb-auth__brand">
           <span className="wb-auth__mark" aria-hidden="true">
-            <InfinityIcon size={16} strokeWidth={2.1} />
+            <ParlorMark size={18} strokeWidth={1.85} />
           </span>
-          <span>Parlor</span>
+          <span className="wb-auth__wordmark">Parlor</span>
         </Link>
         <Link to="/" className="ui-button ui-button--ghost ui-button--sm">
           <ArrowLeft size={14} strokeWidth={1.9} />
@@ -682,23 +682,17 @@ export function LoginPage() {
         </Link>
       </header>
 
-      <main className="wb-auth__center">
-        <div className="wb-auth-gallery">
-          <aside className="wb-auth-art" aria-hidden="true">
-            <img src={heroPainting} alt="" data-glisse-backdrop="" />
-            <div className="wb-auth-art__wash" />
-            <div className="wb-auth-art__copy">
-              <span>PARLOR</span>
-              <strong>一个人能开场，团队也能进来。</strong>
-              <p>端到端加密 · 单人开工 · 邀请链接随时拉人</p>
-            </div>
-          </aside>
+      <main className="wb-auth__center" data-glisse-backdrop="">
         <section className="wb-auth-card" aria-label={mode === "login" ? "登录" : "注册"}>
           <Glass variant="regular" className="wb-auth-card__glass" aria-hidden="true" />
           <div className="wb-auth-card__content">
           <h1>{mode === "login" ? "登录 Parlor" : "创建账户"}</h1>
           <p className="wb-auth-card__sub">
-            {mode === "login" ? "输入已有账号即可进入；首次使用请先切到「注册」。" : "端到端加密 · 一个人或多个团队都能用"}
+            {mode === "login" ? (
+              <>输入已有账号即可进入；首次使用请先切到<span className="wb-nowrap">「注册」</span>。</>
+            ) : (
+              "端到端加密 · 一个人或多个团队都能用"
+            )}
           </p>
 
           <div className="wb-auth-mode" role="radiogroup" aria-label="登录或注册">
@@ -874,11 +868,11 @@ export function LoginPage() {
           </div>
 
           <p className="wb-auth-foot">
-            收到邀请链接？登录后会自动跳回对应房间。
+            <Lock size={12} strokeWidth={2} aria-hidden="true" />
+            <span>收到邀请链接？登录后会自动跳回对应房间。</span>
           </p>
           </div>
         </section>
-        </div>
       </main>
     </div>
   );
