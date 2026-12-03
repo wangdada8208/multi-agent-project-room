@@ -11,7 +11,7 @@ One composite live journey locking the Wave 40 product and performance invariant
 - `wave40b-attachment-entry-reachable` requires the encrypted-attachment entry to be reachable in the unlocked composer at 390px with at least 40px touch size and zero horizontal overflow.
 - `wave40b-composer-attachment-slot` encrypts a real `.patch` file through the hidden file input (CDP `DOM.setFileInputFiles`) and requires the composer attachment pill to fit 390px with zero horizontal overflow.
 - `wave40b-code-review-panel-390` opens the attachment preview and requires the before/after code review panel at 390px with zero horizontal overflow and zero engineering words (`diff`, `payload`, `token`, `wasm`, `xmtp`, `envelope`, `ciphertext`) in panel chrome.
-- `wave40c-repeat-unlock-ratchet` measures three consecutive real-Chromium lock→unlock cycles from submit click to composer visible; the median must stay within the 2500ms budget. Samples and median are emitted in milliseconds and stored in `10-wave40-summary.json`.
+- `wave40c-repeat-unlock-ratchet` measures three consecutive real-Chromium lock→unlock cycles. It now uses a double ratchet based on `report-wave59c-repeat-unlock-speed.md`: Parlor-controlled local work (password opening plus ready→composer handoff, excluding public XMTP RPCs) must have median ≤500ms, while the complete end-to-end click→composer path including the three required public `api.dev.xmtp.network` RPCs must have median ≤6000ms. Wall-clock samples, local samples, segmented timings, and medians are emitted in milliseconds and stored in `10-wave40-summary.json`.
 - `wave40c-waiting-draft-recovered` types a draft into the waiting-period textarea while the unlock is in flight and requires it to reappear in the composer with zero loss and zero plaintext copies in web storage.
 
 ## How to get to it (user POV)
@@ -30,6 +30,6 @@ Preconditions: features 01–03 created the owner account, encrypted room, and p
 
 ## Gotchas
 
-- The ratchet budget is a median of three consecutive cycles, not a single sample; XMTP dev-network variance is reported with all samples in milliseconds.
+- Both ratchet budgets are medians of three consecutive cycles, not single samples. The 500ms local budget is intentionally strict because Wave 59C measured only ~90–160ms of Parlor-controlled local work; the 6000ms end-to-end budget is a anti-hang ceiling for the safety-required public XMTP RPC chain, not a relaxation of local performance expectations.
 - Heartbeat fixtures are written through the production helper heartbeat API for helper-owned seats only; no database mutation.
 - The waiting draft is filled through a MutationObserver so it lands inside the real unlock waiting window rather than after it.
