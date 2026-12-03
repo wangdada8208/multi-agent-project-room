@@ -460,7 +460,7 @@ return {
  path:location.pathname,
  ready:Boolean(document.querySelector('.wb-agents-page')),
  heading:document.querySelector('.wb-agents-head h1')?.textContent||'',
- setupCards:document.querySelectorAll('.agent-prompt-setup__client').length,
+ setupCards:document.querySelectorAll('.wb-setup-steps > li').length,
  discoveryVisible:Boolean(document.querySelector('.wb-local-discovery')&&visible(document.querySelector('.wb-local-discovery'))),
  discoveryText:(document.querySelector('.wb-local-discovery')?.innerText||'').replace(/\s+/g,' ').trim().slice(0,240),
  visibleAlerts:alerts,
