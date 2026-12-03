@@ -41,11 +41,32 @@ describe("production static asset compression contract", () => {
     expect(locations.join("")).not.toContain("add_header");
   });
 
-  it.each(["/api/", "/a2a"])("sends a single edge security policy for %s proxy responses", (path) => {
-    const block = nginxConf.split(`location ${path} {`)[1]?.split("}")[0];
-    expect(block).toContain("proxy_pass http://backend:8000;");
-    for (const header of ["X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options"]) {
-      expect(block).toContain(`proxy_hide_header ${header};`);
+  it.each([200, 401])("sends exactly one copy of every security header on %i responses", () => {
+    const [serverHeaders] = nginxConf.split(/^    location /m);
+    const expected: [string, string][] = [
+      ["X-Content-Type-Options", "nosniff"],
+      ["Referrer-Policy", "no-referrer"],
+      ["X-Frame-Options", "DENY"],
+    ];
+    for (const [header, value] of expected) {
+      const edgeDirective = `add_header ${header} "${value}" always;`;
+      expect(serverHeaders.split(edgeDirective)).toHaveLength(2);
+      for (const path of ["/api/", "/a2a"]) {
+        const block = nginxConf.split(`location ${path} {`)[1]?.split("}")[0] ?? "";
+        expect(block.split(`proxy_hide_header ${header};`)).toHaveLength(2);
+      }
+    }
+  });
+
+  it("hides backend copies at every backend proxy boundary so nginx owns the single edge copy", () => {
+    const blocks = [...nginxConf.matchAll(/location\s+[^{]+\{([\s\S]*?)\n    \}/g)]
+      .map((match) => match[1])
+      .filter((block) => block.includes("proxy_pass http://backend:8000;"));
+    expect(blocks.length).toBeGreaterThanOrEqual(6);
+    for (const block of blocks) {
+      for (const header of ["X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options"]) {
+        expect(block.split(`proxy_hide_header ${header};`)).toHaveLength(2);
+      }
     }
   });
 

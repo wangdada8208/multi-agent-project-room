@@ -83,6 +83,38 @@ class SafeHTTPErrorBoundary:
                 await send({'type': 'http.response.body', 'body': b'', 'more_body': False})
 
 
+_SECURITY_HEADERS = (
+    (b"x-content-type-options", b"nosniff"),
+    (b"referrer-policy", b"no-referrer"),
+    (b"x-frame-options", b"DENY"),
+)
+_SECURITY_HEADER_NAMES = frozenset(name for name, _value in _SECURITY_HEADERS)
+
+
+class SecurityHeadersMiddleware:
+    """Set baseline browser protections on every HTTP response, including errors."""
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope['type'] != 'http':
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_security_headers(frame):
+            if frame['type'] == 'http.response.start':
+                headers = [
+                    (name, value)
+                    for name, value in frame.get('headers', [])
+                    if name.lower() not in _SECURITY_HEADER_NAMES
+                ]
+                headers.extend(_SECURITY_HEADERS)
+                frame = {**frame, 'headers': headers}
+            await send(frame)
+
+        await self.app(scope, receive, send_with_security_headers)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifecycle: create tables on startup."""
@@ -131,6 +163,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(SecurityHeadersMiddleware)
 
 
 # ── Global exception handler ───────────────────────────
