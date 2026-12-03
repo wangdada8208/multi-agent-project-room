@@ -447,16 +447,24 @@ live:document.querySelector('.composer-sr-only')?.textContent||''
     mcp_out = proof / "03-mcp-probe.json"
     probe = None
     packed = ""
+    last_probe_error = ""
     deadline = time.monotonic() + 55
     while time.monotonic() < deadline:
-        run_mcp_probe(conn, mcp_out)
-        probe = json.loads(mcp_out.read_text())
+        mcp_out.unlink(missing_ok=True)
+        try:
+            run_mcp_probe(conn, mcp_out)
+            probe = json.loads(mcp_out.read_text())
+        except (subprocess.TimeoutExpired, RuntimeError, FileNotFoundError, json.JSONDecodeError) as error:
+            last_probe_error = str(error)[-300:]
+            time.sleep(5)
+            continue
         packed = json.dumps(probe, ensure_ascii=False)
         if "parlor_wait" in probe["tools"] and "parlor_inbox" in probe["tools"] and browser_text in packed:
             break
         time.sleep(5)
     else:
-        raise RuntimeError("MCP read/watch probe missing tools or browser message")
+        detail = "; last probe error: " + last_probe_error if last_probe_error else ""
+        raise RuntimeError("MCP read/watch probe missing tools or browser message" + detail)
     emit("mcp-read-watch", "MCP listed capability-scoped tools and read the trust-framed browser message in watch mode", tools=probe["tools"])
 
     # Approve one exact send through the owner CLI, then prove the one-use approval boundary.
