@@ -2,18 +2,24 @@
 
 from __future__ import annotations
 
-import uuid
 import re
 import logging
-from pathlib import Path
 
-import aiofiles
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import require_role
+from app.files.storage import (
+    MAX_FILE_SIZE,
+    UPLOAD_DIR,
+    UploadTooLargeError,
+    finalize_upload,
+    new_stored_name,
+    temp_name_for,
+    write_upload_temp,
+)
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.room import Room
@@ -22,9 +28,6 @@ from .models import RoomFile
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/rooms/{room_id}/files", tags=["files"])
-
-UPLOAD_DIR = Path(__file__).resolve().parents[3] / "uploads"
-MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB
 
 
 async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:
@@ -64,25 +67,19 @@ async def upload_file(
     if not file.filename:
         raise HTTPException(status_code=400, detail="No filename provided")
 
-    # Stream-read in chunks to avoid loading oversized files into memory
-    chunks = []
-    total_size = 0
-    while True:
-        chunk = await file.read(1024 * 1024)  # 1MB chunks
-        if not chunk:
-            break
-        total_size += len(chunk)
-        if total_size > MAX_FILE_SIZE:
-            raise HTTPException(status_code=413, detail="File too large (max 50MB)")
-        chunks.append(chunk)
-    content = b"".join(chunks)
+    async def upload_chunks():
+        while True:
+            chunk = await file.read(1024 * 1024)  # 1MB chunks
+            if not chunk:
+                break
+            yield chunk
 
     # Sanitize filename to prevent path traversal
     clean_name = re.sub(r"[^a-zA-Z0-9._\-\u4e00-\u9fff]", "_", file.filename)
     if not clean_name or clean_name.startswith("."):
         raise HTTPException(status_code=400, detail="Invalid filename")
 
-    stored_name = f"{uuid.uuid4().hex[:12]}_{clean_name}"
+    stored_name = new_stored_name(clean_name)
     room_upload_dir = UPLOAD_DIR / room_id
     room_upload_dir.mkdir(parents=True, exist_ok=True)
 
@@ -91,14 +88,17 @@ async def upload_file(
     if not resolved.startswith(str(room_upload_dir.resolve())):
         raise HTTPException(status_code=400, detail="Path traversal detected")
 
-    async with aiofiles.open(file_path, "wb") as f:
-        await f.write(content)
+    temp_path = room_upload_dir / temp_name_for(stored_name)
+    try:
+        total_size = await write_upload_temp(temp_path, upload_chunks(), max_bytes=MAX_FILE_SIZE)
+    except UploadTooLargeError:
+        raise HTTPException(status_code=413, detail="File too large (max 50MB)")
 
     record = RoomFile(
         room_id=room_id,
         filename=clean_name,
         stored_name=stored_name,
-        size=len(content),
+        size=total_size,
         uploaded_by=current_user.display_name or current_user.username,
     )
     db.add(record)
@@ -106,11 +106,13 @@ async def upload_file(
         await db.commit()
     except Exception:
         await db.rollback()
-        file_path.unlink(missing_ok=True)
+        temp_path.unlink(missing_ok=True)
         raise
     await db.refresh(record)
 
-    logger.info("File uploaded: %s (%d bytes) to room %s", clean_name, len(content), room_id[:8])
+    await finalize_upload(temp_path, file_path, total_size)
+
+    logger.info("File uploaded: %s (%d bytes) to room %s", clean_name, total_size, room_id[:8])
     return {"file": record.to_dict()}
 
 

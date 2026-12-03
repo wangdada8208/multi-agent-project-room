@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     a2a_protocol_version: str = "1.0.0"
     a2a_task_timeout_seconds: int = 300
     message_retention_days: int = 15
+    file_orphan_grace_seconds: int = 3600
+    room_soft_delete_retention_days: int = 30
+    analytics_retention_days: int = 90
     auth_secret_key: str = "dev-change-me"
     agent_enrollment_secret: SecretStr = SecretStr("")
     auth_token_ttl_minutes: int = 60 * 24
@@ -85,6 +88,20 @@ class Settings(BaseSettings):
     def validate_ws_ticket_ttl(cls, value: int) -> int:
         if not 1 <= value <= 60:
             raise ValueError("MAPR_AUTH_WS_TICKET_TTL_SECONDS must be between 1 and 60 seconds")
+        return value
+
+    @field_validator("file_orphan_grace_seconds")
+    @classmethod
+    def validate_file_orphan_grace_seconds(cls, value: int) -> int:
+        if value < 0:
+            raise ValueError("MAPR_FILE_ORPHAN_GRACE_SECONDS must be non-negative")
+        return value
+
+    @field_validator("room_soft_delete_retention_days", "analytics_retention_days")
+    @classmethod
+    def validate_retention_days(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("retention day settings must be at least 1 day")
         return value
 
     @model_validator(mode="after")

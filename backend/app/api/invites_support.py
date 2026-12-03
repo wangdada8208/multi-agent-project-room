@@ -1,0 +1,236 @@
+"""Shared scope validation, lookup helpers, and schemas for room invites."""
+from __future__ import annotations
+
+import re
+from datetime import datetime, timedelta
+from typing import List, Literal, Optional
+
+from fastapi import HTTPException
+from fastapi.security import HTTPAuthorizationCredentials
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import and_, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.permissions.service import get_room_permission
+from app.core.security import decode_access_token
+from app.core.timestamps import as_utc
+from app.models.room import Room
+from app.models.room_invite import RoomInvite
+from app.models.room_invite_redemption import RoomInviteRedemption
+from app.models.room_permission import RoomPermission
+from app.models.user import User
+
+ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
+_SCOPE_RE = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
+
+FORBIDDEN_SCOPE_PREFIXES = ("payment.", "banking.", "credentials.", "password.", "card.", "wallet.")
+FORBIDDEN_SCOPES = frozenset({"data.export_all"})
+
+MAX_PENDING_REDEMPTIONS_PER_TOKEN = 64
+PENDING_REDEMPTION_TTL = timedelta(days=7)
+
+def scope_is_forbidden(scope: str) -> bool:
+    s = (scope or "").strip().lower()
+    return s in FORBIDDEN_SCOPES or any(s.startswith(p) for p in FORBIDDEN_SCOPE_PREFIXES)
+
+def validate_scope_list(scopes: List[str], *, field: str = "proposed_scopes") -> List[str]:
+    """Normalize + vet a scope list. 422 on bad shape or hard-forbidden entries."""
+    if len(scopes) > 64:
+        raise HTTPException(status_code=422, detail=f"{field} is too large")
+    cleaned: list[str] = []
+    for raw in scopes:
+        s = (raw or "").strip().lower()
+        if not _SCOPE_RE.match(s):
+            raise HTTPException(status_code=422, detail=f"{field} contains an invalid scope")
+        if scope_is_forbidden(s):
+            raise HTTPException(status_code=422, detail=f"{field} contains a forbidden scope")
+        if s not in cleaned:
+            cleaned.append(s)
+    return cleaned
+
+def _scopes_within(approved: List[str], proposed: List[str]) -> None:
+    """approved ⊆ proposed, no forbidden entries (defense in depth)."""
+    cleaned = validate_scope_list(approved, field="approved_scopes")
+    proposed_set = set(proposed or [])
+    extra = [s for s in cleaned if s not in proposed_set]
+    if extra:
+        raise HTTPException(
+            status_code=422, detail="approved_scopes must be a subset of proposed_scopes"
+        )
+
+async def _optional_human_user(
+    credentials: HTTPAuthorizationCredentials | None,
+    db: AsyncSession,
+) -> User | None:
+    if credentials is None or not credentials.credentials:
+        return None
+    try:
+        payload = decode_access_token(credentials.credentials)
+    except HTTPException:
+        return None
+    if payload.get("typ") != "human":
+        return None
+    user = await db.get(User, payload["sub"])
+    if user is None or user.user_type != "human" or not getattr(user, "is_active", True):
+        return None
+    return user
+
+async def _ensure_member_permission(
+    db: AsyncSession,
+    room_id: str,
+    user: User,
+    invited_by: Optional[str],
+    role: str = "member",
+    xmtp_address: Optional[str] = None,
+    expect_missing: bool = False,
+) -> RoomPermission:
+    existing = None if expect_missing else await get_room_permission(room_id, user, db)
+    if existing is not None:
+        if xmtp_address and not existing.xmtp_address:
+            existing.xmtp_address = xmtp_address
+            await db.flush()
+        return existing
+    perm = RoomPermission(
+        room_id=room_id,
+        user_id=user.id,
+        role=role if role in ("member", "viewer") else "member",
+        invited_by=invited_by,
+        xmtp_address=xmtp_address,
+    )
+    db.add(perm)
+    await db.flush()
+    return perm
+
+async def _get_invite_or_404(db: AsyncSession, token: str) -> RoomInvite:
+    invite = await db.get(RoomInvite, token)
+    if invite is None:
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+    return invite
+
+def _invite_state(invite: RoomInvite, now: datetime) -> str:
+    """'open' | 'revoked' | 'expired' | 'exhausted'."""
+    if invite.revoked_at is not None:
+        return "revoked"
+    if as_utc(invite.expires_at) <= now:
+        return "expired"
+    if (invite.use_count or 0) >= (invite.max_uses or 1):
+        return "exhausted"
+    # H1 defense in depth: pre-m1 single-use invite redeemed via legacy used_at.
+    if (invite.max_uses or 1) == 1 and invite.used_at is not None:
+        return "exhausted"
+    return "open"
+
+async def _find_redemption(
+    db: AsyncSession, token: str, address: Optional[str] = None, user_id: Optional[str] = None
+) -> RoomInviteRedemption | None:
+    stmt = select(RoomInviteRedemption).where(RoomInviteRedemption.token == token)
+    if address is not None:
+        stmt = stmt.where(RoomInviteRedemption.redeemer_address == address)
+    elif user_id is not None:
+        stmt = stmt.where(RoomInviteRedemption.redeemer_user_id == user_id)
+    else:
+        return None
+    stmt = stmt.order_by(RoomInviteRedemption.created_at.desc())
+    return (await db.execute(stmt)).scalars().first()
+
+async def _get_invite_room_redemption_or_404(
+    db: AsyncSession, token: str, address: str
+) -> tuple[RoomInvite, Room | None, RoomInviteRedemption | None]:
+    """Load the invite success path in one boundary query.
+
+    The address half is at most one row because uq_redemption_token_address is
+    unique for every non-NULL redeemer_address. Room stays an outer join so a
+    missing parent row keeps the existing room-missing branch instead of being
+    mistaken for a missing invite.
+    """
+    row = (await db.execute(
+        select(RoomInvite, Room, RoomInviteRedemption)
+        .select_from(RoomInvite)
+        .outerjoin(Room, Room.id == RoomInvite.room_id)
+        .outerjoin(
+            RoomInviteRedemption,
+            and_(
+                RoomInviteRedemption.token == RoomInvite.token,
+                RoomInviteRedemption.redeemer_address == address,
+            ),
+        )
+        .where(RoomInvite.token == token)
+    )).first()
+    if row is None:
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+    return row
+
+async def _pending_redemption_guard(db: AsyncSession, token: str) -> None:
+    """Bounded pending queue per invite (DoS guard); pending never consumes capacity."""
+    pending = await db.scalar(
+        select(func.count()).select_from(RoomInviteRedemption).where(
+            RoomInviteRedemption.token == token,
+            RoomInviteRedemption.status == "pending",
+        )
+    )
+    if (pending or 0) >= MAX_PENDING_REDEMPTIONS_PER_TOKEN:
+        raise HTTPException(status_code=429, detail="等待审批的加入申请太多，请稍后再试")
+
+async def _raise_invite_capacity_failure(
+    db: AsyncSession, token: str, now: datetime, detail: str
+) -> None:
+    fresh = await db.get(RoomInvite, token)
+    if fresh is None:
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+    if fresh.revoked_at is not None:
+        raise HTTPException(status_code=410, detail="邀请链接已停用")
+    if as_utc(fresh.expires_at) <= now:
+        raise HTTPException(status_code=410, detail="邀请链接已过期")
+    raise HTTPException(status_code=409, detail=detail)
+
+async def _touch_legacy_redeem_fields(
+    db: AsyncSession, token: str, address: str, now: datetime
+) -> None:
+    """Keep used_at/redeemed_by_address populated for the legacy single-use
+    group-sync path until the frontend moves to redemption rows."""
+    await db.execute(
+        update(RoomInvite)
+        .where(RoomInvite.token == token, RoomInvite.used_at.is_(None))
+        .values(used_at=now, redeemed_by_address=address)
+        .execution_options(synchronize_session=False)
+    )
+
+class CreateInviteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    proposed_scopes: List[str] = Field(default_factory=list)
+    expires_hours: int = Field(default=24, ge=1, le=720)
+    max_uses: int = Field(default=1, ge=1, le=32)
+    requires_approval: bool = False
+    role: Literal["member", "viewer"] = "member"
+
+class SignedProof(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    nonce: str = Field(min_length=1, max_length=128)
+    signature: str = Field(min_length=10, max_length=200)
+
+class RedeemInviteRequest(SignedProof):
+    xmtp_address: str = Field(min_length=42, max_length=42)
+
+class AgentRegisterRequest(SignedProof):
+    xmtp_address: str = Field(min_length=42, max_length=42)
+    display_name: Optional[str] = Field(default=None, max_length=128)
+
+class NonceRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    action: Literal["invite-redeem", "invite-agent-register", "bind-address"]
+    resource: str = Field(min_length=1, max_length=128)
+    address: str = Field(min_length=42, max_length=42)
+
+class ApproveRedemptionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    approved_scopes: Optional[List[str]] = None
+    display_name: Optional[str] = Field(default=None, max_length=128)
+
+class DenyRedemptionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: Optional[str] = Field(default=None, max_length=64)
