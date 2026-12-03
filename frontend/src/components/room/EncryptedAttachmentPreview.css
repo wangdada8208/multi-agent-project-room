@@ -273,3 +273,15 @@
   color: var(--lg-text-secondary, #5b6170);
   font-size: 0.84rem;
 }
+
+.encrypted-attachment-preview__waiting--receiving {
+  min-height: 148px;
+  align-content: center;
+}
+
+.encrypted-attachment-preview__receiving-hint {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}

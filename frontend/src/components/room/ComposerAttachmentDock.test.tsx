@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ComposerAttachmentDock, type PreparedEncryptedAttachment } from "./ComposerAttachmentDock";
 import { MAX_INLINE_ATTACHMENT_SOURCE_BYTES } from "../../lib/xmtp/attachmentMessages";
+import { MAX_ENCRYPTED_ATTACHMENT_BYTES } from "../../lib/xmtpAttachments";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -19,6 +20,22 @@ function renderDock(onReady = vi.fn()) {
 function textFile(name: string, text: string, type = "text/plain") {
   const file = new File([text], name, { type });
   const bytes = new TextEncoder().encode(text);
+  Object.defineProperty(file, "arrayBuffer", {
+    configurable: true,
+    value: async () => {
+      const copy = new ArrayBuffer(bytes.byteLength);
+      new Uint8Array(copy).set(bytes);
+      return copy;
+    },
+  });
+  return file;
+}
+
+
+function binaryFile(name: string, byteSize: number, type = "application/octet-stream") {
+  const bytes = new Uint8Array(byteSize);
+  for (let index = 0; index < byteSize; index += 1) bytes[index] = index % 251;
+  const file = new File([bytes], name, { type });
   Object.defineProperty(file, "arrayBuffer", {
     configurable: true,
     value: async () => {
@@ -63,11 +80,12 @@ afterEach(() => {
 });
 
 describe("ComposerAttachmentDock", () => {
-  it("discloses the 240 KB cap and preview types before the picker opens", () => {
+  it("discloses the 10 MB end-to-end attachment budget before the picker opens", () => {
     renderDock();
-    expect(host.textContent).toContain("≤240 KB");
-    expect(host.textContent).toContain("图/PDF/文本可预览");
-    expect(host.querySelector("button")?.getAttribute("aria-label")).toContain("单个文件最大 240 KB");
+    expect(host.textContent).toContain("最大 10 MB");
+    expect(host.textContent).toContain("端到端加密直传");
+    expect(host.querySelector("button")?.getAttribute("aria-label")).toContain("支持图片与常见文件");
+    expect(host.querySelector("button")?.getAttribute("aria-label")).toContain("单个文件最大 10 MB");
   });
 
   it("encrypts a chosen patch locally and reports only ciphertext plus the local key handle", async () => {
@@ -113,24 +131,24 @@ describe("ComposerAttachmentDock", () => {
   });
 
   it.each([
-    ["240 KiB - 1", MAX_INLINE_ATTACHMENT_SOURCE_BYTES - 1, false],
-    ["240 KiB", MAX_INLINE_ATTACHMENT_SOURCE_BYTES, false],
-    ["240 KiB + 1", MAX_INLINE_ATTACHMENT_SOURCE_BYTES + 1, true],
-  ])("applies one boundary rule at %s", (_label, byteSize, rejected) => {
-    const { input, onReady } = renderDock();
-    const file = new File(["x"], "boundary.bin", { type: "application/octet-stream" });
-    Object.defineProperty(file, "size", { configurable: true, value: byteSize });
-    chooseFile(input, file);
-    expect(host.textContent?.includes("超过 240 KB 上限") ?? false).toBe(rejected);
-    if (rejected) expect(onReady).not.toHaveBeenCalled();
+    ["240 KiB - 1", MAX_INLINE_ATTACHMENT_SOURCE_BYTES - 1, undefined],
+    ["240 KiB", MAX_INLINE_ATTACHMENT_SOURCE_BYTES, undefined],
+    ["240 KiB + 1", MAX_INLINE_ATTACHMENT_SOURCE_BYTES + 1, 2],
+  ])("keeps the single-package boundary and starts chunking only after it: %s", async (_label, byteSize, chunkCount) => {
+    const ready: PreparedEncryptedAttachment[] = [];
+    const { input } = renderDock(vi.fn((attachment: PreparedEncryptedAttachment) => ready.push(attachment)));
+    chooseFile(input, binaryFile("boundary.bin", byteSize));
+    await flushUntil(() => ready.length === 1, `${byteSize} boundary encryption`);
+    expect(ready[0]?.chunkCount).toBe(chunkCount);
+    expect(host.textContent).not.toContain("超过 10 MB 上限");
   });
 
-  it("uses a plain inline size limit warning without starting encryption", () => {
+  it("uses a plain 10 MB size limit warning without starting encryption", () => {
     const { input, onReady } = renderDock();
     const file = new File(["x"], "too-big.bin", { type: "application/octet-stream" });
-    Object.defineProperty(file, "size", { configurable: true, value: MAX_INLINE_ATTACHMENT_SOURCE_BYTES + 1 });
+    Object.defineProperty(file, "size", { configurable: true, value: MAX_ENCRYPTED_ATTACHMENT_BYTES + 1 });
     chooseFile(input, file);
-    expect(host.textContent).toContain("超过 240 KB 上限");
+    expect(host.textContent).toContain("超过 10 MB 上限");
     expect(host.textContent).toContain("请压缩后再试，或分成几个小文件");
     expect(onReady).not.toHaveBeenCalled();
   });

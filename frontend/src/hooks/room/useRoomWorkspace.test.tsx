@@ -7,6 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../../stores/authStore";
 import { useChatStore } from "../../stores/chatStore";
 import { registerRoomChecklistTransport, roomChecklistStorageKey } from "../../lib/encryptedRoomChecklist";
+import {
+  CHUNKED_ATTACHMENT_FRAME_PREFIX,
+  clearChunkedAttachmentTransferState,
+  encryptChunkedXmtpAttachment,
+  registerOutboundChunkedAttachment,
+} from "../../lib/encryptedAttachmentChunks";
+import { serializeEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
 import { useRoomWorkspace } from "./useRoomWorkspace";
 
 const mocks = vi.hoisted(() => ({
@@ -184,6 +191,7 @@ describe("useRoomWorkspace room commands", () => {
   }
 
   beforeEach(async () => {
+    clearChunkedAttachmentTransferState();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     localStorage.clear();
     useAuthStore.setState({
@@ -218,6 +226,7 @@ describe("useRoomWorkspace room commands", () => {
   });
 
   afterEach(() => {
+    clearChunkedAttachmentTransferState();
     act(() => root.unmount());
     client.clear();
     host.remove();
@@ -227,6 +236,37 @@ describe("useRoomWorkspace room commands", () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
+
+
+  async function prepareWireAttachment(attachmentId = "workspace-chunked") {
+    const byteSize = 240 * 1024 + 1;
+    const bytes = new Uint8Array(byteSize);
+    bytes.fill(19);
+    const encrypted = await encryptChunkedXmtpAttachment({
+      attachmentId,
+      fileName: "workspace.bin",
+      mimeType: "application/octet-stream",
+      bytes,
+    });
+    registerOutboundChunkedAttachment({
+      attachmentId,
+      fileName: "workspace.bin",
+      byteSize,
+      chunks: encrypted.chunks,
+    });
+    return serializeEncryptedAttachmentMessage({
+      text: "",
+      attachment: {
+        id: attachmentId,
+        fileName: "workspace.bin",
+        mimeType: "application/octet-stream",
+        byteSize,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        envelope: encrypted.envelope,
+        key: encrypted.key,
+      },
+    });
+  }
 
   it("intercepts checklist todos without sending chat and stores ciphertext only", async () => {
     await act(async () => {
@@ -315,6 +355,40 @@ describe("useRoomWorkspace room commands", () => {
     });
     expect(sendText).not.toHaveBeenCalled();
     await expectChecklistPublishBlocked();
+  });
+
+
+  it("fans out a prepared encrypted attachment as manifest first and encrypted chunks after it", async () => {
+    mocks.listRoomRevocations.mockResolvedValue([]);
+    const sent: string[] = [];
+    const sendText = vi.fn(async (content: string, _options?: unknown) => { sent.push(content); });
+    enableEncryptedWorkspace(sendText);
+    await flushUntil(() => latest.revocationGateState === "clear" && latest.canSendNow, "clear gate before attachment send");
+    const wire = await prepareWireAttachment("workspace-chunked-send");
+    const delivered = latest.handleSend(wire);
+    expect(typeof delivered).not.toBe("boolean");
+    await act(async () => {
+      await expect(delivered).resolves.toBe(true);
+    });
+    expect(sent).toHaveLength(3);
+    expect(sent[0]).toBe(wire);
+    expect(sent.slice(1).every((content) => content.startsWith(CHUNKED_ATTACHMENT_FRAME_PREFIX))).toBe(true);
+  });
+
+  it("emits zero chunk writes when a fresh revocation appears before a chunked send", async () => {
+    mocks.listRoomRevocations.mockResolvedValue([]);
+    const sendText = vi.fn(async (_content: string, _options?: unknown) => {});
+    enableEncryptedWorkspace(sendText);
+    await flushUntil(() => latest.revocationGateState === "clear" && latest.canSendNow, "initially clear gate");
+    const wire = await prepareWireAttachment("workspace-chunked-blocked");
+
+    const nowSpy = vi.spyOn(Date, "now");
+    nowSpy.mockReturnValue(Date.now() + 16_001);
+    mocks.listRoomRevocations.mockResolvedValue([{ status: "revoking" }]);
+    await act(async () => {
+      await expect(latest.handleSend(wire)).rejects.toThrow("有成员撤权还没完成加密群核对");
+    });
+    expect(sendText).not.toHaveBeenCalled();
   });
 
   it("refreshes a stale snapshot and blocks a revocation created on another device before any xmtp send", async () => {
