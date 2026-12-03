@@ -644,6 +644,7 @@ try:
     wait_helper_unreachable()
     configure(1440, 900, False, 1, "dark")
     open_path("/agents", ".wb-agents-page", "agents offline discovery route", 2.2)
+    wait(lambda: agents_offline_state()["setupCards"] >= 3, "agents setup cards after offline route", 10)
     agents_state = agents_offline_state()
     discovery_graceful = (not agents_state["discoveryVisible"]) or (
         "还没有连上电脑连接程序" in agents_state.get("discoveryText", "")
