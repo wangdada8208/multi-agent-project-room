@@ -22,7 +22,13 @@ if not helper_token:
 def wait(check, description, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.25)
@@ -40,6 +46,18 @@ def body_has(text):
 def click_exact_button(text):
     wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled))"), "exact button " + text, 35)
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
+
+
+def open_encryption_details():
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "encryption badge", 20)
+    if not js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-expanded')==='true'"):
+        js("document.querySelector('.wb-encryption__badge').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__popover .wb-privacy__lock-action'))"), "immediate lock inside encryption card", 15)
+
+
+def click_immediate_lock():
+    open_encryption_details()
+    js("document.querySelector('.wb-encryption__popover .wb-privacy__lock-action').click()")
 
 
 def set_input(selector, value):
@@ -108,8 +126,7 @@ def unlock_now():
 
 
 def lock_now():
-    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "immediate lock button", 15)
-    js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
+    click_immediate_lock()
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked state", 20)
 
 
@@ -224,6 +241,9 @@ try:
     cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
     try:
         wait(lambda: js("innerWidth===390"), "390px viewport", 10)
+        wait(lambda: js("Boolean(document.querySelector('.wb-mobile-command-deck__button'))"), "mobile reply command", 15)
+        js("document.querySelector('.wb-mobile-command-deck__button')?.click()")
+        wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]')?.checkVisibility())"), "mobile composer opened through reply command", 15)
         dock = js("""(()=>{const el=document.querySelector('.composer-attachment-dock__trigger'); if(!el) return {missing:true}; const r=el.getBoundingClientRect(); return {missing:false,width:r.width,height:r.height,left:r.left,right:r.right,overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)}})()""")
         if dock.get("missing") or dock["height"] < 39.5 or dock["width"] < 39.5 or dock["right"] > 390.5:
             raise RuntimeError("390px attachment entry geometry failed: " + json.dumps(dock))
@@ -268,29 +288,69 @@ return {
         cdp("Emulation.clearDeviceMetricsOverride")
 
     # ---------- Wave 40C: repeat-unlock ratchet + waiting-period draft recovery ----------
-    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "immediate lock before ratchet", 15)
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "tactile encryption badge before ratchet", 15)
 
     def measure_reunlock(label):
         wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card for " + label, 20)
         set_input("#xmtp-unlock-password", password)
+        js("""(()=>{
+window.__wave40ComposerAt=0;
+window.__wave40ComposerObserver?.disconnect();
+window.__wave40ComposerObserver=new MutationObserver(()=>{
+ const composer=document.querySelector('textarea[aria-label="输入消息"]');
+ if(composer&&!window.__wave40ComposerAt){
+  window.__wave40ComposerAt=performance.now();
+  window.__wave40ComposerObserver.disconnect();
+ }
+});
+window.__wave40ComposerObserver.observe(document.body,{childList:true,subtree:true});
+})()""")
+        wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='解锁' && !b.disabled))"), "exact button 解锁", 35)
         started = time.monotonic()
-        click_exact_button("解锁")
-        wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), label + " composer visible", 15)
+        js("""(()=>{window.__wave40ClickAt=performance.now(); [...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='解锁'&&!b.disabled).click()})()""")
+        wait(lambda: js("window.__wave40ComposerAt>0"), label + " composer visible", 15)
         elapsed = time.monotonic() - started
-        return elapsed
+        timing = js("""(()=>{
+const measure=n=>performance.getEntriesByName('mapr-unlock-duration:'+n)[0]?.duration||0;
+const mark=n=>performance.getEntriesByName('mapr-unlock-stage:'+n)[0]?.startTime||0;
+const ready=mark('ready');
+return {
+ passwordOpenMs:measure('connecting'),
+ xmtpConnectSyncMs:Math.max(0,ready-mark('connecting')),
+ readyToComposerMs:Math.max(0,window.__wave40ComposerAt-ready),
+ inPageEndToEndMs:Math.max(0,window.__wave40ComposerAt-window.__wave40ClickAt)
+}})()""")
+        return elapsed, timing
 
     unlock_samples = []
+    local_samples = []
+    segment_samples = []
     for cycle in range(3):
         lock_now()
-        unlock_samples.append(measure_reunlock(f"repeat-unlock-cycle-{cycle + 1}"))
+        elapsed, timing = measure_reunlock(f"repeat-unlock-cycle-{cycle + 1}")
+        unlock_samples.append(elapsed)
+        # Wave 59C (report-wave59c-repeat-unlock-speed.md) proved api.dev.xmtp.network's three serial RPCs dominate end-to-end time;
+        # the local ratchet therefore covers only Parlor-controlled password-open plus ready→composer handoff.
+        # Production was ~160ms in Wave 59C; Vite+StrictMode measured ~450–660ms, so 800ms still catches a local doubling regression.
+        local_ms = timing["passwordOpenMs"] + timing["readyToComposerMs"]
+        local_samples.append(local_ms / 1000)
+        segment_samples.append({key: round(value, 1) for key, value in timing.items()})
     median_unlock = statistics.median(unlock_samples)
+    median_local = statistics.median(local_samples)
     samples_ms = [round(v * 1000, 1) for v in unlock_samples]
     median_ms = round(median_unlock * 1000, 1)
+    local_samples_ms = [round(v * 1000, 1) for v in local_samples]
+    local_median_ms = round(median_local * 1000, 1)
     summary["repeatUnlockMs"] = samples_ms
     summary["repeatUnlockMedianMs"] = median_ms
-    emit("wave40c-repeat-unlock-ratchet", "three consecutive lock→unlock cycles measured in real Chromium; median must stay within the 2500ms ratchet budget", samplesMs=samples_ms, medianMs=median_ms, budgetMs=2500)
-    if median_unlock > 2.5:
-        raise RuntimeError(f"repeat-unlock median {median_ms}ms exceeds the 2500ms ratchet budget; samples={samples_ms}")
+    summary["repeatUnlockLocalMs"] = local_samples_ms
+    summary["repeatUnlockLocalMedianMs"] = local_median_ms
+    summary["repeatUnlockSegments"] = segment_samples
+    emit("wave40c-repeat-unlock-ratchet", "three consecutive lock→unlock cycles split Parlor-controlled local work from public XMTP RPC time; local median must stay within 800ms in the Vite development stack and end-to-end median within 6000ms", samplesMs=samples_ms, medianMs=median_ms, endToEndBudgetMs=6000, localSamplesMs=local_samples_ms, localMedianMs=local_median_ms, localBudgetMs=800, segments=segment_samples)
+    if median_local > 0.8:
+        raise RuntimeError(f"repeat-unlock Parlor-local median {local_median_ms}ms exceeds the 800ms development-stack ratchet budget; samples={local_samples_ms}; segments={segment_samples}")
+    if median_unlock > 6:
+        raise RuntimeError(f"repeat-unlock end-to-end median {median_ms}ms exceeds the 6000ms public-XMTP ratchet budget; samples={samples_ms}; segments={segment_samples}")
 
     # Waiting-period draft recovery: type while unlocking, lose nothing.
     lock_now()

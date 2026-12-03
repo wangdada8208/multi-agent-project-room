@@ -17,7 +17,13 @@ processes = []
 def wait(check, description, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.3)
@@ -126,9 +132,11 @@ try:
     activate_tab(owner_tab)
     wait_for_load()
     wait(lambda: body_has("接入 Grok Bot"), "cloud connect panel", 25)
+    click_button("修改")
     wait(lambda: body_has("只能进入所选房间"), "cloud invite facts", 25)
     if not body_has("入房需要我批准") or not body_has("72 小时内有效") or not body_has("仅可使用 1 次"):
         raise RuntimeError("plain-language cloud invite constraints missing: " + js("document.body.innerText.slice(0,1200)"))
+    click_button("收起")
     click_button("生成接入指令")
     wait(lambda: body_has("邀请已生成"), "cloud invite generated", 20)
     emit("invite", "browser generated approval-required cloud command with plain-language constraints")
@@ -195,7 +203,6 @@ undoButtons:[...document.querySelectorAll('button')].filter(b=>['撤销','立即
         set_input("#xmtp-unlock-password", "wave6b-test-passphrase")
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", "wave6b-test-passphrase")
-        js("document.querySelector('.unlock-keep input')?.click()")
         click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
     wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlocked encrypted room", 120)
     wait_log(log, "已进群", 120)

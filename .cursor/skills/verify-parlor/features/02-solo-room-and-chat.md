@@ -17,7 +17,7 @@ A signed-in human can create a room alone, unlock or create the browser encrypti
 
 - From `/home`, choose **新建房间**, the room-grid creation card, `n`, or **新建房间** in the `Cmd/Ctrl+K` command palette. The icon-only rail control named **创建房间** goes to `/setup` and is not the primary creation path.
 - First-time users can start from the focused onboarding card. Creation navigates directly to `/rooms/<roomId>`, not `/setup/<roomId>`.
-- In the room lock card, first use shows **设置口令** and **确认口令**. **本标签页内保持打开（关闭此标签页后自动上锁）** is explicit opt-in. The owner then sees automatic **正在开启端到端加密…** progress and finally **端到端加密对话已就绪**.
+- In the room lock card, first use shows **设置口令** and **确认口令**. the fixed copy **刷新页面后需要重新输入口令。** is explicit. The unlocked key is memory-only; a full reload requires the passphrase again, and neither `localStorage` nor `sessionStorage` may contain `mapr-xmtp-session-unlock`. The owner then sees automatic **正在开启端到端加密…** progress and finally **端到端加密对话已就绪**.
 - Reopen the room from **我的房间** or the room grid. Use the icon button with accessible name **本机搜索加密消息** for local search.
 
 ## Driving it with browser-harness
@@ -30,7 +30,9 @@ Run:
 .cursor/skills/verify-parlor/scripts/drive-solo-room.sh "$PARLOR_RUN"
 ```
 
-The driver first measures the 390px empty home and create-room drawer against the Wave 29B touch/contrast/sticky-footer invariants. It creates a blank room, uses the in-room lock card, proves the unchecked and checked session-restore explanations, opts into session restore, waits for automatic owner binding, proves the two plain-Chinese numbered next steps in the still-empty room, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, sends a real rich message with a heading, quote, wide table, and safe external link, reloads, and searches the locally synchronized history. At 390px it proves the table scrolls inside its own container without page horizontal overflow and that the room sheet is titled **房间信息**, never **房间检查器**. It also checks authenticated Hub history/search (`body_not_on_hub`), zero Hub `messages` rows, and absence of the synthetic plaintext from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
+If the real XMTP first-unlock handoff reaches the product's designed bounded timeout, the driver clicks the visible recovery action (**重新尝试**, **重试连接**, or **重试开启**) exactly once and still requires final encrypted readiness. `zero_retries=true` means the ordered browser driver itself is never rerun; it does not forbid one explicit user-visible product recovery action.
+
+The driver first measures the 390px empty home and create-room drawer against the Wave 29B touch/contrast/sticky-footer invariants. It creates a blank room, uses the in-room lock card, proves the memory-only unlock explanation and the absence of Web Storage key material, waits for automatic owner binding, proves the two plain-Chinese numbered next steps in the still-empty room, sends a plain synthetic message, sends Markdown containing a safe link plus hostile `javascript:`/raw-HTML text, sends a real rich message with a heading, quote, wide table, and safe external link, reloads, re-enters the passphrase as required, and searches the locally synchronized history. At 390px it proves the table scrolls inside its own container without page horizontal overflow and that the room sheet is titled **房间信息**, never **房间检查器**. It also checks authenticated Hub history/search (`body_not_on_hub`), zero Hub `messages` rows, and absence of the synthetic plaintext from the Hub log. Screenshots are best-effort in headless Chromium; JSONL state transitions are mandatory.
 
 Manual or debugging passes should additionally verify: passphrase mismatch error, wrong-password error, manual **立即锁定**, logout clearing the session unlock, encrypted draft restoration, template-preview plain-language summaries, and bind/network retry copy. `/setup/<roomId>` is a secondary legacy/full-wizard path, not the primary new-room path; if it loses the unlocked session, record that as a product gap.
 
@@ -60,7 +62,7 @@ Run the destructive recovery proof only after every other XMTP-dependent journey
 .cursor/skills/verify-parlor/scripts/drive-owner-recovery.sh "$PARLOR_RUN"
 ```
 
-The driver creates a separate sole-owner room, verifies the current-tab session wording, proves the desktop and mobile encryption badge says **加密未解锁** before unlock and **已端到端加密** only after readiness, reloads without opting into tab persistence, requires the exact word **重设** before reset, creates a replacement key, and requires the owner-specific `notInGroup` recovery card. That card must not say **请向房主索取邀请链接** to the owner; it must explain that the old conversation cannot be recovered and must offer **新建一个房间** as a real `/home` exit.
+The driver creates a separate sole-owner room, verifies the memory-only session wording, proves the desktop encryption badge visibly says **加密未解锁** before unlock and **已端到端加密** only after readiness; at 390px the intentional icon-only badge keeps the full state in its accessible name and a minimum 44px target, reloads without opting into tab persistence, requires the exact word **重设** before reset, creates a replacement key, and requires the owner-specific `notInGroup` recovery card. That card must not say **请向房主索取邀请链接** to the owner; it must explain that the old conversation cannot be recovered and must offer **新建一个房间** as a real `/home` exit.
 
 ## Wave 16A live regression additions
 

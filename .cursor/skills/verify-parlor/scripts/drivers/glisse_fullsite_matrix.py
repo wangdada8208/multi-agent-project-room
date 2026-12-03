@@ -35,7 +35,13 @@ def api(path, method="GET", body=None, token=None):
 def wait(check, description, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.25)
@@ -299,7 +305,13 @@ def wait_ready(route):
     if route == "home":
         wait(lambda: js("Boolean(document.querySelector('.wb-room-card'))"), "home room card", 35)
     if route == "room":
-        wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "unlocked composer", 60)
+        wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "room lock state or composer", 60)
+        if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
+            set_input("#xmtp-unlock-password", password)
+            if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+                set_input("#xmtp-unlock-confirm", password)
+            click_button_text("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
+        wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "unlocked composer", 90)
     entry_budget = None
     if route == "room":
         entry_budget = js("""(()=>{const rows=performance.getEntriesByType('resource').filter(e=>new URL(e.name).origin===location.origin&&new URL(e.name).pathname.startsWith('/api/'));
@@ -400,7 +412,6 @@ window.addEventListener('unhandledrejection',event=>waveError('unhandledrejectio
     set_input("#xmtp-unlock-password", password)
     if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
         set_input("#xmtp-unlock-confirm", password)
-    js("document.querySelector('.unlock-keep input')?.click()")
     click_button_text("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
     wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "unlocked composer after first unlock", 120)
     emit("unlock", "encrypted room unlocked through the real UI")

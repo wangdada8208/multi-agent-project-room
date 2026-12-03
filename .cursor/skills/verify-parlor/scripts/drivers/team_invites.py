@@ -23,7 +23,13 @@ contexts = []
 def wait(check, description, timeout=25):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.25)
@@ -49,6 +55,19 @@ def click_button(text, exact=False):
     pred = f"b.textContent.trim()==={json.dumps(text)}" if exact else f"b.textContent.includes({json.dumps(text)})"
     wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>{pred}))"), f"button {text}")
     js(f"[...document.querySelectorAll('button')].find(b=>{pred}).click()")
+
+
+def visible_button_finder(text):
+    return "[...document.querySelectorAll('button')].find(button=>button.checkVisibility()&&!button.disabled&&button.getAttribute('aria-disabled')!=='true'&&button.textContent.includes(%s))" % json.dumps(text)
+
+
+def button_has_visible_text(text):
+    return js("Boolean(" + visible_button_finder(text) + ")")
+
+
+def click_visible_button(text, timeout=25):
+    wait(lambda: js("Boolean(" + visible_button_finder(text) + ")"), "visible button " + text, timeout)
+    js("(()=>{const button=" + visible_button_finder(text) + "; if(button) button.click(); return Boolean(button)})()")
 
 
 def click_text(tag, text):
@@ -203,6 +222,9 @@ return {x:r.left+r.width/2,y:r.top+r.height/2};
     if not url.startswith(web + "/rooms/" + room_id + "?invite=") or len(url.split("invite=", 1)[1]) < 20:
         raise RuntimeError("expanded invite link is not a complete usable room invite")
     emit("invite-copy-" + label, "real pointer copy wrote the complete usable invite link while the default card remained compact", copyInvocations=len(copies), linkTail=url[-4:])
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner lock or ready state after invite generation", 45)
+    unlock_owner_if_locked()
+    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready after invite generation", 75)
     return url
 
 
@@ -212,8 +234,6 @@ def unlock_current_user(name, pump_owner=False):
     set_input("#xmtp-unlock-password", password)
     if creating:
         set_input("#xmtp-unlock-confirm", password)
-    click_selector = "document.querySelector('.unlock-keep input')?.click()"
-    js(click_selector)
     click_button("保存并进入" if creating else "解锁", exact=True)
     target_id = current_tab()["targetId"]
     deadline = time.monotonic() + 65
@@ -221,8 +241,8 @@ def unlock_current_user(name, pump_owner=False):
     while time.monotonic() < deadline:
         if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
             return recovery_clicks
-        if pump_owner and recovery_clicks == 0 and js("Boolean([...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='重新尝试'&&!button.disabled))"):
-            click_button("重新尝试", exact=True)
+        if pump_owner and recovery_clicks == 0 and js("Boolean(document.querySelector('.error-text[role=alert]'))") and button_has_visible_text("重新尝试"):
+            click_visible_button("重新尝试")
             recovery_clicks += 1
             time.sleep(0.5)
         if pump_owner:
@@ -232,6 +252,7 @@ def unlock_current_user(name, pump_owner=False):
             # deadline appears first, exercise its plain-language recovery once.
             switch_tab(owner_tab)
             activate_tab(owner_tab)
+            unlock_owner_if_locked()
             time.sleep(1.5)
             switch_tab(target_id)
             activate_tab(target_id)
@@ -244,16 +265,13 @@ def unlock_current_user(name, pump_owner=False):
 def unlock_owner_if_locked():
     """Fill and submit the owner unlock card only while it is still present.
 
-    The owner opted into tab-session restore in feature 02, so the room can
-    auto-unlock while the password card is being filled; the card then unmounts
-    and the submit button is gone. Clicking unconditionally races that restore.
+    The room may already be unlocked in memory while the password card is being filled; the card then unmounts and the submit button is gone. Clicking unconditionally races that state.
     """
     if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         return
     set_input("#xmtp-unlock-password", password)
     if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
         set_input("#xmtp-unlock-confirm", password)
-    js("document.querySelector('.unlock-keep input')?.click()")
     js("(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='解锁'||x.textContent.trim()==='保存并进入'); if(b) b.click()})()")
 
 
@@ -357,7 +375,7 @@ return {
     expected_queue_actions = ["进房看", "看看", "去验收"]
     if attention_state["actions"] != expected_queue_actions or attention_state["itemCount"] != 3:
         raise RuntimeError("home attention queue did not order approval, blocked, and review work correctly: " + json.dumps(attention_state, ensure_ascii=False))
-    for required in ("Wave6B Member", "卡住了", "等你验收"):
+    for required in ("Wave6B Member", "需要你拍板", "等你验收"):
         if required not in attention_state["queueText"]:
             raise RuntimeError("home attention queue missing " + required + ": " + attention_state["queueText"])
     if attention_state["homeSummary"] != 1 or attention_state["roomsList"] != 0 or attention_state["fanout"] != 0:
@@ -440,7 +458,7 @@ return {
         raise RuntimeError("inline decision card did not show the real applicant and consequences: " + json.dumps(wave32_initial, ensure_ascii=False))
     if wave32_initial["pendingBanner"] or wave32_initial["inspectorOpen"] or "1 件等你处理" not in wave32_initial["statusPill"]:
         raise RuntimeError("desktop inspector did not stay collapsed to the status pill: " + json.dumps(wave32_initial, ensure_ascii=False))
-    if wave32_initial["stripRows"] != 2 or "卡住了" not in wave32_initial["stripText"] or "待验收" not in wave32_initial["stripText"]:
+    if wave32_initial["stripRows"] != 2 or "等你拍板" not in wave32_initial["stripText"] or "等你验收" not in wave32_initial["stripText"]:
         raise RuntimeError("assistant status surface did not compress the two non-idle seats into one low-noise surface: " + json.dumps(wave32_initial, ensure_ascii=False))
     if any(word in wave32_initial["stripText"] for word in ("query", "payload", "http", "stack", "/tmp", "XMTP", "MCP", "任务原文")):
         raise RuntimeError("assistant status strip leaked engineering detail: " + wave32_initial["stripText"])
@@ -472,6 +490,9 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     emit("wave32a-focus-inspector", "the level-1 full-management member entry opened the level-2 four-tab focus inspector at panel=members")
 
     goto_url(web + "/rooms/" + room_id)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner lock or ready state after returning to collapsed room", 45)
+    unlock_owner_if_locked()
+    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready after returning to collapsed room", 75)
     wait(lambda: js("Boolean(document.querySelector('.wb-stream__inner .wb-decision-card'))"), "inline decision card after returning to collapsed room", 30)
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector-status-pill')) && !document.querySelector('.wb-inspector')"), "desktop inspector collapsed again", 20)
     write_work_state(helper_seat_id, "idle")
@@ -493,14 +514,18 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "member unlock card after automatic approval recheck", 30)
     emit("member-auto-recheck", "pending page automatically rechecked after owner approval and offered encryption unlock")
     member_recovery_clicks = unlock_current_user("member", pump_owner=True)
-    # The owner browser must be visible for XMTP group synchronization.
+    # Both sides of a real invite are normally open on two visible machines.
+    # The product intentionally pauses XMTP reconciliation in hidden tabs, so
+    # alternate foreground time instead of leaving the invitee permanently hidden.
     member_ready = False
     member_wait_started = time.monotonic()
     for _cycle in range(8):
         switch_tab(owner_tab)
         activate_tab(owner_tab)
-        time.sleep(8)
+        time.sleep(4)
         switch_tab(member_tab)
+        activate_tab(member_tab)
+        time.sleep(4)
         if body_has("端到端加密对话已就绪") or body_has("已端到端加密"):
             member_ready = True
             break
@@ -525,8 +550,10 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     for _cycle in range(8):
         switch_tab(owner_tab)
         activate_tab(owner_tab)
-        time.sleep(8)
+        time.sleep(4)
         switch_tab(observer_tab)
+        activate_tab(observer_tab)
+        time.sleep(4)
         if body_has("端到端加密对话已就绪") or body_has("已端到端加密"):
             viewer_state = True
             break
@@ -608,18 +635,18 @@ const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-sum
 return {
  attention:Boolean(document.querySelector('.wb-attention')),
  attentionText:document.querySelector('.wb-attention')?.innerText||'',
- railPills:document.querySelectorAll('.app-rail__status-pill').length,
- cardPills:document.querySelectorAll('.wb-room-status-pill').length,
+ railPills:[...document.querySelectorAll('.app-rail__status-pill')].map(x=>x.textContent.trim()),
+ cardPills:[...document.querySelectorAll('.wb-room-status-pill')].map(x=>x.textContent.trim()),
  homeSummary:rows.filter(r=>r.path==='/api/v1/home-summary').length,
  roomsList:rows.filter(r=>r.path==='/api/v1/rooms').length,
  fanout
 }})()""")
-    if calm_state["attention"] or calm_state["railPills"] or calm_state["cardPills"]:
-        raise RuntimeError("calm home still rendered attention or status pills: " + json.dumps(calm_state, ensure_ascii=False))
+    if calm_state["attention"] or any(text != "空闲" for text in calm_state["railPills"] + calm_state["cardPills"]):
+        raise RuntimeError("calm home did not settle into the Wave53A idle four-state pills: " + json.dumps(calm_state, ensure_ascii=False))
     if calm_state["homeSummary"] != 1 or calm_state["roomsList"] != 0 or calm_state["fanout"] != 0:
         raise RuntimeError("calm /home fanout invariant failed: " + json.dumps(calm_state, ensure_ascii=False))
-    shot("05-home-calm-no-pills.png")
-    emit("wave31b-home-calm", "once approval and work states were resolved the entire attention queue and every left-rail/room-card status pill disappeared while /home still used exactly one home-summary request", counts={key: calm_state[key] for key in ("homeSummary", "roomsList", "fanout")})
+    shot("05-home-calm-idle-pills.png")
+    emit("wave31b-home-calm", "once approval and work states were resolved the attention queue disappeared and every left-rail/room-card pill settled to 空闲 while /home still used exactly one home-summary request", counts={key: calm_state[key] for key in ("homeSummary", "roomsList", "fanout")})
     (proof / "05-team-results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
 finally:
     for ctx in contexts:

@@ -14,7 +14,13 @@ password = "wave6b-test-passphrase"
 def wait(check, description, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.25)
@@ -39,6 +45,11 @@ def click_button(text):
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.includes({json.dumps(text)})).click()")
 
 
+def click_exact_button(text, timeout=25):
+    wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled))"), "exact button " + text, timeout)
+    js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
+
+
 def click_selector(selector):
     exists = f"Boolean(document.querySelector({json.dumps(selector)}))"
     wait(lambda: js(exists), selector)
@@ -56,6 +67,57 @@ return el.value=== %s})()""" % (json.dumps(selector), json.dumps(value), json.du
 
 def body_has(text):
     return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
+
+
+def visible_button_finder(text):
+    return "[...document.querySelectorAll('button')].find(button=>button.checkVisibility()&&!button.disabled&&button.getAttribute('aria-disabled')!=='true'&&button.textContent.includes(%s))" % json.dumps(text)
+
+
+def button_has_visible_text(text):
+    return js("Boolean(" + visible_button_finder(text) + ")")
+
+
+def click_visible_button(text, timeout=25):
+    wait(lambda: js("Boolean(" + visible_button_finder(text) + ")"), "visible button " + text, timeout)
+    js("(()=>{const button=" + visible_button_finder(text) + "; if(button) button.click(); return Boolean(button)})()")
+
+
+
+
+def relock_recovery_state():
+    return js("""(()=>{const input=document.querySelector('#xmtp-unlock-password'); const mark=performance.getEntriesByName('mapr-unlock-stage:connecting').pop(); return Boolean(input && !input.disabled && mark && performance.now()-mark.startTime>1000)})()""")
+
+def encryption_ready():
+    return body_has("端到端加密对话已就绪") or (body_has("已端到端加密") and js("Boolean(document.querySelector('textarea[aria-label=输入消息]'))"))
+
+
+def complete_unlock_after_submit():
+    first_outcome = wait(lambda: (
+        "ready" if encryption_ready() else
+        "recoverable" if button_has_visible_text("重试开启") or button_has_visible_text("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "relock" if relock_recovery_state() else
+        False
+    ), "encryption first outcome", 75)
+    used_recovery = False
+    if first_outcome == "recoverable":
+        recovery_label = "重试开启" if button_has_visible_text("重试开启") else "重试连接" if button_has_visible_text("重试连接") else "重新尝试"
+        click_visible_button(recovery_label)
+        used_recovery = True
+        emit("encryption-recovery", "the XMTP handoff exposed the designed timeout recovery; the driver clicked the visible recovery action exactly once", action=recovery_label)
+    elif first_outcome == "relock":
+        set_input("#xmtp-unlock-password", password)
+        if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
+            set_input("#xmtp-unlock-confirm", password)
+        click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
+        used_recovery = True
+        emit("encryption-relock-recovery", "the bounded interactive unlock returned to the password card; the driver re-entered the correct passphrase exactly once")
+    elif first_outcome != "ready":
+        raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
+    wait(lambda: encryption_ready() or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
+    if not encryption_ready():
+        raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
+    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=输入消息]'))"), "ready composer")
+    return used_recovery
 
 
 def evalp(expression):
@@ -110,8 +172,8 @@ const controlRows=[...document.querySelectorAll('button,input,select,summary,a[h
   return {key:el.tagName.toLowerCase()+(cls?'.'+cls:''),text:(el.textContent||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,48),width:rect.width,height:rect.height,left:rect.left,right:rect.right,disabled:Boolean(el.disabled)};
  })
  .filter(row=>row.width>0&&row.height>0);
-const steps=[...document.querySelectorAll('.wb-onb-progress__step')].map(step=>{
- const index=step.querySelector('.wb-onb-progress__index');
+const steps=[...document.querySelectorAll('.wb-home-start__steps li,.wb-onb-progress__step')].map(step=>{
+ const index=step.querySelector('.wb-home-start__index,.wb-onb-progress__index');
  if(!index) return {missing:true,label:(step.textContent||'').replace(/\s+/g,' ').trim()};
  const style=getComputedStyle(index);
  const background=effectiveBackground(index);
@@ -119,7 +181,7 @@ const steps=[...document.querySelectorAll('.wb-onb-progress__step')].map(step=>{
  return {
   missing:false,
   label:(step.textContent||'').replace(/\s+/g,' ').trim(),
-  state:step.classList.contains('wb-onb-progress__step--active')?'active':step.classList.contains('wb-onb-progress__step--done')?'done':'inactive',
+  state:step.classList.contains('is-current')||step.classList.contains('wb-onb-progress__step--active')?'active':step.classList.contains('is-done')||step.classList.contains('wb-onb-progress__step--done')?'done':'inactive',
   color:style.color,
   background:`rgb(${background.slice(0,3).map(Math.round).join(' ')}`,
   ratio:contrast(foreground,background),
@@ -179,7 +241,7 @@ try:
     wait(lambda: body_has("房间"), "rooms page")
     # The first-run account normally shows the focused onboarding card. Existing accounts use the ordinary action.
     # Wait for the asynchronous rooms query before choosing; the header word 房间 renders first.
-    wait(lambda: body_has("用模板开第一个房间") or body_has("新建房间"), "room creation entry", 20)
+    wait(lambda: body_has("用模板开第一个房间") or body_has("新建加密房间") or body_has("新建房间"), "room creation entry", 20)
     if js("Boolean(document.querySelector('.wb-home-status'))"):
         raise RuntimeError("zero-room first-run home must not render the cross-room status strip")
     emit("home-zero-status", "zero-room first-run home did not render the cross-room status strip")
@@ -197,13 +259,15 @@ try:
         step_rows = home_light["steps"] + home_dark["steps"]
         low_steps = [row for row in step_rows if row.get("missing") or not row.get("visible") or row.get("ratio", 0) < 4.5]
         inactive = [row for row in step_rows if row.get("state") == "inactive"]
-        if home_light["horizontalOverflow"] or home_light["smallControls"] or len(home_light["steps"]) != 3 or not inactive or low_steps:
+        if home_light["horizontalOverflow"] or home_light["smallControls"] or len(home_light["steps"]) != 2 or not inactive or low_steps:
             raise RuntimeError("390px empty-home touch/contrast invariant failed: " + json.dumps({"light": home_light, "darkSteps": home_dark["steps"], "lowSteps": low_steps}, ensure_ascii=False)[:1800])
         shot("02-mobile-empty-home.png")
         (proof / "02-mobile-empty-home.json").write_text(json.dumps({"light": home_light, "darkSteps": home_dark["steps"]}, ensure_ascii=False, indent=2) + "\n")
         emit("wave29b-empty-home-touch-contrast", "390px empty home kept every visible interactive control at least 44px square and all onboarding step numbers at least 4.5:1 in light and dark", controlCount=len(home_light["controls"]), minStepContrast=min(row["ratio"] for row in step_rows), inactiveStepContrast=min(row["ratio"] for row in inactive))
 
-        if body_has("用模板开第一个房间"):
+        if body_has("新建加密房间"):
+            click_button("新建加密房间")
+        elif body_has("用模板开第一个房间"):
             click_button("用模板开第一个房间")
             emit("onboarding", "zero-room home focuses on one primary template action")
         else:
@@ -240,24 +304,21 @@ try:
     emit("create", "blank room created from the browser and opened directly", room_id=room_id)
 
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "in-room encryption unlock card", 20)
-    if not body_has("不勾选：刷新页面或关闭标签页后需要重新输入口令。"):
-        raise RuntimeError("unchecked unlock-help copy is not honest: " + js("document.body.innerText.slice(0,900)"))
-    if body_has("刷新本页不用重输口令；新开标签页或退出登录需要重新解锁。"):
-        raise RuntimeError("stale unconditional refresh unlock-help copy is still visible")
+    if not body_has("刷新页面后需要重新输入口令。"):
+        raise RuntimeError("memory-only unlock copy missing")
+    if body_has("刷新页面时保持解锁") or body_has("本标签页内保持打开") or body_has("本次浏览器会话保持打开"):
+        raise RuntimeError("stale persistent-unlock copy is still visible")
+    if js("sessionStorage.getItem('mapr-xmtp-session-unlock') !== null || localStorage.getItem('mapr-xmtp-session-unlock') !== null"):
+        raise RuntimeError("plaintext session key material is present in Web Storage before unlock")
+    emit("unlock-copy", "the lock card honestly says refresh requires the passphrase again, with no persistent-unlock option or Web Storage key copy")
     creating_vault = js("Boolean(document.querySelector('#xmtp-unlock-confirm'))")
     effective_password = password if creating_vault else "wave6b-test-passphrase"
     set_input("#xmtp-unlock-password", effective_password)
     if creating_vault:
         set_input("#xmtp-unlock-confirm", effective_password)
-    click_selector(".unlock-keep input")
-    wait(lambda: body_has("已勾选：本标签页内刷新不用重输口令；关闭标签页、退出登录或手动上锁后会立即清除。"), "checked unlock-help copy", 10)
-    emit("unlock-copy", "unchecked and checked session-restore explanations matched the real tab-scoped behavior")
-    click_button("保存并进入" if creating_vault else "解锁")
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("端到端加密开启失败") or body_has("加密连接中断"), "encryption terminal state", 75)
-    if not body_has("端到端加密对话已就绪"):
-        raise RuntimeError("encryption did not become ready: " + js("document.body.innerText.slice(0,900)"))
-    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\\\"输入消息\\\"]'))"), "ready composer")
-    emit("encryption", "first unlock opted into session restore; owner automatic group binding completed")
+    click_exact_button("保存并进入" if creating_vault else "解锁")
+    used_recovery = complete_unlock_after_submit()
+    emit("encryption", "first unlock kept the key in memory only; owner automatic group binding completed", usedRecovery=used_recovery)
     first_step = "1. 接入电脑端或云端助手，或直接发消息交代任务"
     second_step = "2. 需要协作时随时点右上角「邀请」拉同事入房"
     if not body_has(first_step) or not body_has(second_step):
@@ -476,11 +537,16 @@ return {
     goto_url(web + "/home")
     wait_for_load()
     goto_url(web + "/rooms/" + room_id)
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has(plain), "session-restored encrypted room", 45)
-    if body_has("给你的私密房间上把锁") or body_has("打开这把房间锁"):
-        raise RuntimeError("opted-in session unlock did not survive reload")
-    wait(lambda: body_has(plain), "restored XMTP history", 45)
-    emit("session-restore", "browser-session unlock and XMTP history both survived reload")
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "memory-only lock card after reload", 45)
+    if encryption_ready() or body_has(plain):
+        raise RuntimeError("unlocked key or plaintext survived a full page reload")
+    if js("sessionStorage.getItem('mapr-xmtp-session-unlock') !== null || localStorage.getItem('mapr-xmtp-session-unlock') !== null"):
+        raise RuntimeError("plaintext session key material is present in Web Storage after reload")
+    set_input("#xmtp-unlock-password", password)
+    click_exact_button("解锁")
+    used_recovery = complete_unlock_after_submit()
+    wait(lambda: body_has(plain), "restored XMTP history after passphrase re-entry", 45)
+    emit("memory-lock-reload", "full reload required the passphrase again, kept key material out of Web Storage, and still restored authorized XMTP history", usedRecovery=used_recovery)
 
     phone_viewport(True)
     try:
@@ -493,8 +559,9 @@ return {
         set_input('input[aria-label="搜索消息"]', plain)
         click_button("搜索")
         wait(lambda: body_has("找到 1 条结果") or body_has("找到"), "encrypted search result", 15)
-        if not body_has("仅覆盖本机已同步消息"):
-            raise RuntimeError("local encrypted-search limitation copy missing")
+        coverage_copy = js("document.querySelector('.search-coverage')?.textContent.trim()||''")
+        if "搜索这间房间已加载的" not in coverage_copy or "条消息" not in coverage_copy:
+            raise RuntimeError("local encrypted-search coverage copy missing: " + coverage_copy)
         click_selector(".search-result")
         wait(lambda: js("Boolean(document.querySelector('.wb-search-hit'))"), "search jump highlight", 10)
         emit("search", "390px two-row local encrypted search found the message, disclosed local-only scope, and jumped with a visible highlight", layout=search_layout)

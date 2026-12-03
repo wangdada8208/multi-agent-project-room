@@ -19,7 +19,13 @@ processes = []
 def wait(check, description, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.35)
@@ -144,7 +150,6 @@ try:
             set_input("#xmtp-unlock-password", password)
             if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
                 set_input("#xmtp-unlock-confirm", password)
-            js("document.querySelector('.unlock-keep input')?.click()")
             label = "保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁"
             wait(lambda: js(f"Boolean([...document.querySelectorAll('form button[type=submit]')].find(b=>b.textContent.trim()==={json.dumps(label)}))"), "unlock submit button", 15)
             js(f"[...document.querySelectorAll('form button[type=submit]')].find(b=>b.textContent.trim()==={json.dumps(label)}).click()")

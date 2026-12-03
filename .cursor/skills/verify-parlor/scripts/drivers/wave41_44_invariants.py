@@ -20,7 +20,13 @@ summary = {"suite": "wave41-44-ratchet", "fixtures": {}, "checks": {}}
 def wait(check, description, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.25)
@@ -35,9 +41,34 @@ def body_has(text):
     return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
+def visible_button_finder(text):
+    return "[...document.querySelectorAll('button')].find(button=>button.checkVisibility()&&!button.disabled&&button.getAttribute('aria-disabled')!=='true'&&button.textContent.includes(%s))" % json.dumps(text)
+
+
+def button_has_visible_text(text):
+    return js("Boolean(" + visible_button_finder(text) + ")")
+
+
+def click_visible_button(text, timeout=25):
+    wait(lambda: js("Boolean(" + visible_button_finder(text) + ")"), "visible button " + text, timeout)
+    js("(()=>{const button=" + visible_button_finder(text) + "; if(button) button.click(); return Boolean(button)})()")
+
+
 def click_exact_button(text, timeout=25):
     wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled))"), "exact button " + text, timeout)
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
+
+
+def open_encryption_details():
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "encryption badge", 20)
+    if not js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-expanded')==='true'"):
+        js("document.querySelector('.wb-encryption__badge').click()")
+    wait(lambda: js("Boolean(document.querySelector('.wb-encryption__popover .wb-privacy__lock-action'))"), "immediate lock inside encryption card", 15)
+
+
+def click_immediate_lock():
+    open_encryption_details()
+    js("document.querySelector('.wb-encryption__popover .wb-privacy__lock-action').click()")
 
 
 def click_send_button(timeout=15):
@@ -108,6 +139,10 @@ def horizontal_overflow():
     return js("Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth,document.body.scrollWidth-document.documentElement.clientWidth)")
 
 
+
+def relock_recovery_state():
+    return js("""(()=>{const input=document.querySelector('#xmtp-unlock-password'); const mark=performance.getEntriesByName('mapr-unlock-stage:connecting').pop(); return Boolean(input && !input.disabled && mark && performance.now()-mark.startTime>1000)})()""")
+
 def unlock_now():
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card", 20)
     set_input("#xmtp-unlock-password", password)
@@ -125,12 +160,24 @@ def ensure_room_unlocked():
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") or body_has("已端到端加密"), "room lock state", 35)
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         unlock_now()
+    outcome = wait(lambda: (
+        "ready" if js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") else
+        "recoverable" if button_has_visible_text("重试开启") or button_has_visible_text("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "relock" if relock_recovery_state() else
+        False
+    ), "unlocked composer or bounded recovery", 90)
+    if outcome == "recoverable":
+        recovery_label = "重试开启" if button_has_visible_text("重试开启") else "重试连接" if button_has_visible_text("重试连接") else "重新尝试"
+        click_visible_button(recovery_label)
+        emit("xmtp-unlock-recovery", "the room unlock exposed the designed timeout recovery; the driver clicked the visible recovery action exactly once", action=recovery_label)
+    elif outcome == "relock":
+        unlock_now()
+        emit("xmtp-unlock-relock-recovery", "the bounded interactive unlock returned to the password card; the driver re-entered the correct passphrase exactly once")
     wait_room_unlocked()
 
 
 def lock_now():
-    wait(lambda: js("Boolean(document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]'))"), "immediate lock button", 15)
-    js("document.querySelector('.wb-encryption > button[aria-label=\"立即锁定并清除本机解密内容\"]').click()")
+    click_immediate_lock()
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked state", 20)
 
 
@@ -355,9 +402,9 @@ return {hits,checklistKeys:Object.keys(localStorage).filter(k=>k.startsWith('map
 
     # ---------- Wave 43A: oversize attachment rejection must not jam the send gate ----------
     oversized_path = proof / "wave45-too-large.bin"
-    oversized_path.write_bytes(b"x" * (240 * 1024 + 1))
+    oversized_path.write_bytes(b"x" * (10 * 1024 * 1024 + 1024))
     set_file_input(".composer-attachment-dock__input", oversized_path)
-    wait(lambda: body_has("超过 240 KB") or body_has("超过"), "oversized attachment rejection", 15)
+    wait(lambda: body_has("超过 10 MB") or body_has("超过"), "oversized attachment rejection", 15)
     if js("Boolean(document.querySelector('.composer-attachment-pill'))"):
         raise RuntimeError("oversized attachment incorrectly became a pending composer attachment")
     gate_text = f"wave45 超限后发送门闩 {unique}"
@@ -400,8 +447,9 @@ window.__wave45DraftObserver=observer;
         restored_before_submit = js("document.querySelector('#xmtp-first-draft')?.value||''") or ""
         if draft_marker not in restored_before_submit:
             raise RuntimeError("waiting draft was lost after switching rooms: " + json.dumps({"restored": restored_before_submit[:100], "marker": draft_marker}, ensure_ascii=False))
-        set_input("#xmtp-unlock-password", password)
-        click_exact_button("解锁", 15)
+        filled = js("""(()=>{const el=document.querySelector('#xmtp-unlock-password'); if(!el) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,%s); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); return el.value===%s})()""" % (json.dumps(password), json.dumps(password)))
+        if filled:
+            click_exact_button("解锁", 15)
     wait_room_unlocked()
     deadline = time.monotonic() + 12
     restored = ""

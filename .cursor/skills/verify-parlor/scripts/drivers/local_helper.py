@@ -21,7 +21,13 @@ processes = []
 def wait(check, description, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.35)
@@ -153,26 +159,25 @@ helper_log = proof / "03-helper.log"
 try:
     activate_tab(owner_tab)
     wait_for_load()
-    wait(lambda: js("Boolean(document.querySelector('.wb-local-detail'))"), "manual assistant catalog", 25)
-    if not body_has("更多方式：手动配置与已连接助手管理"):
-        raise RuntimeError("collapsed manual catalog summary is missing")
-    if js("document.querySelector('.wb-local-detail')?.open === true"):
-        raise RuntimeError("manual assistant catalog should start collapsed on a first /agents visit")
-    if body_has("第 1 步：在电脑「终端」运行配对命令"):
-        raise RuntimeError("manual assistant catalog content is visible while collapsed")
+    wait(lambda: js("document.querySelectorAll('.wb-setup-steps > li').length===4"), "four-step assistant setup path", 25)
+    step_titles = js("[...document.querySelectorAll('.wb-setup-steps > li > .wb-setup-step__content > h3')].map(x=>x.textContent.trim())")
+    if step_titles != ["电脑在线", "已绑定此账号", "助手已入房", "收到首条真实回复"]:
+        raise RuntimeError("assistant setup steps changed unexpectedly: " + json.dumps(step_titles, ensure_ascii=False))
+    if not body_has("下载电脑助手") or not body_has("管理已配对电脑"):
+        raise RuntimeError("assistant setup download or paired-device management entry missing")
+    wait(lambda: js("Boolean(document.querySelector('#install-pair-section'))"), "advanced install details before pairing", 20)
+    if js("document.querySelector('#install-pair-section')?.open === true"):
+        raise RuntimeError("advanced install and pairing details should start closed")
+    if body_has("在电脑的终端粘贴配对命令"):
+        raise RuntimeError("advanced pairing command content is visible before its disclosure is opened")
     shot("03-agents-collapsed.png")
-    emit("agents-catalog-collapsed", "first /agents visit kept manual setup and connected-assistant management collapsed by default")
-    js("document.querySelector('.wb-local-detail summary').click()")
-    wait(lambda: js("document.querySelector('.wb-local-detail')?.open === true"), "manual assistant catalog expanded", 10)
-    wait(lambda: body_has("在电脑上运行的助手"), "manual assistant catalog visible after expansion", 10)
-    shot("03-agents-expanded.png")
-    emit("agents-catalog-expand", "one click expanded the manual assistant catalog")
+    emit("agents-setup-path", "first /agents visit showed the four-step verification path while keeping install commands inside closed advanced details")
 
     def open_pairing_demo():
-        wait(lambda: js("Boolean(document.querySelector('.wb-local-detail summary'))"), "manual assistant catalog summary", 20)
-        if not js("document.querySelector('.wb-local-detail')?.open === true"):
-            js("document.querySelector('.wb-local-detail summary').click()")
-        wait(lambda: js("document.querySelector('.wb-local-detail')?.open === true"), "manual assistant catalog open for demo", 10)
+        wait(lambda: js("Boolean(document.querySelector('#install-pair-section summary'))"), "advanced install details summary", 20)
+        if not js("document.querySelector('#install-pair-section')?.open === true"):
+            js("document.querySelector('#install-pair-section summary').click()")
+        wait(lambda: js("document.querySelector('#install-pair-section')?.open === true"), "advanced install details open for demo", 10)
         wait(lambda: js("Boolean(document.querySelector('.wb-pairing__demo'))"), "pairing demo details", 20)
         if not js("document.querySelector('.wb-pairing__demo')?.open === true"):
             js("document.querySelector('.wb-pairing__demo summary').click()")
@@ -317,16 +322,15 @@ return {
     # A retried verification iteration may find that the seat already exists; that is a valid continuation.
     wait(lambda: js(f"document.querySelector('select[aria-label=\\\"目标房间\\\"]')?.value === {json.dumps(room_id)}"), "target room selected", 25)
     join_available = "Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.includes('加入房间') && !b.disabled))"
-    wait(lambda: js(join_available) or body_has("已在当前房间"), "local join state", 35)
+    wait(lambda: js(join_available) or body_has("席位已建立") or body_has("已加入「"), "local join state", 35)
     if js(join_available):
         click_button("加入房间")
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         set_input("#xmtp-unlock-password", password)
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", password)
-        js("document.querySelector('.unlock-keep input')?.click()")
         click_exact_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入")
-    wait(lambda: body_has("助手已启动") or body_has("已在当前房间"), "seat join acknowledgement", 60)
+    wait(lambda: body_has("席位已建立") or body_has("等待完成加密加入") or body_has("打开房间并完成加密加入") or body_has("助手已启动") or body_has("已在当前房间"), "seat join acknowledgement", 60)
     emit("seat-join", "browser submitted a join ticket and the helper started a local seat")
     status, seats = helper_api("/api/seats")
     if status != 200 or not seats:
@@ -335,7 +339,7 @@ return {
     seat_id = seat["seatId"]
     (proof / "03-seat.json").write_text(json.dumps({k: seat.get(k) for k in ("seatId", "agentKey", "roomId", "roomName", "xmtpAddress", "status")}, ensure_ascii=False, indent=2) + "\n")
 
-    click_any("a", "进入房间")
+    click_any("a", "打开房间")
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room for seat sync")
     activate_tab(owner_tab)
     wait(lambda: js("Boolean(document.querySelector('button[aria-label=\\\"打开成员\\\"]'))"), "desktop members button", 20)
@@ -400,28 +404,28 @@ const menu=document.querySelector('.composer-command-menu[role=listbox]');
 const rows=[...document.querySelectorAll('.composer-command-menu [role=option]')].map(row=>{const r=row.getBoundingClientRect();return {label:row.querySelector('strong')?.textContent.trim()||'',hint:row.querySelector('small')?.textContent.trim()||'',height:r.height,selected:row.getAttribute('aria-selected')==='true'}});
 return {labels:rows.map(row=>row.label),rows,footer:menu?.querySelector('footer')?.textContent.trim()||''};
 })()""")
-    expected_actions = ["记为待办", "搜索聊天", "邀请成员或助手", "立即锁定", "切换交办模式"]
+    expected_actions = ["叫所有助手报进度", "打开核对清单", "传加密文件", "切到交办模式", "记为待办", "搜索聊天", "邀请成员或助手", "立即锁定"]
     if command_menu["labels"] != expected_actions or any(row["height"] < 43.5 for row in command_menu["rows"]):
         raise RuntimeError("plain-Chinese slash action menu failed: " + json.dumps(command_menu, ensure_ascii=False))
     shot("03-composer-slash-menu.png")
-    emit("composer-slash-menu", "typing / opened the five plain-Chinese everyday actions with keyboard help and 44px minimum rows", labels=command_menu["labels"], heights=[round(row["height"], 1) for row in command_menu["rows"]])
+    emit("composer-slash-menu", "typing / opened the eight refined plain-Chinese everyday actions with keyboard help and 44px minimum rows", labels=command_menu["labels"], heights=[round(row["height"], 1) for row in command_menu["rows"]])
     set_input('textarea[aria-label="输入消息"]', "")
     wait(lambda: not js("Boolean(document.querySelector('.composer-command-menu'))"), "slash action menu closed after clearing", 10)
 
     js("document.querySelector('textarea[aria-label=\"输入消息\"]').focus()")
-    wait(lambda: js("document.activeElement===document.querySelector('textarea[aria-label=\"输入消息\"]')"), "composer focused for Shift+Tab", 10)
-    press_key("Tab", modifiers=8)
-    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder==='说清要助手做成什么样…'"), "Shift+Tab handoff mode", 10)
+    wait(lambda: js("document.activeElement===document.querySelector('textarea[aria-label=\"输入消息\"]')"), "composer focused for Alt+M", 10)
+    press_key("m", modifiers=1)
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder==='说清要助手做成什么样…'"), "Alt+M handoff mode", 10)
     handoff_state = js("""(()=>({
 pressed:[...document.querySelectorAll('.composer-intent button')].map(b=>({text:b.textContent.trim(),pressed:b.getAttribute('aria-pressed')})),
 sendLabel:document.querySelector('button.wb-send')?.getAttribute('aria-label')||'',
 live:document.querySelector('.composer-sr-only')?.textContent||''
 }))()""")
     if handoff_state["sendLabel"] != "交办" or "当前是交办方式" not in handoff_state["live"] or not any(row["text"] == "交办" and row["pressed"] == "true" for row in handoff_state["pressed"]):
-        raise RuntimeError("Shift+Tab did not enter handoff mode: " + json.dumps(handoff_state, ensure_ascii=False))
-    press_key("Tab", modifiers=8)
-    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder.includes('发消息')"), "Shift+Tab returned to chat mode", 10)
-    emit("composer-shift-tab-handoff", "Shift+Tab toggled the composer between 聊天 and 交办 and exposed the pressed state, live text, placeholder, and handoff send label")
+        raise RuntimeError("Alt+M did not enter handoff mode: " + json.dumps(handoff_state, ensure_ascii=False))
+    press_key("m", modifiers=1)
+    wait(lambda: js("document.querySelector('textarea[aria-label=\"输入消息\"]')?.placeholder.includes('发消息')"), "Alt+M returned to chat mode", 10)
+    emit("composer-alt-m-handoff", "Alt+M toggled the composer between 聊天 and 交办 and exposed the pressed state, live text, placeholder, and handoff send label")
     shot("03-composer2-pills-actions.png")
 
     conn = helper_dir / "seats" / seat_id / "state" / "mcp.json"
@@ -449,16 +453,24 @@ live:document.querySelector('.composer-sr-only')?.textContent||''
     mcp_out = proof / "03-mcp-probe.json"
     probe = None
     packed = ""
+    last_probe_error = ""
     deadline = time.monotonic() + 55
     while time.monotonic() < deadline:
-        run_mcp_probe(conn, mcp_out)
-        probe = json.loads(mcp_out.read_text())
+        mcp_out.unlink(missing_ok=True)
+        try:
+            run_mcp_probe(conn, mcp_out)
+            probe = json.loads(mcp_out.read_text())
+        except (subprocess.TimeoutExpired, RuntimeError, FileNotFoundError, json.JSONDecodeError) as error:
+            last_probe_error = str(error)[-300:]
+            time.sleep(5)
+            continue
         packed = json.dumps(probe, ensure_ascii=False)
         if "parlor_wait" in probe["tools"] and "parlor_inbox" in probe["tools"] and browser_text in packed:
             break
         time.sleep(5)
     else:
-        raise RuntimeError("MCP read/watch probe missing tools or browser message")
+        detail = "; last probe error: " + last_probe_error if last_probe_error else ""
+        raise RuntimeError("MCP read/watch probe missing tools or browser message" + detail)
     emit("mcp-read-watch", "MCP listed capability-scoped tools and read the trust-framed browser message in watch mode", tools=probe["tools"])
 
     # Approve one exact send through the owner CLI, then prove the one-use approval boundary.

@@ -71,6 +71,8 @@ PY
 
 Reuse the tab across calls with `goto_url(...)` or `switch_tab(tab_id)`. Inspect the accessibility tree via `cdp("Accessibility.getFullAXTree")` and select the control by role and label. Use `DOM.scrollIntoViewIfNeeded`, `DOM.getBoxModel`, and `click_at_xy` for pointer input. For React-controlled inputs, use the native input/textarea value setter and dispatch `input`/`change`, or focus and use `cdp("Input.insertText", text=value)` after proving focus. Do not treat a synthetic click's undefined return value as the wait predicate; wait for existence first, click once, then wait for the resulting state. Close your tab with `close_tab(tab_id)` when finished. Follow the product entry points, including submitted forms and generated links.
 
+A single browser-harness IPC/`Runtime.evaluate` timeout is infrastructure noise, not product evidence. Ordered drivers may treat that exact transient error as "not ready yet" only inside the already bounded wait; if the browser or daemon really stays unavailable, the same deadline still fails the journey. Do not catch product JavaScript errors or extend the deadline to hide them.
+
 ## Evidence
 
 Keep results under `$PARLOR_RUN/evidence/`. The auth helper records actions, final paths, and HTTP status codes in `01-auth-trace.jsonl`. It captures accessibility names at every main state in `01-*.aria.json` and attempts a Chromium screenshot of the resulting room list in `01-rooms.png`. The SQL result goes to `01-auth-db.txt`. Launch logs and `cleanup.json` stay in the same directory.
@@ -109,7 +111,8 @@ Use Ctrl+C in the launch terminal if startup failed before `instance.json` appea
 | Wave 19B–29C security/speed invariant journey | `.cursor/skills/verify-parlor/scripts/drive-wave19-24.sh "$PARLOR_RUN"` |
 | Wave 40A–40C ratchet journey | `.cursor/skills/verify-parlor/scripts/drive-wave40.sh "$PARLOR_RUN"` |
 | Wave 41B–44B full-chain ratchet journey | `.cursor/skills/verify-parlor/scripts/drive-wave41-44.sh "$PARLOR_RUN"` |
-| Ordered 13-driver full suite | `.cursor/skills/verify-parlor/scripts/drive-full-suite.sh "$PARLOR_RUN"` |
+| Wave 45A–48A full-chain ratchet journey | `.cursor/skills/verify-parlor/scripts/drive-wave45-48.sh "$PARLOR_RUN"` |
+| Ordered 14-driver full suite | `.cursor/skills/verify-parlor/scripts/drive-full-suite.sh "$PARLOR_RUN"` |
 | Cleanup | `.cursor/skills/verify-parlor/scripts/stack.py cleanup "$PARLOR_RUN"` |
 
 ## Companion formal checks

@@ -15,7 +15,13 @@ room_name = "Wave13A Recovery " + token
 def wait(check, description, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.3)
@@ -70,19 +76,30 @@ def phone_viewport(enabled):
 
 
 def badge_state():
-    return js("""(()=>({
-desktopText:document.querySelector('.wb-encryption .wb-desktop')?.textContent||'',
-mobileText:document.querySelector('.wb-encryption .wb-mobile')?.textContent||'',
-desktopDisplay:getComputedStyle(document.querySelector('.wb-encryption .wb-desktop')).display,
-mobileDisplay:getComputedStyle(document.querySelector('.wb-encryption .wb-mobile')).display
-}))()""")
+    return js("""(()=>{const desktop=document.querySelector('.wb-encryption__label-full'); const mobile=document.querySelector('.wb-encryption__label-short'); const badge=document.querySelector('.wb-encryption__badge'); const rect=badge?.getBoundingClientRect(); return {
+desktopText:desktop?.textContent||'',
+mobileText:mobile?.textContent||'',
+desktopDisplay:desktop?getComputedStyle(desktop).display:'none',
+mobileDisplay:mobile?getComputedStyle(mobile).display:'none',
+aria:badge?.getAttribute('aria-label')||'',
+dataState:badge?.dataset.state||'',
+badgeWidth:rect?.width||0,
+badgeHeight:rect?.height||0
+}})()""")
 
 
 def require_badge(expected, mobile=False):
     state = badge_state()
     if mobile:
-        ready_mismatch = expected != "已端到端加密" and "已端到端加密" in state["mobileText"]
-        ok = state["mobileDisplay"] != "none" and expected in state["mobileText"] and not ready_mismatch and state["desktopDisplay"] == "none"
+        expected_state = "ready" if expected == "已端到端加密" else "locked"
+        ok = (
+            state["aria"] == expected + "，点按查看说明"
+            and state["dataState"] == expected_state
+            and state["badgeWidth"] >= 44
+            and state["badgeHeight"] >= 44
+            and state["desktopDisplay"] == "none"
+            and state["mobileDisplay"] == "none"
+        )
     else:
         ready_mismatch = expected != "已端到端加密" and "已端到端加密" in state["desktopText"]
         ok = state["desktopDisplay"] != "none" and expected in state["desktopText"] and not ready_mismatch and state["mobileDisplay"] == "none"
@@ -127,11 +144,13 @@ try:
     emit("recovery-room", "created a separate sole-owner encrypted room for the destructive lock-reset proof", room_id=room_id)
 
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "existing-vault unlock card", 25)
-    if not body_has("本标签页内保持打开（关闭此标签页后自动上锁）"):
-        raise RuntimeError("tab-scoped session checkbox copy missing")
-    if body_has("本次浏览器会话保持打开"):
-        raise RuntimeError("stale whole-browser-session checkbox copy is still visible")
-    emit("session-copy", "unlock card uses the honest current-tab session copy and not the stale browser-session wording")
+    if not body_has("刷新页面后需要重新输入口令。"):
+        raise RuntimeError("memory-only unlock copy missing")
+    if body_has("刷新页面时保持解锁") or body_has("本标签页内保持打开") or body_has("本次浏览器会话保持打开"):
+        raise RuntimeError("stale persistent-unlock copy is still visible")
+    if js("sessionStorage.getItem('mapr-xmtp-session-unlock') !== null || localStorage.getItem('mapr-xmtp-session-unlock') !== null"):
+        raise RuntimeError("plaintext session key material is present in Web Storage")
+    emit("session-copy", "unlock card uses the honest memory-only session copy and keeps key material out of Web Storage")
     wait(lambda: "加密未解锁" in badge_state()["desktopText"], "locked desktop encryption badge", 20)
     require_badge("加密未解锁", mobile=False)
     phone_viewport(True)
