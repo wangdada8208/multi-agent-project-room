@@ -57,6 +57,19 @@ def click_button(text, exact=False):
     js(f"[...document.querySelectorAll('button')].find(b=>{pred}).click()")
 
 
+def visible_button_finder(text):
+    return "[...document.querySelectorAll('button')].find(button=>button.checkVisibility()&&!button.disabled&&button.getAttribute('aria-disabled')!=='true'&&button.textContent.includes(%s))" % json.dumps(text)
+
+
+def button_has_visible_text(text):
+    return js("Boolean(" + visible_button_finder(text) + ")")
+
+
+def click_visible_button(text, timeout=25):
+    wait(lambda: js("Boolean(" + visible_button_finder(text) + ")"), "visible button " + text, timeout)
+    js("(()=>{const button=" + visible_button_finder(text) + "; if(button) button.click(); return Boolean(button)})()")
+
+
 def click_text(tag, text):
     wait(lambda: js(f"Boolean([...document.querySelectorAll('{tag}')].find(b=>b.textContent.includes({json.dumps(text)})))"), f"{tag} {text}")
     js(f"[...document.querySelectorAll('{tag}')].find(b=>b.textContent.includes({json.dumps(text)})).click()")
@@ -228,8 +241,8 @@ def unlock_current_user(name, pump_owner=False):
     while time.monotonic() < deadline:
         if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
             return recovery_clicks
-        if pump_owner and recovery_clicks == 0 and js("Boolean([...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='重新尝试'&&!button.disabled))"):
-            click_button("重新尝试", exact=True)
+        if pump_owner and recovery_clicks == 0 and button_has_visible_text("重新尝试"):
+            click_visible_button("重新尝试")
             recovery_clicks += 1
             time.sleep(0.5)
         if pump_owner:
