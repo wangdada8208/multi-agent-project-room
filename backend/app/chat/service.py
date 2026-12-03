@@ -87,8 +87,6 @@ async def save_message(
     if room is not None and room.transport == "xmtp":
         raise PlaintextStorageForbidden(room_id)
 
-    await cleanup_expired_messages()
-
     if client_message_id is not None:
         import re
         if not isinstance(client_message_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", client_message_id):
@@ -159,7 +157,7 @@ async def list_messages(
             Message.room_id == room_id,
             Message.created_at >= retention_cutoff(),
         )
-        .order_by(Message.created_at.desc())
+        .order_by(Message.room_seq.desc())
         .offset((page - 1) * limit)
         .limit(limit)
     )

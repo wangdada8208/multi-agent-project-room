@@ -1,10 +1,11 @@
 """Test room API and message service."""
 
+import asyncio
 import pytest
 import uuid
 from datetime import datetime, timedelta, timezone
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from conftest import test_session as sessions
@@ -132,9 +133,12 @@ async def test_message_retention_read_filters_without_physical_delete(db: AsyncS
     assert result.scalars().first() is not None
 
     from app.chat.service import cleanup_expired_messages
-    assert await cleanup_expired_messages() >= 1
+    assert await cleanup_expired_messages() == 1
     result = await db.execute(select(Message).where(Message.id == old_msg.id))
     assert result.scalars().first() is None
+    result = await db.execute(select(Message).where(Message.id == fresh_msg.id))
+    assert result.scalars().first() is not None
+    assert await cleanup_expired_messages() == 0
 
 
 @pytest.mark.asyncio
@@ -235,6 +239,78 @@ async def test_message_retention_with_task_and_reply_references(db: AsyncSession
     await db.refresh(reply)
     assert reply.parent_id is None
     assert reply.content == "child-reply"
+
+
+@pytest.mark.asyncio
+async def test_message_history_uses_room_stream_order_when_created_at_inverts(db: AsyncSession):
+    """History pagination follows the per-room commit stream, not wall-clock timestamps."""
+    user = User(id=str(uuid.uuid4()), username="streamorder", display_name="StreamOrder")
+    room = Room(name="StreamOrder", transport="hub")
+    db.add_all([user, room])
+    await db.commit()
+
+    now = datetime.now(timezone.utc)
+    first = Message(
+        room_id=room.id,
+        sender_id=user.id,
+        sender_type="human",
+        content="stream-first",
+        msg_type="text",
+        created_at=now + timedelta(minutes=5),
+    )
+    db.add(first)
+    await db.flush()
+    second = Message(
+        room_id=room.id,
+        sender_id=user.id,
+        sender_type="human",
+        content="stream-second",
+        msg_type="text",
+        created_at=now,
+    )
+    db.add(second)
+    await db.flush()
+    await db.commit()
+
+    assert first.room_seq == 1
+    assert second.room_seq == 2
+    messages = await list_messages(db=db, room_id=room.id, page=1, limit=2)
+    assert [message.id for message in messages] == [first.id, second.id]
+
+
+@pytest.mark.asyncio
+async def test_concurrent_same_client_message_id_persists_one_row():
+    """Concurrent identical retries race on the room lock and resolve to one row."""
+    user = User(id=str(uuid.uuid4()), username="raceuser", display_name="RaceUser")
+    room = Room(name="ClientKeyRace", transport="hub")
+    async with sessions() as seed:
+        seed.add_all([user, room])
+        await seed.commit()
+
+    async def write_once():
+        async with sessions() as write_db:
+            return await save_message(
+                write_db,
+                room.id,
+                user.id,
+                sender_type="human",
+                content="same retried write",
+                client_message_id="race-key",
+            )
+
+    first, second = await asyncio.gather(write_once(), write_once())
+    assert first.id == second.id
+
+    async with sessions() as check:
+        rows = (await check.execute(select(Message).where(
+            Message.room_id == room.id,
+            Message.sender_id == user.id,
+            Message.client_message_id == "race-key",
+        ))).scalars().all()
+        count = (await check.execute(select(func.count()).select_from(Message))).scalar_one()
+    assert len(rows) == 1
+    assert rows[0].room_seq == 1
+    assert count == 1
 
 
 @pytest.mark.asyncio
