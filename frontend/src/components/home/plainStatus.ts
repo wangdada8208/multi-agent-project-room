@@ -77,11 +77,17 @@ export function homeAttentionItemStatus(item: AttentionItemVm): {
 
 export function homeAttentionItemCopy(item: AttentionItemVm): { title: string; detail?: string } {
   if (item.kind === "approval") {
-    return { title: item.title, detail: "通过邀请链接" };
+    return {
+      title: item.title.replace(/([A-Za-z0-9_.-])(想进入|想接入)/gu, "$1 $2"),
+      detail: "通过邀请链接",
+    };
   }
   if (item.kind === "blocked") {
     return {
-      title: item.title.replace(/卡住了\s*$/u, "需要你拍板"),
+      title: item.title
+        .replace(/卡住了\s*$/u, "需要你拍板")
+        .replace(/里的([A-Za-z0-9])/gu, "里的 $1")
+        .replace(/([A-Za-z0-9_.-])(需要你拍板)$/u, "$1 $2"),
       detail: "它停下来了，需要你给个说法",
     };
   }

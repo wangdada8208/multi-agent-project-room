@@ -5,7 +5,10 @@
   margin: 8px 0 18px;
   padding: 24px;
   overflow: hidden;
-  border-radius: var(--r-xl);
+  border: 1px solid var(--ws-hairline);
+  border-radius: 16px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-card);
 }
 
 .wb-home-start > :not(.wb-glass-bg) {
@@ -67,14 +70,15 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+  padding: 14px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 12px;
+  background: var(--ws-surface-subtle);
 }
 
 .wb-home-start__steps li.is-current {
-  border-color: var(--border-2);
+  border-color: var(--ws-hairline-strong);
+  background: var(--ws-step-current-bg);
 }
 
 .wb-home-start__steps li.is-done {
@@ -99,8 +103,9 @@
 }
 
 .wb-home-start__steps li.is-done .wb-home-start__index {
-  color: #fff;
-  background: #237245;
+  border: 1px solid var(--ws-e2ee-border);
+  color: var(--ws-e2ee-icon);
+  background: var(--ws-e2ee-bg);
 }
 
 .wb-home-start__copy {

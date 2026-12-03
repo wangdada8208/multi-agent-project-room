@@ -156,27 +156,40 @@
   }
 }
 
-.wb-agents-page .wb-target > select {
+.wb-agents-page .wb-target select {
   width: auto;
   max-width: 100%;
-  color: var(--text-1);
-  background: var(--bg-surface);
+  padding-right: 26px;
+  color: var(--ws-ink-1);
+  background: transparent;
+}
+
+.wb-target__chevron {
+  position: absolute;
+  right: 2px;
+  pointer-events: none;
+  color: var(--ws-ink-3);
 }
 
 .wb-agents-page .ui-glisse-button.ui-button,
 .wb-agents-page .ui-glisse-button.ui-button:disabled {
-  color: var(--text-1);
-  background: var(--bg-button-secondary);
+  border-radius: 10px;
+  border: 1px solid var(--ws-hairline);
+  color: var(--ws-ink-1);
+  background: var(--ws-surface);
   backdrop-filter: none;
-  transition-property: box-shadow, transform;
+  box-shadow: var(--ws-shadow-sm);
+  transition-property: background-color, border-color, box-shadow, transform;
 }
 
 .wb-agents-page .ui-glisse-button.ui-button:hover:not(:disabled),
 .wb-agents-page .ui-glisse-button.ui-button:active:not(:disabled) {
-  background: var(--bg-muted);
+  border-color: var(--ws-hairline-strong);
+  background: var(--ws-surface-hover);
 }
 
 .wb-agents-page .ui-glisse-button.ui-button--primary[data-variant="filled"] {
+  border-color: transparent;
   color: var(--accent-fg);
   background: var(--accent);
 }
@@ -184,6 +197,11 @@
 .wb-agents-page .ui-glisse-button.ui-button--primary[data-variant="filled"]:hover:not(:disabled),
 .wb-agents-page .ui-glisse-button.ui-button--primary[data-variant="filled"]:active:not(:disabled) {
   background: var(--accent-hover);
+}
+
+.wb-agents-page .ui-button--primary {
+  border-radius: 10px;
+  padding-inline: 18px;
 }
 
 .wb-agents-page .ui-glisse-button.ui-button:focus-visible {

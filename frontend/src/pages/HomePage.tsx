@@ -73,6 +73,7 @@ import {
 } from "./OnboardingPage";
 import "../components/rooms/Rooms.css";
 import "./HomePage.css";
+import "../styles-workspace.css";
 
 type RoomFilter = "all" | "mine" | "pending";
 

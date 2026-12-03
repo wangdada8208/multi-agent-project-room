@@ -370,19 +370,21 @@
 .encrypted-attachment-preview__open-checklist {
   min-width: 40px;
   min-height: 40px;
-  margin-inline-start: var(--lg-space-2, 8px);
-  padding: 0 var(--lg-space-3, 12px);
+  margin-inline-start: var(--s-2);
+  padding: 0 var(--s-3);
   border: 0;
-  border-radius: var(--lg-radius-pill, 999px);
-  color: var(--lg-accent, #275efe);
+  border-radius: var(--r-full);
+  color: var(--ws-ink-1);
   background: transparent;
   font: inherit;
-  font-weight: 650;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
   touch-action: manipulation;
 }
 
 .code-change-review__open-checklist:hover,
 .encrypted-attachment-preview__open-checklist:hover {
-  background: color-mix(in srgb, var(--lg-accent, #275efe) 10%, transparent);
+  background: var(--ws-surface-hover);
 }

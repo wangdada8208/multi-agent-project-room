@@ -1,4 +1,4 @@
-import { Bot, Check, Code, Folder, Hand, Infinity, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, Search, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
+import { Bot, Check, Code, Folder, Hand, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, Search, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
 import { Glass, Menu } from "glisse";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -14,9 +14,11 @@ import { CommandPalette } from "../CommandPalette";
 import { HOME_STATUS_LABELS, homeRoomStatusFrom, type HomePlainStatusKind } from "../home/plainStatus";
 import { ShortcutHelpModal } from "../ShortcutHelpModal";
 import { CreateRoomDrawer } from "../rooms/CreateRoomDrawer";
+import { ParlorMark } from "../BrandMark";
 import "../ui/glisseCompat";
 import { Avatar } from "../ui/Avatar";
 import "./AppShell.css";
+import "../../styles-workspace.css";
 
 const roomIcons = new Map([["code_review", Code], ["brainstorm", Lightbulb], ["debate", Scale], ["dev_team", Workflow]]);
 
@@ -200,7 +202,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       <aside className="app-rail">
         <Glass variant="regular" className="app-rail__glass" aria-hidden="true" />
         <Link to="/home" className="app-rail__brand" title="Parlor 房间">
-          <span><Infinity size={17} /></span><strong>Parlor</strong>
+          <span><ParlorMark size={16} strokeWidth={1.9} /></span><strong>Parlor</strong>
         </Link>
         <nav className="app-rail__nav" aria-label="主导航">
           <button

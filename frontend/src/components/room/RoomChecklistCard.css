@@ -2,15 +2,16 @@
   position: relative;
   flex: none;
   width: calc(100% - 48px);
-  max-width: 740px;
-  margin: 76px auto 0;
+  max-width: 760px;
+  margin: 68px auto 0;
   max-height: 45%;
   overflow: auto;
   z-index: calc(var(--z-sticky, 30) + 5);
-  border: 1px solid var(--border-1);
-  border-radius: 12px;
-  background: var(--bg-raised);
-  color: var(--text-1);
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-sm);
+  color: var(--ws-ink-1);
 }
 
 .wb-checklist-card__head {

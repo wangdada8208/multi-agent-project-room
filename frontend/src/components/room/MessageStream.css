@@ -5,7 +5,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface);
+  background: transparent;
 }
 
 .wb-stream-shell .wb-stream {
@@ -16,23 +16,33 @@
 }
 
 .wb-stream-shell .wb-stream__inner {
-  max-width: 740px;
-  gap: 3px;
+  max-width: 760px;
+  gap: 2px;
 }
 
-.wb-room .wb-chat .wb-message {
-  border: 1px solid transparent;
-  transition: background-color var(--dur-2) var(--ease-standard), border-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
-}
-
-.wb-room .wb-chat .wb-message--me {
-  border-color: var(--border-1);
-}
-
+.wb-room .wb-chat .wb-message,
+.wb-room .wb-chat .wb-message--me,
 .wb-room .wb-chat .wb-message--cloud,
 .wb-room .wb-chat .wb-message--local {
-  border: 1px solid var(--border-1);
-  box-shadow: inset 2px 0 0 var(--border-2);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 12px;
+  padding: 9px 14px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  transition: background-color var(--dur-1) var(--ease-standard);
+}
+
+.wb-room .wb-chat .wb-message:not(.wb-message--continued) {
+  margin-top: 4px;
+}
+
+.wb-room .wb-chat .wb-message:hover,
+.wb-room .wb-chat .wb-message--me:hover,
+.wb-room .wb-chat .wb-message--cloud:hover,
+.wb-room .wb-chat .wb-message--local:hover {
+  background: var(--ws-surface-hover);
 }
 
 .wb-room .wb-chat .wb-message--continued {
@@ -63,7 +73,11 @@
 .wb-room .wb-chat .wb-message__actions {
   align-items: center;
   gap: 2px;
-  padding: 2px;
+  padding: 3px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 10px;
+  background: var(--ws-surface-raised);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
   opacity: 0;
   pointer-events: none;
   transform: translateY(-2px);

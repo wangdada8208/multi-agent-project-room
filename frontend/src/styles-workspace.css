@@ -1,0 +1,1955 @@
+/* =====================================================================
+   Parlor — Wave 60B Workspace Craft Stylesheet
+   Apple macOS Tahoe × Linear × Cursor aesthetic across all workspace views:
+   AppShell, Home, Room, Composer, Encrypted Attachment Dock & Preview,
+   Agents Onboarding Flow, and Approvals Desk.
+   Exclusive --ws-* namespace (zero collision with styles/tokens.css).
+   ===================================================================== */
+
+:root {
+  /* Architectural Porcelain Light Surfaces */
+  --ws-canvas: #fafafa;
+  --ws-rail-bg: #f4f4f5;
+  --ws-surface: #ffffff;
+  --ws-surface-raised: #ffffff;
+  --ws-surface-subtle: #f3f3f5;
+  --ws-surface-hover: rgba(17, 17, 19, 0.038);
+  --ws-surface-active: rgba(17, 17, 19, 0.072);
+  --ws-glass-surface: rgba(250, 250, 250, 0.84);
+  --ws-glass-panel: rgba(255, 255, 255, 0.90);
+  --ws-composer-bg: rgba(255, 255, 255, 0.95);
+  --ws-step-current-bg: rgba(17, 17, 19, 0.022);
+
+  /* Ink Hierarchy (WCAG AA >= 4.5:1 on all workspace surfaces) */
+  --ws-ink-1: #111113;
+  --ws-ink-2: #52525b;
+  --ws-ink-3: #63636b;
+
+  /* Hairlines & Specular Rim */
+  --ws-hairline: rgba(17, 17, 19, 0.075);
+  --ws-hairline-strong: rgba(17, 17, 19, 0.14);
+  --ws-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* Shadows, Scrims & Single-Halo Focus */
+  --ws-scrim: rgba(17, 17, 19, 0.24);
+  --ws-shadow-sm: 0 1px 2px rgba(17, 17, 19, 0.04);
+  --ws-shadow-card: 0 1px 2px rgba(17, 17, 19, 0.03), 0 6px 18px -6px rgba(17, 17, 19, 0.065);
+  --ws-shadow-float: 0 2px 6px rgba(17, 17, 19, 0.04), 0 14px 34px -8px rgba(17, 17, 19, 0.12);
+  --ws-shadow-modal: 0 4px 12px rgba(17, 17, 19, 0.06), 0 26px 64px -14px rgba(17, 17, 19, 0.20);
+  --ws-composer-focus: 0 0 0 1px rgba(17, 17, 19, 0.22), 0 0 0 4px rgba(17, 17, 19, 0.055), 0 14px 32px -10px rgba(17, 17, 19, 0.10);
+  --ws-focus-halo: 0 0 0 2px #ffffff, 0 0 0 4px rgba(17, 17, 19, 0.38);
+  --ws-input-focus: 0 0 0 3px rgba(17, 17, 19, 0.075);
+
+  /* E2EE Privacy Surface & Liquid Progress */
+  --ws-e2ee-bg: #f4f5f6;
+  --ws-e2ee-border: rgba(17, 17, 19, 0.075);
+  --ws-e2ee-icon: #15803d;
+  --ws-e2ee-text: #3f3f46;
+  --ws-progress-track: rgba(17, 17, 19, 0.08);
+  --ws-progress-fill: linear-gradient(90deg, #18181b 0%, #3f3f46 100%);
+  --ws-progress-glow: none;
+
+  /* Semantic Status Dots & High-Contrast Labels */
+  --ws-dot-decide: #d97706;
+  --ws-dot-blocked: #dc2626;
+  --ws-dot-review: #059669;
+  --ws-dot-working: #52525b;
+  --ws-dot-idle: #a1a1aa;
+  --ws-decide-ink: #92400e;
+  --ws-blocked-ink: #b91c1c;
+  --ws-review-ink: #047857;
+  --ws-danger-bg: rgba(220, 38, 38, 0.06);
+  --ws-danger-border: rgba(220, 38, 38, 0.22);
+  --ws-danger-ink: #b91c1c;
+  --ws-brand-bg: #111113;
+  --ws-brand-fg: #ffffff;
+  --ws-on-accent: #ffffff;
+  --ws-badge-alert: #dc2626;
+}
+
+[data-theme="dark"] {
+  /* Calibrated Obsidian Dark Surfaces */
+  --ws-canvas: #09090b;
+  --ws-rail-bg: #0c0c0f;
+  --ws-surface: #111114;
+  --ws-surface-raised: #16161b;
+  --ws-surface-subtle: #1b1b21;
+  --ws-surface-hover: rgba(255, 255, 255, 0.044);
+  --ws-surface-active: rgba(255, 255, 255, 0.085);
+  --ws-glass-surface: rgba(9, 9, 11, 0.82);
+  --ws-glass-panel: rgba(22, 22, 27, 0.90);
+  --ws-composer-bg: rgba(20, 20, 25, 0.90);
+  --ws-step-current-bg: rgba(255, 255, 255, 0.028);
+
+  /* Ink Hierarchy (WCAG AA >= 4.5:1 on #1b1b21) */
+  --ws-ink-1: #f4f4f5;
+  --ws-ink-2: #a1a1aa;
+  --ws-ink-3: #94949e;
+
+  /* Hairlines & Specular Top Rim */
+  --ws-hairline: rgba(255, 255, 255, 0.075);
+  --ws-hairline-strong: rgba(255, 255, 255, 0.145);
+  --ws-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.065);
+
+  /* Shadows, Scrims & Single-Halo Focus */
+  --ws-scrim: rgba(0, 0, 0, 0.66);
+  --ws-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.42);
+  --ws-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 22px -8px rgba(0, 0, 0, 0.52);
+  --ws-shadow-float: 0 4px 12px rgba(0, 0, 0, 0.45), 0 18px 44px -10px rgba(0, 0, 0, 0.70);
+  --ws-shadow-modal: 0 8px 20px rgba(0, 0, 0, 0.52), 0 32px 76px -12px rgba(0, 0, 0, 0.82);
+  --ws-composer-focus: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 4px rgba(255, 255, 255, 0.06), 0 18px 40px -10px rgba(0, 0, 0, 0.68);
+  --ws-focus-halo: 0 0 0 2px #111114, 0 0 0 4px rgba(244, 244, 245, 0.46);
+  --ws-input-focus: 0 0 0 3px rgba(255, 255, 255, 0.085);
+
+  /* Calm Obsidian E2EE Surface (zero 2014 swamp green) & Liquid Progress */
+  --ws-e2ee-bg: rgba(255, 255, 255, 0.036);
+  --ws-e2ee-border: rgba(255, 255, 255, 0.085);
+  --ws-e2ee-icon: #6ee7b7;
+  --ws-e2ee-text: #d4d4d8;
+  --ws-progress-track: rgba(255, 255, 255, 0.09);
+  --ws-progress-fill: linear-gradient(90deg, #d4d4d8 0%, #ffffff 100%);
+  --ws-progress-glow: 0 0 12px rgba(255, 255, 255, 0.24);
+
+  /* Semantic Status Dots & High-Contrast Labels */
+  --ws-dot-decide: #fbbf24;
+  --ws-dot-blocked: #f87171;
+  --ws-dot-review: #34d399;
+  --ws-dot-working: #a1a1aa;
+  --ws-dot-idle: #71717a;
+  --ws-decide-ink: #fcd34d;
+  --ws-blocked-ink: #fca5a5;
+  --ws-review-ink: #6ee7b7;
+  --ws-danger-bg: rgba(248, 113, 113, 0.09);
+  --ws-danger-border: rgba(248, 113, 113, 0.24);
+  --ws-danger-ink: #fca5a5;
+  --ws-brand-bg: #f4f4f5;
+  --ws-brand-fg: #09090b;
+  --ws-on-accent: #ffffff;
+  --ws-badge-alert: #ef4444;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ws-canvas: #09090b;
+    --ws-rail-bg: #0c0c0f;
+    --ws-surface: #111114;
+    --ws-surface-raised: #16161b;
+    --ws-surface-subtle: #1b1b21;
+    --ws-surface-hover: rgba(255, 255, 255, 0.044);
+    --ws-surface-active: rgba(255, 255, 255, 0.085);
+    --ws-glass-surface: rgba(9, 9, 11, 0.82);
+    --ws-glass-panel: rgba(22, 22, 27, 0.90);
+    --ws-composer-bg: rgba(20, 20, 25, 0.90);
+    --ws-step-current-bg: rgba(255, 255, 255, 0.028);
+    --ws-ink-1: #f4f4f5;
+    --ws-ink-2: #a1a1aa;
+    --ws-ink-3: #94949e;
+    --ws-hairline: rgba(255, 255, 255, 0.075);
+    --ws-hairline-strong: rgba(255, 255, 255, 0.145);
+    --ws-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.065);
+    --ws-scrim: rgba(0, 0, 0, 0.66);
+    --ws-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.42);
+    --ws-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 22px -8px rgba(0, 0, 0, 0.52);
+    --ws-shadow-float: 0 4px 12px rgba(0, 0, 0, 0.45), 0 18px 44px -10px rgba(0, 0, 0, 0.70);
+    --ws-shadow-modal: 0 8px 20px rgba(0, 0, 0, 0.52), 0 32px 76px -12px rgba(0, 0, 0, 0.82);
+    --ws-composer-focus: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 4px rgba(255, 255, 255, 0.06), 0 18px 40px -10px rgba(0, 0, 0, 0.68);
+    --ws-focus-halo: 0 0 0 2px #111114, 0 0 0 4px rgba(244, 244, 245, 0.46);
+    --ws-input-focus: 0 0 0 3px rgba(255, 255, 255, 0.085);
+    --ws-e2ee-bg: rgba(255, 255, 255, 0.036);
+    --ws-e2ee-border: rgba(255, 255, 255, 0.085);
+    --ws-e2ee-icon: #6ee7b7;
+    --ws-e2ee-text: #d4d4d8;
+    --ws-progress-track: rgba(255, 255, 255, 0.09);
+    --ws-progress-fill: linear-gradient(90deg, #d4d4d8 0%, #ffffff 100%);
+    --ws-progress-glow: 0 0 12px rgba(255, 255, 255, 0.24);
+    --ws-dot-decide: #fbbf24;
+    --ws-dot-blocked: #f87171;
+    --ws-dot-review: #34d399;
+    --ws-dot-working: #a1a1aa;
+    --ws-dot-idle: #71717a;
+    --ws-decide-ink: #fcd34d;
+    --ws-blocked-ink: #fca5a5;
+    --ws-review-ink: #6ee7b7;
+    --ws-danger-bg: rgba(248, 113, 113, 0.09);
+    --ws-danger-border: rgba(248, 113, 113, 0.24);
+    --ws-danger-ink: #fca5a5;
+    --ws-brand-bg: #f4f4f5;
+    --ws-brand-fg: #09090b;
+    --ws-on-accent: #ffffff;
+    --ws-badge-alert: #ef4444;
+  }
+}
+
+/* ── Global Workspace Shell & Typography Polish ─────────────────── */
+
+.app-shell,
+.app-shell__main {
+  background: var(--ws-canvas);
+  color: var(--ws-ink-1);
+}
+
+.app-shell {
+  text-autospace: normal;
+}
+
+.app-shell :focus-visible:not(.lg-input input):not(.lg-button):not(.lg-tab):not(.lg-switch):not(.wb-composer__input):not(.input) {
+  outline: none;
+  box-shadow: var(--ws-focus-halo);
+}
+
+/* Architectural Quiet Sidebar */
+.app-rail {
+  background: var(--ws-rail-bg);
+  border-right: 1px solid var(--ws-hairline);
+  padding: 14px 10px 12px;
+  gap: 3px;
+}
+
+.app-rail > .app-rail__glass {
+  display: none;
+}
+
+.app-rail__brand {
+  padding: 2px 8px 14px;
+  gap: 9px;
+  letter-spacing: -0.015em;
+  color: var(--ws-ink-1);
+}
+
+.app-rail__brand > span {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--ws-brand-bg);
+  color: var(--ws-brand-fg);
+}
+
+.app-rail__brand strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.app-rail__quick-jump {
+  border: 1px solid var(--ws-hairline);
+  border-radius: 10px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-shadow-sm);
+  color: var(--ws-ink-2);
+  padding: 0 10px;
+  margin-bottom: 8px;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-rail__quick-jump:hover {
+  border-color: var(--ws-hairline-strong);
+  background: var(--ws-surface);
+  color: var(--ws-ink-1);
+}
+
+.app-rail__quick-jump kbd {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ws-ink-3);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.app-rail nav a {
+  border-radius: 9px;
+  color: var(--ws-ink-2);
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-rail nav a:hover {
+  background: var(--ws-surface-hover);
+  color: var(--ws-ink-1);
+}
+
+.app-rail nav a[aria-current="page"] {
+  background: var(--ws-surface-active);
+  color: var(--ws-ink-1);
+  font-weight: 550;
+}
+
+.app-nav-badge {
+  font-variant-numeric: tabular-nums;
+  background: var(--ws-brand-bg);
+  color: var(--ws-brand-fg);
+  font-size: 11px;
+  min-width: 19px;
+  height: 19px;
+}
+
+.app-rail__rooms h2 {
+  padding: 16px 10px 6px;
+  color: var(--ws-ink-3);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.app-rail__rooms a > span:first-child {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 6px;
+  background: var(--ws-surface);
+  color: var(--ws-ink-2);
+}
+
+/* Borderless Quiet Sidebar Room Status (replaces boxy pills) */
+.app-rail .app-rail__status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ws-ink-3);
+}
+
+.app-rail .app-rail__status-pill--decide {
+  color: var(--ws-decide-ink);
+}
+
+.app-rail .app-rail__status-pill--review {
+  color: var(--ws-review-ink);
+}
+
+.app-rail .app-rail__status-pill--working {
+  color: var(--ws-ink-2);
+}
+
+.app-rail .app-rail__status-pill--decide::before,
+.app-rail .app-rail__status-pill--review::before,
+.app-rail .app-rail__status-pill--working::before {
+  content: "";
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.app-rail .app-rail__status-pill--decide::before {
+  background: var(--ws-dot-decide);
+}
+
+.app-rail .app-rail__status-pill--review::before {
+  background: var(--ws-dot-review);
+}
+
+.app-rail .app-rail__status-pill--working::before {
+  background: var(--ws-dot-working);
+}
+
+.app-account {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ws-hairline);
+}
+
+.app-account:not(.app-account--mobile).lg-menu > button.lg-button:hover {
+  background: var(--ws-surface-hover);
+}
+
+.app-account__identity > small {
+  color: var(--ws-ink-3);
+}
+
+@media (max-width: 767px) {
+  .app-mobile-tabs {
+    border: 1px solid var(--ws-hairline-strong);
+    background: var(--ws-glass-panel);
+    box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  }
+
+  .app-mobile-tabs > .app-mobile-tabs__glass {
+    display: none;
+  }
+
+  .app-mobile-tabs > a[aria-current="page"] {
+    background: var(--ws-surface-active);
+  }
+}
+
+/* ── Pathology ①: Attachment Sending Dock, Preview Modal & Cards ── */
+
+.encrypted-attachment-preview .lg-dialog-scrim,
+.encrypted-attachment-preview .lg-sheet-scrim {
+  background: var(--ws-scrim);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.encrypted-attachment-preview--modal .lg-modal-card.lg-dialog-card.lg-glass {
+  --lg-modal-width: 580px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 20px;
+  background: var(--ws-surface-raised);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-modal);
+  color: var(--ws-ink-1);
+}
+
+.encrypted-attachment-preview--modal:has(.code-change-review, .encrypted-attachment-preview__pdf-frame, .encrypted-attachment-preview__image-frame, .encrypted-attachment-preview__document) .lg-modal-card.lg-dialog-card.lg-glass {
+  --lg-modal-width: 880px;
+}
+
+.encrypted-attachment-preview--sheet .lg-sheet-panel.lg-glass {
+  border: 1px solid var(--ws-hairline);
+  background: var(--ws-surface-raised);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-modal);
+  color: var(--ws-ink-1);
+}
+
+.encrypted-attachment-preview .lg-modal-bar.lg-sheet-bar,
+.encrypted-attachment-preview .lg-sheet-bar {
+  min-height: 56px;
+  padding: 0 12px 0 22px;
+  border-bottom: 1px solid var(--ws-hairline);
+  background: var(--ws-surface-raised);
+}
+
+.encrypted-attachment-preview .lg-modal-bar .lg-sheet-title,
+.encrypted-attachment-preview .lg-sheet-bar .lg-sheet-title {
+  color: var(--ws-ink-1);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+}
+
+.encrypted-attachment-preview--modal .lg-modal-card:has(> .lg-modal-bar) .lg-modal-body {
+  padding: 74px 22px 22px;
+  scroll-padding-top: 74px;
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ws-ink-2);
+  backdrop-filter: none;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button::before,
+.encrypted-attachment-preview .lg-sheet-close.lg-button::after,
+.encrypted-attachment-preview .lg-sheet-close.lg-button > .lg-drawn {
+  display: none;
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button:hover:not(:disabled) {
+  background: var(--ws-surface-hover);
+  color: var(--ws-ink-1);
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button:focus-visible {
+  outline: none;
+  box-shadow: var(--ws-focus-halo);
+}
+
+.encrypted-attachment-preview .lg-sheet-close.lg-button > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.85;
+}
+
+.encrypted-attachment-preview__privacy {
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid var(--ws-e2ee-border);
+  border-radius: 12px;
+  background: var(--ws-e2ee-bg);
+  color: var(--ws-e2ee-text);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.encrypted-attachment-preview__privacy svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 0;
+  color: var(--ws-e2ee-icon);
+}
+
+.encrypted-attachment-preview__waiting {
+  padding: 18px 20px;
+  gap: 12px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface-subtle);
+}
+
+.encrypted-attachment-preview__waiting--receiving {
+  min-height: 124px;
+}
+
+.encrypted-attachment-preview__waiting strong {
+  color: var(--ws-ink-1);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.encrypted-attachment-preview__waiting-row {
+  color: var(--ws-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.encrypted-attachment-preview__receiving-hint {
+  color: var(--ws-ink-3);
+}
+
+/* Smooth Liquid Progress Bar across Dock & Preview */
+.composer-attachment-dock .lg-progress,
+.encrypted-attachment-preview .lg-progress {
+  width: 100%;
+  max-width: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ws-progress-track);
+  overflow: hidden;
+}
+
+.composer-attachment-dock .lg-progress-fill,
+.encrypted-attachment-preview .lg-progress-fill {
+  border-radius: inherit;
+  background: var(--ws-progress-fill);
+  box-shadow: var(--ws-progress-glow);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Composer Attachment Dock Card */
+.composer-attachment-dock__card {
+  width: min(344px, calc(100vw - 24px));
+  padding: 14px 16px;
+  gap: 11px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 16px;
+  background: var(--ws-surface-raised);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
+  color: var(--ws-ink-1);
+}
+
+.composer-attachment-dock__card-head strong {
+  color: var(--ws-ink-1);
+  font-weight: 600;
+}
+
+.composer-attachment-dock__card-head span,
+.composer-attachment-dock__card-foot > span {
+  color: var(--ws-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button,
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary {
+  min-height: 40px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ws-hairline);
+  background: var(--ws-surface);
+  color: var(--ws-ink-1);
+  box-shadow: var(--ws-shadow-sm);
+  backdrop-filter: none;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button::before,
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button::after,
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button > .lg-drawn,
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary::before,
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary::after,
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary > .lg-drawn {
+  display: none;
+}
+
+.composer-attachment-dock__card-foot .ui-glisse-button.ui-button:hover:not(:disabled),
+.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary:hover:not(:disabled) {
+  border-color: var(--ws-hairline-strong);
+  background: var(--ws-surface-hover);
+}
+
+/* In-Stream Encrypted Attachment Card */
+.encrypted-attachment-message__card {
+  padding: 11px 13px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-sm);
+  color: var(--ws-ink-1);
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.encrypted-attachment-message__card::before,
+.encrypted-attachment-message__card::after,
+.encrypted-attachment-message__card > .lg-drawn {
+  display: none;
+}
+
+.encrypted-attachment-message__card:hover {
+  border-color: var(--ws-hairline-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-card);
+}
+
+.encrypted-attachment-message__card:focus-visible {
+  outline: none;
+  box-shadow: var(--ws-focus-halo);
+}
+
+.encrypted-attachment-message__icon {
+  border: 1px solid var(--ws-hairline);
+  border-radius: 10px;
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-1);
+}
+
+.encrypted-attachment-message__meta {
+  color: var(--ws-ink-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.encrypted-attachment-message__copy small {
+  color: var(--ws-ink-3);
+}
+
+@media (max-width: 767px) {
+  .encrypted-attachment-preview .lg-sheet-close.lg-button,
+  .composer-attachment-dock__card-foot .ui-glisse-button.ui-button,
+  .encrypted-attachment-preview .ui-glisse-button.ui-button--secondary {
+    min-height: 44px;
+  }
+
+  .encrypted-attachment-preview .lg-sheet-close.lg-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+}
+
+/* ── Pathologies ②③④: Room Canvas, Frosted Header, Single-Ring Search, Box-Free Stream, Sculptural Composer ── */
+
+.wb-room {
+  background: var(--ws-canvas);
+}
+
+/* Edge-to-Edge Frosted Topbar (replaces chunky floating white pill) */
+.wb-room-head-wrap {
+  top: 0;
+  right: 0;
+  left: 0;
+  padding-top: var(--safe-top);
+}
+
+.wb-room-head-wrap .wb-room-head {
+  min-height: 54px;
+  border-bottom: 1px solid var(--ws-hairline);
+  background: var(--ws-glass-surface);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+}
+
+.wb-room-head__glass {
+  display: none;
+}
+
+.wb-room-head__content {
+  min-height: 54px;
+  padding: 4px 14px 4px 20px;
+}
+
+.wb-room-head__title h1 {
+  color: var(--ws-ink-1);
+  font-weight: 600;
+}
+
+.wb-room-head__actions .ui-glisse-button.ui-icon-button,
+.wb-room-head__actions .ui-glisse-button.ui-button--secondary,
+.wb-encryption__badge.ui-glisse-button {
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ws-ink-2);
+  backdrop-filter: none;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-room-head__actions .ui-glisse-button.ui-icon-button::before,
+.wb-room-head__actions .ui-glisse-button.ui-icon-button::after,
+.wb-room-head__actions .ui-glisse-button.ui-icon-button > .lg-drawn,
+.wb-room-head__actions .ui-glisse-button.ui-button--secondary::before,
+.wb-room-head__actions .ui-glisse-button.ui-button--secondary::after,
+.wb-room-head__actions .ui-glisse-button.ui-button--secondary > .lg-drawn,
+.wb-encryption__badge.ui-glisse-button::before,
+.wb-encryption__badge.ui-glisse-button::after,
+.wb-encryption__badge.ui-glisse-button > .lg-drawn {
+  display: none;
+}
+
+.wb-room-head__actions .ui-glisse-button.ui-icon-button:hover:not(:disabled),
+.wb-encryption__badge.ui-glisse-button:hover:not(:disabled) {
+  background: var(--ws-surface-hover);
+  color: var(--ws-ink-1);
+}
+
+.wb-room-head__actions .ui-glisse-button.ui-icon-button[aria-pressed="true"] {
+  background: var(--ws-surface-active);
+  color: var(--ws-ink-1);
+}
+
+.wb-room-head__actions .ui-glisse-button.ui-button--secondary {
+  border: 1px solid var(--ws-hairline);
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-1);
+}
+
+.wb-room-head__actions .ui-glisse-button.ui-button--secondary:hover:not(:disabled) {
+  border-color: var(--ws-hairline-strong);
+  background: var(--ws-surface-hover);
+}
+
+.wb-encryption__badge[data-state="ready"] svg {
+  color: var(--ws-e2ee-icon);
+}
+
+.wb-encryption__popover {
+  border: 1px solid var(--ws-hairline);
+  border-radius: 16px;
+  background: var(--ws-surface-raised);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
+}
+
+@media (min-width: 1024px) {
+  .wb-room:has(.wb-room-body > .wb-inspector) .wb-room-head-wrap {
+    right: 280px;
+  }
+}
+
+/* Single-Ring Clean Room Search */
+.wb-chat--searching {
+  padding-top: calc(55px + var(--safe-top));
+}
+
+.wb-search {
+  border-bottom: 1px solid var(--ws-hairline);
+  background: var(--ws-surface);
+  box-shadow: var(--ws-shadow-sm);
+}
+
+.wb-search .search-bar {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--ws-hairline);
+  background: transparent;
+}
+
+.wb-search .search-bar .input {
+  border: 1px solid var(--ws-hairline-strong);
+  border-radius: 10px;
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-1);
+  outline: none;
+  box-shadow: none;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-search .search-bar .input:focus,
+.wb-search .search-bar .input:focus-visible {
+  outline: none;
+  border-color: var(--ws-ink-2);
+  background: var(--ws-surface);
+  box-shadow: var(--ws-input-focus);
+}
+
+.wb-search .search-bar .ui-glisse-button {
+  border-radius: 10px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.wb-search .search-bar .ui-glisse-button::before,
+.wb-search .search-bar .ui-glisse-button::after,
+.wb-search .search-bar .ui-glisse-button > .lg-drawn {
+  display: none;
+}
+
+.wb-search .search-coverage {
+  padding: 7px 20px;
+  color: var(--ws-ink-3);
+  border-bottom: 1px solid var(--ws-hairline);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-search .search-results {
+  padding: 8px 14px 12px;
+  background: var(--ws-canvas);
+  border-bottom: 0;
+}
+
+.wb-search .search-results > p {
+  padding: 2px 8px 6px;
+  color: var(--ws-ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-search .search-result {
+  border-bottom: 0;
+  border-radius: 10px;
+  padding: 9px 10px;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-search .search-result:hover {
+  background: var(--ws-surface-hover);
+}
+
+.wb-search .search-result:focus-visible {
+  outline: none;
+  box-shadow: var(--ws-focus-halo);
+}
+
+.wb-search .search-result small {
+  color: var(--ws-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Box-Free Breathing Message Stream */
+.wb-stream-shell,
+.wb-stream-shell .wb-stream {
+  background: transparent;
+}
+
+.wb-stream-shell .wb-stream__inner {
+  max-width: 760px;
+  padding-top: 72px;
+  gap: 2px;
+}
+
+.wb-room .wb-chat .wb-message,
+.wb-room .wb-chat .wb-message--me,
+.wb-room .wb-chat .wb-message--cloud,
+.wb-room .wb-chat .wb-message--local {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  padding: 9px 14px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-room .wb-chat .wb-message:not(.wb-message--continued) {
+  margin-top: 4px;
+}
+
+.wb-room .wb-chat .wb-message--continued {
+  margin-top: 0;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.wb-room .wb-chat .wb-message:hover,
+.wb-room .wb-chat .wb-message--me:hover,
+.wb-room .wb-chat .wb-message--cloud:hover,
+.wb-room .wb-chat .wb-message--local:hover {
+  background: var(--ws-surface-hover);
+}
+
+.wb-message > .ui-avatar {
+  --avatar-size: 34px;
+}
+
+.wb-message__content > header {
+  gap: 7px;
+  margin-bottom: 2px;
+}
+
+.wb-message__content > header strong {
+  color: var(--ws-ink-1);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.wb-message__content > header time {
+  color: var(--ws-ink-3);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-message__content > header .ui-tag {
+  border: 0;
+  border-radius: 6px;
+  padding: 1px 6px;
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-2);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.wb-room .wb-chat .wb-message__actions {
+  top: -10px;
+  right: 10px;
+  padding: 3px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 10px;
+  background: var(--ws-surface-raised);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
+}
+
+.wb-markdown {
+  color: var(--ws-ink-1);
+}
+
+.wb-code {
+  border: 1px solid var(--ws-hairline);
+  border-radius: 12px;
+  box-shadow: var(--ws-shadow-sm);
+}
+
+/* Sculptural Cursor × Tahoe Composer */
+.wb-room-dock {
+  background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--ws-canvas) 82%, transparent) 38%, var(--ws-canvas) 76%);
+}
+
+.wb-chat .wb-composer {
+  border: 1px solid var(--ws-hairline-strong);
+  border-radius: 18px;
+  background: var(--ws-composer-bg);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-composer__glass {
+  display: none;
+}
+
+.wb-chat .wb-composer:focus-within {
+  border-color: var(--ws-hairline-strong);
+  box-shadow: var(--ws-rim-top), var(--ws-composer-focus);
+}
+
+.wb-composer .wb-composer__input {
+  padding: 14px 16px 6px;
+  min-height: 50px;
+  color: var(--ws-ink-1);
+  font-size: 14.5px;
+  line-height: 23px;
+}
+
+.wb-composer .wb-composer__input::placeholder {
+  color: var(--ws-ink-3);
+}
+
+.wb-composer__bar {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px 9px;
+}
+
+.wb-composer__bar > span {
+  color: var(--ws-ink-3);
+  font-size: 12px;
+}
+
+.wb-composer__bar kbd {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ws-ink-2);
+  font-weight: 500;
+}
+
+.wb-composer__bar svg {
+  color: var(--ws-ink-3);
+}
+
+.composer-intent {
+  height: auto;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ws-surface-subtle);
+}
+
+.composer-intent button {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 8px;
+  color: var(--ws-ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.composer-intent button[aria-pressed="true"] {
+  background: var(--ws-surface);
+  color: var(--ws-ink-1);
+  box-shadow: var(--ws-shadow-sm);
+}
+
+.wb-composer .wb-mention-trigger,
+.composer-attachment-dock__trigger {
+  border-radius: 10px;
+  color: var(--ws-ink-2);
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-composer .wb-mention-trigger:hover:not(:disabled),
+.composer-attachment-dock__trigger:hover:not(:disabled) {
+  background: var(--ws-surface-hover);
+  color: var(--ws-ink-1);
+}
+
+.wb-composer .wb-send {
+  border-radius: 999px;
+  box-shadow: var(--ws-shadow-sm);
+}
+
+.wb-composer .wb-send--empty,
+.wb-composer .wb-send--empty:disabled {
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-3);
+  box-shadow: none;
+}
+
+.wb-composer .wb-send--ready {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+@media (max-width: 767px) {
+  .wb-room-head-wrap .wb-room-head {
+    min-height: 56px;
+  }
+
+  .wb-room-head__content {
+    min-height: 56px;
+    padding: 4px 6px;
+  }
+
+  .wb-stream-shell .wb-stream__inner {
+    padding-top: 76px;
+  }
+
+  .wb-chat--searching {
+    padding-top: calc(57px + var(--safe-top));
+  }
+
+  .wb-search .search-bar {
+    padding: 10px 12px;
+  }
+
+  .wb-composer__bar {
+    padding: 4px 8px 8px;
+    gap: 6px;
+  }
+
+  .composer-attachment-dock {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .composer-attachment-dock__note {
+    max-width: none;
+    white-space: normal;
+    text-overflow: clip;
+    overflow: visible;
+    line-height: 16px;
+    font-size: 11.5px;
+  }
+
+  .composer-intent button {
+    min-height: 44px;
+  }
+}
+
+/* ── Pathology ⑤: /home De-Nested Linear Workspace ──────────────── */
+
+.wb-rooms-page {
+  max-width: 1120px;
+  padding: 32px 36px 56px;
+  background: var(--ws-canvas);
+}
+
+.wb-rooms-page .wb-attention > .wb-glass-bg,
+.wb-rooms-page .wb-home-status > .wb-glass-bg,
+.wb-rooms-page .wb-room-card > .wb-glass-bg,
+.wb-rooms-page .wb-home-start > .wb-glass-bg {
+  display: none;
+}
+
+.wb-rooms-head {
+  margin-bottom: 22px;
+}
+
+.wb-rooms-head h1 {
+  color: var(--ws-ink-1);
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.wb-rooms-head p {
+  color: var(--ws-ink-2);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-rooms-head__actions .ui-glisse-button.ui-button {
+  border-radius: 10px;
+  padding-inline: 15px;
+  backdrop-filter: none;
+  box-shadow: var(--ws-shadow-sm);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-rooms-head__actions .ui-glisse-button.ui-button::before,
+.wb-rooms-head__actions .ui-glisse-button.ui-button::after,
+.wb-rooms-head__actions .ui-glisse-button.ui-button > .lg-drawn {
+  display: none;
+}
+
+.wb-rooms-head__actions .ui-glisse-button.ui-button--secondary {
+  border: 1px solid var(--ws-hairline);
+  background: var(--ws-surface);
+  color: var(--ws-ink-1);
+}
+
+.wb-rooms-head__actions .ui-glisse-button.ui-button--secondary:hover:not(:disabled) {
+  border-color: var(--ws-hairline-strong);
+  background: var(--ws-surface-hover);
+}
+
+/* Attention Queue: 1 Outer Panel, Flat Hairline Rows (Zero Nested Cards) */
+.wb-rooms-page .wb-attention {
+  padding: 0;
+  gap: 0;
+  margin-bottom: 0;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-sm);
+  overflow: hidden;
+}
+
+.wb-rooms-page .wb-attention__head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ws-hairline);
+  align-items: center;
+}
+
+.wb-rooms-page .wb-attention__titleline strong {
+  color: var(--ws-ink-1);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.wb-rooms-page .wb-attention__titleline span {
+  color: var(--ws-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-rooms-page .wb-attention__keys {
+  color: var(--ws-ink-3);
+}
+
+.wb-rooms-page .wb-attention__keys kbd {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ws-ink-2);
+  font-weight: 500;
+}
+
+.wb-rooms-page .wb-attention__list {
+  gap: 0;
+}
+
+.wb-rooms-page .wb-attention__item {
+  min-height: 60px;
+  padding: 12px 16px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-rooms-page .wb-attention__item + .wb-attention__item {
+  border-top: 1px solid var(--ws-hairline);
+}
+
+.wb-rooms-page .wb-attention__item:hover {
+  background: var(--ws-surface-hover);
+}
+
+.wb-rooms-page .wb-attention__item--active {
+  background: var(--ws-surface-hover);
+  box-shadow: inset 2px 0 0 var(--ws-ink-1);
+}
+
+.wb-rooms-page .wb-attention__mark {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-2);
+}
+
+.wb-rooms-page .wb-attention__item--approval .wb-attention__mark {
+  color: var(--ws-decide-ink);
+}
+
+.wb-rooms-page .wb-attention__item--blocked .wb-attention__mark {
+  color: var(--ws-blocked-ink);
+}
+
+.wb-rooms-page .wb-attention__item--needsReview .wb-attention__mark {
+  color: var(--ws-review-ink);
+}
+
+.wb-rooms-page .wb-attention__text p {
+  color: var(--ws-ink-1);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.wb-rooms-page .wb-attention__text small {
+  color: var(--ws-ink-2);
+}
+
+/* Borderless Dot + Text Attention Status */
+.wb-rooms-page .wb-attention__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ws-decide-ink);
+}
+
+.wb-rooms-page .wb-attention__state::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ws-dot-decide);
+  flex: none;
+}
+
+.wb-rooms-page .wb-attention__state--blocked {
+  color: var(--ws-blocked-ink);
+}
+
+.wb-rooms-page .wb-attention__state--blocked::before {
+  background: var(--ws-dot-blocked);
+}
+
+.wb-rooms-page .wb-attention__state--review {
+  color: var(--ws-review-ink);
+}
+
+.wb-rooms-page .wb-attention__state--review::before {
+  background: var(--ws-dot-review);
+}
+
+.wb-rooms-page .wb-attention__actions .ui-button,
+.wb-rooms-page .wb-attention__actions .ui-glisse-button {
+  border-radius: 9px;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.wb-rooms-page .wb-attention__actions .ui-glisse-button::before,
+.wb-rooms-page .wb-attention__actions .ui-glisse-button::after,
+.wb-rooms-page .wb-attention__actions .ui-glisse-button > .lg-drawn {
+  display: none;
+}
+
+.wb-rooms-page .wb-attention__actions .ui-button--secondary {
+  border: 1px solid var(--ws-hairline);
+  background: var(--ws-surface);
+  color: var(--ws-ink-1);
+}
+
+.wb-rooms-page .wb-attention__actions .ui-button--secondary:hover {
+  border-color: var(--ws-hairline-strong);
+  background: var(--ws-surface-hover);
+}
+
+.wb-rooms-page .wb-attention__actions .ui-button--ghost {
+  color: var(--ws-ink-2);
+}
+
+.wb-rooms-page .wb-attention__actions .ui-button--ghost:hover {
+  background: var(--ws-surface-hover);
+  color: var(--ws-ink-1);
+}
+
+/* Status Overview Strip: Flattened Hairline Ledger (Zero Box Trio) */
+.wb-rooms-page .wb-home-status {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 18px 0 16px;
+  padding: 0;
+  border-top: 1px solid var(--ws-hairline);
+  border-bottom: 1px solid var(--ws-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+
+.wb-rooms-page .wb-home-status__metric {
+  min-height: 60px;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-rooms-page .wb-home-status__metric + .wb-home-status__metric {
+  border-left: 1px solid var(--ws-hairline);
+}
+
+.wb-rooms-page .wb-home-status__metric--link:hover {
+  background: var(--ws-surface-hover);
+}
+
+.wb-rooms-page .wb-home-status__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-2);
+}
+
+.wb-rooms-page .wb-home-status__icon--attention {
+  background: var(--ws-surface-subtle);
+  color: var(--ws-decide-ink);
+}
+
+.wb-rooms-page .wb-home-status__copy strong {
+  color: var(--ws-ink-1);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.wb-rooms-page .wb-home-status__copy small {
+  color: var(--ws-ink-3);
+}
+
+/* Flush Onboarding Collapsible */
+.wb-rooms-page .wb-onb-collapsible {
+  margin-bottom: 16px;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ws-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+
+.wb-rooms-page .wb-onb-collapsible summary {
+  min-height: 42px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  color: var(--ws-ink-2);
+}
+
+.wb-rooms-page .wb-onb-collapsible summary:hover {
+  background: var(--ws-surface-hover);
+  color: var(--ws-ink-1);
+}
+
+/* Home Toolbar */
+.wb-rooms-search__input {
+  border: 1px solid var(--ws-hairline-strong);
+  border-radius: 10px;
+  background: var(--ws-surface);
+  color: var(--ws-ink-1);
+  outline: none;
+}
+
+.wb-rooms-search__input:focus {
+  border-color: var(--ws-ink-2);
+  box-shadow: var(--ws-input-focus);
+}
+
+.wb-rooms-toolbar__keys kbd {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ws-ink-2);
+  font-weight: 500;
+}
+
+/* Home Room Cards */
+.wb-rooms-page .wb-room-card {
+  padding: 18px 20px 15px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-card);
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-rooms-page .wb-room-card:hover {
+  border-color: var(--ws-hairline-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
+}
+
+.wb-rooms-page .wb-room-card--new {
+  border: 1px dashed var(--ws-hairline-strong);
+  background: transparent;
+  box-shadow: none;
+}
+
+.wb-rooms-page .wb-room-card--new:hover {
+  background: var(--ws-surface);
+}
+
+.wb-rooms-page .wb-room-card__foot {
+  border-top: 1px solid var(--ws-hairline);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Replace Clunky Boxy Status Pills with Refined Circular Dots */
+.wb-rooms-page .wb-room-status-pill {
+  padding: 0;
+  min-height: 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wb-rooms-page .wb-room-status-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  clip-path: none;
+  transform: none;
+}
+
+.wb-rooms-page .wb-room-status-pill--decide {
+  color: var(--ws-decide-ink);
+}
+
+.wb-rooms-page .wb-room-status-pill--decide i {
+  background: var(--ws-dot-decide);
+}
+
+.wb-rooms-page .wb-room-status-pill--source-blocked,
+.wb-rooms-page .wb-room-status-pill--blocked {
+  color: var(--ws-blocked-ink);
+}
+
+.wb-rooms-page .wb-room-status-pill--source-blocked i,
+.wb-rooms-page .wb-room-status-pill--blocked i {
+  background: var(--ws-dot-blocked);
+}
+
+.wb-rooms-page .wb-room-status-pill--review {
+  color: var(--ws-review-ink);
+}
+
+.wb-rooms-page .wb-room-status-pill--review i {
+  background: var(--ws-dot-review);
+}
+
+.wb-rooms-page .wb-room-status-pill--working {
+  color: var(--ws-ink-2);
+}
+
+.wb-rooms-page .wb-room-status-pill--working i {
+  background: var(--ws-dot-working);
+}
+
+.wb-rooms-page .wb-room-status-pill--idle {
+  color: var(--ws-ink-3);
+}
+
+.wb-rooms-page .wb-room-status-pill--idle i {
+  background: var(--ws-dot-idle);
+}
+
+@media (max-width: 767px) {
+  .wb-rooms-page {
+    padding: calc(18px + var(--safe-top)) 14px 48px;
+  }
+
+  .wb-rooms-page .wb-home-status {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wb-rooms-page .wb-home-status__metric:first-child {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--ws-hairline);
+  }
+
+  .wb-rooms-page .wb-home-status__metric:nth-child(2) {
+    border-left: 0;
+  }
+}
+
+/* ── Pathology ⑥: /agents Flow & /approvals Desk ──────────────── */
+
+.wb-agents-page {
+  max-width: 980px;
+  padding: 32px 32px 56px;
+}
+
+.wb-agents-head h1 {
+  color: var(--ws-ink-1);
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.wb-agents-head p {
+  color: var(--ws-ink-2);
+  font-size: 13.5px;
+}
+
+.wb-agents-page .wb-target {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ws-hairline-strong);
+  border-radius: 10px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-shadow-sm);
+  color: var(--ws-ink-2);
+}
+
+.wb-agents-page .wb-target:focus-within {
+  border-color: var(--ws-ink-2);
+  box-shadow: var(--ws-input-focus);
+}
+
+.wb-agents-page .wb-target > select {
+  background: transparent;
+  color: var(--ws-ink-1);
+}
+
+.wb-setup-heading h2,
+.wb-setup-paths .wb-agents-section-head h2 {
+  color: var(--ws-ink-1);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.wb-setup-steps {
+  border: 1px solid var(--ws-hairline);
+  border-radius: 16px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-card);
+}
+
+.wb-setup-step {
+  padding: 18px 20px;
+  gap: 14px;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-setup-step + .wb-setup-step {
+  border-top: 1px solid var(--ws-hairline);
+}
+
+.wb-setup-step[data-step-state="current"] {
+  background: var(--ws-step-current-bg);
+}
+
+.wb-setup-step__number {
+  width: 28px;
+  height: 28px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-setup-step[data-step-state="done"] .wb-setup-step__number {
+  border: 1px solid var(--ws-e2ee-border);
+  background: var(--ws-e2ee-bg);
+  color: var(--ws-e2ee-icon);
+}
+
+.wb-setup-step[data-step-state="current"] .wb-setup-step__number {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.wb-setup-step[data-step-state="upcoming"] .wb-setup-step__number {
+  border: 1px solid var(--ws-hairline-strong);
+  background: transparent;
+  color: var(--ws-ink-3);
+}
+
+.wb-setup-step[data-step-state="upcoming"] .wb-setup-step__content h3 {
+  color: var(--ws-ink-2);
+}
+
+.wb-setup-step__content p,
+.wb-setup-details {
+  color: var(--ws-ink-2);
+  font-size: 13.5px;
+}
+
+.wb-agents-page .wb-setup-step .ui-button,
+.wb-agents-page > .ui-button {
+  min-height: 40px;
+  padding-inline: 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 550;
+  box-shadow: var(--ws-shadow-sm);
+}
+
+.wb-agents-page .ui-glisse-button.ui-button {
+  border-radius: 10px;
+  border: 1px solid var(--ws-hairline);
+  background: var(--ws-surface);
+  color: var(--ws-ink-1);
+}
+
+.wb-agents-page .ui-glisse-button.ui-button::before,
+.wb-agents-page .ui-glisse-button.ui-button::after,
+.wb-agents-page .ui-glisse-button.ui-button > .lg-drawn {
+  display: none;
+}
+
+.wb-agents-page .ui-glisse-button.ui-button:hover:not(:disabled) {
+  border-color: var(--ws-hairline-strong);
+  background: var(--ws-surface-hover);
+}
+
+.wb-agents-page .ui-glisse-button.ui-button--primary[data-variant="filled"] {
+  border-color: transparent;
+}
+
+/* Cloud Assistant Cards */
+.wb-cloud-card.agents-preset-card {
+  padding: 16px 18px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-card);
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wb-cloud-card.agents-preset-card > .lg-drawn {
+  display: none;
+}
+
+.wb-cloud-card.agents-preset-card:hover {
+  border-color: var(--ws-hairline-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
+}
+
+.wb-cloud-card > .ui-avatar {
+  --avatar-size: 40px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 10px;
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-1);
+}
+
+.wb-cloud-card__copy strong {
+  color: var(--ws-ink-1);
+  font-weight: 600;
+}
+
+.wb-cloud-card__copy small {
+  color: var(--ws-ink-2);
+}
+
+.wb-cloud-card__action {
+  color: var(--ws-ink-2);
+  font-weight: 500;
+}
+
+/* Approvals Desk Polish */
+.approvals-page {
+  max-width: 960px;
+  padding: 32px 32px 64px;
+}
+
+.approvals-head h1 {
+  color: var(--ws-ink-1);
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.approvals-head p {
+  color: var(--ws-ink-2);
+  font-size: 13.5px;
+}
+
+.approvals-head__count {
+  color: var(--ws-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.approvals-kbd-hints {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ws-ink-3);
+  margin: -4px 0 14px;
+}
+
+.approvals-kbd-hints kbd {
+  min-width: auto;
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ws-ink-2);
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+
+.approvals-batch {
+  border: 1px solid var(--ws-hairline);
+  background: var(--ws-glass-panel);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+
+.approvals-batch > .glassy-backdrop,
+.approval-item > .glassy-backdrop,
+.approvals-empty > .glassy-backdrop {
+  display: none;
+}
+
+.approvals-room__head h2 {
+  color: var(--ws-ink-1);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.approvals-room__meta > span {
+  color: var(--ws-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.approval-item {
+  padding: 18px 20px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-card);
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.approval-item:hover {
+  border-color: var(--ws-hairline-strong);
+}
+
+.approval-item--keyboard-active {
+  border-color: var(--ws-hairline-strong);
+  box-shadow: inset 2px 0 0 var(--ws-ink-1), var(--ws-shadow-card);
+}
+
+.approval-item__state {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  gap: 6px;
+  color: var(--ws-decide-ink);
+  font-weight: 500;
+}
+
+.approval-item__state::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ws-dot-decide);
+  flex: none;
+}
+
+.approval-item__kind {
+  border: 0;
+  border-radius: 6px;
+  padding: 2px 7px;
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-2);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.approval-facts {
+  margin-top: 8px;
+  padding: 10px 13px;
+  gap: 5px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 10px;
+  background: var(--ws-surface-subtle);
+}
+
+.approval-facts dt {
+  color: var(--ws-ink-3);
+}
+
+.approval-facts dd {
+  color: var(--ws-ink-1);
+}
+
+.approval-item__details {
+  margin-top: 4px;
+}
+
+.approval-item__details summary {
+  color: var(--ws-ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.approval-item__details summary:hover {
+  color: var(--ws-ink-1);
+  background: var(--ws-surface-hover);
+}
+
+.approval-item__room-link {
+  margin-inline-start: 0;
+  margin-top: 2px;
+  padding: 0 12px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 9px;
+  background: var(--ws-surface-subtle);
+  color: var(--ws-ink-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.approval-item__room-link:hover {
+  border-color: var(--ws-hairline-strong);
+  background: var(--ws-surface-hover);
+}
+
+.approvals-batch .ui-glisse-button.ui-button,
+.approval-item .ui-glisse-button.ui-button {
+  border-radius: 10px;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.approvals-batch .ui-glisse-button.ui-button::before,
+.approvals-batch .ui-glisse-button.ui-button::after,
+.approvals-batch .ui-glisse-button.ui-button > .lg-drawn,
+.approval-item .ui-glisse-button.ui-button::before,
+.approval-item .ui-glisse-button.ui-button::after,
+.approval-item .ui-glisse-button.ui-button > .lg-drawn {
+  display: none;
+}
+
+.approvals-batch .ui-glisse-button.ui-button--secondary,
+.approval-item .ui-glisse-button.ui-button--secondary {
+  border: 1px solid var(--ws-hairline);
+  background: var(--ws-surface);
+  color: var(--ws-ink-1);
+}
+
+.approval-item .ui-glisse-button.ui-button--primary[data-variant="filled"],
+.approvals-batch .ui-glisse-button.ui-button--primary[data-variant="filled"]:not(:disabled) {
+  border: 1px solid transparent;
+  background: var(--ws-brand-bg);
+  color: var(--ws-brand-fg);
+}
+
+.approval-item .ui-glisse-button.ui-button--danger[data-destructive] {
+  border: 1px solid var(--ws-danger-border);
+  background: var(--ws-danger-bg);
+  color: var(--ws-danger-ink);
+  box-shadow: none;
+}
+
+.approval-item .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
+  background: var(--ws-danger-bg);
+  border-color: var(--ws-danger-ink);
+  color: var(--ws-danger-ink);
+}
+
+@media (max-width: 767px) {
+  .wb-agents-page {
+    padding: calc(18px + var(--safe-top)) 14px 48px;
+  }
+
+  .approvals-page {
+    padding: calc(18px + var(--safe-top)) 14px 48px;
+  }
+
+  .wb-agents-page .wb-setup-step .ui-button,
+  .wb-agents-page > .ui-button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-rail__quick-jump,
+  .app-rail nav a,
+  .encrypted-attachment-preview .lg-sheet-close.lg-button,
+  .composer-attachment-dock .lg-progress-fill,
+  .encrypted-attachment-preview .lg-progress-fill,
+  .encrypted-attachment-message__card,
+  .wb-room-head__actions .ui-glisse-button,
+  .wb-encryption__badge.ui-glisse-button,
+  .wb-search .search-bar .input,
+  .wb-search .search-result,
+  .wb-room .wb-chat .wb-message,
+  .wb-chat .wb-composer,
+  .composer-intent button,
+  .wb-composer .wb-mention-trigger,
+  .composer-attachment-dock__trigger,
+  .wb-rooms-head__actions .ui-glisse-button.ui-button,
+  .approval-item__details summary,
+  .approval-item__room-link,
+  .wb-rooms-page .wb-attention__item,
+  .wb-rooms-page .wb-home-status__metric,
+  .wb-rooms-page .wb-room-card,
+  .wb-setup-step,
+  .wb-cloud-card.agents-preset-card,
+  .approval-item {
+    transition: none;
+  }
+}
