@@ -1,15 +1,24 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { CircleAlert, Paperclip, X } from "lucide-react";
 import { Progress } from "glisse";
 import "../ui/glisseCompat";
 import {
   encryptXmtpAttachment,
+  MAX_ENCRYPTED_ATTACHMENT_BYTES,
   XmtpAttachmentError,
   type XmtpAttachmentEnvelope,
   type XmtpAttachmentKey,
 } from "../../lib/xmtpAttachments";
+import {
+  cancelOutboundChunkedAttachmentSend,
+  ChunkedAttachmentError,
+  encryptChunkedXmtpAttachment,
+  getChunkedAttachmentSendProgress,
+  registerOutboundChunkedAttachment,
+  shouldUseChunkedAttachment,
+  subscribeChunkedAttachmentSendProgress,
+} from "../../lib/encryptedAttachmentChunks";
 import { formatAttachmentBytes } from "../../lib/domain/attachmentReview";
-import { MAX_INLINE_ATTACHMENT_SOURCE_BYTES } from "../../lib/xmtp/attachmentMessages";
 import { Button } from "../ui/Button";
 import "./ComposerAttachmentDock.css";
 
@@ -21,6 +30,7 @@ export interface PreparedEncryptedAttachment {
   envelope: XmtpAttachmentEnvelope;
   key: XmtpAttachmentKey;
   createdAt: string;
+  chunkCount?: number;
 }
 
 interface ComposerAttachmentDockProps {
@@ -40,11 +50,12 @@ function attachmentId(): string {
 }
 
 function tooLargeMessage(byteSize: number): string {
-  return `这个文件有 ${formatAttachmentBytes(byteSize)}，超过 ${formatAttachmentBytes(MAX_INLINE_ATTACHMENT_SOURCE_BYTES)} 上限。请压缩后再试，或分成几个小文件。`;
+  return `这个文件有 ${formatAttachmentBytes(byteSize)}，超过 ${formatAttachmentBytes(MAX_ENCRYPTED_ATTACHMENT_BYTES)} 上限。请压缩后再试，或分成几个小文件。`;
 }
 
 function encryptionErrorMessage(error: unknown): string {
-  if (error instanceof XmtpAttachmentError && error.code === "too_large") return tooLargeMessage(MAX_INLINE_ATTACHMENT_SOURCE_BYTES + 1);
+  if (error instanceof ChunkedAttachmentError) return error.message;
+  if (error instanceof XmtpAttachmentError && error.code === "too_large") return tooLargeMessage(MAX_ENCRYPTED_ATTACHMENT_BYTES + 1);
   if (error instanceof XmtpAttachmentError) return error.message;
   return "附件加密失败。请再试一次。";
 }
@@ -54,6 +65,12 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
   const controllerRef = useRef<AbortController | null>(null);
   const generationRef = useRef(0);
   const [state, setState] = useState<DockState>({ kind: "idle" });
+  const [preparedId, setPreparedId] = useState<string | null>(null);
+  const sendProgress = useSyncExternalStore(
+    subscribeChunkedAttachmentSendProgress,
+    () => preparedId ? getChunkedAttachmentSendProgress(preparedId) : null,
+    () => null,
+  );
 
   useEffect(() => () => {
     generationRef.current += 1;
@@ -64,7 +81,7 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
     if (inputRef.current) inputRef.current.value = "";
   };
 
-  const cancel = () => {
+  const cancelEncryption = () => {
     generationRef.current += 1;
     controllerRef.current?.abort();
     controllerRef.current = null;
@@ -78,34 +95,60 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
     const controller = new AbortController();
     controllerRef.current = controller;
     const fileName = file.name || "未命名附件";
+    const id = attachmentId();
     setState({ kind: "encrypting", fileName, byteSize: file.size, progress: 0 });
     try {
       const bytes = await file.arrayBuffer();
       if (controller.signal.aborted || generationRef.current !== generation) return;
-      const encrypted = await encryptXmtpAttachment({
+      const progress = (ratio: number) => {
+        if (generationRef.current !== generation || controller.signal.aborted) return;
+        setState((current) => current.kind === "encrypting" ? { ...current, progress: ratio } : current);
+      };
+      const common = {
         fileName,
         mimeType: file.type,
         bytes,
         signal: controller.signal,
-        onProgress: (progress) => {
-          if (generationRef.current !== generation || controller.signal.aborted) return;
-          setState((current) => current.kind === "encrypting" ? { ...current, progress } : current);
-        },
-      });
+        onProgress: progress,
+      };
+      const chunked = shouldUseChunkedAttachment(file.size);
+      let envelope;
+      let key;
+      let chunkCount: number | undefined;
+      if (chunked) {
+        const encrypted = await encryptChunkedXmtpAttachment({ attachmentId: id, ...common });
+        if (generationRef.current !== generation || controller.signal.aborted) return;
+        registerOutboundChunkedAttachment({
+          attachmentId: id,
+          fileName,
+          byteSize: file.size,
+          chunks: encrypted.chunks,
+        });
+        envelope = encrypted.envelope;
+        key = encrypted.key;
+        chunkCount = encrypted.manifest.chunkCount;
+      } else {
+        const encrypted = await encryptXmtpAttachment(common);
+        envelope = encrypted.envelope;
+        key = encrypted.key;
+      }
       if (generationRef.current !== generation || controller.signal.aborted) return;
       onReady({
-        id: attachmentId(),
+        id,
         fileName,
         mimeType: file.type,
         byteSize: file.size,
-        envelope: encrypted.envelope,
-        key: encrypted.key,
+        envelope,
+        key,
         createdAt: new Date().toISOString(),
+        ...(chunkCount === undefined ? {} : { chunkCount }),
       });
+      setPreparedId(id);
       setState({ kind: "idle" });
     } catch (error) {
       if (generationRef.current !== generation || controller.signal.aborted) return;
       if (error instanceof XmtpAttachmentError && error.code === "aborted") return;
+      if (error instanceof ChunkedAttachmentError && error.code === "aborted") return;
       setState({ kind: "error", message: encryptionErrorMessage(error) });
     } finally {
       if (controllerRef.current === controller) controllerRef.current = null;
@@ -115,7 +158,7 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
 
   const chooseFile = (file: File | undefined) => {
     if (!file || disabled) return;
-    if (file.size > MAX_INLINE_ATTACHMENT_SOURCE_BYTES) {
+    if (file.size > MAX_ENCRYPTED_ATTACHMENT_BYTES) {
       generationRef.current += 1;
       controllerRef.current?.abort();
       setState({ kind: "error", message: tooLargeMessage(file.size) });
@@ -126,6 +169,9 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
   };
 
   const encrypting = state.kind === "encrypting";
+  const sending = sendProgress && (sendProgress.status === "sending" || sendProgress.status === "cancelling")
+    ? sendProgress
+    : null;
 
   return (
     <div className="composer-attachment-dock" data-state={state.kind}>
@@ -141,15 +187,15 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
         type="button"
         ref={triggerRef}
         className="composer-attachment-dock__trigger"
-        aria-label="添加加密附件。单个文件最大 240 KB；图片、PDF、文本和代码补丁可以直接预览，其他类型可以保存原文件。"
+        aria-label="添加加密附件。支持图片与常见文件，单个文件最大 10 MB，端到端加密直传。"
         aria-describedby="composer-attachment-limit-note"
-        title="单个文件最大 240 KB；图片、PDF、文本和代码补丁可以直接预览"
+        title="支持图片与常见文件，单个文件最大 10 MB，端到端加密直传"
         disabled={disabled || encrypting}
         onClick={() => inputRef.current?.click()}
       >
         <Paperclip size={17} strokeWidth={2} aria-hidden />
       </button>
-      <span id="composer-attachment-limit-note" className="composer-attachment-dock__note">≤240 KB · 图/PDF/文本可预览</span>
+      <span id="composer-attachment-limit-note" className="composer-attachment-dock__note">最大 10 MB · 端到端加密直传</span>
 
       {state.kind === "encrypting" && (
         <div className="composer-attachment-dock__card" role="status" aria-live="polite">
@@ -160,7 +206,21 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
           <Progress aria-label="附件加密进度" value={state.progress} />
           <div className="composer-attachment-dock__card-foot">
             <span>{Math.round(state.progress * 100)}%</span>
-            <Button variant="secondary" icon={<X aria-hidden />} onClick={cancel}>取消</Button>
+            <Button variant="secondary" icon={<X aria-hidden />} onClick={cancelEncryption}>取消</Button>
+          </div>
+        </div>
+      )}
+
+      {sending && (
+        <div className="composer-attachment-dock__card" role="status" aria-live="polite">
+          <div className="composer-attachment-dock__card-head">
+            <strong>{sending.status === "cancelling" ? "正在停止发送" : "正在发送加密附件"}</strong>
+            <span>已发出 {sending.sentChunks}/{sending.totalChunks} 块</span>
+          </div>
+          <Progress aria-label="附件发送进度" value={sending.totalChunks === 0 ? 1 : sending.sentChunks / sending.totalChunks} />
+          <div className="composer-attachment-dock__card-foot">
+            <span>{sending.totalChunks === 0 ? 100 : Math.round((sending.sentChunks / sending.totalChunks) * 100)}%</span>
+            <Button variant="secondary" icon={<X aria-hidden />} disabled={sending.status === "cancelling"} onClick={() => preparedId && cancelOutboundChunkedAttachmentSend(preparedId)}>取消</Button>
           </div>
         </div>
       )}

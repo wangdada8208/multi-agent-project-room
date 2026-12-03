@@ -16,6 +16,14 @@ import {
   XmtpAttachmentError,
   type XmtpAttachmentPlaintext,
 } from "../../lib/xmtpAttachments";
+import {
+  ChunkedAttachmentError,
+  decryptStoredChunkedXmtpAttachment,
+  getChunkedAttachmentReception,
+  readChunkedAttachmentManifest,
+  subscribeChunkedAttachmentReception,
+  type ChunkedAttachmentManifest,
+} from "../../lib/encryptedAttachmentChunks";
 import { Button } from "../ui/Button";
 import { CodeChangeReview, type CodeChangeRequestContext, type ReviewActionResult } from "./CodeChangeReview";
 import "./EncryptedAttachmentPreview.css";
@@ -36,6 +44,7 @@ interface EncryptedAttachmentPreviewProps {
 type PreviewState =
   | { kind: "idle" }
   | { kind: "decrypting"; progress: number }
+  | { kind: "receiving"; receivedChunks: number; totalChunks: number }
   | { kind: "cancelled" }
   | { kind: "error"; message: string }
   | {
@@ -107,6 +116,7 @@ function preparePreview(plaintext: XmtpAttachmentPlaintext): PreparedPreview {
 }
 
 function errorMessage(error: unknown): string {
+  if (error instanceof ChunkedAttachmentError) return error.message;
   if (error instanceof XmtpAttachmentError) return error.message;
   return "附件没有打开。请再试一次。";
 }
@@ -316,32 +326,88 @@ export function EncryptedAttachmentPreview({
     }
     let active = true;
     let objectUrl: string | null = null;
+    let unsubscribeReception: (() => void) | null = null;
+    let assemblyStarted = false;
     const controller = new AbortController();
     controllerRef.current = controller;
     setState({ kind: "decrypting", progress: 0 });
-    void decryptXmtpAttachment({
-      envelope,
-      key: attachmentKey,
-      signal: controller.signal,
-      onProgress: (progress) => {
-        if (active) setState({ kind: "decrypting", progress });
-      },
-    }).then((plaintext) => {
+
+    const finishWithPlaintext = (plaintext: XmtpAttachmentPlaintext) => {
       if (!active) return;
       const prepared = preparePreview(plaintext);
       objectUrl = prepared.objectUrl;
       setState({ kind: "ready", plaintext, ...prepared });
-    }).catch((error: unknown) => {
+    };
+    const failWith = (error: unknown) => {
       if (!active) return;
-      if (error instanceof XmtpAttachmentError && error.code === "aborted") {
+      if ((error instanceof XmtpAttachmentError || error instanceof ChunkedAttachmentError) && error.code === "aborted") {
         setState({ kind: "cancelled" });
         return;
       }
       setState({ kind: "error", message: errorMessage(error) });
-    });
+    };
+    const assembleChunked = (manifest: ChunkedAttachmentManifest) => {
+      if (assemblyStarted || !active) return;
+      assemblyStarted = true;
+      setState({ kind: "decrypting", progress: 0 });
+      void decryptStoredChunkedXmtpAttachment({
+        manifest,
+        key: attachmentKey,
+        signal: controller.signal,
+        onProgress: (progress) => {
+          if (active) setState({ kind: "decrypting", progress });
+        },
+      }).then(finishWithPlaintext).catch(failWith);
+    };
+    const updateChunkReception = (manifest: ChunkedAttachmentManifest) => {
+      if (!active || assemblyStarted) return;
+      const reception = getChunkedAttachmentReception(manifest.attachmentId);
+      if (reception.conflicted) {
+        assemblyStarted = true;
+        setState({ kind: "error", message: "文件传输不完整，请让对方重发。" });
+        return;
+      }
+      if (reception.receivedCount >= manifest.chunkCount) {
+        assembleChunked(manifest);
+        return;
+      }
+      setState({
+        kind: "receiving",
+        receivedChunks: reception.receivedCount,
+        totalChunks: manifest.chunkCount,
+      });
+    };
+
+    void (async () => {
+      try {
+        const chunkedManifest = await readChunkedAttachmentManifest({
+          envelope,
+          key: attachmentKey,
+          signal: controller.signal,
+        });
+        if (!active) return;
+        if (chunkedManifest) {
+          updateChunkReception(chunkedManifest);
+          unsubscribeReception = subscribeChunkedAttachmentReception(() => updateChunkReception(chunkedManifest));
+          return;
+        }
+        const plaintext = await decryptXmtpAttachment({
+          envelope,
+          key: attachmentKey,
+          signal: controller.signal,
+          onProgress: (progress) => {
+            if (active) setState({ kind: "decrypting", progress });
+          },
+        });
+        finishWithPlaintext(plaintext);
+      } catch (error) {
+        failWith(error);
+      }
+    })();
     return () => {
       active = false;
       controller.abort();
+      unsubscribeReception?.();
       if (controllerRef.current === controller) controllerRef.current = null;
       if (objectUrl && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(objectUrl);
     };
@@ -366,6 +432,17 @@ export function EncryptedAttachmentPreview({
             <span>{Math.round(state.progress * 100)}%</span>
             <Button variant="secondary" onClick={cancelDecryption}>取消</Button>
           </div>
+        </div>
+      )}
+      {state.kind === "receiving" && (
+        <div className="encrypted-attachment-preview__waiting encrypted-attachment-preview__waiting--receiving" role="status" aria-live="polite">
+          <strong>正在接收加密附件</strong>
+          <Progress aria-label="附件接收进度" value={state.totalChunks === 0 ? 1 : state.receivedChunks / state.totalChunks} />
+          <div className="encrypted-attachment-preview__waiting-row">
+            <span>已收到 {state.receivedChunks}/{state.totalChunks} 块</span>
+            <span>收齐后自动打开</span>
+          </div>
+          <p className="encrypted-attachment-preview__receiving-hint">如果长时间停在这里，请让对方重发。</p>
         </div>
       )}
       {state.kind === "cancelled" && (

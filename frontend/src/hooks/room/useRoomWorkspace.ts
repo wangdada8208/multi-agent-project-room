@@ -33,6 +33,14 @@ import {
   type RevocationGateSnapshot,
 } from "../../lib/xmtpSend";
 import { listRoomRevocations, unclosedRevocations, type RoomRevocationView } from "../../lib/seatGroupSync";
+import { parseEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
+import {
+  clearChunkedAttachmentTransferState,
+  hasOutboundChunkedAttachment,
+  ingestChunkedAttachmentFrames,
+  sendOutboundChunkedAttachment,
+  type ChunkedAttachmentSendPart,
+} from "../../lib/encryptedAttachmentChunks";
 import { listLocalSeats, type HubSeatView } from "../../lib/localHelper";
 import { useAuthStore } from "../../stores/authStore";
 import { useChatStore } from "../../stores/chatStore";
@@ -93,6 +101,8 @@ export function useRoomWorkspace(roomId: string) {
     identityUnlocked: Boolean(draftKeyMaterial),
     plaintextVisible: xmtpPlaintextVisible,
   });
+  const chunkedAttachmentSplit = useMemo(() => ingestChunkedAttachmentFrames(rawXmtpMessages), [rawXmtpMessages]);
+  const visibleRawXmtpMessages = chunkedAttachmentSplit.visibleMessages;
   const { refetch: refetchSeats, data: seats = emptySeats } = roomSeatsQuery;
   const { refetch: refetchPermissions } = permissionsQuery;
   const pendingRequests = usePendingRequests(roomId, myRoomRole === "owner");
@@ -259,14 +269,14 @@ export function useRoomWorkspace(roomId: string) {
     if (isEncrypted) {
       if (!xmtpPlaintextVisible) return [];
       return deriveDisplayMessages({
-        transport: "xmtp", messages: rawXmtpMessages, inboxAddresses, seats, roomId, humanNames, memberNames,
+        transport: "xmtp", messages: visibleRawXmtpMessages, inboxAddresses, seats, roomId, humanNames, memberNames,
         myInboxId: xmtpClient?.inboxId ?? "", myUsername: user?.display_name || user?.username || "我", userId: user?.id,
       });
     }
     return deriveDisplayMessages({
       transport: "hub", messages: storedMessages.filter((message) => message.room_id === roomId), seats, userId: user?.id,
     });
-  }, [isEncrypted, xmtpPlaintextVisible, rawXmtpMessages, inboxAddresses, seats, roomId, xmtpClient?.inboxId, user, storedMessages, humanNames, memberNames]);
+  }, [isEncrypted, xmtpPlaintextVisible, visibleRawXmtpMessages, inboxAddresses, seats, roomId, xmtpClient?.inboxId, user, storedMessages, humanNames, memberNames]);
   const displayMessageById = useMemo(() => new Map(displayMessages.map((message) => [message.id, message])), [displayMessages]);
   const statusView = isEncrypted ? roomStatusView(session, invite, myRoomRole, displayMessages.length > 0) : null;
 
@@ -335,10 +345,11 @@ export function useRoomWorkspace(roomId: string) {
       roomId,
       transport: room ? (isEncrypted && !xmtpPlaintextVisible ? undefined : room.transport ?? "hub") : undefined,
       groupId: room?.xmtp_group_id,
-      rawMessages: rawXmtpMessages, displayById: displayMessageById,
+      rawMessages: visibleRawXmtpMessages, displayById: displayMessageById,
     });
 
   const clearRoomPlaintext = useCallback(() => {
+    clearChunkedAttachmentTransferState();
     clearXmtpMessages();
     setReplyTarget(null);
     search.closeSearch();
@@ -420,27 +431,40 @@ export function useRoomWorkspace(roomId: string) {
       xmtpGroupId: room?.xmtp_group_id,
       sendToXmtp: xmtpClient
         ? async (groupId, text) => {
-            const freshGate = await evaluateRevocationGate();
-            const cachedGate = revocationGateSnapshot({ revocations: revocationsQuery.data });
-            const sendGate = freshGate.state === "clear" && cachedGate.state !== "clear" ? cachedGate : freshGate;
-            assertRevocationGateClear(sendGate);
-            const common = {
-              groupId,
-              content: text,
-              client: xmtpClient,
-              revocations: sendGate.revocations,
-              revocationGate: sendGate,
+            const deliverWire = async (content: string, part: ChunkedAttachmentSendPart) => {
+              const freshGate = await evaluateRevocationGate();
+              const cachedGate = revocationGateSnapshot({ revocations: revocationsQuery.data });
+              const sendGate = freshGate.state === "clear" && cachedGate.state !== "clear" ? cachedGate : freshGate;
+              assertRevocationGateClear(sendGate);
+              const common = {
+                groupId,
+                content,
+                client: xmtpClient,
+                revocations: sendGate.revocations,
+                revocationGate: sendGate,
+              };
+              if (target && part.kind === "manifest") {
+                await sendXmtpReply({
+                  ...common,
+                  referenceId: target.id,
+                  referenceInboxId: target.senderInboxId,
+                  fallbackQuote: `↩ ${target.senderName}：${target.excerpt}`,
+                });
+                return;
+              }
+              await sendXmtpMessage(common);
             };
-            if (target) {
-              await sendXmtpReply({
-                ...common,
-                referenceId: target.id,
-                referenceInboxId: target.senderInboxId,
-                fallbackQuote: `↩ ${target.senderName}：${target.excerpt}`,
+            const parsedAttachment = parseEncryptedAttachmentMessage(text);
+            const chunkedAttachmentId = parsedAttachment.kind === "attachment" ? parsedAttachment.message.attachment.id : null;
+            if (chunkedAttachmentId && hasOutboundChunkedAttachment(chunkedAttachmentId)) {
+              await sendOutboundChunkedAttachment({
+                attachmentId: chunkedAttachmentId,
+                manifestContent: text,
+                send: deliverWire,
               });
               return;
             }
-            await sendXmtpMessage(common);
+            await deliverWire(text, { kind: "manifest" });
           }
         : undefined,
     });
