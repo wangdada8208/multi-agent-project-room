@@ -1191,6 +1191,90 @@
       "path": "backend/app/helper/service.py",
       "meaning": "only live seats from the requested room join the peer projection",
       "found": true
+    },
+    {
+      "id": "m16.storage.temp-private-fsync",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload temporary files are created 0600 and fsynced before success",
+      "found": true
+    },
+    {
+      "id": "m16.storage.controlled-write-cleanup",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/files/storage.py",
+      "meaning": "controlled write failures close and unlink the hidden temporary file",
+      "found": true
+    },
+    {
+      "id": "m16.storage.atomic-replace-fsync",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/files/storage.py",
+      "meaning": "publication is one same-directory atomic rename followed by directory fsync",
+      "found": true
+    },
+    {
+      "id": "m16.routes.db-commit-before-rename",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/files/routes.py",
+      "meaning": "the database commit point always precedes final file publication",
+      "found": true
+    },
+    {
+      "id": "m16.retention.byte-exact-recovery",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/core/retention.py",
+      "meaning": "reconciliation publishes only byte-size-exact temporary files for committed rows",
+      "found": true
+    },
+    {
+      "id": "m16.retention.active-file-guard",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/core/retention.py",
+      "meaning": "an actively referenced final file is kept before orphan deletion is considered",
+      "found": true
+    },
+    {
+      "id": "m16.retention.dry-run-write-guard",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/core/retention.py",
+      "meaning": "filesystem deletes stay behind the dry-run write guard",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.aes-gcm-aad",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox v3 writes use AES-256-GCM with explicit authenticated data",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.event-aad-position",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "each segment event is bound to its filename and event index as AAD",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.migration-compact",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "legacy plaintext migration and startup pruning converge through encrypted compaction",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.retention-cutoff",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "time retention keeps only events at or inside the configured cutoff",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.auth-fail-closed",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "GCM authentication or JSON failure is converted to a fail-closed corruption error",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2201,6 +2285,111 @@
       "shortest_counterexample": "1. Read room seats -> live  →  Seats(caller='none', room_active=True, seat_present=True, seat_removed=False, last_read=SeatRead(endpoint='room seats', result='live'))\nviolation-state: Seats(caller='none', room_active=True, seat_present=True, seat_removed=False, last_read=SeatRead(endpoint='room seats', result='live'))",
       "counterexample_actions": [
         "Read room seats -> live"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "atomic-upload-recovery/publish-partial",
+      "invariant": "a visible final upload is never a partial byte sequence",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 11,
+      "max_depth": 3,
+      "shortest_counterexample": "1. upload starts: first bytes land only in a hidden same-directory temporary file  →  phase=writing, temp=partial, final=none, dbCommitted=False, repeatedRecovery=False\n2. mutation: partial temporary bytes are copied directly to the final visible name  →  phase=published, temp=none, final=partial, dbCommitted=False, repeatedRecovery=False\nviolation-state: phase=published, temp=none, final=partial, dbCommitted=False, repeatedRecovery=False",
+      "counterexample_actions": [
+        "upload starts: first bytes land only in a hidden same-directory temporary file",
+        "mutation: partial temporary bytes are copied directly to the final visible name"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "atomic-upload-recovery/publish-uncommitted",
+      "invariant": "a visible complete upload always has a committed database row",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 17,
+      "max_depth": 5,
+      "shortest_counterexample": "1. upload starts: first bytes land only in a hidden same-directory temporary file  →  phase=writing, temp=partial, final=none, dbCommitted=False, repeatedRecovery=False\n2. all chunks flush and fsync succeeds; temporary bytes become complete but invisible  →  phase=temp-ready, temp=complete, final=none, dbCommitted=False, repeatedRecovery=False\n3. crash after fsync but before database commit leaves a complete hidden temporary file  →  phase=crashed-precommit, temp=complete, final=none, dbCommitted=False, repeatedRecovery=False\n4. mutation: reconciliation publishes a complete temporary file without a committed database row  →  phase=recovered, temp=none, final=complete, dbCommitted=False, repeatedRecovery=False\nviolation-state: phase=recovered, temp=none, final=complete, dbCommitted=False, repeatedRecovery=False",
+      "counterexample_actions": [
+        "upload starts: first bytes land only in a hidden same-directory temporary file",
+        "all chunks flush and fsync succeeds; temporary bytes become complete but invisible",
+        "crash after fsync but before database commit leaves a complete hidden temporary file",
+        "mutation: reconciliation publishes a complete temporary file without a committed database row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "atomic-upload-recovery/repeat-recovery",
+      "invariant": "after convergence a second reconciliation performs zero recovery writes",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "shortest_counterexample": "1. upload starts: first bytes land only in a hidden same-directory temporary file  →  phase=writing, temp=partial, final=none, dbCommitted=False, repeatedRecovery=False\n2. controlled write/fsync failure closes and unlinks the temporary file  →  phase=write-failed, temp=none, final=none, dbCommitted=False, repeatedRecovery=False\n3. mutation: a second reconciliation repeats the recovery write  →  phase=write-failed, temp=none, final=none, dbCommitted=False, repeatedRecovery=True\nviolation-state: phase=write-failed, temp=none, final=none, dbCommitted=False, repeatedRecovery=True",
+      "counterexample_actions": [
+        "upload starts: first bytes land only in a hidden same-directory temporary file",
+        "controlled write/fsync failure closes and unlinks the temporary file",
+        "mutation: a second reconciliation repeats the recovery write"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-inbox-retention/migrate-plaintext",
+      "invariant": "migrated v3 inbox persistence contains no plaintext event bodies",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "shortest_counterexample": "1. legacy v1/v2 plaintext inbox input contains one fresh and one expired event  →  phase=legacy, diskPlaintext=True, diskCiphertext=False, fresh=True, expired=True, tampered=False, plaintextOutput=False\n2. mutation: migration copies legacy plaintext into the v3 store  →  phase=migrated, diskPlaintext=True, diskCiphertext=True, fresh=True, expired=True, tampered=False, plaintextOutput=False\nviolation-state: phase=migrated, diskPlaintext=True, diskCiphertext=True, fresh=True, expired=True, tampered=False, plaintextOutput=False",
+      "counterexample_actions": [
+        "legacy v1/v2 plaintext inbox input contains one fresh and one expired event",
+        "mutation: migration copies legacy plaintext into the v3 store"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-inbox-retention/keep-expired",
+      "invariant": "seven-day pruning erases every expired event and preserves every fresh event",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 10,
+      "max_depth": 3,
+      "shortest_counterexample": "1. legacy v1/v2 plaintext inbox input contains one fresh and one expired event  →  phase=legacy, diskPlaintext=True, diskCiphertext=False, fresh=True, expired=True, tampered=False, plaintextOutput=False\n2. startup migration decrypts legacy input, compacts AES-GCM v3, and deletes plaintext files  →  phase=migrated, diskPlaintext=False, diskCiphertext=True, fresh=True, expired=True, tampered=False, plaintextOutput=False\n3. mutation: retention leaves an expired event in the compacted snapshot  →  phase=pruned, diskPlaintext=False, diskCiphertext=True, fresh=True, expired=True, tampered=False, plaintextOutput=False\nviolation-state: phase=pruned, diskPlaintext=False, diskCiphertext=True, fresh=True, expired=True, tampered=False, plaintextOutput=False",
+      "counterexample_actions": [
+        "legacy v1/v2 plaintext inbox input contains one fresh and one expired event",
+        "startup migration decrypts legacy input, compacts AES-GCM v3, and deletes plaintext files",
+        "mutation: retention leaves an expired event in the compacted snapshot"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-inbox-retention/drop-fresh",
+      "invariant": "seven-day pruning erases every expired event and preserves every fresh event",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 10,
+      "max_depth": 3,
+      "shortest_counterexample": "1. legacy v1/v2 plaintext inbox input contains one fresh and one expired event  →  phase=legacy, diskPlaintext=True, diskCiphertext=False, fresh=True, expired=True, tampered=False, plaintextOutput=False\n2. startup migration decrypts legacy input, compacts AES-GCM v3, and deletes plaintext files  →  phase=migrated, diskPlaintext=False, diskCiphertext=True, fresh=True, expired=True, tampered=False, plaintextOutput=False\n3. mutation: retention deletes a fresh in-window event  →  phase=pruned, diskPlaintext=False, diskCiphertext=True, fresh=False, expired=False, tampered=False, plaintextOutput=False\nviolation-state: phase=pruned, diskPlaintext=False, diskCiphertext=True, fresh=False, expired=False, tampered=False, plaintextOutput=False",
+      "counterexample_actions": [
+        "legacy v1/v2 plaintext inbox input contains one fresh and one expired event",
+        "startup migration decrypts legacy input, compacts AES-GCM v3, and deletes plaintext files",
+        "mutation: retention deletes a fresh in-window event"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-inbox-retention/accept-tamper",
+      "invariant": "ciphertext, IV, tag, AAD, and cross-room tampering are fail-closed",
+      "status": "counterexample",
+      "states_explored": 9,
+      "transitions_explored": 18,
+      "max_depth": 5,
+      "shortest_counterexample": "1. legacy v1/v2 plaintext inbox input contains one fresh and one expired event  →  phase=legacy, diskPlaintext=True, diskCiphertext=False, fresh=True, expired=True, tampered=False, plaintextOutput=False\n2. startup migration decrypts legacy input, compacts AES-GCM v3, and deletes plaintext files  →  phase=migrated, diskPlaintext=False, diskCiphertext=True, fresh=True, expired=True, tampered=False, plaintextOutput=False\n3. attacker tampers with persisted inbox data: one ciphertext byte flips  →  phase=migrated, diskPlaintext=False, diskCiphertext=True, fresh=True, expired=True, tampered=True, plaintextOutput=False\n4. mutation: corrupted ciphertext is accepted and returned as plaintext  →  phase=migrated, diskPlaintext=False, diskCiphertext=True, fresh=True, expired=True, tampered=True, plaintextOutput=True\nviolation-state: phase=migrated, diskPlaintext=False, diskCiphertext=True, fresh=True, expired=True, tampered=True, plaintextOutput=True",
+      "counterexample_actions": [
+        "legacy v1/v2 plaintext inbox input contains one fresh and one expired event",
+        "startup migration decrypts legacy input, compacts AES-GCM v3, and deletes plaintext files",
+        "attacker tampers with persisted inbox data: one ciphertext byte flips",
+        "mutation: corrupted ciphertext is accepted and returned as plaintext"
       ],
       "expected": "counterexample"
     }

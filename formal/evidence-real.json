@@ -1191,6 +1191,90 @@
       "path": "backend/app/helper/service.py",
       "meaning": "only live seats from the requested room join the peer projection",
       "found": true
+    },
+    {
+      "id": "m16.storage.temp-private-fsync",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/files/storage.py",
+      "meaning": "upload temporary files are created 0600 and fsynced before success",
+      "found": true
+    },
+    {
+      "id": "m16.storage.controlled-write-cleanup",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/files/storage.py",
+      "meaning": "controlled write failures close and unlink the hidden temporary file",
+      "found": true
+    },
+    {
+      "id": "m16.storage.atomic-replace-fsync",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/files/storage.py",
+      "meaning": "publication is one same-directory atomic rename followed by directory fsync",
+      "found": true
+    },
+    {
+      "id": "m16.routes.db-commit-before-rename",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/files/routes.py",
+      "meaning": "the database commit point always precedes final file publication",
+      "found": true
+    },
+    {
+      "id": "m16.retention.byte-exact-recovery",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/core/retention.py",
+      "meaning": "reconciliation publishes only byte-size-exact temporary files for committed rows",
+      "found": true
+    },
+    {
+      "id": "m16.retention.active-file-guard",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/core/retention.py",
+      "meaning": "an actively referenced final file is kept before orphan deletion is considered",
+      "found": true
+    },
+    {
+      "id": "m16.retention.dry-run-write-guard",
+      "model": "atomic-upload-recovery",
+      "path": "backend/app/core/retention.py",
+      "meaning": "filesystem deletes stay behind the dry-run write guard",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.aes-gcm-aad",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox v3 writes use AES-256-GCM with explicit authenticated data",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.event-aad-position",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "each segment event is bound to its filename and event index as AAD",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.migration-compact",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "legacy plaintext migration and startup pruning converge through encrypted compaction",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.retention-cutoff",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "time retention keeps only events at or inside the configured cutoff",
+      "found": true
+    },
+    {
+      "id": "m16.inbox.auth-fail-closed",
+      "model": "encrypted-inbox-retention",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "GCM authentication or JSON failure is converted to a fail-closed corruption error",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -1751,6 +1835,60 @@
       "states_explored": 126,
       "transitions_explored": 143,
       "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "atomic-upload-recovery",
+      "invariant": "a visible final upload is never a partial byte sequence",
+      "status": "proved",
+      "states_explored": 11,
+      "transitions_explored": 17,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "atomic-upload-recovery",
+      "invariant": "a visible complete upload always has a committed database row",
+      "status": "proved",
+      "states_explored": 11,
+      "transitions_explored": 17,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "atomic-upload-recovery",
+      "invariant": "after convergence a second reconciliation performs zero recovery writes",
+      "status": "proved",
+      "states_explored": 11,
+      "transitions_explored": 17,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-inbox-retention",
+      "invariant": "migrated v3 inbox persistence contains no plaintext event bodies",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-inbox-retention",
+      "invariant": "seven-day pruning erases every expired event and preserves every fresh event",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 18,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-inbox-retention",
+      "invariant": "ciphertext, IV, tag, AAD, and cross-room tampering are fail-closed",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 18,
+      "max_depth": 4,
       "expected": "proved"
     }
   ]

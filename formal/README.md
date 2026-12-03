@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 170 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
+`formal/source_anchors.py` checks 182 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
 
 ## Models and finite bounds
 
@@ -42,6 +42,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 | removed-member read-path revocation / aggregation shape | `model13_removed_member_read_paths.py` | one room and caller across owner/member/viewer positions, permission-row removal, seat removal, live heartbeat and pending redemption facts, four read endpoints, and room counts 1/2/4/8/12/25 for constant-query shape |
 | helper discovery cache and HTTP allowlist | `model14_discover_cache.py` | one server, up to two requests awaiting probes, three clock ticks, ordinary and both forced reads, successful and rejected probes, 144 route and header combinations |
 | activity UNION and seat projections | `model15_merged_projections.py` | one XMTP and one legacy Hub room, one candidate per activity branch and room, per-room and mixed batched queries, one target seat and an independent agent caller seat, committed seat removal and permission snapshots |
+| atomic upload recovery / encrypted inbox retention | `model16_atomic_inbox_retention.py` | one upload with partial/complete byte labels across write, database-commit, rename, crash and reconciliation states; one mixed v1/v2/v3 inbox with one fresh and one expired event plus ciphertext, IV, tag, AAD and cross-room tamper actions |
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
@@ -54,12 +55,19 @@ Both models were checked against `39dc89b`, which includes Wave 48C (`e1e23df`) 
 - **Model 15 activity.** `merged_activity_feed` and `batched_activity_summaries` are checked at the SQL projection and response boundaries. Each candidate carries the provenance of any sensitive field. Filters, order, and limits can only remove candidate rows for this property. The batched query takes a room map already restricted by its caller. The metadata fields are assumed to have passed their input validation.
 - **Model 15 seats.** `list_room_seats` retains an authorized historical row with `group_status="removed"`. `list_seat_peers` filters removed rows in SQL. Human reads use current active-room permissions. Agent peer reads use a live own seat, which is the guard in that branch. Each read observes a committed snapshot after any modeled removal or revocation. Concurrent database isolation between statements is outside the model.
 
+## Model 16 source scope
+
+Model 16 was checked against `6d735a0`, which includes Wave 58A (`backend/app/files/storage.py`, `backend/app/files/routes.py`, `backend/app/core/retention.py`) and Wave 58C (`workers/xmtp-member/src/roomInbox.ts`).
+
+- **Atomic upload recovery.** Byte contents are partial/complete labels. The model exhausts the ordering of hidden temporary writes, durable completion, database commit, atomic rename, crashes, and reconciliation. It proves that no visible file is partial, every visible complete file has a committed row, and converged recovery does not repeat writes. Random byte equality, permissions, exact-size orphan recovery, dry-run inertness, and randomized file graphs are covered by the executable Hypothesis tests.
+- **Encrypted inbox retention.** Message bodies and ciphertext are labels. The model exhausts mixed legacy/plaintext and authentic v3 input, migration compaction, seven-day retention, and the five persisted-data tamper classes. It proves no post-migration plaintext persistence, exact fresh/expired retention partitioning, and fail-closed tamper handling. Unicode and high-entropy body round-trips plus byte-level AES-GCM tampering are covered by the executable fast-check tests.
+
 ## Current suite result
 
-- 62 checks total.
-- 62 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
-- 170/170 source anchors present.
-- Mutation mode produces 66 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses.
+- 68 checks total.
+- 68 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
+- 182/182 source anchors present.
+- Mutation mode produces 73 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses; Wave 61B adds atomic-upload recovery and encrypted-inbox retention witnesses.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
 
