@@ -241,7 +241,7 @@ def unlock_current_user(name, pump_owner=False):
     while time.monotonic() < deadline:
         if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
             return recovery_clicks
-        if pump_owner and recovery_clicks == 0 and button_has_visible_text("重新尝试"):
+        if pump_owner and recovery_clicks == 0 and js("Boolean(document.querySelector('.error-text[role=alert]'))") and button_has_visible_text("重新尝试"):
             click_visible_button("重新尝试")
             recovery_clicks += 1
             time.sleep(0.5)
