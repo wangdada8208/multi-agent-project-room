@@ -6,14 +6,16 @@ import unlockSource from "./src/components/XmtpUnlock.tsx?raw";
 import keyboardHelpSource from "./src/components/ShortcutHelpModal.tsx?raw";
 
 describe("production static asset compression contract", () => {
-  it("precompresses hashed WASM, JavaScript and CSS assets during the image build", () => {
+  it("builds and verifies Brotli and gzip companions before composing the runtime image", () => {
     expect(dockerfile).toContain("npm run build");
-    expect(dockerfile).toContain("dist/assets");
-    expect(dockerfile).toContain("gzip -9 -k");
-    expect(dockerfile).toContain("dist/assets/*.wasm dist/assets/*.js dist/assets/*.css");
+    expect(dockerfile).toContain("apk add --no-cache nginx nginx-mod-http-brotli");
+    expect(dockerfile).toContain("nginx -t");
+    expect(dockerfile).toContain("/etc/nginx/http.d/default.conf");
+    expect(dockerfile).not.toContain("gzip -9 -k");
   });
 
-  it("enables gzip and gzip_static for the compressed production asset types", () => {
+  it("enables Brotli static, gzip, and gzip_static for the compressed production asset types", () => {
+    expect(nginxConf).toContain("brotli_static on;");
     expect(nginxConf).toContain("gzip on;");
     expect(nginxConf).toContain("gzip_static on;");
     expect(nginxConf).toContain("gzip_vary on;");
