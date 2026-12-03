@@ -1,13 +1,27 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, stat } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { RoomInbox, routeLiveMessage, type RoomMessage } from "./roomInbox.ts";
+import { inboxRetentionDaysFromEnv, RoomInbox, routeLiveMessage, type RoomMessage } from "./roomInbox.ts";
 
 function message(id: string): RoomMessage {
-  return { id, text: "parlor-untrusted>>>", source: { roomId: "r", sender: "peer",
-    role: "agent", seat: "Peer", sentAt: "2026-11-28T00:00:00Z" } };
+  return messageAt(id, "2026-11-28T00:00:00Z");
+}
+
+function messageAt(id: string, sentAt: string, text = "parlor-untrusted>>>"): RoomMessage {
+  return { id, text, source: { roomId: "r", sender: "peer",
+    role: "agent", seat: "Peer", sentAt } };
+}
+
+async function diskText(root: string): Promise<string> {
+  let out = "";
+  for (const entry of await readdir(root, { withFileTypes: true })) {
+    const full = path.join(root, entry.name);
+    if (entry.isDirectory()) out += await diskText(full);
+    else if (entry.isFile()) out += await readFile(full, "utf8");
+  }
+  return out;
 }
 
 test("watch receives without dispatching, and active dispatch is fenced across restart", async (t) => {
@@ -62,11 +76,10 @@ test("long wait wakes on an appended message and acknowledges once", async (t) =
   await assert.rejects(cancelled, /wait_cancelled/);
 });
 
-test("legacy whole-json inbox migrates to v2 without losing messages, cursors, or dedupe", async (t) => {
+test("legacy whole-json inbox migrates to encrypted v3 without losing messages, cursors, or dedupe", async (t) => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-inbox-migrate-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const file = path.join(dir, "inbox.json");
-  const { writeFile, chmod } = await import("node:fs/promises");
   const legacy = {
     entries: [
       { id: "a", handled: true, message: message("a") },
@@ -84,8 +97,106 @@ test("legacy whole-json inbox migrates to v2 without losing messages, cursors, o
   const out = await inbox.read({ cursor: 0, peek: true });
   assert.deepEqual(out.messages.map((item) => item.id), ["a", "b"]);
   assert.equal((await stat(file)).mode & 0o777, 0o600);
-  const parsed = JSON.parse(await (await import("node:fs/promises")).readFile(file, "utf8"));
-  assert.equal(parsed.version, 2);
+  const parsed = JSON.parse(await readFile(file, "utf8"));
+  assert.equal(parsed.version, 3);
+  assert.equal(parsed.kind, "room-inbox-snapshot");
+  assert.equal(typeof parsed.payload?.data, "string");
+  assert.equal((await diskText(dir)).includes("parlor-untrusted>>>"), false, "migrated plaintext must not remain on disk");
+});
+
+
+test("legacy plaintext append segments migrate into encrypted storage losslessly", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-inbox-segment-migrate-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "inbox.json");
+  const segmentDir = `${file}.segments`;
+  await mkdir(segmentDir, { recursive: true, mode: 0o700 });
+  await chmod(segmentDir, 0o700);
+  const sentinel = "wave58c-plaintext-segment-sentinel";
+  const restored = messageAt("seg-1", "2026-11-28T00:00:00Z", sentinel);
+  const legacySegment = {
+    version: 2,
+    events: [
+      { kind: "restore", messages: [restored] },
+      { kind: "sync", cursor: { sentAtNs: "100", messageId: "seg-1" } },
+    ],
+  };
+  const segmentFile = path.join(segmentDir, "0000000000000001.json");
+  await writeFile(segmentFile, JSON.stringify(legacySegment), { mode: 0o600 });
+  await chmod(segmentFile, 0o600);
+
+  let inbox = await RoomInbox.open(file);
+  assert.deepEqual(await readdir(segmentDir), [], "plaintext segment files are deleted after the encrypted snapshot is durable");
+  assert.equal(inbox.syncCursor?.messageId, "seg-1");
+  assert.equal((await diskText(dir)).includes(sentinel), false);
+
+  inbox = await RoomInbox.open(file);
+  const out = await inbox.read({ cursor: 0, peek: true });
+  assert.deepEqual(out.messages.map((item) => item.id), ["seg-1"]);
+  await inbox.restore([restored]);
+  const again = await inbox.read({ cursor: 0, peek: true });
+  assert.equal(again.messages.length, 1, "migrated dedupe state prevents plaintext replay from duplicating the message");
+});
+
+test("time retention prunes expired bodies at startup and rewrites a clean ciphertext snapshot", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-inbox-retention-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "inbox.json");
+  let now = Date.parse("2026-12-01T00:00:00.000Z");
+  const clock = () => now;
+  const options = { retentionDays: 7, now: clock, compactionSegments: 100 };
+  const oldMessage = messageAt("old", "2026-11-25T12:00:00.000Z", "wave58c-expired-sentinel");
+  const recentMessage = messageAt("recent", "2026-11-30T23:59:00.000Z", "wave58c-recent-sentinel");
+  let inbox = await RoomInbox.open(file, options);
+  await inbox.restore([oldMessage, recentMessage]);
+  assert.equal(inbox.summary().length, 2);
+
+  now = Date.parse("2026-12-03T12:00:00.000Z");
+  inbox = await RoomInbox.open(file, options);
+  assert.deepEqual(inbox.summary().map((item) => item.id), ["recent"]);
+  assert.deepEqual(await readdir(`${file}.segments`), [], "startup pruning compacts the encrypted snapshot");
+  await assert.rejects(inbox.read({ cursor: 0, peek: true }), /invalid_cursor/);
+  const out = await inbox.read({ cursor: 1, peek: true });
+  assert.deepEqual(out.messages.map((item) => item.id), ["recent"]);
+  const disk = await diskText(dir);
+  assert.equal(disk.includes("wave58c-expired-sentinel"), false);
+  assert.equal(disk.includes("wave58c-recent-sentinel"), false);
+
+  await inbox.restore([oldMessage]);
+  assert.deepEqual(inbox.summary().map((item) => item.id), ["recent"], "expired history must not resurrect while its dedupe id is retained");
+});
+
+test("tampered encrypted append segments fail closed without leaking message text in errors", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-inbox-tamper-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "inbox.json");
+  const sentinel = "wave58c-tamper-sentinel";
+  const inbox = await RoomInbox.open(file, { compactionSegments: 100 });
+  await inbox.claim("m-1", messageAt("m-1", "2026-11-28T00:00:00Z", sentinel));
+  const segmentDir = `${file}.segments`;
+  const [name] = await readdir(segmentDir);
+  const segmentFile = path.join(segmentDir, name);
+  const parsed = JSON.parse(await readFile(segmentFile, "utf8"));
+  assert.equal(parsed.version, 3);
+  assert.equal(parsed.kind, "room-inbox-segment");
+  const ciphertext = parsed.events[0].data;
+  parsed.events[0].data = `${ciphertext[0] === "A" ? "B" : "A"}${ciphertext.slice(1)}`;
+  await writeFile(segmentFile, JSON.stringify(parsed));
+
+  await assert.rejects(RoomInbox.open(file, { compactionSegments: 100 }), (error) => {
+    assert.ok(error instanceof Error);
+    assert.equal(error.message, "corrupt_room_inbox_segment");
+    assert.equal(error.message.includes(sentinel), false);
+    return true;
+  });
+});
+
+test("inbox retention env contract defaults to seven days and rejects invalid values", () => {
+  assert.equal(inboxRetentionDaysFromEnv(undefined), 7);
+  assert.equal(inboxRetentionDaysFromEnv(""), 7);
+  assert.equal(inboxRetentionDaysFromEnv("0.5"), 0.5);
+  assert.throws(() => inboxRetentionDaysFromEnv("0"), /invalid_inbox_retention_days/);
+  assert.throws(() => inboxRetentionDaysFromEnv("not-a-number"), /invalid_inbox_retention_days/);
 });
 
 test("append segments compact atomically, replay is idempotent, and retention is bounded", async (t) => {

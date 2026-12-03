@@ -25,9 +25,7 @@ async function writeSnapshot(file: string, serialized: string): Promise<void> {
   }
 }
 
-/** 0700/0600 + 原子 rename + file/dir fsync；同文件串行写并在调用时快照。 */
-export async function writeJsonSecure(file: string, value: unknown): Promise<void> {
-  const serialized = JSON.stringify(value, null, 2) + "\n";
+async function writeTextSerialized(file: string, serialized: string): Promise<void> {
   const key = path.resolve(file);
   const previous = writeChains.get(key) ?? Promise.resolve();
   const run = previous.then(() => writeSnapshot(file, serialized));
@@ -38,4 +36,15 @@ export async function writeJsonSecure(file: string, value: unknown): Promise<voi
   } finally {
     if (writeChains.get(key) === tail) writeChains.delete(key);
   }
+}
+
+/** 0700/0600 + 原子 rename + file/dir fsync；同文件串行写。 */
+export async function writeTextSecure(file: string, text: string): Promise<void> {
+  await writeTextSerialized(file, text);
+}
+
+/** 0700/0600 + 原子 rename + file/dir fsync；同文件串行写并在调用时快照。 */
+export async function writeJsonSecure(file: string, value: unknown): Promise<void> {
+  const serialized = JSON.stringify(value, null, 2) + "\n";
+  await writeTextSerialized(file, serialized);
 }
