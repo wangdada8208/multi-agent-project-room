@@ -66,7 +66,7 @@ function main() {
   if (!scriptMatch) failures.push("index.html has no module entry script");
   const entryAsset = scriptMatch?.[1];
   let entryRow = null;
-  const rows = [];
+  const rows = [{ relativePath: "index.html", ...compressedSizes(htmlPath) }];
 
   for (const asset of directAssets) {
     const filePath = path.join(distRoot, asset);
@@ -100,7 +100,7 @@ function main() {
   }
 
   printTable(rows);
-  console.log(`first-screen totals exclude index.html, matching the Wave 61C measurement: gzip ${firstScreenGzipBytes}, brotli ${firstScreenBrotliBytes}.`);
+  console.log(`first-screen totals include index.html and every direct JS/CSS asset: gzip ${firstScreenGzipBytes}, brotli ${firstScreenBrotliBytes}.`);
   for (const file of [...landingJsChunks, ...landingCssChunks]) {
     const row = compressedSizes(path.join(assetsDirectory, file));
     console.log(`landing chunk ${file}: raw ${row.rawBytes}, gzip ${row.gzipBytes}, brotli ${row.brotliBytes}.`);
