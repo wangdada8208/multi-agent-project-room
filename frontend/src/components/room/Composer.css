@@ -134,30 +134,12 @@
   align-items: center;
   flex: none;
   gap: 2px;
-  height: auto;
-  padding: 2px;
   margin-left: 2px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--ws-surface-subtle);
 }
 
 .composer-intent button {
-  min-width: 44px;
-  min-height: 40px;
-  padding: 0 11px;
-  border-radius: 8px;
-  color: var(--ws-ink-2);
-  font-size: 12.5px;
   font-weight: var(--fw-medium);
   cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.composer-intent button[aria-pressed="true"] {
-  background: var(--ws-surface);
-  color: var(--ws-ink-1);
-  box-shadow: var(--ws-shadow-sm);
 }
 
 .composer-intent button:focus-visible {
@@ -341,7 +323,6 @@
 
   .composer-intent button {
     min-width: 44px;
-    min-height: 44px;
     height: 44px;
     padding: 0 8px;
   }

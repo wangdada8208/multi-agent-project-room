@@ -7,177 +7,60 @@
    ===================================================================== */
 
 :root {
-  /* Architectural Porcelain Light Surfaces */
-  --ws-canvas: #fafafa;
-  --ws-rail-bg: #f4f4f5;
-  --ws-surface: #ffffff;
-  --ws-surface-raised: #ffffff;
-  --ws-surface-subtle: #f3f3f5;
-  --ws-surface-hover: rgba(17, 17, 19, 0.038);
-  --ws-surface-active: rgba(17, 17, 19, 0.072);
-  --ws-glass-surface: rgba(250, 250, 250, 0.84);
-  --ws-glass-panel: rgba(255, 255, 255, 0.90);
-  --ws-composer-bg: rgba(255, 255, 255, 0.95);
-  --ws-step-current-bg: rgba(17, 17, 19, 0.022);
+  /* Workspace aliases resolve through the single semantic token system in
+     styles/tokens.css; both manual dark mode and system dark mode inherit the
+     same values without maintaining a second workspace palette. */
+  --ws-canvas: var(--bg-canvas);
+  --ws-rail-bg: var(--bg-rail);
+  --ws-surface: var(--bg-surface);
+  --ws-surface-raised: var(--bg-raised);
+  --ws-surface-subtle: var(--bg-subtle);
+  --ws-surface-hover: var(--bg-hover);
+  --ws-surface-active: color-mix(in srgb, var(--text-1) 8%, transparent);
+  --ws-glass-surface: color-mix(in srgb, var(--bg-canvas) 84%, transparent);
+  --ws-glass-panel: color-mix(in srgb, var(--bg-raised) 90%, transparent);
+  --ws-composer-bg: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+  --ws-step-current-bg: color-mix(in srgb, var(--text-1) 2.4%, transparent);
 
-  /* Ink Hierarchy (WCAG AA >= 4.5:1 on all workspace surfaces) */
-  --ws-ink-1: #111113;
-  --ws-ink-2: #52525b;
-  --ws-ink-3: #63636b;
+  --ws-ink-1: var(--text-1);
+  --ws-ink-2: var(--text-2);
+  --ws-ink-3: var(--text-3);
 
-  /* Hairlines & Specular Rim */
-  --ws-hairline: rgba(17, 17, 19, 0.075);
-  --ws-hairline-strong: rgba(17, 17, 19, 0.14);
-  --ws-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --ws-hairline: var(--border-1);
+  --ws-hairline-strong: var(--border-2);
+  --ws-rim-top: var(--rim-top);
 
-  /* Shadows, Scrims & Single-Halo Focus */
-  --ws-scrim: rgba(17, 17, 19, 0.24);
-  --ws-shadow-sm: 0 1px 2px rgba(17, 17, 19, 0.04);
-  --ws-shadow-card: 0 1px 2px rgba(17, 17, 19, 0.03), 0 6px 18px -6px rgba(17, 17, 19, 0.065);
-  --ws-shadow-float: 0 2px 6px rgba(17, 17, 19, 0.04), 0 14px 34px -8px rgba(17, 17, 19, 0.12);
-  --ws-shadow-modal: 0 4px 12px rgba(17, 17, 19, 0.06), 0 26px 64px -14px rgba(17, 17, 19, 0.20);
-  --ws-composer-focus: 0 0 0 1px rgba(17, 17, 19, 0.22), 0 0 0 4px rgba(17, 17, 19, 0.055), 0 14px 32px -10px rgba(17, 17, 19, 0.10);
-  --ws-focus-halo: 0 0 0 2px #ffffff, 0 0 0 4px rgba(17, 17, 19, 0.38);
-  --ws-input-focus: 0 0 0 3px rgba(17, 17, 19, 0.075);
+  --ws-scrim: var(--bg-overlay);
+  --ws-shadow-sm: var(--sh-1);
+  --ws-shadow-card: var(--sh-2);
+  --ws-shadow-float: var(--sh-3);
+  --ws-shadow-modal: var(--sh-pop);
+  --ws-composer-focus: var(--focus-field), var(--sh-3);
+  --ws-focus-halo: var(--focus-ring);
+  --ws-input-focus: var(--focus-field);
 
-  /* E2EE Privacy Surface & Liquid Progress */
-  --ws-e2ee-bg: #f4f5f6;
-  --ws-e2ee-border: rgba(17, 17, 19, 0.075);
-  --ws-e2ee-icon: #15803d;
-  --ws-e2ee-text: #3f3f46;
-  --ws-progress-track: rgba(17, 17, 19, 0.08);
-  --ws-progress-fill: linear-gradient(90deg, #18181b 0%, #3f3f46 100%);
-  --ws-progress-glow: none;
+  --ws-e2ee-bg: var(--bg-subtle);
+  --ws-e2ee-border: var(--border-1);
+  --ws-e2ee-icon: var(--jade);
+  --ws-e2ee-text: var(--text-2);
+  --ws-progress-track: color-mix(in srgb, var(--text-1) 8%, transparent);
+  --ws-progress-fill: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
+  --ws-progress-glow: var(--progress-glow);
 
-  /* Semantic Status Dots & High-Contrast Labels */
-  --ws-dot-decide: #d97706;
-  --ws-dot-blocked: #dc2626;
-  --ws-dot-review: #059669;
-  --ws-dot-working: #52525b;
-  --ws-dot-idle: #a1a1aa;
-  --ws-decide-ink: #92400e;
-  --ws-blocked-ink: #b91c1c;
-  --ws-review-ink: #047857;
-  --ws-danger-bg: rgba(220, 38, 38, 0.06);
-  --ws-danger-border: rgba(220, 38, 38, 0.22);
-  --ws-danger-ink: #b91c1c;
-  --ws-brand-bg: #111113;
-  --ws-brand-fg: #ffffff;
-  --ws-on-accent: #ffffff;
-  --ws-badge-alert: #dc2626;
-}
-
-[data-theme="dark"] {
-  /* Calibrated Obsidian Dark Surfaces */
-  --ws-canvas: #09090b;
-  --ws-rail-bg: #0c0c0f;
-  --ws-surface: #111114;
-  --ws-surface-raised: #16161b;
-  --ws-surface-subtle: #1b1b21;
-  --ws-surface-hover: rgba(255, 255, 255, 0.044);
-  --ws-surface-active: rgba(255, 255, 255, 0.085);
-  --ws-glass-surface: rgba(9, 9, 11, 0.82);
-  --ws-glass-panel: rgba(22, 22, 27, 0.90);
-  --ws-composer-bg: rgba(20, 20, 25, 0.90);
-  --ws-step-current-bg: rgba(255, 255, 255, 0.028);
-
-  /* Ink Hierarchy (WCAG AA >= 4.5:1 on #1b1b21) */
-  --ws-ink-1: #f4f4f5;
-  --ws-ink-2: #a1a1aa;
-  --ws-ink-3: #94949e;
-
-  /* Hairlines & Specular Top Rim */
-  --ws-hairline: rgba(255, 255, 255, 0.075);
-  --ws-hairline-strong: rgba(255, 255, 255, 0.145);
-  --ws-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.065);
-
-  /* Shadows, Scrims & Single-Halo Focus */
-  --ws-scrim: rgba(0, 0, 0, 0.66);
-  --ws-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.42);
-  --ws-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 22px -8px rgba(0, 0, 0, 0.52);
-  --ws-shadow-float: 0 4px 12px rgba(0, 0, 0, 0.45), 0 18px 44px -10px rgba(0, 0, 0, 0.70);
-  --ws-shadow-modal: 0 8px 20px rgba(0, 0, 0, 0.52), 0 32px 76px -12px rgba(0, 0, 0, 0.82);
-  --ws-composer-focus: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 4px rgba(255, 255, 255, 0.06), 0 18px 40px -10px rgba(0, 0, 0, 0.68);
-  --ws-focus-halo: 0 0 0 2px #111114, 0 0 0 4px rgba(244, 244, 245, 0.46);
-  --ws-input-focus: 0 0 0 3px rgba(255, 255, 255, 0.085);
-
-  /* Calm Obsidian E2EE Surface (zero 2014 swamp green) & Liquid Progress */
-  --ws-e2ee-bg: rgba(255, 255, 255, 0.036);
-  --ws-e2ee-border: rgba(255, 255, 255, 0.085);
-  --ws-e2ee-icon: #6ee7b7;
-  --ws-e2ee-text: #d4d4d8;
-  --ws-progress-track: rgba(255, 255, 255, 0.09);
-  --ws-progress-fill: linear-gradient(90deg, #d4d4d8 0%, #ffffff 100%);
-  --ws-progress-glow: 0 0 12px rgba(255, 255, 255, 0.24);
-
-  /* Semantic Status Dots & High-Contrast Labels */
-  --ws-dot-decide: #fbbf24;
-  --ws-dot-blocked: #f87171;
-  --ws-dot-review: #34d399;
-  --ws-dot-working: #a1a1aa;
-  --ws-dot-idle: #71717a;
-  --ws-decide-ink: #fcd34d;
-  --ws-blocked-ink: #fca5a5;
-  --ws-review-ink: #6ee7b7;
-  --ws-danger-bg: rgba(248, 113, 113, 0.09);
-  --ws-danger-border: rgba(248, 113, 113, 0.24);
-  --ws-danger-ink: #fca5a5;
-  --ws-brand-bg: #f4f4f5;
-  --ws-brand-fg: #09090b;
-  --ws-on-accent: #ffffff;
-  --ws-badge-alert: #ef4444;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ws-canvas: #09090b;
-    --ws-rail-bg: #0c0c0f;
-    --ws-surface: #111114;
-    --ws-surface-raised: #16161b;
-    --ws-surface-subtle: #1b1b21;
-    --ws-surface-hover: rgba(255, 255, 255, 0.044);
-    --ws-surface-active: rgba(255, 255, 255, 0.085);
-    --ws-glass-surface: rgba(9, 9, 11, 0.82);
-    --ws-glass-panel: rgba(22, 22, 27, 0.90);
-    --ws-composer-bg: rgba(20, 20, 25, 0.90);
-    --ws-step-current-bg: rgba(255, 255, 255, 0.028);
-    --ws-ink-1: #f4f4f5;
-    --ws-ink-2: #a1a1aa;
-    --ws-ink-3: #94949e;
-    --ws-hairline: rgba(255, 255, 255, 0.075);
-    --ws-hairline-strong: rgba(255, 255, 255, 0.145);
-    --ws-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.065);
-    --ws-scrim: rgba(0, 0, 0, 0.66);
-    --ws-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.42);
-    --ws-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 22px -8px rgba(0, 0, 0, 0.52);
-    --ws-shadow-float: 0 4px 12px rgba(0, 0, 0, 0.45), 0 18px 44px -10px rgba(0, 0, 0, 0.70);
-    --ws-shadow-modal: 0 8px 20px rgba(0, 0, 0, 0.52), 0 32px 76px -12px rgba(0, 0, 0, 0.82);
-    --ws-composer-focus: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 4px rgba(255, 255, 255, 0.06), 0 18px 40px -10px rgba(0, 0, 0, 0.68);
-    --ws-focus-halo: 0 0 0 2px #111114, 0 0 0 4px rgba(244, 244, 245, 0.46);
-    --ws-input-focus: 0 0 0 3px rgba(255, 255, 255, 0.085);
-    --ws-e2ee-bg: rgba(255, 255, 255, 0.036);
-    --ws-e2ee-border: rgba(255, 255, 255, 0.085);
-    --ws-e2ee-icon: #6ee7b7;
-    --ws-e2ee-text: #d4d4d8;
-    --ws-progress-track: rgba(255, 255, 255, 0.09);
-    --ws-progress-fill: linear-gradient(90deg, #d4d4d8 0%, #ffffff 100%);
-    --ws-progress-glow: 0 0 12px rgba(255, 255, 255, 0.24);
-    --ws-dot-decide: #fbbf24;
-    --ws-dot-blocked: #f87171;
-    --ws-dot-review: #34d399;
-    --ws-dot-working: #a1a1aa;
-    --ws-dot-idle: #71717a;
-    --ws-decide-ink: #fcd34d;
-    --ws-blocked-ink: #fca5a5;
-    --ws-review-ink: #6ee7b7;
-    --ws-danger-bg: rgba(248, 113, 113, 0.09);
-    --ws-danger-border: rgba(248, 113, 113, 0.24);
-    --ws-danger-ink: #fca5a5;
-    --ws-brand-bg: #f4f4f5;
-    --ws-brand-fg: #09090b;
-    --ws-on-accent: #ffffff;
-    --ws-badge-alert: #ef4444;
-  }
+  --ws-dot-decide: var(--presence-pending);
+  --ws-dot-blocked: var(--danger);
+  --ws-dot-review: var(--presence-online);
+  --ws-dot-working: var(--text-2);
+  --ws-dot-idle: var(--presence-paused);
+  --ws-decide-ink: var(--warn);
+  --ws-blocked-ink: var(--danger);
+  --ws-review-ink: var(--jade);
+  --ws-danger-bg: var(--danger-bg);
+  --ws-danger-border: var(--danger-border);
+  --ws-danger-ink: var(--danger);
+  --ws-brand-bg: var(--accent);
+  --ws-brand-fg: var(--accent-fg);
+  --ws-badge-alert: var(--danger);
 }
 
 /* ── Global Workspace Shell & Typography Polish ─────────────────── */
@@ -1104,7 +987,9 @@
   margin-bottom: 22px;
 }
 
-.wb-rooms-head h1 {
+.wb-rooms-head h1,
+.wb-agents-head h1,
+.approvals-head h1 {
   color: var(--ws-ink-1);
   font-size: 26px;
   line-height: 34px;
@@ -1112,9 +997,14 @@
   letter-spacing: -0.025em;
 }
 
-.wb-rooms-head p {
+.wb-rooms-head p,
+.wb-agents-head p,
+.approvals-head p {
   color: var(--ws-ink-2);
   font-size: 13.5px;
+}
+
+.wb-rooms-head p {
   font-variant-numeric: tabular-nums;
 }
 
@@ -1529,19 +1419,6 @@
   padding: 32px 32px 56px;
 }
 
-.wb-agents-head h1 {
-  color: var(--ws-ink-1);
-  font-size: 26px;
-  line-height: 34px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.wb-agents-head p {
-  color: var(--ws-ink-2);
-  font-size: 13.5px;
-}
-
 .wb-agents-page .wb-target {
   height: 40px;
   padding: 0 12px;
@@ -1705,19 +1582,6 @@
 .approvals-page {
   max-width: 960px;
   padding: 32px 32px 64px;
-}
-
-.approvals-head h1 {
-  color: var(--ws-ink-1);
-  font-size: 26px;
-  line-height: 34px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.approvals-head p {
-  color: var(--ws-ink-2);
-  font-size: 13.5px;
 }
 
 .approvals-head__count {
@@ -1911,10 +1775,7 @@
 }
 
 @media (max-width: 767px) {
-  .wb-agents-page {
-    padding: calc(18px + var(--safe-top)) 14px 48px;
-  }
-
+  .wb-agents-page,
   .approvals-page {
     padding: calc(18px + var(--safe-top)) 14px 48px;
   }

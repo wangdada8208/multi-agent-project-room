@@ -128,41 +128,13 @@
 
 .wb-rooms-page .wb-attention__item {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
-  min-height: 60px;
-  padding: 12px 16px;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.wb-rooms-page .wb-attention__item--active {
-  background: var(--ws-surface-hover);
-  box-shadow: inset 2px 0 0 var(--ws-ink-1);
 }
 
 .wb-rooms-page .wb-attention__state {
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  color: var(--ws-decide-ink);
-  background: transparent;
-  font-size: 12px;
   font-weight: var(--fw-medium);
   line-height: 16px;
   white-space: nowrap;
-}
-
-.wb-rooms-page .wb-attention__state--blocked {
-  color: var(--ws-blocked-ink);
-}
-
-.wb-rooms-page .wb-attention__state--review {
-  color: var(--ws-review-ink);
 }
 
 @media (max-width: 640px) {
