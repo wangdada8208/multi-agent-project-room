@@ -402,9 +402,9 @@ return {hits,checklistKeys:Object.keys(localStorage).filter(k=>k.startsWith('map
 
     # ---------- Wave 43A: oversize attachment rejection must not jam the send gate ----------
     oversized_path = proof / "wave45-too-large.bin"
-    oversized_path.write_bytes(b"x" * (240 * 1024 + 1))
+    oversized_path.write_bytes(b"x" * (10 * 1024 * 1024 + 1024))
     set_file_input(".composer-attachment-dock__input", oversized_path)
-    wait(lambda: body_has("超过 240 KB") or body_has("超过"), "oversized attachment rejection", 15)
+    wait(lambda: body_has("超过 10 MB") or body_has("超过"), "oversized attachment rejection", 15)
     if js("Boolean(document.querySelector('.composer-attachment-pill'))"):
         raise RuntimeError("oversized attachment incorrectly became a pending composer attachment")
     gate_text = f"wave45 超限后发送门闩 {unique}"
