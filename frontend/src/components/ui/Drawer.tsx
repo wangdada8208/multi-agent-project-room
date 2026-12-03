@@ -1,4 +1,5 @@
 import { Modal, Sheet } from "glisse";
+import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { IconButton } from "./IconButton";
 import "./glisseCompat";
@@ -43,7 +44,9 @@ export function Drawer({ open, onClose, title, children, side = "right", classNa
         <div className="ui-drawer__body">
           <div className="ui-drawer__header">
             <h2 id={headingId}>{title}</h2>
-            <IconButton label="关闭" data-parlor-close="" onClick={onClose}>×</IconButton>
+            <IconButton label="关闭" data-parlor-close="" onClick={onClose}>
+              <X size={15} strokeWidth={1.9} aria-hidden="true" />
+            </IconButton>
           </div>
           {children}
         </div>

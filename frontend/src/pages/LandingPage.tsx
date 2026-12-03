@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { ParlorMark } from "../components/BrandMark";
 import { AgentKinds } from "../components/landing/AgentKinds";
 import { Hero } from "../components/landing/Hero";
 import { SafetyGrid } from "../components/landing/SafetyGrid";
@@ -118,7 +119,10 @@ export function LandingPage() {
 
       <footer className="lp-foot">
         <div className="lp-wrap lp-foot__inner">
-          <span>© 2026 Parlor</span>
+          <span className="lp-foot__brand">
+            <ParlorMark size={15} strokeWidth={1.8} />
+            <span>© 2026 Parlor</span>
+          </span>
           <div className="lp-foot__links">
             <span>端到端加密保护</span>
             <span aria-hidden="true">·</span>

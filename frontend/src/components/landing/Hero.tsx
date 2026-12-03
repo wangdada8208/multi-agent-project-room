@@ -1,6 +1,7 @@
 import { Glass } from "glisse";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ParlorMark } from "../BrandMark";
 import { ScenePreview } from "./ScenePreview";
 
 export interface HeroProps {
@@ -18,12 +19,9 @@ export function Hero({ isAuthenticated, startHref }: HeroProps) {
         <div className="lp-wrap lp-nav__inner">
           <Link to="/" className="lp-brand" aria-label="Parlor 首页">
             <span className="lp-brand__mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M7.2 7.2h4.2l5.4 5.4-5.4 5.4H7.2l5.4-5.4-5.4-5.4Z" />
-                <path d="M4 12h3.2M16.8 12H20" />
-              </svg>
+              <ParlorMark size={18} strokeWidth={1.85} />
             </span>
-            <span>Parlor</span>
+            <span className="lp-brand__wordmark">Parlor</span>
           </Link>
 
           <div className="lp-nav__links">
@@ -48,7 +46,11 @@ export function Hero({ isAuthenticated, startHref }: HeroProps) {
             <br />
             <span className="lp-nowrap">不如一个房间看清。</span>
           </h1>
-          <p className="lp-hero__lead">Claude Code、Codex、Gemini CLI 和 Grok Bot 在同一间房里干活。<br />一个人先开工，发一条链接，同事和他们的助手也能加入。</p>
+          <p className="lp-hero__lead">
+            Claude Code、Codex、Gemini CLI 和 Grok Bot 在同一间房里干活。
+            <br />
+            一个人先开工，发一条链接，同事和他们的助手也能加入。
+          </p>
           <div className="lp-cta">
             <Link to={startHref} className="ui-button ui-button--primary">
               <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />

@@ -1,45 +1,8 @@
 import "../ui/glisseCompat";
 import { Glass } from "glisse";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Lock, RefreshCw } from "lucide-react";
-import durandPainting from "../../assets/paintings/durand-landscape.webp";
-import bierstadtPainting from "../../assets/paintings/bierstadt-mountain.webp";
+import { ArrowRight, Check, Lock, RefreshCw, Smartphone } from "lucide-react";
+import { Avatar } from "../ui/Avatar";
 import { NamedBrandIcon } from "../ui/BrandIcon";
-
-
-function LazyArtwork({ src }: { src: string }) {
-  const image = useRef<HTMLImageElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
-
-  useEffect(() => {
-    const element = image.current;
-    if (!element || shouldLoad) return;
-    const loadWhenNeeded = () => {
-      const rect = element.getBoundingClientRect();
-      if (rect.top < window.innerHeight + 160 || rect.bottom < 0) setShouldLoad(true);
-    };
-    loadWhenNeeded();
-    window.addEventListener("scroll", loadWhenNeeded, { passive: true });
-    window.addEventListener("resize", loadWhenNeeded);
-    return () => {
-      window.removeEventListener("scroll", loadWhenNeeded);
-      window.removeEventListener("resize", loadWhenNeeded);
-    };
-  }, [shouldLoad]);
-
-  return (
-    <img
-      ref={image}
-      src={shouldLoad ? src : undefined}
-      data-src={src}
-      alt=""
-      aria-hidden="true"
-      data-glisse-backdrop=""
-      loading="lazy"
-      decoding="async"
-    />
-  );
-}
 
 function MiniBar({ title }: { title: string }) {
   return (
@@ -60,8 +23,7 @@ const DISCOVERED_ASSISTANTS = [
 function LocalParallelVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--right">
-      <LazyArtwork src={durandPainting} />
-      <div className="lp-feature-art__wash" aria-hidden="true" />
+      <div className="lp-studio-well lp-studio-well--local" aria-hidden="true" data-glisse-backdrop="" />
       <div className="lp-mini-window lp-pair-window">
         <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
         <MiniBar title="电脑上的助手" />
@@ -91,14 +53,31 @@ function LocalParallelVisual() {
 function CloudPhoneVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--left">
-      <LazyArtwork src={bierstadtPainting} />
-      <div className="lp-feature-art__wash lp-feature-art__wash--light" aria-hidden="true" />
+      <div className="lp-studio-well lp-studio-well--cloud" aria-hidden="true" data-glisse-backdrop="" />
       <div className="lp-mini-window lp-cloud-window">
         <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
         <MiniBar title="云端助手" />
         <div className="lp-cloud-window__body">
-          <div className="lp-terminal-line lp-terminal-line--ok">✓ Grok Bot 已连接云端</div>
-          <div className="lp-terminal-line lp-terminal-line--ok">Muse 申请加入 · 等你拍板</div>
+          <div className="lp-cloud-row">
+            <Avatar actor="cloud" name="Grok Bot" size="sm" presence="online" />
+            <div className="lp-cloud-row__txt">
+              <strong className="lp-terminal-line lp-terminal-line--ok">Grok Bot 已连接云端</strong>
+              <span>正在汇报「官网发布核对」来源整理</span>
+            </div>
+            <span className="lp-cloud-pill lp-cloud-pill--online">在线</span>
+          </div>
+          <div className="lp-cloud-row lp-cloud-row--pending">
+            <Avatar actor="cloud" name="Muse" size="sm" presence="pending" />
+            <div className="lp-cloud-row__txt">
+              <strong className="lp-terminal-line">Muse 申请加入 · 等你拍板</strong>
+              <span>通过一次性邀请链接申请进入</span>
+            </div>
+            <span className="lp-cloud-pill">待确认</span>
+          </div>
+          <div className="lp-pair-note">
+            <Smartphone size={12} strokeWidth={2} aria-hidden="true" />
+            手机上点一下批准，路上随时看进展
+          </div>
         </div>
       </div>
     </div>

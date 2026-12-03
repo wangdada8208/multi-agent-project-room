@@ -1,6 +1,7 @@
 import type { SVGProps } from "react";
 
 export type BrandKey =
+  | "parlor"
   | "claude"
   | "codex"
   | "gemini"
@@ -31,6 +32,17 @@ export function brandKeyForName(name: string): BrandKey | null {
 
 function pathsFor(kind: BrandKey) {
   switch (kind) {
+    case "parlor":
+      return (
+        <>
+          <rect x="3" y="3" width="18" height="18" rx="5.5" />
+          <path
+            d="M8.75 16.5V9.25C8.75 8.28 9.53 7.5 10.5 7.5H13.15C14.72 7.5 16 8.78 16 10.35C16 11.92 14.72 13.2 13.15 13.2H10.65"
+            strokeWidth="1.85"
+          />
+          <circle cx="15.1" cy="15.65" r="1.45" fill="var(--brand-mark-dot, currentColor)" stroke="none" />
+        </>
+      );
     case "claude":
       return (
         <>

@@ -140,9 +140,8 @@ describe("LandingPage", () => {
       expect(host.textContent).not.toMatch(FORBIDDEN_VISIBLE_JARGON);
       expect(host.textContent).toContain("这台电脑上有 4 个助手");
       expect(host.textContent).toContain("Grok Bot 已连接云端");
-      const lazyImages = [...host.querySelectorAll<HTMLImageElement>(".lp-feature-art > img")];
-      expect(lazyImages).toHaveLength(2);
-      expect(lazyImages.every((img) => img.getAttribute("loading") === "lazy" && img.getAttribute("decoding") === "async")).toBe(true);
+      expect(host.querySelectorAll(".lp-feature-art img, .lp-hero-stage img")).toHaveLength(0);
+      expect(host.querySelector(".lp-brand__mark svg")).not.toBeNull();
     } finally {
       unmount();
     }
@@ -284,9 +283,9 @@ describe("LandingPage", () => {
 
     const faint = Array.from(css.matchAll(/--lp-faint:\s*(#[0-9a-f]{6})/giu), (match) => match[1]);
     expect(faint.length).toBeGreaterThanOrEqual(2);
-    expect(contrast(faint[0], "#f7f7f4")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(faint[0], "#f7f7f5")).toBeGreaterThanOrEqual(4.5);
     for (const darkFaint of faint.slice(1)) {
-      expect(contrast(darkFaint, "#090a09")).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(darkFaint, "#09090b")).toBeGreaterThanOrEqual(4.5);
     }
   });
 

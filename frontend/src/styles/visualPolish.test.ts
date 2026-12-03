@@ -64,8 +64,10 @@ describe("Wave 14C visual polish contracts", () => {
 describe("Wave 30B focus and calm interaction contracts", () => {
   it("keeps focus rings monochrome and crisp in explicit light, explicit dark, and system dark themes", async () => {
     const tokens = await cssSource("./tokens.css");
-    expect(tokens).toContain("--focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(0, 0, 0, 0.42);");
-    expect(tokens.match(/rgba\(237, 237, 234, 0\.56\)/gu)?.length).toBe(2);
+    expect(tokens).toContain("--focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(17, 17, 19, 0.56);");
+    expect(tokens.match(/rgba\(237, 237, 239, 0\.62\)/gu)?.length).toBeGreaterThanOrEqual(2);
+    expect(tokens).toContain("--focus-field:");
+    expect(tokens).toContain("--selection:");
     expect(tokens).not.toContain("outline-color: highlight");
   });
 

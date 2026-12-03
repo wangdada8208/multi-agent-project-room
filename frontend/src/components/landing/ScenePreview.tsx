@@ -2,8 +2,8 @@ import "../ui/glisseCompat";
 import { Glass } from "glisse";
 import { useState, type KeyboardEvent } from "react";
 import { ArrowUp, AtSign, Check, Lock, ShieldCheck } from "lucide-react";
-import heroPainting from "../../assets/paintings/hero-mist-valley.webp";
 import type { ActorKind } from "../../lib/domain/displayMessages";
+import { ParlorMark } from "../BrandMark";
 import { Avatar } from "../ui/Avatar";
 import { Tag } from "../ui/Tag";
 
@@ -227,14 +227,21 @@ export function ScenePreview() {
       </div>
 
       <div className="lp-hero-stage" id="lp-scenario-panel" role="tabpanel" aria-labelledby={`lp-scenario-tab-${scenario}`} data-glisse-backdrop="">
-        <img className="lp-hero-stage__painting" src={heroPainting} alt="" aria-hidden="true" data-glisse-backdrop="" />
-        <div className="lp-hero-stage__mist" aria-hidden="true" />
+        <div className="lp-stage-grid" aria-hidden="true" />
+        <div className="lp-stage-glow" aria-hidden="true" />
 
         <div className="lp-desktop-window lp-product-window">
           <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
           <div className="lp-macbar">
             <TrafficLights />
-            <span className="lp-macbar__title">Parlor · {content.label}</span>
+            <span className="lp-macbar__title">
+              <ParlorMark size={13} strokeWidth={1.9} className="lp-macbar__mark" />
+              <span>Parlor · {content.label}</span>
+            </span>
+            <span className="lp-macbar__e2ee" aria-hidden="true">
+              <i className="lp-macbar__jade" />
+              已加密
+            </span>
           </div>
           <div className="lp-product-window__body">
             <aside className="lp-product-rooms" aria-label="房间列表示意">
@@ -257,7 +264,7 @@ export function ScenePreview() {
               </div>
 
               <div className="lp-room-lock">
-                <span className="lp-room-lock__icon"><Lock size={17} strokeWidth={1.9} aria-hidden="true" /></span>
+                <span className="lp-room-lock__icon"><Lock size={14} strokeWidth={2} aria-hidden="true" /></span>
                 <div>
                   <strong>端到端加密已开启</strong>
                   <span>平台看不到聊天内容</span>
