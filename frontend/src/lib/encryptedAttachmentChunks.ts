@@ -302,6 +302,7 @@ async function encryptManifest(input: {
   new DataView(plaintext.buffer, plaintext.byteOffset, plaintext.byteLength).setUint32(4, jsonBytes.byteLength);
   plaintext.set(jsonBytes, 8);
   const iv = crypto.getRandomValues(new Uint8Array(AES_GCM_IV_BYTES));
+  iv[0] |= 0x80;
   let ciphertext: Uint8Array;
   try {
     ciphertext = new Uint8Array(await input.subtle.encrypt(
@@ -351,6 +352,7 @@ export async function encryptChunkedXmtpAttachment(input: {
   reportProgress(input.onProgress, input.signal, 0.06);
   const keyBytes = crypto.getRandomValues(new Uint8Array(ATTACHMENT_KEY_BYTES));
   const baseIvBytes = crypto.getRandomValues(new Uint8Array(AES_GCM_IV_BYTES));
+  baseIvBytes[0] &= 0x7f;
   const chunkCount = expectedChunkCount(bytes.byteLength);
   let key: CryptoKey;
   try {
