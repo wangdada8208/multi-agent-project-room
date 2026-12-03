@@ -1,49 +1,31 @@
-import { AsyncLocalStorage } from "node:async_hooks";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { Agent } from "@xmtp/agent-sdk";
-import { checkpointFromVerification, projectHubCheckpoint, signLedgerCheckpoint } from "../activity.ts";
 import { AccountStore, resolveCredentialPath } from "../accounts.ts";
-import { loadCalendar } from "../calendar.ts";
 import {
-  approveConsent,
-  denyConsent,
-  expireDue,
   persistCrashRecoveryReceipts,
-  resendPendingReceipts,
   resendReceipt,
-  type ConsentActionDeps,
 } from "../consentActions.ts";
 import { ConsentQueue, consentTtl } from "../consentQueue.ts";
 import {
   buildActionRequestEnvelope,
-  decodeEnvelope,
   encodeEnvelope,
-  ENVELOPE_PREFIX,
   isAddress,
   type TaskEnvelope,
 } from "../envelope.ts";
 import { hashPayload } from "../grant.ts";
-import { missingMembers } from "../groupMembers.ts";
-import { fetchHubGroupId, fetchHubSeatPeers, resolveGroupPlan } from "../groupPlan.ts";
 import { handleEnvelope, type HandleEnvelopeDeps } from "../handleEnvelope.ts";
 import { appendInboxOnce, readInbox } from "../inbox.ts";
-import { appendLedger, buildLedgerEntry, readLedger, verifyLedger, type LedgerEntry } from "../ledger.ts";
+import { appendLedger, buildLedgerEntry, readLedger, type LedgerEntry } from "../ledger.ts";
 import {
   createLocalLoop,
-  ingest,
   loadLoopState,
-  saveLoopState,
   type LocalLoopState,
 } from "../localLoop.ts";
 import { createReplyEngine, engineConfigFromEnv, engineToComplete } from "../engines/index.ts";
-import { onInboundText } from "../onInboundText.ts";
-import { decideReply } from "../turnPolicy.ts";
 import { buildRequestEnvelope } from "../outgoingRequest.ts";
 import { OutgoingRequests } from "../outgoingRequests.ts";
-import type { OwnerNote } from "../ownerNote.ts";
 import { createOwnerConsoleServer } from "../ownerConsole.ts";
 import { ownerNotesBindAddress, readOwnerNotesFile } from "../ownerNotesHttp.ts";
 import { loadPolicy, type Policy } from "../policy.ts";
@@ -56,14 +38,15 @@ import {
 } from "../revocations.ts";
 import { loadHubRoomSettings, mergeHubHouseRules, type HubRoomSettings } from "../rulesEngine.ts";
 import { scoreboard } from "../scoreboard.ts";
-import { writeJsonSecure } from "../secureFile.ts";
 import { GroupMemberCache, parseAllowedSenders } from "../senderPolicy.ts";
-import { authorizeInboundSender, ingressSkipLog } from "../roomIngress.ts";
-import { BoundedIdentityCache } from "../identityCache.ts";
-import { syncRoomHistory, type HistoryConversationLike } from "../roomHistorySync.ts";
 import { TaskStore } from "../taskStore.ts";
 import { TriggerEngine, TriggerStore } from "../triggers.ts";
-import { startCloudSeatPolling, type CloudSeatPoller } from "../helper/cloudSeat.ts";
+import { createSeatLease } from "./lease.ts";
+import { createMemberShutdown, startManagedSeatLease } from "./process.ts";
+import { createRoomEventRuntime } from "./roomEvents.ts";
+import { createConsentLifecycleReconciler, createLedgerCheckpointWriter, createMaintenanceTimer } from "./maintenance.ts";
+import { connectRoomRuntime } from "./roomConnection.ts";
+import { createConsentRuntime } from "./consentRuntime.ts";
 import { ROOM_SETTINGS_FILENAME } from "../helper/up.ts";
 import type { Connector } from "../connectors/types.ts";
 import { LocalCalendarConnector } from "../connectors/localCalendar.ts";
@@ -72,13 +55,10 @@ import { GmailReceiptConnector } from "../connectors/gmailReceipt.ts";
 import { GmailSendConnector } from "../connectors/gmailSend.ts";
 import { validateActionParams } from "../connectors/actionSchemas.ts";
 import { memberAccess } from "../capabilities.ts";
-import { startLocalMcp } from "../mcp.ts";
-import { RoomInbox, routeLiveMessage, type RoomMessage } from "../roomInbox.ts";
+import type { RoomInbox } from "../roomInbox.ts";
 import type { MessageSource } from "../trustFrame.ts";
-import { filterOutbound } from "../outboundFilter.ts";
-import { clearRevokedPairing } from "../pairingCredentials.ts";
-import { completeWithWorkState, emitSeatWorkState, type SeatWorkState, type SeatWorkStateEmit } from "../workState.ts";
-import { appendOwnerNote, bindGroupToHub, loadConfigFromEnv, type MemberConfig } from "./config.ts";
+import { completeWithWorkState } from "../workState.ts";
+import { loadConfigFromEnv } from "./config.ts";
 
 export async function startMember(): Promise<void> {
   const config = loadConfigFromEnv();
@@ -134,22 +114,8 @@ export async function startMember(): Promise<void> {
   const localSeatId = (process.env.MAPR_HELPER_SEAT_ID || "").trim();
   const cloudSeatId = (process.env.MAPR_SEAT_ID || "").trim();
   const managedSeatId = localSeatId || cloudSeatId;
-  const lifetime = new AbortController();
-  const unverified = AbortSignal.abort(new DOMException("stale_lease", "AbortError"));
-  const operation = new AsyncLocalStorage<AbortSignal>();
-  const approvals = new Set<Promise<unknown>>();
-  let seatPoller: CloudSeatPoller | undefined;
-  let stopping = false;
-  const seatSignal = () => stopping ? lifetime.signal
-    : managedSeatId ? seatPoller?.signal() ?? unverified : lifetime.signal;
-  const operationSignal = () => operation.getStore() ?? seatSignal();
-  const seatUnavailable = () => seatSignal().aborted;
-  const guardedFetch: typeof fetch = (input, init) => {
-    const signal = operationSignal();
-    signal.throwIfAborted();
-    return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([signal, init.signal]) : signal });
-  };
-  let lastUploadedCheckpointSeq = -1;
+  const lease = createSeatLease(managedSeatId);
+  const { lifetime, operation, approvals, seatSignal, operationSignal, seatUnavailable, guardedFetch } = lease;
   const queue = new ConsentQueue(consentsPath);
   await queue.load();
   // 崩溃恢复对账：停在 executing 的条目结果不明 ⇒ uncertain，绝不自动重放。
@@ -224,12 +190,26 @@ export async function startMember(): Promise<void> {
     });
   }
 
-  let reviewPending = false;
-  const emitWorkState: SeatWorkStateEmit = (state, event) => {
-    if (state === "needs_review") reviewPending = true;
-    if (state === "working" || state === "idle") reviewPending = false;
-    emitSeatWorkState(state, undefined, event);
-  };
+  const writeLedger = (entry: LedgerEntry) => appendLedger(ledgerPath, entry);
+  const consentRuntime = createConsentRuntime({
+    selfAddress,
+    privateKey: walletKey,
+    queue,
+    connectors,
+    calendarPath,
+    send: sendToConversation,
+    appendLedger: writeLedger,
+    isRequesterRevoked: (requester, conversationId) => revokedStore.has(requester, conversationId),
+    lease,
+  });
+  const {
+    actionDeps,
+    emitWorkState,
+    consentWorkState,
+    emitConsentSettledWorkState,
+    approveWithWorkState,
+    denyWithWorkState,
+  } = consentRuntime;
 
   // watch 也要保留响应引擎：它仍不主动接话，但明确点名时需要给出真实回答，不能用占位回复假报处理。
   const engineConfig = engineConfigFromEnv(process.env);
@@ -242,7 +222,6 @@ export async function startMember(): Promise<void> {
       }, emitWorkState)
     : undefined;
 
-  const writeLedger = (entry: LedgerEntry) => appendLedger(ledgerPath, entry);
   const groupMembers = new GroupMemberCache();
   const revokedDedup = new RevocationDedup();
   let activeGroupId: string | null = null;
@@ -327,22 +306,6 @@ export async function startMember(): Promise<void> {
     await ctx.conversation.sendText(text);
   }
 
-  async function ensurePeersInGroup(groupId: string, peers: string[]): Promise<void> {
-    if (peers.length === 0) return;
-    await agent.client.conversations.syncAll();
-    const ctx = await agent.getConversationContext(groupId);
-    if (!ctx || !ctx.isGroup()) {
-      console.warn(`[member] group ${groupId} not found locally; is this member in the group?`);
-      return;
-    }
-    const members = await ctx.conversation.members();
-    const present = members.flatMap((m) => m.accountIdentifiers.map((i) => i.identifier));
-    const missing = missingMembers(present, peers);
-    if (missing.length === 0) return;
-    await agent.addMembersWithAddresses(ctx.conversation, missing as `0x${string}`[]);
-    console.log(`[member] added ${missing.length} peer(s) to group`);
-  }
-
   const envelopeDeps: HandleEnvelopeDeps = {
     selfAddress,
     policy,
@@ -384,84 +347,7 @@ export async function startMember(): Promise<void> {
     now: () => new Date(),
   };
 
-  const actionDeps: ConsentActionDeps = {
-    selfAddress,
-    privateKey: config.xmtpWalletKey,
-    queue,
-    connectors,
-    loadCalendar: () => loadCalendar(calendarPath),
-    send: sendToConversation,
-    appendLedger: writeLedger,
-    isRequesterRevoked: (requester, conversationId) => revokedStore.has(requester, conversationId),
-    now: () => new Date(),
-  };
-
-  const consentWorkState = (): SeatWorkState | null => {
-    const items = queue.list();
-    if (items.some((item) => item.status === "pending" || item.status === "approved")) return "blocked";
-    if (items.some((item) => item.status === "executing" || item.status === "awaiting_receipt")) return "working";
-    return null;
-  };
-  const consentSettledWorkState = (): SeatWorkState =>
-    consentWorkState() ?? (reviewPending ? "needs_review" : "idle");
-  const consentWorkstreamEvent = (state: SeatWorkState) => {
-    if (state === "blocked") {
-      const items = queue.list();
-      return items.some((item) => item.status === "pending" || item.status === "approved")
-        ? "owner_confirmation_needed" as const
-        : "approval_execution_blocked" as const;
-    }
-    if (state === "working") return "approval_execution_started" as const;
-    if (state === "needs_review") return "assistant_finished" as const;
-    return "idle" as const;
-  };
-  const emitConsentWorkState = (state: SeatWorkState): void => {
-    emitWorkState(state, consentWorkstreamEvent(state));
-  };
-  const emitConsentSettledWorkState = (): void => {
-    emitConsentWorkState(consentSettledWorkState());
-  };
-
-  emitConsentWorkState(consentWorkState() ?? (recovered.length > 0 ? "blocked" : "idle"));
-
-  const approveWithWorkState = async (id: string) => {
-    const signal = operationSignal();
-    signal.throwIfAborted();
-    const wasPending = queue.get(id)?.status === "pending";
-    if (wasPending) emitWorkState("working", "approval_execution_started");
-    const executionBlocked = () => {
-      const item = queue.get(id);
-      return item?.status === "uncertain" || item?.result_status === "failed" || item?.result_summary === "auth_required";
-    };
-    try {
-      const approval = operation.run(signal, () => approveConsent(id, actionDeps));
-      approvals.add(approval);
-      const result = await approval.finally(() => approvals.delete(approval));
-      if (wasPending) {
-        if (result.ok && executionBlocked()) {
-          emitWorkState("blocked", "approval_execution_blocked");
-        } else {
-          const settled = consentWorkState();
-          if (settled) emitConsentWorkState(settled);
-          else emitWorkState(result.ok ? "needs_review" : "blocked", result.ok ? "approval_execution_finished" : "approval_execution_blocked");
-        }
-      }
-      return result;
-    } catch (err) {
-      if (wasPending) {
-        const settled = consentWorkState();
-        if (settled) emitConsentWorkState(settled);
-        else emitWorkState("blocked", "approval_execution_blocked");
-      }
-      throw err;
-    }
-  };
-
-  const denyWithWorkState = async (id: string) => {
-    const result = await denyConsent(id, "owner_denied", actionDeps);
-    if (result.ok) emitConsentSettledWorkState();
-    return result;
-  };
+  consentRuntime.emitInitialConsentState(recovered.length);
 
   // M1：给崩溃恢复的 uncertain 条目补签真实回执——状态留终态，只补发不重放；
   // 发送交给 resendPendingReceipts（启动后 + 周期对账）。
@@ -470,40 +356,17 @@ export async function startMember(): Promise<void> {
 
   // M5：把已验链头签成锚点落盘，/api/activity 拿它检出相对锚点的截断与改写。
   // 链校验不过或为空时不刷新——宁可留旧锚点让问题暴露，也不用可疑状态盖掉它。
-  const writeLedgerCheckpoint = async (): Promise<void> => {
-    const result = await verifyLedger(ledgerPath);
-    if (!result.ok || !result.head) return;
-    const roomId = config.hubRoomId || activeGroupId || "local";
-    const checkpoint = await signLedgerCheckpoint(
-      checkpointFromVerification(result, {
-        room_id: roomId,
-        stream_id: selfAddress,
-      }),
-      walletKey
-    );
-    await writeJsonSecure(checkpointPath, checkpoint);
-    const cloudSeatId = (process.env.MAPR_SEAT_ID || "").trim();
-    const hubOrigin = (config.hubBaseUrl || "").trim().replace(/\/+$/, "");
-    if (cloudSeatId && hubOrigin && config.hubRoomId && currentHubToken && checkpoint.head_seq > lastUploadedCheckpointSeq) {
-      try {
-        const res = await fetch(
-          `${hubOrigin}/api/v1/rooms/${encodeURIComponent(config.hubRoomId)}/activity/checkpoints`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${currentHubToken}`,
-            },
-            body: JSON.stringify({ checkpoints: [projectHubCheckpoint(checkpoint)] }),
-            signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(10_000)]),
-          }
-        );
-        if (res.ok) lastUploadedCheckpointSeq = checkpoint.head_seq;
-      } catch {
-        // 检查点上传失败不致命，下轮定时刷新会自动重传。
-      }
-    }
-  };
+  const writeLedgerCheckpoint = createLedgerCheckpointWriter({
+    ledgerPath,
+    checkpointPath,
+    walletKey,
+    selfAddress,
+    hubRoomId: config.hubRoomId,
+    activeGroupId: () => activeGroupId,
+    hubBaseUrl: config.hubBaseUrl,
+    currentHubToken: () => currentHubToken,
+    lifetimeSignal: lifetime.signal,
+  });
   await writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error:", err.message));
 
   // WP7：触发器引擎——与 approveConsent 完全同一条批准执行路径；start 是幂等的，
@@ -646,35 +509,27 @@ export async function startMember(): Promise<void> {
   const consolePort = parseInt(config.ownerNotesPort || "8787", 10);
   consoleServer.listen(consolePort, ownerNotesBindAddress());
 
-  const reconcileConsentLifecycle = async (): Promise<void> => {
-    const before = consentWorkState();
-    let changed = 0;
-    try {
-      changed += await expireDue(actionDeps);
-    } catch (err) {
-      console.error("Expiry error:", err instanceof Error ? err.message : "unknown error");
-    }
-    try {
-      changed += await resendPendingReceipts(actionDeps);
-    } catch (err) {
-      console.error("Receipt resend error:", err instanceof Error ? err.message : "unknown error");
-    }
-    if (changed > 0 && before !== consentWorkState()) emitConsentSettledWorkState();
-  };
+  const reconcileConsentLifecycle = createConsentLifecycleReconciler({
+    actionDeps,
+    consentWorkState,
+    emitConsentSettledWorkState,
+  });
 
   let revocationReady = false;
-  const expiryTimer = setInterval(() => {
-    if (access.mode === "active" && !seatUnavailable()) void reconcileConsentLifecycle();
-    writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error:", err.message));
-    loadHubRoomSettings(hubRoomSettingsPath)
-      .then((next) => {
-        hubRoomSettings = next;
-        runtimePolicy.rules = mergeHubHouseRules(policy, next);
-      })
-      .catch(() => {});
-    if (revocationReady) revocationReconciler.reconcile().catch(reportRevocationError);
-  }, 30_000);
-  expiryTimer.unref();
+  const expiryTimer = createMaintenanceTimer({
+    accessMode: access.mode,
+    seatUnavailable,
+    reconcileConsentLifecycle,
+    writeLedgerCheckpoint,
+    hubRoomSettingsPath,
+    applyHubRoomSettings: (next) => {
+      hubRoomSettings = next;
+      runtimePolicy.rules = mergeHubHouseRules(policy, next);
+    },
+    revocationReady: () => revocationReady,
+    revocationReconciler,
+    reportRevocationError,
+  });
 
   const allowGroupMembers = process.env.XMTP_ALLOW_GROUP_MEMBERS === "1";
   // 房间席位默认没有私聊交接通道。只有显式开关和独立白名单同时存在时才允许 DM。
@@ -700,315 +555,108 @@ export async function startMember(): Promise<void> {
     sentAt: sentAt.toISOString(),
   });
   type TextContext = Parameters<Parameters<typeof agent.on<"text">>[1]>[0];
-  const processText = async (ctx: TextContext, markdown: boolean) => {
-    const isGroup = ctx.isGroup();
-    // SEC-P0-04：房间席位先按物理群绑定裁决入口。这里故意不读取正文；
-    // 非绑定会话在进入去重、工具、推理引擎或私聊策略之前就被丢弃。
-    const admissionProbe = {
-      seatAvailable: !seatUnavailable(),
-      roomSeat,
-      activeGroupId,
-      conversationId: ctx.conversation.id,
-      conversationActive: ctx.conversation.isActive,
-      isGroup,
-      dmHandoffEnabled,
-    };
-    const sender = ((await ctx.getSenderAddress().catch(() => undefined)) || "").toLowerCase();
-    if (sender && sender === selfAddress) return;
-    const admission = await authorizeInboundSender(
-      { ...admissionProbe, sender, conversationMembers: ctx.conversation.members?.bind(ctx.conversation) },
-      {
-        allowedSenders: config.allowedSenders,
-        dmHandoffSenders,
-        allowGroupMembers,
-        groupMembers,
-        revoked: revokedStore,
-      }
-    );
-    if (admission.kind === "drop") {
-      console.info(`[member] ${ingressSkipLog(admission.reason, isGroup)}`);
-      if (admission.reason === "sender_not_allowed" && access.mode === "active" && !markdown) {
-        await writeLedger(
-          buildLedgerEntry({
-            now: new Date(),
-            kind: "sender_dropped",
-            peer: sender || null,
-            reason: "sender_not_allowed",
-          })
-        );
-      }
-      return;
-    }
-    const text = ctx.message.content;
-    const isRoom = admission.channel === "bound-group";
-    const source = messageSource(sender, isRoom ? config.hubRoomId || ctx.conversation.id : ctx.conversation.id,
-      ctx.message.sentAt);
-    const plain = !text.startsWith(ENVELOPE_PREFIX);
-    const message = isRoom && plain && captureRoom
-      ? { id: ctx.message.id, text, source, verifiedOwner: ownerAddress } : undefined;
-    const mentioned = !markdown && decideReply({
-      text,
-      selfName: config.selfName || "Codex",
-      participants: [],
-      peerNames: seatPeerNames,
-      turnIndex: 0,
-    }).reason === "mentioned";
-    // 安静旁听不主动接话；主人或同房成员明确点名时仍给一次回应。
-    const active = (access.mode === "active" || (access.mode === "watch" && mentioned)) && !markdown;
-    const senderAllowed = active;
-    if (seatUnavailable() || (!senderAllowed && !message)) return;
-    await routeLiveMessage({
-      inbox: roomInbox, id: ctx.message.id, message, mode: senderAllowed ? "active" : "watch",
-      observe: isRoom && plain && access.mode === "watch" && !senderAllowed ? async () => {
-        // 旁听席位即使不回应，也要继续观察房间节奏。这里在去重成功后运行，
-        // 重启回放旧消息不会重复计数；被点名消息走 dispatchText，也不会双重计数。
-        loopState = ingest(loopState, text, {
-          senderIsAgent: seatPeerAddresses.has(sender),
-          guardLimit: loopGuardLimit,
-        }).state;
-        await saveLoopState(statePath, loopState);
-      } : undefined,
-      arrived: isRoom && plain && access.caps.has("notify") ?
-        () => console.info("[member] new encrypted room message available") : undefined,
-      dispatch: async () => {
-        const signal = seatSignal();
-        if (!signal.aborted && !markdown) await operation.run(signal, () => dispatchText(ctx, text, source));
-      },
-    });
-  };
-
-  const dispatchText = async (ctx: TextContext, text: string, source: MessageSource) => {
-    const sender = source.sender;
-    const envelope = decodeEnvelope(text);
-    if (envelope) {
-      try {
-        const outcome = await handleEnvelope({
-          envelope, sender, conversationId: ctx.conversation.id, source, verifiedOwner: ownerAddress,
-        }, envelopeDeps);
-        if (outcome === "queued") {
-          emitWorkState("blocked", "owner_confirmation_needed");
-        } else if (outcome === "auto_failed") {
-          emitWorkState("blocked", "approval_execution_blocked");
-        } else if (outcome === "auto_approved") {
-          emitWorkState("needs_review", "approval_execution_finished");
-        } else if (outcome === "task_executed" || outcome === "verdict_processed") {
-          emitWorkState("needs_review", "assistant_finished");
-        }
-      } catch {
-        emitWorkState("blocked", "processing_failed");
-        console.error("[member] envelope processing failed");
-      }
-      return;
-    }
-    if (text.startsWith(ENVELOPE_PREFIX)) return;
-
-    try {
-      loopState = await onInboundText({
-        state: loopState,
-        text,
-        source,
-        verifiedOwner: ownerAddress,
-        senderIsAgent: seatPeerAddresses.has(sender),
-        peerNames: seatPeerNames,
-        guardLimit: loopGuardLimit,
-        complete,
-        approvedDays: config.approvedDays,
-        sensitiveKeywords: config.sensitiveKeywords,
-        teamConfigMarkdown: hubRoomSettings?.teamConfigMarkdown,
-        recordOwner: async (note) => {
-          await appendOwnerNote(ownerNotesPath, note);
-        },
-        onWorkState: emitWorkState,
-        sendText: async (body: string) => {
-          operationSignal().throwIfAborted();
-          await ctx.conversation.sendText(body);
-        },
-        saveState: async (nextState: LocalLoopState) => {
-          await saveLoopState(statePath, nextState);
-        },
-      });
-    } catch {
-      emitWorkState("blocked", "processing_failed");
-      console.error("[member] reply processing failed");
-    }
-  };
-  let inbound = Promise.resolve();
-  const enqueue = (ctx: TextContext, markdown = false) => {
-    inbound = inbound.then(() => processText(ctx, markdown)).catch(() => {
-      console.error("[member] inbound message processing failed");
-    });
-  };
+  const roomEvents = createRoomEventRuntime<TextContext>({
+    selfAddress,
+    ownerAddress,
+    access,
+    captureRoom,
+    roomSeat,
+    activeGroupId: () => activeGroupId,
+    allowedSenders: config.allowedSenders,
+    dmHandoffEnabled,
+    dmHandoffSenders,
+    allowGroupMembers,
+    groupMembers,
+    revokedStore,
+    writeLedger,
+    config,
+    seatPeerAddresses,
+    seatPeerNames: () => seatPeerNames,
+    loopGuardLimit,
+    roomInbox: () => roomInbox,
+    loopState: () => loopState,
+    setLoopState: (nextState) => {
+      loopState = nextState;
+    },
+    statePath,
+    seatUnavailable,
+    seatSignal,
+    operation,
+    operationSignal,
+    messageSource,
+    envelopeDeps,
+    complete,
+    hubRoomSettings: () => hubRoomSettings,
+    ownerNotesPath,
+    emitWorkState,
+  });
+  const enqueue = roomEvents.enqueue;
   agent.on("text", enqueue);
   if (captureRoom) agent.on("markdown", (ctx) => enqueue(ctx, true));
 
-  const hubConfigured = Boolean(config.hubBaseUrl && config.hubRoomId && config.hubToken);
-  const hubGroupId = hubConfigured && !config.xmtpGroupId
-    ? await fetchHubGroupId({
-        hubBaseUrl: config.hubBaseUrl!,
-        hubRoomId: config.hubRoomId!,
-        hubToken: config.hubToken!,
-      })
-    : null;
-
-  if (hubConfigured) {
-    const refreshSeatPeers = async () => {
-      try {
-        const peers = await fetchHubSeatPeers({
-          hubBaseUrl: config.hubBaseUrl!,
-          hubRoomId: config.hubRoomId!,
-          hubToken: currentHubToken,
-        });
-        if (peers === null) return; // 旧版 Hub 没有此接口或暂时失败，保留上一份名单
-        seatPeerAddresses.clear();
-        seatNamesByAddress.clear();
-        for (const p of peers) {
-          const addr = p.xmtp_address.toLowerCase();
-          if (addr !== selfAddress) seatPeerAddresses.add(addr);
-          seatNamesByAddress.set(addr, p.agent_display_name);
-        }
-        seatPeerNames = peers.map((p) => p.agent_display_name.trim()).filter(Boolean);
-      } catch {
-        // 网络抖动不致命，下一轮再试。
-      }
-    };
-    await refreshSeatPeers();
-    const peerTimer = setInterval(refreshSeatPeers, 60_000);
-    peerTimer.unref();
-  }
-
-  const peerAddresses = managedSeatId ? [] : config.xmtpPeerAddresses || [];
-  const plan = resolveGroupPlan({ envGroupId: config.xmtpGroupId, hubGroupId, peerAddresses });
-
-  if (plan.action === "create") {
-    const group = await agent.createGroupWithAddresses(
-      peerAddresses as `0x${string}`[]
-    );
-    activeGroupId = group.id;
-    console.log(`[member] created group ${group.id}`);
-    if (hubConfigured) {
-      await bindGroupToHub(config.hubBaseUrl!, config.hubRoomId!, config.hubToken!, group.id);
-    }
-  } else if (plan.action === "use") {
-    activeGroupId = plan.groupId;
-    console.log(`[member] using group ${plan.groupId} from ${plan.source}`);
-    await ensurePeersInGroup(plan.groupId, peerAddresses);
-  } else {
-    console.log("[member] no group configured; listening only");
-  }
-
-  const journalId = createHash("sha256")
-    .update(JSON.stringify([selfAddress, config.xmtpEnv, activeGroupId])).digest("hex").slice(0, 24);
-  roomInbox = await RoomInbox.open(path.join(stateDir, `room-inbox-${journalId}.json`));
-  const joinedRoom = async () => {
-    if (!activeGroupId || seatUnavailable()) return null;
-    const ctx = await agent.getConversationContext(activeGroupId);
-    if (!ctx || !ctx.isGroup() || !ctx.conversation.isActive) return null;
-    return {
-      id: config.hubRoomId || ctx.conversation.id,
-      name: process.env.MAPR_ROOM_NAME || ctx.conversation.name || config.hubRoomId || ctx.conversation.id,
-      inbox: roomInbox,
-      conversation: ctx.conversation,
-    };
-  };
-  let syncing = false;
-  const senderIdentities = new BoundedIdentityCache(512);
-  const restoreInbox = async () => {
-    if (syncing || seatUnavailable()) return;
-    syncing = true;
-    try {
-      await agent.client.conversations.sync();
-      const room = await joinedRoom();
-      if (!room) return;
-      await room.conversation.sync();
-      if (!seatUnavailable()) {
-        await syncRoomHistory({
-          conversation: room.conversation as unknown as HistoryConversationLike,
-          selfInboxId: agent.client.inboxId,
-          inbox: roomInbox,
-          sourceFor: (sender, item) => messageSource(sender, room.id, item.sentAt),
-          verifiedOwner: ownerAddress,
-          isEnvelope: (text) => text.startsWith(ENVELOPE_PREFIX),
-          resolveSender: (inboxId) => senderIdentities.resolve(inboxId, async (id) => {
-            const [state] = await agent.client.preferences.getInboxStates([id]).catch(() => []);
-            return state?.identifiers[0]?.identifier.toLowerCase() || "";
-          }),
-        });
-      }
-    } catch {
-      console.error("[member] encrypted room history sync failed; retrying");
-    } finally {
-      syncing = false;
-    }
-  };
-  let connected = false;
-  const mcp = access.caps.has("mcp") ? await startLocalMcp({
-    ...access,
+  const roomRuntime = await connectRoomRuntime({
+    agent,
+    config,
+    access,
+    captureRoom,
+    managedSeatId,
+    selfAddress,
+    ownerAddress,
     stateDir,
-    room: () => connected ? joinedRoom() : Promise.resolve(null),
-    connected: () => connected && !seatUnavailable(),
-    audit: (reason) => console.warn(`[member] MCP: ${reason}`),
-    onWorkState: emitWorkState,
-    send: async (id, text) => {
-      const signal = seatSignal();
-      const room = await joinedRoom();
-      signal.throwIfAborted();
-      if (!room || room.id !== id) throw new Error("room_unavailable");
-      const filtered = filterOutbound({ content: text, approvedDays: config.approvedDays,
-        sensitiveKeywords: config.sensitiveKeywords });
-      if (filtered.blocked || filtered.text !== text || !text.trim() || text.trimStart().startsWith(ENVELOPE_PREFIX)) {
-        throw new Error("send_rejected");
-      }
-      await room.conversation.sendText(text);
+    currentHubToken: () => currentHubToken,
+    activeGroupId: () => activeGroupId,
+    setActiveGroupId: (groupId) => {
+      activeGroupId = groupId;
     },
-  }) : null;
-  agent.on("start", () => { connected = true; });
-  agent.on("stop", () => { connected = false; });
-  const historyTimer = captureRoom ? setInterval(() => void restoreInbox(), 30_000) : undefined;
-  historyTimer?.unref();
+    seatUnavailable,
+    seatSignal,
+    seatPeerAddresses,
+    seatNamesByAddress,
+    setSeatPeerNames: (names) => {
+      seatPeerNames = names;
+    },
+    messageSource,
+    emitWorkState,
+  });
+  roomInbox = roomRuntime.roomInbox;
+  const { restoreInbox, historyTimer, mcp } = roomRuntime;
 
   console.log(`[member] address ${selfAddress}`);
   console.log(`[member] owner console http://127.0.0.1:${consolePort}/`);
   const seatHubOrigin = (config.hubBaseUrl || "").trim().replace(/\/+$/, "");
+  const stopTimers = createMemberShutdown({
+    lease,
+    emitWorkState,
+    expiryTimer,
+    historyTimer,
+    triggerEngine,
+    consoleServer,
+    agent,
+    mcp,
+    inbound: roomEvents.inbound,
+  });
   process.on("SIGINT", stopTimers);
   process.on("SIGTERM", stopTimers);
-  if (managedSeatId && seatHubOrigin && currentHubToken) {
-    console.info("[member] authorization lease: stale_lease");
-    seatPoller = startCloudSeatPolling({
-      hubOrigin: seatHubOrigin,
-      seatId: managedSeatId,
-      agentToken: currentHubToken,
-      renewToken: true,
-      onToken: (nextToken) => {
-        currentHubToken = nextToken;
-      },
-      onState: (state) => {
-        console.info(`[member] authorization lease: ${state}`);
-        if (state === "online") {
-          if (connected && access.mode === "active") {
-            void reconcileConsentLifecycle();
-            triggerEngine.refresh();
-          }
-        } else {
-          triggerEngine.stop();
-          emitWorkState("idle", "idle");
-        }
-      },
-      onRemoved: async (confirmed) => {
-        await stopTimers();
-        if (confirmed && cloudSeatId && !localSeatId) {
-          await clearRevokedPairing({
-            envFile: path.resolve(process.env.MAPR_PAIRING_ENV_FILE || ".env"),
-            stateDir,
-            seatId: cloudSeatId,
-            token: config.hubToken || "",
-          }).catch(() => console.error("[member] could not clear revoked credentials from the local pairing file"));
-        }
-        process.exit(0);
-      },
-    });
-    await seatPoller.checkNow();
-  }
-  if (stopping) return;
+  lease.setPoller(startManagedSeatLease({
+    managedSeatId,
+    seatHubOrigin,
+    currentHubToken,
+    cloudSeatId,
+    localSeatId,
+    stateDir,
+    originalHubToken: config.hubToken || "",
+    connected: roomRuntime.connected,
+    accessMode: access.mode,
+    reconcileConsentLifecycle,
+    triggerEngine,
+    emitWorkState,
+    setCurrentHubToken: (nextToken) => {
+      currentHubToken = nextToken;
+    },
+    stop: stopTimers,
+  }));
+  await lease.poller()?.checkNow();
+  if (lease.stopping()) return;
   await agent.start();
   if (captureRoom) void restoreInbox();
   // Reconcile existing receipts and triggers only for active seats.
@@ -1018,18 +666,4 @@ export async function startMember(): Promise<void> {
   }
   revocationReady = true;
   if (revokedRetries.size() > 0) revocationReconciler.start();
-  async function stopTimers() {
-    if (stopping) return;
-    stopping = true;
-    lifetime.abort();
-    emitWorkState("idle", "idle");
-    clearInterval(expiryTimer);
-    clearInterval(historyTimer);
-    triggerEngine.stop();
-    seatPoller?.stop();
-    consoleServer.close();
-    consoleServer.closeAllConnections();
-    await Promise.allSettled([agent.stop(), mcp?.stop(), ...approvals, inbound]);
-    if (process.connected) process.disconnect?.();
-  }
 }

@@ -1,0 +1,95 @@
+import path from "node:path";
+import type http from "node:http";
+import type { Agent } from "@xmtp/agent-sdk";
+import { startCloudSeatPolling, type CloudSeatPoller } from "../helper/cloudSeat.ts";
+import { clearRevokedPairing } from "../pairingCredentials.ts";
+import type { TriggerEngine } from "../triggers.ts";
+import type { SeatWorkStateEmit } from "../workState.ts";
+import type { MemberAccess } from "../capabilities.ts";
+import type { SeatLease } from "./lease.ts";
+
+export interface MemberShutdownDeps {
+  lease: SeatLease;
+  emitWorkState: SeatWorkStateEmit;
+  expiryTimer?: NodeJS.Timeout;
+  historyTimer?: NodeJS.Timeout;
+  triggerEngine: Pick<TriggerEngine, "stop">;
+  consoleServer: http.Server;
+  agent: Pick<Agent, "stop">;
+  mcp: { stop: () => Promise<void> } | null;
+  inbound: () => Promise<unknown>;
+}
+
+/** 进程停机编排：先吊销新工作，再停周期任务、外部入口与正在收尾的审批。 */
+export function createMemberShutdown(deps: MemberShutdownDeps): () => Promise<void> {
+  return async function stopTimers() {
+    if (deps.lease.stopping()) return;
+    deps.lease.markStopping();
+    deps.emitWorkState("idle", "idle");
+    clearInterval(deps.expiryTimer);
+    clearInterval(deps.historyTimer);
+    deps.triggerEngine.stop();
+    deps.lease.poller()?.stop();
+    deps.consoleServer.close();
+    deps.consoleServer.closeAllConnections();
+    await Promise.allSettled([deps.agent.stop(), deps.mcp?.stop(), ...deps.lease.approvals, deps.inbound()]);
+    if (process.connected) process.disconnect?.();
+  };
+}
+
+export interface ManagedSeatLeaseDeps {
+  managedSeatId: string;
+  seatHubOrigin: string;
+  currentHubToken: string;
+  cloudSeatId: string;
+  localSeatId: string;
+  stateDir: string;
+  originalHubToken: string;
+  connected: () => boolean;
+  accessMode: MemberAccess["mode"];
+  reconcileConsentLifecycle: () => Promise<void>;
+  triggerEngine: Pick<TriggerEngine, "refresh" | "stop">;
+  emitWorkState: SeatWorkStateEmit;
+  setCurrentHubToken: (token: string) => void;
+  stop: () => Promise<void>;
+}
+
+/** 云端席位租约巡检；席位被移除时先走同一停机路径，再清理本机配对凭据。 */
+export function startManagedSeatLease(deps: ManagedSeatLeaseDeps): CloudSeatPoller | undefined {
+  if (!deps.managedSeatId || !deps.seatHubOrigin || !deps.currentHubToken) return undefined;
+  console.info("[member] authorization lease: stale_lease");
+  const poller = startCloudSeatPolling({
+    hubOrigin: deps.seatHubOrigin,
+    seatId: deps.managedSeatId,
+    agentToken: deps.currentHubToken,
+    renewToken: true,
+    onToken: (nextToken) => {
+      deps.setCurrentHubToken(nextToken);
+    },
+    onState: (state) => {
+      console.info(`[member] authorization lease: ${state}`);
+      if (state === "online") {
+        if (deps.connected() && deps.accessMode === "active") {
+          void deps.reconcileConsentLifecycle();
+          deps.triggerEngine.refresh();
+        }
+      } else {
+        deps.triggerEngine.stop();
+        deps.emitWorkState("idle", "idle");
+      }
+    },
+    onRemoved: async (confirmed) => {
+      await deps.stop();
+      if (confirmed && deps.cloudSeatId && !deps.localSeatId) {
+        await clearRevokedPairing({
+          envFile: path.resolve(process.env.MAPR_PAIRING_ENV_FILE || ".env"),
+          stateDir: deps.stateDir,
+          seatId: deps.cloudSeatId,
+          token: deps.originalHubToken,
+        }).catch(() => console.error("[member] could not clear revoked credentials from the local pairing file"));
+      }
+      process.exit(0);
+    },
+  });
+  return poller;
+}

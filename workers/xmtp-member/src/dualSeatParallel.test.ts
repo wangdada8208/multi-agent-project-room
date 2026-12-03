@@ -100,6 +100,17 @@ async function seatFirstAnswer(input: {
   return { seat: input.seat, roomId: input.roomId, reply, reason: decision.reason };
 }
 
+
+async function waitForMarkers(dir: string, suffix: string, count: number, timeoutMs = 2_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const files = (await readdir(dir)).filter((file) => file.endsWith(suffix));
+    if (files.length >= count) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error(`timed out waiting for ${count} ${suffix} marker(s)`);
+}
+
 async function markerJson(dir: string, suffix: string): Promise<any[]> {
   const files = (await readdir(dir)).filter((file) => file.endsWith(suffix)).sort();
   return Promise.all(files.map(async (file) => JSON.parse(await readFile(path.join(dir, file), "utf8"))));
@@ -178,7 +189,8 @@ test("席位租约中止：SeatA 子进程被取消时 SeatB 的真实子进程�
     markerDir,
     delayMs: 180,
   });
-  setTimeout(() => leaseA.abort(), 60);
+  await waitForMarkers(markerDir, ".start.json", 2);
+  leaseA.abort();
   const [settledA, settledB] = await Promise.allSettled([answerA, answerB]);
 
   assert.equal(settledA.status, "rejected");
