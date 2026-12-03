@@ -724,7 +724,9 @@ return true
         raise RuntimeError("15-second XMTP bounded-recovery constants or plain-Chinese retry copy are missing")
     if "const deadline = createXmtpDeadline()" not in timeout_source or "rememberXmtpClientDeadline(result, deadline)" not in timeout_source or "withXmtpDeadline(client.conversations.createGroup" not in timeout_source:
         raise RuntimeError("XMTP connection and first-sync work no longer share the bounded deadline")
-    if "const deadline = createXmtpDeadline();" not in restart_source or "rememberXmtpClientDeadline(client, deadline)" not in restart_source or "armConnectionDeadline(deadline)" not in restart_source:
+    if "if (existing && !fresh) return existing" not in timeout_source or "const deadline = createXmtpDeadline()" not in timeout_source:
+        raise RuntimeError("connectionBudget no longer creates a fresh bounded deadline when requested")
+    if "connectionBudget(identity, userId, true)" not in restart_source or "rememberXmtpClientDeadline(client, deadline)" not in restart_source or "armConnectionDeadline(deadline)" not in restart_source:
         raise RuntimeError("restartListener no longer creates and arms a fresh 15-second budget")
     if 'stateRef.current.kind !== "connecting"' not in timeout_source or "closeXmtpClientOnce(client)" not in timeout_source:
         raise RuntimeError("the unified connection deadman or close-once cleanup is missing")
