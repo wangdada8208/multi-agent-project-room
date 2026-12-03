@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { roomTemplateKey } from "../../lib/roomTemplate";
 import { roomAttentionRank } from "../../lib/domain/attentionQueue";
-import { useApprovalCenter } from "../../hooks/useApprovalCenter";
+import { useApprovalCenter, useApprovalDecisionQueue } from "../../hooks/useApprovalCenter";
 import { useWorkspaceAttention } from "../../hooks/useWorkspaceAttention";
 import { setThemePreference, useThemePreference, type ThemePreference } from "../../lib/theme";
 import { useGlobalShortcuts } from "../../hooks/useGlobalShortcuts";
 import { useAuthStore } from "../../stores/authStore";
 import { useWorkspaceUiStore } from "../../stores/workspaceUiStore";
-import { CommandPalette } from "../CommandPalette";
+import { CommandPalette } from "./CommandPalette";
 import { HOME_STATUS_LABELS, homeRoomStatusFrom, type HomePlainStatusKind } from "../home/plainStatus";
 import { ShortcutHelpModal } from "../ShortcutHelpModal";
 import { CreateRoomDrawer } from "../rooms/CreateRoomDrawer";
@@ -49,6 +49,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
     metadataOnly: location.pathname !== "/approvals",
   });
   const workspaceAttention = useWorkspaceAttention();
+  const approvalDecisionQueue = useApprovalDecisionQueue();
   const pendingRoomIds = new Set(pendingGroups.map((group) => group.room.id));
   if (roomId && pending !== undefined) {
     pendingRoomIds.delete(roomId);
@@ -251,6 +252,11 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
           setPaletteOpen(false);
           setShortcutsOpen(true);
         }}
+        approvalDecisionEntries={approvalDecisionQueue.entries}
+        approvalDecisionErrors={approvalDecisionQueue.errors}
+        approvalUndoWindowMs={approvalDecisionQueue.undoWindowMs}
+        onScheduleApprovalDecisions={approvalDecisionQueue.scheduleMany}
+        onUndoApprovalDecisionBatch={approvalDecisionQueue.undo}
       />
       <ShortcutHelpModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} />

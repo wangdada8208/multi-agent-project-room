@@ -5,10 +5,28 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { BrowserRouter, MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { HomePendingRedemption, HomeRoomSummary, HomeSummaryResponse, HomeSummaryRoom } from "../lib/api";
-import type { SeatView } from "../hubContracts.generated";
-import type { Room } from "../types/chat";
+import type { HomePendingRedemption, HomeRoomSummary, HomeSummaryResponse, HomeSummaryRoom } from "../../lib/api";
+import type { SeatView } from "../../hubContracts.generated";
+import type { ApprovalCenterItem, ApprovalDecisionEntry } from "../../hooks/useApprovalCenter";
+import type { ApprovalDecisionAction } from "../../lib/domain/pendingRequests";
+import type { Room } from "../../types/chat";
 import { CommandPalette } from "./CommandPalette";
+
+const routerProbe = vi.hoisted(() => ({ navigateCalls: 0 }));
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+  return {
+    ...actual,
+    useNavigate: () => {
+      const useActualNavigate = actual.useNavigate as unknown as () => (...args: unknown[]) => void;
+      const navigate = useActualNavigate();
+      return (...args: unknown[]) => {
+        routerProbe.navigateCalls += 1;
+        return navigate(...args);
+      };
+    },
+  };
+});
 
 const fallbackRooms: Room[] = [
   { id: "legacy-room", name: "旧入口房间", description: "只在没有缓存时兜底", created_at: "2026-11-28T00:00:00Z" },
@@ -118,6 +136,10 @@ describe("CommandPalette", () => {
   let onCreateRoom: ReturnType<typeof vi.fn<() => void>>;
   let onShowShortcuts: ReturnType<typeof vi.fn<() => void>>;
   let onClose: ReturnType<typeof vi.fn<() => void>>;
+  let onScheduleApprovalDecisions: ReturnType<typeof vi.fn<(items: readonly ApprovalCenterItem[], action: ApprovalDecisionAction) => string | null>>;
+  let onUndoApprovalDecisionBatch: ReturnType<typeof vi.fn<(batchId: string) => void>>;
+  let approvalDecisionEntries: Record<string, ApprovalDecisionEntry>;
+  let approvalDecisionErrors: Record<string, string>;
 
   beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -129,6 +151,11 @@ describe("CommandPalette", () => {
     onCreateRoom = vi.fn<() => void>();
     onShowShortcuts = vi.fn<() => void>();
     onClose = vi.fn<() => void>();
+    onScheduleApprovalDecisions = vi.fn<(items: readonly ApprovalCenterItem[], action: ApprovalDecisionAction) => string | null>(() => null);
+    onUndoApprovalDecisionBatch = vi.fn<(batchId: string) => void>();
+    approvalDecisionEntries = {};
+    approvalDecisionErrors = {};
+    routerProbe.navigateCalls = 0;
     host = document.createElement("div");
     document.body.appendChild(host);
     root = createRoot(host);
@@ -154,7 +181,12 @@ describe("CommandPalette", () => {
         <Router initialEntries={[initialPath]}>
           {before}
           <CommandPalette open={open} rooms={fallbackRooms} onClose={onClose}
-            onCreateRoom={onCreateRoom} onShowShortcuts={onShowShortcuts} />
+            onCreateRoom={onCreateRoom} onShowShortcuts={onShowShortcuts}
+            approvalDecisionEntries={approvalDecisionEntries}
+            approvalDecisionErrors={approvalDecisionErrors}
+            approvalUndoWindowMs={5000}
+            onScheduleApprovalDecisions={onScheduleApprovalDecisions}
+            onUndoApprovalDecisionBatch={onUndoApprovalDecisionBatch} />
           <LocationProbe />
         </Router>
       </QueryClientProvider>,
@@ -183,6 +215,30 @@ describe("CommandPalette", () => {
 
   function roomOptions(): HTMLElement[] {
     return [...host.querySelectorAll<HTMLElement>(".command-palette__item--room")];
+  }
+
+  function attentionOptions(): HTMLElement[] {
+    return [...host.querySelectorAll<HTMLElement>(".command-palette__item--attention")];
+  }
+
+  function activeOption(): HTMLElement {
+    const option = host.querySelector<HTMLElement>('[role="option"][aria-selected="true"]');
+    if (!option) throw new Error("missing active option");
+    return option;
+  }
+
+  async function armSelectionMode() {
+    await press("ArrowDown");
+    await press("ArrowUp");
+  }
+
+  async function selectFirstAttention() {
+    await press("ArrowDown");
+    for (let step = 0; step < 40; step += 1) {
+      if (activeOption().className.includes("command-palette__item--attention")) return;
+      await press("ArrowDown");
+    }
+    throw new Error("no attention option found");
   }
 
   it("puts urgent rooms first, renders all four plain statuses, and follows cache updates without moving a keyboard selection", async () => {
@@ -511,13 +567,187 @@ describe("CommandPalette", () => {
     opener.remove();
   });
 
+  it("processes five pending items inline without navigating and advances to the next item", async () => {
+    let batchCounter = 0;
+    onScheduleApprovalDecisions.mockImplementation(() => `batch-${++batchCounter}`);
+    const approvals = Array.from({ length: 4 }, (_, index) => redemption(`join-${index + 1}`, {
+      created_at: `2026-11-30T11:0${index}:00Z`,
+      redeemer_display_name: `申请人${index + 1}`,
+    }));
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": {
+        name: "发布冲刺",
+        pending_redemption_count: approvals.length,
+        pending_redemptions: approvals,
+        seats: [seat("seat-1", "room-1", "Muse")],
+        workStates: [{ seatId: "seat-1", workState: "blocked", updatedAt: "2026-11-30T11:20:00Z" }],
+      },
+    }));
+    renderPalette();
+
+    expect(activeOption().textContent).not.toContain("申请人1");
+    await selectFirstAttention();
+    expect(activeOption().textContent).toContain("Muse卡住了");
+    expect(host.querySelector(".command-palette__footer")?.textContent).toContain("稍后");
+
+    for (const keyName of ["s", "a", "r", "a", "r"]) {
+      const navigationsBefore = routerProbe.navigateCalls;
+      await press(keyName);
+      expect(routerProbe.navigateCalls).toBe(navigationsBefore);
+      expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/home");
+      expect(onClose).not.toHaveBeenCalled();
+    }
+
+    expect(onScheduleApprovalDecisions.mock.calls.map(([items]) => items.map((item) => item.id))).toEqual([
+      ["join-1"],
+      ["join-2"],
+      ["join-3"],
+      ["join-4"],
+    ]);
+    expect(host.textContent).not.toContain("Muse卡住了");
+    expect(host.querySelector(".command-palette__result")?.textContent).toContain("可撤销");
+    expect(routerProbe.navigateCalls).toBe(0);
+  });
+
+  it("uses initial letters as search text until arrow keys enter selection mode", async () => {
+    onScheduleApprovalDecisions.mockImplementation(() => "batch-search");
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": {
+        name: "发布冲刺",
+        pending_redemption_count: 1,
+        pending_redemptions: [redemption("join-1")],
+      },
+    }));
+    renderPalette();
+
+    await press("a");
+    expect(onScheduleApprovalDecisions).not.toHaveBeenCalled();
+    await selectFirstAttention();
+    await press("a");
+    expect(onScheduleApprovalDecisions).toHaveBeenCalledTimes(1);
+  });
+
+  it("multi-selects attention rows and sends one exact batch", async () => {
+    onScheduleApprovalDecisions.mockImplementation(() => "batch-multi");
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": {
+        name: "发布冲刺",
+        pending_redemption_count: 3,
+        pending_redemptions: [
+          redemption("join-1", { created_at: "2026-11-30T11:00:00Z", redeemer_display_name: "申请人1" }),
+          redemption("join-2", { created_at: "2026-11-30T11:01:00Z", redeemer_display_name: "申请人2" }),
+          redemption("join-3", { created_at: "2026-11-30T11:02:00Z", redeemer_display_name: "申请人3" }),
+        ],
+      },
+    }));
+    renderPalette();
+    await selectFirstAttention();
+
+    await press("*");
+    expect(activeOption().getAttribute("aria-label")).toContain("已选中");
+    await press("ArrowDown");
+    await press("*");
+    expect(host.querySelector(".command-palette__footer")?.textContent).toContain("同意 2 条");
+    await press("r");
+
+    expect(onScheduleApprovalDecisions).toHaveBeenCalledTimes(1);
+    const [items, action] = onScheduleApprovalDecisions.mock.calls[0];
+    expect(items.map((item) => item.id)).toEqual(["join-1", "join-2"]);
+    expect(action).toBe("reject");
+    expect(host.textContent).toContain("申请人3");
+    expect(routerProbe.navigateCalls).toBe(0);
+  });
+
+  it("shows exact success and failure counts for a partially failed batch", async () => {
+    onScheduleApprovalDecisions.mockImplementation(() => "batch-partial");
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": {
+        name: "发布冲刺",
+        pending_redemption_count: 2,
+        pending_redemptions: [
+          redemption("join-1", { created_at: "2026-11-30T11:00:00Z" }),
+          redemption("join-2", { created_at: "2026-11-30T11:01:00Z" }),
+        ],
+      },
+    }));
+    renderPalette();
+    await selectFirstAttention();
+    await press("*");
+    await press("ArrowDown");
+    await press("*");
+    await press("a");
+
+    const [items] = onScheduleApprovalDecisions.mock.calls[0];
+    approvalDecisionEntries = {
+      [items[0].id]: { item: items[0], action: "approve", batchId: "batch-partial", status: "succeeded" },
+    };
+    approvalDecisionErrors = { [items[1].id]: "网络异常" };
+    renderPalette();
+
+    const result = host.querySelector(".command-palette__result");
+    expect(result?.textContent).toContain("已处理 1");
+    expect(result?.textContent).toContain("失败 1");
+    expect(result?.textContent).toContain("可撤销 0");
+    expect(result?.textContent).not.toContain("已处理 2");
+  });
+
+  it("sends the visible undo action back to the existing approval queue", async () => {
+    onScheduleApprovalDecisions.mockImplementation(() => "batch-undo");
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": {
+        name: "发布冲刺",
+        pending_redemption_count: 1,
+        pending_redemptions: [redemption("join-1")],
+      },
+    }));
+    renderPalette();
+    await selectFirstAttention();
+    await press("a");
+
+    const [items] = onScheduleApprovalDecisions.mock.calls[0];
+    approvalDecisionEntries = {
+      [items[0].id]: { item: items[0], action: "approve", batchId: "batch-undo", status: "undo" },
+    };
+    renderPalette();
+    const undo = host.querySelector<HTMLButtonElement>(".command-palette__undo");
+    expect(undo?.textContent).toContain("撤销可撤销的 1 条");
+    await act(async () => undo?.click());
+
+    expect(onUndoApprovalDecisionBatch).toHaveBeenCalledExactlyOnceWith("batch-undo");
+  });
+
+  it("never executes letters or Enter during IME composition", async () => {
+    onScheduleApprovalDecisions.mockImplementation(() => "batch-ime");
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": {
+        name: "发布冲刺",
+        pending_redemption_count: 1,
+        pending_redemptions: [redemption("join-1")],
+      },
+    }));
+    renderPalette();
+    await selectFirstAttention();
+
+    await act(async () => {
+      input().dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true, cancelable: true, isComposing: true }));
+      input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, isComposing: true }));
+      await Promise.resolve();
+    });
+    expect(onScheduleApprovalDecisions).not.toHaveBeenCalled();
+    expect(routerProbe.navigateCalls).toBe(0);
+    await press("a");
+    expect(onScheduleApprovalDecisions).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps keyboard selection, empty state, create-room, navigation, and shortcut help behavior", async () => {
     renderPalette();
     const selected = () => [...host.querySelectorAll('[role="option"]')]
       .find((option) => option.getAttribute("aria-selected") === "true");
     expect(document.activeElement).toBe(input());
     expect(host.textContent).toContain("新建加密房间");
-    expect(host.textContent).toContain("↑↓ 选择 · Enter 打开 · Esc 关闭");
+    expect(host.textContent).toContain("选择");
+    expect(host.textContent).toContain("打开");
+    expect(host.textContent).toContain("关闭");
 
     await press("ArrowDown");
     expect(selected()).toBeDefined();

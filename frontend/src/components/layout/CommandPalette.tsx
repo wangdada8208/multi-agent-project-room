@@ -2,6 +2,7 @@ import {
   Activity,
   AlertTriangle,
   Bot,
+  Check,
   ClipboardCheck,
   FilePlus2,
   Folder,
@@ -11,6 +12,7 @@ import {
   Monitor,
   Moon,
   RefreshCw,
+  RotateCcw,
   ScrollText,
   Search,
   Sun,
@@ -21,15 +23,36 @@ import { Modal } from "glisse";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { getHomeSummary, roomsFromHomeSummary, type HomeSummaryResponse } from "../lib/api";
-import { buildWorkspaceAttention, type AttentionItemVm, type WorkspaceAttention } from "../lib/domain/attentionQueue";
-import { setThemePreference, useThemePreference, type ThemePreference } from "../lib/theme";
-import { HOME_SUMMARY_QUERY_KEY } from "../hooks/useWorkspaceAttention";
-import type { RoomCommandEventDetail } from "../hooks/room/useRoomWorkspace";
-import type { Room } from "../types/chat";
-import { HOME_STATUS_LABELS, homePlainStatusRank, homeRoomStatusFrom, type HomePlainStatusKind } from "./home/plainStatus";
+import { getHomeSummary, roomsFromHomeSummary, type HomeSummaryResponse } from "../../lib/api";
+import {
+  buildWorkspaceAttention,
+  parseAttentionSnoozeRecords,
+  pruneAttentionSnoozes,
+  serializeAttentionSnoozeRecords,
+  splitAttentionItems,
+  type AttentionItemVm,
+  type AttentionSnoozeMap,
+  type WorkspaceAttention,
+} from "../../lib/domain/attentionQueue";
+import {
+  approvalCenterItemForAttention,
+  commandPaletteFooterModel,
+  COMMAND_PALETTE_LATER_STORAGE_KEY,
+  COMMAND_PALETTE_LATER_UNDO_MS,
+  createCommandPaletteLaterRecord,
+  summarizeCommandPaletteBatches,
+  undoableCommandPaletteBatchIds,
+  type CommandPaletteBatch,
+} from "../../lib/domain/commandPaletteActions";
+import type { ApprovalDecisionAction } from "../../lib/domain/pendingRequests";
+import { setThemePreference, useThemePreference, type ThemePreference } from "../../lib/theme";
+import { HOME_SUMMARY_QUERY_KEY } from "../../hooks/useWorkspaceAttention";
+import type { ApprovalCenterItem, ApprovalDecisionEntry } from "../../hooks/useApprovalCenter";
+import type { RoomCommandEventDetail } from "../../hooks/room/useRoomWorkspace";
+import type { Room } from "../../types/chat";
+import { HOME_STATUS_LABELS, homePlainStatusRank, homeRoomStatusFrom, type HomePlainStatusKind } from "../home/plainStatus";
 import "./CommandPalette.css";
-import "./ui/glisseCompat";
+import "../ui/glisseCompat";
 
 type PaletteCommandId =
   | "create-room"
@@ -370,6 +393,31 @@ function scheduleWorkingAssistantFocus(targetAssistant: WorkingAssistantTarget):
   window.setTimeout(tryFocus, 60);
 }
 
+function readCommandPaletteLaterRecords(): AttentionSnoozeMap {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.sessionStorage.getItem(COMMAND_PALETTE_LATER_STORAGE_KEY);
+    if (!raw) return {};
+    return parseAttentionSnoozeRecords(JSON.parse(raw), Date.now());
+  } catch {
+    return {};
+  }
+}
+
+function writeCommandPaletteLaterRecords(records: AttentionSnoozeMap): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(COMMAND_PALETTE_LATER_STORAGE_KEY, serializeAttentionSnoozeRecords(records));
+  } catch {
+  }
+}
+
+function removeLaterRecords(records: AttentionSnoozeMap, itemIds: readonly string[]): AttentionSnoozeMap {
+  const next = { ...records };
+  for (const itemId of itemIds) delete next[itemId];
+  return next;
+}
+
 function rescanOnAgentsPage() {
   const deadline = performance.now() + 3000;
   const tryRescan = () => {
@@ -411,12 +459,28 @@ function EntryIcon({ entry }: { entry: PaletteEntry }) {
   return <Keyboard size={16} strokeWidth={1.8} />;
 }
 
-export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShortcuts }: {
+export function CommandPalette({
+  open,
+  rooms,
+  onClose,
+  onCreateRoom,
+  onShowShortcuts,
+  approvalDecisionEntries,
+  approvalDecisionErrors,
+  approvalUndoWindowMs,
+  onScheduleApprovalDecisions,
+  onUndoApprovalDecisionBatch,
+}: {
   open: boolean;
   rooms: readonly Room[];
   onClose: () => void;
   onCreateRoom: () => void;
   onShowShortcuts: () => void;
+  approvalDecisionEntries: Readonly<Record<string, ApprovalDecisionEntry>>;
+  approvalDecisionErrors: Readonly<Record<string, string>>;
+  approvalUndoWindowMs: number;
+  onScheduleApprovalDecisions: (items: readonly ApprovalCenterItem[], action: ApprovalDecisionAction) => string | null;
+  onUndoApprovalDecisionBatch: (batchId: string) => void;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -426,6 +490,12 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [hotkeysArmed, setHotkeysArmed] = useState(false);
+  const [selectedAttentionIds, setSelectedAttentionIds] = useState<readonly string[]>([]);
+  const [paletteLaterRecords, setPaletteLaterRecords] = useState<AttentionSnoozeMap>(() => readCommandPaletteLaterRecords());
+  const [batches, setBatches] = useState<readonly CommandPaletteBatch[]>([]);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const laterBatchCounterRef = useRef(0);
   const normalizedQuery = normalizeFuzzyText(query);
   const { data: summary } = useQuery({
     queryKey: HOME_SUMMARY_QUERY_KEY,
@@ -441,6 +511,10 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
   const cachedRooms = useMemo(() => cachedSummary ? roomsFromHomeSummary(cachedSummary) : [], [cachedSummary]);
   const paletteRooms = cachedSummary ? cachedRooms : rooms;
   const workspaceAttention = useMemo(() => cachedSummary ? buildWorkspaceAttention(cachedSummary) : null, [cachedSummary]);
+  const visibleAttentionItems = useMemo(() => {
+    if (!workspaceAttention) return [];
+    return splitAttentionItems(workspaceAttention.items, paletteLaterRecords, nowMs).activeItems;
+  }, [workspaceAttention, paletteLaterRecords, nowMs]);
   const workingAssistants = useMemo(() => cachedSummary ? workingAssistantTargets(cachedSummary) : [], [cachedSummary]);
   const pendingApprovalCount = useMemo(
     () => workspaceAttention?.items.filter((item) => item.kind === "approval").length ?? 0,
@@ -459,12 +533,12 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
   const currentRoom = currentRoomId ? paletteRooms.find((room) => room.id === currentRoomId) ?? null : null;
 
   const allEntries = useMemo<PaletteEntry[]>(() => [
-      ...(workspaceAttention?.items.map(attentionEntry) ?? []),
+      ...visibleAttentionItems.map(attentionEntry),
       ...(currentRoom ? roomActionEntries(currentRoom) : []),
       ...commandEntries,
       ...roomEntries(paletteRooms, workspaceAttention?.byRoomId),
       ...THEME_ENTRIES,
-  ], [commandEntries, currentRoom, paletteRooms, workspaceAttention]);
+  ], [commandEntries, currentRoom, paletteRooms, visibleAttentionItems, workspaceAttention]);
 
   const entries = useMemo(() => {
     const rank = normalizedQuery ? entryKindRank : defaultRank;
@@ -502,15 +576,167 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
     if (!open) return;
     setQuery("");
     setActiveKey(null);
+    setHotkeysArmed(false);
+    setSelectedAttentionIds([]);
+    setNowMs(Date.now());
+    setPaletteLaterRecords((current) => pruneAttentionSnoozes(current, Date.now()));
     const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
     return () => window.cancelAnimationFrame(frame);
   }, [open]);
+
+  useEffect(() => {
+    writeCommandPaletteLaterRecords(paletteLaterRecords);
+  }, [paletteLaterRecords]);
+
+  useEffect(() => {
+    const nextRestoreAt = Math.min(...Object.values(paletteLaterRecords).map((record) => record.restoreAtMs));
+    if (!Number.isFinite(nextRestoreAt)) return;
+    const timer = window.setTimeout(() => {
+      setNowMs(Date.now());
+      setPaletteLaterRecords((current) => pruneAttentionSnoozes(current, Date.now()));
+    }, Math.max(0, nextRestoreAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [paletteLaterRecords]);
+
+  useEffect(() => {
+    const nextUndoAt = Math.min(...batches.flatMap((batch) => batch.undoableUntilMs === null ? [] : [batch.undoableUntilMs]));
+    if (!Number.isFinite(nextUndoAt)) return;
+    const timer = window.setTimeout(() => setNowMs(Date.now()), Math.max(0, nextUndoAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [batches]);
+
+  useEffect(() => {
+    const visibleIds = new Set(visibleAttentionItems.map((item) => item.id));
+    setSelectedAttentionIds((current) => current.filter((itemId) => visibleIds.has(itemId)));
+  }, [visibleAttentionItems]);
 
   useEffect(() => {
     if (!open) return;
     const item = listRef.current?.querySelector<HTMLElement>(`[data-command-index="${active}"]`);
     item?.scrollIntoView?.({ block: "nearest" });
   }, [active, entries, open]);
+
+  const activeEntry = entries[active] ?? null;
+  const activeAttentionItem = activeEntry?.kind === "attention" ? activeEntry.item : null;
+  const selectedAttentionItems = useMemo(() => {
+    const byId = new Map(visibleAttentionItems.map((item) => [item.id, item] as const));
+    return selectedAttentionIds
+      .map((itemId) => byId.get(itemId))
+      .filter((item): item is AttentionItemVm => Boolean(item));
+  }, [selectedAttentionIds, visibleAttentionItems]);
+  const selectedApprovalCount = selectedAttentionItems.filter((item) => (
+    item.kind === "approval" && !approvalDecisionEntries[item.redemptionId]
+  )).length;
+  const selectedLaterCount = selectedAttentionItems.filter((item) => item.kind !== "approval").length;
+
+  function approvalIsBusy(item: Extract<AttentionItemVm, { kind: "approval" }>): boolean {
+    return Boolean(approvalDecisionEntries[item.redemptionId]);
+  }
+
+  function attentionIsBusy(item: AttentionItemVm): boolean {
+    return item.kind === "approval" && approvalIsBusy(item);
+  }
+
+  function approvalTargetFor(item: Extract<AttentionItemVm, { kind: "approval" }>): ApprovalCenterItem | null {
+    if (!cachedSummary) return null;
+    return approvalCenterItemForAttention(
+      item,
+      cachedSummary.room_summaries[item.roomId]?.pending_redemptions ?? [],
+    );
+  }
+
+  function triageCandidateItems(): AttentionItemVm[] {
+    if (selectedAttentionItems.length > 0) return selectedAttentionItems;
+    return activeAttentionItem ? [activeAttentionItem] : [];
+  }
+
+  function approvalTargetPairs(items: readonly AttentionItemVm[]): { attention: Extract<AttentionItemVm, { kind: "approval" }>; target: ApprovalCenterItem }[] {
+    return items.flatMap((item) => {
+      if (item.kind !== "approval" || approvalIsBusy(item)) return [];
+      const target = approvalTargetFor(item);
+      return target ? [{ attention: item, target }] : [];
+    });
+  }
+
+  function moveToNextAttention(fromKey: string, processedItemIds: readonly string[]): void {
+    const processed = new Set(processedItemIds);
+    const attentionEntries = entries.filter((entry): entry is Extract<PaletteEntry, { kind: "attention" }> => entry.kind === "attention");
+    const currentIndex = attentionEntries.findIndex((entry) => entry.key === fromKey);
+    const ordered = currentIndex >= 0
+      ? [...attentionEntries.slice(currentIndex + 1), ...attentionEntries.slice(0, currentIndex)]
+      : attentionEntries;
+    const next = ordered.find((entry) => entry.key !== fromKey && !processed.has(entry.item.id) && !attentionIsBusy(entry.item));
+    if (next) setActiveKey(next.key);
+  }
+
+  function executeApprovalDecision(action: ApprovalDecisionAction): void {
+    const pairs = approvalTargetPairs(triageCandidateItems());
+    if (pairs.length === 0) return;
+    const batchId = onScheduleApprovalDecisions(pairs.map(({ target }) => target), action);
+    if (!batchId) return;
+    const undoableUntilMs = Date.now() + approvalUndoWindowMs;
+    setBatches((current) => [
+      ...current,
+      {
+        id: batchId,
+        action,
+        itemIds: pairs.map(({ target }) => target.id),
+        undoableUntilMs,
+      },
+    ]);
+    const processedAttentionIds = pairs.map(({ attention }) => attention.id);
+    setSelectedAttentionIds((current) => current.filter((itemId) => !processedAttentionIds.includes(itemId)));
+    if (activeEntry) moveToNextAttention(activeEntry.key, processedAttentionIds);
+  }
+
+  function executeLater(): void {
+    const items = triageCandidateItems().filter((item) => item.kind !== "approval" && !attentionIsBusy(item));
+    if (items.length === 0) return;
+    const startedAtMs = Date.now();
+    setPaletteLaterRecords((current) => {
+      const next = { ...current };
+      for (const item of items) {
+        const record = createCommandPaletteLaterRecord(item, startedAtMs);
+        if (record) next[item.id] = record;
+      }
+      return next;
+    });
+    laterBatchCounterRef.current += 1;
+    const batchId = `palette-later-${startedAtMs}-${laterBatchCounterRef.current}`;
+    setBatches((current) => [
+      ...current,
+      {
+        id: batchId,
+        action: "later",
+        itemIds: items.map((item) => item.id),
+        undoableUntilMs: startedAtMs + COMMAND_PALETTE_LATER_UNDO_MS,
+      },
+    ]);
+    const processedAttentionIds = items.map((item) => item.id);
+    setSelectedAttentionIds((current) => current.filter((itemId) => !processedAttentionIds.includes(itemId)));
+    if (activeEntry) moveToNextAttention(activeEntry.key, processedAttentionIds);
+  }
+
+  function toggleAttentionSelection(item: AttentionItemVm): void {
+    if (attentionIsBusy(item)) return;
+    setSelectedAttentionIds((current) => (
+      current.includes(item.id)
+        ? current.filter((itemId) => itemId !== item.id)
+        : [...current, item.id]
+    ));
+  }
+
+  function attentionRowState(item: AttentionItemVm): { label: string; tone: "intent" | "selected" | "undo" | "working" | "done" | "failed" } {
+    if (item.kind === "approval") {
+      const entry = approvalDecisionEntries[item.redemptionId];
+      if (entry?.status === "undo") return { label: "已选好 · 可撤销", tone: "undo" };
+      if (entry?.status === "submitting") return { label: "正在提交", tone: "working" };
+      if (entry?.status === "succeeded") return { label: "已处理", tone: "done" };
+      if (approvalDecisionErrors[item.redemptionId]) return { label: "未成功 · 可重试", tone: "failed" };
+    }
+    if (selectedAttentionIds.includes(item.id)) return { label: "已选中", tone: "selected" };
+    return { label: item.primaryLabel, tone: "intent" };
+  }
 
   function executeCommand(entry: Extract<PaletteEntry, { kind: "command" }>) {
     switch (entry.id) {
@@ -593,21 +819,75 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
     }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
+      setHotkeysArmed(true);
       if (entries.length > 0) {
         const direction = event.key === "ArrowDown" ? 1 : -1;
         setActiveKey(entries[(active + direction + entries.length) % entries.length].key);
       }
-    } else if (event.key === "Enter" && entries[active]) {
+      return;
+    }
+    if (event.key === "Enter" && entries[active]) {
       event.preventDefault();
       execute(entries[active]);
-    } else if (event.key === "Escape") {
+      return;
+    }
+    if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
       onClose();
+      return;
+    }
+    if (event.key === "*" && activeAttentionItem) {
+      event.preventDefault();
+      toggleAttentionSelection(activeAttentionItem);
+      return;
+    }
+    const key = event.key.toLowerCase();
+    const canUseTriageHotkeys = hotkeysArmed && (selectedAttentionItems.length > 0 || activeAttentionItem !== null);
+    if (!canUseTriageHotkeys) return;
+    if (key === "a" || key === "r") {
+      event.preventDefault();
+      executeApprovalDecision(key === "a" ? "approve" : "reject");
+    } else if (key === "s") {
+      event.preventDefault();
+      executeLater();
     }
   }
 
+  const batchCounts = summarizeCommandPaletteBatches(
+    batches,
+    approvalDecisionEntries,
+    approvalDecisionErrors,
+    nowMs,
+  );
+  const undoableBatchIds = undoableCommandPaletteBatchIds(batches, approvalDecisionEntries, nowMs);
+  const hasBatchFeedback = batchCounts.processed + batchCounts.failed + batchCounts.undoable + batchCounts.inProgress > 0;
+  const footerModel = commandPaletteFooterModel({
+    subject: activeAttentionItem
+      ? activeAttentionItem.kind === "approval" ? { kind: "approval" } : { kind: "attention" }
+      : { kind: "navigation" },
+    selectedCount: selectedAttentionItems.length,
+    selectedApprovalCount,
+    selectedLaterCount,
+    quickKeysAvailable: hotkeysArmed && !(activeAttentionItem && attentionIsBusy(activeAttentionItem) && selectedAttentionItems.length === 0),
+  });
   const activeOptionId = entries[active] ? `command-palette-option-${active}` : undefined;
+
+  function undoPaletteBatch(batch: CommandPaletteBatch): void {
+    if (batch.action === "later") {
+      setPaletteLaterRecords((current) => removeLaterRecords(current, batch.itemIds));
+    } else {
+      onUndoApprovalDecisionBatch(batch.id);
+    }
+    setBatches((current) => current.filter((candidate) => candidate.id !== batch.id));
+  }
+
+  function undoAllUndoableBatches(): void {
+    const undoable = new Set(undoableBatchIds);
+    for (const batch of batches) {
+      if (undoable.has(batch.id)) undoPaletteBatch(batch);
+    }
+  }
 
   return (
     <Modal
@@ -626,8 +906,10 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
             ref={inputRef}
             value={query}
             onChange={(event) => {
-              setQuery(event.target.value);
+              const nextQuery = event.target.value;
+              setQuery(nextQuery);
               setActiveKey(null);
+              setHotkeysArmed(false);
             }}
             onKeyDown={handleInputKeyDown}
             placeholder="搜索房间、事项或操作"
@@ -643,7 +925,11 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
           <button type="button" aria-label="关闭命令面板" onClick={onClose}><X size={15} strokeWidth={1.9} /></button>
         </div>
         <div className="command-palette__list" id="command-palette-list" ref={listRef} role="listbox" aria-label="可用命令">
-          {entries.map((entry, index) => (
+          {entries.map((entry, index) => {
+            const attentionState = entry.kind === "attention" ? attentionRowState(entry.item) : null;
+            const batchSelected = entry.kind === "attention" && selectedAttentionIds.includes(entry.item.id);
+            const stateLabel = attentionState && attentionState.tone !== "intent" ? attentionState.label : null;
+            return (
             <button
               type="button"
               role="option"
@@ -652,24 +938,57 @@ export function CommandPalette({ open, rooms, onClose, onCreateRoom, onShowShort
               tabIndex={-1}
               aria-selected={index === active}
               aria-label={entry.kind === "attention"
-                ? `${entry.item.primaryLabel}，${entry.label}，${entry.hint}`
+                ? `${batchSelected ? "已选中，" : ""}${stateLabel ? `${stateLabel}，` : ""}${entry.item.primaryLabel}，${entry.label}，${entry.hint}`
                 : `${entry.label}，${entry.hint}${entry.kind === "room" ? `，${HOME_STATUS_LABELS[entry.status]}` : ""}`}
-              className={`command-palette__item command-palette__item--${entry.kind}${entry.kind === "attention" ? ` command-palette__item--${entry.item.kind}` : ""}${index === active ? " command-palette__item--active" : ""}`}
+              className={`command-palette__item command-palette__item--${entry.kind}${entry.kind === "attention" ? ` command-palette__item--${entry.item.kind}` : ""}${index === active ? " command-palette__item--active" : ""}${batchSelected ? " command-palette__item--selected" : ""}${attentionState ? ` command-palette__item--state-${attentionState.tone}` : ""}`}
               key={entry.key}
               onClick={() => execute(entry)}
             >
+              {entry.kind === "attention" && (
+                <span className={`command-palette__select${batchSelected ? " command-palette__select--selected" : ""}`} aria-hidden="true">
+                  {batchSelected && <Check size={13} strokeWidth={2.2} />}
+                </span>
+              )}
               <span className="command-palette__icon" aria-hidden="true"><EntryIcon entry={entry} /></span>
               <span className="command-palette__copy"><strong>{entry.label}</strong><small>{entry.hint}</small></span>
               {entry.kind === "room" ? (
                 <span className={`command-palette__status command-palette__status--${entry.status}`}>
                   {HOME_STATUS_LABELS[entry.status]}
                 </span>
-              ) : entry.kind === "attention" ? <span className="command-palette__intent">{entry.item.primaryLabel}</span> : null}
+              ) : entry.kind === "attention" && attentionState ? (
+                <span className={`command-palette__intent command-palette__intent--${attentionState.tone}`}>{attentionState.label}</span>
+              ) : null}
             </button>
-          ))}
+            );
+          })}
           {entries.length === 0 && <p className="command-palette__empty">没有找到匹配操作</p>}
         </div>
-        <footer className="command-palette__footer">↑↓ 选择 · Enter 打开 · Esc 关闭</footer>
+        {hasBatchFeedback && (
+          <div className="command-palette__result" role="status" aria-live="polite">
+            <span className="command-palette__result-title">批量结果</span>
+            <span className="command-palette__result-count command-palette__result-count--done">已处理 <strong>{batchCounts.processed}</strong></span>
+            <span className={`command-palette__result-count${batchCounts.failed > 0 ? " command-palette__result-count--failed" : ""}`}>失败 <strong>{batchCounts.failed}</strong></span>
+            <span className="command-palette__result-count">可撤销 <strong>{batchCounts.undoable}</strong></span>
+            {batchCounts.inProgress > 0 && <span className="command-palette__result-count">处理中 <strong>{batchCounts.inProgress}</strong></span>}
+            {batchCounts.undoable > 0 && (
+              <button type="button" className="command-palette__undo" onClick={undoAllUndoableBatches}>
+                <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
+                撤销可撤销的 {batchCounts.undoable} 条
+              </button>
+            )}
+          </div>
+        )}
+        <footer className="command-palette__footer">
+          <div className="command-palette__hints" aria-label="当前可用快捷键">
+            {footerModel.hints.map((hint) => (
+              <span className="command-palette__hint" key={`${hint.key}-${hint.label}`}>
+                <kbd>{hint.key}</kbd>
+                <span>{hint.label}</span>
+              </span>
+            ))}
+          </div>
+          {footerModel.consequence && <p className="command-palette__consequence">{footerModel.consequence}</p>}
+        </footer>
       </Modal.Body>
     </Modal>
   );

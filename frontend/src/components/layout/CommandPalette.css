@@ -140,9 +140,118 @@
 .command-palette__status--working::before { background: var(--info); width: 8px; height: 3px; }
 .command-palette__status--idle::before { background: none; border: 1px solid var(--text-3); }
 .command-palette__intent { border-color: transparent; background: transparent; color: var(--text-3); }
+
+.command-palette__select {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--s-4);
+  height: var(--s-4);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-xs);
+  background: var(--bg-surface);
+  color: var(--accent-fg);
+}
+.command-palette__select--selected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.command-palette__item--selected {
+  background: var(--selection);
+}
+.command-palette__item--selected.command-palette__item--active,
+.command-palette__item--selected:hover {
+  background: var(--lg-selection);
+}
+.command-palette__intent--selected { border-color: var(--accent); background: var(--selection); color: var(--accent); }
+.command-palette__intent--undo { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn); }
+.command-palette__intent--working { border-color: var(--info-border); background: var(--info-bg); color: var(--info); }
+.command-palette__intent--done { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+.command-palette__intent--failed { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger); }
+.command-palette__result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: none;
+  gap: var(--s-2) var(--s-3);
+  min-height: 48px;
+  padding: var(--s-2) var(--s-4);
+  border-top: 1px solid var(--lg-separator);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+.command-palette__result-title {
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
+}
+.command-palette__result-count strong {
+  color: inherit;
+  font-weight: var(--fw-semibold);
+}
+.command-palette__result-count--done { color: var(--ok); }
+.command-palette__result-count--failed { color: var(--danger); }
+.command-palette__undo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font-size: var(--fs-caption);
+  cursor: pointer;
+}
+.command-palette__undo:hover {
+  background: var(--lg-hover);
+}
 .shortcut-help kbd { padding: 2px 6px; border: 1px solid var(--border-2); border-radius: var(--r-sm); background: var(--bg-subtle); color: var(--text-2); font: var(--fs-caption)/var(--lh-caption) var(--font-mono); }
 .command-palette__empty { padding: var(--s-6); color: var(--text-2); text-align: center; }
-.command-palette__footer { display: flex; flex: none; align-items: center; justify-content: center; min-height: var(--s-8); padding-inline: var(--s-4); border-top: 1px solid var(--lg-separator); color: var(--text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); white-space: nowrap; }
+.command-palette__footer {
+  display: grid;
+  flex: none;
+  gap: var(--s-1);
+  min-height: 40px;
+  padding: var(--s-2) var(--s-4);
+  border-top: 1px solid var(--lg-separator);
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+.command-palette__hints {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+}
+.command-palette__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  white-space: nowrap;
+}
+.command-palette__hint kbd {
+  min-width: var(--s-4);
+  padding: 2px var(--s-1);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font: var(--fs-caption)/var(--lh-caption) var(--font-mono);
+  text-align: center;
+}
+.command-palette__consequence {
+  margin: 0;
+  color: var(--text-3);
+  text-align: center;
+}
 .shortcut-help__header { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-3); }
 .shortcut-help__header h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--tracking-display); }
 .shortcut-help__header p, .shortcut-help__note { color: var(--text-2); font-size: var(--fs-sm); }
