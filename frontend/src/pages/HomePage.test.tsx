@@ -1136,6 +1136,253 @@ describe("Wave 44B assistant and status room search", () => {
   });
 });
 
+describe("Wave 63C home batch triage", () => {
+  const batchSecondRoom: Room = {
+    ...room,
+    id: "room-batch-2",
+    name: "批量第二房间",
+    created_at: "2026-11-29T00:00:00Z",
+  };
+
+  function mixedBatchFixture(options: { includeApprovals?: boolean } = {}) {
+    const includeApprovals = options.includeApprovals !== false;
+    return homeSummaryPayload([room, batchSecondRoom], (summary, input) => {
+      const first = input.id === room.id;
+      const approvalIds = first ? [1, 2, 3, 4, 5, 6] : [7, 8, 9, 10];
+      const blockedIds = first ? [1, 2, 3, 4, 5] : [6, 7, 8];
+      const reviewSeatId = first ? "seat-review-1" : "seat-review-2";
+      if (includeApprovals) {
+        summary.pending_redemptions = approvalIds.map((index) => pendingRedemption({
+          id: `redemption-batch-${index}`,
+          redeemer_display_name: `同事 ${index}`,
+          created_at: `2026-11-28T12:${String(index).padStart(2, "0")}:00Z`,
+        }));
+        summary.pending_redemption_count = approvalIds.length;
+      }
+      const blockedSeats = blockedIds.map((index) => seat({
+        seat_id: `seat-blocked-${index}`,
+        room_id: input.id,
+        agent_display_name: `助手 ${index}`,
+        group_status: "added",
+      }));
+      const reviewSeat = seat({
+        seat_id: reviewSeatId,
+        room_id: input.id,
+        agent_display_name: first ? "验收助手一" : "验收助手二",
+        group_status: "added",
+      });
+      summary.seats = [...blockedSeats, reviewSeat];
+      summary.seat_count = summary.seats.length;
+      summary.total_seat_count = summary.seats.length;
+      summary.seat_status_counts = { pending: 0, added: summary.seats.length, removed: 0 };
+      summary.workStates = [
+        ...blockedIds.map((index) => ({
+          seatId: `seat-blocked-${index}`,
+          workState: "blocked" as const,
+          updatedAt: `2026-11-28T13:${String(index).padStart(2, "0")}:00Z`,
+        })),
+        {
+          seatId: reviewSeatId,
+          workState: "needs_review" as const,
+          updatedAt: first ? "2026-11-28T14:00:00Z" : "2026-11-28T14:10:00Z",
+        },
+      ];
+    });
+  }
+
+  async function pressKey(key: string, target: EventTarget = document.body, init: KeyboardEventInit = {}) {
+    await act(async () => {
+      target.dispatchEvent(new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }));
+    });
+  }
+
+  async function clickElement(element: HTMLElement | null | undefined, message = "missing expected control") {
+    if (!element) throw new Error(message);
+    await act(async () => element.click());
+  }
+
+  function buttonByText(text: string): HTMLButtonElement | undefined {
+    return [...container.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.textContent?.trim() === text);
+  }
+
+  function checkboxFor(itemId: string): HTMLInputElement | null {
+    return container.querySelector<HTMLInputElement>(`[data-attention-item-id="${itemId}"] input[type="checkbox"]`);
+  }
+
+  async function enterBatchMode() {
+    await clickElement(buttonByText("批量处理"), "missing batch mode button");
+  }
+
+  it("shows exact batch counts and consequences for two approvals inside a twenty-item mixed queue", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    vi.mocked(getHomeSummary).mockResolvedValue(mixedBatchFixture());
+    await renderHome();
+    await flushQueries();
+
+    expect(container.querySelectorAll(".wb-attention__item")).toHaveLength(20);
+    expect(container.querySelectorAll(".wb-attention__item--approval")).toHaveLength(10);
+    expect(container.querySelectorAll(".wb-attention__item--blocked")).toHaveLength(8);
+    expect(container.querySelectorAll(".wb-attention__item--needsReview")).toHaveLength(2);
+
+    await enterBatchMode();
+    await clickElement(checkboxFor("approval:redemption-batch-1"), "missing first approval checkbox");
+    await clickElement(checkboxFor("approval:redemption-batch-2"), "missing second approval checkbox");
+
+    const dock = container.querySelector(".wb-home-triage-dock");
+    expect(dock?.textContent).toContain("已选 2 条");
+    expect(dock?.textContent).toContain("2 条可拍板");
+    expect(dock?.textContent).toContain("同意后对方才能进房；拒绝后这次申请不会通过。5 秒内可撤销。");
+    expect(buttonByText("同意 2 条")).not.toBeNull();
+    expect(buttonByText("拒绝 2 条")).not.toBeNull();
+    expect(container.querySelector(".wb-attention--selection")).not.toBeNull();
+  });
+
+  it("completes select, batch approve and undo in five keyboard actions with IME safety and no focus loss", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    vi.mocked(getHomeSummary).mockResolvedValue(mixedBatchFixture());
+    await renderHome();
+    await flushQueries();
+    const initialFocus = document.activeElement;
+
+    await pressKey("x", document.body, { isComposing: true });
+    expect(container.querySelector(".wb-attention--selection")).toBeNull();
+
+    let keyActions = 0;
+    await pressKey("x"); keyActions += 1;
+    await pressKey("j"); keyActions += 1;
+    await pressKey("x"); keyActions += 1;
+    expect(container.textContent).toContain("已选 2 条");
+    expect(document.activeElement).toBe(initialFocus);
+
+    await pressKey("a"); keyActions += 1;
+    expect(container.textContent).toContain("已选好「同意」· 将处理 2 条 · 5 秒内可撤销");
+    expect(container.querySelector('[data-attention-item-id="approval:redemption-batch-1"]')?.textContent)
+      .toContain("已加入批量处理 · 将同意");
+
+    await pressKey("u"); keyActions += 1;
+    expect(keyActions).toBeLessThanOrEqual(8);
+    expect(document.activeElement).toBe(initialFocus);
+    expect(fetcher.mock.calls.filter(([input]) => String(input).includes("/approve"))).toHaveLength(0);
+    expect(container.querySelector('[data-attention-item-id="approval:redemption-batch-1"]')).not.toBeNull();
+    expect(container.querySelector('[data-attention-item-id="approval:redemption-batch-1"]')?.textContent).not.toContain("已加入批量处理");
+  });
+
+  it("submits two batch approvals together after five seconds and keeps the home cache consistent", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    vi.mocked(getHomeSummary)
+      .mockResolvedValueOnce(mixedBatchFixture())
+      .mockResolvedValue(mixedBatchFixture({ includeApprovals: false }));
+    fetcher.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("/redemptions/redemption-batch-") && url.endsWith("/approve")) {
+        return Response.json({ redemption: { id: url.split("/").at(-2), status: "consumed" } });
+      }
+      if (url.endsWith("/permissions")) {
+        return Response.json({ members: [{ user_id: "user-1", role: "owner", user_type: "human" }] });
+      }
+      return Response.json({});
+    });
+    await renderHome();
+    await flushQueries();
+    await enterBatchMode();
+    await clickElement(checkboxFor("approval:redemption-batch-1"));
+    await clickElement(checkboxFor("approval:redemption-batch-2"));
+
+    vi.useFakeTimers();
+    try {
+      await clickElement(buttonByText("同意 2 条"));
+      await act(async () => {
+        vi.advanceTimersByTime(5000);
+        await Promise.resolve();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    await flushQueries(10);
+
+    const approvalPosts = fetcher.mock.calls.filter(([input, init]) =>
+      String(input).includes("/approve") && init?.method === "POST",
+    );
+    expect(approvalPosts).toHaveLength(2);
+    expect(container.querySelector('[data-attention-item-id="approval:redemption-batch-1"]')).toBeNull();
+    expect(container.querySelector('[data-attention-item-id="approval:redemption-batch-2"]')).toBeNull();
+    const summary = queryClient.getQueryData<HomeSummaryResponse>(["home-summary"]);
+    expect(summary?.room_summaries[room.id].pending_redemption_count).toBe(0);
+    expect(container.querySelector(".wb-attention__error")).toBeNull();
+  });
+
+  it("batch-rejects two requests and can undo the queued decision before any network write", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    vi.mocked(getHomeSummary).mockResolvedValue(mixedBatchFixture());
+    await renderHome();
+    await flushQueries();
+    await enterBatchMode();
+    await clickElement(checkboxFor("approval:redemption-batch-1"));
+    await clickElement(checkboxFor("approval:redemption-batch-2"));
+    await clickElement(buttonByText("拒绝 2 条"));
+
+    expect(container.textContent).toContain("已选好「拒绝」· 将处理 2 条 · 5 秒内可撤销");
+    await clickElement(buttonByText("撤销"));
+    expect(fetcher.mock.calls.filter(([input]) => String(input).includes("/deny"))).toHaveLength(0);
+    expect(container.querySelector('[data-attention-item-id="approval:redemption-batch-1"]')).not.toBeNull();
+  });
+
+  it("batch-snoozes two non-approval reminders and restores both through the unified undo bar", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    vi.mocked(getHomeSummary).mockResolvedValue(mixedBatchFixture());
+    await renderHome();
+    await flushQueries();
+    await enterBatchMode();
+    await clickElement(checkboxFor("blocked:seat-blocked-1"));
+    await clickElement(checkboxFor("blocked:seat-blocked-2"));
+
+    expect(container.textContent).toContain("2 条可稍后");
+    await clickElement(buttonByText("稍后 2 条"));
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked-1"]')).toBeNull();
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked-2"]')).toBeNull();
+    expect(container.textContent).toContain("已暂缓 2 条提醒 · 5 秒内可撤销");
+    expect(container.textContent).toContain("已暂缓 2 项");
+
+    await clickElement(buttonByText("撤销"));
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked-1"]')).not.toBeNull();
+    expect(container.querySelector('[data-attention-item-id="blocked:seat-blocked-2"]')).not.toBeNull();
+    expect(sessionStorage.getItem("mapr-home-attention-snoozes-v1")).not.toContain("blocked:seat-blocked-1");
+  });
+});
+
+describe("Wave 63C bounded legacy home", () => {
+  it("shows the degraded mode notice and caps per-room fanout at eight rooms", async () => {
+    localStorage.setItem("mapr-onboarding-dismissed", "1");
+    const legacyRooms = Array.from({ length: 12 }, (_, index) => ({
+      ...room,
+      id: `legacy-room-${index}`,
+      name: `旧版房间 ${index}`,
+      created_at: new Date(Date.UTC(2026, 10, 28, 0, 0, index)).toISOString(),
+    }));
+    vi.mocked(getHomeSummary).mockResolvedValue(null);
+    vi.mocked(fetchRooms).mockResolvedValue(legacyRooms);
+
+    await renderHome();
+    await flushQueries(8);
+
+    expect(container.textContent).toContain("兼容模式");
+    expect(container.textContent).toContain("详情请求已限制为最多 8 个房间");
+    expect(vi.mocked(listRoomSeats)).toHaveBeenCalledTimes(8);
+    expect(vi.mocked(fetchHubActivity)).toHaveBeenCalledTimes(8);
+    const permissionRoomIds = new Set(fetcher.mock.calls.map(([input]) => String(input))
+      .filter((url) => url.endsWith("/permissions"))
+      .map((url) => url.split("/")[4]));
+    expect(permissionRoomIds.size).toBeLessThanOrEqual(8);
+    expect(container.querySelectorAll("article.wb-room-card")).toHaveLength(12);
+  });
+});
+
 async function wave29bCssSource(path: string): Promise<string> {
   const nodeFsSpecifier = ["node", "fs"].join(":");
   const fs = await import(nodeFsSpecifier);

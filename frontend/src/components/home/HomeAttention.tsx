@@ -16,6 +16,9 @@ const itemIcons = {
 } as const;
 
 const EMPTY_DECISIONS: ReadonlyMap<string, AttentionDecisionState> = new Map();
+const EMPTY_IDS: ReadonlySet<string> = new Set();
+const EMPTY_BATCH_SIZES: ReadonlyMap<string, number> = new Map();
+function noop() {}
 
 function decisionName(state: AttentionDecisionState): "同意" | "拒绝" {
   return state.decision === "approve" ? "同意" : "拒绝";
@@ -26,25 +29,35 @@ export function HomeAttention({
   snoozedItems,
   highlightedItemId,
   decisionStates = EMPTY_DECISIONS,
-  undoLabel = null,
+  selectionMode = false,
+  selectedIds = EMPTY_IDS,
+  selectableIds = EMPTY_IDS,
+  decisionBatchSizes = EMPTY_BATCH_SIZES,
   onHighlight,
   onDecide,
   onSnooze,
   onRestoreSnoozed,
   onRestoreAllSnoozed,
   onUndo,
+  onToggleSelection = noop,
+  onSelectionModeChange = noop,
 }: {
   items: readonly AttentionItemVm[];
   snoozedItems: readonly AttentionItemVm[];
   highlightedItemId: string | null;
   decisionStates?: ReadonlyMap<string, AttentionDecisionState>;
-  undoLabel?: string | null;
+  selectionMode?: boolean;
+  selectedIds?: ReadonlySet<string>;
+  selectableIds?: ReadonlySet<string>;
+  decisionBatchSizes?: ReadonlyMap<string, number>;
   onHighlight: (itemId: string) => void;
   onDecide: (item: Extract<AttentionItemVm, { kind: "approval" }>, decision: "approve" | "deny") => void;
   onSnooze: (item: AttentionItemVm) => void;
   onRestoreSnoozed: (item: AttentionItemVm) => void;
   onRestoreAllSnoozed: () => void;
   onUndo: () => void;
+  onToggleSelection?: (item: AttentionItemVm) => void;
+  onSelectionModeChange?: (enabled: boolean) => void;
 }) {
   const [snoozeShelfOpen, setSnoozeShelfOpen] = useState(false);
 
@@ -55,13 +68,24 @@ export function HomeAttention({
   if (items.length === 0 && snoozedItems.length === 0) return null;
 
   return (
-    <section className="wb-attention" aria-label="等你处理">
+    <section className={`wb-attention${selectionMode ? " wb-attention--selection" : ""}`} aria-label="等你处理">
       <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
       <div className="wb-attention__head">
         <div className="wb-attention__titleline">
           <strong>等你处理</strong>
           <span>{items.length > 0 ? `${items.length} 件` : "已清空"}</span>
         </div>
+        {items.length >= 2 && (
+          <Button
+            variant={selectionMode ? "secondary" : "ghost"}
+            size="sm"
+            className="wb-attention__batch-toggle"
+            aria-pressed={selectionMode}
+            onClick={() => onSelectionModeChange(!selectionMode)}
+          >
+            {selectionMode ? "退出批量" : "批量处理"}
+          </Button>
+        )}
         {snoozedItems.length > 0 && (
           <Button
             variant="ghost"
@@ -77,17 +101,8 @@ export function HomeAttention({
         )}
         {items.length > 0 && (
           <p className="wb-attention__keys" aria-label="键盘操作提示">
-            <kbd>A</kbd>/<kbd>R</kbd> 拍板 · <kbd>S</kbd> 稍后 · <kbd>U</kbd> 撤销
+            <kbd>J</kbd>/<kbd>K</kbd> 选择 · <kbd>X</kbd> 多选 · <kbd>A</kbd>/<kbd>R</kbd> 拍板 · <kbd>S</kbd> 稍后 · <kbd>U</kbd> 撤销
           </p>
-        )}
-        {undoLabel && (
-          <div className="wb-attention__undo" role="status">
-            <span>{undoLabel}</span>
-            <Button variant="ghost" size="sm" onClick={onUndo}>
-              <RotateCcw size={14} strokeWidth={1.9} aria-hidden="true" />
-              撤销
-            </Button>
-          </div>
         )}
       </div>
 
@@ -117,20 +132,39 @@ export function HomeAttention({
           {items.map((item) => {
             const Icon = itemIcons[item.kind];
             const decisionState = decisionStates.get(item.id);
+            const decisionBatchSize = decisionBatchSizes.get(item.id) ?? 1;
             const highlighted = item.id === highlightedItemId;
+            const selected = selectedIds.has(item.id);
+            const selectable = selectableIds.has(item.id);
             const copy = homeAttentionItemCopy(item);
             const status = homeAttentionItemStatus(item);
             return (
               <li
-                className={`wb-attention__item wb-attention__item--${item.kind}${highlighted ? " wb-attention__item--active" : ""}`}
+                className={`wb-attention__item wb-attention__item--${item.kind}${highlighted ? " wb-attention__item--active" : ""}${selectionMode ? " wb-attention__item--selection" : ""}${selected ? " wb-attention__item--selected" : ""}`}
                 key={item.id}
                 data-attention-item-id={item.id}
                 aria-current={highlighted ? "true" : undefined}
+                aria-selected={selectionMode ? selected : undefined}
                 onClick={(event) => {
-                  if (event.target instanceof HTMLElement && event.target.closest("button, a, summary")) return;
-                  onHighlight(item.id);
+                  if (event.target instanceof HTMLElement && event.target.closest("button, a, input, label, summary")) return;
+                  if (selectionMode && selectable) onToggleSelection(item);
+                  else onHighlight(item.id);
                 }}
               >
+                {selectionMode && (
+                  <label className="wb-attention__select" onClick={(event) => event.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      disabled={!selectable}
+                      aria-label={`选择${copy.title}`}
+                      onChange={() => onToggleSelection(item)}
+                    />
+                    <span className="wb-attention__box" aria-hidden="true">
+                      <Check size={12} strokeWidth={2.8} />
+                    </span>
+                  </label>
+                )}
                 <span className="wb-attention__mark" aria-hidden="true">
                   <Icon size={16} strokeWidth={1.9} />
                 </span>
@@ -144,10 +178,17 @@ export function HomeAttention({
                     <>
                       {decisionState?.status === "waiting" && (
                         <div className="wb-attention__pending" role="status">
-                          <span>已选好「{decisionName(decisionState)}」· 5 秒内可撤销</span>
-                          <Button variant="ghost" size="sm" onClick={onUndo}>
-                            撤销
-                          </Button>
+                          <span>
+                            {decisionBatchSize > 1
+                              ? `已加入批量处理 · 将${decisionName(decisionState)}`
+                              : `已选好「${decisionName(decisionState)}」· 5 秒内可撤销`}
+                          </span>
+                          {decisionBatchSize === 1 && (
+                            <Button variant="ghost" size="sm" onClick={onUndo}>
+                              <RotateCcw size={14} strokeWidth={1.9} aria-hidden="true" />
+                              撤销
+                            </Button>
+                          )}
                         </div>
                       )}
                       {decisionState?.status === "submitting" && (
@@ -155,7 +196,7 @@ export function HomeAttention({
                           <span>正在提交「{decisionName(decisionState)}」…</span>
                         </div>
                       )}
-                      {(!decisionState || decisionState.status === "failed") && (
+                      {(!decisionState || decisionState.status === "failed") && !selectionMode && (
                         <>
                           <Button
                             variant="primary"
@@ -190,15 +231,17 @@ export function HomeAttention({
                         {item.primaryLabel}
                         <ArrowRight size={14} strokeWidth={1.9} aria-hidden="true" />
                       </Link>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="wb-attention__snooze"
-                        aria-label={`${copy.title}，稍后提醒`}
-                        onClick={() => onSnooze(item)}
-                      >
-                        稍后
-                      </Button>
+                      {!selectionMode && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="wb-attention__snooze"
+                          aria-label={`${copy.title}，稍后提醒`}
+                          onClick={() => onSnooze(item)}
+                        >
+                          稍后
+                        </Button>
+                      )}
                     </>
                   )}
                 </div>

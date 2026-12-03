@@ -6,7 +6,7 @@ import { Bot, ChevronDown, Plus, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { HomeAttention } from "../components/home/HomeAttention";
 import { HomeStartCard } from "../components/home/HomeStartCard";
-import { HomeSnoozeUndoBar, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
+import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
 import { roomMatchesSearch } from "../components/home/roomSearch";
 import { HomeStatusStrip } from "../components/rooms/HomeStatusStrip";
 import { RoomCard } from "../components/rooms/RoomCard";
@@ -45,6 +45,16 @@ import {
   type AttentionItemVm,
   type AttentionSnoozeMap,
 } from "../lib/domain/attentionQueue";
+import {
+  planTriageBatch,
+  pruneTriageSelection,
+  summarizeTriageSelection,
+  toggleTriageSelection,
+  triageSelectionBreakdown,
+  triageSelectionConsequence,
+  TRIAGE_UNDO_WINDOW_MS,
+  type TriageBatchAction,
+} from "../lib/domain/triageActions";
 import { summarizeHomeStatus, type HomeWorkStateSummaryInput } from "../lib/domain/homeStatus";
 import { homePlainStatusRank, homeRoomStatusFrom, type HomeRoomStatusVm } from "../components/home/plainStatus";
 import { pendingRequestsFrom, type PendingRequest } from "../lib/domain/pendingRequests";
@@ -82,10 +92,25 @@ type RoomPermissionsResponse = {
 };
 
 type ApprovalAttentionItem = Extract<AttentionItemVm, { kind: "approval" }>;
-type UndoableTriageAction = { type: "decision" | "snooze"; itemId: string };
+
+type UndoableTriageAction = {
+  type: "decision" | "snooze";
+  batchId: string;
+  action: TriageBatchAction;
+  itemIds: readonly string[];
+  undoableUntilMs: number;
+};
+
+type AttentionDecisionBatch = {
+  id: string;
+  decision: AttentionDecision;
+  items: ApprovalAttentionItem[];
+  timer: number | null;
+  status: "waiting" | "submitting";
+};
 
 const ATTENTION_SNOOZE_STORAGE_KEY = "mapr-home-attention-snoozes-v1";
-const ATTENTION_DECISION_UNDO_MS = 5000;
+const LEGACY_DETAIL_ROOM_BUDGET = 8;
 
 function readStoredAttentionSnoozes(): AttentionSnoozeMap {
   try {
@@ -207,9 +232,13 @@ export function HomePage() {
   const [attentionSnoozes, setAttentionSnoozes] = useState<AttentionSnoozeMap>(readStoredAttentionSnoozes);
   const [highlightedAttentionId, setHighlightedAttentionId] = useState<string | null>(null);
   const [highlightedRoomId, setHighlightedRoomId] = useState<string | null>(null);
-  const [snoozeUndo, setSnoozeUndo] = useState<SnoozeUndoState | null>(null);
-  const attentionDecisionTimers = useRef(new Map<string, number>());
-  const snoozeUndoTimerRef = useRef<number | null>(null);
+  const [triageUndo, setTriageUndo] = useState<SnoozeUndoState | null>(null);
+  const [attentionSelectionMode, setAttentionSelectionMode] = useState(false);
+  const [selectedAttentionIds, setSelectedAttentionIds] = useState<readonly string[]>([]);
+  const attentionDecisionBatchesRef = useRef(new Map<string, AttentionDecisionBatch>());
+  const decisionBatchIdByItemRef = useRef(new Map<string, string>());
+  const triageBatchCounterRef = useRef(0);
+  const triageUndoTimerRef = useRef<number | null>(null);
   const undoStackRef = useRef<UndoableTriageAction[]>([]);
   const roomCardShellRefs = useRef(new Map<string, HTMLDivElement>());
 
@@ -269,10 +298,26 @@ export function HomePage() {
     () => rooms.filter((r) => Boolean(user?.id && r.created_by === user.id)),
     [rooms, user?.id],
   );
+  const legacyDetailRooms = useMemo(
+    () => rooms.slice(0, LEGACY_DETAIL_ROOM_BUDGET),
+    [rooms],
+  );
+  const legacyDetailOwnedRooms = useMemo(() => {
+    const detailIds = new Set(legacyDetailRooms.map((room) => room.id));
+    return ownedRooms.filter((room) => detailIds.has(room.id));
+  }, [legacyDetailRooms, ownedRooms]);
+  const legacyDetailIndexByRoomId = useMemo(
+    () => new Map(legacyDetailRooms.map((room, index) => [room.id, index])),
+    [legacyDetailRooms],
+  );
+  const legacyOwnedIndexByRoomId = useMemo(
+    () => new Map(legacyDetailOwnedRooms.map((room, index) => [room.id, index])),
+    [legacyDetailOwnedRooms],
+  );
 
   // §8.4: 看板每 30 秒轮询待审批申请，页面隐藏时暂停；与 AppShell 共享 queryKey 自动去重
   const pendingQueries = useQueries({
-    queries: ownedRooms.map((room) => ({
+    queries: legacyDetailOwnedRooms.map((room) => ({
       queryKey: [...redemptionsKey(room.id), "pending"],
       queryFn: () => listRoomRedemptions(room.id, "pending"),
       enabled: useLegacyHome,
@@ -285,7 +330,7 @@ export function HomePage() {
 
   // §11 R4: 席位与安全元数据活动流 30s staleTime，不拉取加密聊天正文（S1）
   const seatQueries = useQueries({
-    queries: rooms.map((room) => ({
+    queries: legacyDetailRooms.map((room) => ({
       queryKey: ["rooms", room.id, "seats"],
       queryFn: () => listRoomSeats(room.id),
       enabled: useLegacyHome,
@@ -297,7 +342,7 @@ export function HomePage() {
   });
 
   const activityQueries = useQueries({
-    queries: rooms.map((room) => ({
+    queries: legacyDetailRooms.map((room) => ({
       queryKey: ["rooms", room.id, "activity-summary"],
       queryFn: () => fetchHubActivity(room.id, { limit: 5 }),
       enabled: useLegacyHome,
@@ -309,7 +354,7 @@ export function HomePage() {
   });
 
   const legacyPermissionQueries = useQueries({
-    queries: rooms.map((room) => ({
+    queries: legacyDetailRooms.map((room) => ({
       queryKey: ["rooms", room.id, "permissions"],
       queryFn: () => apiJson<RoomPermissionsResponse>(`/api/v1/rooms/${encodeURIComponent(room.id)}/permissions`),
       enabled: useLegacyHome,
@@ -321,13 +366,14 @@ export function HomePage() {
 
   const pendingByRoom = useMemo(() => {
     const map = new Map<string, PendingRequest[]>();
-    ownedRooms.forEach((room, idx) => {
+    ownedRooms.forEach((room) => {
       if (homeSummary) {
         map.set(room.id, pendingRequestsFromHome(
           homeSummary.room_summaries[room.id]?.pending_redemptions ?? [],
         ));
       } else {
-        const rows = pendingQueries[idx]?.data ?? [];
+        const queryIndex = legacyOwnedIndexByRoomId.get(room.id);
+        const rows = queryIndex === undefined ? [] : pendingQueries[queryIndex]?.data ?? [];
         map.set(
           room.id,
           pendingRequestsFrom(rows, (token) => cloudInviteName(token)).map(withRealApplicantName),
@@ -335,7 +381,7 @@ export function HomePage() {
       }
     });
     return map;
-  }, [ownedRooms, pendingQueries, homeSummary]);
+  }, [ownedRooms, pendingQueries, homeSummary, legacyOwnedIndexByRoomId]);
 
   const legacyAttentionItems: AttentionItemVm[] = useMemo(() => {
     const list: AttentionItemVm[] = [];
@@ -360,16 +406,67 @@ export function HomePage() {
   );
   const activeAttentionItems = attentionTriage.activeItems;
   const snoozedAttentionItems = attentionTriage.snoozedItems;
+  const attentionSelectableItems = useMemo(() => activeAttentionItems.filter((item) => {
+    if (item.kind !== "approval") return true;
+    const state = attentionDecisionStates.get(item.id);
+    return state?.status !== "waiting" && state?.status !== "submitting";
+  }), [activeAttentionItems, attentionDecisionStates]);
+  const selectableAttentionIds = useMemo(
+    () => new Set(attentionSelectableItems.map((item) => item.id)),
+    [attentionSelectableItems],
+  );
+  const selectedAttentionIdSet = useMemo(() => new Set(selectedAttentionIds), [selectedAttentionIds]);
+  const attentionSelectionSummary = useMemo(
+    () => summarizeTriageSelection(activeAttentionItems, selectedAttentionIds),
+    [activeAttentionItems, selectedAttentionIds],
+  );
+  const attentionDecisionBatchSizes = useMemo(() => {
+    const sizes = new Map<string, number>();
+    for (const batch of attentionDecisionBatchesRef.current.values()) {
+      for (const item of batch.items) sizes.set(item.id, batch.items.length);
+    }
+    return sizes;
+  }, [attentionDecisionStates]);
+  const attentionSelectionDock: HomeTriageSelectionState | null = attentionSelectionMode
+    ? {
+      ...attentionSelectionSummary,
+      breakdown: triageSelectionBreakdown(attentionSelectionSummary),
+      consequence: triageSelectionConsequence(attentionSelectionSummary),
+    }
+    : null;
 
-  function removeUndoAction(type: UndoableTriageAction["type"], itemId: string) {
-    undoStackRef.current = undoStackRef.current.filter(
-      (action) => action.type !== type || action.itemId !== itemId,
-    );
+  function removeUndoAction(batchId: string) {
+    undoStackRef.current = undoStackRef.current.filter((action) => action.batchId !== batchId);
   }
 
-  function pushUndoAction(type: UndoableTriageAction["type"], itemId: string) {
-    removeUndoAction(type, itemId);
-    undoStackRef.current.push({ type, itemId });
+  function clearTriageUndo(batchId?: string) {
+    if (batchId && triageUndo?.batchId !== batchId) return;
+    if (triageUndoTimerRef.current !== null) {
+      window.clearTimeout(triageUndoTimerRef.current);
+      triageUndoTimerRef.current = null;
+    }
+    setTriageUndo(null);
+  }
+
+  function showTriageUndo(batchId: string, action: TriageBatchAction, count: number) {
+    if (triageUndoTimerRef.current !== null) window.clearTimeout(triageUndoTimerRef.current);
+    setTriageUndo({ batchId, action, count });
+    triageUndoTimerRef.current = window.setTimeout(() => {
+      triageUndoTimerRef.current = null;
+      setTriageUndo((current) => current?.batchId === batchId ? null : current);
+    }, TRIAGE_UNDO_WINDOW_MS);
+  }
+
+  function pushUndoAction(type: UndoableTriageAction["type"], batchId: string, action: TriageBatchAction, itemIds: readonly string[]) {
+    removeUndoAction(batchId);
+    undoStackRef.current.push({
+      type,
+      batchId,
+      action,
+      itemIds,
+      undoableUntilMs: Date.now() + TRIAGE_UNDO_WINDOW_MS,
+    });
+    showTriageUndo(batchId, action, itemIds.length);
   }
 
   function setDecisionState(itemId: string, state: AttentionDecisionState | null) {
@@ -381,139 +478,261 @@ export function HomePage() {
     });
   }
 
-  function clearDecisionTimer(itemId: string) {
-    const timer = attentionDecisionTimers.current.get(itemId);
-    if (timer !== undefined) window.clearTimeout(timer);
-    attentionDecisionTimers.current.delete(itemId);
+  function updateDecisionUndoOwnership(batch: AttentionDecisionBatch) {
+    const itemIds = batch.items.map((item) => item.id);
+    undoStackRef.current = undoStackRef.current.map((action) => (
+      action.type === "decision" && action.batchId === batch.id
+        ? { ...action, itemIds }
+        : action
+    ));
+    setTriageUndo((current) => (
+      current?.batchId === batch.id ? { ...current, count: itemIds.length } : current
+    ));
   }
 
-  function cancelPendingDecision(itemId: string): boolean {
-    if (attentionDecisionStates.get(itemId)?.status !== "waiting") return false;
-    clearDecisionTimer(itemId);
-    setDecisionState(itemId, null);
-    removeUndoAction("decision", itemId);
+  function detachWaitingDecisionItem(itemId: string) {
+    const batchId = decisionBatchIdByItemRef.current.get(itemId);
+    if (!batchId) return;
+    const batch = attentionDecisionBatchesRef.current.get(batchId);
+    decisionBatchIdByItemRef.current.delete(itemId);
+    if (!batch || batch.status !== "waiting") return;
+    batch.items = batch.items.filter((item) => item.id !== itemId);
+    if (batch.items.length === 0) {
+      if (batch.timer !== null) window.clearTimeout(batch.timer);
+      attentionDecisionBatchesRef.current.delete(batchId);
+      removeUndoAction(batchId);
+      clearTriageUndo(batchId);
+      return;
+    }
+    updateDecisionUndoOwnership(batch);
+  }
+
+  function cancelDecisionBatch(batchId: string): boolean {
+    const batch = attentionDecisionBatchesRef.current.get(batchId);
+    if (!batch || batch.status !== "waiting") return false;
+    if (batch.timer !== null) window.clearTimeout(batch.timer);
+    batch.timer = null;
+    for (const item of batch.items) {
+      decisionBatchIdByItemRef.current.delete(item.id);
+      setDecisionState(item.id, null);
+    }
+    attentionDecisionBatchesRef.current.delete(batchId);
+    removeUndoAction(batchId);
+    clearTriageUndo(batchId);
     return true;
   }
 
-  function clearSnoozeUndo() {
-    if (snoozeUndoTimerRef.current !== null) {
-      window.clearTimeout(snoozeUndoTimerRef.current);
-      snoozeUndoTimerRef.current = null;
-    }
-    setSnoozeUndo(null);
-  }
-
-  function showSnoozeUndo(itemId: string) {
-    if (snoozeUndoTimerRef.current !== null) window.clearTimeout(snoozeUndoTimerRef.current);
-    setSnoozeUndo({ itemId });
-    snoozeUndoTimerRef.current = window.setTimeout(() => {
-      snoozeUndoTimerRef.current = null;
-      setSnoozeUndo(null);
-    }, ATTENTION_DECISION_UNDO_MS);
+  function restoreSnoozedItems(itemIds: readonly string[]): boolean {
+    const restorable = itemIds.filter((itemId) => Boolean(attentionSnoozes[itemId]));
+    if (restorable.length === 0) return false;
+    const restorableSet = new Set(restorable);
+    setAttentionSnoozes((current) => {
+      const next = { ...current };
+      for (const itemId of restorableSet) delete next[itemId];
+      return next;
+    });
+    return true;
   }
 
   function restoreSnoozedItem(itemId: string): boolean {
-    if (!attentionSnoozes[itemId]) return false;
-    setAttentionSnoozes((current) => {
-      if (!current[itemId]) return current;
-      const next = { ...current };
-      delete next[itemId];
-      return next;
-    });
-    removeUndoAction("snooze", itemId);
-    if (snoozeUndo?.itemId === itemId) clearSnoozeUndo();
-    return true;
+    const restored = restoreSnoozedItems([itemId]);
+    if (restored && triageUndo?.action === "snooze") clearTriageUndo(triageUndo.batchId);
+    return restored;
   }
 
   function restoreAllSnoozedItems() {
     if (snoozedAttentionItems.length === 0) return;
     setAttentionSnoozes({});
     undoStackRef.current = undoStackRef.current.filter((action) => action.type !== "snooze");
-    clearSnoozeUndo();
+    if (triageUndo?.action === "snooze") clearTriageUndo(triageUndo.batchId);
   }
 
   function undoLatestTriageAction(): boolean {
     while (undoStackRef.current.length > 0) {
       const action = undoStackRef.current[undoStackRef.current.length - 1];
-      if (action.type === "decision" && cancelPendingDecision(action.itemId)) return true;
-      if (action.type === "snooze" && restoreSnoozedItem(action.itemId)) return true;
+      if (action.undoableUntilMs <= Date.now()) {
+        undoStackRef.current.pop();
+        continue;
+      }
+      if (action.type === "decision" && cancelDecisionBatch(action.batchId)) return true;
+      if (action.type === "snooze" && restoreSnoozedItems(action.itemIds)) {
+        removeUndoAction(action.batchId);
+        clearTriageUndo(action.batchId);
+        return true;
+      }
       undoStackRef.current.pop();
     }
     return false;
   }
 
-  async function submitAttentionDecision(item: ApprovalAttentionItem, decision: AttentionDecision) {
-    attentionDecisionTimers.current.delete(item.id);
-    removeUndoAction("decision", item.id);
-    setDecisionState(item.id, { status: "submitting", decision });
+  async function submitAttentionDecisionBatch(batchId: string) {
+    const batch = attentionDecisionBatchesRef.current.get(batchId);
+    if (!batch || batch.status !== "waiting") return;
+    if (batch.timer !== null) window.clearTimeout(batch.timer);
+    batch.timer = null;
+    batch.status = "submitting";
+    removeUndoAction(batchId);
+    clearTriageUndo(batchId);
+    for (const item of batch.items) setDecisionState(item.id, { status: "submitting", decision: batch.decision });
+
     await queryClient.cancelQueries({ queryKey: HOME_SUMMARY_QUERY_KEY });
     const previousSummary = queryClient.getQueryData<HomeSummaryResponse | null>(HOME_SUMMARY_QUERY_KEY);
-    const redemptionSnapshot = previousSummary?.room_summaries[item.roomId]?.pending_redemptions.find(
-      (redemption) => redemption.id === item.redemptionId,
-    );
-    if (previousSummary) {
-      queryClient.setQueryData(
-        HOME_SUMMARY_QUERY_KEY,
-        removeApprovalFromHomeSummary(previousSummary, item.roomId, item.redemptionId),
+    const redemptionSnapshots = new Map<string, HomePendingRedemption>();
+    for (const item of batch.items) {
+      const snapshot = previousSummary?.room_summaries[item.roomId]?.pending_redemptions.find(
+        (redemption) => redemption.id === item.redemptionId,
       );
+      if (snapshot) redemptionSnapshots.set(item.id, snapshot);
     }
-
-    try {
-      if (decision === "approve") await approveRedemption(item.roomId, item.redemptionId);
-      else await denyRedemption(item.roomId, item.redemptionId);
-    } catch (error) {
-      if (redemptionSnapshot) {
-        queryClient.setQueryData<HomeSummaryResponse | null>(
-          HOME_SUMMARY_QUERY_KEY,
-          (current) => current ? restoreApprovalToHomeSummary(current, item.roomId, redemptionSnapshot) : current,
-        );
-      } else if (previousSummary !== undefined) {
-        queryClient.setQueryData(HOME_SUMMARY_QUERY_KEY, previousSummary);
+    if (previousSummary) {
+      let optimisticSummary = previousSummary;
+      for (const item of batch.items) {
+        optimisticSummary = removeApprovalFromHomeSummary(optimisticSummary, item.roomId, item.redemptionId);
       }
-      setDecisionState(item.id, {
-        status: "failed",
-        decision,
-        message: decisionErrorMessage(error, decision),
-      });
-      void queryClient.invalidateQueries({ queryKey: HOME_SUMMARY_QUERY_KEY });
-      return;
+      queryClient.setQueryData(HOME_SUMMARY_QUERY_KEY, optimisticSummary);
     }
 
-    setDecisionState(item.id, null);
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: redemptionsKey(item.roomId) }),
-      queryClient.invalidateQueries({ queryKey: roomSeatsKey(item.roomId) }),
-      queryClient.invalidateQueries({ queryKey: roomPermissionsKey(item.roomId) }),
-    ]);
+    const results = await Promise.allSettled(batch.items.map((item) => (
+      batch.decision === "approve"
+        ? approveRedemption(item.roomId, item.redemptionId)
+        : denyRedemption(item.roomId, item.redemptionId)
+    )));
+    const failures: Array<{ item: ApprovalAttentionItem; error: unknown }> = [];
+    results.forEach((result, index) => {
+      const item = batch.items[index];
+      if (!item) return;
+      if (result.status === "fulfilled") setDecisionState(item.id, null);
+      else failures.push({ item, error: result.reason });
+    });
+
+    if (failures.length > 0) {
+      queryClient.setQueryData<HomeSummaryResponse | null>(HOME_SUMMARY_QUERY_KEY, (current) => {
+        if (!current) return current;
+        let restored = current;
+        for (const failure of failures) {
+          const snapshot = redemptionSnapshots.get(failure.item.id);
+          if (snapshot) {
+            restored = restoreApprovalToHomeSummary(restored, failure.item.roomId, snapshot);
+          }
+        }
+        return restored;
+      });
+      for (const failure of failures) {
+        setDecisionState(failure.item.id, {
+          status: "failed",
+          decision: batch.decision,
+          message: decisionErrorMessage(failure.error, batch.decision),
+        });
+      }
+    }
+
+    const roomIds = [...new Set(batch.items.map((item) => item.roomId))];
+    await Promise.all(roomIds.flatMap((roomId) => [
+      queryClient.invalidateQueries({ queryKey: redemptionsKey(roomId) }),
+      queryClient.invalidateQueries({ queryKey: roomSeatsKey(roomId) }),
+      queryClient.invalidateQueries({ queryKey: roomPermissionsKey(roomId) }),
+    ]));
     try {
       await queryClient.refetchQueries({ queryKey: HOME_SUMMARY_QUERY_KEY, type: "active" });
     } catch {
       void queryClient.invalidateQueries({ queryKey: HOME_SUMMARY_QUERY_KEY });
     }
+    for (const item of batch.items) decisionBatchIdByItemRef.current.delete(item.id);
+    attentionDecisionBatchesRef.current.delete(batchId);
+  }
+
+  function nextTriageBatchId(prefix: string): string {
+    triageBatchCounterRef.current += 1;
+    return `home-${prefix}-${triageBatchCounterRef.current}`;
+  }
+
+  function scheduleAttentionDecisionBatch(items: readonly ApprovalAttentionItem[], decision: AttentionDecision): string | null {
+    const candidates: ApprovalAttentionItem[] = [];
+    for (const item of items) {
+      const state = attentionDecisionStates.get(item.id);
+      if (state?.status === "submitting") continue;
+      if (state?.status === "waiting") detachWaitingDecisionItem(item.id);
+      candidates.push(item);
+    }
+    if (candidates.length === 0) return null;
+    const batchId = nextTriageBatchId(decision);
+    const timer = window.setTimeout(() => {
+      void submitAttentionDecisionBatch(batchId);
+    }, TRIAGE_UNDO_WINDOW_MS);
+    const batch: AttentionDecisionBatch = {
+      id: batchId,
+      decision,
+      items: [...candidates],
+      timer,
+      status: "waiting",
+    };
+    attentionDecisionBatchesRef.current.set(batchId, batch);
+    for (const item of candidates) decisionBatchIdByItemRef.current.set(item.id, batchId);
+    setAttentionDecisionStates((current) => {
+      const next = new Map(current);
+      for (const item of candidates) {
+        next.delete(item.id);
+        next.set(item.id, { status: "waiting", decision });
+      }
+      return next;
+    });
+    pushUndoAction("decision", batchId, decision, candidates.map((item) => item.id));
+    return batchId;
   }
 
   function queueAttentionDecision(item: ApprovalAttentionItem, decision: AttentionDecision) {
-    if (attentionDecisionStates.get(item.id)?.status === "submitting") return;
-    clearDecisionTimer(item.id);
-    const timer = window.setTimeout(() => {
-      void submitAttentionDecision(item, decision);
-    }, ATTENTION_DECISION_UNDO_MS);
-    attentionDecisionTimers.current.set(item.id, timer);
-    setAttentionDecisionStates((current) => {
-      const next = new Map(current);
-      next.delete(item.id);
-      next.set(item.id, { status: "waiting", decision });
+    scheduleAttentionDecisionBatch([item], decision);
+  }
+
+  function snoozeAttentionItems(items: readonly AttentionItemVm[]): string | null {
+    const nowMs = Date.now();
+    const rows = items.flatMap((item) => {
+      const record = createAttentionSnooze(item, nowMs);
+      return record ? [{ item, record }] : [];
+    });
+    if (rows.length === 0) return null;
+    setAttentionSnoozes((current) => {
+      const next = { ...current };
+      for (const row of rows) next[row.item.id] = row.record;
       return next;
     });
-    pushUndoAction("decision", item.id);
+    const batchId = nextTriageBatchId("snooze");
+    pushUndoAction("snooze", batchId, "snooze", rows.map((row) => row.item.id));
+    return batchId;
   }
 
   function snoozeAttentionItem(item: AttentionItemVm) {
-    const record = createAttentionSnooze(item, Date.now());
-    if (!record) return;
-    setAttentionSnoozes((current) => ({ ...current, [item.id]: record }));
-    pushUndoAction("snooze", item.id);
-    showSnoozeUndo(item.id);
+    snoozeAttentionItems([item]);
+  }
+
+  function toggleAttentionSelection(item: AttentionItemVm) {
+    if (!selectableAttentionIds.has(item.id)) return;
+    setHighlightedRoomId(null);
+    setHighlightedAttentionId(item.id);
+    setAttentionSelectionMode(true);
+    setSelectedAttentionIds((current) => toggleTriageSelection(current, item.id));
+  }
+
+  function changeAttentionSelectionMode(enabled: boolean) {
+    setAttentionSelectionMode(enabled);
+    if (!enabled) setSelectedAttentionIds([]);
+  }
+
+  function executeTriageBatchAction(action: TriageBatchAction): boolean {
+    const plan = planTriageBatch(activeAttentionItems, selectedAttentionIds, action);
+    if (plan.kind !== "ready") return false;
+    let batchId: string | null = null;
+    if (action === "snooze") {
+      batchId = snoozeAttentionItems(plan.items);
+    } else {
+      const approvalItems = plan.items.filter((item): item is ApprovalAttentionItem => item.kind === "approval");
+      if (approvalItems.length !== plan.items.length) return false;
+      batchId = scheduleAttentionDecisionBatch(approvalItems, action);
+    }
+    if (!batchId) return false;
+    const actedIds = new Set(plan.items.map((item) => item.id));
+    setSelectedAttentionIds((current) => current.filter((itemId) => !actedIds.has(itemId)));
+    return true;
   }
 
   useEffect(() => {
@@ -541,22 +760,26 @@ export function HomePage() {
   }, [activeAttentionItems]);
 
 
-  useEffect(() => () => {
-    for (const timer of attentionDecisionTimers.current.values()) window.clearTimeout(timer);
-    attentionDecisionTimers.current.clear();
-    if (snoozeUndoTimerRef.current !== null) window.clearTimeout(snoozeUndoTimerRef.current);
-  }, []);
+  useEffect(() => {
+    setSelectedAttentionIds((current) => {
+      const next = pruneTriageSelection(attentionSelectableItems, current);
+      if (next.length === current.length && next.every((itemId, index) => itemId === current[index])) return current;
+      return next;
+    });
+  }, [attentionSelectableItems]);
 
-  const latestWaitingDecision = useMemo(() => {
-    let latest: { itemId: string; decision: AttentionDecision } | null = null;
-    for (const [itemId, state] of attentionDecisionStates) {
-      if (state.status === "waiting") latest = { itemId, decision: state.decision };
+  useEffect(() => {
+    if (attentionSelectionMode && activeAttentionItems.length === 0) changeAttentionSelectionMode(false);
+  }, [attentionSelectionMode, activeAttentionItems.length]);
+
+  useEffect(() => () => {
+    for (const batch of attentionDecisionBatchesRef.current.values()) {
+      if (batch.timer !== null) window.clearTimeout(batch.timer);
     }
-    return latest;
-  }, [attentionDecisionStates]);
-  const attentionUndoLabel = latestWaitingDecision
-    ? `已选好「${latestWaitingDecision.decision === "approve" ? "同意" : "拒绝"}」· 5 秒内可撤销`
-    : null;
+    attentionDecisionBatchesRef.current.clear();
+    decisionBatchIdByItemRef.current.clear();
+    if (triageUndoTimerRef.current !== null) window.clearTimeout(triageUndoTimerRef.current);
+  }, []);
 
   const roomAttentionById = useMemo(() => {
     const map = new Map<string, HomeRoomStatusVm>();
@@ -573,28 +796,30 @@ export function HomePage() {
 
   const seatsByRoom = useMemo(() => {
     const map = new Map<string, readonly HubSeatView[] | undefined>();
-    rooms.forEach((room, idx) => {
+    rooms.forEach((room) => {
+      const queryIndex = legacyDetailIndexByRoomId.get(room.id);
       map.set(
         room.id,
         homeSummary
           ? homeSummary.room_summaries[room.id]?.seats ?? []
-          : seatQueries[idx]?.data,
+          : queryIndex === undefined ? undefined : seatQueries[queryIndex]?.data,
       );
     });
     return map;
-  }, [rooms, seatQueries, homeSummary]);
+  }, [rooms, seatQueries, homeSummary, legacyDetailIndexByRoomId]);
 
   const activityByRoom = useMemo(() => {
     const map = new Map<string, HubActivityFeed | null | undefined>();
-    rooms.forEach((room, idx) => {
+    rooms.forEach((room) => {
       const summary = homeSummary?.room_summaries[room.id]?.activity_summary;
+      const queryIndex = legacyDetailIndexByRoomId.get(room.id);
       map.set(
         room.id,
-        summary ? activityFeedFromSummary(summary) : activityQueries[idx]?.data,
+        summary ? activityFeedFromSummary(summary) : queryIndex === undefined ? undefined : activityQueries[queryIndex]?.data,
       );
     });
     return map;
-  }, [rooms, activityQueries, homeSummary]);
+  }, [rooms, activityQueries, homeSummary, legacyDetailIndexByRoomId]);
 
   const homeWorkStateSummary = useMemo(() => {
     if (homeSummary) return workStateInputFrom(homeSummary.work_state_summary);
@@ -708,6 +933,11 @@ export function HomePage() {
         return;
       }
       if (isEditableShortcutTarget(event.target) || homeDialogIsOpen()) return;
+      if (key === "escape" && attentionSelectionMode) {
+        markHandled(event);
+        changeAttentionSelectionMode(false);
+        return;
+      }
       if (event.key === "/") {
         markHandled(event);
         searchInputRef.current?.focus();
@@ -754,6 +984,16 @@ export function HomePage() {
       if (highlightedRoomId || activeAttentionItems.length === 0) return;
       const item = activeAttentionItems.find((candidate) => candidate.id === highlightedAttentionId)
         ?? activeAttentionItems[0];
+      if (key === "x") {
+        markHandled(event);
+        toggleAttentionSelection(item);
+        return;
+      }
+      if ((attentionSelectionMode || selectedAttentionIds.length > 0) && (key === "a" || key === "r" || key === "s")) {
+        markHandled(event);
+        executeTriageBatchAction(key === "a" ? "approve" : key === "r" ? "deny" : "snooze");
+        return;
+      }
       if (item.kind === "approval" && (key === "a" || key === "r")) {
         markHandled(event);
         queueAttentionDecision(item, key === "a" ? "approve" : "deny");
@@ -765,7 +1005,7 @@ export function HomePage() {
 
     window.addEventListener("keydown", handleKeyDown, true);
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [activeAttentionItems, highlightedAttentionId, highlightedRoomId, filteredRooms, attentionDecisionStates, attentionSnoozes, navigate, openCreateRoom]);
+  }, [activeAttentionItems, highlightedAttentionId, highlightedRoomId, filteredRooms, attentionDecisionStates, attentionSnoozes, attentionSelectionMode, selectedAttentionIds, navigate, openCreateRoom]);
 
   useEffect(() => {
     setHighlightedRoomId((current) => (
@@ -853,7 +1093,10 @@ export function HomePage() {
           snoozedItems={snoozedAttentionItems}
           highlightedItemId={highlightedAttentionId}
           decisionStates={attentionDecisionStates}
-          undoLabel={attentionUndoLabel}
+          selectionMode={attentionSelectionMode}
+          selectedIds={selectedAttentionIdSet}
+          selectableIds={selectableAttentionIds}
+          decisionBatchSizes={attentionDecisionBatchSizes}
           onHighlight={(itemId) => {
             setHighlightedRoomId(null);
             setHighlightedAttentionId(itemId);
@@ -863,7 +1106,15 @@ export function HomePage() {
           onRestoreSnoozed={(item) => restoreSnoozedItem(item.id)}
           onRestoreAllSnoozed={restoreAllSnoozedItems}
           onUndo={undoLatestTriageAction}
+          onToggleSelection={toggleAttentionSelection}
+          onSelectionModeChange={changeAttentionSelectionMode}
         />
+        {useLegacyHome && !roomsLoading && !roomsError && (
+          <div className="wb-home-legacy-notice" role="status">
+            <strong>兼容模式</strong>
+            <span>服务端还没有批量首页。详情请求已限制为最多 {LEGACY_DETAIL_ROOM_BUDGET} 个房间、每 30 秒一轮；其余房间进入后再加载。</span>
+          </div>
+        )}
         {!roomsLoading && !roomsError && <HomeStatusStrip summary={homeStatusSummary} />}
 
         {actionError && (
@@ -1027,7 +1278,13 @@ export function HomePage() {
         )}
 
       </div>
-      <HomeSnoozeUndoBar undo={snoozeUndo} onUndo={undoLatestTriageAction} />
+      <HomeSnoozeUndoBar
+        undo={triageUndo}
+        selection={attentionSelectionDock}
+        onUndo={undoLatestTriageAction}
+        onBatchAction={executeTriageBatchAction}
+        onExitSelection={() => changeAttentionSelectionMode(false)}
+      />
     </AppShell>
   );
 }

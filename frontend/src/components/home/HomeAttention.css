@@ -1,3 +1,9 @@
+.wb-rooms-page .wb-attention__batch-toggle {
+  flex: none;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
 .wb-rooms-page .wb-attention__snooze-capsule {
   display: inline-flex;
   align-items: center;
@@ -68,15 +74,13 @@
   left: 16px;
   z-index: var(--z-toast);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  flex-direction: column;
   width: fit-content;
   max-width: calc(100vw - 32px);
   min-height: 48px;
   margin-inline: auto;
-  padding: 4px 6px 4px 14px;
-  border-radius: var(--r-full);
+  padding: 4px;
+  border-radius: var(--r-2xl);
   color: var(--text-1);
   font-size: var(--fs-sm);
   box-shadow: var(--sh-pop);
@@ -95,10 +99,174 @@
   z-index: 1;
 }
 
-.wb-home-snooze-undo > span {
+.wb-home-triage-dock__undo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-inline: 12px 4px;
+}
+
+.wb-home-triage-dock__undo > span {
   overflow: hidden;
+  color: var(--text-1);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.wb-home-triage-dock__undo + .wb-home-triage-dock__selection {
+  border-top: 1px solid var(--border-1);
+}
+
+.wb-home-triage-dock__selection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 6px 6px 6px 14px;
+}
+
+.wb-home-triage-dock__copy {
+  display: grid;
+  gap: 1px;
+  max-width: 460px;
+  min-width: 0;
+}
+
+.wb-home-triage-dock__copy strong {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-sm);
+}
+
+.wb-home-triage-dock__copy span {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.wb-home-triage-dock__copy small {
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.wb-home-triage-dock__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wb-home-triage-dock__actions .ui-button,
+.wb-home-triage-dock__undo .ui-button {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.wb-rooms-page .wb-attention__item {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.wb-rooms-page .wb-attention__item--selection {
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+}
+
+.wb-rooms-page .wb-attention__item--selected {
+  background: var(--selection);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+}
+
+.wb-rooms-page .wb-attention__item--selected.wb-attention__item--active {
+  box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--border-2);
+}
+
+.wb-rooms-page .wb-attention__select {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -4px 0 -4px -6px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+
+.wb-rooms-page .wb-attention__select input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.wb-rooms-page .wb-attention__box {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: transparent;
+  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
+
+.wb-rooms-page .wb-attention__select:hover .wb-attention__box {
+  border-color: var(--border-3);
+  background: var(--bg-hover);
+}
+
+.wb-rooms-page .wb-attention__select input:focus-visible + .wb-attention__box {
+  box-shadow: var(--focus-ring);
+}
+
+.wb-rooms-page .wb-attention__select input:checked + .wb-attention__box {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.wb-rooms-page .wb-attention__select input:disabled {
+  cursor: default;
+}
+
+.wb-rooms-page .wb-attention__select input:disabled + .wb-attention__box {
+  opacity: 0.45;
+}
+
+.wb-rooms-page .wb-attention__state {
+  justify-content: center;
+  font-weight: var(--fw-medium);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.wb-home-legacy-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--info-border);
+  border-radius: var(--r-lg);
+  background: var(--info-bg);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.wb-home-legacy-notice strong {
+  flex: none;
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
 }
 
 @media (max-width: 640px) {
@@ -118,35 +286,57 @@
 
   .wb-home-snooze-undo {
     bottom: calc(76px + var(--safe-bottom));
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
     min-height: 52px;
+    right: 12px;
+    left: 12px;
   }
 
-  .wb-home-snooze-undo .ui-button {
+  .wb-home-triage-dock__undo {
+    justify-content: space-between;
+    padding-inline: 10px 4px;
+  }
+
+  .wb-home-triage-dock__selection {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .wb-home-triage-dock__copy {
+    max-width: none;
+  }
+
+  .wb-home-triage-dock__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wb-home-triage-dock__actions .ui-button,
+  .wb-home-triage-dock__undo .ui-button {
+    width: 100%;
     min-height: 44px;
   }
-}
 
-.wb-rooms-page .wb-attention__item {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-}
-
-.wb-rooms-page .wb-attention__state {
-  justify-content: center;
-  font-weight: var(--fw-medium);
-  line-height: 16px;
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
   .wb-rooms-page .wb-attention__item {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
+  }
+
+  .wb-rooms-page .wb-attention__item--selection {
+    grid-template-columns: auto auto minmax(0, 1fr);
   }
 
   .wb-rooms-page .wb-attention__state {
     grid-column: 2;
     justify-self: start;
     margin-top: 2px;
+  }
+
+  .wb-rooms-page .wb-attention__item--selection .wb-attention__state {
+    grid-column: 3;
   }
 
   .wb-rooms-page .wb-attention__actions {
@@ -171,5 +361,10 @@
 
   .wb-rooms-page .wb-attention__pending {
     grid-column: 1 / -1;
+  }
+
+  .wb-home-legacy-notice {
+    flex-direction: column;
+    gap: 3px;
   }
 }
