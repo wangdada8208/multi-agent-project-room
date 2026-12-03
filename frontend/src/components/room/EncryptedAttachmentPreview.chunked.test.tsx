@@ -94,7 +94,7 @@ describe("EncryptedAttachmentPreview chunked transfer", () => {
   it("saves a reassembled unknown binary byte-for-byte as the original file", async () => {
     const { bytes, encrypted, frames } = await prepare();
     const OriginalBlob = globalThis.Blob;
-    const blobParts: readonly unknown[][] = [];
+    const blobParts: unknown[][] = [];
     class CaptureBlob extends OriginalBlob {
       constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
         super(parts, options);
