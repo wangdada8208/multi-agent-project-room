@@ -644,6 +644,7 @@ try:
     wait_helper_unreachable()
     configure(1440, 900, False, 1, "dark")
     open_path("/agents", ".wb-agents-page", "agents offline discovery route", 2.2)
+    js("""(()=>{const s=document.querySelector('.wb-target select'); if(!s) return false; if(!s.value){const o=[...s.options].find(x=>x.value); if(o){s.value=o.value; s.dispatchEvent(new Event('change',{bubbles:true}))}} return Boolean(s.value)})()""")
     wait(lambda: agents_offline_state()["setupCards"] >= 3, "agents setup cards after offline route", 10)
     agents_state = agents_offline_state()
     discovery_graceful = (not agents_state["discoveryVisible"]) or (
