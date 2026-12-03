@@ -500,6 +500,7 @@ input:focus, select:focus {
         <span id="status-text">正在连接本机服务…</span>
       </span>
       <a class="btn" id="hub-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none">打开线上控制台</a>
+      <button id="unpair-btn" class="btn btn-danger" type="button" style="display:none">取消配对</button>
     </div>
   </div>
 </header>
@@ -667,6 +668,13 @@ http.createServer((req, res) => {
 <script>
 const H = { "Content-Type": "application/json", "X-MAPR-Owner": "1" };
 const $ = (id) => document.getElementById(id);
+let localCapability = localStorage.getItem("mapr-helper-session") || "";
+
+function setLocalCapability(capability) {
+  localCapability = capability || "";
+  if (localCapability) localStorage.setItem("mapr-helper-session", localCapability);
+  else localStorage.removeItem("mapr-helper-session");
+}
 
 const PRESETS = [
   { id: "grok", label: "Grok (xAI API)", kind: "openai-compatible", name: "Grok", baseUrl: "https://api.x.ai/v1", model: "grok-3-mini", apiKey: "" },
@@ -716,10 +724,15 @@ function hideNoticeBanner() {
 async function j(method, url, body) {
   const res = await fetch(url, {
     method,
-    headers: H,
+    headers: method !== "GET" && localCapability ? { ...H, "X-MAPR-Capability": localCapability } : H,
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const data = await res.json().catch(() => ({}));
+  if (data.reason === "local_session_required") {
+    setLocalCapability("");
+    $("unpair-btn").style.display = "none";
+    throw new Error("请从本机助手启动时打开的页面操作。");
+  }
   if (!res.ok) throw new Error(data.reason || ("HTTP " + res.status));
   return data;
 }
@@ -882,6 +895,7 @@ function renderFormRoomOptions() {
 async function refreshStatus() {
   const hello = await j("GET", "/api/hello");
   paired = !!hello.paired;
+  $("unpair-btn").style.display = paired && localCapability ? "inline-flex" : "none";
   hubOrigin = safeHttpOrigin(hello.hub_origin || "");
   $("version").textContent = hello.version ? ("v" + hello.version) : "";
   const dot = $("status-dot");
@@ -1156,7 +1170,8 @@ async function doPair(code) {
   if (!code) return;
   $("pair-msg").textContent = "正在配对…";
   try {
-    await j("POST", "/api/pair", { code });
+    const result = await j("POST", "/api/pair", { code });
+    setLocalCapability(result.capability);
     $("pair-msg").textContent = "";
     hideNoticeBanner();
     await refreshStatus();
@@ -1195,6 +1210,7 @@ function readAndScrubHash() {
   history.replaceState({}, "", location.pathname + location.search);
   return {
     pairCode: params.get("pair") || "",
+    bootstrap: params.get("local") || "",
     ticket: params.get("ticket") || "",
     agent: params.get("agent") || "",
     preset: params.get("preset") || "",
@@ -1206,6 +1222,19 @@ renderPresetPills();
 applyPreset("grok", false);
 
 $("pair-btn").onclick = () => doPair($("pair-code").value.trim());
+$("unpair-btn").onclick = async () => {
+  if (!confirm("取消这台电脑的配对，并停止和移除它的全部房间席位？")) return;
+  $("unpair-btn").disabled = true;
+  try {
+    await j("POST", "/api/unpair");
+    setLocalCapability("");
+    await refreshStatus();
+  } catch (e) {
+    showNoticeBanner("err", "取消配对失败：" + e.message);
+  } finally {
+    $("unpair-btn").disabled = false;
+  }
+};
 $("rescan-btn").onclick = async () => {
   $("rescan-btn").disabled = true;
   try {
@@ -1274,6 +1303,10 @@ $("m-add").onclick = async () => {
     pendingTicket = { ticket: hashIntent.ticket, agent: hashIntent.agent };
   }
   try {
+    if (hashIntent && hashIntent.bootstrap) {
+      const result = await j("POST", "/api/local-session", { bootstrap: hashIntent.bootstrap });
+      setLocalCapability(result.capability);
+    }
     await refreshStatus();
     if (!paired && hashIntent && hashIntent.pairCode) {
       await doPair(hashIntent.pairCode);

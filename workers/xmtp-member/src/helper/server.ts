@@ -1,5 +1,5 @@
 import http from "node:http";
-import { createHash } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { hostnameFromHostHeader, isLoopbackHostname } from "../localGuard.ts";
 import { sanitizeAssistantDiscoveryReport, type AssistantDiscoveryReport } from "./discoverAssistants.ts";
 import { HelperHttpError } from "./helperHttpError.ts";
@@ -26,7 +26,8 @@ export const HELPER_BIND = "127.0.0.1";
  * | GET  /api/hello             | public-read   | {app:"mapr-helper", version, paired, hub_origin, owner_display_name} |
  * | GET  /api/agents            | owner-read    | LocalAgent[] |
  * | GET  /api/detected-assistants | owner-read  | {detected_assistants, detected_count}（无路径） |
- * | GET  /api/discover          | owner-read    | {assistants, checkedAt}（固定白名单，无路径；3 秒缓存，fresh=1 强刷） |
+ * | GET  /api/discover          | owner-read    | {assistants, checkedAt}（无需会话；固定白名单，无路径） |
+ * | GET  /api/health            | public-read   | {ok, version, paired} |
  * | GET  /api/rooms             | owner-read    | 代理 Hub 的 listRooms |
  * | GET  /api/seats             | owner-read    | SeatView[] |
  * | POST /api/pair              | owner-write   | {code} → 与 Hub 配对，写 helper.json |
@@ -143,6 +144,7 @@ export interface HelperServerDeps {
   version: string;
   config: () => HelperConfig | null;
   pair: (code: string) => Promise<HelperConfig>;
+  unpair?: () => Promise<void>;
   hub: () => HubClient | null;
   agents: () => Promise<LocalAgent[]>;
   rescan: () => Promise<LocalAgent[]>;
@@ -230,7 +232,7 @@ function decodeSegment(raw: string): string {
 /** 路由 → 请求类别；"seat-write" 要看过 body.via 才能定 ticket-write 还是 owner-write。 */
 function classify(method: string, pathname: string): RequestClass | "seat-write" | null {
   if (method === "GET" && pathname === "/") return "page";
-  if (method === "GET" && pathname === "/api/hello") return "public-read";
+  if (method === "GET" && ["/api/hello", "/api/health"].includes(pathname)) return "public-read";
   if (
     method === "GET" &&
     (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/discover" || pathname === "/api/rooms" || pathname === "/api/seats")
@@ -245,6 +247,8 @@ function classify(method: string, pathname: string): RequestClass | "seat-write"
   }
   if (method === "POST" && /^\/api\/agents\/[^/]+\/test$/.test(pathname)) return "owner-write";
   if (method === "DELETE" && /^\/api\/agents\/manual\/[^/]+$/.test(pathname)) return "owner-write";
+  if (method === "POST" && ["/api/local-session", "/api/unpair"].includes(pathname)) return "owner-write";
+  if (method === "POST" && pathname === "/api/session") return "seat-mode-write";
   if (method === "POST" && pathname === "/api/seats") return "seat-write";
   if (method === "DELETE" && /^\/api\/seats\/[^/]+$/.test(pathname)) return "owner-write";
   // WP5：本机暂停/恢复席位进程（owner-write：只允许回环页面或命令行 + X-MAPR-Owner）。
@@ -258,7 +262,33 @@ function classifySeatWrite(body: unknown): RequestClass {
   return via === "local" ? "owner-write" : "ticket-write";
 }
 
-export function createHelperServer(deps: HelperServerDeps): http.Server {
+const SESSION_TTL_SECONDS = 30;
+const SESSION_CLOCK_SKEW_SECONDS = 10;
+const randomCapability = () => randomBytes(32).toString("base64url");
+
+function matchesCapability(expected: string, presented?: string): boolean {
+  if (!presented) return false;
+  const value = Buffer.from(presented);
+  const reference = Buffer.from(expected);
+  return value.length === reference.length && timingSafeEqual(value, reference);
+}
+
+export function createHelperServer(deps: HelperServerDeps, localBootstrap?: string): http.Server {
+  const instance = randomCapability();
+  const modeKey = randomBytes(32);
+  let localSession: { helperToken: string; capability: string } | undefined;
+  let pairing = false;
+  const createLocalSession = (helperToken: string) => {
+    localSession = { helperToken, capability: randomCapability() };
+    return localSession.capability;
+  };
+  const modeCapability = (helperId: string, seatId: string, expiresAt: number) =>
+    createHmac("sha256", modeKey).update(`${helperId}:${seatId}:${expiresAt}`).digest("hex");
+  const validExpiry = (expiresAt: number) => {
+    const now = Math.floor(Date.now() / 1000);
+    return Number.isSafeInteger(expiresAt) && expiresAt > now &&
+      expiresAt <= now + SESSION_TTL_SECONDS + SESSION_CLOCK_SKEW_SECONDS;
+  };
   let cachedDiscover: { expiresAtMs: number; report: AssistantDiscoveryReport } | null = null;
   let discoverInFlight: Promise<AssistantDiscoveryReport> | null = null;
 
@@ -291,10 +321,12 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
     const hostHeaders = securityHeader("host");
     const originHeaders = securityHeader("origin");
     const ownerHeaders = securityHeader("x-mapr-owner");
+    const capabilityHeaders = securityHeader("x-mapr-capability");
     const host = hostHeaders.length === 1 ? hostHeaders[0] : undefined;
     const origin = originHeaders.length === 1 ? originHeaders[0] : undefined;
     const ownerHeader = ownerHeaders.length === 1 ? ownerHeaders[0] : undefined;
-    const ambiguousSecurityHeader = hostHeaders.length !== 1 || originHeaders.length > 1 || ownerHeaders.length > 1;
+    const ambiguousSecurityHeader =
+      hostHeaders.length !== 1 || originHeaders.length > 1 || ownerHeaders.length > 1 || capabilityHeaders.length > 1;
     const method = (req.method || "GET").toUpperCase();
     const url = new URL(req.url || "/", "http://127.0.0.1");
     const hubOrigin = deps.config()?.hubOrigin ?? null;
@@ -365,7 +397,7 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
       res.setHeader("Vary", "Origin");
     }
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-MAPR-Owner");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-MAPR-Owner, X-MAPR-Capability");
     // Chrome 的 Private Network Access 预检要求这个头，否则公网站点永远够不到 127.0.0.1。
     res.setHeader("Access-Control-Allow-Private-Network", "true");
 
@@ -376,6 +408,18 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
     }
 
     try {
+      const cfg = deps.config();
+      const sameOrigin = origin !== undefined && isHubOrigin(origin, `http://${host}`);
+      const hasLocalSession = () => Boolean(
+        !pairing && localSession && cfg?.helperToken && localSession.helperToken === cfg.helperToken
+        && deps.config()?.helperToken === cfg.helperToken
+        && (sameOrigin || origin === undefined)
+        && matchesCapability(localSession.capability, capabilityHeaders[0]),
+      );
+      const requireLocalSession = () => {
+        if (!hasLocalSession()) throw new HelperHttpError(403, "local_session_required");
+      };
+      const privateResponse = () => res.setHeader("Cache-Control", "no-store");
       if (method === "GET" && url.pathname === "/") {
         const { HELPER_PAGE_HTML } = await import("./pageHtml.ts");
         const script = HELPER_PAGE_HTML.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
@@ -387,15 +431,56 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
         res.end(HELPER_PAGE_HTML);
         return;
       }
+      if (method === "GET" && url.pathname === "/api/health") {
+        privateResponse();
+        send(200, { ok: true, version: deps.version, paired: Boolean(cfg?.helperToken) });
+        return;
+      }
       if (method === "GET" && url.pathname === "/api/hello") {
-        const cfg = deps.config();
+        privateResponse();
         send(200, {
           app: "mapr-helper",
           version: deps.version,
           paired: Boolean(cfg?.helperToken),
           hub_origin: cfg?.hubOrigin ?? null,
           owner_display_name: cfg?.helperToken ? cfg.ownerDisplayName : null,
+          local_session: cfg?.helperToken ? { helper_id: cfg.helperId, instance } : null,
         });
+        return;
+      }
+      if (method === "POST" && url.pathname === "/api/local-session") {
+        const body = await readBody(req);
+        const bootstrap = body && typeof body === "object" && "bootstrap" in body ? body.bootstrap : null;
+        if (pairing || !sameOrigin || !cfg?.helperToken || deps.config()?.helperToken !== cfg.helperToken ||
+            !localBootstrap || typeof bootstrap !== "string" || !matchesCapability(localBootstrap, bootstrap)) {
+          throw new HelperHttpError(403, "local_session_required");
+        }
+        localBootstrap = undefined;
+        privateResponse();
+        send(200, { capability: createLocalSession(cfg.helperToken) });
+        return;
+      }
+      if (method === "POST" && url.pathname === "/api/session") {
+        const body = await readBody(req);
+        if (pairing || !origin || !cfg?.helperToken || !isHubOrigin(origin, hubOrigin) ||
+            deps.config()?.helperToken !== cfg.helperToken ||
+            !body || typeof body !== "object" || !("proof" in body) || !("seat_id" in body) ||
+            typeof body.proof !== "string" || typeof body.seat_id !== "string" ||
+            !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(body.seat_id)) {
+          throw new HelperHttpError(403, "invalid_session_proof");
+        }
+        const proof = /^(\d{10})\.([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(body.proof);
+        if (!proof) throw new HelperHttpError(403, "invalid_session_proof");
+        const [, expiry, salt, signature] = proof;
+        const expiresAt = Number(expiry);
+        const deviceKey = createHash("sha256").update(`${salt}:${cfg.helperToken}`).digest();
+        const message = `mapr-helper-mode-v1:${cfg.helperId}:${instance}:${body.seat_id}:${expiry}`;
+        const expected = createHmac("sha256", deviceKey).update(message).digest("hex");
+        if (!validExpiry(expiresAt) || !matchesCapability(expected, signature)) {
+          throw new HelperHttpError(403, "invalid_session_proof");
+        }
+        privateResponse();
+        send(200, { capability: `${expiresAt}.${modeCapability(cfg.helperId, body.seat_id, expiresAt)}` });
         return;
       }
       if (method === "GET" && url.pathname === "/api/agents") {
@@ -435,8 +520,33 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
         const b = (await readBody(req)) as Record<string, unknown>;
         const code = typeof b?.code === "string" ? b.code.trim() : "";
         if (!code) throw new HelperHttpError(400, "code_required");
-        const cfg = await deps.pair(code);
-        send(200, { ok: true, owner_display_name: cfg.ownerDisplayName, hub_origin: cfg.hubOrigin });
+        if (pairing) throw new HelperHttpError(409, "pairing_in_progress");
+        if (deps.config()?.helperToken) requireLocalSession();
+        pairing = true;
+        try {
+          const paired = await deps.pair(code);
+          localBootstrap = undefined;
+          privateResponse();
+          send(200, { ok: true, owner_display_name: paired.ownerDisplayName, hub_origin: paired.hubOrigin,
+            capability: createLocalSession(paired.helperToken) });
+        } finally {
+          pairing = false;
+        }
+        return;
+      }
+      if (method === "POST" && url.pathname === "/api/unpair") {
+        if (pairing) throw new HelperHttpError(409, "pairing_in_progress");
+        requireLocalSession();
+        if (!deps.unpair) throw new HelperHttpError(501, "not_implemented");
+        pairing = true;
+        try {
+          await deps.unpair();
+          localSession = undefined;
+          localBootstrap = undefined;
+        } finally {
+          pairing = false;
+        }
+        send(200, { ok: true });
         return;
       }
       if (method === "POST" && url.pathname === "/api/agents/rescan") {
@@ -464,13 +574,21 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
         return;
       }
       if (method === "POST" && url.pathname === "/api/seats") {
+        if (requestClass === "owner-write") requireLocalSession();
         send(200, await handleCreateSeat(deps, body));
         return;
       }
       const modeMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/mode$/);
       if (method === "POST" && modeMatch) {
         const seatId = decodeSegment(modeMatch[1]);
-        send(200, await handleSetSeatResponseMode(deps, seatId, await readBody(req)));
+        const body = await readBody(req);
+        const capability = /^(\d{10})\.([a-f0-9]{64})$/.exec(capabilityHeaders[0] ?? "");
+        const hubSession = !pairing && cfg?.helperToken && deps.config()?.helperToken === cfg.helperToken &&
+          origin !== undefined && isHubOrigin(origin, hubOrigin) && capability &&
+          validExpiry(Number(capability[1])) &&
+          matchesCapability(modeCapability(cfg.helperId, seatId, Number(capability[1])), capability[2]);
+        if (!hubSession) requireLocalSession();
+        send(200, await handleSetSeatResponseMode(deps, seatId, body));
         return;
       }
       // WP5 本机暂停/恢复：只停/起成员进程并写 pausedAt 标记，席位数据与私钥一律保留。
@@ -478,6 +596,7 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
       // Hub 发起的暂停经心跳 seats_to_pause 下发到 up.ts 对账，两条路径在此汇合。
       const pauseMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/pause$/);
       if (method === "POST" && pauseMatch) {
+        requireLocalSession();
         const seatId = decodeSegment(pauseMatch[1]);
         const { pauseSeat } = await loadSeatRoutes();
         send(200, await pauseSeat(deps, seatId));
@@ -485,6 +604,7 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
       }
       const resumeMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/resume$/);
       if (method === "POST" && resumeMatch) {
+        requireLocalSession();
         const seatId = decodeSegment(resumeMatch[1]);
         const { resumeSeat } = await loadSeatRoutes();
         send(200, await resumeSeat(deps, seatId));
@@ -492,6 +612,7 @@ export function createHelperServer(deps: HelperServerDeps): http.Server {
       }
       const del = url.pathname.match(/^\/api\/seats\/([^/]+)$/);
       if (method === "DELETE" && del) {
+        requireLocalSession();
         const seatId = decodeSegment(del[1]);
         const { deleteSeat } = await loadSeatRoutes();
         await deleteSeat(deps, seatId);

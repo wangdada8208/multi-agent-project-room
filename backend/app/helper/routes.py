@@ -29,6 +29,7 @@ from app.helper.schemas import (
     HubRoom,
     JoinTicketRequest,
     JoinTicketResponse,
+    LocalHelperSessionRequest,
     PairingCodeResponse,
     PairRequest,
     PairResponse,
@@ -109,10 +110,26 @@ async def my_helpers(db: AsyncSession = Depends(get_db), user: User = Depends(ge
     return await service.list_helpers(db, user)
 
 
+@router.delete("/api/v1/helpers/me", status_code=204)
+@_database_errors
+async def revoke_current_helper(db: AsyncSession = Depends(get_db),
+                                helper: HelperDevice = Depends(get_current_helper_for_heartbeat)):
+    await service.revoke_helper(db, helper.owner_user_id, helper.id)
+
+
 @router.delete("/api/v1/helpers/{helper_id}", status_code=204)
 @_database_errors
 async def revoke(helper_id: str, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_human)):
-    await service.revoke_helper(db, user, helper_id)
+    await service.revoke_helper(db, user.id, helper_id)
+
+
+@router.post("/api/v1/helpers/{helper_id}/local-session")
+@_database_errors
+async def create_local_session(helper_id: str, payload: LocalHelperSessionRequest, response: Response,
+                               db: AsyncSession = Depends(get_db), user: User = Depends(get_current_human)):
+    proof = await service.issue_local_helper_session(db, user, helper_id, payload)
+    _no_store(response)
+    return {"proof": proof}
 
 
 @router.post("/api/v1/helpers/{helper_id}/join-tickets", response_model=JoinTicketResponse, status_code=201)
@@ -243,7 +260,8 @@ async def helper_delete_seat(seat_id: str, db: AsyncSession = Depends(get_db),
     await service.delete_seat_by_helper(db, helper, seat_id)
 
 
-@router.post("/api/v1/helpers/me/heartbeat", response_model=HeartbeatResponse)
+@router.post("/api/v1/helpers/me/heartbeat", response_model=HeartbeatResponse,
+             response_model_exclude_unset=True)
 @_database_errors
 async def helper_heartbeat(payload: HeartbeatRequest, db: AsyncSession = Depends(get_db),
                            helper: HelperDevice = Depends(get_current_helper_for_heartbeat)):

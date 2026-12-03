@@ -1,17 +1,20 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "./authStore";
 
+vi.mock("../components/ui/Toast", () => ({ toast: vi.fn() }));
+
+const user = { id: "u1", username: "human", display_name: "Human", user_type: "human" } as const;
+
+afterEach(() => vi.unstubAllGlobals());
+
 describe("authStore logout", () => {
-  it("revokes the current server session and still clears local state", () => {
-    const fetchMock = vi.fn().mockRejectedValue(new Error("offline"));
+  it.each(["offline", "server error"])("clears local state and reports unconfirmed revocation after %s", async (failure) => {
+    const fetchMock = failure === "offline"
+      ? vi.fn().mockRejectedValue(new Error("offline"))
+      : vi.fn().mockResolvedValue({ ok: false });
     vi.stubGlobal("fetch", fetchMock);
-    useAuthStore.getState().setSession({
-      id: "u1",
-      username: "human",
-      display_name: "Human",
-      user_type: "human",
-    }, "session-token");
+    useAuthStore.getState().setSession(user, "session-token");
 
     useAuthStore.getState().logout();
 
@@ -21,6 +24,28 @@ describe("authStore logout", () => {
     }));
     expect(localStorage.getItem("mapr-auth-token")).toBeNull();
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
-    vi.unstubAllGlobals();
+    await vi.waitFor(() => expect(useAuthStore.getState().logoutNotice).toContain("暂未确认远端会话注销"));
+  });
+
+  it("does not carry a prior logout failure into a new login", async () => {
+    let rejectLogout: (reason: Error) => void = () => { throw new Error("Missing logout request"); };
+    const pending = new Promise<Response>((_, reject) => { rejectLogout = reject; });
+    vi.stubGlobal("fetch", vi.fn().mockReturnValue(pending));
+    useAuthStore.getState().setSession(user, "first");
+    useAuthStore.getState().logout();
+    useAuthStore.getState().setSession(user, "second");
+    rejectLogout(new Error("offline"));
+    await pending.catch(() => undefined);
+    expect(useAuthStore.getState().logoutNotice).toBeNull();
+    expect(useAuthStore.getState().token).toBe("second");
+  });
+
+  it("clears local state without a notice after confirmed revocation", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+    useAuthStore.getState().setSession(user, "confirmed");
+    useAuthStore.getState().logout();
+    await Promise.resolve();
+    expect(useAuthStore.getState().logoutNotice).toBeNull();
+    expect(useAuthStore.getState().token).toBeNull();
   });
 });

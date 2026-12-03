@@ -261,10 +261,16 @@ def consume_ws_ticket(ticket: str) -> dict[str, Any] | None:
 
 def create_access_token(subject: str, user_type: str = "human", *, session_id: str | None = None) -> str:
     settings = get_settings()
+    ttl_minutes = settings.auth_token_ttl_minutes
+    if user_type == "agent":
+        if settings.agent_token_ttl_minutes is not None:
+            ttl_minutes = settings.agent_token_ttl_minutes
+        elif "auth_token_ttl_minutes" not in settings.model_fields_set:
+            ttl_minutes = 60 * 24 * 7
     payload = {
         "sub": subject,
         "typ": user_type,
-        "exp": int(time.time()) + settings.auth_token_ttl_minutes * 60,
+        "exp": int(time.time()) + ttl_minutes * 60,
     }
     if user_type == "human":
         payload["sid"] = session_id or uuid.uuid4().hex

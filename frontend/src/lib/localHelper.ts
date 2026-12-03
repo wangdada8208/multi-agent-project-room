@@ -7,8 +7,8 @@
  * - Safari 等浏览器可能直接拦截。桌面端可在新标签页打开本机助手，携带配对码或加入票据。
  *
  * 权限边界（见 workers/xmtp-member/src/helper/server.ts 的 guardHelperRequest）：
- * 网站来源只能做 public-read、owner-read 与 ticket-write 三类请求；
- * 配对、手动加 Agent、删席位属于 owner-write，一律引导用户去本机页面完成。
+ * 网站可在 Hub 授权后切换指定席位的发言模式。
+ * 配对、手动添加 Agent 和删除席位在本机页面完成。
  */
 
 import { apiFetch } from "./api";
@@ -34,6 +34,7 @@ export interface HelperHello {
   paired: boolean;
   hub_origin: string | null;
   owner_display_name: string | null;
+  local_session?: { helper_id: string; instance: string } | null;
   /** Wave 17A 起可选提供；旧版本没有该字段时前端静默回退到只读探测接口。 */
   detected_assistants?: unknown;
 }
@@ -233,10 +234,42 @@ export async function setLocalSeatMode(
   seatId: string,
   mode: "active" | "watch",
   fetchImpl: typeof fetch = fetch,
+  hubFetch: typeof apiFetch = apiFetch,
 ): Promise<SeatViewLocal> {
+  const probe = await probeHelper(fetchImpl);
+  const session = probe.state === "running" ? probe.hello.local_session : null;
+  if (!session || typeof session.helper_id !== "string" || !/^[\w-]{1,36}$/.test(session.helper_id) ||
+      typeof session.instance !== "string" || !/^[\w-]{43}$/.test(session.instance)) {
+    throw new Error("请确认本机助手已配对，并更新到支持发言模式切换的版本");
+  }
+  const grant = await hubFetch(`/api/v1/helpers/${encodeURIComponent(session.helper_id)}/local-session`, {
+    method: "POST",
+    cache: "no-store",
+    body: JSON.stringify({ instance: session.instance, seat_id: seatId }),
+    signal: AbortSignal.timeout(LOCAL_CALL_TIMEOUT_MS),
+  });
+  const signed = await readLocalJson(grant, "无法确认当前账号拥有此席位");
+  if (!signed || typeof signed !== "object" || !("proof" in signed) || typeof signed.proof !== "string") {
+    throw new Error("无法确认当前账号拥有此席位");
+  }
+  const exchanged = await fetchImpl(`${HELPER_ORIGIN}/api/session`, {
+    method: "POST",
+    cache: "no-store",
+    redirect: "error",
+    headers: { "Content-Type": "application/json", "X-MAPR-Owner": "1" },
+    body: JSON.stringify({ proof: signed.proof, seat_id: seatId }),
+    signal: AbortSignal.timeout(LOCAL_CALL_TIMEOUT_MS),
+  });
+  const localSession = await readLocalJson(exchanged, "无法确认本机助手会话");
+  if (!localSession || typeof localSession !== "object" || !("capability" in localSession) ||
+      typeof localSession.capability !== "string") {
+    throw new Error("无法确认本机助手会话");
+  }
   const res = await fetchImpl(`${HELPER_ORIGIN}/api/seats/${encodeURIComponent(seatId)}/mode`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-MAPR-Owner": "1" },
+    redirect: "error",
+    headers: { "Content-Type": "application/json", "X-MAPR-Owner": "1",
+      "X-MAPR-Capability": localSession.capability },
     body: JSON.stringify({ mode }),
     signal: AbortSignal.timeout(LOCAL_CALL_TIMEOUT_MS),
   });

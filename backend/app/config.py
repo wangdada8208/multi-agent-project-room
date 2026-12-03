@@ -32,7 +32,8 @@ class Settings(BaseSettings):
     message_retention_days: int = 15
     auth_secret_key: str = "dev-change-me"
     agent_enrollment_secret: SecretStr = SecretStr("")
-    auth_token_ttl_minutes: int = 60 * 24 * 7
+    auth_token_ttl_minutes: int = 60 * 24
+    agent_token_ttl_minutes: int | None = None
     auth_ws_ticket_ttl_seconds: int = 45
     auth_ws_allow_legacy_bearer: bool = False
     environment: str = "development"

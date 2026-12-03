@@ -5,9 +5,9 @@ Field names must match workers/xmtp-member/src/helper/types.ts and frontend/src/
 from __future__ import annotations
 
 import re
-from typing import Literal, Optional, Union
+from typing import Annotated, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from app.core.text import normalize_visible_name
 
@@ -210,6 +210,11 @@ class HeartbeatSeat(_Strict):
 class HeartbeatRequest(_Strict):
     agents: list[HeartbeatAgent] = Field(default_factory=list, max_length=32)
     seats: list[HeartbeatSeat] = Field(default_factory=list, max_length=256)
+    since_revocation_ts: AwareDatetime | None = None
+    settings_version: dict[
+        Annotated[str, Field(min_length=1, max_length=36)],
+        Annotated[int, Field(ge=-1, le=2147483647, strict=True)],
+    ] | None = Field(default=None, max_length=256)
 
 
 class HeartbeatRoom(_Strict):
@@ -230,3 +235,9 @@ class HeartbeatResponse(_Strict):
     # 数据清理）。
     seats_to_pause: list[str] = Field(default_factory=list)
     rooms: list[HeartbeatRoom] = Field(default_factory=list)
+    revocation_cursor: str | None = None
+
+
+class LocalHelperSessionRequest(_Strict):
+    instance: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
+    seat_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")

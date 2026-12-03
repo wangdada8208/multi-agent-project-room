@@ -209,14 +209,31 @@ export async function loginWithGoogle(
 }
 
 export async function fetchRooms(): Promise<Room[]> {
-  const response = await apiFetch("/api/v1/rooms");
+  const rooms: Room[] = [];
+  const seen = new Set<string>();
+  let cursor: string | undefined;
+  do {
+    const response = await apiFetch(roomPageUrl("/api/v1/rooms", cursor));
+    if (!response.ok) throw new Error("Failed to load rooms");
+    const payload = await response.json();
+    rooms.push(...(payload.data ?? payload.rooms ?? []));
+    cursor = nextRoomCursor(payload, seen);
+  } while (cursor);
+  return rooms;
+}
 
-  if (!response.ok) {
-    throw new Error("Failed to load rooms");
+function roomPageUrl(path: string, cursor: string | undefined): string {
+  return cursor ? `${path}?cursor=${encodeURIComponent(cursor)}` : path;
+}
+
+function nextRoomCursor(page: unknown, seen: Set<string>): string | undefined {
+  if (!isRecord(page) || page.has_more !== true) return undefined;
+  const next = page.next_cursor;
+  if (typeof next !== "string" || !next || seen.has(next)) {
+    throw new Error("Invalid room page cursor");
   }
-
-  const payload = (await response.json()) as { rooms?: Room[]; data?: Room[] };
-  return payload.data ?? payload.rooms ?? [];
+  seen.add(next);
+  return next;
 }
 
 export interface HomeSummaryRoom {
@@ -352,16 +369,31 @@ function parseHomeSummaryResponse(value: unknown): HomeSummaryResponse {
       workStates: workStates.map(parseHomeSeatWorkState),
     };
   }
-  return { ...wire, room_summaries: roomSummaries };
+  return { rooms: wire.rooms, work_state_summary: wire.work_state_summary, room_summaries: roomSummaries };
 }
 
 export async function getHomeSummary(): Promise<HomeSummaryResponse | null> {
-  const response = await apiFetch("/api/v1/home-summary", { cache: "no-store" });
-  if (response.status === 404) return null;
-  if (!response.ok) {
-    throw new Error("Failed to load home summary");
-  }
-  return parseHomeSummaryResponse(await response.json());
+  const seen = new Set<string>();
+  let cursor: string | undefined;
+  let summary: HomeSummaryResponse | null = null;
+  do {
+    const response = await apiFetch(roomPageUrl("/api/v1/home-summary", cursor), { cache: "no-store" });
+    if (response.status === 404 && !cursor) return null;
+    if (!response.ok) throw new Error("Failed to load home summary");
+    const wire: unknown = await response.json();
+    const page = parseHomeSummaryResponse(wire);
+    if (!summary) {
+      summary = page;
+    } else {
+      summary.rooms.push(...page.rooms);
+      Object.assign(summary.room_summaries, page.room_summaries);
+      for (const state of ["working", "blocked", "needs_review"] as const) {
+        summary.work_state_summary[state] += page.work_state_summary[state];
+      }
+    }
+    cursor = nextRoomCursor(wire, seen);
+  } while (cursor);
+  return summary;
 }
 
 export type GlobalApprovalRoom = HomeSummaryRoom;

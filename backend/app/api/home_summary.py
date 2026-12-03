@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from typing import Literal, Mapping, Optional
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Integer, case, func, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +19,7 @@ from sqlalchemy.orm import aliased
 
 from app.activity import service as activity_service
 from app.activity.schemas import ActivityItem
+from app.api.rooms import ROOM_PAGE_SIZE, RoomCursor, encode_room_cursor, room_page_after
 from app.core.tagged_union import tagged_select, union_column_types
 from app.core.database import get_db
 from app.core.security import get_current_user
@@ -34,7 +36,6 @@ from app.models.user import User
 router = APIRouter(tags=["home-summary"])
 
 _ACTIVITY_LIMIT = 5
-_HOME_ROOM_LIMIT = 100
 _HOME_SEATS_PER_ROOM_LIMIT = 20
 _HOME_REDEMPTIONS_PER_ROOM_LIMIT = 20
 
@@ -138,6 +139,8 @@ class HomeSummaryResponse(_StrictOut):
     rooms: list[HomeSummaryRoom]
     room_summaries: dict[str, HomeRoomSummary]
     work_state_summary: WorkStateSummary
+    has_more: bool = False
+    next_cursor: str | None = None
 
 
 def _zero_work_counts() -> dict[str, int]:
@@ -180,8 +183,9 @@ def _aggregate_seat_work_states(
 async def home_summary(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
-) -> HomeSummaryResponse:
-    """One bounded, constant-query summary of every room this user may read."""
+    cursor: RoomCursor = None,
+) -> HomeSummaryResponse | JSONResponse:
+    """One bounded, constant-query summary of a page of rooms this user may read."""
     accessible_room_candidates = (
         select(
             Room.id.label("room_id"),
@@ -201,24 +205,27 @@ async def home_summary(
             RoomPermission.user_id == user.id,
             RoomPermission.role.in_(("viewer", "member", "owner")),
             Room.is_active == True,  # noqa: E712
+            room_page_after(cursor),
         )
+        .order_by(Room.created_at.desc(), Room.id)
+        .limit(ROOM_PAGE_SIZE + 1)
     ).cte("home_accessible_room_candidates")
     accessible_rooms = select(accessible_room_candidates).where(
-        accessible_room_candidates.c.sort_order <= _HOME_ROOM_LIMIT
+        accessible_room_candidates.c.sort_order <= ROOM_PAGE_SIZE
     ).cte("home_accessible_rooms")
 
     room_select = tagged_select(_HOME_CORE_COLUMNS, "room", {
-        "sort_order": accessible_rooms.c.sort_order,
-        "room_id": accessible_rooms.c.room_id,
-        "role": accessible_rooms.c.role,
-        "room_name": accessible_rooms.c.room_name,
-        "room_description": accessible_rooms.c.room_description,
-        "room_created_by": accessible_rooms.c.room_created_by,
-        "room_is_active": accessible_rooms.c.room_is_active,
-        "room_transport": accessible_rooms.c.room_transport,
-        "room_xmtp_group_id": accessible_rooms.c.room_xmtp_group_id,
-        "room_settings_version": accessible_rooms.c.room_settings_version,
-        "room_created_at": accessible_rooms.c.room_created_at,
+        "sort_order": accessible_room_candidates.c.sort_order,
+        "room_id": accessible_room_candidates.c.room_id,
+        "role": accessible_room_candidates.c.role,
+        "room_name": accessible_room_candidates.c.room_name,
+        "room_description": accessible_room_candidates.c.room_description,
+        "room_created_by": accessible_room_candidates.c.room_created_by,
+        "room_is_active": accessible_room_candidates.c.room_is_active,
+        "room_transport": accessible_room_candidates.c.room_transport,
+        "room_xmtp_group_id": accessible_room_candidates.c.room_xmtp_group_id,
+        "room_settings_version": accessible_room_candidates.c.room_settings_version,
+        "room_created_at": accessible_room_candidates.c.room_created_at,
     })
     human_count_select = tagged_select(_HOME_CORE_COLUMNS, "member_count", {
         "room_id": RoomPermission.room_id,
@@ -302,6 +309,8 @@ async def home_summary(
         (row for row in core_rows if row["section"] == "room"),
         key=lambda row: row["sort_order"],
     )
+    has_more = len(room_rows) > ROOM_PAGE_SIZE
+    room_rows = room_rows[:ROOM_PAGE_SIZE]
     rooms = [
         SimpleNamespace(
             id=row["room_id"],
@@ -324,8 +333,10 @@ async def home_summary(
     room_ids = [room.id for room in rooms]
     transport_by_room = {room.id: room.transport for room in rooms}
     if not room_ids:
-        empty = WorkStateSummary(working=0, blocked=0, needs_review=0)
-        return HomeSummaryResponse(rooms=[], room_summaries={}, work_state_summary=empty)
+        empty = HomeSummaryResponse(
+            rooms=[], room_summaries={}, work_state_summary=WorkStateSummary(working=0, blocked=0, needs_review=0)
+        )
+        return empty if cursor is not None else JSONResponse(empty.model_dump(exclude_unset=True))
 
     human_member_count_by_room = {
         row["room_id"]: int(row["human_count"])
@@ -469,4 +480,9 @@ async def home_summary(
         rooms=[HomeSummaryRoom(**room.payload) for room in rooms],
         room_summaries=summaries,
         work_state_summary=WorkStateSummary(**total_work_counts),
+        has_more=has_more,
+        next_cursor=(
+            encode_room_cursor(room_rows[-1]["room_created_at"], room_rows[-1]["room_id"])
+            if has_more else None
+        ),
     )
