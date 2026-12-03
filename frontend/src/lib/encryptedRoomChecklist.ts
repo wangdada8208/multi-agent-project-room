@@ -4,6 +4,7 @@ import {
   type RoomChecklistEvent,
   type RoomChecklistItem,
   type RoomChecklistStatus,
+  type RoomChecklistEventProvenance,
   serializeRoomChecklistEvent,
 } from "./domain/roomChecklist";
 
@@ -31,6 +32,7 @@ interface StoredChecklistRecord {
 export interface RoomChecklistSnapshot {
   items: RoomChecklistItem[];
   sharedEvents: RoomChecklistEvent[];
+  pendingEvents: RoomChecklistEvent[];
 }
 
 type ChecklistStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -107,18 +109,21 @@ function parseItem(value: unknown, fallbackOrigin: "shared" | "local"): RoomChec
 function parseSnapshot(plaintext: string): RoomChecklistSnapshot {
   const parsed: unknown = JSON.parse(plaintext);
   if (!parsed || typeof parsed !== "object") throw new Error("bad checklist payload");
-  const container = parsed as { v?: unknown; items?: unknown; sharedEvents?: unknown };
-  if ((container.v !== 1 && container.v !== 2) || !Array.isArray(container.items)) throw new Error("bad checklist payload");
+  const container = parsed as { v?: unknown; items?: unknown; sharedEvents?: unknown; pendingEvents?: unknown };
+  if ((container.v !== 1 && container.v !== 2 && container.v !== 3) || !Array.isArray(container.items)) throw new Error("bad checklist payload");
   const items: RoomChecklistItem[] = [];
   for (const value of container.items) {
     const item = parseItem(value, container.v === 1 ? "local" : "shared");
     if (!item) throw new Error("bad checklist item");
     items.push(item);
   }
-  const sharedEvents = container.v === 2 && Array.isArray(container.sharedEvents)
+  const sharedEvents = container.v !== 1 && Array.isArray(container.sharedEvents)
     ? container.sharedEvents.map(parseRoomChecklistEvent).filter((event): event is RoomChecklistEvent => event !== null)
     : [];
-  return { items, sharedEvents };
+  const pendingEvents = container.v === 3 && Array.isArray(container.pendingEvents)
+    ? container.pendingEvents.map(parseRoomChecklistEvent).filter((event): event is RoomChecklistEvent => event !== null)
+    : [];
+  return { items, sharedEvents, pendingEvents };
 }
 
 function subtleCryptoAvailable(): boolean {
@@ -134,6 +139,7 @@ export async function saveEncryptedRoomChecklist(input: RoomChecklistScope & {
   keyMaterial: string | null;
   items: readonly RoomChecklistItem[];
   sharedEvents?: readonly RoomChecklistEvent[];
+  pendingEvents?: readonly RoomChecklistEvent[];
   storage?: ChecklistStorage;
 }): Promise<boolean> {
   const storage = resolveStorage(input.storage);
@@ -142,7 +148,7 @@ export async function saveEncryptedRoomChecklist(input: RoomChecklistScope & {
   const storageKey = roomChecklistStorageKey(input);
   try {
     return await enqueueWrite(storageKey, async () => {
-      if (input.items.length === 0 && !input.sharedEvents?.length) {
+      if (input.items.length === 0 && !input.sharedEvents?.length && !input.pendingEvents?.length) {
         storage.removeItem(storageKey);
         return true;
       }
@@ -152,7 +158,12 @@ export async function saveEncryptedRoomChecklist(input: RoomChecklistScope & {
       const ciphertext = await crypto.subtle.encrypt(
         { name: "AES-GCM", iv: iv as unknown as BufferSource },
         key,
-        new TextEncoder().encode(JSON.stringify({ v: 2, items: input.items, sharedEvents: input.sharedEvents ?? [] })),
+        new TextEncoder().encode(JSON.stringify({
+          v: 3,
+          items: input.items,
+          sharedEvents: input.sharedEvents ?? [],
+          pendingEvents: input.pendingEvents ?? [],
+        })),
       );
       const record: StoredChecklistRecord = { v: 1, iv: bytesToHex(iv), ct: bytesToHex(new Uint8Array(ciphertext)) };
       storage.setItem(storageKey, JSON.stringify(record));
@@ -173,6 +184,7 @@ export async function loadEncryptedRoomChecklist(input: RoomChecklistScope & {
   const storageKey = roomChecklistStorageKey(input);
   let raw: string | null;
   try {
+    await writeTails.get(storageKey);
     raw = storage.getItem(storageKey);
   } catch {
     return null;
@@ -207,7 +219,7 @@ interface ChecklistConversationLike {
 export const ROOM_CHECKLIST_TRANSPORT_READY_EVENT = "parlor:room-checklist-transport-ready";
 
 const transports = new Map<string, ChecklistConversationLike>();
-const listenersByRoom = new Map<string, Set<(event: RoomChecklistEvent) => void>>();
+const listenersByRoom = new Map<string, Set<(event: RoomChecklistEvent, provenance: RoomChecklistEventProvenance) => void>>();
 
 export function registerRoomChecklistTransport(groupId: string, conversation: ChecklistConversationLike): () => void {
   transports.set(groupId, conversation);
@@ -229,7 +241,10 @@ export async function publishRoomChecklistEvent(groupId: string, event: RoomChec
   await conversation.sendText(serializeRoomChecklistEvent(event), { idempotencyKey: `room-checklist-${event.eventId}` });
 }
 
-export function subscribeRoomChecklistEvents(roomId: string, listener: (event: RoomChecklistEvent) => void): () => void {
+export function subscribeRoomChecklistEvents(
+  roomId: string,
+  listener: (event: RoomChecklistEvent, provenance: RoomChecklistEventProvenance) => void,
+): () => void {
   let listeners = listenersByRoom.get(roomId);
   if (!listeners) {
     listeners = new Set();
@@ -243,6 +258,6 @@ export function subscribeRoomChecklistEvents(roomId: string, listener: (event: R
   };
 }
 
-export function receiveRoomChecklistEvent(event: RoomChecklistEvent): void {
-  for (const listener of listenersByRoom.get(event.roomId) ?? []) listener(event);
+export function receiveRoomChecklistEvent(event: RoomChecklistEvent, provenance: RoomChecklistEventProvenance): void {
+  for (const listener of listenersByRoom.get(event.roomId) ?? []) listener(event, provenance);
 }

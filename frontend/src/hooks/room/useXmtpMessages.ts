@@ -111,7 +111,10 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
       if (!extracted) return null;
       const checklistEvent = parseRoomChecklistEventEnvelope(extracted.text);
       if (checklistEvent) {
-        receiveRoomChecklistEvent(checklistEvent);
+        receiveRoomChecklistEvent(checklistEvent, {
+          physicalGroupId: message.conversationId,
+          senderInboxId: String(message.senderInboxId ?? ""),
+        });
         return null;
       }
       return {

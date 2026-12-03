@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  bindRoomChecklistEvent,
   materializeRoomChecklistItems,
   mergeRoomChecklistEvents,
   parseRoomChecklistEventEnvelope,
@@ -83,6 +84,39 @@ describe("shared room checklist events", () => {
       expect(ordered(reversed)).toEqual(first);
       expect(ordered(duplicated)).toEqual(first);
     }));
+  });
+
+
+  it("binds attribution to authenticated senders and rejects wrong rooms or physical groups", () => {
+    const wireId = fc.stringMatching(/^[A-Za-z0-9_-]{1,24}$/u);
+    fc.assert(fc.property(
+      wireId, wireId, wireId, wireId, wireId, fc.boolean(), fc.boolean(),
+      (sender, expectedRoom, otherRoom, expectedGroup, otherGroup, sameRoom, sameGroup) => {
+        const eventRoom = sameRoom ? expectedRoom : otherRoom;
+        const physicalGroup = sameGroup ? expectedGroup : otherGroup;
+        const forged = event({ roomId: eventRoom, actor: "forged-self-reported-actor" });
+        const bound = bindRoomChecklistEvent(forged, {
+          physicalGroupId: physicalGroup,
+          senderInboxId: sender,
+        }, { roomId: expectedRoom, xmtpGroupId: expectedGroup });
+        if (eventRoom === expectedRoom && physicalGroup === expectedGroup) {
+          expect(bound?.actor).toBe(sender);
+          expect(bound?.actor).not.toBe("forged-self-reported-actor");
+        } else {
+          expect(bound).toBeNull();
+        }
+      },
+    ));
+  });
+
+  it("rejects missing or whitespace sender metadata even when room and group match", () => {
+    const forged = event({ actor: "forged-self-reported-actor" });
+    for (const senderInboxId of ["", "   ", "inbox with spaces"]) {
+      expect(bindRoomChecklistEvent(forged, {
+        physicalGroupId: "group-1",
+        senderInboxId,
+      }, { roomId: "room-1", xmtpGroupId: "group-1" })).toBeNull();
+    }
   });
 
   it("ties deterministically instead of depending on arrival order", () => {

@@ -5,7 +5,7 @@ import {
   roomChecklistStorageKey,
   saveEncryptedRoomChecklist,
 } from "./encryptedRoomChecklist";
-import type { RoomChecklistItem } from "./domain/roomChecklist";
+import { eventForChecklistItem, type RoomChecklistItem } from "./domain/roomChecklist";
 
 const scope = { roomId: "room-checklist", identityAddress: "0xABC0000000000000000000000000000000000001" };
 const keyMaterial = "checklist-test-key-material";
@@ -53,6 +53,30 @@ describe("encrypted room checklist storage", () => {
     expect(await Promise.all([first, second])).toEqual([true, true]);
     expect(localStorage.getItem(roomChecklistStorageKey(scope))).toBeNull();
     expect(await loadEncryptedRoomChecklist({ ...scope, keyMaterial })).toBeNull();
+  });
+
+
+  it("persists pending shared events only inside ciphertext and restores them for replay", async () => {
+    const pendingItem = item("离线待发事项", "pending-item-1");
+    const pendingEvent = eventForChecklistItem({
+      item: { ...pendingItem, origin: "shared" },
+      roomId: scope.roomId,
+      eventId: "pending-event-1",
+      actor: scope.identityAddress,
+      version: 1,
+    });
+    expect(await saveEncryptedRoomChecklist({
+      ...scope,
+      keyMaterial,
+      items: [pendingItem],
+      sharedEvents: [pendingEvent],
+      pendingEvents: [pendingEvent],
+    })).toBe(true);
+    const raw = localStorage.getItem(roomChecklistStorageKey(scope)) ?? "";
+    expect(raw).not.toContain("离线待发事项");
+    expect(raw).not.toContain("pending-event-1");
+    const snapshot = await loadEncryptedRoomChecklist({ ...scope, keyMaterial });
+    expect(snapshot?.pendingEvents).toEqual([pendingEvent]);
   });
 
   it("drops malformed ciphertext instead of exposing partial data", async () => {

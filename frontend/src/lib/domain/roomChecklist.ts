@@ -193,6 +193,25 @@ export function parseRoomChecklistEventEnvelope(text: string): RoomChecklistEven
   }
 }
 
+export interface RoomChecklistEventProvenance {
+  physicalGroupId?: string | null;
+  senderInboxId?: string | null;
+}
+
+export function bindRoomChecklistEvent(
+  event: RoomChecklistEvent,
+  provenance: RoomChecklistEventProvenance,
+  expected: { roomId: string; xmtpGroupId: string | null | undefined },
+): RoomChecklistEvent | null {
+  const physicalGroupId = typeof provenance.physicalGroupId === "string" ? provenance.physicalGroupId.trim() : "";
+  const expectedGroupId = typeof expected.xmtpGroupId === "string" ? expected.xmtpGroupId.trim() : "";
+  const senderInboxId = typeof provenance.senderInboxId === "string" ? provenance.senderInboxId.trim() : "";
+  if (!expected.roomId || event.roomId !== expected.roomId) return null;
+  if (!physicalGroupId || !expectedGroupId || physicalGroupId !== expectedGroupId) return null;
+  if (!senderInboxId || senderInboxId.length > 80 || /\s/u.test(senderInboxId)) return null;
+  return { ...event, actor: checklistActor(senderInboxId) };
+}
+
 export function compareRoomChecklistEvents(left: RoomChecklistEvent, right: RoomChecklistEvent): number {
   if (left.version !== right.version) return left.version - right.version;
   const timeDelta = Date.parse(left.updatedAt) - Date.parse(right.updatedAt);
