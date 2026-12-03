@@ -23,7 +23,13 @@ HTTP = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 def wait(check, description, timeout=30):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        value = check()
+        try:
+            value = check()
+        except (RuntimeError, TimeoutError) as error:
+            message = str(error)
+            if "Runtime.evaluate timed out" not in message and "waiting for the daemon" not in message:
+                raise
+            value = False
         if value:
             return value
         time.sleep(0.25)
