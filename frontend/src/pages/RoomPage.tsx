@@ -211,6 +211,7 @@ export function RoomPage() {
     identityAddress: checklistIdentity,
     keyMaterial: workspace.isEncrypted ? workspace.draftKeyMaterial : authToken,
     xmtpGroupId: workspace.isEncrypted ? workspace.room?.xmtp_group_id : null,
+    publishGate: workspace.checklistPublishGate,
   });
   const checklistLocked = workspace.isEncrypted && !workspace.draftKeyMaterial;
   useDocumentTitle(workspace.room?.name ? `${workspace.room.name} · Parlor` : "房间 · Parlor");
@@ -515,7 +516,15 @@ export function RoomPage() {
       status={<AssistantStatusStrip rows={assistantRows} onSelect={handleAssistantStatusSelect} />}
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>
         : <div className="wb-composer-slot">
-          {!workspace.canSendNow && <div className="wb-composer-notice">{composerNotice}</div>}
+          {!workspace.canSendNow && <div className="wb-composer-notice">
+            <span>{composerNotice}</span>
+            {isEncrypted && workspace.revocationGateState !== "clear" && <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ minHeight: 44, marginInlineStart: 10 }}
+              onClick={() => void workspace.recheckRevocations()}
+            >重新核对</button>}
+          </div>}
           {(workspace.canSendNow || !isEncrypted) && <div ref={composerSlot} hidden={!workspace.canSendNow || (mobile && (!editing || visibleSearch))}>
             {editing && <button type="button" className="wb-composer-collapse" onClick={collapseComposer}>收起输入框</button>}
             <Composer disabled={!workspace.canSendNow} candidates={workspace.candidates} onlineAgents={workspace.onlineAgentNames}

@@ -1,5 +1,5 @@
 import { subscribeSessionInvalidation } from "../../lib/xmtpUnlockSession";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useWebSocket } from "../useWebSocket";
@@ -22,8 +22,17 @@ import { extractComposerCommand, isStandaloneComposerCommand, type ComposerComma
 import { roomTemplateKey } from "../../lib/roomTemplate";
 import { roomStatusView } from "../../lib/domain/roomStatusView";
 import { fetchMessages, fetchAgents, fetchTasks, fetchTemplates } from "../../lib/api";
-import { REVOCATION_SEND_BLOCK_MESSAGE, sendXmtpMessage, sendXmtpReply } from "../../lib/xmtpSend";
-import { listRoomRevocations, unclosedRevocations } from "../../lib/seatGroupSync";
+import {
+  assertRevocationGateClear,
+  REVOCATION_SEND_BLOCK_MESSAGE,
+  REVOCATION_SNAPSHOT_FRESH_MS,
+  revocationGateMessage,
+  revocationGateSnapshot,
+  sendXmtpMessage,
+  sendXmtpReply,
+  type RevocationGateSnapshot,
+} from "../../lib/xmtpSend";
+import { listRoomRevocations, unclosedRevocations, type RoomRevocationView } from "../../lib/seatGroupSync";
 import { listLocalSeats, type HubSeatView } from "../../lib/localHelper";
 import { useAuthStore } from "../../stores/authStore";
 import { useChatStore } from "../../stores/chatStore";
@@ -120,7 +129,53 @@ export function useRoomWorkspace(roomId: string) {
     retry: false,
   });
   const pendingRevocations = useMemo(() => unclosedRevocations(revocationsQuery.data), [revocationsQuery.data]);
-  const revocationSendBlocked = isEncrypted && (pendingRevocations.length > 0 || revocationsQuery.isError);
+  const revocationGate = useMemo<RevocationGateSnapshot>(() => {
+    if (!isEncrypted) return { state: "clear", revocations: [] };
+    return revocationGateSnapshot({
+      isPending: revocationsQuery.isPending,
+      isError: revocationsQuery.isError,
+      revocations: revocationsQuery.data,
+    });
+  }, [isEncrypted, revocationsQuery.isPending, revocationsQuery.isError, revocationsQuery.data]);
+  const revocationLiveRef = useRef<{
+    snapshot: RevocationGateSnapshot;
+    dataUpdatedAt: number;
+    refetch: () => Promise<{ isPending?: boolean; isError?: boolean; data?: readonly RoomRevocationView[] }>;
+  } | null>(null);
+  revocationLiveRef.current = {
+    snapshot: revocationGate,
+    dataUpdatedAt: revocationsQuery.dataUpdatedAt,
+    refetch: revocationsQuery.refetch,
+  };
+  const evaluateRevocationGate = useCallback(async (): Promise<RevocationGateSnapshot> => {
+    if (!isEncrypted) return { state: "clear", revocations: [] };
+    const live = revocationLiveRef.current;
+    if (!live) return { state: "loading", revocations: [] };
+    if (live.snapshot.state !== "clear") return live.snapshot;
+    const fresh = live.dataUpdatedAt > 0 && Date.now() - live.dataUpdatedAt <= REVOCATION_SNAPSHOT_FRESH_MS;
+    if (fresh) return live.snapshot;
+    const refreshed = await live.refetch();
+    return revocationGateSnapshot({
+      isPending: refreshed.isPending,
+      isError: refreshed.isError,
+      revocations: refreshed.data,
+    });
+  }, [isEncrypted]);
+  const recheckRevocations = useCallback(async (): Promise<void> => {
+    const live = revocationLiveRef.current;
+    if (live) await live.refetch();
+  }, []);
+  const revocationSendBlocked = isEncrypted && revocationGate.state !== "clear";
+  const revocationSendBlockMessage = revocationGateMessage(revocationGate.state) || REVOCATION_SEND_BLOCK_MESSAGE;
+  const checklistPublishGate = useMemo(() => ({
+    state: revocationGate.state,
+    check: async () => {
+      const gate = await evaluateRevocationGate();
+      return gate.state === "clear"
+        ? { canPublish: true }
+        : { canPublish: false, reason: revocationGateMessage(gate.state) };
+    },
+  }), [revocationGate.state, evaluateRevocationGate]);
 
   const xmtpConnected = session.kind === "ready";
   const xmtpConnecting = session.kind === "connecting";
@@ -143,6 +198,7 @@ export function useRoomWorkspace(roomId: string) {
     identityAddress: checklistIdentity,
     keyMaterial: isEncrypted ? draftKeyMaterial : authToken,
     xmtpGroupId: isEncrypted ? room?.xmtp_group_id : null,
+    publishGate: checklistPublishGate,
   });
 
   const storedMessages = useChatStore((state) => state.messages);
@@ -363,23 +419,34 @@ export function useRoomWorkspace(roomId: string) {
       transport: room?.transport,
       xmtpGroupId: room?.xmtp_group_id,
       sendToXmtp: xmtpClient
-        ? (groupId, text) =>
-            target
-              ? sendXmtpReply({
-                  groupId,
-                  content: text,
-                  referenceId: target.id,
-                  referenceInboxId: target.senderInboxId,
-                  fallbackQuote: `↩ ${target.senderName}：${target.excerpt}`,
-                  client: xmtpClient,
-                  revocations: revocationsQuery.data,
-                })
-              : sendXmtpMessage({ groupId, content: text, client: xmtpClient, revocations: revocationsQuery.data })
+        ? async (groupId, text) => {
+            const freshGate = await evaluateRevocationGate();
+            const cachedGate = revocationGateSnapshot({ revocations: revocationsQuery.data });
+            const sendGate = freshGate.state === "clear" && cachedGate.state !== "clear" ? cachedGate : freshGate;
+            assertRevocationGateClear(sendGate);
+            const common = {
+              groupId,
+              content: text,
+              client: xmtpClient,
+              revocations: sendGate.revocations,
+              revocationGate: sendGate,
+            };
+            if (target) {
+              await sendXmtpReply({
+                ...common,
+                referenceId: target.id,
+                referenceInboxId: target.senderInboxId,
+                fallbackQuote: `↩ ${target.senderName}：${target.excerpt}`,
+              });
+              return;
+            }
+            await sendXmtpMessage(common);
+          }
         : undefined,
     });
     void Promise.resolve(delivered).then((ok) => {
       if (ok && target) setReplyTarget(null);
-    });
+    }, () => {});
     return delivered;
   };
 
@@ -399,7 +466,8 @@ export function useRoomWorkspace(roomId: string) {
     checklist, openRoomSearch, openInvitePanel, runRoomCommand,
     notifEnabled, toggleNotifications,
     requests, pending: pendingRequests.requests, seatActions, replyTarget, setReplyTarget, handleSend, canSendNow,
-    revocationsQuery, pendingRevocations, revocationSendBlocked, revocationSendBlockMessage: REVOCATION_SEND_BLOCK_MESSAGE, groupSync,
+    revocationsQuery, pendingRevocations, revocationSendBlocked, revocationSendBlockMessage,
+    revocationGateState: revocationGate.state, recheckRevocations, checklistPublishGate, groupSync,
     messagesQuery, showCrashBanner, crashedLocalSeats, localSeats, guardedLocalSeats, dismissCrash: () => setDismissedCrashKey(crashKey),
   };
 }

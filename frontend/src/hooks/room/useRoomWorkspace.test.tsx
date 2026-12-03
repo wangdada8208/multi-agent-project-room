@@ -6,7 +6,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../../stores/authStore";
 import { useChatStore } from "../../stores/chatStore";
-import { roomChecklistStorageKey } from "../../lib/encryptedRoomChecklist";
+import { registerRoomChecklistTransport, roomChecklistStorageKey } from "../../lib/encryptedRoomChecklist";
 import { useRoomWorkspace } from "./useRoomWorkspace";
 
 const mocks = vi.hoisted(() => ({
@@ -18,6 +18,9 @@ const mocks = vi.hoisted(() => ({
   fetchAgents: vi.fn(),
   fetchTemplates: vi.fn(),
   fetchMessages: vi.fn(),
+  listRoomRevocations: vi.fn(),
+  roomTransport: "hub" as string,
+  xmtpSession: null as null | Record<string, unknown>,
   search: {
     searchQuery: "",
     showSearch: false,
@@ -43,7 +46,7 @@ vi.mock("./useInviteFlow", () => ({
   useInviteRedemption: () => vi.fn(),
 }));
 vi.mock("./useXmtpSession", () => ({
-  useXmtpSession: () => ({
+  useXmtpSession: () => mocks.xmtpSession ?? ({
     session: { kind: "locked" }, xmtpClient: null, setUnlockedKey: vi.fn(), lock: mocks.lockXmtpSession,
     listenRetry: 0, dispatch: vi.fn(), restartListener: vi.fn(), reconnect: vi.fn(), myXmtpAddress: null,
     draftKeyMaterial: null, bindingGroup: false, bindGroup: vi.fn(),
@@ -62,12 +65,26 @@ vi.mock("./useSeatActions", () => ({ useSeatActions: () => ({}) }));
 vi.mock("./useRoomData", () => ({
   useRoomData: () => ({
     roomQuery: {
-      data: { id: "room-1", name: "测试房", description: "", created_at: "2026-01-01T00:00:00.000Z", transport: "hub" },
+      data: {
+        id: "room-1",
+        name: "测试房",
+        description: "",
+        created_at: "2026-01-01T00:00:00.000Z",
+        transport: mocks.roomTransport,
+        ...(mocks.roomTransport === "xmtp" ? { xmtp_group_id: "group-workspace-gate" } : {}),
+      },
       isSuccess: true,
       refetch: vi.fn(),
     },
     permissionsQuery: {
-      data: { members: [{ user_id: "user-1", username: "owner", display_name: "主人", user_type: "human", role: "owner" }] },
+      data: { members: [{
+        user_id: "user-1",
+        username: "owner",
+        display_name: "主人",
+        user_type: "human",
+        role: "owner",
+        xmtp_address: "0xabc00000000000000000000000000000000000aa",
+      }] },
       isPending: false,
       refetch: vi.fn(),
     },
@@ -77,6 +94,11 @@ vi.mock("./useRoomData", () => ({
     isObserver: false,
     pendingApproval: false,
   }),
+}));
+vi.mock("../../lib/seatGroupSync", () => ({
+  listRoomRevocations: mocks.listRoomRevocations,
+  unclosedRevocations: (revocations: { status?: string }[] | undefined | null) =>
+    (revocations ?? []).filter((item) => item.status === "revoking"),
 }));
 vi.mock("../../lib/api", () => ({
   fetchMessages: mocks.fetchMessages,
@@ -103,12 +125,63 @@ async function flush(times = 5) {
   }
 }
 
+async function flushUntil(check: () => boolean, description: string) {
+  const started = Date.now();
+  while (!check()) {
+    if (Date.now() - started > 2000) throw new Error(`Timed out waiting for ${description}`);
+    await flush(1);
+  }
+}
+
 describe("useRoomWorkspace room commands", () => {
   let host: HTMLDivElement;
   let root: Root;
   let client: QueryClient;
   const undoAuth = useAuthStore.getInitialState();
   const undoChat = useChatStore.getInitialState();
+
+  function renderWorkspace() {
+    act(() => root.render(<QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={["/rooms/room-1"]}><Probe /></MemoryRouter>
+    </QueryClientProvider>));
+  }
+
+  function enableEncryptedWorkspace(sendText: (content: string, options?: unknown) => Promise<void>) {
+    mocks.roomTransport = "xmtp";
+    mocks.xmtpSession = {
+      session: { kind: "ready" },
+      xmtpClient: {
+        inboxId: "inbox-own",
+        conversations: {
+          getConversationById: async () => ({ sendText }),
+        },
+      },
+      setUnlockedKey: vi.fn(),
+      lock: mocks.lockXmtpSession,
+      listenRetry: 0,
+      dispatch: vi.fn(),
+      restartListener: vi.fn(),
+      reconnect: vi.fn(),
+      myXmtpAddress: "0xabc00000000000000000000000000000000000aa",
+      draftKeyMaterial: "workspace-test-key-material",
+      bindingGroup: false,
+      bindGroup: vi.fn(),
+    };
+    renderWorkspace();
+  }
+
+  async function expectChecklistPublishBlocked() {
+    const checklistSend = vi.fn(async (_content: string, _options?: unknown) => "wire-id");
+    const unregister = registerRoomChecklistTransport("group-workspace-gate", { sendText: checklistSend });
+    await flushUntil(() => latest.checklist.state === "ready", "encrypted checklist ready");
+    await act(async () => {
+      expect(latest.checklist.addItem({ title: "不能进旧群的清单事项", assigneeLabel: "我" })).toBeTruthy();
+    });
+    await flush(4);
+    expect(checklistSend).not.toHaveBeenCalled();
+    expect(latest.checklist.syncState).toBe("failed");
+    unregister();
+  }
 
   beforeEach(async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -121,7 +194,17 @@ describe("useRoomWorkspace room commands", () => {
     useChatStore.setState({ messages: [], participants: [], tasks: [], connectionStatus: "open" });
     for (const fn of [mocks.sendMessage, mocks.track, mocks.lockXmtpSession, mocks.clearXmtpMessages]) fn.mockReset();
     for (const fn of [mocks.search.setSearchQuery, mocks.search.setShowSearch, mocks.search.closeSearch]) fn.mockReset();
-    mocks.sendMessage.mockResolvedValue(true);
+    mocks.roomTransport = "hub";
+    mocks.xmtpSession = null;
+    mocks.listRoomRevocations.mockReset().mockResolvedValue([]);
+    mocks.sendMessage.mockImplementation(async (input: {
+      content: string;
+      xmtpGroupId?: string | null;
+      sendToXmtp?: (groupId: string, content: string) => Promise<void>;
+    }) => {
+      if (input.sendToXmtp && input.xmtpGroupId) await input.sendToXmtp(input.xmtpGroupId, input.content);
+      return true;
+    });
     mocks.fetchTasks.mockResolvedValue([]);
     mocks.fetchAgents.mockResolvedValue([]);
     mocks.fetchTemplates.mockResolvedValue([]);
@@ -130,9 +213,7 @@ describe("useRoomWorkspace room commands", () => {
     host = document.createElement("div");
     document.body.append(host);
     root = createRoot(host);
-    act(() => root.render(<QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/rooms/room-1"]}><Probe /></MemoryRouter>
-    </QueryClientProvider>));
+    renderWorkspace();
     await flush();
   });
 
@@ -193,5 +274,70 @@ describe("useRoomWorkspace room commands", () => {
     expect(mocks.sendMessage.mock.calls[0][0].content).toBe("/foo 不要丢");
     expect(mocks.sendMessage.mock.calls[1][0].content).toBe("前面保留\n/锁定\n后面保留");
     expect(mocks.lockXmtpSession).not.toHaveBeenCalled();
+  });
+
+  it("fail-closes ordinary and checklist sends while the first revocation read is loading", async () => {
+    mocks.listRoomRevocations.mockReturnValue(new Promise(() => {}));
+    const sendText = vi.fn(async (_content: string, _options?: unknown) => {});
+    enableEncryptedWorkspace(sendText);
+    await flush(4);
+    expect(latest.revocationGateState).toBe("loading");
+    expect(latest.canSendNow).toBe(false);
+    await act(async () => {
+      expect(await latest.handleSend("这条正文不能发出去")).toBe(false);
+    });
+    expect(mocks.sendMessage).not.toHaveBeenCalled();
+    expect(sendText).not.toHaveBeenCalled();
+    await expectChecklistPublishBlocked();
+  });
+
+  it("fail-closes ordinary and checklist sends when revocation reading fails", async () => {
+    mocks.listRoomRevocations.mockRejectedValue(new Error("network down"));
+    const sendText = vi.fn(async (_content: string, _options?: unknown) => {});
+    enableEncryptedWorkspace(sendText);
+    await flushUntil(() => latest.revocationGateState === "error", "revocation error gate");
+    expect(latest.canSendNow).toBe(false);
+    await act(async () => {
+      expect(await latest.handleSend("这条正文不能发出去")).toBe(false);
+    });
+    expect(sendText).not.toHaveBeenCalled();
+    await expectChecklistPublishBlocked();
+  });
+
+  it("fail-closes ordinary and checklist sends while any revocation is open", async () => {
+    mocks.listRoomRevocations.mockResolvedValue([{ status: "revoking" }]);
+    const sendText = vi.fn(async (_content: string, _options?: unknown) => {});
+    enableEncryptedWorkspace(sendText);
+    await flushUntil(() => latest.revocationGateState === "blocked", "revocation blocked gate");
+    expect(latest.canSendNow).toBe(false);
+    await act(async () => {
+      expect(await latest.handleSend("这条正文不能发出去")).toBe(false);
+    });
+    expect(sendText).not.toHaveBeenCalled();
+    await expectChecklistPublishBlocked();
+  });
+
+  it("refreshes a stale snapshot and blocks a revocation created on another device before any xmtp send", async () => {
+    mocks.listRoomRevocations.mockResolvedValue([]);
+    const sendText = vi.fn(async (_content: string, _options?: unknown) => {});
+    enableEncryptedWorkspace(sendText);
+    await flushUntil(() => latest.revocationGateState === "clear" && latest.canSendNow, "initially clear revocation gate");
+
+    const nowSpy = vi.spyOn(Date, "now");
+    nowSpy.mockReturnValue(Date.now() + 16_001);
+    mocks.listRoomRevocations.mockResolvedValue([{ status: "revoking" }]);
+    await act(async () => {
+      await expect(latest.handleSend("过期快照下的正文")).rejects.toThrow("有成员撤权还没完成加密群核对");
+    });
+    expect(sendText).not.toHaveBeenCalled();
+
+    const checklistSend = vi.fn(async (_content: string, _options?: unknown) => "wire-id");
+    const unregister = registerRoomChecklistTransport("group-workspace-gate", { sendText: checklistSend });
+    await act(async () => {
+      expect(latest.checklist.addItem({ title: "过期快照下的清单事项", assigneeLabel: "我" })).toBeTruthy();
+    });
+    await flush(4);
+    expect(checklistSend).not.toHaveBeenCalled();
+    unregister();
   });
 });

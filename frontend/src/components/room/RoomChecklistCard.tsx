@@ -178,8 +178,10 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, focusSi
                 {checklist.syncState === "syncing" ? "同步中…" : "同步到房间"}
               </button>
             </>
-          ) : <span>房间同步暂时没有成功。</span>}
-          {checklist.syncState === "failed" && <button type="button" className="wb-checklist-card__secondary" onClick={checklist.retrySync}>重试</button>}
+          ) : <span>{checklist.syncBlockReason ?? "房间同步暂时没有成功。"}</span>}
+          {checklist.syncState === "failed" && <button type="button" className="wb-checklist-card__secondary" onClick={checklist.retrySync}>
+            {checklist.syncBlockReason ? "重新核对" : "重试"}
+          </button>}
         </div>
       )}
 

@@ -5,10 +5,41 @@ export interface RevocationSendGateState {
   status?: string;
 }
 
+export type RevocationGateState = "loading" | "error" | "blocked" | "clear";
+
+export interface RevocationGateSnapshot {
+  state: RevocationGateState;
+  revocations: readonly RevocationSendGateState[];
+}
+
+export const REVOCATION_SNAPSHOT_FRESH_MS = 15_000;
 export const REVOCATION_SEND_BLOCK_MESSAGE = "有成员撤权还没完成加密群核对。为保护聊天内容，已暂时停止向旧群发新消息；请先在成员面板完成重新核对。";
+export const REVOCATION_SEND_LOADING_MESSAGE = "正在核对成员撤权状态。核对完成前，为保护聊天内容，不能向加密群发送新消息。";
+export const REVOCATION_SEND_ERROR_MESSAGE = "暂时核对不上成员撤权状态。为保护聊天内容，已停止向加密群发送新消息；请检查网络后点「重新核对」。";
+
+export function revocationGateMessage(state: RevocationGateState): string {
+  switch (state) {
+    case "loading": return REVOCATION_SEND_LOADING_MESSAGE;
+    case "error": return REVOCATION_SEND_ERROR_MESSAGE;
+    case "blocked": return REVOCATION_SEND_BLOCK_MESSAGE;
+    case "clear": return "";
+  }
+}
 
 export function hasUnclosedRevocation(revocations: readonly RevocationSendGateState[] | undefined | null): boolean {
   return (revocations ?? []).some((item) => item.status === "revoking");
+}
+
+export function revocationGateSnapshot(input: {
+  isPending?: boolean;
+  isError?: boolean;
+  revocations?: readonly RevocationSendGateState[];
+}): RevocationGateSnapshot {
+  const revocations = input.revocations ?? [];
+  if (input.isError) return { state: "error", revocations };
+  if (input.isPending || input.revocations === undefined) return { state: "loading", revocations };
+  if (hasUnclosedRevocation(revocations)) return { state: "blocked", revocations };
+  return { state: "clear", revocations };
 }
 
 export function assertNoUnclosedRevocation(revocations: readonly RevocationSendGateState[] | undefined | null): void {
@@ -17,14 +48,23 @@ export function assertNoUnclosedRevocation(revocations: readonly RevocationSendG
   }
 }
 
+export function assertRevocationGateClear(gate: RevocationGateSnapshot): void {
+  if (gate.state !== "clear") {
+    throw new Error(revocationGateMessage(gate.state));
+  }
+  assertNoUnclosedRevocation(gate.revocations);
+}
+
 export async function deliverOutgoing(input: {
   transport?: string;
   content: string;
   xmtpGroupId?: string | null;
   sendToXmtp?: (groupId: string, content: string) => Promise<void>;
   revocations?: readonly RevocationSendGateState[];
+  revocationGate?: RevocationGateSnapshot;
 }): Promise<{ delivered: boolean }> {
-  assertNoUnclosedRevocation(input.revocations);
+  if (input.revocationGate) assertRevocationGateClear(input.revocationGate);
+  else assertNoUnclosedRevocation(input.revocations);
   if (input.transport !== "xmtp" || !input.xmtpGroupId || !input.sendToXmtp) {
     return { delivered: false };
   }
@@ -113,8 +153,10 @@ export async function sendXmtpMessage(options: {
   /** 幂等键；缺省时按 (groupId, content) 派生确定性键，供手动重试去重。 */
   idempotencyKey?: string;
   revocations?: readonly RevocationSendGateState[];
+  revocationGate?: RevocationGateSnapshot;
 }): Promise<void> {
-  assertNoUnclosedRevocation(options.revocations);
+  if (options.revocationGate) assertRevocationGateClear(options.revocationGate);
+  else assertNoUnclosedRevocation(options.revocations);
   const conversation = await resolveGroupConversation(options.client, options.groupId);
   const opts = await idempotentSendOpts(options.idempotencyKey, [
     options.groupId,
@@ -137,8 +179,10 @@ export async function sendXmtpReply(options: {
   /** 幂等键；缺省时按 (groupId, referenceId, content) 派生确定性键。 */
   idempotencyKey?: string;
   revocations?: readonly RevocationSendGateState[];
+  revocationGate?: RevocationGateSnapshot;
 }): Promise<void> {
-  assertNoUnclosedRevocation(options.revocations);
+  if (options.revocationGate) assertRevocationGateClear(options.revocationGate);
+  else assertNoUnclosedRevocation(options.revocations);
   const conversation = await resolveGroupConversation(options.client, options.groupId);
   const opts = await idempotentSendOpts(options.idempotencyKey, [
     options.groupId,

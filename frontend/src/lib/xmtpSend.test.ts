@@ -73,6 +73,21 @@ describe("sendXmtpMessage", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+
+  it("fail-closes before resolving a conversation while the revocation gate is not clear", async () => {
+    const getConversationById = vi.fn(async () => ({ sendText: vi.fn() }));
+    const client = { conversations: { getConversationById } };
+    for (const state of ["loading", "error", "blocked"] as const) {
+      await expect(sendXmtpMessage({
+        groupId: "group-gate",
+        content: "不能发送",
+        client,
+        revocationGate: { state, revocations: [] },
+      })).rejects.toThrow();
+    }
+    expect(getConversationById).not.toHaveBeenCalled();
+  });
+
   it("passes a deterministic idempotencyKey so manual retries dedupe", async () => {
     const sendText = vi.fn(async (_text: string, _opts?: unknown) => {});
     const client = {
@@ -185,6 +200,22 @@ describe("sendXmtpReply", () => {
       client,
     });
     expect(sendText.mock.calls[0][0]).toBe("↩ Alice: 原消息摘录\n正文");
+  });
+
+
+  it("fail-closes replies before resolving a conversation while the revocation gate is not clear", async () => {
+    const getConversationById = vi.fn(async () => ({ sendReply: vi.fn() }));
+    const client = { conversations: { getConversationById } };
+    for (const state of ["loading", "error", "blocked"] as const) {
+      await expect(sendXmtpReply({
+        groupId: "group-gate",
+        content: "不能回复",
+        referenceId: "reference-1",
+        client,
+        revocationGate: { state, revocations: [] },
+      })).rejects.toThrow();
+    }
+    expect(getConversationById).not.toHaveBeenCalled();
   });
 
   it("passes an idempotencyKey to sendReply derived from group, reference and content", async () => {
