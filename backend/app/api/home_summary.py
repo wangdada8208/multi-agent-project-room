@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from typing import Literal, Mapping, Optional
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Integer, case, func, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -183,7 +184,7 @@ async def home_summary(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
     cursor: RoomCursor = None,
-) -> HomeSummaryResponse:
+) -> HomeSummaryResponse | JSONResponse:
     """One bounded, constant-query summary of a page of rooms this user may read."""
     accessible_room_candidates = (
         select(
@@ -332,8 +333,10 @@ async def home_summary(
     room_ids = [room.id for room in rooms]
     transport_by_room = {room.id: room.transport for room in rooms}
     if not room_ids:
-        empty = WorkStateSummary(working=0, blocked=0, needs_review=0)
-        return HomeSummaryResponse(rooms=[], room_summaries={}, work_state_summary=empty)
+        empty = HomeSummaryResponse(
+            rooms=[], room_summaries={}, work_state_summary=WorkStateSummary(working=0, blocked=0, needs_review=0)
+        )
+        return empty if cursor is not None else JSONResponse(empty.model_dump(exclude_unset=True))
 
     human_member_count_by_room = {
         row["room_id"]: int(row["human_count"])
