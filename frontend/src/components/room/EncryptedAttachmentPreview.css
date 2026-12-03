@@ -1,7 +1,7 @@
 .encrypted-attachment-preview {
-  --lg-modal-width: 960px;
+  --lg-modal-width: 580px;
   --lg-sheet-width: 760px;
-  color: var(--text-1);
+  color: var(--ws-ink-1);
 }
 
 .encrypted-attachment-preview__content {
@@ -19,20 +19,20 @@
 
 .encrypted-attachment-preview__privacy {
   display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  padding: 9px 11px;
-  border: 1px solid var(--ok-border);
-  border-radius: var(--r-lg);
-  background: var(--ok-bg);
-  color: var(--ok);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid var(--ws-e2ee-border);
+  border-radius: 12px;
+  background: var(--ws-e2ee-bg);
+  color: var(--ws-e2ee-text);
+  font-size: 12.5px;
+  line-height: 18px;
 }
 
 .encrypted-attachment-preview__privacy svg {
   flex: none;
-  margin-top: 2px;
+  color: var(--ws-e2ee-icon);
 }
 
 .encrypted-attachment-preview__waiting,
@@ -44,14 +44,19 @@
 }
 
 .encrypted-attachment-preview__waiting {
-  padding: var(--s-5) 0;
+  padding: 18px 20px;
+  gap: 12px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface-subtle);
 }
 
 .encrypted-attachment-preview__waiting strong,
 .encrypted-attachment-preview__notice strong {
-  color: var(--text-1);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-medium);
+  color: var(--ws-ink-1);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 21px;
 }
 
 .encrypted-attachment-preview__waiting-row {
@@ -59,8 +64,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  color: var(--text-2);
+  color: var(--ws-ink-2);
   font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .encrypted-attachment-preview__notice {
@@ -257,31 +263,31 @@
 
 .encrypted-attachment-preview__pdf-frame {
   display: grid;
-  gap: var(--lg-space-2, 8px);
+  gap: var(--s-2);
 }
 
 .encrypted-attachment-preview__pdf-frame iframe {
   width: 100%;
   height: min(54vh, 520px);
-  border: 1px solid color-mix(in srgb, var(--lg-text, #171923) 12%, transparent);
-  border-radius: var(--lg-radius-md, 14px);
-  background: white;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface);
 }
 
 .encrypted-attachment-preview__pdf-frame p {
   margin: 0;
-  color: var(--lg-text-secondary, #5b6170);
-  font-size: 0.84rem;
+  color: var(--ws-ink-2);
+  font-size: var(--fs-caption);
 }
 
 .encrypted-attachment-preview__waiting--receiving {
-  min-height: 148px;
+  min-height: 124px;
   align-content: center;
 }
 
 .encrypted-attachment-preview__receiving-hint {
   margin: 0;
-  color: var(--text-2);
+  color: var(--ws-ink-3);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
 }

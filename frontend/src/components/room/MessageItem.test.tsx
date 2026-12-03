@@ -2,6 +2,8 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { encryptXmtpAttachment } from "../../lib/xmtpAttachments";
+import { serializeEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { MessageItem } from "./MessageItem";
 
@@ -150,6 +152,44 @@ describe("MessageItem", () => {
 
       expect(article.className).toContain("wb-message--actions-open");
       expect(host.querySelector('button[aria-label="复制消息"]')).not.toBeNull();
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("renders readable caption text instead of raw MAPRA1 payload on unstripped attachment messages", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const bytes = new TextEncoder().encode("hello attachment");
+    const buffer = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(buffer).set(bytes);
+    const encrypted = await encryptXmtpAttachment({
+      fileName: "notes.txt",
+      mimeType: "text/plain",
+      bytes: buffer,
+    });
+    const rawPayload = serializeEncryptedAttachmentMessage({
+      text: "请先查看这份需求说明",
+      attachment: {
+        id: "att-raw-1",
+        fileName: "notes.txt",
+        mimeType: "text/plain",
+        byteSize: bytes.byteLength,
+        createdAt: "2026-12-03T10:00:00.000Z",
+        envelope: encrypted.envelope,
+        key: encrypted.key,
+      },
+    });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(<MessageItem message={fixture(rawPayload)} />));
+      expect(host.textContent).toContain("请先查看这份需求说明");
+      expect(host.textContent).toContain("notes.txt");
+      expect(host.textContent).not.toContain("MAPRA1|");
     } finally {
       act(() => root.unmount());
       host.remove();

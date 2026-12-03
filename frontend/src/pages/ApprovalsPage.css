@@ -67,27 +67,27 @@
   flex-wrap: wrap;
   gap: 5px;
   width: fit-content;
-  margin: -6px 0 12px;
-  padding: 5px 9px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-full);
-  color: var(--text-3);
-  background: var(--bg-surface);
+  margin: -4px 0 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ws-ink-3);
+  background: transparent;
   font-size: var(--fs-caption);
   line-height: 20px;
 }
 
 .approvals-kbd-hints kbd {
-  min-width: 20px;
-  min-height: 20px;
+  min-width: auto;
+  min-height: auto;
   display: inline-grid;
   place-items: center;
-  padding: 1px 5px;
-  border: 1px solid var(--border-2);
-  border-radius: var(--r-sm);
-  color: var(--text-2);
-  background: var(--bg-subtle);
-  font: 11px/16px var(--font-mono);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ws-ink-2);
+  background: transparent;
+  font: 500 11.5px/16px var(--font-sans);
 }
 
 .approvals-filter-row {
@@ -301,9 +301,13 @@
   align-items: start;
   gap: 12px;
   min-width: 0;
-  margin-bottom: 10px;
-  padding: 15px 14px;
-  transition: opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
+  margin-bottom: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-card);
+  transition: border-color var(--dur-2) var(--ease-standard), opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
 }
 
 .approval-item--selectable {
@@ -449,8 +453,12 @@
 
 .approval-facts {
   display: grid;
-  gap: 4px;
-  margin: 3px 0 0;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 10px 13px;
+  border: 1px solid var(--ws-hairline);
+  border-radius: 10px;
+  background: var(--ws-surface-subtle);
 }
 
 .approval-facts div {
@@ -682,23 +690,24 @@
 .approval-item__state {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 22px;
-  padding: 1px 7px;
-  border: 1px solid color-mix(in srgb, var(--actor-human-fg) 28%, transparent);
-  border-radius: var(--r-full);
-  color: var(--actor-human-fg);
-  background: var(--actor-human-bg);
-  font-size: 11px;
-  font-weight: var(--fw-semibold);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ws-decide-ink);
+  background: transparent;
+  font-size: 12px;
+  font-weight: var(--fw-medium);
   line-height: 15px;
   white-space: nowrap;
 }
 
 .approval-item .ui-glisse-button.ui-button--danger[data-destructive],
 .approval-item .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
-  color: var(--danger);
-  background: var(--danger-bg);
-  box-shadow: inset 0 0 0 1px var(--danger-border);
+  color: var(--ws-danger-ink);
+  background: var(--ws-danger-bg);
+  box-shadow: inset 0 0 0 1px var(--ws-danger-border);
 }
 
 .approvals-empty__eyebrow {

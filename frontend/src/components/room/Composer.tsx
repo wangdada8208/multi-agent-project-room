@@ -29,6 +29,7 @@ import { serializeEncryptedAttachmentMessage, XmtpAttachmentMessageError } from 
 import { ROOM_COMPOSER_WRITE_EVENT } from "./roomComposerWrite";
 import { focusRoomChecklistItem, openRoomChecklist } from "./roomChecklistFocus";
 import "./Composer.css";
+import "../../styles-workspace.css";
 
 export interface ReplyTargetInfo {
   id: string;

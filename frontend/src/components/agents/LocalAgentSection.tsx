@@ -15,21 +15,33 @@ import { Button } from "../ui/Button";
 import { PairingGuide } from "./PairingGuide";
 import { FirstAssistantReply } from "./FirstAssistantReply";
 
-function SetupStep({ number, title, status, done, children }: {
+function SetupStep({ number, title, status, done, current = false, children }: {
   number: number;
   title: string;
   status: string;
   done: boolean;
+  current?: boolean;
   children?: ReactNode;
 }) {
-  return <li className="wb-setup-step">
-    <span className="wb-setup-step__number" aria-hidden="true">{done ? <Check size={16} /> : number}</span>
+  const stepState = done ? "done" : current ? "current" : "upcoming";
+  return <li className="wb-setup-step" data-step-state={stepState}>
+    <span className="wb-setup-step__number" aria-hidden="true">{done ? <Check size={15} strokeWidth={2.2} /> : number}</span>
     <div className="wb-setup-step__content">
       <h3>{title}</h3>
       <p role="status">{status}</p>
       {children}
     </div>
   </li>;
+}
+
+function ActiveSetupStep(props: {
+  number: number;
+  title: string;
+  status: string;
+  done: boolean;
+  children?: ReactNode;
+}) {
+  return <SetupStep {...props} current />;
 }
 
 export function LocalAgentSectionView({ room, hubOrigin, local }: {
@@ -75,10 +87,15 @@ export function LocalAgentSectionView({ room, hubOrigin, local }: {
     onGenerate: () => local.ensurePairing(true),
   };
 
+  const step1Done = Boolean(hello);
+  const step2Done = Boolean(hello && (ownedLocalSeat || joinedThisSession));
+  const step3Done = joined;
+  const currentStep = !step1Done ? 1 : !canJoin && !step2Done ? 2 : !step3Done ? 3 : 4;
+
   return <section className="wb-setup-local" aria-labelledby="wb-setup-computer">
     <div className="wb-setup-heading"><h2 id="wb-setup-computer">在电脑上接入</h2></div>
     <ol className="wb-setup-steps" aria-label="核验电脑助手接入">
-      <SetupStep number={1} title="电脑在线" done={Boolean(hello)}
+      <SetupStep number={1} title="电脑在线" done={step1Done} current={currentStep === 1}
         status={hello ? "已检测到这台电脑的助手。" : local.isMobile ? "在电脑浏览器打开此页面后检查。" :
           !local.probe ? "正在检查这台电脑…" : "尚未连接。启动电脑助手后重新检查。"}>
         {!hello && <div className="wb-actions">
@@ -88,7 +105,7 @@ export function LocalAgentSectionView({ room, hubOrigin, local }: {
           </>}
         </div>}
       </SetupStep>
-      <SetupStep number={2} title="已绑定此账号" done={Boolean(hello && (ownedLocalSeat || joinedThisSession))}
+      <SetupStep number={2} title="已绑定此账号" done={step2Done} current={currentStep === 2}
         status={!hello ? "等待电脑在线。" : ownedLocalSeat || joinedThisSession ? "已通过此账号的房间席位核验。" :
           canJoin ? "此账号已有配对设备。加入房间时将核验这台电脑。" :
           hello.paired ? "当前配对无法与此账号核对，请重新配对。" : "电脑已在线，可以完成配对。"}>
@@ -106,7 +123,7 @@ export function LocalAgentSectionView({ room, hubOrigin, local }: {
           <PairingGuide {...guide} running={Boolean(hello)} secondary />
         </details> : null}
       </SetupStep>
-      <SetupStep number={3} title="助手已入房" done={joined}
+      <SetupStep number={3} title="助手已入房" done={step3Done} current={currentStep === 3}
         status={!hello || !canJoin ? "等待电脑配对。" : !room ? "请先选择房间。" :
           paused ? "助手已暂停，请在房间内恢复。" :
           joined && stopped ? "助手已入房，电脑上的助手进程需要重新启动。" :
@@ -145,7 +162,7 @@ export function LocalAgentSectionView({ room, hubOrigin, local }: {
         </p>}
       </SetupStep>
       <FirstAssistantReply key={`${room?.id}:${seat?.seat_id}`} room={room} seat={hello && joined && !paused && !stopped ? seat : undefined}
-        step={SetupStep} />
+        step={currentStep === 4 ? ActiveSetupStep : SetupStep} />
     </ol>
     {!local.isMobile && canJoin && <details className="wb-setup-details">
       <summary>其他电脑助手配置</summary>

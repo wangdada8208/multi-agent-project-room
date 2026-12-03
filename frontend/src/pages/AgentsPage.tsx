@@ -16,6 +16,7 @@ import { apiUrl } from "../lib/api";
 import { isMobileBrowser } from "../lib/localHelper";
 import "../components/agents/Agents.css";
 import "./AgentsPage.css";
+import "../styles-workspace.css";
 
 export function AgentsPage() {
   useDocumentTitle("接入助手 · Parlor");

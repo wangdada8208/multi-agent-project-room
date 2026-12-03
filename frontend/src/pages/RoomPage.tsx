@@ -41,6 +41,7 @@ import {
 } from "../lib/domain/streamItems";
 import type { DisplayMessage } from "../lib/domain/displayMessages";
 import { useAuthStore } from "../stores/authStore";
+import "../styles-workspace.css";
 
 const waitingPageStyle: CSSProperties = {
   minHeight: "100dvh",

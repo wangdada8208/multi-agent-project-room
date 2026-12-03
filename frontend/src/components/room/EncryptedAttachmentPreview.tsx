@@ -27,6 +27,7 @@ import {
 import { Button } from "../ui/Button";
 import { CodeChangeReview, type CodeChangeRequestContext, type ReviewActionResult } from "./CodeChangeReview";
 import "./EncryptedAttachmentPreview.css";
+import "../../styles-workspace.css";
 
 interface EncryptedAttachmentPreviewProps {
   open: boolean;

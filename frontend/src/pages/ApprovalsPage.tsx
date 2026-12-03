@@ -23,6 +23,7 @@ import {
   type ApprovalDecisionAction,
 } from "../lib/domain/pendingRequests";
 import "./ApprovalsPage.css";
+import "../styles-workspace.css";
 
 type ApprovalFilter = "all" | "human" | "agent";
 

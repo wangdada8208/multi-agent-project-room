@@ -21,6 +21,7 @@ import {
 import { formatAttachmentBytes } from "../../lib/domain/attachmentReview";
 import { Button } from "../ui/Button";
 import "./ComposerAttachmentDock.css";
+import "../../styles-workspace.css";
 
 export interface PreparedEncryptedAttachment {
   id: string;

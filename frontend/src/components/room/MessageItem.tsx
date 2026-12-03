@@ -5,6 +5,7 @@ import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import type { PendingRequest } from "../../lib/domain/pendingRequests";
 import type { AssistantStatusRow, StreamItem } from "../../lib/domain/streamItems";
 import { localizeSystemMessageText } from "../../lib/domain/systemMessageText";
+import { parseEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
 import { detectConflicts } from "../ChatMessage";
 import { Avatar } from "../ui/Avatar";
 import { IconButton } from "../ui/IconButton";
@@ -50,6 +51,13 @@ function plainSourceSubtitle(sourceSubtitle: string) {
     .replaceAll("电脑端 Agent", "电脑端助手");
 }
 
+function readableMessageBody(content: string): { text: string; isAttachment: boolean } {
+  const parsed = parseEncryptedAttachmentMessage(content);
+  if (parsed.kind === "attachment") return { text: parsed.message.text, isAttachment: true };
+  if (parsed.kind === "invalid") return { text: "【无法打开的附件】", isAttachment: true };
+  return { text: content, isAttachment: false };
+}
+
 export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, continued = false }: {
   message: DisplayMessage;
   replyTo?: DisplayMessage;
@@ -70,9 +78,12 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   const fullTime = createdAt.toLocaleString("zh-CN", { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" });
   if (message.msg_type === "system") return <div className="wb-system" data-message-id={message.id}><LockKeyhole size={13} />{localizeSystemMessageText(message.content)} · {time}</div>;
   const name = message.sender_name || message.sender_id.slice(0, 8);
+  const body = readableMessageBody(message.content);
   const conclusion = message.msg_type === "consensus" || message.msg_type === "report"
-    || (message.sender_type === "agent" && /^\s*\[CONSENSUS\]/iu.test(message.content));
-  const conflicts = conclusion ? [] : detectConflicts(message.content);
+    || (message.sender_type === "agent" && /^\s*\[CONSENSUS\]/iu.test(body.text));
+  const conflicts = conclusion ? [] : detectConflicts(body.text);
+  const replyBody = replyTo ? readableMessageBody(replyTo.content) : null;
+  const replyExcerpt = replyBody ? (replyBody.text.replace(/\s+/gu, " ").slice(0, 60) || "加密附件") : "";
 
   return (
     <article className={`wb-message wb-message--${message.actor}${continued ? " wb-message--continued" : ""}${menu ? " wb-message--actions-open" : ""}`}
@@ -102,15 +113,17 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
             <time dateTime={message.created_at} title={fullTime}>{time}</time>
           </header>
         )}
-        {message.replyToId && <div className="wb-quote">↩ 回复 {replyTo ? `${replyTo.sender_name || "一条消息"}：${replyTo.content.replace(/\s+/gu, " ").slice(0, 60)}` : "一条消息"}</div>}
-        {conclusion ? <ConclusionCard content={message.content} author={name} candidates={candidates} onPrefill={onPrefill} /> : <MarkdownLite text={message.content} candidates={candidates} />}
+        {message.replyToId && <div className="wb-quote">↩ 回复 {replyTo ? `${replyTo.sender_name || "一条消息"}：${replyExcerpt}` : "一条消息"}</div>}
+        {conclusion
+          ? <ConclusionCard content={body.text} author={name} candidates={candidates} onPrefill={onPrefill} />
+          : (!body.isAttachment || body.text.trim()) && <MarkdownLite text={body.text} candidates={candidates} />}
         <EncryptedAttachmentMessage message={message} senderLabel={name} />
         {conflicts.length > 0 && <Tag tone="warn">显式分歧标记</Tag>}
       </div>
       <div className={`wb-message__actions${menu ? " wb-message__actions--open" : ""}`}>
         {onAddToChecklist && <IconButton label="记为待办" size="sm" onClick={() => { onAddToChecklist(message); setMenu(false); }}><ClipboardPlus size={14} /></IconButton>}
         {onReply && <IconButton label="回复此消息" size="sm" onClick={() => { onReply(message); setMenu(false); }}><Reply size={14} /></IconButton>}
-        <MessageCopyButton text={message.content} />
+        <MessageCopyButton text={body.text || (body.isAttachment ? "加密附件" : message.content)} />
         <IconButton label={menu ? "关闭消息操作" : "保持消息操作打开"} pressed={menu} size="sm" onClick={() => setMenu(!menu)}><MoreHorizontal size={15} /></IconButton>
       </div>
     </article>

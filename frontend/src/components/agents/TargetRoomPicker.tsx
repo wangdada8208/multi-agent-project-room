@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Folder, Plus } from "lucide-react";
+import { ChevronDown, Folder, Plus } from "lucide-react";
 import type { useTargetRoom } from "../../hooks/agents/useTargetRoom";
 import { formatConnectionError } from "../../lib/localHelper";
 import { Button } from "../ui/Button";
@@ -10,13 +10,16 @@ export function TargetRoomPicker({ target }: { target: Target }) {
   return <label className="wb-target">
     <Folder size={16} aria-hidden="true" />
     <span className="wb-target__label">接入到</span>
-    <select className="input" aria-label="目标房间" value={target.roomId}
-      disabled={!target.rooms.length} onChange={(event) => target.selectRoom(event.target.value)}>
-      {!target.roomId && <option value="" disabled>
-        {target.rooms.length ? "请选择房间" : target.roomsLoaded ? "暂无房间" : "正在读取房间…"}
-      </option>}
-      {target.rooms.map((room) => <option value={room.id} key={room.id}>{room.name}</option>)}
-    </select>
+    <span className="wb-target__select-wrap">
+      <select className="input" aria-label="目标房间" value={target.roomId}
+        disabled={!target.rooms.length} onChange={(event) => target.selectRoom(event.target.value)}>
+        {!target.roomId && <option value="" disabled>
+          {target.rooms.length ? "请选择房间" : target.roomsLoaded ? "暂无房间" : "正在读取房间…"}
+        </option>}
+        {target.rooms.map((room) => <option value={room.id} key={room.id}>{room.name}</option>)}
+      </select>
+      <ChevronDown size={14} className="wb-target__chevron" aria-hidden="true" />
+    </span>
   </label>;
 }
 
