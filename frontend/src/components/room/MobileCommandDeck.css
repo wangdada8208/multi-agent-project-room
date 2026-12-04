@@ -6,48 +6,66 @@
   .wb-mobile-command-deck {
     position: fixed;
     right: 12px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(10px + var(--safe-bottom) + var(--kb, 0px));
     left: 12px;
     z-index: calc(var(--z-popover, 70) + 2);
     display: block;
+    color: var(--text-1);
     pointer-events: none;
   }
 
   .wb-mobile-command-deck__glass {
     position: absolute;
     inset: 0;
-    border-radius: 24px;
+    border-radius: var(--r-xl);
     pointer-events: none;
   }
 
-  .wb-mobile-command-deck__button {
+  .wb-mobile-command-deck__content {
     position: relative;
     z-index: 1;
-    display: flex;
+    display: grid;
+    gap: 8px;
+    padding: 8px;
+    animation: wb-mobile-command-deck-enter var(--dur-3) var(--ease-sheet) both;
+    pointer-events: auto;
+  }
+
+  .wb-mobile-command-deck__button {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: center;
     gap: 10px;
     width: 100%;
     min-height: 56px;
-    padding: 8px 16px;
+    padding: 6px 8px;
     border: 0;
-    border-radius: 24px;
-    background: transparent;
-    color: var(--text-1);
+    border-radius: 10px;
+    background-color: var(--accent);
+    color: var(--accent-fg);
     cursor: pointer;
-    pointer-events: auto;
+    text-align: left;
+    touch-action: manipulation;
+    transition: transform var(--dur-2) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .wb-mobile-command-deck__button:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .wb-mobile-command-deck__button:active {
+    transform: scale(0.985);
   }
 
   .wb-mobile-command-deck__icon {
     display: grid;
     place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--accent) 15%, transparent);
-    color: var(--accent);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: color-mix(in srgb, var(--accent-fg) 14%, transparent);
+    color: var(--accent-fg);
   }
 
   .wb-mobile-command-deck__copy {
@@ -58,22 +76,129 @@
   }
 
   .wb-mobile-command-deck__copy strong {
+    overflow: hidden;
     font-size: 15px;
+    font-weight: var(--fw-semibold);
     line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .wb-mobile-command-deck__copy small {
     overflow: hidden;
-    color: var(--text-2);
+    color: color-mix(in srgb, var(--accent-fg) 76%, transparent);
     font-size: 12px;
     line-height: 16px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .wb-mobile-command-deck__button:focus-visible {
+  .wb-mobile-command-deck__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 24px;
+    padding-inline: 7px;
+    border-radius: var(--r-md);
+    background-color: color-mix(in srgb, var(--accent-fg) 13%, transparent);
+    color: var(--accent-fg);
+    font-size: 12px;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .wb-mobile-command-deck__footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+  }
+
+  .wb-mobile-command-deck__secondary,
+  .wb-mobile-command-deck__next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    background-color: var(--bg-button-secondary);
+    color: var(--text-1);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: var(--fw-medium);
+    line-height: 20px;
+    touch-action: manipulation;
+    transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wb-mobile-command-deck__secondary {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .wb-mobile-command-deck__next {
+    flex: 0 0 auto;
+    min-width: 96px;
+  }
+
+  .wb-mobile-command-deck__next:only-child {
+    flex: 1 1 auto;
+  }
+
+  .wb-mobile-command-deck__secondary:hover,
+  .wb-mobile-command-deck__next:hover {
+    border-color: var(--border-2);
+    background-color: var(--bg-hover);
+  }
+
+  .wb-mobile-command-deck__secondary:active,
+  .wb-mobile-command-deck__next:active {
+    transform: scale(0.985);
+  }
+
+  .wb-mobile-command-deck__button:focus-visible,
+  .wb-mobile-command-deck__secondary:focus-visible,
+  .wb-mobile-command-deck__next:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
   }
 
+  .wb-room:has(.wb-mobile-command-deck) .wb-chat--editing .wb-room-dock {
+    padding-bottom: 92px;
+  }
+
+  .wb-room:has(.wb-mobile-command-deck--with-footer) .wb-room-dock,
+  .wb-room:has(.wb-mobile-command-deck--with-footer) .wb-chat--editing .wb-room-dock {
+    padding-bottom: 144px;
+  }
+
+  @keyframes wb-mobile-command-deck-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wb-mobile-command-deck__content {
+      animation: none;
+    }
+
+    .wb-mobile-command-deck__button,
+    .wb-mobile-command-deck__secondary,
+    .wb-mobile-command-deck__next {
+      transition: none;
+    }
+  }
 }
