@@ -59,6 +59,21 @@ function sameInboxAddressMap(previous: { groupId: string; map: Record<string, st
     && Object.entries(map).every(([key, value]) => previous.map[key] === value);
 }
 
+
+class XmtpGroupInactiveError extends Error {
+  constructor() {
+    super("xmtp group membership is no longer active");
+    this.name = "XmtpGroupInactiveError";
+  }
+}
+
+async function xmtpConversationIsActive(group: any): Promise<boolean> {
+  const value = group?.isActive;
+  if (typeof value === "function") return Boolean(await value.call(group));
+  if (typeof value === "boolean") return value;
+  return true;
+}
+
 function streamFailureMessage(error: unknown): string {
   if (error instanceof XmtpTimeoutError) {
     return "加密网络没有及时回应，同步这间房间的私密消息超时。你的口令和本机数据还在。请点“重试连接”；如果需要退出，点页面顶部的“立即锁定”。";
@@ -94,8 +109,8 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
   }, [groupId]);
 
   useEffect(() => {
-    if (!identityUnlocked || !plaintextVisible) clear();
-  }, [identityUnlocked, plaintextVisible, clear]);
+    if (!client || !groupId || !identityUnlocked || !plaintextVisible) clear();
+  }, [client, groupId, identityUnlocked, plaintextVisible, clear]);
 
   useEffect(() => {
     if (!client || !groupId || !identityUnlocked) return;
@@ -209,8 +224,11 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
         const loadOlderMessages = () => {
           if (!isCurrent() || oldestSentAtNs === null || olderHistoryExhausted || olderLoading) return olderLoading;
           olderLoading = Promise.resolve().then(async () => {
+            await group.sync();
+            if (!(await xmtpConversationIsActive(group))) throw new XmtpGroupInactiveError();
             const page = await group.messages({ limit: OLDER_MESSAGE_PAGE_SIZE, direction: 1, sentBeforeNs: oldestSentAtNs ?? undefined });
             if (!isCurrent()) return;
+            if (!(await xmtpConversationIsActive(group))) throw new XmtpGroupInactiveError();
             rememberPageBounds(page);
             if (page.length < Number(OLDER_MESSAGE_PAGE_SIZE)) olderHistoryExhausted = true;
             upsert(targetGroupId, page.map(toEntry).filter((entry) => entry !== null));
@@ -228,10 +246,14 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
             const syncDeadline = startupDeadline ?? createXmtpDeadline();
             await withXmtpDeadline(group.sync(), syncDeadline);
             if (!isCurrent()) return null;
+            if (!(await withXmtpDeadline(xmtpConversationIsActive(group), syncDeadline))) {
+              throw new XmtpGroupInactiveError();
+            }
             if (beforeRead) await beforeRead;
             if (!isCurrent()) return null;
             const entries = await withXmtpDeadline(readEntries(), syncDeadline);
             if (!isCurrent()) return null;
+            if (!(await xmtpConversationIsActive(group))) throw new XmtpGroupInactiveError();
             upsert(targetGroupId, entries);
             return entries;
           });
@@ -296,7 +318,12 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
         if (isCurrent()) {
           active = false;
           closeXmtpClientOnce(listeningClient);
-          dispatch({ type: "failed", message: streamFailureMessage(error), reason: "stream" });
+          if (error instanceof XmtpGroupInactiveError) {
+            clear();
+            dispatch({ type: "notInGroup", groupId: targetGroupId });
+          } else {
+            dispatch({ type: "failed", message: streamFailureMessage(error), reason: "stream" });
+          }
         }
       } finally {
         resyncAfterGapRef.current = null;

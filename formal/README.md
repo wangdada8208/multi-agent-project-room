@@ -48,6 +48,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 | cancel propagation / execution termination / result publication | `model19_cancel_execution.py` | one task, one delivery, one worker, one protected process, one delayed cancel frame, one result frame, optional partial output, cleanup success/failure, and atomic success publication |
 | home-room cursor pagination under concurrent writes | `model20_home_cursor.py` | five initial visible rooms with ties across a page boundary, page size two, two committed creates, one archive, one permission revoke, one rename, one approval decision, and at most five reads |
 | approval decision / ActionGrant consumption / invite expiry and capacity | `model21_approval_invite_idempotency.py` | one approval with first clicks, retries, and two owners; one grant with two concurrent consumes and one replay; one capacity-one invite with direct and approval redemption attempts across before/exact/after expiry clock ticks |
+| removed-member XMTP revocation / reconnect / listener / cache boundary | `model22_removed_member_reconnect.py` | one removed member, one managing client, one physical group, one revoking generation, one listener, one retained cache, and first/in-flight/post-reconnect send lanes |
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
@@ -100,12 +101,22 @@ Model 21 was checked against the Wave 69C worktree implementation.
 - **Invite exact expiry and capacity.** Invite capacity is consumed only by a conditional update requiring remaining capacity and `expires_at > now`. Pending approval redemptions do not consume capacity until owner approval, and the redemption claim also requires a pending, unexpired row. The accept route boundary rejects `now == expires_at` before entering redemption. The finite model covers direct redemption racing owner approval, two direct redemption attempts, two owner approval attempts, and the exact expiry tick. It proves no exact-or-later expiry redemption and no capacity overflow.
 - **Mutations.** Mutation witnesses prove the harness catches unconditional approval overwrite, omitted grant consumption marking, ignored grant expiry, changing the invite exact-expiry guard from `<=` to `<`, and removing the invite capacity predicate. Database row-lock internals, process crashes between separate commits, and external side effects after a successful consumption gate are outside this finite model.
 
+
+## Model 22 source scope
+
+Model 22 was checked against the Wave 71B worktree implementation.
+
+- **Cross-process ordering.** Hub permission deletion and the durable revoking intent commit atomically. XMTP removal remains explicitly pending until a managing client performs sync, remove, verified absence re-read, and pinned confirmation. The finite model covers one removed member, one physical XMTP group, one revoking generation, one listener, one retained local cache, and bounded offline/online reconnects.
+- **Send boundary.** First sends, sends already in flight, and post-reconnect sends each pass the same final revocation/membership gate before the XMTP wire send. A ciphertext already accepted by XMTP before the epoch boundary is outside the application's ability to recall; the guarantee is that no post-revocation local plaintext handoff occurs. XMTP/MLS epoch secrecy is treated as the cryptographic boundary.
+- **Listener and cache boundary.** Browser catch-up and older-cache reads synchronize the group and require active membership before reading cached messages. Inactive-group detection clears visible plaintext state, invalidates generation-scoped callbacks, closes the room client, and stream cleanup returns the listener. Worker ingress independently drops inactive group conversations before content handling.
+- **Mutations.** Mutation witnesses prove the harness catches removal of the final send gate, omission of the in-flight recheck, a listener that ignores revocation, offline-cache reuse without an active-membership check, and confirmation before XMTP removal. XMTP network partitions after a ciphertext has been accepted, implementation details inside the XMTP SDK, and multi-room key rotation are outside this finite model.
+
 ## Current suite result
 
-- 92 checks total.
-- 92 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
-- 236/236 source anchors present.
-- Mutation mode produces 100 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses; Wave 61B adds atomic-upload recovery and encrypted-inbox retention witnesses; Wave 62C adds realtime revocation-fanout and message-order witnesses; Wave 65B adds cancel-overwrite, all four cancel-trajectory, premature-cancel-ack, and partial-as-success witnesses; Wave 65C adds inclusive-cursor duplication, timestamp-only tied-room loss, and missing tie-breaker loss witnesses; Wave 69C adds approval-overwrite, grant-replay, grant-expiry, invite exact-expiry, and invite-capacity witnesses.
+- 97 checks total.
+- 97 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
+- 249/249 source anchors present.
+- Mutation mode produces 105 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses; Wave 61B adds atomic-upload recovery and encrypted-inbox retention witnesses; Wave 62C adds realtime revocation-fanout and message-order witnesses; Wave 65B adds cancel-overwrite, all four cancel-trajectory, premature-cancel-ack, and partial-as-success witnesses; Wave 65C adds inclusive-cursor duplication, timestamp-only tied-room loss, and missing tie-breaker loss witnesses; Wave 69C adds approval-overwrite, grant-replay, grant-expiry, invite exact-expiry, and invite-capacity witnesses; Wave 71B adds removed-member send-gate, in-flight-recheck, zombie-listener, offline-cache-resurrection, and premature-XMTP-confirmation witnesses.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
 
