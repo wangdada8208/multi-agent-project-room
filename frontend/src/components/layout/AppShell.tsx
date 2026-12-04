@@ -1,4 +1,4 @@
-import { Bot, Check, Code, Folder, Hand, LayoutGrid, Lightbulb, LogOut, Monitor, Moon, Plus, Scale, Search, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
+import { Bot, Check, Code, Folder, Hand, LayoutGrid, Lightbulb, LogOut, Monitor, MonitorSmartphone, Moon, Plus, Scale, Search, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
 import { Glass, Menu } from "glisse";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -13,6 +13,7 @@ import { useWorkspaceUiStore } from "../../stores/workspaceUiStore";
 import { CommandPalette } from "./CommandPalette";
 import { HOME_STATUS_LABELS, homeRoomStatusFrom, type HomePlainStatusKind } from "../home/plainStatus";
 import { ShortcutHelpModal } from "../ShortcutHelpModal";
+import { SignOutOtherBrowsersDialog } from "./SignOutOtherBrowsersDialog";
 import { CreateRoomDrawer } from "../rooms/CreateRoomDrawer";
 import { ParlorMark } from "../BrandMark";
 import "../ui/glisseCompat";
@@ -59,6 +60,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
   const [paletteOpen, setPaletteOpen] = useState(false);
   const paletteTrigger = useRef<{ button: HTMLButtonElement; locationKey: string } | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [signoutOtherBrowsersOpen, setSignoutOtherBrowsersOpen] = useState(false);
   const createRoomOpen = useWorkspaceUiStore((state) => state.createRoomOpen);
   const openCreateRoom = useWorkspaceUiStore((state) => state.openCreateRoom);
   const closeCreateRoom = useWorkspaceUiStore((state) => state.closeCreateRoom);
@@ -154,6 +156,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
                 {theme === value && <Check size={14} strokeWidth={2.1} className="app-account__theme-check" aria-hidden="true" />}
               </button>
             ))}
+            <button type="button" role="menuitem" onClick={() => setSignoutOtherBrowsersOpen(true)}><MonitorSmartphone size={14} />退出其他浏览器</button>
             <button type="button" role="menuitem" onClick={logout}><LogOut size={14} />退出登录</button>
           </div>
         </details>
@@ -192,6 +195,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
         items={[
           ...themeItems,
           "separator" as const,
+          { label: "退出其他浏览器", icon: <MonitorSmartphone size={14} aria-hidden="true" />, onSelect: () => setSignoutOtherBrowsersOpen(true) },
           { label: <span className="app-account__logout"><LogOut size={14} />退出登录</span>, onSelect: logout },
         ]}
       />
@@ -259,6 +263,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
         onUndoApprovalDecisionBatch={approvalDecisionQueue.undo}
       />
       <ShortcutHelpModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <SignOutOtherBrowsersDialog open={signoutOtherBrowsersOpen} onClose={() => setSignoutOtherBrowsersOpen(false)} />
       <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} />
       {!roomId && <nav className="app-mobile-tabs" aria-label="主导航">
         <Glass variant="regular" className="app-mobile-tabs__glass" aria-hidden="true" />
