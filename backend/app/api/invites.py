@@ -439,14 +439,31 @@ from app.api.invites_agent import (
     agent_register_status,
 )
 from app.api.invites_basic import create_room_invite, get_invite_info, issue_signature_nonce, list_room_invites
-from app.api.invites_redeem import _consumed_redeem_response, accept_room_invite, redeem_room_invite
+from app.api.invites_redeem import (
+    _consumed_redeem_response,
+    accept_room_invite as _accept_room_invite_impl,
+    redeem_room_invite,
+)
+
+
+async def accept_room_invite_exact_expiry_guard(
+    token: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Apply the invite expiry boundary before entering the accept redemption path."""
+    invite = await _get_invite_or_404(db, token)
+    if as_utc(invite.expires_at) <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=410, detail="邀请链接已过期")
+    return await _accept_room_invite_impl(token, db=db, current_user=current_user)
+
 
 router.post("/api/v1/rooms/{room_id}/invites")(create_room_invite)
 router.get("/api/v1/rooms/{room_id}/invites")(list_room_invites)
 router.delete("/api/v1/rooms/{room_id}/invites/{token}")(revoke_room_invite)
 router.get("/api/v1/invites/{token}")(get_invite_info)
 router.post("/api/v1/invites/nonce", status_code=201)(issue_signature_nonce)
-router.post("/api/v1/invites/{token}/accept")(accept_room_invite)
+router.post("/api/v1/invites/{token}/accept")(accept_room_invite_exact_expiry_guard)
 router.post("/api/v1/invites/{token}/redeem")(redeem_room_invite)
 router.post("/api/v1/invites/{token}/agent-register")(agent_register)
 router.get("/api/v1/invites/{token}/agent-register")(agent_register_status)

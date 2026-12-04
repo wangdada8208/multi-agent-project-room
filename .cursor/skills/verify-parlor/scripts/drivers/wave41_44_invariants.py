@@ -156,18 +156,32 @@ def wait_room_unlocked(timeout=90):
     wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "unlocked composer", timeout)
 
 
+def stage_aware_recovery_label():
+    # Wave 64C stage-specific retry labels must be probed before the generic
+    # 重新尝试 prefix, because includes-matching makes the generic one match all three.
+    if button_has_visible_text("重试开启"):
+        return "重试开启"
+    if button_has_visible_text("重试连接"):
+        return "重试连接"
+    if button_has_visible_text("重新尝试连接"):
+        return "重新尝试连接"
+    if button_has_visible_text("重新尝试同步"):
+        return "重新尝试同步"
+    return "重新尝试"
+
+
 def ensure_room_unlocked():
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") or body_has("已端到端加密"), "room lock state", 35)
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         unlock_now()
     outcome = wait(lambda: (
         "ready" if js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") else
-        "recoverable" if button_has_visible_text("重试开启") or button_has_visible_text("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") else
+        "recoverable" if button_has_visible_text("重试开启") or button_has_visible_text("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") or body_has("这台浏览器没有打开房间锁") else
         "relock" if relock_recovery_state() else
         False
     ), "unlocked composer or bounded recovery", 90)
     if outcome == "recoverable":
-        recovery_label = "重试开启" if button_has_visible_text("重试开启") else "重试连接" if button_has_visible_text("重试连接") else "重新尝试"
+        recovery_label = stage_aware_recovery_label()
         click_visible_button(recovery_label)
         emit("xmtp-unlock-recovery", "the room unlock exposed the designed timeout recovery; the driver clicked the visible recovery action exactly once", action=recovery_label)
     elif outcome == "relock":
