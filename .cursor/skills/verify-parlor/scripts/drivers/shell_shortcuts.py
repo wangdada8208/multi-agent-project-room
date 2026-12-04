@@ -74,6 +74,18 @@ def overlay_state():
 }))()""")
 
 
+def open_account_menu():
+    if not js("Boolean(document.querySelector('.lg-menu-card[data-phase=\"open\"]'))"):
+        js("document.querySelector('.app-account.lg-menu > button')?.click()")
+    wait(lambda: js("Boolean(document.querySelector('.lg-menu-card[data-phase=\"open\"]'))"), "open Glisse account menu", 8)
+
+
+def click_account_menu_item(text):
+    open_account_menu()
+    wait(lambda: js("Boolean([...document.querySelectorAll('.lg-menu-card .lg-menu-item')].find(b=>b.checkVisibility()&&b.textContent.includes(%s)))" % json.dumps(text)), "account menu item " + text, 8)
+    js("[...document.querySelectorAll('.lg-menu-card .lg-menu-item')].find(b=>b.checkVisibility()&&b.textContent.includes(%s)).click()" % json.dumps(text))
+
+
 def shot(name):
     try:
         data = cdp("Page.captureScreenshot", format="png", _response_timeout=5)["data"]
@@ -209,6 +221,81 @@ try:
     emit("palette-theme-system-restore", "the same palette path restored 跟随系统 so later visual journeys start from the default shell state")
     press_key("Escape")
     time.sleep(0.3)
+
+    # ---------- Wave 66A: 退出其他浏览器 must ask before revoking anything ----------
+    js("""(()=>{
+window.__parlorVerifyRevokeCalls=[];
+const original=window.fetch.bind(window);
+window.__parlorVerifyRevokeFetchOriginal=original;
+window.fetch=(input,init)=>{
+ let raw='';
+ try{raw=typeof input==='string'?input:(input&&input.url)||''}catch(error){raw=''}
+ let path='';
+ try{path=new URL(raw,location.href).pathname}catch(error){path=''}
+ if(path==='/api/v1/auth/revoke-other-sessions') window.__parlorVerifyRevokeCalls.push({method:String((init&&init.method)||(input&&input.method)||'GET').toUpperCase(),at:performance.now()});
+ return original(input,init);
+};
+})()""")
+    click_account_menu_item("退出其他浏览器")
+    wait(lambda: selector_exists("dialog.signout-other-browsers[open]"), "signout-other-browsers confirm dialog", 8)
+    time.sleep(0.4)
+    confirm_state = js("""(()=>{
+const dialog=document.querySelector('dialog.signout-other-browsers[open]');
+return {
+ text:dialog?.innerText||'',
+ cancelFocused:document.activeElement===dialog?.querySelector('[data-signout-other-browsers-cancel]'),
+ cancelVisible:Boolean(dialog?.querySelector('[data-signout-other-browsers-cancel]')?.checkVisibility()),
+ confirmVisible:Boolean(dialog?.querySelector('[data-signout-other-browsers-confirm]')?.checkVisibility()),
+ revokeCalls:(window.__parlorVerifyRevokeCalls||[]).length,
+};
+})()""")
+    for expected in ("退出其他浏览器？", "让其他电脑或手机上的登录立刻失效，当前浏览器保持登录。", "先不退", "确认退出其他浏览器"):
+        if expected not in confirm_state["text"]:
+            raise RuntimeError("signout-other-browsers confirm dialog missing " + expected + ": " + confirm_state["text"])
+    if not confirm_state["cancelVisible"] or not confirm_state["confirmVisible"]:
+        raise RuntimeError("signout-other-browsers confirm dialog did not render both choices: " + json.dumps(confirm_state, ensure_ascii=False))
+    if not confirm_state["cancelFocused"]:
+        raise RuntimeError("signout-other-browsers confirm dialog did not focus the safe 先不退 choice first: " + json.dumps(confirm_state, ensure_ascii=False))
+    if confirm_state["revokeCalls"] != 0:
+        raise RuntimeError("opening the 退出其他浏览器 confirmation already fired the revocation API: " + json.dumps(confirm_state, ensure_ascii=False))
+    if js("Boolean((document.querySelector('dialog.signout-other-browsers[open]')?.innerText||'').match(/session|token|jwt|redis|http|ws|a2a|api/iu))"):
+        raise RuntimeError("signout-other-browsers confirm copy leaked technical words: " + confirm_state["text"])
+    emit("signout-other-browsers-confirm-gate", "choosing 退出其他浏览器 in the account menu opened the plain-Chinese confirmation with 先不退 focused first and fired exactly zero revocation API calls", revokeCalls=0)
+    shot("06-signout-other-browsers-confirm.png")
+
+    js("document.querySelector('dialog.signout-other-browsers[open] [data-signout-other-browsers-cancel]')?.click()")
+    wait(lambda: not selector_exists("dialog.signout-other-browsers[open]"), "signout-other-browsers dialog closed after 先不退", 8)
+    if js("(window.__parlorVerifyRevokeCalls||[]).length") != 0:
+        raise RuntimeError("先不退 still fired the revocation API")
+    emit("signout-other-browsers-cancel-safe", "先不退 closed the dialog with zero revocation API calls; the current browser session was never touched")
+
+    click_account_menu_item("退出其他浏览器")
+    wait(lambda: selector_exists("dialog.signout-other-browsers[open]"), "signout-other-browsers dialog reopened", 8)
+    js("document.querySelector('dialog.signout-other-browsers[open] [data-signout-other-browsers-confirm]')?.click()")
+    wait(lambda: js("Boolean(document.querySelector('dialog.signout-other-browsers[open]')?.innerText.includes('其他浏览器已退出'))"), "signout-other-browsers success state", 12)
+    success_state = js("""(()=>{
+const dialog=document.querySelector('dialog.signout-other-browsers[open]');
+return {
+ text:dialog?.innerText||'',
+ calls:window.__parlorVerifyRevokeCalls||[],
+ doneVisible:Boolean(dialog?.querySelector('[data-signout-other-browsers-done]')?.checkVisibility()),
+};
+})()""")
+    if len(success_state["calls"]) != 1 or success_state["calls"][0].get("method") != "POST":
+        raise RuntimeError("confirming 退出其他浏览器 did not fire exactly one POST to the revocation API: " + json.dumps(success_state, ensure_ascii=False))
+    for expected in ("其他浏览器已退出", "当前浏览器仍保持登录", "好，知道了"):
+        if expected not in success_state["text"]:
+            raise RuntimeError("signout-other-browsers success state missing " + expected + ": " + success_state["text"])
+    if not success_state["doneVisible"]:
+        raise RuntimeError("signout-other-browsers success state did not render the 好，知道了 exit")
+    shot("06-signout-other-browsers-success.png")
+    js("document.querySelector('dialog.signout-other-browsers[open] [data-signout-other-browsers-done]')?.click()")
+    wait(lambda: not selector_exists("dialog.signout-other-browsers[open]"), "signout-other-browsers dialog closed after success", 8)
+    session_after = evalp("""fetch('/api/v1/auth/me',{headers:{Authorization:'Bearer '+localStorage.getItem('mapr-auth-token')}}).then(r=>({status:r.status}))""")
+    if not session_after or session_after.get("status") != 200:
+        raise RuntimeError("the current browser session did not survive revoke-other-sessions: " + json.dumps(session_after))
+    emit("signout-other-browsers-confirmed", "确认退出其他浏览器 fired exactly one POST /api/v1/auth/revoke-other-sessions, showed the plain success state, and the current browser session still answered /api/v1/auth/me with 200", revokeCalls=len(success_state["calls"]))
+    js("window.fetch=window.__parlorVerifyRevokeFetchOriginal||window.fetch; delete window.__parlorVerifyRevokeFetchOriginal")
 
     open_palette()
     set_input('input[aria-label="搜索房间或命令"]', "去接入助手")
@@ -362,9 +449,15 @@ return Promise.all([import(reactUrl),import(domUrl),import(boundaryUrl)]).then((
  const createRoot=domModule.createRoot||domModule.default?.createRoot;
  const ErrorBoundary=boundaryModule.ErrorBoundary;
  if(!React?.createElement || !createRoot || !ErrorBoundary) return {ok:false,react:Boolean(React?.createElement),createRoot:Boolean(createRoot),boundary:Boolean(ErrorBoundary)};
+ if(!navigator.clipboard?.writeText) return {ok:false,error:'clipboard-unavailable'};
+ window.__parlorVerifyBoundaryCopies=[];
+ Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:(text)=>{
+  window.__parlorVerifyBoundaryCopies.push(String(text));
+  return Promise.resolve();
+ }});
  document.querySelector('#verify-error-boundary')?.remove();
  const host=document.createElement('div'); host.id='verify-error-boundary'; document.body.appendChild(host);
- function BrokenProbe(){ throw new Error('验证性渲染错误'); }
+ function BrokenProbe(){ throw new Error('验证性渲染错误 token=secretprobe123 邮箱leak@example.com'); }
  const root=createRoot(host);
  root.render(React.createElement(ErrorBoundary,null,React.createElement(BrokenProbe)));
  window.__parlorVerifyErrorBoundaryCleanup=()=>{root.unmount(); host.remove(); delete window.__parlorVerifyErrorBoundaryCleanup};
@@ -373,17 +466,133 @@ return Promise.all([import(reactUrl),import(domUrl),import(boundaryUrl)]).then((
 })()""")
     if not module_probe or not module_probe.get("ok"):
         raise RuntimeError("could not mount the real ErrorBoundary component in live Chromium: " + json.dumps(module_probe))
-    wait(lambda: body_has("页面刚才出错了"), "error-boundary fallback card", 10)
+    wait(lambda: body_has("这个页面刚刚遇到了一点小问题"), "error-boundary fallback card", 10)
     boundary_text = js("document.querySelector('#verify-error-boundary')?.innerText || ''")
-    for expected in ("你的房间数据没有丢", "刷新页面", "返回房间列表", "复制错误详情", "查看技术详情"):
+    for expected in ("你的草稿和房间内容不会丢。", "重新加载当前页面", "回到房间列表", "复制脱敏排错摘要", "查看脱敏排错摘要"):
         if expected not in boundary_text:
             raise RuntimeError("error-boundary fallback missing " + expected + ": " + boundary_text)
+    for leaked in ("验证性渲染错误", "secretprobe123", "leak@example.com"):
+        if leaked in boundary_text:
+            raise RuntimeError("error-boundary fallback leaked the raw probe error or sensitive marker before details were opened: " + boundary_text)
+    boundary_structure = js("""(()=>{
+const root=document.querySelector('#verify-error-boundary');
+return {
+ alert:Boolean(root?.querySelector('.error-boundary[role=alert]')),
+ homeHref:root?.querySelector('a.error-boundary__button')?.getAttribute('href')||'',
+ detailsOpen:Boolean(root?.querySelector('details')?.open),
+ preHiddenText:root?.querySelector('pre')?.textContent||'',
+};
+})()""")
+    if not boundary_structure["alert"]:
+        raise RuntimeError("error-boundary fallback did not expose role=alert on the recovery surface: " + json.dumps(boundary_structure, ensure_ascii=False))
+    if boundary_structure["homeHref"] != "/home":
+        raise RuntimeError("error-boundary 回到房间列表 is not a real /home link: " + json.dumps(boundary_structure, ensure_ascii=False))
+    if boundary_structure["detailsOpen"]:
+        raise RuntimeError("error-boundary sanitized summary started expanded instead of collapsed: " + json.dumps(boundary_structure, ensure_ascii=False))
+    emit("error-boundary-card", "real ErrorBoundary component rendered the plain-language recovery card with reload, a real /home link, copy control, and collapsed sanitized details; zero raw error text visible")
+
     js("document.querySelector('#verify-error-boundary summary')?.click()")
-    wait(lambda: js("document.querySelector('#verify-error-boundary')?.innerText.includes('验证性渲染错误')"), "error-boundary technical details", 8)
-    emit("error-boundary", "real ErrorBoundary component rendered refresh/home/copy/details recovery instead of a blank screen")
+    wait(lambda: js("Boolean(document.querySelector('#verify-error-boundary details')?.open)"), "error-boundary details expanded", 8)
+    summary_state = js("""(()=>{
+const root=document.querySelector('#verify-error-boundary');
+const pre=root?.querySelector('pre');
+return {
+ pre:pre?.textContent||'',
+ lines:(pre?.textContent||'').split('\\n'),
+ detailsText:root?.querySelector('details')?.innerText||'',
+ allText:root?.innerText||'',
+};
+})()""")
+    lines = summary_state["lines"]
+    if len(lines) != 4 or not lines[0].startswith("短码：P-") or not lines[1].startswith("时间：") or lines[2] != "页面：/home" or lines[3] != "错误类型：Error":
+        raise RuntimeError("error-boundary sanitized summary is not the four-line 短码/时间/页面/错误类型 report: " + json.dumps(summary_state, ensure_ascii=False))
+    if "摘要不包含口令、私钥、访问令牌、邮箱、房间正文或草稿。" not in summary_state["detailsText"]:
+        raise RuntimeError("error-boundary details missing the plain-language redaction disclosure: " + summary_state["detailsText"])
+    for leaked in ("验证性渲染错误", "secretprobe123", "leak@example.com"):
+        if leaked in summary_state["allText"]:
+            raise RuntimeError("error-boundary expanded details leaked the raw probe error or sensitive marker: " + summary_state["allText"][:600])
+
+    js("[...document.querySelectorAll('#verify-error-boundary button')].find(b=>b.textContent.includes('复制脱敏排错摘要'))?.click()")
+    wait(lambda: js("(window.__parlorVerifyBoundaryCopies||[]).length>=1"), "error-boundary copy clipboard invocation", 8)
+    copied = (js("window.__parlorVerifyBoundaryCopies||[]") or [""])[-1]
+    if copied != summary_state["pre"]:
+        raise RuntimeError("error-boundary copy control wrote different text than the visible sanitized summary: " + json.dumps({"copied": copied, "visible": summary_state["pre"]}, ensure_ascii=False))
+    wait(lambda: js("(document.querySelector('#verify-error-boundary')?.innerText||'').includes('已复制脱敏排错摘要。')"), "error-boundary copied feedback", 8)
+    emit("error-boundary-sanitized-summary", "the expanded details and the clipboard payload are the same four-line sanitized report (短码/时间/页面/错误类型) with the redaction disclosure; the raw error, token-like probe, and email probe never appear anywhere")
     shot("06-error-boundary.png")
     js("window.__parlorVerifyErrorBoundaryCleanup?.()")
     wait(lambda: not selector_exists("#verify-error-boundary"), "error-boundary probe removed", 8)
+
+    # ---------- Wave 67B: Composer send-failure recovery bar in live Chromium ----------
+    # No healthy product path fails a send deterministically, so mount the real shipped
+    # Composer with a scripted onSend outcome; this proves the recovery bar itself,
+    # not a network outage.
+    composer_probe = evalp(r"""(()=>{
+const entries=performance.getEntriesByType('resource').map(e=>e.name);
+const pick=(pred,fallback)=>{const found=entries.find(pred); return found ? new URL(found,location.href).href : fallback};
+const reactUrl=pick(u=>u.includes('/vite/deps/react.js'),'/node_modules/.vite/deps/react.js');
+const domUrl=pick(u=>u.includes('/vite/deps/react-dom_client'),'/node_modules/.vite/deps/react-dom_client.js');
+const composerUrl=pick(u=>u.includes('/src/components/room/Composer.tsx'),'/src/components/room/Composer.tsx');
+return Promise.all([import(reactUrl),import(domUrl),import(composerUrl)]).then(([reactModule,domModule,composerModule])=>{
+ const React=reactModule.default||reactModule;
+ const createRoot=domModule.createRoot||domModule.default?.createRoot;
+ const Composer=composerModule.Composer;
+ if(!React?.createElement || !createRoot || !Composer) return {ok:false,react:Boolean(React?.createElement),createRoot:Boolean(createRoot),composer:Boolean(Composer)};
+ window.__parlorVerifyComposerCalls=[];
+ window.__parlorVerifyComposerSendOk=false;
+ document.querySelector('#verify-composer')?.remove();
+ const host=document.createElement('div'); host.id='verify-composer'; document.body.appendChild(host);
+ const root=createRoot(host);
+ root.render(React.createElement(Composer,{
+  disabled:false,
+  onlineAgents:[],
+  encrypted:true,
+  onSend:(content)=>{window.__parlorVerifyComposerCalls.push(String(content)); return Promise.resolve(window.__parlorVerifyComposerSendOk)},
+ }));
+ window.__parlorVerifyComposerCleanup=()=>{root.unmount(); host.remove(); delete window.__parlorVerifyComposerCleanup};
+ return {ok:true};
+}).catch(error=>({ok:false,error:String(error&&error.message||error)}));
+})()""")
+    if not composer_probe or not composer_probe.get("ok"):
+        raise RuntimeError("could not mount the real Composer component in live Chromium: " + json.dumps(composer_probe))
+    wait(lambda: selector_exists("#verify-composer textarea[aria-label=\"输入消息\"]"), "composer probe textarea", 10)
+
+    recovery_marker = "恢复条验证甲" + str(int(time.time()))
+    set_input("#verify-composer textarea[aria-label=\"输入消息\"]", recovery_marker)
+    js("document.querySelector('#verify-composer .wb-send')?.click()")
+    wait(lambda: selector_exists("#verify-composer .composer-recovery--warn[role=alert]"), "composer send-failure recovery bar", 10)
+    recovery_text = js("document.querySelector('#verify-composer .composer-recovery')?.innerText || ''")
+    for expected in ("这条消息没有发出去", "内容已保留在输入框里，可以重新发送。", "重新发送", "保存草稿并关闭"):
+        if expected not in recovery_text:
+            raise RuntimeError("composer send-failure recovery bar missing " + expected + ": " + recovery_text)
+    retained = js("document.querySelector('#verify-composer textarea[aria-label=\"输入消息\"]')?.value || ''")
+    calls = js("window.__parlorVerifyComposerCalls||[]") or []
+    if retained != recovery_marker or calls != [recovery_marker]:
+        raise RuntimeError("composer send failure did not preserve the exact unsent text: " + json.dumps({"retained": retained, "calls": calls, "marker": recovery_marker}, ensure_ascii=False))
+    emit("composer-send-failure-recovery", "a failed send surfaced the plain-language recovery bar with role=alert, kept the exact text in the input, and offered 重新发送 plus 保存草稿并关闭", calls=len(calls))
+    shot("06-composer-send-recovery.png")
+
+    js("window.__parlorVerifyComposerSendOk=true")
+    js("document.querySelector('#verify-composer .composer-recovery__action--primary')?.click()")
+    wait(lambda: js("document.querySelector('#verify-composer textarea[aria-label=\"输入消息\"]')?.value===''") and not selector_exists("#verify-composer .composer-recovery"), "composer retry cleared input after success", 10)
+    retry_calls = js("window.__parlorVerifyComposerCalls||[]") or []
+    if retry_calls != [recovery_marker, recovery_marker]:
+        raise RuntimeError("composer 重新发送 did not resend the exact same content exactly once: " + json.dumps({"calls": retry_calls, "marker": recovery_marker}, ensure_ascii=False))
+    emit("composer-send-retry-success", "重新发送 re-sent the exact preserved content once; after success the input cleared and the recovery bar disappeared", calls=len(retry_calls))
+
+    close_marker = "恢复条验证乙" + str(int(time.time()))
+    js("window.__parlorVerifyComposerSendOk=false")
+    set_input("#verify-composer textarea[aria-label=\"输入消息\"]", close_marker)
+    js("document.querySelector('#verify-composer .wb-send')?.click()")
+    wait(lambda: selector_exists("#verify-composer .composer-recovery--warn[role=alert]"), "composer recovery bar for close path", 10)
+    js("[...document.querySelectorAll('#verify-composer .composer-recovery__action')].find(b=>b.textContent.includes('保存草稿并关闭'))?.click()")
+    wait(lambda: not selector_exists("#verify-composer .composer-recovery"), "composer recovery bar closed", 10)
+    close_retained = js("document.querySelector('#verify-composer textarea[aria-label=\"输入消息\"]')?.value || ''")
+    if close_retained != close_marker:
+        raise RuntimeError("保存草稿并关闭 did not keep the unsent text in the input: " + json.dumps({"retained": close_retained, "marker": close_marker}, ensure_ascii=False))
+    emit("composer-send-recovery-close", "保存草稿并关闭 dismissed the recovery bar while the unsent text stayed in the input for later")
+    js("window.__parlorVerifyComposerCleanup?.()")
+    wait(lambda: not selector_exists("#verify-composer"), "composer probe removed", 8)
 finally:
     try:
         close_tab(tab)

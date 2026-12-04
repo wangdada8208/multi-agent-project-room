@@ -241,7 +241,15 @@ try:
     cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
     try:
         wait(lambda: js("innerWidth===390"), "390px viewport", 10)
-        wait(lambda: js("Boolean(document.querySelector('.wb-mobile-command-deck__button'))"), "mobile reply command", 15)
+        wait(lambda: js("Boolean(document.querySelector('.wb-mobile-command-deck__button'))"), "mobile command deck", 15)
+        # Wave 64A ranks pending review/blocked work ahead of the reply entry in the command
+        # deck; cycle the queue with the visible next control exactly as a user would.
+        for _ in range(6):
+            if js("document.querySelector('.wb-mobile-command-deck')?.dataset.action==='reply'"):
+                break
+            js("document.querySelector('.wb-mobile-command-deck__next')?.click()")
+            time.sleep(0.4)
+        wait(lambda: js("document.querySelector('.wb-mobile-command-deck')?.dataset.action==='reply'"), "mobile reply command after cycling the deck queue", 8)
         js("document.querySelector('.wb-mobile-command-deck__button')?.click()")
         wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]')?.checkVisibility())"), "mobile composer opened through reply command", 15)
         dock = js("""(()=>{const el=document.querySelector('.composer-attachment-dock__trigger'); if(!el) return {missing:true}; const r=el.getBoundingClientRect(); return {missing:false,width:r.width,height:r.height,left:r.left,right:r.right,overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)}})()""")
@@ -295,8 +303,24 @@ return {
         set_input("#xmtp-unlock-password", password)
         js("""(()=>{
 window.__wave40ComposerAt=0;
+window.__wave40ProgressEvents=[];
 window.__wave40ComposerObserver?.disconnect();
+const recordProgress=()=>{
+ const el=document.querySelector('.first-unlock-progress');
+ if(!el) return;
+ const meter=el.querySelector('[role=progressbar]');
+ const item={
+  at:performance.now(),
+  aria:meter?(meter.getAttribute('aria-valuetext')||''):'',
+  step:el.querySelector('.unlock-progress-count')?.textContent||'',
+  text:(el.textContent||'').replace(/\\s+/g,' ').trim(),
+ };
+ const events=window.__wave40ProgressEvents;
+ const last=events[events.length-1];
+ if(!last||last.aria!==item.aria) events.push(item);
+};
 window.__wave40ComposerObserver=new MutationObserver(()=>{
+ recordProgress();
  const composer=document.querySelector('textarea[aria-label="输入消息"]');
  if(composer&&!window.__wave40ComposerAt){
   window.__wave40ComposerAt=performance.now();
@@ -310,24 +334,29 @@ window.__wave40ComposerObserver.observe(document.body,{childList:true,subtree:tr
         js("""(()=>{window.__wave40ClickAt=performance.now(); [...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='解锁'&&!b.disabled).click()})()""")
         wait(lambda: js("window.__wave40ComposerAt>0"), label + " composer visible", 15)
         elapsed = time.monotonic() - started
-        timing = js("""(()=>{
+        payload = js("""(()=>{
 const measure=n=>performance.getEntriesByName('mapr-unlock-duration:'+n)[0]?.duration||0;
 const mark=n=>performance.getEntriesByName('mapr-unlock-stage:'+n)[0]?.startTime||0;
 const ready=mark('ready');
 return {
- passwordOpenMs:measure('connecting'),
- xmtpConnectSyncMs:Math.max(0,ready-mark('connecting')),
- readyToComposerMs:Math.max(0,window.__wave40ComposerAt-ready),
- inPageEndToEndMs:Math.max(0,window.__wave40ComposerAt-window.__wave40ClickAt)
+ metrics:{
+  passwordOpenMs:measure('connecting'),
+  xmtpConnectSyncMs:Math.max(0,ready-mark('connecting')),
+  readyToComposerMs:Math.max(0,window.__wave40ComposerAt-ready),
+  inPageEndToEndMs:Math.max(0,window.__wave40ComposerAt-window.__wave40ClickAt)
+ },
+ stageMarks:{connecting:mark('connecting')>0,syncing:mark('syncing')>0,ready:ready>0},
+ progressEvents:window.__wave40ProgressEvents||[],
 }})()""")
-        return elapsed, timing
+        return elapsed, payload["metrics"], {"stageMarks": payload["stageMarks"], "events": payload["progressEvents"]}
 
     unlock_samples = []
     local_samples = []
     segment_samples = []
+    progress_samples = []
     for cycle in range(3):
         lock_now()
-        elapsed, timing = measure_reunlock(f"repeat-unlock-cycle-{cycle + 1}")
+        elapsed, timing, progress = measure_reunlock(f"repeat-unlock-cycle-{cycle + 1}")
         unlock_samples.append(elapsed)
         # Wave 59C (report-wave59c-repeat-unlock-speed.md) proved api.dev.xmtp.network's three serial RPCs dominate end-to-end time;
         # the local ratchet therefore covers only Parlor-controlled password-open plus ready→composer handoff.
@@ -335,6 +364,7 @@ return {
         local_ms = timing["passwordOpenMs"] + timing["readyToComposerMs"]
         local_samples.append(local_ms / 1000)
         segment_samples.append({key: round(value, 1) for key, value in timing.items()})
+        progress_samples.append(progress)
     median_unlock = statistics.median(unlock_samples)
     median_local = statistics.median(local_samples)
     samples_ms = [round(v * 1000, 1) for v in unlock_samples]
@@ -351,6 +381,26 @@ return {
         raise RuntimeError(f"repeat-unlock Parlor-local median {local_median_ms}ms exceeds the 800ms development-stack ratchet budget; samples={local_samples_ms}; segments={segment_samples}")
     if median_unlock > 6:
         raise RuntimeError(f"repeat-unlock end-to-end median {median_ms}ms exceeds the 6000ms public-XMTP ratchet budget; samples={samples_ms}; segments={segment_samples}")
+
+    # ---------- Wave 64C: the same real unlocks must surface the four-stage progress ----------
+    stage_labels = ("打开本地锁", "连接私密房间", "同步历史消息", "准备就绪，可以发消息")
+    captured_events = [event for sample in progress_samples for event in sample["events"]]
+    progress_ui_ok = any(
+        all(label in event.get("text", "") for label in stage_labels) and "共 4 步" in event.get("aria", "")
+        for event in captured_events
+    )
+    stage_marks_ok = all(
+        sample["stageMarks"].get("connecting") and sample["stageMarks"].get("syncing") and sample["stageMarks"].get("ready")
+        for sample in progress_samples
+    )
+    captured_steps = sorted({event.get("step", "") for event in captured_events if event.get("step")})
+    summary["wave64cProgressSnapshots"] = len(captured_events)
+    summary["wave64cProgressSteps"] = captured_steps
+    emit("wave64c-four-stage-progress", "real repeat unlocks rendered the four-stage plain-Chinese progress (打开本地锁/连接私密房间/同步历史消息/准备就绪，可以发消息) with a 共 4 步 progressbar, and every cycle left connecting/syncing/ready stage marks", snapshots=len(captured_events), steps=captured_steps, uiCaptured=progress_ui_ok, stageMarks=stage_marks_ok)
+    if not progress_ui_ok:
+        raise RuntimeError("no repeat-unlock cycle captured the Wave 64C four-stage progress UI with all four plain-Chinese labels and a 共 4 步 progressbar: " + json.dumps(captured_events[:6], ensure_ascii=False))
+    if not stage_marks_ok:
+        raise RuntimeError("a repeat-unlock cycle missed connecting/syncing/ready stage marks: " + json.dumps([sample["stageMarks"] for sample in progress_samples], ensure_ascii=False))
 
     # Waiting-period draft recovery: type while unlocking, lose nothing.
     lock_now()
