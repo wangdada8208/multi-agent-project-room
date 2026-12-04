@@ -1,8 +1,6 @@
-import { Glass } from "glisse";
 import { X } from "lucide-react";
-import "./glisseCompat";
 import { useSyncExternalStore } from "react";
-import { IconButton } from "./IconButton";
+import "./Toast.css";
 
 interface ToastMessage {
   id: number;
@@ -45,11 +43,10 @@ export function ToastContainer() {
     <div className="ui-toast-list">
       {items.map((item) => (
         <div key={item.id} className={`ui-toast ui-toast--${item.tone}`}>
-          <Glass variant="regular" className="ui-toast__glass" aria-hidden="true" />
-          <span role={item.tone === "danger" ? "alert" : "status"}>{item.message}</span>
-          <IconButton label="关闭通知" size="sm" onClick={() => dismiss(item.id)}>
+          <span className="ui-toast__message" role={item.tone === "danger" ? "alert" : "status"}>{item.message}</span>
+          <button type="button" className="ui-toast__close" aria-label="关闭通知" title="关闭通知" onClick={() => dismiss(item.id)}>
             <X size={14} strokeWidth={1.9} aria-hidden="true" />
-          </IconButton>
+          </button>
         </div>
       ))}
     </div>
