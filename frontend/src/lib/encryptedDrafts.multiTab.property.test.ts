@@ -160,7 +160,8 @@ describe("encrypted draft multi-tab properties", () => {
           expect(keysForScope(storage, scope)).toHaveLength(2);
           expectFreshRead(storage, scope, keyMaterial, revisionTexts);
 
-          for (const action of actions) {
+          const scriptedActions: MultiTabAction[] = [...actions, { kind: "lock" }, { kind: "unlock" }];
+          for (const action of scriptedActions) {
             const tab = "tab" in action ? action.tab % tabCount : 0;
             switch (action.kind) {
               case "write":
