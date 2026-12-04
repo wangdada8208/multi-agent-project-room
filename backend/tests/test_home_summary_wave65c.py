@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
+import redis
 from hypothesis import HealthCheck, given, settings, strategies as st
 from sqlalchemy import delete, event, select, update
 
@@ -556,10 +557,19 @@ async def test_wave65c_cursor_fixture_really_uses_postgresql_and_redis(db):
     """Prove the service shape whenever the PostgreSQL evidence suite runs."""
     if test_engine.dialect.name != "postgresql":
         pytest.skip("Wave 65C concurrency evidence requires real PostgreSQL")
-    from app.auth.rate_limit import _get_redis_sync
+    from app.auth import redis_settings
 
-    redis_client = _get_redis_sync()
-    assert redis_client is not None
-    assert redis_client.ping() is True
+    effective_url = redis_settings.effective_redis_url()
+    assert effective_url.rstrip("/").endswith("/15")
+    redis_client = redis.Redis.from_url(
+        effective_url,
+        socket_timeout=1.0,
+        socket_connect_timeout=1.0,
+        decode_responses=True,
+    )
+    try:
+        assert redis_client.ping() is True
+    finally:
+        redis_client.close()
 
     assert (await db.execute(select(1))).scalar_one() == 1
