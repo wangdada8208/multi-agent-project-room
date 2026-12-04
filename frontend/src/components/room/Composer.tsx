@@ -61,6 +61,28 @@ interface InputState {
 
 const EMPTY_INPUT: InputState = { text: "", cursor: 0 };
 
+type ComposerRecoveryKind = "none" | "send-failed" | "offline" | "online-returned";
+
+type ComposerRecovery = { kind: ComposerRecoveryKind };
+
+const COMPOSER_RECOVERY_COPY = {
+  "send-failed": {
+    tone: "warn",
+    title: "这条消息没有发出去",
+    body: "内容已保留在输入框里，可以重新发送。",
+  },
+  offline: {
+    tone: "warn",
+    title: "网络已断开",
+    body: "你写的内容会保留在这里。恢复连接后，可以一键重新发送。",
+  },
+  "online-returned": {
+    tone: "ok",
+    title: "网络已恢复",
+    body: "草稿还在输入框里，现在可以重新发送。",
+  },
+} satisfies Record<Exclude<ComposerRecoveryKind, "none">, { tone: "warn" | "ok"; title: string; body: string }>;
+
 /**
  * Enter 发送、Shift+Enter 换行；IME 输入法合成期间（isComposing）绝不发送。
  */
@@ -113,7 +135,7 @@ export function Composer({
   const [intent, setIntent] = useState<ComposerIntent>("chat");
   const [recipients, setRecipients] = useState<RecipientRef[]>([]);
   const [sending, setSending] = useState(false);
-  const [sendFailed, setSendFailed] = useState(false);
+  const [recovery, setRecovery] = useState<ComposerRecovery>(() => navigator.onLine ? { kind: "none" } : { kind: "offline" });
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const attachmentTriggerRef = useRef<HTMLButtonElement | null>(null);
   const draftRef = useRef<ReturnType<typeof openEncryptedDraft>>(null);
@@ -129,6 +151,8 @@ export function Composer({
   const [commandDismissed, setCommandDismissed] = useState(false);
   const [commandActiveIndex, setCommandActiveIndex] = useState(0);
   const [pendingAttachment, setPendingAttachment] = useState<PreparedEncryptedAttachment | null>(null);
+  const pendingAttachmentRef = useRef<PreparedEncryptedAttachment | null>(null);
+  const offlineSinceRef = useRef<number | null>(navigator.onLine ? null : Date.now());
   const [attachmentPreviewOpen, setAttachmentPreviewOpen] = useState(false);
   const [attachmentSendError, setAttachmentSendError] = useState<string | null>(null);
   const roomKey = roomId ?? "";
@@ -148,7 +172,7 @@ export function Composer({
     setPendingAttachment(null);
     setAttachmentPreviewOpen(false);
     setAttachmentSendError(null);
-    setSendFailed(false);
+    setRecovery(navigator.onLine ? { kind: "none" } : { kind: "offline" });
   }
 
   const pickerItems = candidates ?? [
@@ -241,8 +265,10 @@ export function Composer({
     try {
       draftRef.current?.save(next);
       if (draftRef.current) setDraftSaveFailed(false);
+      return true;
     } catch {
       setDraftSaveFailed(true);
+      return false;
     }
   }
 
@@ -252,7 +278,26 @@ export function Composer({
   }, [text]);
 
   useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
+    pendingAttachmentRef.current = pendingAttachment;
+  }, [pendingAttachment]);
+
+  useEffect(() => {
+    const update = () => {
+      const nextOnline = navigator.onLine;
+      setOnline(nextOnline);
+      if (!nextOnline) {
+        offlineSinceRef.current ??= Date.now();
+        setRecovery({ kind: "offline" });
+        return;
+      }
+      const wasOffline = offlineSinceRef.current !== null;
+      offlineSinceRef.current = null;
+      if (wasOffline && (draftTextRef.current.trim() || pendingAttachmentRef.current)) {
+        setRecovery({ kind: "online-returned" });
+        return;
+      }
+      setRecovery((current) => current.kind === "offline" ? { kind: "none" } : current);
+    };
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     return () => {
@@ -395,14 +440,14 @@ export function Composer({
     if (disabled || sendInFlight.current) return;
     sendInFlight.current = true;
     setSending(true);
-    setSendFailed(false);
+    setRecovery({ kind: "none" });
     void attemptSend({ text: input.commandText, onSend: (content) => onSend(content, "human") })
       .then((result) => {
         if (result === "sent") {
           input.cleanup();
           if (input.clearDraft) saveDraft("");
         } else if (result === "failed") {
-          setSendFailed(true);
+          setRecovery({ kind: "send-failed" });
         }
       })
       .finally(() => { sendInFlight.current = false; setSending(false); });
@@ -446,7 +491,11 @@ export function Composer({
   const submit = () => {
     const visibleText = inputRef.current?.value ?? text;
     const attachment = pendingAttachment;
-    if ((!visibleText.trim() && !attachment) || disabled || !navigator.onLine || sendInFlight.current) return;
+    if ((!visibleText.trim() && !attachment) || disabled || sendInFlight.current) return;
+    if (!navigator.onLine) {
+      setRecovery({ kind: "offline" });
+      return;
+    }
 
     const commandMatch = extractComposerCommand(visibleText);
     if (commandMatch) {
@@ -487,7 +536,7 @@ export function Composer({
     const sendingDraft = draftRef.current;
     sendInFlight.current = true;
     setSending(true);
-    setSendFailed(false);
+    setRecovery({ kind: "none" });
     void attemptSend({ text: outbound, onSend: (content) => onSend(content, "human") })
       .then((result) => {
         if (result === "sent" && sendingDraft === draftRef.current) {
@@ -500,10 +549,14 @@ export function Composer({
           setAttachmentPreviewOpen(false);
           setAttachmentSendError(null);
         } else if (result === "failed") {
-          setSendFailed(true);
+          setRecovery({ kind: "send-failed" });
         }
       })
       .finally(() => { sendInFlight.current = false; setSending(false); });
+  };
+
+  const closeRecovery = () => {
+    if (saveDraft(inputRef.current?.value ?? text)) setRecovery({ kind: "none" });
   };
 
   const canSend = Boolean(text.trim() || pendingAttachment);
@@ -519,6 +572,7 @@ export function Composer({
       : undefined;
   const exactCommand = extractComposerCommand(text);
   const exactStandaloneCommand = exactCommand && isStandaloneComposerCommand(text, exactCommand);
+  const recoveryCopy = recovery.kind === "none" ? null : COMPOSER_RECOVERY_COPY[recovery.kind];
 
   return (
     <div className="wb-composer-wrap">
@@ -586,19 +640,34 @@ export function Composer({
           <span className="chat-input__send-error-text">{attachmentSendError}</span>
         </div>
       )}
-      {sendFailed && (
-        <div className="chat-input__send-error" role="alert">
-          <span className="chat-input__send-error-dot" />
-          <span className="chat-input__send-error-text">上一条消息发送失败，内容已保留</span>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={submit}
-            disabled={disabled || sending}
-          >
-            <RefreshCw size={12} strokeWidth={2} />
-            <span>重试</span>
-          </button>
+      {recoveryCopy && (
+        <div
+          className={`composer-recovery composer-recovery--${recoveryCopy.tone}`}
+          role={recovery.kind === "send-failed" ? "alert" : "status"}
+        >
+          <div className="composer-recovery__copy">
+            <strong>{recoveryCopy.title}</strong>
+            <span>{recoveryCopy.body}</span>
+          </div>
+          <div className="composer-recovery__actions">
+            <button
+              type="button"
+              className="composer-recovery__action composer-recovery__action--primary"
+              onClick={submit}
+              disabled={disabled || sending || !online || !canSend}
+            >
+              <RefreshCw size={13} strokeWidth={2} aria-hidden />
+              <span>重新发送</span>
+            </button>
+            <button
+              type="button"
+              className="composer-recovery__action"
+              onClick={closeRecovery}
+              disabled={sending}
+            >
+              保存草稿并关闭
+            </button>
+          </div>
         </div>
       )}
       {!candidates && (onlineAgents.length > 0 || pausedAgents.length > 0) && (
@@ -759,7 +828,6 @@ export function Composer({
           </button>
         </div>
       </div>
-      {!online && <p className="composer-draft-status" role="status">网络已断开。恢复连接后可以发送。</p>}
       {draftSaveFailed && <p className="composer-draft-status" role="status">草稿未能保存，离开房间前请保留这段文字。</p>}
       {draftConflict && <p className="composer-draft-status" role="status">已恢复多个标签页中的草稿，请检查后再发送。</p>}
       {pendingAttachment && (
