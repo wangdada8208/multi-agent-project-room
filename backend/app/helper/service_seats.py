@@ -1,0 +1,364 @@
+"""Seat lifecycle and heartbeat operations."""
+from __future__ import annotations
+
+import hmac
+
+from fastapi import HTTPException
+from sqlalchemy import case, or_, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.security import create_access_token
+from app.core.timestamps import as_utc
+from app.helper.models import AgentSeat, HelperCode, HelperDevice
+from app.helper.schemas import (
+    AgentSeatStatus,
+    CreateSeatRequest,
+    CreateSeatViaTicket,
+    HeartbeatRequest,
+    HeartbeatResponse,
+    HeartbeatRoom,
+    SeatGrant,
+    SeatStatusResponse,
+)
+from app.helper.service_common import (
+    JOIN_TICKET_PREFIX,
+    _digest,
+    _find_code,
+    _get_or_create_agent_user,
+    _now,
+    _reject_join,
+    _room_permission,
+)
+from app.helper.service_revocation import active_revocation_for_seat
+from app.models.room import Room
+from app.models.room_permission import RoomPermission
+from app.models.user import User
+
+
+async def _seat_owner_user_id(db: AsyncSession, seat: AgentSeat) -> str | None:
+    """The human allowed to manage this seat on behalf of its owner.
+
+    helper seats: the paired helper's owner. invite (cloud) seats: the inviting
+    user stored as the agent account's owner_user_id.
+    """
+    if seat.helper_id is not None:
+        helper = await db.get(HelperDevice, seat.helper_id)
+        return helper.owner_user_id if helper is not None else None
+    agent = await db.get(User, seat.agent_user_id)
+    return agent.owner_user_id if agent is not None else None
+
+
+async def _can_manage_seat(db: AsyncSession, seat: AgentSeat, user: User) -> bool:
+    """Seat owner or room owner may pause/resume/report group state."""
+    if (await _seat_owner_user_id(db, seat)) == user.id:
+        return True
+    perm = await _room_permission(db, seat.room_id, user.id)
+    return perm is not None and perm.role == "owner"
+
+
+async def mark_group_added(db: AsyncSession, user: User, room_id: str, seat_id: str) -> None:
+    """Seat owner or room owner may report pending → added (idempotent). Hub cannot
+    verify XMTP state; this flag only stops repeated add attempts. Room-owner
+    access exists so the owner's client can pull cloud (source='invite') seats
+    into the group and record the result."""
+    seat = await db.get(AgentSeat, seat_id)
+    if seat is None or seat.room_id != room_id:
+        raise HTTPException(404, "Seat not found")
+    if not await _can_manage_seat(db, seat, user):
+        raise HTTPException(403, "Requires seat owner or room owner")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    if seat.group_status == "added":
+        return
+    now = _now()
+    changed = await db.execute(update(AgentSeat).where(
+        AgentSeat.id == seat_id,
+        AgentSeat.group_status == "pending",
+        AgentSeat.removed_at.is_(None),
+    ).values(group_status="added", group_added_at=now).execution_options(synchronize_session=False))
+    if changed.rowcount != 1:
+        await db.rollback()
+        fresh = await db.get(AgentSeat, seat_id)
+        if fresh is not None and fresh.group_status == "added" and fresh.removed_at is None:
+            return
+        raise HTTPException(409, "Seat state changed")
+    await db.commit()
+
+
+async def set_seat_paused(db: AsyncSession, user: User, room_id: str, seat_id: str, paused: bool) -> None:
+    """Owner-controlled pause/resume (WP5).
+
+    Pause only stops the member process — the seat row, its identity and its
+    audit trail stay (never conflated with removal). The helper learns about it
+    through HeartbeatResponse.seats_to_pause; resume only revives seats that
+    were explicitly paused. Idempotent.
+    """
+    seat = await db.get(AgentSeat, seat_id)
+    if seat is None or seat.room_id != room_id:
+        raise HTTPException(404, "Seat not found")
+    if not await _can_manage_seat(db, seat, user):
+        raise HTTPException(403, "Requires seat owner or room owner")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    now = _now()
+    if paused and seat.paused_at is None:
+        seat.paused_at = now
+    elif not paused and seat.paused_at is not None:
+        seat.paused_at = None
+    await db.commit()
+
+
+# ── cloud agent self-service (WP5/WP6): the agent JWT, not a helper token ──
+
+async def get_agent_seat_status(db: AsyncSession, user: User, seat_id: str) -> AgentSeatStatus:
+    """Cloud agent reads its own seat lifecycle, including after removal.
+
+    Deliberately does NOT require an active seat (unlike seat-peers): a removed
+    agent must still learn removed_at so it can fail closed instead of
+    believing it is still in the group.
+    """
+    seat = await db.get(AgentSeat, seat_id)
+    if seat is None or seat.agent_user_id != user.id:
+        raise HTTPException(404, "Seat not found")
+    return AgentSeatStatus(
+        seat_id=seat.id,
+        room_id=seat.room_id,
+        source=seat.source,
+        group_status="removed" if seat.removed_at is not None else seat.group_status,
+        paused_at=as_utc(seat.paused_at).isoformat() if seat.paused_at else None,
+        removed_at=as_utc(seat.removed_at).isoformat() if seat.removed_at else None,
+    )
+
+
+async def refresh_agent_seat_token(db: AsyncSession, user: User, seat_id: str) -> str:
+    """Renew the agent JWT for a seat the caller itself occupies.
+
+    A removed seat gets no new tokens (403/409 — never silently re-armed).
+    """
+    seat = await db.get(AgentSeat, seat_id)
+    if seat is None or seat.agent_user_id != user.id:
+        raise HTTPException(404, "Seat not found")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
+    return create_access_token(seat.agent_user_id, "agent")
+
+
+async def create_seat(db: AsyncSession, helper: HelperDevice, req: CreateSeatRequest) -> SeatGrant:
+    """Create or replay a seat as one database transaction.
+
+    Ticket validation/consumption, owner authorization, agent membership and the
+    seat row now commit together.  A response lost after commit is replayed from
+    the durable seat row; a different address for the same consumed ticket still
+    receives 409.
+    """
+    helper_id = helper.id
+    helper_owner_id = helper.owner_user_id
+    presented = None
+    code_id = None
+    if isinstance(req, CreateSeatViaTicket):
+        presented = req.ticket.get_secret_value()
+        code_row = await _find_code(db, presented, JOIN_TICKET_PREFIX, "join")
+        if code_row is None or code_row.helper_id != helper_id:
+            _reject_join()
+        code_id = code_row.id
+        room_id = code_row.room_id
+        agent_key = code_row.agent_key
+        owner_id = code_row.owner_user_id
+        owner_xmtp = code_row.owner_xmtp_address
+        if agent_key != req.agent_key:
+            _reject_join()
+        # PostgreSQL serializes concurrent uses of the same bearer ticket before
+        # the conditional consume below.  SQLite ignores the absence of a row lock
+        # and relies on the same conditional UPDATE plus the seat uniqueness test.
+        if db.get_bind().dialect.name == "postgresql":
+            await db.execute(select(HelperCode.id).where(HelperCode.id == code_row.id).with_for_update())
+            code_row = await db.get(HelperCode, code_row.id, populate_existing=True)
+            if code_row is None or not hmac.compare_digest(_digest(presented, code_row.code_salt), code_row.code_hash):
+                _reject_join()
+    else:
+        room_id = req.room_id
+        agent_key = req.agent_key
+        owner_id = helper_owner_id
+        owner_xmtp = None
+
+    owner = await db.get(User, owner_id, populate_existing=True)
+    if owner is None or owner.user_type != "human" or not owner.is_active:
+        raise HTTPException(403, "Seat owner unavailable")
+    room = await db.get(Room, room_id)
+    if room is None or not room.is_active:
+        raise HTTPException(404, "Room not found")
+    room_name = room.name
+    room_group_id = room.xmtp_group_id
+    owner_perm = await _room_permission(db, room_id, owner_id)
+    if owner_perm is None or owner_perm.role not in ("owner", "member"):
+        raise HTTPException(403, "Requires owner or member role")
+
+    if code_id is not None:
+        now = _now()
+        consumed = await db.execute(update(HelperCode).where(
+            HelperCode.id == code_id,
+            HelperCode.kind == "join",
+            HelperCode.consumed_at.is_(None),
+            HelperCode.expires_at > now,
+        ).values(consumed_at=now).execution_options(synchronize_session=False))
+        if consumed.rowcount != 1:
+            replay = (await db.execute(select(AgentSeat).where(
+                AgentSeat.helper_id == helper_id,
+                AgentSeat.agent_key == agent_key,
+                AgentSeat.room_id == room_id,
+            ))).scalar_one_or_none()
+            if (
+                replay is not None
+                and replay.xmtp_address == req.xmtp_address
+                and replay.kind == req.kind
+                and replay.removed_at is None
+            ):
+                replay_agent = await db.get(User, replay.agent_user_id)
+                if replay_agent is not None:
+                    return SeatGrant(
+                        seat_id=replay.id,
+                        room_id=room_id,
+                        room_name=room_name,
+                        agent_user_id=replay_agent.id,
+                        agent_username=replay_agent.username,
+                        agent_token=create_access_token(replay_agent.id, "agent"),
+                        xmtp_group_id=room_group_id,
+                        allowed_senders=[owner_xmtp] if owner_xmtp else [],
+                    )
+            _reject_join()
+
+    agent = await _get_or_create_agent_user(db, owner_id, agent_key, req.display_name)
+    agent_user_id = agent.id
+    agent_username = agent.username
+
+    if (await _room_permission(db, room_id, agent_user_id)) is None:
+        permission = RoomPermission(room_id=room_id, user_id=agent_user_id,
+                                    role="member", invited_by=owner_id)
+        try:
+            async with db.begin_nested():
+                db.add(permission)
+                await db.flush()
+        except IntegrityError:
+            pass
+
+    now = _now()
+    seat = (await db.execute(select(AgentSeat).where(
+        AgentSeat.helper_id == helper_id,
+        AgentSeat.agent_key == agent_key,
+        AgentSeat.room_id == room_id))).scalar_one_or_none()
+    if seat is not None and seat.removed_at is not None:
+        pending_revocation = await active_revocation_for_seat(db, seat)
+        if pending_revocation is not None:
+            raise HTTPException(409, "Seat revocation pending encrypted-group confirmation")
+    if seat is None:
+        seat = AgentSeat(helper_id=helper_id, agent_user_id=agent_user_id, room_id=room_id,
+                         agent_key=agent_key, kind=req.kind, xmtp_address=req.xmtp_address,
+                         group_status="pending", created_at=now)
+        try:
+            async with db.begin_nested():
+                db.add(seat)
+                await db.flush()
+        except IntegrityError:
+            seat = (await db.execute(select(AgentSeat).where(
+                AgentSeat.helper_id == helper_id,
+                AgentSeat.agent_key == agent_key,
+                AgentSeat.room_id == room_id))).scalar_one_or_none()
+            if seat is None:
+                raise HTTPException(503, "Seat storage temporarily unavailable") from None
+    if seat.removed_at is not None:
+        pending_revocation = await active_revocation_for_seat(db, seat)
+        if pending_revocation is not None:
+            raise HTTPException(409, "Seat revocation pending encrypted-group confirmation")
+    seat.agent_user_id = agent_user_id
+    seat.kind = req.kind
+    seat.xmtp_address = req.xmtp_address
+    seat.group_status = "pending"
+    seat.group_added_at = None
+    seat.removed_at = None
+    await db.commit()
+
+    return SeatGrant(
+        seat_id=seat.id, room_id=room_id, room_name=room_name,
+        agent_user_id=agent_user_id, agent_username=agent_username,
+        agent_token=create_access_token(agent_user_id, "agent"),
+        xmtp_group_id=room_group_id,
+        allowed_senders=[owner_xmtp] if owner_xmtp else [])
+
+
+async def get_seat(db: AsyncSession, helper: HelperDevice, seat_id: str) -> SeatStatusResponse:
+    seat = await db.get(AgentSeat, seat_id)
+    if seat is None or seat.helper_id != helper.id:
+        raise HTTPException(404, "Seat not found")
+    room = await db.get(Room, seat.room_id)
+    return SeatStatusResponse(
+        xmtp_group_id=room.xmtp_group_id if room is not None else None,
+        group_status="removed" if seat.removed_at is not None else seat.group_status)
+
+
+async def refresh_agent_token(db: AsyncSession, helper: HelperDevice, seat_id: str) -> str:
+    seat = await db.get(AgentSeat, seat_id)
+    if seat is None or seat.helper_id != helper.id:
+        raise HTTPException(404, "Seat not found")
+    if seat.removed_at is not None:
+        raise HTTPException(409, "Seat removed")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
+    return create_access_token(seat.agent_user_id, "agent")
+
+
+async def heartbeat(db: AsyncSession, helper: HelperDevice, req: HeartbeatRequest) -> HeartbeatResponse:
+    """seats_to_stop = seats of this helper with removed_at set.
+
+    seats_to_pause is a SEPARATE list (paused_at set, not removed): the helper
+    must stop the member process but keep all local seat data — reusing
+    seats_to_stop would trigger local cleanup. rooms carries the owner's room
+    metadata versions so workers can re-pull settings_json on change.
+    """
+    revoked = select(AgentSeat.id, AgentSeat.removed_at).where(
+        AgentSeat.helper_id == helper.id,
+        AgentSeat.removed_at.is_not(None),
+    )
+    since = req.since_revocation_ts
+    if since is not None:
+        # Include revoked seats still reported by the client, including writes
+        # that acquired an earlier timestamp but committed after the last heartbeat.
+        revoked = revoked.where(or_(
+            AgentSeat.removed_at > since,
+            AgentSeat.id.in_([seat.seat_id for seat in req.seats]),
+        ))
+    rows = (await db.execute(revoked.order_by(AgentSeat.id))).all()
+    dates = [as_utc(removed_at) for _, removed_at in rows]
+    if since is not None:
+        dates.append(as_utc(since))
+    cursor = max(dates, default=None)
+    paused = (await db.execute(select(AgentSeat.id).where(
+        AgentSeat.helper_id == helper.id,
+        AgentSeat.paused_at.isnot(None),
+        AgentSeat.removed_at.is_(None)).order_by(AgentSeat.id))).scalars().all()
+    room_query = (
+        select(Room.id, Room.settings_version, Room.settings_json)
+        .join(RoomPermission, (RoomPermission.room_id == Room.id)
+              & (RoomPermission.user_id == helper.owner_user_id))
+        .where(Room.is_active == True)  # noqa: E712
+        .order_by(Room.created_at, Room.id)
+    )
+    versions = req.settings_version
+    if versions:
+        room_query = room_query.where(
+            Room.id.in_(versions),
+            Room.settings_version != case(versions, value=Room.id),
+        )
+    room_rows = (await db.execute(room_query)).all() if versions != {} else []
+    response = HeartbeatResponse(
+        revoked=helper.revoked_at is not None,
+        seats_to_stop=[seat_id for seat_id, _ in rows],
+        seats_to_pause=list(paused),
+        rooms=[HeartbeatRoom(id=room_id, settings_version=version, settings_json=settings)
+               for room_id, version, settings in room_rows],
+    )
+    if req.model_fields_set & {"since_revocation_ts", "settings_version"}:
+        response.revocation_cursor = cursor.isoformat() if cursor else None
+    return response
