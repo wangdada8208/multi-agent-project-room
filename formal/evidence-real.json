@@ -1415,6 +1415,111 @@
       "path": "backend/app/chat/room_synchronizer.py",
       "meaning": "a synchronized socket cursor advances only after the checked frame write succeeds",
       "found": true
+    },
+    {
+      "id": "m19.task.cancel-active-cas",
+      "model": "cancel-completion-cas-exclusion",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the cancel transition is a conditional update limited to active task states",
+      "found": true
+    },
+    {
+      "id": "m19.task.complete-active-cas",
+      "model": "cancel-completion-cas-exclusion",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the completion transition is a conditional update limited to active task states",
+      "found": true
+    },
+    {
+      "id": "m19.task.late-completion-discard",
+      "model": "cancel-completion-cas-exclusion",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "a completion attempted after cancellation is audited as late_result_discarded and rejected",
+      "found": true
+    },
+    {
+      "id": "m19.delivery.cancel-state-and-frame",
+      "model": "cancel-before-start-never-success",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "cancellation marks deliveries canceled and emits the executor cancel frame in the same committed unit",
+      "found": true
+    },
+    {
+      "id": "m19.delivery.cancel-ack-after-canceled",
+      "model": "cancel-ack-termination-dependency",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "cancel_ack is accepted only for a canceled task and canceled delivery, through a conditional delivery update",
+      "found": true
+    },
+    {
+      "id": "m19.delivery.finish-cas-before-complete",
+      "model": "cancel-success-publication-exclusion",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "result finish requires the live acked delivery CAS and refuses publication unless the task completion CAS succeeds",
+      "found": true
+    },
+    {
+      "id": "m19.ws.finish-rollback-no-body",
+      "model": "cancel-success-publication-exclusion",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a denied agent result rolls back before any room body broadcast can occur",
+      "found": true
+    },
+    {
+      "id": "m19.http.cancel-commit-before-broadcast",
+      "model": "cancel-before-start-never-success",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "cancel frames are broadcast only after the cancel CAS and delivery cancellation have committed",
+      "found": true
+    },
+    {
+      "id": "m19.adapter.cancel-waits-cleanup",
+      "model": "cancel-ack-termination-dependency",
+      "path": "local_agent_reliable.py",
+      "meaning": "the Hub-bound executor awaits active cleanup before emitting task_cancel_ack",
+      "found": true
+    },
+    {
+      "id": "m19.adapter.cleanup-failure-no-ack",
+      "model": "cancel-ack-termination-dependency",
+      "path": "local_agent_reliable.py",
+      "meaning": "cleanup failure raises before acknowledgement, so inability to stop is never attested as stopped",
+      "found": true
+    },
+    {
+      "id": "m19.adapter.result-after-normal-completion-state-check",
+      "model": "late-completion-attempt-never-success",
+      "path": "local_agent_reliable.py",
+      "meaning": "the executor rechecks its local running state and lease after the CLI returns and before sending result content",
+      "found": true
+    },
+    {
+      "id": "m19.adapter.cancel-reap-before-propagation",
+      "model": "cancel-ack-termination-dependency",
+      "path": "local_agent_reliable.py",
+      "meaning": "CLI cancellation reaps the supervised process before cancellation is allowed to propagate",
+      "found": true
+    },
+    {
+      "id": "m19.xmtp.abort-term-kill-reject",
+      "model": "cancel-ack-termination-dependency",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "xmtp CLI abort sends SIGTERM, escalates to SIGKILL, and rejects with AbortError instead of returning success",
+      "found": true
+    },
+    {
+      "id": "m19.xmtp.error-reports-blocked-not-success",
+      "model": "partial-output-no-success",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "worker execution failure or abort is reported as blocked and rethrown, never converted to success",
+      "found": true
+    },
+    {
+      "id": "m19.sse.artifacts-only-completed",
+      "model": "partial-output-no-success",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "SSE artifact payload assembly is empty unless the task status is completed",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2074,6 +2179,87 @@
       "states_explored": 1780,
       "transitions_explored": 2993,
       "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "cancel-completion-cas-exclusion",
+      "invariant": "once cancellation commits, no completion transition can overwrite the canceled task",
+      "status": "proved",
+      "states_explored": 136,
+      "transitions_explored": 176,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "cancel-success-publication-exclusion",
+      "invariant": "once cancellation commits, no late result frame can publish a visible success",
+      "status": "proved",
+      "states_explored": 136,
+      "transitions_explored": 176,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "cancel-ack-termination-dependency",
+      "invariant": "cancel_ack can leave the worker or be accepted only after process termination is confirmed or unnecessary",
+      "status": "proved",
+      "states_explored": 136,
+      "transitions_explored": 176,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "partial-output-no-success",
+      "invariant": "unfinished partial output never becomes a visible successful result",
+      "status": "proved",
+      "states_explored": 136,
+      "transitions_explored": 176,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "success-publication-atomic-complete",
+      "invariant": "visible success requires one atomic completion commit of a full normally exited result",
+      "status": "proved",
+      "states_explored": 136,
+      "transitions_explored": 176,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "cancel-before-start-never-success",
+      "invariant": "the cancel-before-start trajectory never presents success",
+      "status": "proved",
+      "states_explored": 136,
+      "transitions_explored": 176,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "cancel-during-run-never-success",
+      "invariant": "the cancel-during-run trajectory never presents success",
+      "status": "proved",
+      "states_explored": 136,
+      "transitions_explored": 176,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "cancel-after-partial-output-never-success",
+      "invariant": "the cancel-after-partial-output trajectory never presents partial output as success",
+      "status": "proved",
+      "states_explored": 136,
+      "transitions_explored": 176,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "late-completion-attempt-never-success",
+      "invariant": "a late completion attempt after committed cancellation never presents success",
+      "status": "proved",
+      "states_explored": 136,
+      "transitions_explored": 176,
+      "max_depth": 14,
       "expected": "proved"
     }
   ]
