@@ -21,7 +21,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 
 ## Source-of-truth guard
 
-`formal/source_anchors.py` checks 202 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
+`formal/source_anchors.py` checks 217 source anchors before the models run. If a covered implementation changes shape, the suite reports missing anchors. Compare each missing anchor with the current implementation before interpreting the proof.
 
 ## Models and finite bounds
 
@@ -45,6 +45,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 | atomic upload recovery / encrypted inbox retention | `model16_atomic_inbox_retention.py` | one upload with partial/complete byte labels across write, database-commit, rename, crash and reconciliation states; one mixed v1/v2/v3 inbox with one fresh and one expired event plus ciphertext, IV, tag, AAD and cross-room tamper actions |
 | realtime WebSocket revocation fanout | `model17_ws_revocation.py` | one target socket in one Hub room, independent permission/session revocation, one pre/post direct frame, one pre/post synchronized frame, and repeated bounded scan rounds |
 | room message commit and pagination order | `model18_message_order.py` | three concurrent writers, commit/rollback, one exclusive-cursor paginating reader, page size one, irreversible retention expiry, high-water cursor validation, and at most five reads |
+| cancel propagation / execution termination / result publication | `model19_cancel_execution.py` | one task, one delivery, one worker, one protected process, one delayed cancel frame, one result frame, optional partial output, cleanup success/failure, and atomic success publication |
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
@@ -71,12 +72,21 @@ Both models were checked against the Wave 62C worktree implementation.
 - **Model 17 revocation fanout.** Frame generation is the direct broadcast payload construction point or the synchronized message database commit. A frame generated before revocation may finish an already authorized in-flight network write; that in-flight write is outside the stated post-generation guarantee. Every post-revocation direct fanout must take a fresh fail-closed batch authorization snapshot. Every synchronized frame must also pass `send_checked` immediately before the network write. Mutations prove that stale direct batch results, skipped per-frame rechecks, omitted session revocation, or omitted permission revocation each produce a non-vacuous leak witness.
 - **Model 18 message order.** ORM writes allocate `room_seq` by updating the room counter row inside the writer transaction; PostgreSQL holds that row lock until commit or rollback. Commit makes the counter and message visible atomically. REST and WebSocket replay use exclusive `room_seq` cursors, `ORDER BY room_seq`, `limit+1` lookahead for REST, and cursor advancement only after a checked synchronized write. The final page query is the coverage snapshot boundary: later commits belong to a later reader session. Mutations prove that start-of-transaction sequence assignment, inclusive cursors, or high-water cursor jumps produce shortest inversion, duplication, or silent-loss witnesses. Direct SQL insertion outside the ORM hook is outside the application contract, matching the source comment.
 
+## Model 19 source scope
+
+Model 19 was checked against the Wave 65B worktree implementation.
+
+- **Hub cancellation and completion.** `cancel_task` and `complete_task` are competing conditional updates over active task states. Cancellation and delivery cancellation commit before the executor cancel frame is broadcast. A completion frame that loses that race is rejected and rolled back with its room body, so a canceled task cannot later become completed or show a successful result.
+- **Execution termination.** The Hub protocol executor is the Python reliable local adapter: it waits for a committed ACK before spawning, suppresses result sending after local cancel observation or lease loss, awaits protected cleanup before `task_cancel_ack`, and raises instead of acknowledging when cleanup cannot be confirmed. The xmtp member does not implement those Hub delivery frames; its anchors contribute the analogous local CLI guarantee that abort uses SIGTERM/SIGKILL escalation and rejects with `AbortError`, while execution failure is reported as `blocked` rather than success. The model does not claim XMTP room messages carry the Hub delivery protocol.
+- **Partial output and presentation.** Partial output is a local unfinished-output label. Only a normally exited complete result may enter the success publication transaction; SSE artifact payload assembly is empty unless the task status is completed. Cancellation after partial output therefore has no path to a success presentation. Lease expiry, redelivery attempts, process escape, and external side effects are outside this finite model and remain covered by their focused runtime tests.
+- **Trajectories and mutations.** The transition system includes `cancel-before-start`, `cancel-during-run`, `cancel-after-partial-output`, and a delayed `late-completion` result frame. Mutation witnesses reach all four trajectories when completion is allowed to overwrite cancellation, and separately prove the harness catches acknowledgement before cleanup and partial output sent as success.
+
 ## Current suite result
 
-- 73 checks total.
-- 73 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
-- 202/202 source anchors present.
-- Mutation mode produces 81 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses; Wave 61B adds atomic-upload recovery and encrypted-inbox retention witnesses; Wave 62C adds realtime revocation-fanout and message-order witnesses.
+- 82 checks total.
+- 82 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
+- 217/217 source anchors present.
+- Mutation mode produces 90 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses; Wave 61B adds atomic-upload recovery and encrypted-inbox retention witnesses; Wave 62C adds realtime revocation-fanout and message-order witnesses; Wave 65B adds cancel-overwrite, all four cancel-trajectory, premature-cancel-ack, and partial-as-success witnesses.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
 

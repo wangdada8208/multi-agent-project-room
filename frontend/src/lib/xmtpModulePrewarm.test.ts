@@ -1,12 +1,21 @@
 import fc from "fast-check";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  beginXmtpUnlockTiming,
   constrainedByNetwork,
   createXmtpModulePrewarmer,
+  finishXmtpUnlockTiming,
+  formatXmtpUnlockDiagnosticText,
+  markXmtpUnlockStage,
   shouldStartXmtpPrewarm,
+  xmtpUnlockTimingSnapshot,
   type XmtpNetworkSignal,
   type XmtpPrewarmIntent,
 } from "./xmtpModulePrewarm";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const signalArb = fc.record({
   online: fc.boolean(),
@@ -72,5 +81,87 @@ describe("xmtpModulePrewarm policy", () => {
     const third = prewarmer.warm("submit");
     expect(load).toHaveBeenCalledTimes(2);
     if (third.kind === "started") await third.done;
+  });
+});
+
+describe("xmtp unlock timing marks", () => {
+  it("records ordered stage marks without throwing when repeated", () => {
+    beginXmtpUnlockTiming();
+    markXmtpUnlockStage("connecting");
+    markXmtpUnlockStage("syncing");
+    markXmtpUnlockStage("ready");
+    markXmtpUnlockStage("ready");
+
+    expect(performance.getEntriesByName("mapr-unlock-stage:opening")).toHaveLength(1);
+    expect(performance.getEntriesByName("mapr-unlock-stage:connecting")).toHaveLength(1);
+    expect(performance.getEntriesByName("mapr-unlock-stage:ready")).toHaveLength(1);
+    expect(performance.getEntriesByName("mapr-unlock-duration:ready")).toHaveLength(1);
+  });
+});
+
+
+describe("xmtp unlock sanitized timing diagnostics", () => {
+  it("reports per-stage milliseconds and the terminal state without plaintext material", () => {
+    let now = 1_000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const secretCanary = `0x${"cd".repeat(32)}`;
+    const draftCanary = "不能出现在诊断里的房间正文";
+    const emailCanary = "person@example.test";
+
+    beginXmtpUnlockTiming();
+    now += 120;
+    markXmtpUnlockStage("connecting");
+    now += 340;
+    markXmtpUnlockStage("syncing");
+    now += 920;
+    finishXmtpUnlockTiming("syncing", "timeout");
+
+    const snapshot = xmtpUnlockTimingSnapshot();
+    expect(snapshot?.outcome).toBe("timeout");
+    expect(snapshot?.stages).toEqual([
+      { stage: "opening", state: "completed", durationMs: 120 },
+      { stage: "connecting", state: "completed", durationMs: 340 },
+      { stage: "syncing", state: "timeout", durationMs: 920 },
+      { stage: "ready", state: "not-started" },
+    ]);
+
+    const text = formatXmtpUnlockDiagnosticText(snapshot!, {
+      online: true,
+      saveData: false,
+      effectiveType: `4g ${secretCanary}`,
+    });
+    expect(text).toContain("结果：同步历史消息超时");
+    expect(text).toContain("打开本地锁：120 ms（已完成）");
+    expect(text).toContain("连接私密房间：340 ms（已完成）");
+    expect(text).toContain("同步历史消息：920 ms（超时）");
+    expect(text).toContain("类型：未知");
+    expect(text).not.toContain(secretCanary);
+    expect(text).not.toContain(draftCanary);
+    expect(text).not.toContain(emailCanary);
+    expect(text).not.toMatch(/0x[0-9a-fA-F]{64}/);
+    expect(text).not.toMatch(/口令|私钥|邮箱|令牌/);
+  });
+
+  it("keeps the legacy cumulative marks while deriving honest ready-state segments", () => {
+    let now = 5_000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    beginXmtpUnlockTiming();
+    now += 200;
+    markXmtpUnlockStage("connecting");
+    now += 300;
+    markXmtpUnlockStage("syncing");
+    now += 400;
+    markXmtpUnlockStage("ready");
+
+    const snapshot = xmtpUnlockTimingSnapshot();
+    expect(snapshot?.outcome).toBe("ready");
+    expect(snapshot?.stages).toEqual([
+      { stage: "opening", state: "completed", durationMs: 200 },
+      { stage: "connecting", state: "completed", durationMs: 300 },
+      { stage: "syncing", state: "completed", durationMs: 400 },
+      { stage: "ready", state: "completed", durationMs: 0 },
+    ]);
+    expect(performance.getEntriesByName("mapr-unlock-duration:connecting")).toHaveLength(1);
+    expect(performance.getEntriesByName("mapr-unlock-duration:ready")).toHaveLength(1);
   });
 });
