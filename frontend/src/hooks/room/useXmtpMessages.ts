@@ -172,6 +172,15 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
 
     async function listen(targetGroupId: string, listeningClient: RoomXmtpClient) {
       const deadline = xmtpDeadlineForClient(listeningClient) ?? createXmtpDeadline();
+      const handleInactiveGroup = () => {
+        if (!isCurrent()) return;
+        active = false;
+        stop?.();
+        stop = undefined;
+        clear();
+        closeXmtpClientOnce(listeningClient);
+        dispatch({ type: "notInGroup", groupId: targetGroupId });
+      };
       try {
         const streamPromise = withXmtpDeadline(
           listeningClient.conversations.streamAllMessages({
@@ -232,7 +241,9 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
             rememberPageBounds(page);
             if (page.length < Number(OLDER_MESSAGE_PAGE_SIZE)) olderHistoryExhausted = true;
             upsert(targetGroupId, page.map(toEntry).filter((entry) => entry !== null));
-          }).catch(() => {}).finally(() => {
+          }).catch((error) => {
+            if (error instanceof XmtpGroupInactiveError) handleInactiveGroup();
+          }).finally(() => {
             olderLoading = null;
           });
           return olderLoading;
@@ -261,7 +272,9 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
           return run;
         };
         resyncAfterGapRef.current = () => {
-          void syncMessages().catch(() => {});
+          void syncMessages().catch((error) => {
+            if (error instanceof XmtpGroupInactiveError) handleInactiveGroup();
+          });
         };
         const initial = createdLocally
           ? Promise.resolve<RawXmtpMessage[]>([])
@@ -316,12 +329,11 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
       } catch (error) {
         discardPendingStartupStream();
         if (isCurrent()) {
-          active = false;
-          closeXmtpClientOnce(listeningClient);
           if (error instanceof XmtpGroupInactiveError) {
-            clear();
-            dispatch({ type: "notInGroup", groupId: targetGroupId });
+            handleInactiveGroup();
           } else {
+            active = false;
+            closeXmtpClientOnce(listeningClient);
             dispatch({ type: "failed", message: streamFailureMessage(error), reason: "stream" });
           }
         }

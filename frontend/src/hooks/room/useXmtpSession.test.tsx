@@ -1136,4 +1136,37 @@ describe("useXmtpSession", () => {
     expect(reconnectStream.return).toHaveBeenCalled();
   });
 
+  it("terminates plaintext and the stream when a visibility resync discovers revocation", async () => {
+    const secret = {
+      id: "visible-before-revoke", conversationId: "group", senderInboxId: "peer", content: "后台恢复前可见的明文",
+      sentAt: new Date("2026-01-01T00:00:00Z"),
+    };
+    let active = true;
+    const stream = idleStream();
+    const group = {
+      sync: vi.fn(async () => {}),
+      isActive: vi.fn(async () => active),
+      members: vi.fn(async () => []),
+      messages: vi.fn(async () => [secret]),
+    };
+    const client = xmtpClientWithGroup(group, stream);
+    const dispatch = vi.fn();
+    await act(async () => root.render(<MessagesProbe client={client} dispatch={dispatch} />));
+    await flush(8);
+    expect(latestMessages?.rawXmtpMessages.map((entry) => entry.content)).toEqual(["后台恢复前可见的明文"]);
+
+    active = false;
+    dispatch.mockClear();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await flush(8);
+
+    expect(latestMessages?.rawXmtpMessages).toEqual([]);
+    expect(stream.return).toHaveBeenCalled();
+    expect(client.close).toHaveBeenCalled();
+    expect(dispatch).toHaveBeenCalledWith({ type: "notInGroup", groupId: "group" });
+  });
+
 });

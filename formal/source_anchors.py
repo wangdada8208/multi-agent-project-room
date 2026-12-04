@@ -775,7 +775,7 @@ ANCHORS = [
       r"if \(!\(await xmtpConversationIsActive\(group\)\)\) throw new XmtpGroupInactiveError\(\);[\s\S]{0,260}?const page = await group\.messages",
       "older-cache reads also re-sync and fail closed when the group is inactive"),
     A("m22.frontend.listener-inactive-clears-and-stops", "removed-member-reconnect", "frontend/src/hooks/room/useXmtpMessages.ts",
-      r"error instanceof XmtpGroupInactiveError[\s\S]{0,160}?clear\(\);[\s\S]{0,160}?notInGroup[\s\S]{0,700}?stop\?\.\(\);",
+      r"const handleInactiveGroup = \(\) => \{[\s\S]{0,120}?active = false;[\s\S]{0,120}?stop\?\.\(\);[\s\S]{0,160}?clear\(\);[\s\S]{0,160}?closeXmtpClientOnce\(listeningClient\)[\s\S]{0,160}?notInGroup",
       "inactive-group detection clears plaintext state, closes the client, and the cleanup returns the stream"),
     A("m22.frontend.listener-generation-invalidates-inflight", "removed-member-reconnect", "frontend/src/hooks/room/useXmtpMessages.ts",
       r"generation\.current \+= 1[\s\S]{0,1200}?generationAtStart = generation\.current[\s\S]{0,3000}?if \(!isCurrent\(\)\) return",
