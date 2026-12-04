@@ -10,19 +10,19 @@ from fastapi import WebSocket
 
 
 _FANOUT_CACHE_LIMIT = 128
-_MISSING = object()
-_MESSAGE_KEYS = {
-    "id",
-    "room_id",
-    "room_seq",
-    "sender_id",
-    "sender_type",
-    "sender_name",
-    "content",
-    "msg_type",
-    "parent_id",
-    "created_at",
+_MESSAGE_FIELD_TYPES = {
+    "id": (str,),
+    "room_id": (str,),
+    "room_seq": (int,),
+    "sender_id": (str,),
+    "sender_type": (str,),
+    "sender_name": (str, type(None)),
+    "content": (str,),
+    "msg_type": (str,),
+    "parent_id": (str, type(None)),
+    "created_at": (str,),
 }
+_MESSAGE_KEYS = set(_MESSAGE_FIELD_TYPES)
 _PRESENCE_PARTICIPANT_FIELDS = (
     "sender_id",
     "sender_name",
@@ -116,17 +116,15 @@ class ConnectionManager:
             return None
         if frame_type == "message":
             message = payload.get("message")
-            if (not isinstance(message, dict) or set(message) != _MESSAGE_KEYS
-                    or not isinstance(message.get("id"), str) or not message["id"]
-                    or not isinstance(message.get("content"), str)):
+            if (set(payload) != {"type", "message"}
+                    or not isinstance(message, dict) or set(message) != _MESSAGE_KEYS):
                 return None
-            parent_id = message.get("parent_id", _MISSING)
-            if parent_id is not _MISSING and parent_id is not None and not isinstance(parent_id, str):
+            for field, expected_types in _MESSAGE_FIELD_TYPES.items():
+                if type(message[field]) not in expected_types:
+                    return None
+            if not message["id"]:
                 return None
-            room_seq = message.get("room_seq", _MISSING)
-            if room_seq is not _MISSING and not isinstance(room_seq, int):
-                return None
-            return ("message", message["id"], parent_id, room_seq, len(message["content"]))
+            return ("message", _freeze_json_value(payload))
         if frame_type == "presence_snapshot":
             participants = payload.get("participants")
             online_count = payload.get("online_count")

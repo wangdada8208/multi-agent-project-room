@@ -517,6 +517,18 @@ async def test_wave71a_checked_fanout_reuses_equal_message_frame_and_detects_mut
     assert calls == 4
     assert '"parent_id"' not in second.texts[-1]
 
+    same_length_changed = _message_frame("stable body")
+    same_length_changed["message"]["content"] = "b" * len("stable body")
+    assert await manager.send_checked(second, same_length_changed) is True
+    assert calls == 5
+    assert json.loads(second.texts[-1])["message"]["content"] == "b" * len("stable body")
+
+    with_client_request_id = _message_frame("stable body")
+    with_client_request_id["client_request_id"] = "req-1"
+    assert await manager.send_checked(second, with_client_request_id) is True
+    assert calls == 6
+    assert json.loads(second.texts[-1])["client_request_id"] == "req-1"
+
 
 @pytest.mark.asyncio
 async def test_wave71a_checked_fanout_reuses_equal_presence_frame(monkeypatch):
