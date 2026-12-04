@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   hasEncryptedVault,
+  inboxAddress,
   LEGACY_STORAGE_KEY,
   lockXmtpIdentity,
   SESSION_UNLOCK_STORAGE_KEY,
@@ -12,6 +13,7 @@ import {
   unlockPrivateKey,
   VAULT_STORAGE_KEY,
 } from "../lib/xmtpLocalIdentity";
+import { openEncryptedDraft } from "../lib/encryptedDrafts";
 import { unlockOrCreateInboxKeySinglePass, XmtpUnlock } from "./XmtpUnlock";
 
 const sampleKey = `0x${"ab".repeat(32)}`;
@@ -330,6 +332,7 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(host.textContent).not.toContain("加密组件");
     expect(host.textContent).not.toContain("验证本机身份");
     expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("打开本地锁");
+    expect(host.querySelector('[role="progressbar"]')?.getAttribute("aria-valuetext")).toContain("正在进行第 1 步，共 4 步");
 
     await act(async () => {
       finishUnlock(sampleKey);
@@ -618,6 +621,151 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     await act(async () => setNativeValue(host.querySelector<HTMLInputElement>('input[aria-label="输入重设确认"]')!, "重设"));
     await act(async () => buttonByText(host, "确认重设").click());
     expect(host.querySelector('textarea[aria-label="等待时先写第一句话"]')).toBeNull();
+  });
+
+
+  function renderFailedHandoff(stage: "connecting" | "syncing") {
+    act(() => root.unmount());
+    const handoff = {
+      done: Promise.resolve({ kind: "failed" as const, message: "raw network diagnostic secret" }),
+      cancel: vi.fn(),
+      subscribeStage: vi.fn((listener: (next: "connecting" | "syncing") => void) => {
+        listener(stage);
+        return () => {};
+      }),
+    };
+    const unlock = vi.fn(async () => sampleKey);
+    onUnlock.mockImplementation(() => handoff);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+    return handoff;
+  }
+
+  async function submitNewLock() {
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+  }
+
+  it("gives connecting and syncing failures distinct plain-language recovery", async () => {
+    renderFailedHandoff("connecting");
+    await submitNewLock();
+    await waitForUnlockAssertion(() => {
+      expect(host.textContent).toContain("还没有连上私密房间");
+    });
+    expect(host.textContent).toContain("检查网络后可以重新尝试连接");
+    expect(host.textContent).not.toContain("历史消息还没有同步完");
+    expect(buttonByText(host, "重新尝试连接")).toBeDefined();
+    expect(buttonByText(host, "复制脱敏诊断信息")).toBeDefined();
+
+    renderFailedHandoff("syncing");
+    await submitNewLock();
+    await waitForUnlockAssertion(() => {
+      expect(host.textContent).toContain("历史消息还没有同步完");
+    });
+    expect(host.textContent).toContain("已经连上私密房间");
+    expect(host.textContent).not.toContain("还没有连上私密房间");
+    expect(buttonByText(host, "重新尝试同步")).toBeDefined();
+    expect(buttonByText(host, "复制脱敏诊断信息")).toBeDefined();
+  });
+
+  it("copies only sanitized stage timings and network state as diagnostics", async () => {
+    renderFailedHandoff("connecting");
+    await submitNewLock();
+    await waitForUnlockAssertion(() => {
+      expect(host.textContent).toContain("还没有连上私密房间");
+    });
+
+    const writeText = vi.fn(async (_text: string) => {});
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    try {
+      await act(async () => buttonByText(host, "复制脱敏诊断信息").click());
+      await waitForUnlockAssertion(() => {
+        expect(writeText).toHaveBeenCalledTimes(1);
+      });
+    } finally {
+      Reflect.deleteProperty(navigator, "clipboard");
+    }
+
+    const copied = writeText.mock.calls[0][0];
+    expect(copied).toContain("解锁诊断摘要（已脱敏）");
+    expect(copied).toContain("结果：连接私密房间未完成");
+    expect(copied).toContain("打开本地锁：");
+    expect(copied).toContain("连接私密房间：");
+    expect(copied).toContain("网络：");
+    expect(copied).not.toContain(goodPassword);
+    expect(copied).not.toContain(sampleKey);
+    expect(copied).not.toContain("raw network diagnostic secret");
+    expect(copied).not.toMatch(/0x[0-9a-fA-F]{64}|[\w.+-]+@[\w.-]+|口令|私钥|邮箱|令牌/);
+    expect(host.textContent).toContain("已复制。只含");
+  });
+
+  it("keeps vault bytes and encrypted draft ciphertext unchanged across cancel and re-entry", async () => {
+    act(() => root.unmount());
+    window.history.pushState({}, "", "/rooms/room-cancel-wave64c");
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    const draft = openEncryptedDraft({ roomId: "room-cancel-wave64c", identityAddress: inboxAddress(sampleKey) }, sampleKey);
+    draft?.save("取消前已经加密保存的草稿");
+    draft?.close();
+    const draftEntries = () => {
+      const entries: Array<[string, string]> = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (!key?.startsWith("mapr-draft-v1:room-cancel-wave64c:")) continue;
+        entries.push([key, localStorage.getItem(key) ?? ""]);
+      }
+      return entries.sort(([left], [right]) => left.localeCompare(right));
+    };
+    const vaultBefore = localStorage.getItem(VAULT_STORAGE_KEY);
+    const draftsBefore = draftEntries();
+    expect(vaultBefore).toBeTruthy();
+    expect(draftsBefore.length).toBeGreaterThan(0);
+
+    vi.useFakeTimers();
+    let resolveDone!: (result: { kind: "cancelled" }) => void;
+    const handoff = {
+      done: new Promise<{ kind: "cancelled" }>((resolve) => {
+        resolveDone = resolve;
+      }),
+      cancel: vi.fn(() => resolveDone({ kind: "cancelled" })),
+      subscribeStage: vi.fn((listener: (stage: "connecting" | "syncing") => void) => {
+        listener("connecting");
+        return () => {};
+      }),
+    };
+    const unlock = vi.fn(async () => sampleKey);
+    onUnlock.mockImplementation(() => handoff);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+    });
+
+    await act(async () => setNativeValue(inputByLabel(host, "加密口令"), goodPassword));
+    await act(async () => buttonByText(host, "解锁").click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8_000);
+    });
+    expect(buttonByText(host, "取消并返回锁屏")).toBeDefined();
+
+    await act(async () => buttonByText(host, "取消并返回锁屏").click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(localStorage.getItem(VAULT_STORAGE_KEY)).toBe(vaultBefore);
+    expect(draftEntries()).toEqual(draftsBefore);
+
+    await act(async () => buttonByText(host, "解锁").click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(localStorage.getItem(VAULT_STORAGE_KEY)).toBe(vaultBefore);
+    expect(draftEntries()).toEqual(draftsBefore);
+    expect(draftsBefore.every(([, raw]) => !raw.includes("取消前已经加密保存的草稿"))).toBe(true);
+    window.history.pushState({}, "", "/");
   });
 
   it("gives the passphrase fields, reveal control, and submit button 44px targets", () => {

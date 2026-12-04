@@ -3,8 +3,6 @@ const LEGACY_MIGRATION_STORAGE_KEY = "mapr-xmtp-legacy-migration";
 export const SESSION_UNLOCK_STORAGE_KEY = "mapr-xmtp-session-unlock";
 
 export type XmtpUnlockHandoffStage = "connecting" | "syncing";
-export type XmtpUnlockProgressStage = "opening" | XmtpUnlockHandoffStage | "ready";
-
 export type XmtpUnlockHandoffResult =
   | { kind: "ready" }
   | { kind: "failed"; message: string }
@@ -208,31 +206,4 @@ export function clearUnlockedXmtpKey(): void {
 
 export function hasUnlockedXmtpKey(): boolean {
   return currentUnlockedXmtpKey() !== null;
-}
-
-const UNLOCK_STAGE_MARK_PREFIX = "mapr-unlock-stage:";
-const UNLOCK_STAGE_MEASURE_PREFIX = "mapr-unlock-duration:";
-const UNLOCK_STAGE_ORDER: readonly XmtpUnlockProgressStage[] = ["opening", "connecting", "syncing", "ready"];
-
-export function beginXmtpUnlockTiming(): void {
-  if (typeof performance === "undefined") return;
-  for (const stage of UNLOCK_STAGE_ORDER) {
-    performance.clearMarks(`${UNLOCK_STAGE_MARK_PREFIX}${stage}`);
-    performance.clearMeasures(`${UNLOCK_STAGE_MEASURE_PREFIX}${stage}`);
-  }
-  performance.mark(`${UNLOCK_STAGE_MARK_PREFIX}opening`);
-}
-
-export function markXmtpUnlockStage(stage: XmtpUnlockProgressStage): void {
-  if (typeof performance === "undefined") return;
-  const markName = `${UNLOCK_STAGE_MARK_PREFIX}${stage}`;
-  performance.clearMarks(markName);
-  performance.mark(markName);
-  const measureName = `${UNLOCK_STAGE_MEASURE_PREFIX}${stage}`;
-  performance.clearMeasures(measureName);
-  try {
-    performance.measure(measureName, `${UNLOCK_STAGE_MARK_PREFIX}opening`, markName);
-  } catch {
-    // Timing is diagnostic only; a missing opening mark must never block unlock.
-  }
 }
