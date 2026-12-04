@@ -10,8 +10,10 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy import Engine, event, select
 
+from conftest import engine as test_engine, test_session as sessions
 from _signing import new_wallet, signed_proof
 from app.core.security import create_access_token
+from app.chat.service import save_message
 from app.helper.models import AgentSeat
 from app.models.room import Room
 from app.models.room_invite import RoomInvite
@@ -94,6 +96,54 @@ async def _pending(db, invite: RoomInvite, *, kind: str, user: User | None = Non
     db.add(row)
     await db.commit()
     return row
+
+
+async def _message_write_fixture(label: str):
+    sender = _user(label)
+    room = Room(
+        id=str(uuid.uuid4()),
+        name=f"w54 {label}",
+        created_by=sender.id,
+        transport="hub",
+    )
+    async with sessions() as seed:
+        seed.add(sender)
+        await seed.flush()
+        seed.add(room)
+        await seed.commit()
+    return sender, room
+
+
+async def _save_message_statements(sender: User, room: Room, *, client_key: str | None = None):
+    async with sessions() as write_db:
+        with capture_sql() as statements:
+            kwargs = {"client_message_id": client_key} if client_key is not None else {}
+            message = await save_message(
+                write_db,
+                room.id,
+                sender.id,
+                sender_type="human",
+                content="wave63a write path",
+                **kwargs,
+            )
+    assert message.id
+    return statements
+
+
+@pytest.mark.asyncio
+async def test_save_message_sql_count_excludes_retention_cleanup_tax():
+    sender, room = await _message_write_fixture("message-sql")
+
+    plain = await _save_message_statements(sender, room)
+    keyed = await _save_message_statements(sender, room, client_key="wave63a-sql-key")
+
+    notify = 1 if test_engine.dialect.name == "postgresql" else 0
+    assert len(plain) == 5 + notify
+    assert len(keyed) == 7 + notify
+    for statements in (plain, keyed):
+        assert not any(statement.lstrip().upper().startswith("DELETE FROM messages") for statement in statements)
+        assert not any(statement.lstrip().upper().startswith("UPDATE a2a_tasks") for statement in statements)
+        assert not any(statement.lstrip().upper().startswith("UPDATE messages SET parent_id") for statement in statements)
 
 
 @pytest.mark.asyncio

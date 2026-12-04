@@ -383,13 +383,19 @@ async def test_cursor_reset_during_send_is_not_overwritten(db, actors):
     await sync.stop()
 
 async def test_current_db_transport_guard_blocks_xmtp_switch_during_save(db, actors, monkeypatch):
+    from sqlalchemy.ext.asyncio import AsyncSession
     from app.chat import service
-    async def switch_after_initial_guard():
-        await db.commit()
-        async with sessions() as other:
-            await other.execute(update(Room).where(Room.id==actors.room.id).values(transport='xmtp'))
-            await other.commit()
-    monkeypatch.setattr(service,'cleanup_expired_messages',switch_after_initial_guard)
+    from app.models.user import User
+    original_get = AsyncSession.get
+    async def get_and_switch_after_initial_guard(session, entity, ident, **kwargs):
+        result = await original_get(session, entity, ident, **kwargs)
+        if session is db and entity is User:
+            await db.commit()
+            async with sessions() as other:
+                await other.execute(update(Room).where(Room.id==actors.room.id).values(transport='xmtp'))
+                await other.commit()
+        return result
+    monkeypatch.setattr(AsyncSession,'get',get_and_switch_after_initial_guard)
     with pytest.raises(PlaintextStorageForbidden):
         await service.save_message(db,actors.room.id,actors.users['owner'].id,content='must-not-persist')
     await db.rollback()
