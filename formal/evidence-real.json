@@ -1653,6 +1653,97 @@
       "path": "backend/app/api/invites.py",
       "meaning": "owner approval flips only a pending redemption whose own deadline is still strictly in the future",
       "found": true
+    },
+    {
+      "id": "m22.hub.permission-delete-intent-same-commit",
+      "model": "removed-member-reconnect",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member removal persists the revoking intent before the same-commit Hub permission delete",
+      "found": true
+    },
+    {
+      "id": "m22.hub.confirm-pinned-generation",
+      "model": "removed-member-reconnect",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "revocation confirmation is pinned to generation, physical group, and target address",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.revocation-sync-remove-verify-confirm",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "the managing client executes XMTP removal through ordered sync, remove, verify, and confirm phases",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.send-gate-before-wire",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "every browser wire send re-evaluates and passes the revocation gate immediately before sending",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.send-gate-inside-xmtp-send",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "sendXmtpMessage re-checks the revocation gate before group resolution and sendText",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.listener-sync-before-cache-read",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "listener catch-up syncs and proves the group active before reading cached messages",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.inactive-cache-no-resurrection",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "older-cache reads also re-sync and fail closed when the group is inactive",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.listener-inactive-clears-and-stops",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "inactive-group detection clears plaintext state, closes the client, and the cleanup returns the stream",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.listener-generation-invalidates-inflight",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "lock/clear generation invalidates in-flight listener and cache-read completions",
+      "found": true
+    },
+    {
+      "id": "m22.worker.send-operation-signal-before-wire",
+      "model": "removed-member-reconnect",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the member worker re-checks the seat operation signal immediately before the XMTP wire send",
+      "found": true
+    },
+    {
+      "id": "m22.worker.inbound-current-membership-epoch",
+      "model": "removed-member-reconnect",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "inbound group authorization re-reads membership and fails closed across cache invalidation epochs",
+      "found": true
+    },
+    {
+      "id": "m22.worker.inbound-inactive-group-drop",
+      "model": "removed-member-reconnect",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "worker room ingress drops inactive group conversations before reading message content",
+      "found": true
+    },
+    {
+      "id": "m22.worker.inbox-ciphertext-at-rest",
+      "model": "removed-member-reconnect",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "worker room inbox persistence is ciphertext at rest with authenticated decryption",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2483,6 +2574,51 @@
       "states_explored": 535,
       "transitions_explored": 1390,
       "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "removed-member-reconnect",
+      "invariant": "a removed member never receives new-generation plaintext after revocation is effective",
+      "status": "proved",
+      "states_explored": 914,
+      "transitions_explored": 3020,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "removed-member-reconnect",
+      "invariant": "first, in-flight, and post-reconnect sends are all fail-closed after revocation",
+      "status": "proved",
+      "states_explored": 914,
+      "transitions_explored": 3020,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "removed-member-reconnect",
+      "invariant": "a revoked in-flight listener never becomes a zombie plaintext source",
+      "status": "proved",
+      "states_explored": 914,
+      "transitions_explored": 3020,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "removed-member-reconnect",
+      "invariant": "offline reconnect never resurrects a revoked session cache as readable plaintext",
+      "status": "proved",
+      "states_explored": 914,
+      "transitions_explored": 3020,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "removed-member-reconnect",
+      "invariant": "a confirmed revocation generation never coexists with the target still in XMTP",
+      "status": "proved",
+      "states_explored": 914,
+      "transitions_explored": 3020,
+      "max_depth": 13,
       "expected": "proved"
     }
   ]

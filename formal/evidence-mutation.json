@@ -1653,6 +1653,97 @@
       "path": "backend/app/api/invites.py",
       "meaning": "owner approval flips only a pending redemption whose own deadline is still strictly in the future",
       "found": true
+    },
+    {
+      "id": "m22.hub.permission-delete-intent-same-commit",
+      "model": "removed-member-reconnect",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member removal persists the revoking intent before the same-commit Hub permission delete",
+      "found": true
+    },
+    {
+      "id": "m22.hub.confirm-pinned-generation",
+      "model": "removed-member-reconnect",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "revocation confirmation is pinned to generation, physical group, and target address",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.revocation-sync-remove-verify-confirm",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/lib/seatGroupSync.ts",
+      "meaning": "the managing client executes XMTP removal through ordered sync, remove, verify, and confirm phases",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.send-gate-before-wire",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "every browser wire send re-evaluates and passes the revocation gate immediately before sending",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.send-gate-inside-xmtp-send",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/lib/xmtpSend.ts",
+      "meaning": "sendXmtpMessage re-checks the revocation gate before group resolution and sendText",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.listener-sync-before-cache-read",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "listener catch-up syncs and proves the group active before reading cached messages",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.inactive-cache-no-resurrection",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "older-cache reads also re-sync and fail closed when the group is inactive",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.listener-inactive-clears-and-stops",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "inactive-group detection clears plaintext state, closes the client, and the cleanup returns the stream",
+      "found": true
+    },
+    {
+      "id": "m22.frontend.listener-generation-invalidates-inflight",
+      "model": "removed-member-reconnect",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "lock/clear generation invalidates in-flight listener and cache-read completions",
+      "found": true
+    },
+    {
+      "id": "m22.worker.send-operation-signal-before-wire",
+      "model": "removed-member-reconnect",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the member worker re-checks the seat operation signal immediately before the XMTP wire send",
+      "found": true
+    },
+    {
+      "id": "m22.worker.inbound-current-membership-epoch",
+      "model": "removed-member-reconnect",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "inbound group authorization re-reads membership and fails closed across cache invalidation epochs",
+      "found": true
+    },
+    {
+      "id": "m22.worker.inbound-inactive-group-drop",
+      "model": "removed-member-reconnect",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "worker room ingress drops inactive group conversations before reading message content",
+      "found": true
+    },
+    {
+      "id": "m22.worker.inbox-ciphertext-at-rest",
+      "model": "removed-member-reconnect",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "worker room inbox persistence is ciphertext at rest with authenticated decryption",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -3252,6 +3343,81 @@
         "direct-redeem-b is sent against the invite",
         "direct-redeem-a wins the atomic invite capacity claim",
         "direct-redeem-b wins the atomic invite capacity claim"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "removed-member-reconnect/skip-send-gate",
+      "invariant": "mutation removing the final pre-send revocation gate leaks a post-revocation send",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 82,
+      "max_depth": 4,
+      "shortest_counterexample": "1. Hub deletes the member permission and writes the pinned revoking intent atomically  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n2. first send attempt starts  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=started, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n3. mutation: first send bypasses the final revocation gate  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=sent, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=True, newPublished=False, newVisible=False, zombieEmit=False\nviolation-state: hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=sent, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=True, newPublished=False, newVisible=False, zombieEmit=False",
+      "counterexample_actions": [
+        "Hub deletes the member permission and writes the pinned revoking intent atomically",
+        "first send attempt starts",
+        "mutation: first send bypasses the final revocation gate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "removed-member-reconnect/skip-inflight-recheck",
+      "invariant": "mutation omitting the in-flight pre-send recheck leaks a post-revocation send",
+      "status": "counterexample",
+      "states_explored": 69,
+      "transitions_explored": 116,
+      "max_depth": 4,
+      "shortest_counterexample": "1. send attempt starts before revocation and remains in flight  →  hub=True, intent=none, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=started, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n2. Hub deletes the member permission and writes the pinned revoking intent atomically  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=started, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n3. mutation: inflight send bypasses the final revocation gate  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=sent, sendReconnect=idle, sentAfterRevoke=True, newPublished=False, newVisible=False, zombieEmit=False\nviolation-state: hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=sent, sendReconnect=idle, sentAfterRevoke=True, newPublished=False, newVisible=False, zombieEmit=False",
+      "counterexample_actions": [
+        "send attempt starts before revocation and remains in flight",
+        "Hub deletes the member permission and writes the pinned revoking intent atomically",
+        "mutation: inflight send bypasses the final revocation gate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "removed-member-reconnect/listener-ignores-revocation",
+      "invariant": "mutation letting the listener ignore revocation emits zombie plaintext",
+      "status": "counterexample",
+      "states_explored": 79,
+      "transitions_explored": 137,
+      "max_depth": 5,
+      "shortest_counterexample": "1. Hub deletes the member permission and writes the pinned revoking intent atomically  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n2. managing client removes the target and the XMTP epoch advances  →  hub=False, intent=revoking, xmtpMember=False, epoch=new, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n3. mutation: listener ignores the revocation signal and stays active  →  hub=False, intent=revoking, xmtpMember=False, epoch=new, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n4. mutation: zombie listener emits retained plaintext after revocation  →  hub=False, intent=revoking, xmtpMember=False, epoch=new, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=True\nviolation-state: hub=False, intent=revoking, xmtpMember=False, epoch=new, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=True",
+      "counterexample_actions": [
+        "Hub deletes the member permission and writes the pinned revoking intent atomically",
+        "managing client removes the target and the XMTP epoch advances",
+        "mutation: listener ignores the revocation signal and stays active",
+        "mutation: zombie listener emits retained plaintext after revocation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "removed-member-reconnect/reuse-offline-cache",
+      "invariant": "mutation reusing offline cache after reconnect revives revoked plaintext",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 75,
+      "max_depth": 4,
+      "shortest_counterexample": "1. Hub deletes the member permission and writes the pinned revoking intent atomically  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n2. removed member device goes offline with local ciphertext retained  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=True, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n3. mutation: offline reconnect resurrects the old cache without an active membership check  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=True, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\nviolation-state: hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=True, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False",
+      "counterexample_actions": [
+        "Hub deletes the member permission and writes the pinned revoking intent atomically",
+        "removed member device goes offline with local ciphertext retained",
+        "mutation: offline reconnect resurrects the old cache without an active membership check"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "removed-member-reconnect/confirm-without-xmtp-removal",
+      "invariant": "mutation confirming before XMTP removal leaves the target in the revoked generation",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 25,
+      "max_depth": 3,
+      "shortest_counterexample": "1. Hub deletes the member permission and writes the pinned revoking intent atomically  →  hub=False, intent=revoking, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\n2. mutation: Hub confirmation is written while the target is still in XMTP  →  hub=False, intent=revoked, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False\nviolation-state: hub=False, intent=revoked, xmtpMember=True, epoch=old, listener=active, cacheVisible=True, offline=False, reconnectRevoked=False, sendFirst=idle, sendInflight=idle, sendReconnect=idle, sentAfterRevoke=False, newPublished=False, newVisible=False, zombieEmit=False",
+      "counterexample_actions": [
+        "Hub deletes the member permission and writes the pinned revoking intent atomically",
+        "mutation: Hub confirmation is written while the target is still in XMTP"
       ],
       "expected": "counterexample"
     }

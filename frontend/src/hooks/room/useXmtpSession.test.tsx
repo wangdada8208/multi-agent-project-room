@@ -102,6 +102,33 @@ function readyGroup() {
   };
 }
 
+
+let latestMessages: ReturnType<typeof useXmtpMessages> | undefined;
+function MessagesProbe({ client, dispatch }: { client: any; dispatch: any }) {
+  latestMessages = useXmtpMessages({
+    client,
+    groupId: "group",
+    retry: 0,
+    dispatch,
+    identityUnlocked: true,
+    plaintextVisible: true,
+  });
+  return null;
+}
+
+function xmtpClientWithGroup(group: any, stream = idleStream()) {
+  return {
+    inboxId: "mine",
+    close: vi.fn(),
+    conversations: {
+      streamAllMessages: vi.fn(async () => stream),
+      sync: vi.fn(async () => {}),
+      syncAll: vi.fn(async () => {}),
+      getConversationById: vi.fn(async () => group),
+    },
+  };
+}
+
 describe("useXmtpSession", () => {
   let host: HTMLDivElement;
   let root: Root;
@@ -1010,6 +1037,136 @@ describe("useXmtpSession", () => {
     />));
     await flush(2);
     expect(currentFirstUnlockDraft()).toBe("");
+  });
+
+  it("keeps the first cache read fail-closed when the reconnected group is inactive", async () => {
+    const secret = {
+      id: "cached-secret", conversationId: "group", senderInboxId: "peer", content: "撤权前的本地明文缓存",
+      sentAt: new Date("2026-01-01T00:00:00Z"),
+    };
+    const stream = idleStream();
+    const group = {
+      sync: vi.fn(async () => {}),
+      isActive: vi.fn(async () => false),
+      members: vi.fn(async () => []),
+      messages: vi.fn(async () => [secret]),
+    };
+    const dispatch = vi.fn();
+    await act(async () => root.render(<MessagesProbe client={xmtpClientWithGroup(group, stream)} dispatch={dispatch} />));
+    await flush(8);
+
+    expect(group.sync).toHaveBeenCalled();
+    expect(group.messages).not.toHaveBeenCalled();
+    expect(latestMessages?.rawXmtpMessages).toEqual([]);
+    expect(dispatch).toHaveBeenCalledWith({ type: "notInGroup", groupId: "group" });
+    expect(stream.return).toHaveBeenCalled();
+  });
+
+  it("discards an in-flight cache read when revocation lands before the read resolves", async () => {
+    const secret = {
+      id: "late-cache-secret", conversationId: "group", senderInboxId: "peer", content: "在途读取到的撤权前明文",
+      sentAt: new Date("2026-01-01T00:00:00Z"),
+    };
+    let active = true;
+    let resolveMessages!: (messages: Array<typeof secret>) => void;
+    const messagesPromise = new Promise<Array<typeof secret>>((resolve) => {
+      resolveMessages = resolve;
+    });
+    const stream = idleStream();
+    const group = {
+      sync: vi.fn(async () => {}),
+      isActive: vi.fn(async () => active),
+      members: vi.fn(async () => []),
+      messages: vi.fn(() => messagesPromise),
+    };
+    const dispatch = vi.fn();
+    await act(async () => root.render(<MessagesProbe client={xmtpClientWithGroup(group, stream)} dispatch={dispatch} />));
+    await flush(4);
+    expect(group.messages).toHaveBeenCalledTimes(1);
+
+    active = false;
+    await act(async () => {
+      resolveMessages([secret]);
+      await Promise.resolve();
+    });
+    await flush(8);
+
+    expect(latestMessages?.rawXmtpMessages).toEqual([]);
+    expect(dispatch).toHaveBeenCalledWith({ type: "notInGroup", groupId: "group" });
+    expect(stream.return).toHaveBeenCalled();
+  });
+
+  it("does not resurrect retained plaintext on an offline reconnect after revocation", async () => {
+    const secret = {
+      id: "offline-cache-secret", conversationId: "group", senderInboxId: "peer", content: "离线前已经解密的明文",
+      sentAt: new Date("2026-01-01T00:00:00Z"),
+    };
+    let active = true;
+    const firstStream = idleStream();
+    const onlineGroup = {
+      sync: vi.fn(async () => {}),
+      isActive: vi.fn(async () => active),
+      members: vi.fn(async () => []),
+      messages: vi.fn(async () => [secret]),
+    };
+    const dispatch = vi.fn();
+    await act(async () => root.render(<MessagesProbe client={xmtpClientWithGroup(onlineGroup, firstStream)} dispatch={dispatch} />));
+    await flush(8);
+    expect(latestMessages?.rawXmtpMessages.map((entry) => entry.content)).toEqual(["离线前已经解密的明文"]);
+
+    active = false;
+    await act(async () => root.render(<MessagesProbe client={null} dispatch={dispatch} />));
+    await flush(4);
+    expect(latestMessages?.rawXmtpMessages).toEqual([]);
+
+    const reconnectStream = idleStream();
+    const revokedCacheGroup = {
+      sync: vi.fn(async () => {}),
+      isActive: vi.fn(async () => active),
+      members: vi.fn(async () => []),
+      messages: vi.fn(async () => [secret]),
+    };
+    dispatch.mockClear();
+    await act(async () => root.render(<MessagesProbe client={xmtpClientWithGroup(revokedCacheGroup, reconnectStream)} dispatch={dispatch} />));
+    await flush(8);
+
+    expect(revokedCacheGroup.messages).not.toHaveBeenCalled();
+    expect(latestMessages?.rawXmtpMessages).toEqual([]);
+    expect(dispatch).toHaveBeenCalledWith({ type: "notInGroup", groupId: "group" });
+    expect(reconnectStream.return).toHaveBeenCalled();
+  });
+
+  it("terminates plaintext and the stream when a visibility resync discovers revocation", async () => {
+    const secret = {
+      id: "visible-before-revoke", conversationId: "group", senderInboxId: "peer", content: "后台恢复前可见的明文",
+      sentAt: new Date("2026-01-01T00:00:00Z"),
+    };
+    let active = true;
+    const stream = idleStream();
+    const group = {
+      sync: vi.fn(async () => {}),
+      isActive: vi.fn(async () => active),
+      members: vi.fn(async () => []),
+      messages: vi.fn(async () => [secret]),
+    };
+    const client = xmtpClientWithGroup(group, stream);
+    const dispatch = vi.fn();
+    await act(async () => root.render(<MessagesProbe client={client} dispatch={dispatch} />));
+    await flush(8);
+    expect(latestMessages?.rawXmtpMessages.map((entry) => entry.content)).toEqual(["后台恢复前可见的明文"]);
+
+    active = false;
+    dispatch.mockClear();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await flush(8);
+
+    expect(latestMessages?.rawXmtpMessages).toEqual([]);
+    expect(stream.return).toHaveBeenCalled();
+    expect(client.close).toHaveBeenCalled();
+    expect(dispatch).toHaveBeenCalledWith({ type: "notInGroup", groupId: "group" });
   });
 
 });
