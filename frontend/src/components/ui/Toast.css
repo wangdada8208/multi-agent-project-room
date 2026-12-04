@@ -1,0 +1,69 @@
+.ui-toast-list .ui-toast.ui-toast {
+  color: var(--text-1);
+  background: var(--lg-glass);
+  box-shadow: var(--sh-pop), var(--rim-top);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--lg-blur)) saturate(1.5);
+}
+
+.ui-toast-list .ui-toast__message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.ui-toast-list .ui-toast__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  color: var(--text-2);
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+.ui-toast-list .ui-toast__close:hover {
+  color: var(--text-1);
+  background: var(--bg-hover);
+}
+
+.ui-toast-list .ui-toast__close:active {
+  background: var(--lg-selection);
+}
+
+.ui-toast-list .ui-toast__close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ui-toast-list .ui-toast__close > svg {
+  display: block;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-toast-list .ui-toast.ui-toast {
+    background: var(--bg-raised);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .ui-toast-list .ui-toast.ui-toast {
+    background: var(--bg-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ui-toast-list .ui-toast__close {
+    width: 44px;
+    height: 44px;
+  }
+}
