@@ -1590,6 +1590,69 @@
       "path": "backend/app/api/home_summary.py",
       "meaning": "the next cursor is derived only from the last returned row and only when lookahead proves another row",
       "found": true
+    },
+    {
+      "id": "m21.approval.pending-conditional-update",
+      "model": "approval-terminal-exclusion",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval decisions claim the row only while it is still pending",
+      "found": true
+    },
+    {
+      "id": "m21.approval.terminal-conflict",
+      "model": "approval-terminal-exclusion",
+      "path": "backend/app/approval/service.py",
+      "meaning": "same-terminal retry is idempotent while the opposite terminal is a conflict",
+      "found": true
+    },
+    {
+      "id": "m21.grant.consumed-precheck",
+      "model": "action-grant-single-external-execution",
+      "path": "backend/app/approval/service.py",
+      "meaning": "a grant already marked consumed is rejected before validation continues",
+      "found": true
+    },
+    {
+      "id": "m21.grant.expiry-check",
+      "model": "action-grant-expired-never-executes",
+      "path": "backend/app/approval/service.py",
+      "meaning": "a grant after its expires_at instant is rejected as expired",
+      "found": true
+    },
+    {
+      "id": "m21.grant.consume-conditional-update",
+      "model": "action-grant-single-external-execution",
+      "path": "backend/app/approval/service.py",
+      "meaning": "grant consumption is a conditional UPDATE restricted to an unconsumed row",
+      "found": true
+    },
+    {
+      "id": "m21.invite.capacity-expiry-conditional-update",
+      "model": "invite-capacity-single-winner",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite capacity consumption requires remaining capacity and a strictly unexpired invite",
+      "found": true
+    },
+    {
+      "id": "m21.invite.capacity-rowcount",
+      "model": "invite-capacity-single-winner",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite capacity success is judged by the conditional UPDATE rowcount",
+      "found": true
+    },
+    {
+      "id": "m21.invite.accept-exact-expiry-guard",
+      "model": "invite-exact-expiry-no-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "the accept path rejects an invite at the exact expires_at boundary before redemption",
+      "found": true
+    },
+    {
+      "id": "m21.invite.redemption-pending-unexpired-claim",
+      "model": "invite-exact-expiry-no-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "owner approval flips only a pending redemption whose own deadline is still strictly in the future",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2357,6 +2420,69 @@
       "states_explored": 1176,
       "transitions_explored": 3224,
       "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "approval-terminal-exclusion",
+      "invariant": "one approval never enters both approved and rejected terminal states",
+      "status": "proved",
+      "states_explored": 1090,
+      "transitions_explored": 4056,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "approval-terminal-single-write",
+      "invariant": "one approval has at most one winning terminal conditional update",
+      "status": "proved",
+      "states_explored": 1090,
+      "transitions_explored": 4056,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "action-grant-single-external-execution",
+      "invariant": "one ActionGrant triggers at most one external execution",
+      "status": "proved",
+      "states_explored": 62,
+      "transitions_explored": 132,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "action-grant-consumption-record-durable",
+      "invariant": "a successful ActionGrant consumption never reopens the consumed record",
+      "status": "proved",
+      "states_explored": 62,
+      "transitions_explored": 132,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "action-grant-expired-never-executes",
+      "invariant": "an expired ActionGrant never executes or revives",
+      "status": "proved",
+      "states_explored": 62,
+      "transitions_explored": 132,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-exact-expiry-no-redemption",
+      "invariant": "an invite at or past the exact expires_at boundary never enters or completes redemption",
+      "status": "proved",
+      "states_explored": 535,
+      "transitions_explored": 1390,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-capacity-single-winner",
+      "invariant": "concurrent invite redemption and approval paths never exceed capacity one",
+      "status": "proved",
+      "states_explored": 535,
+      "transitions_explored": 1390,
+      "max_depth": 11,
       "expected": "proved"
     }
   ]

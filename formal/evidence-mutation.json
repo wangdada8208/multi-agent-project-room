@@ -1590,6 +1590,69 @@
       "path": "backend/app/api/home_summary.py",
       "meaning": "the next cursor is derived only from the last returned row and only when lookahead proves another row",
       "found": true
+    },
+    {
+      "id": "m21.approval.pending-conditional-update",
+      "model": "approval-terminal-exclusion",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval decisions claim the row only while it is still pending",
+      "found": true
+    },
+    {
+      "id": "m21.approval.terminal-conflict",
+      "model": "approval-terminal-exclusion",
+      "path": "backend/app/approval/service.py",
+      "meaning": "same-terminal retry is idempotent while the opposite terminal is a conflict",
+      "found": true
+    },
+    {
+      "id": "m21.grant.consumed-precheck",
+      "model": "action-grant-single-external-execution",
+      "path": "backend/app/approval/service.py",
+      "meaning": "a grant already marked consumed is rejected before validation continues",
+      "found": true
+    },
+    {
+      "id": "m21.grant.expiry-check",
+      "model": "action-grant-expired-never-executes",
+      "path": "backend/app/approval/service.py",
+      "meaning": "a grant after its expires_at instant is rejected as expired",
+      "found": true
+    },
+    {
+      "id": "m21.grant.consume-conditional-update",
+      "model": "action-grant-single-external-execution",
+      "path": "backend/app/approval/service.py",
+      "meaning": "grant consumption is a conditional UPDATE restricted to an unconsumed row",
+      "found": true
+    },
+    {
+      "id": "m21.invite.capacity-expiry-conditional-update",
+      "model": "invite-capacity-single-winner",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite capacity consumption requires remaining capacity and a strictly unexpired invite",
+      "found": true
+    },
+    {
+      "id": "m21.invite.capacity-rowcount",
+      "model": "invite-capacity-single-winner",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite capacity success is judged by the conditional UPDATE rowcount",
+      "found": true
+    },
+    {
+      "id": "m21.invite.accept-exact-expiry-guard",
+      "model": "invite-exact-expiry-no-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "the accept path rejects an invite at the exact expires_at boundary before redemption",
+      "found": true
+    },
+    {
+      "id": "m21.invite.redemption-pending-unexpired-claim",
+      "model": "invite-exact-expiry-no-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "owner approval flips only a pending redemption whose own deadline is still strictly in the future",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -3081,6 +3144,114 @@
       "counterexample_actions": [
         "home-summary reads page room-a,room-c using one database-chosen tie order room-a/room-c/room-b/room-d/room-e; has_more=True",
         "home-summary reads page room-d,room-e using one database-chosen tie order room-a/room-b/room-c/room-d/room-e; has_more=False"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "approval-terminal-exclusion/unconditional-write",
+      "invariant": "mutation removing the pending-row conditional write produces a contradictory-terminal witness",
+      "status": "counterexample",
+      "states_explored": 251,
+      "transitions_explored": 595,
+      "max_depth": 5,
+      "shortest_counterexample": "1. owner-a-approve-first is sent (approved)  →  approval=pending, terminalHistory=none, inflight=owner-a-approve-first, winningCommits=0\n2. owner-a-reject-first is sent (rejected)  →  approval=pending, terminalHistory=none, inflight=owner-a-approve-first,owner-a-reject-first, winningCommits=0\n3. mutation: owner-a-approve-first writes approved without checking the current terminal  →  approval=approved, terminalHistory=approved, inflight=owner-a-reject-first, winningCommits=1\n4. mutation: owner-a-reject-first writes rejected without checking the current terminal  →  approval=rejected, terminalHistory=approved,rejected, inflight=none, winningCommits=2\nviolation-state: approval=rejected, terminalHistory=approved,rejected, inflight=none, winningCommits=2",
+      "counterexample_actions": [
+        "owner-a-approve-first is sent (approved)",
+        "owner-a-reject-first is sent (rejected)",
+        "mutation: owner-a-approve-first writes approved without checking the current terminal",
+        "mutation: owner-a-reject-first writes rejected without checking the current terminal"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "approval-terminal-single-write/unconditional-write",
+      "invariant": "mutation removing the pending-row conditional write produces multiple winning terminal writes",
+      "status": "counterexample",
+      "states_explored": 223,
+      "transitions_explored": 528,
+      "max_depth": 5,
+      "shortest_counterexample": "1. owner-a-approve-first is sent (approved)  →  approval=pending, terminalHistory=none, inflight=owner-a-approve-first, winningCommits=0\n2. owner-a-approve-retry is sent (approved)  →  approval=pending, terminalHistory=none, inflight=owner-a-approve-first,owner-a-approve-retry, winningCommits=0\n3. mutation: owner-a-approve-first writes approved without checking the current terminal  →  approval=approved, terminalHistory=approved, inflight=owner-a-approve-retry, winningCommits=1\n4. mutation: owner-a-approve-retry writes approved without checking the current terminal  →  approval=approved, terminalHistory=approved, inflight=none, winningCommits=2\nviolation-state: approval=approved, terminalHistory=approved, inflight=none, winningCommits=2",
+      "counterexample_actions": [
+        "owner-a-approve-first is sent (approved)",
+        "owner-a-approve-retry is sent (approved)",
+        "mutation: owner-a-approve-first writes approved without checking the current terminal",
+        "mutation: owner-a-approve-retry writes approved without checking the current terminal"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "action-grant-single-external-execution/no-consume-mark",
+      "invariant": "mutation omitting the consumption mark produces two external executions",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 77,
+      "max_depth": 5,
+      "shortest_counterexample": "1. first-consume is sent to the ActionGrant execution gate  →  grantClock=0, consumed=False, inflight=first-consume, successfulConsumptions=0, externalExecutions=0, executedAfterExpiry=False\n2. concurrent-consume is sent to the ActionGrant execution gate  →  grantClock=0, consumed=False, inflight=concurrent-consume,first-consume, successfulConsumptions=0, externalExecutions=0, executedAfterExpiry=False\n3. concurrent-consume passes verification, consumes the grant, and starts external execution  →  grantClock=0, consumed=False, inflight=first-consume, successfulConsumptions=1, externalExecutions=1, executedAfterExpiry=False\n4. first-consume passes verification, consumes the grant, and starts external execution  →  grantClock=0, consumed=False, inflight=none, successfulConsumptions=2, externalExecutions=2, executedAfterExpiry=False\nviolation-state: grantClock=0, consumed=False, inflight=none, successfulConsumptions=2, externalExecutions=2, executedAfterExpiry=False",
+      "counterexample_actions": [
+        "first-consume is sent to the ActionGrant execution gate",
+        "concurrent-consume is sent to the ActionGrant execution gate",
+        "concurrent-consume passes verification, consumes the grant, and starts external execution",
+        "first-consume passes verification, consumes the grant, and starts external execution"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "action-grant-consumption-record-durable/no-consume-mark",
+      "invariant": "mutation omitting the consumption mark immediately reopens a consumed grant record",
+      "status": "counterexample",
+      "states_explored": 17,
+      "transitions_explored": 23,
+      "max_depth": 3,
+      "shortest_counterexample": "1. first-consume is sent to the ActionGrant execution gate  →  grantClock=0, consumed=False, inflight=first-consume, successfulConsumptions=0, externalExecutions=0, executedAfterExpiry=False\n2. first-consume passes verification, consumes the grant, and starts external execution  →  grantClock=0, consumed=False, inflight=none, successfulConsumptions=1, externalExecutions=1, executedAfterExpiry=False\nviolation-state: grantClock=0, consumed=False, inflight=none, successfulConsumptions=1, externalExecutions=1, executedAfterExpiry=False",
+      "counterexample_actions": [
+        "first-consume is sent to the ActionGrant execution gate",
+        "first-consume passes verification, consumes the grant, and starts external execution"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "action-grant-expired-never-executes/ignore-expiry",
+      "invariant": "mutation ignoring expiry produces an after-expiry execution witness",
+      "status": "counterexample",
+      "states_explored": 35,
+      "transitions_explored": 56,
+      "max_depth": 5,
+      "shortest_counterexample": "1. grant clock advances one tick  →  grantClock=1, consumed=False, inflight=none, successfulConsumptions=0, externalExecutions=0, executedAfterExpiry=False\n2. grant clock advances one tick  →  grantClock=2, consumed=False, inflight=none, successfulConsumptions=0, externalExecutions=0, executedAfterExpiry=False\n3. first-consume is sent to the ActionGrant execution gate  →  grantClock=2, consumed=False, inflight=first-consume, successfulConsumptions=0, externalExecutions=0, executedAfterExpiry=False\n4. first-consume passes verification, consumes the grant, and starts external execution  →  grantClock=2, consumed=True, inflight=none, successfulConsumptions=1, externalExecutions=1, executedAfterExpiry=True\nviolation-state: grantClock=2, consumed=True, inflight=none, successfulConsumptions=1, externalExecutions=1, executedAfterExpiry=True",
+      "counterexample_actions": [
+        "grant clock advances one tick",
+        "grant clock advances one tick",
+        "first-consume is sent to the ActionGrant execution gate",
+        "first-consume passes verification, consumes the grant, and starts external execution"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "invite-exact-expiry-no-redemption/expiry-comparison-lt",
+      "invariant": "mutation changing the expiry guard from <= to < admits the exact-boundary redemption witness",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 23,
+      "max_depth": 3,
+      "shortest_counterexample": "1. invite clock advances one tick  →  inviteClock=1, useCount=0, approval=none, directConsumed=0, inflight=none, admissionTicks=none, consumptionTicks=none\n2. joiner files the requires-approval invite redemption  →  inviteClock=1, useCount=0, approval=pending, directConsumed=0, inflight=none, admissionTicks=(1,), consumptionTicks=none\nviolation-state: inviteClock=1, useCount=0, approval=pending, directConsumed=0, inflight=none, admissionTicks=(1,), consumptionTicks=none",
+      "counterexample_actions": [
+        "invite clock advances one tick",
+        "joiner files the requires-approval invite redemption"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "invite-capacity-single-winner/no-capacity-check",
+      "invariant": "mutation removing the capacity predicate lets two redemptions consume one slot",
+      "status": "counterexample",
+      "states_explored": 150,
+      "transitions_explored": 300,
+      "max_depth": 5,
+      "shortest_counterexample": "1. direct-redeem-a is sent against the invite  →  inviteClock=0, useCount=0, approval=none, directConsumed=0, inflight=direct-redeem-a, admissionTicks=none, consumptionTicks=none\n2. direct-redeem-b is sent against the invite  →  inviteClock=0, useCount=0, approval=none, directConsumed=0, inflight=direct-redeem-a,direct-redeem-b, admissionTicks=none, consumptionTicks=none\n3. direct-redeem-a wins the atomic invite capacity claim  →  inviteClock=0, useCount=1, approval=none, directConsumed=1, inflight=direct-redeem-b, admissionTicks=(0,), consumptionTicks=(0,)\n4. direct-redeem-b wins the atomic invite capacity claim  →  inviteClock=0, useCount=2, approval=none, directConsumed=2, inflight=none, admissionTicks=(0, 0), consumptionTicks=(0, 0)\nviolation-state: inviteClock=0, useCount=2, approval=none, directConsumed=2, inflight=none, admissionTicks=(0, 0), consumptionTicks=(0, 0)",
+      "counterexample_actions": [
+        "direct-redeem-a is sent against the invite",
+        "direct-redeem-b is sent against the invite",
+        "direct-redeem-a wins the atomic invite capacity claim",
+        "direct-redeem-b wins the atomic invite capacity claim"
       ],
       "expected": "counterexample"
     }
