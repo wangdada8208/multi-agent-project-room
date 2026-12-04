@@ -107,7 +107,7 @@ async def test_sql_read_timeout_closes_session_and_emits_safe_error(monkeypatch)
         await asyncio.Future()
 
     monkeypatch.setattr(protocol, 'sessions', session)
-    monkeypatch.setattr(protocol, 'authenticate', stall)
+    monkeypatch.setattr(protocol, 'stream_access', stall)
     monkeypatch.setattr(protocol, 'SSE_DB_SECONDS', .01)
     frames = [frame async for frame in protocol.persisted_events(object(), 'task', 0)]
     assert len(frames) == 1 and frames[0]['event'] == 'error'

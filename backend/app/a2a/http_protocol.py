@@ -46,6 +46,7 @@ from app.chat.models import Message
 from app.a2a.models import A2ATask
 from app.a2a.task_service import TaskService, TERMINAL_STATUSES, sanitize_payload
 from app.a2a.sse_global_quota import SSEGlobalQuota, QuotaExceeded, QuotaUnavailable
+from app.a2a.event_wakeup import session_database_url, task_wakeup_subscription
 
 quota_policy = SSEGlobalQuota()
 logger = logging.getLogger(__name__)
@@ -57,6 +58,7 @@ PAGE_SIZE = 100
 IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 STREAM_SECONDS = 60.0
 POLL_SECONDS = 0.25
+IDLE_MAX_SECONDS = 2.0
 HEARTBEAT_SECONDS = 10.0
 MAX_STREAMS = 64
 MAX_USER_STREAMS = 4
@@ -168,6 +170,34 @@ async def authenticate(request, db):
     if getattr(user, 'is_active', True) is False:
         raise HTTPException(401, 'Invalid account')
     return user
+
+
+async def stream_access(request, db, task_id):
+    header = request.headers.get('authorization', '')
+    if not header.startswith('Bearer '):
+        raise HTTPException(401, 'Authentication required')
+    payload = decode_http_token(header[7:])
+    row = (await db.execute(select(User, A2ATask, Room, RoomPermission).where(
+        User.id == payload['sub'],
+        A2ATask.id == task_id,
+        Room.id == A2ATask.room_id,
+        RoomPermission.room_id == A2ATask.room_id,
+        RoomPermission.user_id == User.id,
+    ))).first()
+    if row is None:
+        user = await authenticate(request, db)
+        task, room = await check_task(db, task_id, user)
+        return user, task, room
+    user, task, room, permission = row
+    if user.user_type not in ('human', 'agent') or payload.get('typ') != user.user_type:
+        raise HTTPException(401, 'Invalid account')
+    if getattr(user, 'is_active', True) is False:
+        raise HTTPException(401, 'Invalid account')
+    if not room.is_active or permission.role not in ('owner', 'member', 'viewer'):
+        raise HTTPException(403, 'Access denied')
+    if user.user_type == 'agent':
+        task, room = await check_task(db, task_id, user)
+    return user, task, room
 
 
 async def room_role(db, room_id, user):
@@ -611,72 +641,81 @@ async def persisted_events(request, task_id, after, rpc_id=None, rpc=False):
     # Snapshot has no SSE id: it must not advance the persisted replay cursor.
     try:
         async with sse_session() as db:
-            user = await authenticate(request, db)
-            task, room = await check_task(db, task_id, user)
+            user, task, room = await stream_access(request, db, task_id)
             snapshot = self_task(task)
             if room.transport == 'xmtp' or task.status == 'failed':
                 snapshot.ClearField('artifacts')
             data = MessageToDict(pb.StreamResponse(task=snapshot))
+            wakeup_url = session_database_url(db)
     except (HTTPException, SQLAlchemyError, TimeoutError):
         yield subscription_error(rpc_id, rpc)
         return
     if rpc:
         data = {'jsonrpc':'2.0','id':rpc_id,'result':data}
     yield {'data':json.dumps(sanitize_payload(data))}
-    while time.monotonic() < deadline:
-        if await request.is_disconnected():
-            return
-        try:
-            batch = []
-            async with sse_session() as db:
-                user = await authenticate(request, db)
-                task, room = await check_task(db, task_id, user)
-                events = await TaskService.get_task_events(db, task_id, after_seq=after, limit=PAGE_SIZE)
-                # A producer may commit between the task read and event query.
-                # Refresh its result before serializing a newly observed completion.
-                await db.refresh(task)
-                terminal = task.status in TERMINAL_STATUSES + INTERRUPTED_STATUSES
-                end_seq = task.event_seq
-                for event in events:
-                    # Historical state derives from that event, not the current row.
-                    from app.a2a.server import _STATUS_TO_TASK_STATE
-                    payload = event.payload or {}
-                    state = payload.get('status') or payload.get('to_status') or payload.get('current_status')
-                    if not state:
-                        state = {'delivery_created':'submitted', 'delivery_acked':'working', 'task_progress':'working',
-                                 'delivery_cancel_ack':'canceled','delivery_uncertain':'input_required'}.get(event.event_type)
-                    index = payload.get('artifact_index')
-                    artifacts = self_task(task).artifacts if room.transport != 'xmtp' and task.status == 'completed' else []
-                    if event.event_type == 'artifact_update' and type(index) is int and 0 <= index < len(artifacts):
-                        artifact_update = pb.TaskArtifactUpdateEvent(task_id=task.id, context_id=task.context_id or '', artifact=artifacts[index], last_chunk=True)
-                        data = MessageToDict(pb.StreamResponse(artifact_update=artifact_update))
-                    elif event.event_type == 'task_completed' and room.transport != 'xmtp':
-                        snapshot = self_task(task)
-                        snapshot.status.state = pb.TASK_STATE_COMPLETED
-                        data = MessageToDict(pb.StreamResponse(task=snapshot))
-                    else:
-                        update = pb.TaskStatusUpdateEvent(task_id=task.id, context_id=task.context_id or '')
-                        update.status.state = _STATUS_TO_TASK_STATE.get(state, pb.TASK_STATE_UNSPECIFIED)
-                        update.metadata.update({'eventType': event.event_type, 'eventSeq': event.event_seq})
-                        if event.event_type == 'task_progress':
-                            update.metadata.update({k:payload[k] for k in ('phase','percent') if k in payload})
-                        data = MessageToDict(pb.StreamResponse(status_update=update))
-                    if rpc:
-                        data = {'jsonrpc':'2.0','id':rpc_id,'result':data}
-                    batch.append({'id':str(event.event_seq), 'data':json.dumps(sanitize_payload(data))})
-            # No SQL session or ORM reads survive across a network yield.
-            for frame in batch:
-                yield frame
-                after = int(frame['id'])
-        except (HTTPException, SQLAlchemyError, TimeoutError):
-            yield subscription_error(rpc_id, rpc)
-            return
-        if terminal and after >= end_seq:
-            return
-        if not events and time.monotonic() - heartbeat >= HEARTBEAT_SECONDS:
-            heartbeat = time.monotonic()
-            yield {'comment':'heartbeat'}
-        await asyncio.sleep(POLL_SECONDS)
+    idle_seconds = POLL_SECONDS
+    async with task_wakeup_subscription(wakeup_url, task.room_id) as wakeup:
+        while time.monotonic() < deadline:
+            if await request.is_disconnected():
+                return
+            try:
+                batch = []
+                async with sse_session() as db:
+                    user, task, room = await stream_access(request, db, task_id)
+                    events = await TaskService.get_task_events(db, task_id, after_seq=after, limit=PAGE_SIZE)
+                    if events:
+                        # A producer may commit between the access read and event query.
+                        # Refresh only an observed batch; idle authorization does not need it.
+                        await db.refresh(task)
+                    terminal = task.status in TERMINAL_STATUSES + INTERRUPTED_STATUSES
+                    end_seq = task.event_seq
+                    for event in events:
+                        # Historical state derives from that event, not the current row.
+                        from app.a2a.server import _STATUS_TO_TASK_STATE
+                        payload = event.payload or {}
+                        state = payload.get('status') or payload.get('to_status') or payload.get('current_status')
+                        if not state:
+                            state = {'delivery_created':'submitted', 'delivery_acked':'working', 'task_progress':'working',
+                                     'delivery_cancel_ack':'canceled','delivery_uncertain':'input_required'}.get(event.event_type)
+                        index = payload.get('artifact_index')
+                        artifacts = self_task(task).artifacts if room.transport != 'xmtp' and task.status == 'completed' else []
+                        if event.event_type == 'artifact_update' and type(index) is int and 0 <= index < len(artifacts):
+                            artifact_update = pb.TaskArtifactUpdateEvent(task_id=task.id, context_id=task.context_id or '', artifact=artifacts[index], last_chunk=True)
+                            data = MessageToDict(pb.StreamResponse(artifact_update=artifact_update))
+                        elif event.event_type == 'task_completed' and room.transport != 'xmtp':
+                            snapshot = self_task(task)
+                            snapshot.status.state = pb.TASK_STATE_COMPLETED
+                            data = MessageToDict(pb.StreamResponse(task=snapshot))
+                        else:
+                            update = pb.TaskStatusUpdateEvent(task_id=task.id, context_id=task.context_id or '')
+                            update.status.state = _STATUS_TO_TASK_STATE.get(state, pb.TASK_STATE_UNSPECIFIED)
+                            update.metadata.update({'eventType': event.event_type, 'eventSeq': event.event_seq})
+                            if event.event_type == 'task_progress':
+                                update.metadata.update({k:payload[k] for k in ('phase','percent') if k in payload})
+                            data = MessageToDict(pb.StreamResponse(status_update=update))
+                        if rpc:
+                            data = {'jsonrpc':'2.0','id':rpc_id,'result':data}
+                        batch.append({'id':str(event.event_seq), 'data':json.dumps(sanitize_payload(data))})
+                # No SQL session or ORM reads survive across a network yield.
+                for frame in batch:
+                    yield frame
+                    after = int(frame['id'])
+            except (HTTPException, SQLAlchemyError, TimeoutError):
+                yield subscription_error(rpc_id, rpc)
+                return
+            if terminal and after >= end_seq:
+                return
+            if not events and time.monotonic() - heartbeat >= HEARTBEAT_SECONDS:
+                heartbeat = time.monotonic()
+                yield {'comment':'heartbeat'}
+            if len(events) == PAGE_SIZE:
+                continue
+            wait_seconds = idle_seconds
+            if events:
+                idle_seconds = POLL_SECONDS
+            else:
+                idle_seconds = min(IDLE_MAX_SECONDS, idle_seconds * 2)
+            await wakeup.wait(wait_seconds)
 
 
 def subscription_error(rpc_id, rpc):
