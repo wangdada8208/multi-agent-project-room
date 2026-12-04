@@ -1415,6 +1415,111 @@
       "path": "backend/app/chat/room_synchronizer.py",
       "meaning": "a synchronized socket cursor advances only after the checked frame write succeeds",
       "found": true
+    },
+    {
+      "id": "m19.task.cancel-active-cas",
+      "model": "cancel-completion-cas-exclusion",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the cancel transition is a conditional update limited to active task states",
+      "found": true
+    },
+    {
+      "id": "m19.task.complete-active-cas",
+      "model": "cancel-completion-cas-exclusion",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the completion transition is a conditional update limited to active task states",
+      "found": true
+    },
+    {
+      "id": "m19.task.late-completion-discard",
+      "model": "cancel-completion-cas-exclusion",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "a completion attempted after cancellation is audited as late_result_discarded and rejected",
+      "found": true
+    },
+    {
+      "id": "m19.delivery.cancel-state-and-frame",
+      "model": "cancel-before-start-never-success",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "cancellation marks deliveries canceled and emits the executor cancel frame in the same committed unit",
+      "found": true
+    },
+    {
+      "id": "m19.delivery.cancel-ack-after-canceled",
+      "model": "cancel-ack-termination-dependency",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "cancel_ack is accepted only for a canceled task and canceled delivery, through a conditional delivery update",
+      "found": true
+    },
+    {
+      "id": "m19.delivery.finish-cas-before-complete",
+      "model": "cancel-success-publication-exclusion",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "result finish requires the live acked delivery CAS and refuses publication unless the task completion CAS succeeds",
+      "found": true
+    },
+    {
+      "id": "m19.ws.finish-rollback-no-body",
+      "model": "cancel-success-publication-exclusion",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a denied agent result rolls back before any room body broadcast can occur",
+      "found": true
+    },
+    {
+      "id": "m19.http.cancel-commit-before-broadcast",
+      "model": "cancel-before-start-never-success",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "cancel frames are broadcast only after the cancel CAS and delivery cancellation have committed",
+      "found": true
+    },
+    {
+      "id": "m19.adapter.cancel-waits-cleanup",
+      "model": "cancel-ack-termination-dependency",
+      "path": "local_agent_reliable.py",
+      "meaning": "the Hub-bound executor awaits active cleanup before emitting task_cancel_ack",
+      "found": true
+    },
+    {
+      "id": "m19.adapter.cleanup-failure-no-ack",
+      "model": "cancel-ack-termination-dependency",
+      "path": "local_agent_reliable.py",
+      "meaning": "cleanup failure raises before acknowledgement, so inability to stop is never attested as stopped",
+      "found": true
+    },
+    {
+      "id": "m19.adapter.result-after-normal-completion-state-check",
+      "model": "late-completion-attempt-never-success",
+      "path": "local_agent_reliable.py",
+      "meaning": "the executor rechecks its local running state and lease after the CLI returns and before sending result content",
+      "found": true
+    },
+    {
+      "id": "m19.adapter.cancel-reap-before-propagation",
+      "model": "cancel-ack-termination-dependency",
+      "path": "local_agent_reliable.py",
+      "meaning": "CLI cancellation reaps the supervised process before cancellation is allowed to propagate",
+      "found": true
+    },
+    {
+      "id": "m19.xmtp.abort-term-kill-reject",
+      "model": "cancel-ack-termination-dependency",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "xmtp CLI abort sends SIGTERM, escalates to SIGKILL, and rejects with AbortError instead of returning success",
+      "found": true
+    },
+    {
+      "id": "m19.xmtp.error-reports-blocked-not-success",
+      "model": "partial-output-no-success",
+      "path": "workers/xmtp-member/src/workState.ts",
+      "meaning": "worker execution failure or abort is reported as blocked and rethrown, never converted to success",
+      "found": true
+    },
+    {
+      "id": "m19.sse.artifacts-only-completed",
+      "model": "partial-output-no-success",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "SSE artifact payload assembly is empty unless the task status is completed",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2668,6 +2773,202 @@
         "stable pagination reads page 2/writer-b-message; next_cursor becomes the last returned room_seq 2",
         "writer-a commits room_seq 1; counter and message become visible atomically",
         "stable pagination reads page 3/writer-c-message; next_cursor becomes the last returned room_seq 3"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cancel-completion-cas-exclusion/complete-overrides-canceled",
+      "invariant": "mutation that writes completed after cancellation produces a shortest override witness",
+      "status": "counterexample",
+      "states_explored": 99,
+      "transitions_explored": 127,
+      "max_depth": 11,
+      "shortest_counterexample": "1. hub offers the delivery once to the executor channel  →  task=submitted, delivery=pending, worker=idle, process=none, output=none, offer=inflight, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n2. worker receives the task offer  →  task=submitted, delivery=pending, worker=offered, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n3. worker sends task_ack before any execution  →  task=submitted, delivery=pending, worker=ack_sent, process=none, output=none, offer=none, ack=inflight/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n4. hub commits delivery ack and starts the task  →  task=working, delivery=acked, worker=ack_sent, process=none, output=none, offer=none, ack=none/accepted, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n5. worker receives the committed ack result and becomes ready  →  task=working, delivery=acked, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n6. worker starts the protected CLI execution  →  task=working, delivery=acked, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n7. CLI execution exits normally with a complete result  →  task=working, delivery=acked, worker=finishing, process=exited, output=full, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n8. worker sends the complete result frame before observing any cancel  →  task=working, delivery=acked, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=none, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n9. owner cancel commits the task CAS and delivery cancellation in one transaction  →  task=canceled, delivery=canceled, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n10. mutation: hub writes completed even though cancellation committed first  →  task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=late-completion\nviolation-state: task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=late-completion",
+      "counterexample_actions": [
+        "hub offers the delivery once to the executor channel",
+        "worker receives the task offer",
+        "worker sends task_ack before any execution",
+        "hub commits delivery ack and starts the task",
+        "worker receives the committed ack result and becomes ready",
+        "worker starts the protected CLI execution",
+        "CLI execution exits normally with a complete result",
+        "worker sends the complete result frame before observing any cancel",
+        "owner cancel commits the task CAS and delivery cancellation in one transaction",
+        "mutation: hub writes completed even though cancellation committed first"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cancel-success-publication-exclusion/complete-overrides-canceled",
+      "invariant": "mutation that writes completed after cancellation produces a visible success witness",
+      "status": "counterexample",
+      "states_explored": 99,
+      "transitions_explored": 127,
+      "max_depth": 11,
+      "shortest_counterexample": "1. hub offers the delivery once to the executor channel  →  task=submitted, delivery=pending, worker=idle, process=none, output=none, offer=inflight, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n2. worker receives the task offer  →  task=submitted, delivery=pending, worker=offered, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n3. worker sends task_ack before any execution  →  task=submitted, delivery=pending, worker=ack_sent, process=none, output=none, offer=none, ack=inflight/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n4. hub commits delivery ack and starts the task  →  task=working, delivery=acked, worker=ack_sent, process=none, output=none, offer=none, ack=none/accepted, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n5. worker receives the committed ack result and becomes ready  →  task=working, delivery=acked, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n6. worker starts the protected CLI execution  →  task=working, delivery=acked, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n7. CLI execution exits normally with a complete result  →  task=working, delivery=acked, worker=finishing, process=exited, output=full, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n8. worker sends the complete result frame before observing any cancel  →  task=working, delivery=acked, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=none, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n9. owner cancel commits the task CAS and delivery cancellation in one transaction  →  task=canceled, delivery=canceled, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n10. mutation: hub writes completed even though cancellation committed first  →  task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=late-completion\nviolation-state: task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=late-completion",
+      "counterexample_actions": [
+        "hub offers the delivery once to the executor channel",
+        "worker receives the task offer",
+        "worker sends task_ack before any execution",
+        "hub commits delivery ack and starts the task",
+        "worker receives the committed ack result and becomes ready",
+        "worker starts the protected CLI execution",
+        "CLI execution exits normally with a complete result",
+        "worker sends the complete result frame before observing any cancel",
+        "owner cancel commits the task CAS and delivery cancellation in one transaction",
+        "mutation: hub writes completed even though cancellation committed first"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cancel-ack-termination-dependency/ack-before-cleanup",
+      "invariant": "mutation acknowledging cancellation before cleanup produces a termination-attestation witness",
+      "status": "counterexample",
+      "states_explored": 90,
+      "transitions_explored": 117,
+      "max_depth": 10,
+      "shortest_counterexample": "1. hub offers the delivery once to the executor channel  →  task=submitted, delivery=pending, worker=idle, process=none, output=none, offer=inflight, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n2. worker receives the task offer  →  task=submitted, delivery=pending, worker=offered, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n3. worker sends task_ack before any execution  →  task=submitted, delivery=pending, worker=ack_sent, process=none, output=none, offer=none, ack=inflight/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n4. hub commits delivery ack and starts the task  →  task=working, delivery=acked, worker=ack_sent, process=none, output=none, offer=none, ack=none/accepted, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n5. worker receives the committed ack result and becomes ready  →  task=working, delivery=acked, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n6. worker starts the protected CLI execution  →  task=working, delivery=acked, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n7. owner cancel commits the task CAS and delivery cancellation in one transaction  →  task=canceled, delivery=canceled, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-during-run\n8. worker receives the cancel frame and cancel observation preempts result sending  →  task=canceled, delivery=canceled, worker=canceling, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=True, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-during-run\n9. mutation: worker sends cancel_ack before process cleanup is confirmed  →  task=canceled, delivery=canceled, worker=canceling, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=inflight, cancelSeen=True, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-during-run\nviolation-state: task=canceled, delivery=canceled, worker=canceling, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=inflight, cancelSeen=True, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-during-run",
+      "counterexample_actions": [
+        "hub offers the delivery once to the executor channel",
+        "worker receives the task offer",
+        "worker sends task_ack before any execution",
+        "hub commits delivery ack and starts the task",
+        "worker receives the committed ack result and becomes ready",
+        "worker starts the protected CLI execution",
+        "owner cancel commits the task CAS and delivery cancellation in one transaction",
+        "worker receives the cancel frame and cancel observation preempts result sending",
+        "mutation: worker sends cancel_ack before process cleanup is confirmed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "partial-output-no-success/partial-as-success",
+      "invariant": "mutation sending unfinished partial output as final produces a partial-success witness",
+      "status": "counterexample",
+      "states_explored": 74,
+      "transitions_explored": 102,
+      "max_depth": 9,
+      "shortest_counterexample": "1. hub offers the delivery once to the executor channel  →  task=submitted, delivery=pending, worker=idle, process=none, output=none, offer=inflight, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n2. worker receives the task offer  →  task=submitted, delivery=pending, worker=offered, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n3. worker sends task_ack before any execution  →  task=submitted, delivery=pending, worker=ack_sent, process=none, output=none, offer=none, ack=inflight/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n4. hub commits delivery ack and starts the task  →  task=working, delivery=acked, worker=ack_sent, process=none, output=none, offer=none, ack=none/accepted, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n5. worker receives the committed ack result and becomes ready  →  task=working, delivery=acked, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n6. worker starts the protected CLI execution  →  task=working, delivery=acked, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n7. CLI execution emits partial output but has not finished  →  task=working, delivery=acked, worker=running, process=running, output=partial, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=True, visibleSuccess=False, workerReport=working, trajectories=none\n8. mutation: worker sends partial output as if it were the final result  →  task=working, delivery=acked, worker=sent, process=running, output=partial, offer=none, ack=none/none, cancel=none, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=True, visibleSuccess=False, workerReport=working, trajectories=none\n9. hub atomically commits the result body and task completion  →  task=completed, delivery=completed, worker=sent, process=running, output=partial, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=True, visibleSuccess=True, workerReport=working, trajectories=none\nviolation-state: task=completed, delivery=completed, worker=sent, process=running, output=partial, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=True, visibleSuccess=True, workerReport=working, trajectories=none",
+      "counterexample_actions": [
+        "hub offers the delivery once to the executor channel",
+        "worker receives the task offer",
+        "worker sends task_ack before any execution",
+        "hub commits delivery ack and starts the task",
+        "worker receives the committed ack result and becomes ready",
+        "worker starts the protected CLI execution",
+        "CLI execution emits partial output but has not finished",
+        "mutation: worker sends partial output as if it were the final result",
+        "hub atomically commits the result body and task completion"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "success-publication-atomic-complete/partial-as-success",
+      "invariant": "mutation sending unfinished partial output violates the complete-result publication boundary",
+      "status": "counterexample",
+      "states_explored": 74,
+      "transitions_explored": 102,
+      "max_depth": 9,
+      "shortest_counterexample": "1. hub offers the delivery once to the executor channel  →  task=submitted, delivery=pending, worker=idle, process=none, output=none, offer=inflight, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n2. worker receives the task offer  →  task=submitted, delivery=pending, worker=offered, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n3. worker sends task_ack before any execution  →  task=submitted, delivery=pending, worker=ack_sent, process=none, output=none, offer=none, ack=inflight/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n4. hub commits delivery ack and starts the task  →  task=working, delivery=acked, worker=ack_sent, process=none, output=none, offer=none, ack=none/accepted, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n5. worker receives the committed ack result and becomes ready  →  task=working, delivery=acked, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n6. worker starts the protected CLI execution  →  task=working, delivery=acked, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n7. CLI execution emits partial output but has not finished  →  task=working, delivery=acked, worker=running, process=running, output=partial, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=True, visibleSuccess=False, workerReport=working, trajectories=none\n8. mutation: worker sends partial output as if it were the final result  →  task=working, delivery=acked, worker=sent, process=running, output=partial, offer=none, ack=none/none, cancel=none, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=True, visibleSuccess=False, workerReport=working, trajectories=none\n9. hub atomically commits the result body and task completion  →  task=completed, delivery=completed, worker=sent, process=running, output=partial, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=True, visibleSuccess=True, workerReport=working, trajectories=none\nviolation-state: task=completed, delivery=completed, worker=sent, process=running, output=partial, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=True, visibleSuccess=True, workerReport=working, trajectories=none",
+      "counterexample_actions": [
+        "hub offers the delivery once to the executor channel",
+        "worker receives the task offer",
+        "worker sends task_ack before any execution",
+        "hub commits delivery ack and starts the task",
+        "worker receives the committed ack result and becomes ready",
+        "worker starts the protected CLI execution",
+        "CLI execution emits partial output but has not finished",
+        "mutation: worker sends partial output as if it were the final result",
+        "hub atomically commits the result body and task completion"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cancel-before-start-never-success/complete-overrides-canceled",
+      "invariant": "mutation writing completed after cancellation reaches the cancel-before-start trajectory and makes it visibly successful",
+      "status": "counterexample",
+      "states_explored": 109,
+      "transitions_explored": 139,
+      "max_depth": 11,
+      "shortest_counterexample": "1. hub offers the delivery once to the executor channel  →  task=submitted, delivery=pending, worker=idle, process=none, output=none, offer=inflight, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n2. worker receives the task offer  →  task=submitted, delivery=pending, worker=offered, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n3. worker sends task_ack before any execution  →  task=submitted, delivery=pending, worker=ack_sent, process=none, output=none, offer=none, ack=inflight/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n4. hub commits delivery ack and starts the task  →  task=working, delivery=acked, worker=ack_sent, process=none, output=none, offer=none, ack=none/accepted, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n5. worker receives the committed ack result and becomes ready  →  task=working, delivery=acked, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n6. owner cancel commits the task CAS and delivery cancellation in one transaction  →  task=canceled, delivery=canceled, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=cancel-before-start\n7. worker starts the protected CLI execution  →  task=canceled, delivery=canceled, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-before-start\n8. CLI execution exits normally with a complete result  →  task=canceled, delivery=canceled, worker=finishing, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-before-start\n9. worker sends the complete result frame before observing any cancel  →  task=canceled, delivery=canceled, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-before-start\n10. mutation: hub writes completed even though cancellation committed first  →  task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=cancel-before-start,late-completion\nviolation-state: task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=cancel-before-start,late-completion",
+      "counterexample_actions": [
+        "hub offers the delivery once to the executor channel",
+        "worker receives the task offer",
+        "worker sends task_ack before any execution",
+        "hub commits delivery ack and starts the task",
+        "worker receives the committed ack result and becomes ready",
+        "owner cancel commits the task CAS and delivery cancellation in one transaction",
+        "worker starts the protected CLI execution",
+        "CLI execution exits normally with a complete result",
+        "worker sends the complete result frame before observing any cancel",
+        "mutation: hub writes completed even though cancellation committed first"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cancel-during-run-never-success/complete-overrides-canceled",
+      "invariant": "mutation writing completed after cancellation reaches the cancel-during-run trajectory and makes it visibly successful",
+      "status": "counterexample",
+      "states_explored": 103,
+      "transitions_explored": 132,
+      "max_depth": 11,
+      "shortest_counterexample": "1. hub offers the delivery once to the executor channel  →  task=submitted, delivery=pending, worker=idle, process=none, output=none, offer=inflight, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n2. worker receives the task offer  →  task=submitted, delivery=pending, worker=offered, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n3. worker sends task_ack before any execution  →  task=submitted, delivery=pending, worker=ack_sent, process=none, output=none, offer=none, ack=inflight/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n4. hub commits delivery ack and starts the task  →  task=working, delivery=acked, worker=ack_sent, process=none, output=none, offer=none, ack=none/accepted, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n5. worker receives the committed ack result and becomes ready  →  task=working, delivery=acked, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n6. worker starts the protected CLI execution  →  task=working, delivery=acked, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n7. owner cancel commits the task CAS and delivery cancellation in one transaction  →  task=canceled, delivery=canceled, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-during-run\n8. CLI execution exits normally with a complete result  →  task=canceled, delivery=canceled, worker=finishing, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-during-run\n9. worker sends the complete result frame before observing any cancel  →  task=canceled, delivery=canceled, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-during-run\n10. mutation: hub writes completed even though cancellation committed first  →  task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=cancel-during-run,late-completion\nviolation-state: task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=cancel-during-run,late-completion",
+      "counterexample_actions": [
+        "hub offers the delivery once to the executor channel",
+        "worker receives the task offer",
+        "worker sends task_ack before any execution",
+        "hub commits delivery ack and starts the task",
+        "worker receives the committed ack result and becomes ready",
+        "worker starts the protected CLI execution",
+        "owner cancel commits the task CAS and delivery cancellation in one transaction",
+        "CLI execution exits normally with a complete result",
+        "worker sends the complete result frame before observing any cancel",
+        "mutation: hub writes completed even though cancellation committed first"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cancel-after-partial-output-never-success/complete-overrides-canceled",
+      "invariant": "mutation writing completed after cancellation reaches the cancel-after-partial-output trajectory and makes it visibly successful",
+      "status": "counterexample",
+      "states_explored": 114,
+      "transitions_explored": 145,
+      "max_depth": 11,
+      "shortest_counterexample": "1. hub offers the delivery once to the executor channel  →  task=submitted, delivery=pending, worker=idle, process=none, output=none, offer=inflight, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n2. worker receives the task offer  →  task=submitted, delivery=pending, worker=offered, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n3. worker sends task_ack before any execution  →  task=submitted, delivery=pending, worker=ack_sent, process=none, output=none, offer=none, ack=inflight/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n4. hub commits delivery ack and starts the task  →  task=working, delivery=acked, worker=ack_sent, process=none, output=none, offer=none, ack=none/accepted, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n5. worker receives the committed ack result and becomes ready  →  task=working, delivery=acked, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n6. worker starts the protected CLI execution  →  task=working, delivery=acked, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n7. CLI execution emits partial output but has not finished  →  task=working, delivery=acked, worker=running, process=running, output=partial, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=True, visibleSuccess=False, workerReport=working, trajectories=none\n8. owner cancel commits the task CAS and delivery cancellation in one transaction  →  task=canceled, delivery=canceled, worker=running, process=running, output=partial, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=True, visibleSuccess=False, workerReport=working, trajectories=cancel-after-partial-output\n9. CLI execution exits normally with a complete result  →  task=canceled, delivery=canceled, worker=finishing, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-after-partial-output\n10. worker sends the complete result frame before observing any cancel  →  task=canceled, delivery=canceled, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=cancel-after-partial-output\n11. mutation: hub writes completed even though cancellation committed first  →  task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=cancel-after-partial-output,late-completion\nviolation-state: task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=cancel-after-partial-output,late-completion",
+      "counterexample_actions": [
+        "hub offers the delivery once to the executor channel",
+        "worker receives the task offer",
+        "worker sends task_ack before any execution",
+        "hub commits delivery ack and starts the task",
+        "worker receives the committed ack result and becomes ready",
+        "worker starts the protected CLI execution",
+        "CLI execution emits partial output but has not finished",
+        "owner cancel commits the task CAS and delivery cancellation in one transaction",
+        "CLI execution exits normally with a complete result",
+        "worker sends the complete result frame before observing any cancel",
+        "mutation: hub writes completed even though cancellation committed first"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "late-completion-attempt-never-success/complete-overrides-canceled",
+      "invariant": "mutation writing completed after cancellation makes the delayed-result trajectory visibly successful",
+      "status": "counterexample",
+      "states_explored": 99,
+      "transitions_explored": 127,
+      "max_depth": 11,
+      "shortest_counterexample": "1. hub offers the delivery once to the executor channel  →  task=submitted, delivery=pending, worker=idle, process=none, output=none, offer=inflight, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n2. worker receives the task offer  →  task=submitted, delivery=pending, worker=offered, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n3. worker sends task_ack before any execution  →  task=submitted, delivery=pending, worker=ack_sent, process=none, output=none, offer=none, ack=inflight/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n4. hub commits delivery ack and starts the task  →  task=working, delivery=acked, worker=ack_sent, process=none, output=none, offer=none, ack=none/accepted, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n5. worker receives the committed ack result and becomes ready  →  task=working, delivery=acked, worker=ready, process=none, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=False, partialUnfinished=False, visibleSuccess=False, workerReport=none, trajectories=none\n6. worker starts the protected CLI execution  →  task=working, delivery=acked, worker=running, process=running, output=none, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n7. CLI execution exits normally with a complete result  →  task=working, delivery=acked, worker=finishing, process=exited, output=full, offer=none, ack=none/none, cancel=none, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n8. worker sends the complete result frame before observing any cancel  →  task=working, delivery=acked, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=none, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=False, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n9. owner cancel commits the task CAS and delivery cancellation in one transaction  →  task=canceled, delivery=canceled, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=inflight, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=False, workerReport=working, trajectories=none\n10. mutation: hub writes completed even though cancellation committed first  →  task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=late-completion\nviolation-state: task=completed, delivery=completed, worker=sent, process=exited, output=full, offer=none, ack=none/none, cancel=inflight, result=none, cancelAck=none, cancelSeen=False, cancelCommitted=True, started=True, partialUnfinished=False, visibleSuccess=True, workerReport=working, trajectories=late-completion",
+      "counterexample_actions": [
+        "hub offers the delivery once to the executor channel",
+        "worker receives the task offer",
+        "worker sends task_ack before any execution",
+        "hub commits delivery ack and starts the task",
+        "worker receives the committed ack result and becomes ready",
+        "worker starts the protected CLI execution",
+        "CLI execution exits normally with a complete result",
+        "worker sends the complete result frame before observing any cancel",
+        "owner cancel commits the task CAS and delivery cancellation in one transaction",
+        "mutation: hub writes completed even though cancellation committed first"
       ],
       "expected": "counterexample"
     }

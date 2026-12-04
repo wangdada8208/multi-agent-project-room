@@ -1,0 +1,357 @@
+export const HELPER_PAGE_SCRIPT_RENDERING = `function applyPreset(presetId, focusSecret) {
+  const p = PRESETS.find((item) => item.id === presetId) || PRESETS[0];
+  activePresetId = p.id;
+  for (const btn of $("preset-pills").querySelectorAll("button")) {
+    btn.classList.toggle("active", btn.dataset.preset === p.id);
+  }
+  $("m-kind").value = p.kind;
+  syncKindFields(p.kind);
+  $("m-name").value = p.name || "";
+  if (p.kind === "openai-compatible") {
+    $("m-base").value = p.baseUrl || "";
+    $("m-model").value = p.model || "";
+    $("m-apikey").value = p.apiKey || "";
+    if (focusSecret) $("m-apikey").focus();
+  } else {
+    $("m-url").value = p.url || "";
+    $("m-secret").value = "";
+    if (focusSecret) $("m-secret").focus();
+  }
+  $("m-msg").textContent = "";
+  return p;
+}
+
+function applyPresetFromHash(presetId) {
+  const preset = applyPreset(presetId, paired);
+  if (pendingRoomId) renderFormRoomOptions();
+  showNoticeBanner("info", "已选中「" + preset.label + "」预设 — 填入密钥并点击保存即可接入");
+  if (paired) {
+    const presetCard = $("preset-card");
+    if (presetCard && presetCard.scrollIntoView) {
+      presetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    const secretField = preset.kind === "webhook" ? $("m-secret") : $("m-apikey");
+    if (secretField) secretField.focus();
+  }
+}
+
+function renderPresetPills() {
+  const wrap = $("preset-pills");
+  wrap.replaceChildren();
+  for (const p of PRESETS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "preset-pill" + (p.id === activePresetId ? " active" : "");
+    btn.dataset.preset = p.id;
+    btn.textContent = p.label;
+    btn.onclick = () => applyPreset(p.id, true);
+    wrap.append(btn);
+  }
+}
+
+function renderFormRoomOptions() {
+  const sel = $("m-room");
+  const prev = pendingRoomId || sel.value;
+  sel.replaceChildren();
+  const emptyOpt = document.createElement("option");
+  emptyOpt.value = "";
+  emptyOpt.textContent = "仅保存到本机（稍后选择房间）";
+  sel.append(emptyOpt);
+  for (const r of rooms) {
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    opt.textContent = r.name + (r.role === "viewer" ? "（只读，不可加入）" : "");
+    opt.disabled = r.role === "viewer";
+    sel.append(opt);
+  }
+  if (prev && Array.from(sel.options).some((o) => o.value === prev && !o.disabled)) {
+    sel.value = prev;
+  }
+  const noRoomsLink = $("no-rooms-link");
+  const safeOrigin = safeHttpOrigin(hubOrigin);
+  if (noRoomsLink) {
+    if (paired && rooms.length === 0 && safeOrigin) {
+      noRoomsLink.href = safeOrigin + "/home";
+      noRoomsLink.style.display = "inline-block";
+    } else {
+      noRoomsLink.style.display = "none";
+    }
+  }
+  syncAddButtonLabel();
+}
+
+async function refreshStatus() {
+  const hello = await j("GET", "/api/hello");
+  paired = !!hello.paired;
+  $("unpair-btn").style.display = paired && localCapability ? "inline-flex" : "none";
+  hubOrigin = safeHttpOrigin(hello.hub_origin || "");
+  $("version").textContent = hello.version ? ("v" + hello.version) : "";
+  const dot = $("status-dot");
+  const txt = $("status-text");
+  const hubLink = $("hub-link");
+  const safeOrigin = safeHttpOrigin(hubOrigin);
+  if (paired) {
+    dot.className = "dot dot-ok";
+    txt.textContent = "已配对 · " + (hello.owner_display_name || "当前账号");
+    if (safeOrigin) {
+      hubLink.href = safeOrigin + "/agents";
+      hubLink.style.display = "inline-flex";
+    } else {
+      hubLink.style.display = "none";
+    }
+  } else {
+    dot.className = "dot dot-warn";
+    txt.textContent = "未配对";
+    hubLink.style.display = "none";
+    const noRoomsLink = $("no-rooms-link");
+    if (noRoomsLink) noRoomsLink.style.display = "none";
+  }
+  $("pair-section").style.display = paired ? "none" : "block";
+  $("main").style.display = paired ? "flex" : "none";
+}
+
+async function refreshRooms() {
+  if (!paired) return;
+  try {
+    rooms = await j("GET", "/api/rooms");
+  } catch (e) {
+    rooms = [];
+  }
+  renderFormRoomOptions();
+}
+
+async function refreshAgents() {
+  agentsCache = await j("GET", "/api/agents");
+  const el = $("agents");
+  el.replaceChildren();
+  if (agentsCache.length === 0) {
+    el.className = "empty-state";
+    el.textContent = "暂未探测到本机 CLI Agent，可在下方选择预设一键添加云端或本地网关。";
+    return;
+  }
+  el.className = "";
+  const joinableRooms = rooms.filter((r) => r.role !== "viewer");
+  for (const a of agentsCache) {
+    const item = document.createElement("div");
+    item.className = "agent-item";
+
+    const main = document.createElement("div");
+    main.className = "agent-main";
+
+    const meta = document.createElement("div");
+    meta.className = "agent-meta";
+
+    const name = document.createElement("span");
+    name.className = "agent-name";
+    name.textContent = a.displayName;
+    meta.append(name);
+
+    const tInfo = trustTierInfo(a);
+    const tier = document.createElement("span");
+    tier.className = "badge " + tInfo.cls;
+    tier.textContent = tInfo.text;
+    meta.append(tier);
+
+    const rInfo = readinessInfo(a);
+    const readyBadge = document.createElement("span");
+    readyBadge.className = "badge " + rInfo.cls;
+    readyBadge.textContent = rInfo.text;
+    meta.append(readyBadge);
+
+    const ver = document.createElement("span");
+    ver.className = "agent-ver";
+    ver.textContent = (a.kind || "") + (a.version ? (" · " + a.version) : "");
+    meta.append(ver);
+
+    main.append(meta);
+
+    const actions = document.createElement("div");
+    actions.className = "agent-actions";
+
+    const probeBox = document.createElement("div");
+    probeBox.style.display = "none";
+
+    const testBtn = document.createElement("button");
+    testBtn.type = "button";
+    testBtn.className = "btn";
+    testBtn.textContent = "测试连接";
+    testBtn.onclick = async () => {
+      testBtn.disabled = true;
+      testBtn.textContent = "检测中…";
+      probeBox.className = "probe-result";
+      probeBox.style.display = "block";
+      probeBox.textContent = "正在验证连通性与运行环境…";
+      try {
+        const res = await j("POST", "/api/agents/" + encodeURIComponent(a.key) + "/test", {});
+        probeBox.className = "probe-result " + (res.ok ? "probe-ok" : "probe-err");
+        probeBox.textContent = (res.ok ? "连接就绪" : "检测未通过") + " · " + res.latencyMs + " ms · " + (res.detail || "");
+      } catch (e) {
+        probeBox.className = "probe-result probe-err";
+        probeBox.textContent = "检测失败：" + e.message;
+      } finally {
+        testBtn.disabled = false;
+        testBtn.textContent = "测试连接";
+      }
+    };
+    actions.append(testBtn);
+
+    const sel = document.createElement("select");
+    if (rooms.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "暂无可加入的房间";
+      sel.append(opt);
+      sel.disabled = true;
+    } else {
+      for (const r of rooms) {
+        const opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = r.name + (r.role === "viewer" ? "（只读）" : "");
+        opt.disabled = r.role === "viewer";
+        sel.append(opt);
+      }
+      if (pendingRoomId && joinableRooms.some((r) => r.id === pendingRoomId)) {
+        sel.value = pendingRoomId;
+      }
+    }
+    actions.append(sel);
+
+    const joinBtn = document.createElement("button");
+    joinBtn.type = "button";
+    joinBtn.className = "btn btn-primary";
+    joinBtn.textContent = "一键加入房间";
+    joinBtn.disabled = joinableRooms.length === 0;
+    joinBtn.onclick = async () => {
+      if (!sel.value) return;
+      joinBtn.disabled = true;
+      try {
+        const seat = await j("POST", "/api/seats", { via: "local", room_id: sel.value, agent_key: a.key });
+        await refreshSeats();
+        showHandoffBanner(seat);
+      } catch (e) {
+        probeBox.className = "probe-result probe-err";
+        probeBox.style.display = "block";
+        probeBox.textContent = "加入房间失败：" + e.message;
+      } finally {
+        joinBtn.disabled = joinableRooms.length === 0;
+      }
+    };
+    actions.append(joinBtn);
+
+    if (a.source === "manual" || String(a.key || "").startsWith("manual:")) {
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.className = "btn btn-danger";
+      rmBtn.textContent = "移除";
+      rmBtn.onclick = async () => {
+        if (!confirm("确认从本机移除「" + a.displayName + "」及其保存的密钥文件？")) return;
+        rmBtn.disabled = true;
+        try {
+          await j("DELETE", "/api/agents/manual/" + encodeURIComponent(a.key));
+          await refreshAgents();
+        } catch (e) {
+          probeBox.className = "probe-result probe-err";
+          probeBox.style.display = "block";
+          probeBox.textContent = e.message === "agent_has_active_seats"
+            ? "该 Agent 仍有运行中的房间席位，请先在下方将席位移出房间后再移除。"
+            : ("移除失败：" + e.message);
+          rmBtn.disabled = false;
+        }
+      };
+      actions.append(rmBtn);
+    }
+
+    main.append(actions);
+    item.append(main);
+    item.append(probeBox);
+    el.append(item);
+  }
+}
+
+async function refreshSeats() {
+  const list = await j("GET", "/api/seats");
+  const el = $("seats");
+  el.replaceChildren();
+  if (list.length === 0) {
+    el.className = "empty-state";
+    el.textContent = "暂无运行中的席位。";
+    return;
+  }
+  el.className = "";
+  const safeOrigin = safeHttpOrigin(hubOrigin);
+  for (const s of list) {
+    const row = document.createElement("div");
+    row.className = "seat-row";
+
+    const info = document.createElement("div");
+    info.className = "seat-info";
+
+    const primary = document.createElement("div");
+    primary.className = "seat-primary";
+
+    const st = seatStatusInfo(s.status);
+    const dot = document.createElement("span");
+    dot.className = "dot " + st.dot;
+    primary.append(dot);
+
+    const matchedAgent = agentsCache.find((a) => a.key === s.agentKey);
+    const agentTitle = document.createElement("span");
+    agentTitle.textContent = (matchedAgent ? matchedAgent.displayName : s.agentKey) + " · " + s.roomName;
+    primary.append(agentTitle);
+
+    const stText = document.createElement("span");
+    stText.className = "badge badge-tier";
+    stText.textContent = st.text;
+    primary.append(stText);
+
+    const addr = document.createElement("span");
+    addr.className = "seat-addr";
+    addr.textContent = s.xmtpAddress ? (s.xmtpAddress.slice(0, 10) + "…" + s.xmtpAddress.slice(-4)) : "";
+    primary.append(addr);
+
+    info.append(primary);
+
+    if (s.lastError) {
+      const errDiv = document.createElement("div");
+      errDiv.className = "seat-err";
+      errDiv.textContent = s.lastError;
+      info.append(errDiv);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "agent-actions";
+
+    if (safeOrigin && s.roomId) {
+      const openLink = document.createElement("a");
+      openLink.className = "btn";
+      openLink.href = safeOrigin + "/rooms/" + encodeURIComponent(s.roomId);
+      openLink.target = "_blank";
+      openLink.rel = "noopener noreferrer";
+      openLink.textContent = "打开房间";
+      actions.append(openLink);
+    }
+
+    const outBtn = document.createElement("button");
+    outBtn.type = "button";
+    outBtn.className = "btn btn-danger";
+    outBtn.textContent = "移出房间";
+    outBtn.onclick = async () => {
+      if (!confirm("确认将该席位移出房间并销毁其本机隔离密钥？")) return;
+      outBtn.disabled = true;
+      try {
+        await j("DELETE", "/api/seats/" + encodeURIComponent(s.seatId));
+        await refreshSeats();
+      } catch (e) {
+        showNoticeBanner("err", "移出房间失败：" + e.message);
+        outBtn.disabled = false;
+      }
+    };
+    actions.append(outBtn);
+
+    row.append(info);
+    row.append(actions);
+    el.append(row);
+  }
+}
+
+`;
