@@ -1,10 +1,7 @@
 import {
   MAX_ENCRYPTED_ATTACHMENT_BYTES,
-  parseXmtpAttachmentEnvelope,
-  parseXmtpAttachmentKey,
   type XmtpAttachmentEnvelope,
   type XmtpAttachmentKey,
-  type XmtpAttachmentPlaintext,
 } from "./xmtpAttachments";
 
 export const CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES = 160 * 1024;

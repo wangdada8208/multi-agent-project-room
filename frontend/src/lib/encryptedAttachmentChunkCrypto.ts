@@ -37,7 +37,6 @@ import {
   type ChunkedAttachmentEncryptionResult,
   type ChunkedAttachmentManifest,
   type ProgressOptions,
-  type Sha256Hex,
 } from "./encryptedAttachmentChunkFormat";
 import { getChunkedReceptionEntry } from "./encryptedAttachmentChunkTransfers";
 
