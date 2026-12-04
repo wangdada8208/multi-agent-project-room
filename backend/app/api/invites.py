@@ -58,12 +58,14 @@ from app.api.invites_support import (
     RedeemInviteRequest,
     SignedProof,
     _ensure_member_permission,
+    _expire_pending_redemption,
     _find_redemption,
     _get_invite_or_404,
     _get_invite_room_redemption_or_404,
     _invite_state,
     _optional_human_user,
     _pending_redemption_guard,
+    _pending_redemption_is_due,
     _raise_invite_capacity_failure,
     _scopes_within,
     _touch_legacy_redeem_fields,
@@ -299,19 +301,6 @@ async def _deny_pending_redemption(
         raise HTTPException(status_code=409, detail="加入申请已处理，请刷新后查看")
     await db.commit()
 
-async def _expire_pending_redemption(
-    db: AsyncSession, redemption_id: str, decided_at: datetime
-) -> None:
-    await db.execute(
-        update(RoomInviteRedemption)
-        .where(
-            RoomInviteRedemption.id == redemption_id,
-            RoomInviteRedemption.status == "pending",
-        )
-        .values(status="expired", decided_at=decided_at)
-        .execution_options(synchronize_session=False)
-    )
-
 async def approve_redemption(
     room_id: str,
     redemption_id: str,
@@ -329,7 +318,7 @@ async def approve_redemption(
     redemption, invite, now, human_grantee = await _load_pending_redemption_for_decision(
         db, room_id, redemption_id, current_user
     )
-    if redemption.expires_at is not None and as_utc(redemption.expires_at) <= now:
+    if _pending_redemption_is_due(redemption, now):
         await _expire_pending_redemption(db, redemption_id, now)
         await db.commit()
         raise HTTPException(status_code=410, detail="加入申请已过期")
@@ -383,12 +372,7 @@ async def approve_redemption(
         # Roll back the capacity consumption above atomically.
         await db.rollback()
         fresh = await db.get(RoomInviteRedemption, redemption_id, populate_existing=True)
-        if (
-            fresh is not None
-            and fresh.status == "pending"
-            and fresh.expires_at is not None
-            and as_utc(fresh.expires_at) <= now
-        ):
+        if fresh is not None and _pending_redemption_is_due(fresh, now):
             await _expire_pending_redemption(db, redemption_id, now)
             await db.commit()
             raise HTTPException(status_code=410, detail="加入申请已过期")

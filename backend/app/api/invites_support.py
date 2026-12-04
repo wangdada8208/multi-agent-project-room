@@ -111,7 +111,7 @@ def _invite_state(invite: RoomInvite, now: datetime) -> str:
     """'open' | 'revoked' | 'expired' | 'exhausted'."""
     if invite.revoked_at is not None:
         return "revoked"
-    if as_utc(invite.expires_at) <= now:
+    if as_utc(now) >= as_utc(invite.expires_at):
         return "expired"
     if (invite.use_count or 0) >= (invite.max_uses or 1):
         return "exhausted"
@@ -171,6 +171,27 @@ async def _pending_redemption_guard(db: AsyncSession, token: str) -> None:
     if (pending or 0) >= MAX_PENDING_REDEMPTIONS_PER_TOKEN:
         raise HTTPException(status_code=429, detail="等待审批的加入申请太多，请稍后再试")
 
+def _pending_redemption_is_due(redemption: RoomInviteRedemption, now: datetime) -> bool:
+    return (
+        redemption.status == "pending"
+        and redemption.expires_at is not None
+        and as_utc(now) >= as_utc(redemption.expires_at)
+    )
+
+async def _expire_pending_redemption(
+    db: AsyncSession, redemption_id: str, decided_at: datetime
+) -> bool:
+    result = await db.execute(
+        update(RoomInviteRedemption)
+        .where(
+            RoomInviteRedemption.id == redemption_id,
+            RoomInviteRedemption.status == "pending",
+        )
+        .values(status="expired", decided_at=decided_at)
+        .execution_options(synchronize_session=False)
+    )
+    return result.rowcount == 1
+
 async def _raise_invite_capacity_failure(
     db: AsyncSession, token: str, now: datetime, detail: str
 ) -> None:
@@ -179,7 +200,7 @@ async def _raise_invite_capacity_failure(
         raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
     if fresh.revoked_at is not None:
         raise HTTPException(status_code=410, detail="邀请链接已停用")
-    if as_utc(fresh.expires_at) <= now:
+    if as_utc(now) >= as_utc(fresh.expires_at):
         raise HTTPException(status_code=410, detail="邀请链接已过期")
     raise HTTPException(status_code=409, detail=detail)
 
