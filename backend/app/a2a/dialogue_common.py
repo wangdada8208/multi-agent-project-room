@@ -15,7 +15,6 @@ logger = logging.getLogger("app.a2a.server")
 
 DIALOGUES: dict[str, dict] = {}
 RUNNING_LOOPS: set[str] = set()
-DIALOGUE_METHODS: dict[str, callable] = {}
 
 
 def _server_module():
@@ -25,6 +24,7 @@ def _server_module():
 
 def _session():
     return _server_module().async_session()
+
 
 async def _require_dialogue_room_role(db, room_id: str, user_id: str, *, allow_viewer: bool = False):
     """Require an existing room and an explicit permission record for the user."""
@@ -150,7 +150,6 @@ def rpc_method(name: str):
         DIALOGUE_METHODS[name] = fn
         return fn
     return wrapper
-
 
 
 def _schedule_dialogue_cleanup(dialogue_id: str, delay_seconds: int = 60) -> None:

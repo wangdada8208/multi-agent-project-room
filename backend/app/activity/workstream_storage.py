@@ -13,8 +13,6 @@ from app.helper import work_state as work_state_store
 logger = logging.getLogger("app.activity.workstream")
 
 WORKSTREAM_TTL_SECONDS = work_state_store.WORK_STATE_TTL_SECONDS
-_WORKSTREAM_TTL_NS = WORKSTREAM_TTL_SECONDS * 1_000_000_000
-_KEY_PREFIX = "parlor:seat:workstream:"
 _MAX_FALLBACK_KEYS = 10000
 _REDIS_DISABLE_COOLOFF_SECONDS = 60.0
 _REDIS_TIMEOUT_SECONDS = 0.2
