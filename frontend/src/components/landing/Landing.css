@@ -2093,3 +2093,59 @@
     transition: none;
   }
 }
+
+/* Pure-CSS first paint choreography: one calm rise, never a decorative loop. */
+@keyframes lp-enter-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lp-enter-scale {
+  from { opacity: 0; transform: translateY(18px) scale(0.986); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.lp-nav {
+  animation: lp-enter-rise 480ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.lp-hero__copy > * {
+  animation: lp-enter-rise 620ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.lp-hero__copy > *:nth-child(2) { animation-delay: 70ms; }
+.lp-hero__copy > *:nth-child(3) { animation-delay: 135ms; }
+
+.lp-hero__stage-wrap {
+  animation: lp-enter-scale 720ms cubic-bezier(.16, 1, .3, 1) 145ms both;
+  transform-origin: center 32%;
+}
+
+.lp-ecosystem__tile,
+.lp-role-card,
+.lp-final__inner {
+  transition: transform 240ms cubic-bezier(.16, 1, .3, 1), border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+.lp-role-card:hover,
+.lp-ecosystem__tile:hover {
+  transform: translateY(-2px);
+}
+
+.lp-role-card:active,
+.lp-ecosystem__tile:active {
+  transform: translateY(0) scale(0.992);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-nav,
+  .lp-hero__copy > *,
+  .lp-hero__stage-wrap {
+    animation: none !important;
+  }
+  .lp-ecosystem__tile,
+  .lp-role-card,
+  .lp-final__inner {
+    transition-duration: 1ms !important;
+  }
+}

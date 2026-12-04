@@ -72,8 +72,19 @@ describe("RoomChecklistCard", () => {
       roomId, identityAddress, keyMaterial, items: [storedItem()],
     })).toBe(true);
     act(() => root.render(<Probe />));
+    await flushUntil(() => Boolean(host.querySelector(".wb-checklist-card--open")), "expanded checklist panel");
+    const summaryToggle = host.querySelector<HTMLButtonElement>(".wb-checklist-card__summary");
+    expect(summaryToggle?.getAttribute("aria-expanded")).toBe("true");
+    await act(async () => summaryToggle?.click());
+    expect(summaryToggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(host.querySelector(".wb-checklist-card--closed")).not.toBeNull();
+    expect(host.querySelector(".wb-checklist-card__body")).toBeNull();
+    await act(async () => summaryToggle?.click());
+    expect(summaryToggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(host.querySelector(".wb-checklist-card--open")).not.toBeNull();
     await flushUntil(() => host.textContent?.includes("核对明天上线前") === true, "decrypted checklist item");
     expect(host.textContent).toContain("进行中");
+    expect(host.querySelector('[role="checkbox"]')).not.toBeNull();
 
     const sendReview = [...host.querySelectorAll<HTMLButtonElement>("button")]
       .find((button) => button.textContent === "送去验收");

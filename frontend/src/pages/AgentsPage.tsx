@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
+import { WorkspaceMotion } from "../components/motion";
 import { CloudAgentSection } from "../components/agents/CloudAgentSection";
 import { LocalAgentSectionView } from "../components/agents/LocalAgentSection";
 import { PairedDevices } from "../components/agents/PairedDevices";
@@ -47,6 +48,7 @@ export function AgentsPage() {
   const desktop = <LocalAgentSectionView local={local} room={room} hubOrigin={hubOrigin} />;
 
   return <AppShell>
+    <WorkspaceMotion>
     <div className="wb-agents-page">
       <header className="wb-agents-head">
         <div>
@@ -62,5 +64,6 @@ export function AgentsPage() {
       <Button variant="secondary" onClick={() => setManaging(true)}>管理已配对电脑</Button>
       {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><PairedDevices /></Drawer>}
     </div>
+    </WorkspaceMotion>
   </AppShell>;
 }

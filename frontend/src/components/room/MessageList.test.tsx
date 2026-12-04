@@ -120,6 +120,8 @@ describe("MessageList bottom control", () => {
       const extended = [...base, message({ id: "m3", createdAt: "2026-11-29T10:02:00.000Z", content: "新回复" })];
       act(() => root.render(<MessageList messages={extended} byId={byId(extended)} />));
       expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("1 条新消息 ↓");
+      expect(host.querySelector('[data-stream-item-id="m3"]')?.className).toContain("wb-stream-item--entering");
+      expect(host.querySelector('[data-stream-item-id="m2"]')?.className).not.toContain("wb-stream-item--entering");
 
       act(() => host.querySelector<HTMLButtonElement>(".wb-stream-jump")?.click());
       expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("回到最新消息 ↓");

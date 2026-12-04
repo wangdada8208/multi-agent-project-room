@@ -24,7 +24,7 @@ export function CloudAgentSection({ selected, onSelect, roomId, roomName, roomsL
       </select>
     </label> : <div className="wb-cloud-grid">
       {presets.map((preset) => <CloudAgentCard key={preset.id}
-        preset={preset} expanded={selected?.id === preset.id} controls={id} onToggle={() => onSelect(selected?.id === preset.id ? undefined : preset)} />)}
+        preset={preset} expanded={selected?.id === preset.id} controls={id} roomName={roomName} onToggle={() => onSelect(selected?.id === preset.id ? undefined : preset)} />)}
     </div>}
     <div id={id}>
       {selected && <CloudConnectPanel preset={selected} roomId={roomId} roomName={roomName} roomsLoaded={roomsLoaded}

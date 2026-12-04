@@ -594,6 +594,8 @@ describe("Composer 2.0 pills intents and actions", () => {
       expect(input.placeholder).toBe("说清要助手做成什么样…");
       expect(host.textContent).toContain("当前是交办方式");
       expect(host.querySelector('button[aria-label="交办"]')).not.toBeNull();
+      expect(host.querySelectorAll(".composer-intent__thumb")).toHaveLength(1);
+      expect(host.querySelector('button[aria-pressed="true"]')?.textContent).toBe("交办");
 
       typeText(input, "请把这三项整理成今天能验收的结果");
       await act(async () => key(input, "Enter"));

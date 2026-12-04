@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppShell } from "../layout/AppShell";
+import { WorkspaceMotion } from "../motion";
 import "./RoomShell.css";
 
 export function RoomShell({ roomId, pendingCount, header, banner, search, messages, status, composer, inspector, mobileDeck, searchOpen, mobileEditing }: {
@@ -17,6 +18,7 @@ export function RoomShell({ roomId, pendingCount, header, banner, search, messag
   mobileEditing?: boolean;
 }) {
   return <AppShell roomId={roomId} pending={pendingCount}>
+    <WorkspaceMotion>
     <div className="wb-room">
       {header}
       <div className="wb-room-body">
@@ -33,5 +35,6 @@ export function RoomShell({ roomId, pendingCount, header, banner, search, messag
       </div>
       {mobileDeck}
     </div>
+    </WorkspaceMotion>
   </AppShell>;
 }

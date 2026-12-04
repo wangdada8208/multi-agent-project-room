@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, AtSign, LoaderCircle, LockKeyhole, Paperclip, RefreshCw, X } from "lucide-react";
+import { m } from "motion/react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
 import type { SenderType } from "../../types/chat";
@@ -28,6 +29,7 @@ import type { CodeChangeRequestContext } from "./CodeChangeReview";
 import { serializeEncryptedAttachmentMessage, XmtpAttachmentMessageError } from "../../lib/xmtp/attachmentMessages";
 import { ROOM_COMPOSER_WRITE_EVENT } from "./roomComposerWrite";
 import { focusRoomChecklistItem, openRoomChecklist } from "./roomChecklistFocus";
+import { SPRING_SNAPPY } from "../motion";
 import "./Composer.css";
 import "../../styles-workspace.css";
 
@@ -806,8 +808,14 @@ export function Composer({
           <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled || !encrypted} onReady={attachmentReady} triggerRef={attachmentTriggerRef} />
           <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
           <div className="composer-intent" role="group" aria-label="选择发送方式" title="Alt+M 切换聊天与交办">
-            <button type="button" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
-            <button type="button" aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
+            <button type="button" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>
+              {intent === "chat" && <m.span className="composer-intent__thumb" layoutId={`composer-intent-${roomKey || "roomless"}`} transition={SPRING_SNAPPY} />}
+              <span className="composer-intent__label">聊天</span>
+            </button>
+            <button type="button" aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>
+              {intent === "handoff" && <m.span className="composer-intent__thumb" layoutId={`composer-intent-${roomKey || "roomless"}`} transition={SPRING_SNAPPY} />}
+              <span className="composer-intent__label">交办</span>
+            </button>
           </div>
           <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
           <span>{encrypted && <><LockKeyhole size={12} />端到端加密 · </>}<kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>

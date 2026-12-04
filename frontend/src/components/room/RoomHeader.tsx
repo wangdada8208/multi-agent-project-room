@@ -3,7 +3,7 @@ import { ArrowLeft, Bell, BellRing, PanelRight, Search, UserRoundPlus, Users } f
 import { Glass } from "glisse";
 import { Link } from "react-router-dom";
 import "../ui/glisseCompat";
-import { AvatarStack } from "../ui/AvatarStack";
+import { AvatarStack } from "../motion";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { Tag } from "../ui/Tag";

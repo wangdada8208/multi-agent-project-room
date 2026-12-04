@@ -1097,3 +1097,33 @@
 .approval-item__open-room:hover {
   text-decoration: underline;
 }
+
+.approval-item {
+  transition: transform 170ms cubic-bezier(.16, 1, .3, 1), border-color var(--dur-1) var(--ease-standard), opacity var(--dur-2) var(--ease-standard);
+}
+
+.approval-item--selectable:hover {
+  transform: translateY(-1px);
+}
+
+.approval-item__select .approval-item__box {
+  transition: transform 180ms cubic-bezier(.16, 1, .3, 1), background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
+}
+
+.approval-item__select:has(input:checked) .approval-item__box,
+.approval-item__select:has([data-state="checked"]) .approval-item__box {
+  transform: scale(1.06);
+}
+
+.approvals-batch__copy span .sliding-number,
+.sliding-number {
+  display: inline-flex;
+  vertical-align: baseline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .approval-item,
+  .approval-item__select .approval-item__box {
+    transition-duration: 1ms !important;
+  }
+}

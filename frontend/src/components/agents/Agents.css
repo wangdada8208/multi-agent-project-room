@@ -22,7 +22,7 @@
 .wb-cloud-card:hover { border-color: var(--ws-hairline-strong); box-shadow: var(--ws-rim-top), var(--ws-shadow-float); transform: translateY(-1px); }
 .wb-cloud-card:active { transform: translateY(0) scale(0.995); }
 .wb-cloud-card[aria-expanded="true"] { border-color: var(--ws-ink-1); box-shadow: 0 0 0 1px var(--ws-ink-1), var(--ws-shadow-card); }
-.wb-cloud-card__copy { display: grid; flex: 1; min-width: 0; }
+.wb-cloud-card__copy { display: grid; flex: 1; min-width: 0; gap: 2px; }
 .wb-cloud-card__copy strong { font-size: 15px; }
 .wb-cloud-card__copy small { font-size: 13px; line-height: 19px; color: var(--text-2); }
 .wb-cloud-card__action { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
@@ -532,4 +532,50 @@
   .wb-local-discovery__copy small {
     white-space: normal;
   }
+}
+
+.wb-cloud-card__avatar-wrap { position: relative; flex: none; }
+.wb-cloud-card__pulse {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--bg-surface);
+  border-radius: var(--r-full);
+  background: var(--text-3);
+  transition: background-color var(--dur-1) var(--ease-standard);
+}
+.wb-cloud-card[aria-expanded="true"] .wb-cloud-card__pulse {
+  background: var(--ok);
+  animation: wb-agent-presence-pulse 2.4s cubic-bezier(.16, 1, .3, 1) infinite;
+}
+.wb-cloud-card__room {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 5px;
+  color: var(--text-3);
+  font-size: 11.5px;
+  line-height: 18px;
+}
+.wb-cloud-card__room > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-cloud-card__room .motion-avatar-stack__item .ui-avatar,
+.wb-cloud-card__room .motion-avatar-stack__overflow { width: 20px; height: 20px; min-width: 20px; font-size: 10px; }
+.wb-local-card.agents-preset-card {
+  transition: transform var(--dur-2) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
+}
+.wb-local-card.agents-preset-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-2);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-sm);
+}
+@keyframes wb-agent-presence-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 34%, transparent); }
+  48% { box-shadow: 0 0 0 5px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-cloud-card[aria-expanded="true"] .wb-cloud-card__pulse { animation: none; }
+  .wb-local-card.agents-preset-card { transition-duration: 1ms; }
 }

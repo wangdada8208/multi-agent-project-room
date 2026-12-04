@@ -1,9 +1,11 @@
 import { Check, Clock3, Hand, LoaderCircle } from "lucide-react";
+import { m } from "motion/react";
 import { Checkbox, Glass, SegmentedControl } from "glisse";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { formatRelativeTime } from "../components/rooms/templateMeta";
+import { SlidingNumber, SPRING_GENTLE, WorkspaceMotion } from "../components/motion";
 import { Avatar } from "../components/ui/Avatar";
 import { Button } from "../components/ui/Button";
 import "../components/ui/glisseCompat";
@@ -203,7 +205,9 @@ function ApprovalRow({
   ].filter(Boolean).join(" ");
 
   return (
-    <article
+    <m.article
+      layout="position"
+      transition={SPRING_GENTLE}
       className={classes}
       aria-labelledby={`approval-${item.id}-name`}
       tabIndex={-1}
@@ -315,7 +319,7 @@ function ApprovalRow({
         </div>
       )}
       {error && !entry && <p className="approval-item__error" role="alert">{error}</p>}
-    </article>
+    </m.article>
   );
 }
 
@@ -577,6 +581,7 @@ function ApprovalsPageContent() {
 
   return (
     <AppShell>
+      <WorkspaceMotion>
       <div className="approvals-page">
         <header className="approvals-head">
           <div>
@@ -635,7 +640,7 @@ function ApprovalsPageContent() {
             <GlassBackdrop />
             <div className="approvals-batch__copy">
               <strong>批量处理</strong>
-              <span>已选 {selectedItems.length} 条，共 {selectableItems.length} 条可选择</span>
+              <span>已选 <SlidingNumber value={selectedItems.length} /> 条，共 {selectableItems.length} 条可选择</span>
             </div>
             <div className="approvals-batch__actions">
               <Button variant="ghost" size="sm" onClick={toggleSelectAll}>
@@ -721,6 +726,7 @@ function ApprovalsPageContent() {
           </div>
         )}
       </div>
+      </WorkspaceMotion>
     </AppShell>
   );
 }

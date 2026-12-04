@@ -130,17 +130,47 @@
 }
 
 .composer-intent {
+  position: relative;
   display: inline-flex;
   align-items: center;
   flex: none;
   gap: 2px;
   margin-left: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-full);
+  background: var(--bg-muted);
 }
 
 .composer-intent button {
+  position: relative;
+  z-index: 0;
+  min-width: 52px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-2);
   font-weight: var(--fw-medium);
   cursor: pointer;
+  transition: color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
+
+.composer-intent button[aria-pressed="true"] { color: var(--text-1); }
+.composer-intent button:active:not(:disabled) { transform: scale(0.96); }
+.composer-intent button:disabled { cursor: default; opacity: 0.55; }
+
+.composer-intent__thumb {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--bg-surface);
+  box-shadow: var(--ws-rim-top), var(--ws-shadow-sm);
+}
+
+.composer-intent__label { position: relative; z-index: 1; }
 
 .composer-intent button:focus-visible {
   outline: none;
@@ -468,5 +498,12 @@
 
   .wb-room:has(.wb-mobile-command-deck) .wb-chat:has(.composer-recovery) .wb-stream-shell .wb-stream__inner {
     padding-bottom: calc(var(--wb-composer-clearance, 218px) + 255px);
+  }
+}
+
+@media (max-width: 640px) {
+  .wb-room:has(.wb-mobile-command-deck--with-footer) .wb-chat .wb-room-dock,
+  .wb-room:has(.wb-mobile-command-deck--with-footer) .wb-chat.wb-chat--editing .wb-room-dock {
+    padding-bottom: 164px;
   }
 }

@@ -92,6 +92,15 @@ function VirtualRow({ itemId, top, highlighted, onMeasure, children }: {
     data-virtual-item-id={itemId} style={{ top }}>{children}</div>;
 }
 
+function appendedIdsAfter(items: readonly StreamItem[], previousLastId: string | undefined): string[] {
+  const previousIndex = previousLastId ? items.findIndex((item) => item.id === previousLastId) : -1;
+  return previousIndex >= 0 ? items.slice(previousIndex + 1).map((item) => item.id) : [];
+}
+
+function StreamItemShell({ itemId, entering, children }: { itemId: string; entering: boolean; children: ReactNode }) {
+  return <div className={`wb-stream-item${entering ? " wb-stream-item--entering" : ""}`} data-stream-item-id={itemId}>{children}</div>;
+}
+
 function StaticMessageList({ messages, streamItems, notice, renderItem, decisionCount, jump, scrollToBottom, updateScrollState, refObject }: {
   messages: DisplayMessage[];
   streamItems: StreamItem[];
@@ -144,6 +153,8 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
   const [measurementVersion, setMeasurementVersion] = useState(0);
   const [viewport, setViewport] = useState({ top: 0, height: 760 });
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [enteringIds, setEnteringIds] = useState<ReadonlySet<string>>(() => new Set());
+  const enteringTimer = useRef<number | undefined>(undefined);
   const [jump, setJumpState] = useState({ away: false, unread: 0, leaving: false });
   const jumpRef = useRef(jump);
   const setJump = (update: typeof jump | ((current: typeof jump) => typeof jump)) => {
@@ -162,23 +173,28 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
     window.clearTimeout(fadeTimer.current);
     window.clearTimeout(highlightTimer.current);
     if (scrollFrame.current !== undefined) window.cancelAnimationFrame(scrollFrame.current);
+    window.clearTimeout(enteringTimer.current);
   }, []);
   const lastId = streamItemsLastId(items, messages);
   const fallbackStreamItems = useMemo(() => messageStreamItems(messages), [messages]);
   const streamItems = items ?? fallbackStreamItems;
   const decisionCount = streamItems.reduce((count, item) => count + (item.type === "decision" ? 1 : 0), 0);
-  const virtualized = streamItems.length > VIRTUALIZE_AFTER;
-  const geometry = useMemo(() => measureGeometry(streamItems, measurements.current), [streamItems, measurementVersion]);
-
   const renderItem = useCallback((item: StreamItem, index: number, allItems: readonly StreamItem[]) => {
     const previous = allItems[index - 1];
     const previousMessage = item.type === "message" && previous?.type === "message" ? previous.message : undefined;
     const message = item.type === "message" ? item.message : undefined;
-    return <StreamItemView key={item.id} item={item}
-      continued={Boolean(message && previousMessage && isContinuation(message, previousMessage))}
-      replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
-      decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />;
-  }, [byId, decisionActions, onAssistantStatusSelect, actions]);
+    return <StreamItemShell key={item.id} itemId={item.id} entering={enteringIds.has(item.id)}>
+      <StreamItemView item={item}
+        continued={Boolean(message && previousMessage && isContinuation(message, previousMessage))}
+        replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
+        decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />
+    </StreamItemShell>;
+  }, [byId, decisionActions, onAssistantStatusSelect, actions, enteringIds]);
+
+  const virtualized = streamItems.length > VIRTUALIZE_AFTER;
+  const geometry = useMemo(() => measureGeometry(streamItems, measurements.current), [streamItems, measurementVersion]);
+
+
 
   const measureItem = useCallback((itemId: string, height: number) => {
     const current = measurements.current.get(itemId) ?? ESTIMATED_ROW_HEIGHT;
@@ -254,6 +270,11 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
       setJump((current) => current.unread === 0 ? current : { ...current, unread: 0 });
     } else if (appended > 0) {
       setJump((current) => ({ away: true, unread: current.unread + appended, leaving: false }));
+    }
+    if (previousLastId && appended > 0) {
+      setEnteringIds((current) => new Set([...current, ...appendedIdsAfter(streamItems, previousLastId)]));
+      window.clearTimeout(enteringTimer.current);
+      enteringTimer.current = window.setTimeout(() => setEnteringIds(new Set()), 640);
     }
     seenLastId.current = lastId;
   }, [lastId, streamItems, updateViewport]);
