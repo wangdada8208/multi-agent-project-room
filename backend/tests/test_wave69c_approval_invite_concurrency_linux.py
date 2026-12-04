@@ -315,6 +315,30 @@ async def test_invite_exact_expiry_boundary_rejects_every_redemption_path(client
         )
         assert pending_count == 0
 
+        open_fixture = await _seed_invite(
+            db,
+            f"exact-open-accept-{round_index}",
+            expires_at=fixed,
+            requires_approval=False,
+        )
+        with _frozen_invite_clock(monkeypatch, fixed):
+            open_accept_response = await client.post(
+                f"/api/v1/invites/{open_fixture.invite.token}/accept",
+                headers=_headers(open_fixture.applicant),
+            )
+        assert open_accept_response.status_code == 410, open_accept_response.text
+        open_use_count = await db.scalar(
+            select(RoomInvite.use_count).where(RoomInvite.token == open_fixture.invite.token)
+        )
+        open_permission_count = await db.scalar(
+            select(func.count()).select_from(RoomPermission).where(
+                RoomPermission.room_id == open_fixture.room.id,
+                RoomPermission.user_id == open_fixture.applicant.id,
+            )
+        )
+        assert open_use_count == 0
+        assert open_permission_count == 0
+
         direct_fixture = await _seed_invite(
             db,
             f"exact-direct-{round_index}",
