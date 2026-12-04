@@ -155,8 +155,11 @@
   .app-rail__quick-jump { min-height: 44px; }
 }
 @media (max-width: 767px) {
-  .app-shell { flex-direction: column; }
-  .app-shell__main { padding-bottom: calc(72px + var(--safe-bottom)); }
+  .app-shell {
+    --mobile-nav-clearance: calc(101px + var(--safe-bottom));
+    flex-direction: column;
+  }
+  .app-shell__main { padding-bottom: var(--mobile-nav-clearance); }
   .app-shell--room { height: calc(100dvh - var(--kb, 0px)); }
   .app-shell--room .app-shell__main { padding-bottom: 0; }
   .app-rail { display: none; }
