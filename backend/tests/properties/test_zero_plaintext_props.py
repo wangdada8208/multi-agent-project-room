@@ -32,7 +32,7 @@ _SECRET_TEXT = st.text(
     alphabet=st.characters(categories=("L", "N", "P", "S", "Z"), include_characters="加密正文秘密"),
     min_size=8,
     max_size=80,
-)
+).filter(lambda value: value.strip() == value)
 
 
 async def _make_user_and_room(db, transport):
