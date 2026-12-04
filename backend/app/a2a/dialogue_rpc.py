@@ -1,0 +1,213 @@
+"""Manual dialogue and agent-discovery JSON-RPC methods."""
+from __future__ import annotations
+
+import uuid
+from datetime import timedelta
+
+from fastapi import HTTPException
+
+from app.a2a.dialogue_common import (
+    DIALOGUES,
+    DialogueError,
+    _normalize_participants,
+    _dialogue_peer,
+    _now,
+    _require_dialogue_room_role,
+    _save_room_message,
+    _schedule_dialogue_cleanup,
+    _serialize_dialogue,
+    _session,
+    _server_module,
+    rpc_method,
+)
+from app.models.user import User
+
+@rpc_method("dialogues/create")
+async def rpc_dialogues_create(params: dict, user: User) -> dict:
+    room_id = str(params.get("room_id", "")).strip()
+    if not room_id:
+        raise HTTPException(status_code=400, detail="room_id is required")
+
+    from app.models.room import Room
+    from app.models.room_permission import RoomPermission
+    async with _session() as db:
+        room = await db.get(Room, room_id)
+        if not room:
+            # Dialogue traffic is hub-mediated plaintext; these rooms are not XMTP.
+            room = Room(id=room_id, name=f"Room {room_id[:8]}", created_by=user.id, transport="hub")
+            db.add(room)
+            await db.flush()
+            perm = RoomPermission(room_id=room_id, user_id=user.id, role="owner")
+            db.add(perm)
+            await db.commit()
+        else:
+            await _require_dialogue_room_role(db, room_id, user.id)
+
+    initiator = str(params.get("initiator_agent", "")).strip() or "hub"
+    participants = [str(p) for p in params.get("participants", [])]
+    duration_seconds = int(params.get("duration_seconds") or 30)
+    max_turns = int(params.get("max_turns") or 8)
+    duration_seconds = max(5, min(duration_seconds, 300))
+    max_turns = max(1, min(max_turns, 40))
+    now = _now()
+    dialogue_id = str(params.get("dialogue_id") or uuid.uuid4())
+    if dialogue_id in DIALOGUES:
+        raise DialogueError("dialogue_id already exists")
+    dialogue = {
+        "dialogue_id": dialogue_id,
+        "room_id": room_id,
+        "created_by_user_id": user.id,
+        "initiator_agent": initiator,
+        "participants": _normalize_participants(participants, initiator),
+        "status": "active",
+        "current_turn": 0,
+        "max_turns": max_turns,
+        "created_at": now,
+        "expires_at": now + timedelta(seconds=duration_seconds),
+        "ended_at": None,
+        "reason": None,
+    }
+    if len(dialogue["participants"]) < 2:
+        raise HTTPException(status_code=400, detail="dialogue requires at least two participants")
+    DIALOGUES[dialogue_id] = dialogue
+    return _serialize_dialogue(dialogue)
+
+@rpc_method("dialogues/start")
+async def rpc_dialogues_start(params: dict, user: User) -> dict:
+    """Backward-compatible alias for dialogues/create."""
+    return await rpc_dialogues_create(params, user)
+
+@rpc_method("dialogues/send")
+async def rpc_dialogues_send(params: dict, user: User) -> dict:
+    dialogue_id = str(params.get("dialogue_id", "")).strip()
+    content = str(params.get("content", "")).strip()
+    sender_id = str(params.get("sender_id", "")).strip()
+    sender_name = str(params.get("sender_name", "")).strip()
+    if not dialogue_id or not content or not sender_id or not sender_name:
+        raise HTTPException(status_code=400, detail="dialogue_id, content, sender_id, and sender_name are required")
+
+    dialogue = DIALOGUES.get(dialogue_id)
+    if not dialogue:
+        raise HTTPException(status_code=404, detail="Dialogue not found")
+
+    async with _session() as db:
+        await _require_dialogue_room_role(db, dialogue["room_id"], user.id)
+
+    # Sender identity is bound to the authenticated caller. The composite id
+    # (agent_<slug>) derives only from the unique account username; display_name
+    # is a non-unique free-text label and must never grant an identity.
+    caller_name = user.username.casefold()
+    composite_id = f"agent_{caller_name.replace(' ', '_')}"
+    if sender_id != user.id and sender_id.casefold() != composite_id:
+        raise HTTPException(status_code=403, detail="Impersonation of another user is prohibited")
+    if sender_name.casefold() != caller_name:
+        raise HTTPException(status_code=403, detail="Impersonation of another user is prohibited")
+    if not dialogue or dialogue["status"] != "active":
+        raise DialogueError("Dialogue is not active")
+    if _now() >= dialogue["expires_at"]:
+        dialogue["status"] = "ended"
+        dialogue["ended_at"] = _now()
+        dialogue["reason"] = "expired"
+        raise DialogueError("Dialogue is not active")
+    if dialogue["current_turn"] >= dialogue["max_turns"]:
+        dialogue["status"] = "ended"
+        dialogue["ended_at"] = _now()
+        dialogue["reason"] = "max_turns_reached"
+        raise DialogueError("Dialogue is not active")
+    if sender_name.lower() not in {p.lower() for p in dialogue["participants"]}:
+        raise DialogueError("Sender is not a dialogue participant")
+
+    target_agent = _dialogue_peer(dialogue, sender_name, params.get("target_agent"))
+    if target_agent.lower() not in {p.lower() for p in dialogue["participants"]}:
+        raise DialogueError("target_agent is not a dialogue participant")
+
+    dialogue["current_turn"] += 1
+    if dialogue["current_turn"] >= dialogue["max_turns"]:
+        dialogue["status"] = "ending"
+
+    message_payload = await _save_room_message(
+        room_id=dialogue["room_id"],
+        sender_id=sender_id,
+        sender_name=sender_name,
+        content=content,
+        dialogue_id=dialogue_id,
+    )
+    if message_payload.get("persistence") == "refused_encrypted":
+        raise DialogueError("加密房间的对话消息不经过 Hub")
+    message_payload["dialogue_id"] = dialogue_id
+    message_payload["target_agent"] = target_agent
+
+    await _server_module().connection_manager.broadcast(
+        dialogue["room_id"],
+        {"type": "message", "message": message_payload},
+    )
+    await _server_module().connection_manager.broadcast(
+        dialogue["room_id"],
+        {
+            "type": "agent_dialogue_message",
+            "dialogue": _serialize_dialogue(dialogue),
+            "message": message_payload,
+        },
+    )
+    return {
+        "status": "sent",
+        "dialogue_id": dialogue_id,
+        "message_id": message_payload["id"],
+        "target_agent": target_agent,
+        "current_turn": dialogue["current_turn"],
+        "dialogue_status": dialogue["status"],
+    }
+
+@rpc_method("dialogues/end")
+async def rpc_dialogues_end(params: dict, user: User) -> dict:
+    dialogue_id = str(params.get("dialogue_id", "")).strip()
+    if not dialogue_id:
+        raise HTTPException(status_code=400, detail="dialogue_id is required")
+    dialogue = DIALOGUES.get(dialogue_id)
+    if not dialogue:
+        raise DialogueError("Dialogue not found")
+
+    async with _session() as db:
+        await _require_dialogue_room_role(db, dialogue["room_id"], user.id)
+    dialogue["status"] = "ended"
+    dialogue["ended_at"] = _now()
+    dialogue["reason"] = params.get("reason") or "ended"
+    await _server_module().connection_manager.broadcast(
+        dialogue["room_id"],
+        {"type": "agent_dialogue_ended", "dialogue": _serialize_dialogue(dialogue)},
+    )
+    # Cleanup: remove ended dialogue after 60 seconds to prevent memory leak
+    _schedule_dialogue_cleanup(dialogue_id)
+    return _serialize_dialogue(dialogue)
+
+@rpc_method("dialogues/status")
+async def rpc_dialogues_status(params: dict, user: User) -> dict:
+    """Get the current status of a dialogue loop."""
+    dialogue_id = str(params.get("dialogue_id", "")).strip()
+    if not dialogue_id:
+        raise HTTPException(status_code=400, detail="dialogue_id is required")
+    dialogue = DIALOGUES.get(dialogue_id)
+    if not dialogue:
+        raise HTTPException(status_code=404, detail="Dialogue not found")
+    async with _session() as db:
+        await _require_dialogue_room_role(
+            db, dialogue["room_id"], user.id, allow_viewer=True,
+        )
+    return _serialize_dialogue(dialogue)
+
+@rpc_method("agent/list")
+async def rpc_agent_list(params: dict) -> dict:
+    agents = await _server_module().AgentDiscovery.list_available(capability=params.get("capability"))
+    return {"agents": agents}
+
+@rpc_method("agent/register")
+async def rpc_agent_register(params: dict, user: User) -> dict:
+    from app.agent.service import authorize_agent_registration
+
+    name = params.get("name", "")
+    url = params.get("url", "")
+    if not name or not url:
+        raise HTTPException(status_code=400, detail="name and url are required")
+    async with _session() as db:
+        name = await authorize_agent_registration(db, user, name)
+    return await _server_module().AgentDiscovery.register(name, url, agent_user_id=user.id)
