@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { Glass } from "glisse";
 import "./ui/glisseCompat";
+import "./XmtpUnlock.css";
 import { generatePrivateKey } from "viem/accounts";
 import {
   encryptPrivateKey,
@@ -15,31 +16,42 @@ import {
   xmtpIdentityErrorMessage,
 } from "../lib/xmtpLocalIdentity";
 import {
-  beginXmtpUnlockTiming,
   clearFirstUnlockDraft,
   currentFirstUnlockDraft,
-  isXmtpUnlockHandoff,
-  markXmtpUnlockStage,
-  rememberFirstUnlockDraft,
   finishLegacyXmtpMigration,
   hasLegacyXmtpMigration,
   hasPendingLegacyXmtpKey,
+  isXmtpUnlockHandoff,
   legacyXmtpKeyForMigration,
+  rememberFirstUnlockDraft,
   setUnlockedXmtpKey,
   subscribeSessionInvalidation,
   type XmtpUnlockHandoff,
   type XmtpUnlockHandoffResult,
-  type XmtpUnlockProgressStage,
+  type XmtpUnlockHandoffStage,
 } from "../lib/xmtpUnlockSession";
-import { prewarmXmtpModuleForIntent, type XmtpPrewarmIntent } from "../lib/xmtpModulePrewarm";
+import {
+  beginXmtpUnlockTiming,
+  finishXmtpUnlockTiming,
+  formatXmtpUnlockDiagnosticText,
+  markXmtpUnlockStage,
+  prewarmXmtpModuleForIntent,
+  readXmtpNetworkSignal,
+  xmtpUnlockTimingSnapshot,
+  type XmtpPrewarmIntent,
+  type XmtpUnlockProgressStage,
+} from "../lib/xmtpModulePrewarm";
 import { openEncryptedDraft } from "../lib/encryptedDrafts";
 import { FirstUnlockProgress } from "./room/FirstUnlockProgress";
 import { Button } from "./ui/Button";
 
+type UnlockFailureStage = "opening" | XmtpUnlockHandoffStage;
+type UnlockFailureReason = "failure" | "timeout";
+
 type UnlockWorkState =
   | { kind: "idle" }
   | { kind: "working"; stage: XmtpUnlockProgressStage; offerRecovery: boolean }
-  | { kind: "failed"; stage: XmtpUnlockProgressStage; message: string };
+  | { kind: "failed"; stage: UnlockFailureStage; reason: UnlockFailureReason; message: string };
 
 type UnlockHandoffWait =
   | { kind: "settled"; result: XmtpUnlockHandoffResult }
@@ -51,9 +63,41 @@ const LOCAL_UNLOCK_TIMEOUT_MS = 3_000;
 const HANDOFF_RECOVERY_HINT_MS = 8_000;
 const HANDOFF_TIMEOUT_MS = 20_000;
 const LOCAL_UNLOCK_TIMEOUT_MESSAGE = "这台浏览器处理口令超时。已保存的加密内容还在。请重新尝试，或取消并返回锁屏。";
-const HANDOFF_TIMEOUT_MESSAGE = "这次连接没有及时完成。你的口令和已加密的草稿还在。可以重新尝试，或取消并返回锁屏。";
 const HANDOFF_FAILURE_MESSAGE = "这次连接没有完成。你的口令和已加密的草稿还在。可以重新尝试，或取消并返回锁屏。";
 const UNLOCK_CANCELLED_MESSAGE = "已取消。口令仍只留在这台设备；要进入房间，请再次解锁。";
+
+const STAGE_RECOVERY: Record<UnlockFailureStage, Record<UnlockFailureReason, { message: string; retryLabel: string }>> = {
+  opening: {
+    failure: {
+      message: "这台浏览器没有打开房间锁。已保存的加密内容还在。请重新尝试，或取消并返回锁屏。",
+      retryLabel: "重新尝试",
+    },
+    timeout: {
+      message: LOCAL_UNLOCK_TIMEOUT_MESSAGE,
+      retryLabel: "重新尝试",
+    },
+  },
+  connecting: {
+    failure: {
+      message: "这次连接没有完成。还没有连上私密房间；你的口令和已加密的草稿还在。检查网络后可以重新尝试连接，或取消并返回锁屏。",
+      retryLabel: "重新尝试连接",
+    },
+    timeout: {
+      message: "这次连接没有及时完成。还没有连上私密房间；你的口令和已加密的草稿还在。可以重新尝试连接，或取消并返回锁屏。",
+      retryLabel: "重新尝试连接",
+    },
+  },
+  syncing: {
+    failure: {
+      message: "这次连接没有完成。已经连上私密房间，但历史消息还没有同步完；你的口令和已加密的草稿还在。可以重新尝试同步，或取消并返回锁屏。",
+      retryLabel: "重新尝试同步",
+    },
+    timeout: {
+      message: "这次连接没有及时完成。已经连上私密房间，但历史消息还没有同步完；你的口令和已加密的草稿还在。可以重新尝试同步，或取消并返回锁屏。",
+      retryLabel: "重新尝试同步",
+    },
+  },
+};
 const UNLOCK_TOUCH_CSS = `
 .unlock-card.unlock-card--glass {
   box-sizing: border-box;
@@ -138,6 +182,16 @@ function waitForUnlockHandoff(handoff: XmtpUnlockHandoff, onSlow: () => void): P
       () => finish({ kind: "settled", result: { kind: "failed", message: HANDOFF_FAILURE_MESSAGE } }),
     );
   });
+}
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (!navigator.clipboard?.writeText) return false;
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function hasEncryptedDraftCiphertext(): boolean {
@@ -225,6 +279,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const [workState, setWorkState] = useState<UnlockWorkState>({ kind: "idle" });
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   const [draftPreserved] = useState(() => hasEncryptedDraftCiphertext());
   const [waitingDraft, setWaitingDraft] = useState(() => currentFirstUnlockDraft());
   const creating = !vaultExists;
@@ -305,6 +360,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
     let handoffStarted = false;
     setNotice("");
     setError("");
+    setCopyStatus("idle");
     beginXmtpUnlockTiming();
     setWorkState({ kind: "working", stage: "opening", offerRecovery: false });
     startPrewarm("submit");
@@ -328,7 +384,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         return;
       }
 
-      let handoffStage: XmtpUnlockProgressStage = "connecting";
+      let handoffStage: XmtpUnlockHandoffStage = "connecting";
       activeHandoff.current = handoff;
       const unsubscribe = handoff.subscribeStage((stage) => {
         handoffStage = stage;
@@ -346,7 +402,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
 
       if (wait.kind === "timeout") {
         handoff.cancel();
-        setWorkState({ kind: "failed", stage: handoffStage, message: HANDOFF_TIMEOUT_MESSAGE });
+        finishXmtpUnlockTiming(handoffStage, "timeout");
+        setWorkState({ kind: "failed", stage: handoffStage, reason: "timeout", message: STAGE_RECOVERY[handoffStage].timeout.message });
         return;
       }
       if (wait.result.kind === "ready") {
@@ -360,23 +417,28 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         return;
       }
       if (wait.result.kind === "cancelled") {
+        finishXmtpUnlockTiming(handoffStage, "cancelled");
         setWorkState({ kind: "idle" });
         setNotice(UNLOCK_CANCELLED_MESSAGE);
         return;
       }
-      setWorkState({ kind: "failed", stage: handoffStage, message: HANDOFF_FAILURE_MESSAGE });
+      finishXmtpUnlockTiming(handoffStage, "failed");
+      setWorkState({ kind: "failed", stage: handoffStage, reason: "failure", message: STAGE_RECOVERY[handoffStage].failure.message });
     } catch (err) {
       if (!isCurrent()) return;
       activeHandoff.current?.cancel();
       activeHandoff.current = null;
       if (err instanceof LocalUnlockTimeoutError) {
-        setWorkState({ kind: "failed", stage: "opening", message: LOCAL_UNLOCK_TIMEOUT_MESSAGE });
+        finishXmtpUnlockTiming("opening", "timeout");
+        setWorkState({ kind: "failed", stage: "opening", reason: "timeout", message: STAGE_RECOVERY.opening.timeout.message });
         return;
       }
       if (handoffStarted) {
-        setWorkState({ kind: "failed", stage: "connecting", message: HANDOFF_FAILURE_MESSAGE });
+        finishXmtpUnlockTiming("connecting", "failed");
+        setWorkState({ kind: "failed", stage: "connecting", reason: "failure", message: STAGE_RECOVERY.connecting.failure.message });
         return;
       }
+      finishXmtpUnlockTiming("opening", "failed");
       setError(xmtpIdentityErrorMessage(err));
       setWorkState({ kind: "idle" });
     }
@@ -404,12 +466,24 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   }
 
   function cancelUnlock() {
+    if (workState.kind === "working") finishXmtpUnlockTiming(workState.stage, "cancelled");
     attemptSequence.current += 1;
     activeHandoff.current?.cancel();
     activeHandoff.current = null;
     setError("");
+    setCopyStatus("idle");
     setWorkState({ kind: "idle" });
     setNotice(UNLOCK_CANCELLED_MESSAGE);
+  }
+
+  async function copyDiagnostics() {
+    const snapshot = xmtpUnlockTimingSnapshot();
+    if (!snapshot) {
+      setCopyStatus("failed");
+      return;
+    }
+    const copied = await copyTextToClipboard(formatXmtpUnlockDiagnosticText(snapshot, readXmtpNetworkSignal()));
+    setCopyStatus(copied ? "copied" : "failed");
   }
 
   function cancelReset() {
@@ -434,6 +508,11 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const activeStage = workState.kind === "working" ? workState.stage : null;
   const visibleError = error || failureMessage;
   const showFirstDraft = pending || waitingDraft.length > 0;
+  const recoveryCopy = workState.kind === "failed"
+    ? STAGE_RECOVERY[workState.stage][workState.reason]
+    : workState.kind === "working" && workState.stage !== "ready"
+      ? STAGE_RECOVERY[workState.stage].timeout
+      : null;
 
   return (
     <Glass variant="regular" className="unlock-card unlock-card--glass">
@@ -446,11 +525,13 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         )}
         <span>{creating ? "给你的私密房间上把锁" : "输入口令，打开房间锁"}</span>
       </h3>
-      <div id="unlock-passphrase-help" className="unlock-desc">
-        <p>消息都在你自己的设备上加密。</p>
-        <p>忘记口令无法找回，请记在安全的地方。</p>
-        {migrating && <p>请先保存口令，再刷新或退出，以保留原来的房间身份。</p>}
-      </div>
+      {!pending && (
+        <div id="unlock-passphrase-help" className="unlock-desc">
+          <p>消息都在你自己的设备上加密。</p>
+          <p>忘记口令无法找回，请记在安全的地方。</p>
+          {migrating && <p>请先保存口令，再刷新或退出，以保留原来的房间身份。</p>}
+        </div>
+      )}
       {!creating && draftPreserved && <p className="unlock-draft-cue">草稿已安全保留</p>}
       <form onSubmit={(event) => void handleSubmit(event)}>
         <div className="unlock-field">
@@ -467,7 +548,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
               }}
               placeholder={creating ? "至少 10 个字符" : "输入加密口令"}
               aria-label={creating ? "设置口令" : "加密口令"}
-              aria-describedby="unlock-passphrase-help"
+              aria-describedby={pending ? undefined : "unlock-passphrase-help"}
               autoComplete={creating ? "new-password" : "current-password"}
               minLength={creating ? 10 : undefined}
               required
@@ -505,7 +586,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
           </div>
         )}
 
-        <p className="unlock-help">刷新页面后需要重新输入口令。</p>
+        {!pending && <p className="unlock-help">刷新页面后需要重新输入口令。</p>}
 
         {workState.kind === "working" && activeStage && (
           <FirstUnlockProgress stage={activeStage} slow={workState.offerRecovery} />
@@ -517,7 +598,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
             <textarea
               id="xmtp-first-draft"
               className="input"
-              rows={3}
+              rows={2}
               value={waitingDraft}
               onChange={(event) => updateWaitingDraft(event.target.value)}
               placeholder="房间准备好后会自动放进输入框"
@@ -538,9 +619,18 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
           </p>
         )}
         {showRecoveryActions && (
-          <div className="ui-confirm__actions">
-            <Button variant="secondary" size="sm" onClick={retryUnlock}>重新尝试</Button>
-            <Button variant="ghost" size="sm" onClick={cancelUnlock}>取消并返回锁屏</Button>
+          <div className="unlock-recovery">
+            <div className="ui-confirm__actions">
+              <Button variant="secondary" size="sm" onClick={retryUnlock}>{recoveryCopy?.retryLabel ?? "重新尝试"}</Button>
+              <Button variant="ghost" size="sm" onClick={cancelUnlock}>取消并返回锁屏</Button>
+              <Button variant="ghost" size="sm" onClick={() => void copyDiagnostics()}>复制脱敏诊断信息</Button>
+            </div>
+            {copyStatus === "copied" && (
+              <p className="unlock-copy-status" role="status">已复制。只含阶段、时长和粗略网络状态。</p>
+            )}
+            {copyStatus === "failed" && (
+              <p className="unlock-copy-status" role="status">浏览器暂时不允许复制；摘要没有离开这台设备。</p>
+            )}
           </div>
         )}
 

@@ -192,6 +192,13 @@ describe("AppShell approvals navigation", () => {
     return host.querySelector('[data-testid="location"]')?.textContent ?? "";
   }
 
+  function buttonByText(scope: ParentNode, text: string): HTMLButtonElement {
+    const button = [...scope.querySelectorAll<HTMLButtonElement>("button")]
+      .find((candidate) => candidate.textContent?.includes(text));
+    if (!button) throw new Error(`missing button ${text}`);
+    return button;
+  }
+
   it.each([
     ["MacIntel", "⌘K", "Meta+K"],
     ["Win32", "Ctrl K", "Control+K"],
@@ -332,6 +339,80 @@ describe("AppShell approvals navigation", () => {
     expect(light?.getAttribute("aria-checked")).toBe("true");
     expect(light?.querySelector(".app-account__theme-check")).not.toBeNull();
     expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("opens a plain-language confirmation for signing out other browsers without sending anything", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await renderShell();
+
+    const menuLabels = [...host.querySelectorAll<HTMLButtonElement>(".app-account__menu button")]
+      .map((button) => button.textContent ?? "");
+    expect(menuLabels.findIndex((label) => label.includes("退出其他浏览器"))).toBeGreaterThanOrEqual(0);
+    expect(menuLabels.findIndex((label) => label.includes("退出其他浏览器"))).toBeLessThan(
+      menuLabels.findIndex((label) => label.includes("退出登录")),
+    );
+
+    await act(async () => buttonByText(host, "退出其他浏览器").click());
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    const dialog = host.querySelector("dialog.signout-other-browsers[open]");
+    expect(dialog).not.toBeNull();
+    expect(dialog?.textContent).toContain("退出其他浏览器？");
+    expect(dialog?.textContent).toContain("让其他电脑或手机上的登录立刻失效，当前浏览器保持登录。");
+    expect(dialog?.textContent).not.toMatch(/session|token|jwt|redis|http|ws|a2a|api/iu);
+    await vi.waitFor(() => {
+      const cancel = buttonByText(dialog!, "先不退");
+      expect(document.activeElement).toBe(cancel);
+    });
+
+    await act(async () => buttonByText(dialog!, "先不退").click());
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("signs out other browsers, keeps this browser signed in, and reports the result plainly", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    await renderShell();
+
+    await act(async () => buttonByText(host, "退出其他浏览器").click());
+    const dialog = host.querySelector("dialog.signout-other-browsers[open]");
+    expect(dialog).not.toBeNull();
+    await act(async () => buttonByText(dialog!, "确认退出其他浏览器").click());
+
+    await vi.waitFor(() => expect(dialog?.textContent).toContain("其他浏览器已退出"));
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/auth/revoke-other-sessions", expect.objectContaining({
+      method: "POST",
+      headers: { Authorization: "Bearer test-token" },
+    }));
+    expect(useAuthStore.getState().token).toBe("test-token");
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(dialog?.textContent).toContain("当前浏览器仍保持登录");
+    expect(dialog?.textContent).not.toMatch(/session|token|jwt|redis|http|ws|a2a|api/iu);
+    await vi.waitFor(() => expect(document.activeElement).toBe(buttonByText(dialog!, "好，知道了")));
+  });
+
+  it("offers a plain retry when signing out other browsers cannot be confirmed", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: false })
+      .mockResolvedValueOnce({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    await renderShell();
+
+    await act(async () => buttonByText(host, "退出其他浏览器").click());
+    const dialog = host.querySelector("dialog.signout-other-browsers[open]");
+    expect(dialog).not.toBeNull();
+    await act(async () => buttonByText(dialog!, "确认退出其他浏览器").click());
+
+    await vi.waitFor(() => expect(dialog?.textContent).toContain("没有退出成功"));
+    expect(dialog?.textContent).toContain("请检查网络后重试");
+    expect(dialog?.textContent).toContain("当前浏览器仍保持登录");
+    expect(useAuthStore.getState().token).toBe("test-token");
+
+    await act(async () => buttonByText(dialog!, "重试").click());
+    await vi.waitFor(() => expect(dialog?.textContent).toContain("其他浏览器已退出"));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
   });
 
   it("navigates with G sequences without fetching rooms again", async () => {

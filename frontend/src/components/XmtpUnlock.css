@@ -1,0 +1,88 @@
+.first-unlock-progress {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.first-unlock-progress .unlock-progress,
+.first-unlock-progress .unlock-help,
+.unlock-progress-count,
+.unlock-copy-status {
+  margin: 0;
+}
+
+.unlock-progress-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.unlock-progress-meter {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--bg-muted);
+}
+
+.unlock-progress-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--jade);
+  transition: inline-size var(--dur-3) var(--ease-standard);
+}
+
+.unlock-progress-meter--step-1 > span { inline-size: 25%; }
+.unlock-progress-meter--step-2 > span { inline-size: 50%; }
+.unlock-progress-meter--step-3 > span { inline-size: 75%; }
+.unlock-progress-meter--step-4 > span { inline-size: 100%; }
+
+.first-unlock-progress .unlock-progress {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 10px;
+  padding: 7px 9px;
+}
+
+.unlock-card {
+  margin-block-start: var(--s-12);
+}
+
+.unlock-card form {
+  gap: var(--s-2);
+  margin-block-start: var(--s-3);
+}
+
+.unlock-progress-count,
+.unlock-copy-status {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.unlock-progress-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unlock-first-draft textarea {
+  min-height: 52px;
+}
+
+.unlock-recovery {
+  display: grid;
+  gap: var(--s-2);
+  padding-block-start: var(--s-2);
+  border-block-start: 1px solid var(--border-1);
+}
+
+.unlock-recovery .ui-confirm__actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unlock-progress-meter > span {
+    transition: none;
+  }
+}
