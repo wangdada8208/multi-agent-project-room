@@ -36,6 +36,7 @@ import model16_atomic_inbox_retention as m16  # noqa: E402
 import model17_ws_revocation as m17  # noqa: E402
 import model18_message_order as m18  # noqa: E402
 import model19_cancel_execution as m19  # noqa: E402
+import model20_home_cursor as m20  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -77,6 +78,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m17.run_checks(mutate=mutate))
     checks.extend(m18.run_checks(mutate=mutate))
     checks.extend(m19.run_checks(mutate=mutate))
+    checks.extend(m20.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
