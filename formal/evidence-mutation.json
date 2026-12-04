@@ -1520,6 +1520,76 @@
       "path": "backend/app/a2a/http_protocol.py",
       "meaning": "SSE artifact payload assembly is empty unless the task status is completed",
       "found": true
+    },
+    {
+      "id": "m20.permission.one-row-per-user-room",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/models/room_permission.py",
+      "meaning": "the database prevents duplicate permission rows from making the room cursor order non-total for one user",
+      "found": true
+    },
+    {
+      "id": "m20.cursor.payload-pair",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "the room cursor carries exactly the created_at and room_id composite key",
+      "found": true
+    },
+    {
+      "id": "m20.cursor.strict-composite-successor",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "cursor filtering uses the strict composite successor predicate with the id tie-breaker",
+      "found": true
+    },
+    {
+      "id": "m20.home.window-total-order",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary assigns page ranks in the same created_at-desc/id-asc total order",
+      "found": true
+    },
+    {
+      "id": "m20.home.outer-order-lookahead",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary reads the same total order with one lookahead row",
+      "found": true
+    },
+    {
+      "id": "m20.home.window-page-limit",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "only the first ROOM_PAGE_SIZE total-order rows enter the returned page",
+      "found": true
+    },
+    {
+      "id": "m20.home.visible-cursor-candidates",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary pages only active rooms visible through the requester's current permission row",
+      "found": true
+    },
+    {
+      "id": "m20.home.response-order-lookahead-trim",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "the response sorts by the SQL total-order rank, uses the extra row only for has_more, then trims to the page",
+      "found": true
+    },
+    {
+      "id": "m20.home.response-preserves-page-order",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "the emitted room payload preserves the sorted and trimmed page order",
+      "found": true
+    },
+    {
+      "id": "m20.home.cursor-from-last-returned-row",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "the next cursor is derived only from the last returned row and only when lookahead proves another row",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2969,6 +3039,48 @@
         "worker sends the complete result frame before observing any cancel",
         "owner cancel commits the task CAS and delivery cancellation in one transaction",
         "mutation: hub writes completed even though cancellation committed first"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "home-cursor-no-duplicates/inclusive-cursor",
+      "invariant": "mutation using an inclusive cursor comparison duplicates the page boundary room",
+      "status": "counterexample",
+      "states_explored": 93,
+      "transitions_explored": 178,
+      "max_depth": 3,
+      "shortest_counterexample": "1. home-summary reads page room-a,room-b; has_more=True  →  rooms=room-a:t10:visible:stable,room-b:t9:visible:stable,room-c:t9:visible:stable,room-d:t8:visible:stable,room-e:t8:visible:stable, writes=none, cursor=9/room-b, emitted=room-a,room-b, pages=1, started=True, done=False\n2. home-summary reads page room-b,room-c; has_more=True  →  rooms=room-a:t10:visible:stable,room-b:t9:visible:stable,room-c:t9:visible:stable,room-d:t8:visible:stable,room-e:t8:visible:stable, writes=none, cursor=9/room-c, emitted=room-a,room-b,room-b,room-c, pages=2, started=True, done=False\nviolation-state: rooms=room-a:t10:visible:stable,room-b:t9:visible:stable,room-c:t9:visible:stable,room-d:t8:visible:stable,room-e:t8:visible:stable, writes=none, cursor=9/room-c, emitted=room-a,room-b,room-b,room-c, pages=2, started=True, done=False",
+      "counterexample_actions": [
+        "home-summary reads page room-a,room-b; has_more=True",
+        "home-summary reads page room-b,room-c; has_more=True"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "home-cursor-stable-coverage/timestamp-only-cursor",
+      "invariant": "mutation comparing only created_at skips tied rooms after the cursor",
+      "status": "counterexample",
+      "states_explored": 93,
+      "transitions_explored": 178,
+      "max_depth": 3,
+      "shortest_counterexample": "1. home-summary reads page room-a,room-b; has_more=True  →  rooms=room-a:t10:visible:stable,room-b:t9:visible:stable,room-c:t9:visible:stable,room-d:t8:visible:stable,room-e:t8:visible:stable, writes=none, cursor=9/room-b, emitted=room-a,room-b, pages=1, started=True, done=False\n2. home-summary reads page room-d,room-e; has_more=False  →  rooms=room-a:t10:visible:stable,room-b:t9:visible:stable,room-c:t9:visible:stable,room-d:t8:visible:stable,room-e:t8:visible:stable, writes=none, cursor=9/room-b, emitted=room-a,room-b,room-d,room-e, pages=2, started=True, done=True\nviolation-state: rooms=room-a:t10:visible:stable,room-b:t9:visible:stable,room-c:t9:visible:stable,room-d:t8:visible:stable,room-e:t8:visible:stable, writes=none, cursor=9/room-b, emitted=room-a,room-b,room-d,room-e, pages=2, started=True, done=True",
+      "counterexample_actions": [
+        "home-summary reads page room-a,room-b; has_more=True",
+        "home-summary reads page room-d,room-e; has_more=False"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "home-cursor-stable-coverage/no-tie-breaker",
+      "invariant": "mutation omitting the id tie-breaker can order ties inconsistently with the cursor and lose a stable room",
+      "status": "counterexample",
+      "states_explored": 159,
+      "transitions_explored": 434,
+      "max_depth": 3,
+      "shortest_counterexample": "1. home-summary reads page room-a,room-c using one database-chosen tie order room-a/room-c/room-b/room-d/room-e; has_more=True  →  rooms=room-a:t10:visible:stable,room-b:t9:visible:stable,room-c:t9:visible:stable,room-d:t8:visible:stable,room-e:t8:visible:stable, writes=none, cursor=9/room-c, emitted=room-a,room-c, pages=1, started=True, done=False\n2. home-summary reads page room-d,room-e using one database-chosen tie order room-a/room-b/room-c/room-d/room-e; has_more=False  →  rooms=room-a:t10:visible:stable,room-b:t9:visible:stable,room-c:t9:visible:stable,room-d:t8:visible:stable,room-e:t8:visible:stable, writes=none, cursor=9/room-c, emitted=room-a,room-c,room-d,room-e, pages=2, started=True, done=True\nviolation-state: rooms=room-a:t10:visible:stable,room-b:t9:visible:stable,room-c:t9:visible:stable,room-d:t8:visible:stable,room-e:t8:visible:stable, writes=none, cursor=9/room-c, emitted=room-a,room-c,room-d,room-e, pages=2, started=True, done=True",
+      "counterexample_actions": [
+        "home-summary reads page room-a,room-c using one database-chosen tie order room-a/room-c/room-b/room-d/room-e; has_more=True",
+        "home-summary reads page room-d,room-e using one database-chosen tie order room-a/room-b/room-c/room-d/room-e; has_more=False"
       ],
       "expected": "counterexample"
     }

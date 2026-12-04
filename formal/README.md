@@ -46,6 +46,7 @@ At the baseline machine, Java existed but TLC/`tla2tools.jar` and the `z3` Pytho
 | realtime WebSocket revocation fanout | `model17_ws_revocation.py` | one target socket in one Hub room, independent permission/session revocation, one pre/post direct frame, one pre/post synchronized frame, and repeated bounded scan rounds |
 | room message commit and pagination order | `model18_message_order.py` | three concurrent writers, commit/rollback, one exclusive-cursor paginating reader, page size one, irreversible retention expiry, high-water cursor validation, and at most five reads |
 | cancel propagation / execution termination / result publication | `model19_cancel_execution.py` | one task, one delivery, one worker, one protected process, one delayed cancel frame, one result frame, optional partial output, cleanup success/failure, and atomic success publication |
+| home-room cursor pagination under concurrent writes | `model20_home_cursor.py` | five initial visible rooms with ties across a page boundary, page size two, two committed creates, one archive, one permission revoke, one rename, one approval decision, and at most five reads |
 
 These are proofs or counterexamples for the stated finite models, not whole-system correctness proofs.  The models are deliberately small because the races and boundary violations are already visible at those sizes.
 
@@ -81,12 +82,20 @@ Model 19 was checked against the Wave 65B worktree implementation.
 - **Partial output and presentation.** Partial output is a local unfinished-output label. Only a normally exited complete result may enter the success publication transaction; SSE artifact payload assembly is empty unless the task status is completed. Cancellation after partial output therefore has no path to a success presentation. Lease expiry, redelivery attempts, process escape, and external side effects are outside this finite model and remain covered by their focused runtime tests.
 - **Trajectories and mutations.** The transition system includes `cancel-before-start`, `cancel-during-run`, `cancel-after-partial-output`, and a delayed `late-completion` result frame. Mutation witnesses reach all four trajectories when completion is allowed to overwrite cancellation, and separately prove the harness catches acknowledgement before cleanup and partial output sent as success.
 
+## Model 20 source scope
+
+Model 20 was checked against the Wave 65C worktree implementation.
+
+- **Composite cursor order.** `room_page_after` carries `(created_at, room_id)` and admits exactly the strict composite successor `created_at < cursor_created OR (created_at = cursor_created AND room_id > cursor_room_id)`. `home-summary` ranks and orders candidates by `created_at DESC, room.id ASC`, reads one lookahead row, and derives the next cursor only from the last returned row when lookahead proves another row. The `uq_room_user` constraint prevents duplicate permission rows for one user and room. Together those facts make the visible room order total and the cursor monotone even when timestamps tie.
+- **Concurrent-write boundary.** Each page query observes one committed snapshot. Creates, archive/deactivation, permission revocation, renames, and approval decisions are modeled as atomic committed writes that may interleave before or between reads. Visibility means an active room plus a current owner/member/viewer permission row. A room created after the first read is not owed to that pagination session; a room created before it is treated as pre-pagination state. Rooms hidden mid-session are not owed, matching the stated “still visible throughout” coverage condition.
+- **Finite completeness and mutations.** Five initial rooms are enough to place a timestamp tie across a two-row page boundary; two creates cover a newer row before the cursor and a tied row after it. The exhaustive proof covers duplicate-free emission, strict composite ordering, and zero loss of stable pre-existing visible rooms in completed sessions. Mutation witnesses prove the harness catches an inclusive cursor duplicate, a timestamp-only cursor that skips tied rooms, and removal of the id tie-breaker under database-chosen tie order. Database snapshot isolation internals, cursor token forgery beyond the decoder's validation, and clients that abandon a session are outside this finite model.
+
 ## Current suite result
 
-- 82 checks total.
-- 82 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
-- 217/217 source anchors present.
-- Mutation mode produces 90 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses; Wave 61B adds atomic-upload recovery and encrypted-inbox retention witnesses; Wave 62C adds realtime revocation-fanout and message-order witnesses; Wave 65B adds cancel-overwrite, all four cancel-trajectory, premature-cancel-ack, and partial-as-success witnesses.
+- 85 checks total.
+- 85 invariants proved in the finite real-code-shaped models (100% PROVED, zero real counterexamples).
+- 227/227 source anchors present.
+- Mutation mode produces 93 intended counterexample witnesses. Fourteen cover discovery, header admission, activity projection, and seat access; Wave 56A adds pinned revocation-confirmation and revoking-generation send-gate witnesses; Wave 61B adds atomic-upload recovery and encrypted-inbox retention witnesses; Wave 62C adds realtime revocation-fanout and message-order witnesses; Wave 65B adds cancel-overwrite, all four cancel-trajectory, premature-cancel-ack, and partial-as-success witnesses; Wave 65C adds inclusive-cursor duplication, timestamp-only tied-room loss, and missing tie-breaker loss witnesses.
 
 See `evidence-real.json` for exact states/transitions and shortest traces, and `evidence-mutation.json` for non-vacuity witnesses.
 
