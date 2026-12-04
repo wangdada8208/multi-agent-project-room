@@ -1,11 +1,12 @@
-import type { XmtpUnlockProgressStage } from "../../lib/xmtpUnlockSession";
+import { XMTP_UNLOCK_STEPS, type XmtpUnlockProgressStage } from "../../lib/xmtpModulePrewarm";
 
-const STEPS: Array<{ id: XmtpUnlockProgressStage; label: string }> = [
-  { id: "opening", label: "打开本地锁" },
-  { id: "connecting", label: "连接私密房间" },
-  { id: "syncing", label: "同步历史消息" },
-  { id: "ready", label: "准备就绪，可以发消息" },
-];
+const STEPS = XMTP_UNLOCK_STEPS;
+const SLOW_GUIDANCE: Record<XmtpUnlockProgressStage, string> = {
+  opening: "这台设备还在打开房间锁。可以重试或取消返回。",
+  connecting: "正在连接私密房间。网络有点慢；可以重试或取消返回。",
+  syncing: "正在同步历史消息。网络有点慢；已经保存在这台设备的内容不会丢。可以重试或取消返回。",
+  ready: "正在做最后准备。可以重试或取消返回。",
+};
 
 export function firstUnlockStepIndex(stage: XmtpUnlockProgressStage): number {
   return STEPS.findIndex((step) => step.id === stage);
@@ -16,8 +17,24 @@ export function FirstUnlockProgress({ stage, slow }: {
   slow?: boolean;
 }) {
   const activeIndex = firstUnlockStepIndex(stage);
+  const stepNumber = activeIndex + 1;
+  const currentLabel = STEPS.find((step) => step.id === stage)?.label ?? "";
   return (
     <div className="first-unlock-progress">
+      <div className="unlock-progress-heading">
+        <div
+          className={`unlock-progress-meter unlock-progress-meter--step-${stepNumber}`}
+          role="progressbar"
+          aria-label="进入私密房间进度"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={stepNumber}
+          aria-valuetext={`正在进行第 ${stepNumber} 步，共 ${STEPS.length} 步：${currentLabel}`}
+        >
+          <span />
+        </div>
+        <p className="unlock-progress-count">第 {stepNumber} 步，共 {STEPS.length} 步</p>
+      </div>
       <ol className="unlock-progress" aria-live="polite" aria-label="进入私密房间进度">
         {STEPS.map((step, index) => {
           const current = index === activeIndex;
@@ -33,7 +50,7 @@ export function FirstUnlockProgress({ stage, slow }: {
           );
         })}
       </ol>
-      {slow && <p className="unlock-help">网络有点慢。还在继续努力；如果一直没有完成，可以重试或取消返回。</p>}
+      {slow && <p className="unlock-help">{SLOW_GUIDANCE[stage]}</p>}
     </div>
   );
 }
