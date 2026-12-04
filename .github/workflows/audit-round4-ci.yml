@@ -284,6 +284,12 @@ jobs:
       - name: Check frontend design tokens
         run: python3 scripts/check_frontend_tokens.py
 
+      - name: Check agent instruction invariants
+        run: python3 scripts/check_agent_invariants.py
+
+      - name: Test agent invariant negative proofs
+        run: python3 -m unittest discover -s tests -p "test_agent_invariants_lint.py" -v
+
       - name: No committed secrets in the tracked tree
         run: |
           set -e
