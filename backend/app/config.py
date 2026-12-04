@@ -3,6 +3,8 @@ from typing import Any
 from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings
 
+AGENT_TOKEN_TTL_ABSOLUTE_MAX_MINUTES = 60 * 24 * 7
+
 INSECURE_SECRET_BLACKLIST = {
     "dev-change-me",
     "change-me-before-production",
@@ -37,6 +39,7 @@ class Settings(BaseSettings):
     agent_enrollment_secret: SecretStr = SecretStr("")
     auth_token_ttl_minutes: int = 60 * 24
     agent_token_ttl_minutes: int | None = None
+    agent_token_ttl_max_minutes: int = AGENT_TOKEN_TTL_ABSOLUTE_MAX_MINUTES
     auth_ws_ticket_ttl_seconds: int = 45
     auth_ws_allow_legacy_bearer: bool = False
     environment: str = "development"
@@ -89,6 +92,37 @@ class Settings(BaseSettings):
         if not 1 <= value <= 60:
             raise ValueError("MAPR_AUTH_WS_TICKET_TTL_SECONDS must be between 1 and 60 seconds")
         return value
+
+    @field_validator("agent_token_ttl_minutes")
+    @classmethod
+    def validate_agent_token_ttl(cls, value: int | None) -> int | None:
+        if value is None:
+            return None
+        if not 1 <= value <= AGENT_TOKEN_TTL_ABSOLUTE_MAX_MINUTES:
+            raise ValueError(
+                "MAPR_AGENT_TOKEN_TTL_MINUTES must be between 1 minute and 7 days"
+            )
+        return value
+
+    @field_validator("agent_token_ttl_max_minutes")
+    @classmethod
+    def validate_agent_token_ttl_max(cls, value: int) -> int:
+        if not 1 <= value <= AGENT_TOKEN_TTL_ABSOLUTE_MAX_MINUTES:
+            raise ValueError(
+                "MAPR_AGENT_TOKEN_TTL_MAX_MINUTES must be between 1 minute and 7 days"
+            )
+        return value
+
+    @model_validator(mode="after")
+    def validate_agent_token_ttl_relation(self) -> "Settings":
+        if (
+            self.agent_token_ttl_minutes is not None
+            and self.agent_token_ttl_minutes > self.agent_token_ttl_max_minutes
+        ):
+            raise ValueError(
+                "MAPR_AGENT_TOKEN_TTL_MINUTES cannot exceed MAPR_AGENT_TOKEN_TTL_MAX_MINUTES"
+            )
+        return self
 
     @field_validator("file_orphan_grace_seconds")
     @classmethod

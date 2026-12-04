@@ -35,6 +35,7 @@ from app.core.security import (
     get_current_user,
     hash_password,
     issue_ws_ticket,
+    revoke_other_sessions,
     revoke_session,
     verify_password,
 )
@@ -524,6 +525,21 @@ async def logout(
     return {"revoked": True}
 
 
+@router.post("/revoke-other-sessions")
+async def revoke_other_browser_sessions(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Revoke every human session except the one carrying this request."""
+    payload = _bearer_payload(credentials)
+    sid = payload.get("sid")
+    if current_user.user_type != "human" or payload.get("typ") != "human" or not sid:
+        raise HTTPException(status_code=400, detail="Session revocation is only available for human sessions")
+    if not revoke_other_sessions(current_user.id, str(sid)):
+        raise HTTPException(status_code=503, detail="Session revocation store unavailable")
+    return {"revoked": True}
+
+
 @router.post("/ws-ticket")
 async def create_ws_ticket(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
@@ -534,7 +550,13 @@ async def create_ws_ticket(
     sid = payload.get("sid")
     if current_user.user_type != "human" or payload.get("typ") != "human" or not sid:
         raise HTTPException(status_code=403, detail="WebSocket tickets are only available for human sessions")
-    ticket = issue_ws_ticket(current_user.id, current_user.user_type, str(sid))
+    ticket = issue_ws_ticket(
+        current_user.id,
+        current_user.user_type,
+        str(sid),
+        session_issued_at=payload.get("iat"),
+        session_expires_at=payload.get("exp"),
+    )
     if ticket is None:
         raise HTTPException(status_code=503, detail="WebSocket ticket store unavailable")
     return {

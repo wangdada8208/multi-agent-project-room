@@ -38,7 +38,7 @@ from a2a.utils.errors import JSON_RPC_ERROR_CODE_MAP
 from a2a.server.jsonrpc_models import JSONRPCError
 from a2a.server.request_handlers.response_helpers import build_error_response
 from a2a.utils.error_handlers import build_rest_error_payload
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, validate_session_claims
 from app.models.user import User
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
@@ -149,6 +149,7 @@ def decode_http_token(token):
             raise ValueError
         if claims.get('typ') not in ('human', 'agent'):
             raise ValueError
+        validate_session_claims(claims)
         return claims
     except Exception:
         raise HTTPException(401, 'Invalid token') from None

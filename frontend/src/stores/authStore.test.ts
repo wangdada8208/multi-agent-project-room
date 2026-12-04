@@ -48,4 +48,32 @@ describe("authStore logout", () => {
     expect(useAuthStore.getState().logoutNotice).toBeNull();
     expect(useAuthStore.getState().token).toBeNull();
   });
+
+  it("revokes other browser sessions without clearing the current session", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    useAuthStore.getState().setSession(user, "current-session");
+
+    await expect(useAuthStore.getState().revokeOtherSessions()).resolves.toBe(true);
+
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/auth/revoke-other-sessions", expect.objectContaining({
+      method: "POST",
+      headers: { Authorization: "Bearer current-session" },
+    }));
+    expect(useAuthStore.getState().token).toBe("current-session");
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+  });
+
+  it.each(["offline", "server error"])("keeps the current session when revoking others is unconfirmed after %s", async (failure) => {
+    const fetchMock = failure === "offline"
+      ? vi.fn().mockRejectedValue(new Error("offline"))
+      : vi.fn().mockResolvedValue({ ok: false });
+    vi.stubGlobal("fetch", fetchMock);
+    useAuthStore.getState().setSession(user, "current-session");
+
+    await expect(useAuthStore.getState().revokeOtherSessions()).resolves.toBe(false);
+
+    expect(useAuthStore.getState().token).toBe("current-session");
+    expect(useAuthStore.getState().logoutNotice).toBeNull();
+  });
 });

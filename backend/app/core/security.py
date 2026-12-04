@@ -4,6 +4,7 @@ import base64
 import hashlib
 import hmac
 import json
+import math
 import os
 import secrets
 import threading
@@ -25,13 +26,51 @@ bearer_scheme = HTTPBearer(auto_error=False)
 _REDIS_TIMEOUT_SECONDS = 0.25
 _REDIS_RETRY_SECONDS = 2.0
 _REVOKED_PREFIX = "mapr:auth:revoked-sid:"
+_REVOKED_BEFORE_PREFIX = "mapr:auth:revoked-before:"
+_SESSION_INDEX_PREFIX = "mapr:auth:session-index:"
 _WS_TICKET_PREFIX = "mapr:auth:ws-ticket:"
+_LEGACY_TOKEN_ENVIRONMENTS = {"development", "dev", "test", "testing", "local"}
+
+_REVOKE_OTHER_SESSIONS_LUA = """
+local cutoff = tonumber(ARGV[1])
+local keep_sid = ARGV[2]
+local revoked_prefix = ARGV[3]
+local existing_raw = redis.call('GET', KEYS[1])
+if existing_raw then
+  local ok, existing = pcall(cjson.decode, existing_raw)
+  if ok and type(existing) == 'table' then
+    local existing_cutoff = tonumber(existing['cutoff'])
+    if existing_cutoff and existing_cutoff >= cutoff then
+      cutoff = existing_cutoff + 0.000001
+    end
+  end
+end
+redis.call('SET', KEYS[1], cjson.encode({cutoff = cutoff, keep_sid = keep_sid}))
+local index = redis.call('HGETALL', KEYS[2])
+local revoked = 0
+for i = 1, #index, 2 do
+  local sid = index[i]
+  local ok, meta = pcall(cjson.decode, index[i + 1])
+  if not ok or type(meta) ~= 'table' then
+    meta = {}
+  end
+  local iat = tonumber(meta['iat']) or 0
+  local exp = tonumber(meta['exp']) or cutoff
+  if sid ~= keep_sid and iat <= cutoff and exp > cutoff then
+    redis.call('SET', revoked_prefix .. sid, '1', 'EX', math.max(1, math.floor(exp - cutoff)))
+    revoked = revoked + 1
+  end
+end
+return {cutoff, revoked}
+"""
 
 _redis_client: Any = None
 _redis_down_until = 0.0
 _redis_lock = threading.Lock()
 _memory_lock = threading.Lock()
 _memory_revoked: dict[str, float] = {}
+_memory_revoked_before: dict[str, dict[str, Any]] = {}
+_memory_session_index: dict[str, dict[str, dict[str, float]]] = {}
 _memory_ws_tickets: dict[str, dict[str, Any]] = {}
 
 
@@ -129,6 +168,48 @@ def _prune_memory(now: float | None = None) -> None:
         for key, value in list(_memory_ws_tickets.items()):
             if float(value.get("exp", 0)) <= stamp:
                 _memory_ws_tickets.pop(key, None)
+        for user_id, sessions in list(_memory_session_index.items()):
+            for sid, metadata in list(sessions.items()):
+                if float(metadata.get("exp", 0)) <= stamp:
+                    sessions.pop(sid, None)
+            if not sessions:
+                _memory_session_index.pop(user_id, None)
+
+
+def _finite_number(value: Any) -> float | None:
+    if type(value) not in (int, float) or not math.isfinite(value):
+        return None
+    return float(value)
+
+
+def _session_index_key(user_id: str) -> str:
+    return _SESSION_INDEX_PREFIX + user_id
+
+
+def _revoked_before_key(user_id: str) -> str:
+    return _REVOKED_BEFORE_PREFIX + user_id
+
+
+def _coerce_revoked_before(value: Any) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    if isinstance(value, bytes):
+        try:
+            value = value.decode("utf-8")
+        except UnicodeDecodeError:
+            return {"malformed": True}
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return {"malformed": True}
+    if not isinstance(value, dict):
+        return {"malformed": True}
+    cutoff = _finite_number(value.get("cutoff"))
+    keep_sid = value.get("keep_sid")
+    if cutoff is None or not isinstance(keep_sid, str) or not keep_sid:
+        return {"malformed": True}
+    return {"cutoff": cutoff, "keep_sid": keep_sid}
 
 
 def _ticket_key(ticket: str) -> str:
@@ -138,6 +219,135 @@ def _ticket_key(ticket: str) -> str:
 
 def _revoked_key(sid: str) -> str:
     return _REVOKED_PREFIX + sid
+
+
+def register_session(user_id: str, sid: str, issued_at: float, expires_at: float) -> bool:
+    iat = _finite_number(issued_at)
+    exp = _finite_number(expires_at)
+    if not user_id or not sid or iat is None or exp is None:
+        return False
+    now = time.time()
+    if exp <= now:
+        return True
+    settings = get_settings()
+    ttl = max(1, int(max(exp - now, settings.auth_token_ttl_minutes * 60)) + 60)
+    encoded = json.dumps({"iat": iat, "exp": exp}, separators=(",", ":"))
+    wrote_shared = False
+    client = _get_redis_sync()
+    if client is not None:
+        try:
+            pipeline = client.pipeline()
+            pipeline.hset(_session_index_key(user_id), sid, encoded)
+            pipeline.expire(_session_index_key(user_id), ttl)
+            pipeline.execute()
+            wrote_shared = True
+        except Exception:
+            _mark_redis_down()
+    if _memory_fallback_allowed():
+        _prune_memory()
+        with _memory_lock:
+            _memory_session_index.setdefault(user_id, {})[sid] = {"iat": iat, "exp": exp}
+    return wrote_shared or _memory_fallback_allowed()
+
+
+def session_claims_revoked(payload: dict[str, Any]) -> bool:
+    if payload.get("typ") != "human":
+        return False
+    user_id = str(payload.get("sub") or "")
+    if not user_id:
+        return True
+    sid_value = payload.get("sid")
+    sid = str(sid_value) if sid_value else ""
+    revoked = False
+    before_value: Any = None
+    store_available = False
+    client = _get_redis_sync()
+    if client is not None:
+        try:
+            revoked_value, before_value = client.mget([_revoked_key(sid), _revoked_before_key(user_id)])
+            revoked = revoked_value is not None
+            store_available = True
+        except Exception:
+            _mark_redis_down()
+    if not store_available and _memory_fallback_allowed():
+        stamp = time.time()
+        _prune_memory(stamp)
+        with _memory_lock:
+            revoked = bool(sid and sid in _memory_revoked)
+            before_value = _memory_revoked_before.get(user_id)
+        store_available = True
+    if not store_available:
+        return True
+    if revoked:
+        return True
+    before = _coerce_revoked_before(before_value)
+    if before is None:
+        return False
+    if before.get("malformed"):
+        return True
+    if sid and sid == before["keep_sid"]:
+        return False
+    issued_at = _finite_number(payload.get("iat"))
+    if issued_at is None:
+        return True
+    return issued_at <= float(before["cutoff"])
+
+
+def validate_session_claims(payload: dict[str, Any], *, validate_session: bool = True) -> None:
+    if payload.get("typ") != "human":
+        return
+    settings = get_settings()
+    sid = payload.get("sid")
+    if sid is None:
+        if settings.environment not in _LEGACY_TOKEN_ENVIRONMENTS:
+            raise ValueError("missing session id")
+    elif not isinstance(sid, str) or not 16 <= len(sid) <= 64 or not sid.isalnum():
+        raise ValueError("missing session id")
+    if validate_session and session_claims_revoked(payload):
+        raise ValueError("session revoked")
+
+
+def _write_revoke_other_memory(user_id: str, keep_sid: str, cutoff: float) -> float:
+    with _memory_lock:
+        existing = _coerce_revoked_before(_memory_revoked_before.get(user_id))
+        if existing and float(existing["cutoff"]) >= cutoff:
+            cutoff = float(existing["cutoff"]) + 0.000001
+        _memory_revoked_before[user_id] = {"cutoff": cutoff, "keep_sid": keep_sid}
+        for sid, metadata in _memory_session_index.get(user_id, {}).items():
+            iat = _finite_number(metadata.get("iat")) or 0.0
+            exp = _finite_number(metadata.get("exp")) or cutoff
+            if sid != keep_sid and iat <= cutoff < exp:
+                _memory_revoked[sid] = exp
+    return cutoff
+
+
+def revoke_other_sessions(user_id: str, keep_sid: str) -> bool:
+    if not user_id or not keep_sid:
+        return False
+    cutoff = time.time()
+    wrote_shared = False
+    client = _get_redis_sync()
+    if client is not None:
+        try:
+            result = client.eval(
+                _REVOKE_OTHER_SESSIONS_LUA,
+                2,
+                _revoked_before_key(user_id),
+                _session_index_key(user_id),
+                str(cutoff),
+                keep_sid,
+                _REVOKED_PREFIX,
+            )
+            if isinstance(result, (list, tuple)) and result:
+                cutoff = float(result[0])
+            wrote_shared = True
+        except Exception:
+            _mark_redis_down()
+    memory_available = _memory_fallback_allowed()
+    if memory_available:
+        _prune_memory()
+        _write_revoke_other_memory(user_id, keep_sid, cutoff)
+    return wrote_shared or memory_available
 
 
 def revoked_session_ids(sids: list[str] | set[str] | tuple[str, ...]) -> set[str]:
@@ -190,16 +400,33 @@ def revoke_session(sid: str, expires_at: int | float) -> bool:
     return _memory_fallback_allowed()
 
 
-def issue_ws_ticket(user_id: str, user_type: str, sid: str) -> str | None:
+def issue_ws_ticket(
+    user_id: str,
+    user_type: str,
+    sid: str,
+    *,
+    session_issued_at: float | None = None,
+    session_expires_at: float | None = None,
+) -> str | None:
     """Issue a server-held, single-use WebSocket ticket bound to one session."""
     settings = get_settings()
     ttl = int(settings.auth_ws_ticket_ttl_seconds)
     ticket = secrets.token_urlsafe(32)
+    now = time.time()
+    issued_at = _finite_number(session_issued_at)
+    if issued_at is None:
+        issued_at = now
+    session_exp = _finite_number(session_expires_at)
+    if session_exp is None:
+        session_exp = now + int(settings.auth_token_ttl_minutes) * 60
+    if not register_session(user_id, sid, issued_at, session_exp):
+        return None
     payload = {
         "sub": user_id,
         "typ": user_type,
         "sid": sid,
-        "exp": int(time.time()) + ttl,
+        "iat": issued_at,
+        "exp": int(now) + ttl,
     }
     encoded = json.dumps(payload, separators=(",", ":"))
     key = _ticket_key(ticket)
@@ -223,7 +450,7 @@ def _valid_ws_ticket_payload(payload: dict[str, Any]) -> dict[str, Any] | None:
         return None
     if int(payload.get("exp", 0)) <= int(time.time()):
         return None
-    if is_session_revoked(str(payload.get("sid"))):
+    if session_claims_revoked(payload):
         return None
     return payload
 
@@ -259,24 +486,36 @@ def consume_ws_ticket(ticket: str) -> dict[str, Any] | None:
     return _valid_ws_ticket_payload(payload)
 
 
+def _agent_token_ttl_minutes(settings: Any) -> int:
+    if settings.agent_token_ttl_minutes is not None:
+        ttl_minutes = settings.agent_token_ttl_minutes
+    elif "auth_token_ttl_minutes" not in settings.model_fields_set:
+        ttl_minutes = 60 * 24 * 7
+    else:
+        ttl_minutes = settings.auth_token_ttl_minutes
+    return min(int(ttl_minutes), int(settings.agent_token_ttl_max_minutes))
+
+
 def create_access_token(subject: str, user_type: str = "human", *, session_id: str | None = None) -> str:
     settings = get_settings()
     ttl_minutes = settings.auth_token_ttl_minutes
     if user_type == "agent":
-        if settings.agent_token_ttl_minutes is not None:
-            ttl_minutes = settings.agent_token_ttl_minutes
-        elif "auth_token_ttl_minutes" not in settings.model_fields_set:
-            ttl_minutes = 60 * 24 * 7
+        ttl_minutes = _agent_token_ttl_minutes(settings)
+    issued_at = time.time()
     payload = {
         "sub": subject,
         "typ": user_type,
-        "exp": int(time.time()) + ttl_minutes * 60,
+        "iat": issued_at,
+        "exp": int(issued_at) + ttl_minutes * 60,
     }
     if user_type == "human":
         payload["sid"] = session_id or uuid.uuid4().hex
     body = _b64(json.dumps(payload, separators=(",", ":")).encode())
     sig = hmac.new(settings.auth_secret_key.encode(), body.encode(), hashlib.sha256)
-    return f"{body}.{_b64(sig.digest())}"
+    token = f"{body}.{_b64(sig.digest())}"
+    if user_type == "human":
+        register_session(subject, str(payload["sid"]), issued_at, float(payload["exp"]))
+    return token
 
 
 def decode_access_token(token: str, *, validate_session: bool = True) -> dict[str, Any]:
@@ -293,16 +532,7 @@ def decode_access_token(token: str, *, validate_session: bool = True) -> dict[st
             raise ValueError("missing subject")
         if not payload.get("typ"):
             raise ValueError("missing token type")
-        if payload.get("typ") == "human":
-            sid = payload.get("sid")
-            if sid is None and settings.environment in {"development", "dev", "test", "testing", "local"}:
-                # Pre-sid development tokens remain readable only outside production;
-                # they are not presented as revocable sessions and production fails closed.
-                return payload
-            if not isinstance(sid, str) or not 16 <= len(sid) <= 64 or not sid.isalnum():
-                raise ValueError("missing session id")
-            if validate_session and is_session_revoked(sid):
-                raise ValueError("session revoked")
+        validate_session_claims(payload, validate_session=validate_session)
         return payload
     except Exception as exc:
         raise HTTPException(status_code=401, detail="Invalid token") from exc
@@ -331,6 +561,8 @@ def reset_session_state_for_tests() -> None:
     global _redis_down_until
     with _memory_lock:
         _memory_revoked.clear()
+        _memory_revoked_before.clear()
+        _memory_session_index.clear()
         _memory_ws_tickets.clear()
     with _redis_lock:
         _redis_down_until = 0.0
