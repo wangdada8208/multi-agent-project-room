@@ -1520,6 +1520,76 @@
       "path": "backend/app/a2a/http_protocol.py",
       "meaning": "SSE artifact payload assembly is empty unless the task status is completed",
       "found": true
+    },
+    {
+      "id": "m20.permission.one-row-per-user-room",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/models/room_permission.py",
+      "meaning": "the database prevents duplicate permission rows from making the room cursor order non-total for one user",
+      "found": true
+    },
+    {
+      "id": "m20.cursor.payload-pair",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "the room cursor carries exactly the created_at and room_id composite key",
+      "found": true
+    },
+    {
+      "id": "m20.cursor.strict-composite-successor",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "cursor filtering uses the strict composite successor predicate with the id tie-breaker",
+      "found": true
+    },
+    {
+      "id": "m20.home.window-total-order",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary assigns page ranks in the same created_at-desc/id-asc total order",
+      "found": true
+    },
+    {
+      "id": "m20.home.outer-order-lookahead",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary reads the same total order with one lookahead row",
+      "found": true
+    },
+    {
+      "id": "m20.home.window-page-limit",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "only the first ROOM_PAGE_SIZE total-order rows enter the returned page",
+      "found": true
+    },
+    {
+      "id": "m20.home.visible-cursor-candidates",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "home-summary pages only active rooms visible through the requester's current permission row",
+      "found": true
+    },
+    {
+      "id": "m20.home.response-order-lookahead-trim",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "the response sorts by the SQL total-order rank, uses the extra row only for has_more, then trims to the page",
+      "found": true
+    },
+    {
+      "id": "m20.home.response-preserves-page-order",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "the emitted room payload preserves the sorted and trimmed page order",
+      "found": true
+    },
+    {
+      "id": "m20.home.cursor-from-last-returned-row",
+      "model": "home-cursor-concurrent-writes",
+      "path": "backend/app/api/home_summary.py",
+      "meaning": "the next cursor is derived only from the last returned row and only when lookahead proves another row",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2260,6 +2330,33 @@
       "states_explored": 136,
       "transitions_explored": 176,
       "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "home-cursor-no-duplicates",
+      "invariant": "composite cursor pagination never emits the same room id twice",
+      "status": "proved",
+      "states_explored": 1176,
+      "transitions_explored": 3224,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "home-cursor-composite-order",
+      "invariant": "emitted rooms strictly follow the ORDER BY created_at DESC, room.id sequence",
+      "status": "proved",
+      "states_explored": 1176,
+      "transitions_explored": 3224,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "home-cursor-stable-coverage",
+      "invariant": "a completed pagination session omits zero rooms that existed visibly before it and stayed visible",
+      "status": "proved",
+      "states_explored": 1176,
+      "transitions_explored": 3224,
+      "max_depth": 10,
       "expected": "proved"
     }
   ]
