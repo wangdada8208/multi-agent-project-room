@@ -10,26 +10,60 @@ from __future__ import annotations
 
 import hashlib
 import json
-import logging
 import math
-import re
 import time
-from collections import OrderedDict
-from dataclasses import dataclass, replace
-from datetime import datetime, timezone
-from typing import Any, Literal, cast
+from dataclasses import replace
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 from sqlalchemy import and_, func, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.a2a.models import A2ATask
 from app.a2a.task_service import ACTIVE_STATUSES
 from app.activity.models import ActivityEvent
-from app.auth import redis_settings
+from app.activity.workstream_codec import _parse_stored, _serialize
+from app.activity.workstream_models import (
+    AssistantWorkstream,
+    HeartbeatMerge,
+    PhaseCode,
+    PublicWorkState,
+    StaleHeartbeatError,
+    WorkstreamArtifactRef,
+    WorkstreamFeed,
+    WorkstreamMetadataRecord,
+    WorkstreamTaskRef,
+    _clean_short_text,
+    _compare_candidate,
+    _contains_secret_like_text,
+    _record_is_newer,
+    _validate_identifier,
+    _Strict,
+)
+from app.activity.workstream_projection import (
+    _datetime_ns,
+    build_workstream_view,
+    internal_work_state,
+    public_work_state,
+    sort_workstreams,
+)
+from app.activity.workstream_storage import (
+    WORKSTREAM_TTL_SECONDS,
+    _REDIS_DISABLE_COOLOFF_SECONDS,
+    _REDIS_TIMEOUT_SECONDS,
+    _STATE_CLOSED,
+    _STATE_HALF_OPEN,
+    _STATE_OPEN,
+    _WRITE_IF_NEWER_LUA,
+    _breaker_allows_attempt,
+    _fallback,
+    _set_redis_state,
+    _trip_breaker,
+    _trip_breaker_async,
+    open_redis_async,
+    reset_redis_circuit,
+)
 from app.core.tagged_union import tagged_select, union_column_types
-from app.core.text import normalize_visible_name
-from app.core.timestamps import as_utc
 from app.helper import service as helper_service
 from app.helper import work_state as work_state_store
 from app.helper.models import AgentSeat
@@ -38,139 +72,8 @@ from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.permissions.service import ensure_room_role
 
-logger = logging.getLogger(__name__)
-
-PublicWorkState = Literal["working", "blocked", "review", "idle"]
-PhaseCode = Literal["analyzing", "editing", "testing", "awaiting_review", "blocked_input", "idle"]
-ArtifactKind = Literal["checklist_item", "encrypted_attachment", "link_meta"]
-
-WORKSTREAM_TTL_SECONDS = work_state_store.WORK_STATE_TTL_SECONDS
 _WORKSTREAM_TTL_NS = WORKSTREAM_TTL_SECONDS * 1_000_000_000
 _KEY_PREFIX = "parlor:seat:workstream:"
-_MAX_FALLBACK_KEYS = 10000
-_REDIS_DISABLE_COOLOFF_SECONDS = 60.0
-_REDIS_TIMEOUT_SECONDS = 0.2
-_STATE_CLOSED = "closed"
-_STATE_OPEN = "open"
-_STATE_HALF_OPEN = "half-open"
-
-_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$")
-_JWT_RE = re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")
-_BEARER_RE = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9_\-.]{8,}")
-_API_KEY_RE = re.compile(r"(?i)\b(?:sk|pk|token|api|key)[-_][A-Za-z0-9_\-]{8,}\b")
-_HELPER_SECRET_RE = re.compile(r"(?i)\b(?:mhp|mpc|mjt)_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b")
-_PRIVATE_KEY_RE = re.compile(r"-----BEGIN [A-Z0-9_ \-]*PRIVATE KEY-----", re.IGNORECASE)
-_CAPABILITY_TOKEN_RE = re.compile(r"\b[A-Za-z0-9_-]{40,128}\b")
-
-_WRITE_IF_NEWER_LUA = """
-local function numstr_lt(left, right)
-  if #left == #right then
-    return left < right
-  end
-  return #left < #right
-end
-
-local current = redis.call('GET', KEYS[1])
-if current then
-  local remote_updated_at = string.match(current, '"updated_at":(%d+)')
-  local remote_epoch = string.match(current, '"epoch":(%d+)')
-  local remote_seq = string.match(current, '"seq":(%d+)')
-  local remote_fingerprint = string.match(current, '"fingerprint":"([0-9a-f]+)"')
-  local candidate_updated_at = ARGV[1]
-  local candidate_epoch = ARGV[4]
-  local candidate_seq = ARGV[5]
-  local candidate_fingerprint = ARGV[6]
-  if candidate_epoch ~= '' and candidate_seq ~= '' and remote_epoch and remote_seq then
-    if numstr_lt(candidate_epoch, remote_epoch) then
-      return 0
-    end
-    if candidate_epoch == remote_epoch then
-      if numstr_lt(candidate_seq, remote_seq) then
-        return 0
-      end
-      if candidate_seq == remote_seq then
-        if remote_fingerprint == candidate_fingerprint then
-          return 2
-        end
-        return 0
-      end
-    end
-  elseif remote_updated_at then
-    if numstr_lt(candidate_updated_at, remote_updated_at) then
-      return 0
-    end
-  end
-end
-redis.call('SET', KEYS[1], ARGV[2], 'EX', tonumber(ARGV[3]))
-return 1
-"""
-
-
-class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-
-def _looks_like_capability_token(candidate: str) -> bool:
-    if not (40 <= len(candidate) <= 128):
-        return False
-    if not re.fullmatch(r"[A-Za-z0-9_-]+", candidate):
-        return False
-    has_upper = any(c.isupper() for c in candidate)
-    has_lower = any(c.islower() for c in candidate)
-    has_digit = any(c.isdigit() for c in candidate)
-    return sum((has_upper, has_lower, has_digit)) >= 2
-
-
-def _contains_secret_like_text(value: str) -> bool:
-    if (
-        _JWT_RE.search(value)
-        or _BEARER_RE.search(value)
-        or _API_KEY_RE.search(value)
-        or _HELPER_SECRET_RE.search(value)
-        or _PRIVATE_KEY_RE.search(value)
-    ):
-        return True
-    return any(_looks_like_capability_token(match.group(0)) for match in _CAPABILITY_TOKEN_RE.finditer(value))
-
-
-def _clean_short_text(value: str | None, *, max_length: int, field_name: str) -> str | None:
-    if value is None:
-        return None
-    cleaned = normalize_visible_name(value)
-    if cleaned is None:
-        raise ValueError(f"{field_name} must contain visible text")
-    if len(cleaned) > max_length:
-        raise ValueError(f"{field_name} is too long")
-    if _contains_secret_like_text(cleaned):
-        raise ValueError(f"{field_name} must not carry credentials")
-    return cleaned
-
-
-def _validate_identifier(value: str, *, field_name: str) -> str:
-    if not _ID_RE.fullmatch(value):
-        raise ValueError(f"{field_name} must be a short safe identifier")
-    return value
-
-
-class WorkstreamArtifactRef(_Strict):
-    """Metadata pointer to a reviewable artifact; never the artifact itself."""
-
-    kind: ArtifactKind
-    id: str = Field(min_length=1, max_length=64)
-    label: str = Field(min_length=1, max_length=80)
-
-    @field_validator("id")
-    @classmethod
-    def _safe_id(cls, value: str) -> str:
-        return _validate_identifier(value, field_name="artifact id")
-
-    @field_validator("label")
-    @classmethod
-    def _safe_label(cls, value: str) -> str:
-        cleaned = _clean_short_text(value, max_length=80, field_name="artifact label")
-        assert cleaned is not None
-        return cleaned
-
 
 class WorkstreamHeartbeatIn(_Strict):
     """One structured workflow heartbeat.
@@ -223,103 +126,6 @@ class WorkstreamHeartbeatIn(_Strict):
             return None
         return work_state_store.WorkStateOrdering(epoch=self.epoch, seq=self.seq)
 
-
-class WorkstreamTaskRef(_Strict):
-    id: str
-    status: str
-    # A2A tasks have only a free-text query, not a safe title column.  The Hub
-    # therefore exposes this slot as null rather than leaking task plaintext.
-    title: str | None = None
-
-
-class AssistantWorkstream(_Strict):
-    seat_id: str
-    seat_name: str
-    work_state: PublicWorkState
-    phase_code: PhaseCode | None
-    current_action: str | None
-    next_step: str | None
-    blocker_hint: str | None = None
-    artifact_ref: WorkstreamArtifactRef | None = None
-    active_task: WorkstreamTaskRef | None = None
-    updated_at: str | None
-    collapsed_heartbeats: int = Field(ge=0)
-
-
-class WorkstreamFeed(_Strict):
-    room_id: str
-    workstreams: list[AssistantWorkstream]
-    count: int
-
-
-class StaleHeartbeatError(Exception):
-    """The heartbeat ordering is older than the stored workflow lane."""
-
-
-@dataclass(frozen=True)
-class WorkstreamMetadataRecord:
-    seat_id: str
-    work_state: PublicWorkState
-    phase_code: PhaseCode
-    current_action: str
-    next_step: str
-    blocker_hint: str | None
-    artifact_ref: WorkstreamArtifactRef | None
-    updated_at: int
-    collapsed_heartbeats: int
-    ordering: work_state_store.WorkStateOrdering | None
-    fingerprint: str
-    dirty: bool = False
-
-
-@dataclass(frozen=True)
-class HeartbeatMerge:
-    record: WorkstreamMetadataRecord
-    duplicate: bool
-
-
-class _StoredWire(_Strict):
-    v: Literal[1]
-    seat_id: str
-    work_state: PublicWorkState
-    phase_code: PhaseCode
-    current_action: str = Field(max_length=120)
-    next_step: str = Field(max_length=120)
-    blocker_hint: str | None = Field(default=None, max_length=120)
-    artifact_ref: WorkstreamArtifactRef | None = None
-    updated_at: int = Field(gt=0)
-    collapsed_heartbeats: int = Field(ge=1)
-    epoch: int | None = None
-    seq: int | None = None
-    fingerprint: str = Field(min_length=64, max_length=64)
-
-    @model_validator(mode="after")
-    def _ordering_pair(self) -> "_StoredWire":
-        if (self.epoch is None) != (self.seq is None):
-            raise ValueError("epoch and seq must be supplied together")
-        return self
-
-
-class _BoundedMirror(OrderedDict[str, WorkstreamMetadataRecord]):
-    def __setitem__(self, key: str, value: WorkstreamMetadataRecord) -> None:
-        super().__setitem__(key, value)
-        self.move_to_end(key)
-        while len(self) > _MAX_FALLBACK_KEYS:
-            self.popitem(last=False)
-
-    def __getitem__(self, key: str) -> WorkstreamMetadataRecord:
-        value = super().__getitem__(key)
-        self.move_to_end(key)
-        return value
-
-
-_fallback: _BoundedMirror = _BoundedMirror()
-_redis_async_client: Any = None
-_redis_async_loop: Any = None
-_redis_state: str = _STATE_CLOSED
-_redis_opened_at = 0.0
-
-
 def _now_ns() -> int:
     return time.time_ns()
 
@@ -341,32 +147,6 @@ def heartbeat_fingerprint(payload: WorkstreamHeartbeatIn) -> str:
     data = payload.model_dump(exclude={"epoch", "seq"}, mode="json")
     canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-
-
-def _compare_candidate(
-    candidate: WorkstreamMetadataRecord,
-    current: WorkstreamMetadataRecord,
-) -> Literal["newer", "duplicate", "stale"]:
-    if candidate.ordering is not None and current.ordering is not None:
-        candidate_key = (candidate.ordering.epoch, candidate.ordering.seq)
-        current_key = (current.ordering.epoch, current.ordering.seq)
-        if candidate_key > current_key:
-            return "newer"
-        if candidate_key < current_key:
-            return "stale"
-        return "duplicate" if candidate.fingerprint == current.fingerprint else "stale"
-    if candidate.updated_at < current.updated_at:
-        return "stale"
-    if candidate.updated_at == current.updated_at and candidate.fingerprint == current.fingerprint:
-        return "duplicate"
-    return "newer"
-
-
-def _record_is_newer(candidate: WorkstreamMetadataRecord, current: WorkstreamMetadataRecord) -> bool:
-    if candidate.ordering is not None and current.ordering is not None:
-        return (candidate.ordering.epoch, candidate.ordering.seq) > (current.ordering.epoch, current.ordering.seq)
-    return candidate.updated_at > current.updated_at
-
 
 def merge_heartbeat(
     existing: WorkstreamMetadataRecord | None,
@@ -404,70 +184,6 @@ def merge_heartbeat(
     collapsed = existing.collapsed_heartbeats + 1 if same_lane and existing is not None else 1
     return HeartbeatMerge(record=replace(candidate_base, collapsed_heartbeats=collapsed), duplicate=False)
 
-
-def _wire_from_record(record: WorkstreamMetadataRecord) -> _StoredWire:
-    data: dict[str, Any] = {
-        "v": 1,
-        "seat_id": record.seat_id,
-        "work_state": record.work_state,
-        "phase_code": record.phase_code,
-        "current_action": record.current_action,
-        "next_step": record.next_step,
-        "blocker_hint": record.blocker_hint,
-        "artifact_ref": record.artifact_ref.model_dump(mode="json") if record.artifact_ref else None,
-        "updated_at": record.updated_at,
-        "collapsed_heartbeats": record.collapsed_heartbeats,
-        "fingerprint": record.fingerprint,
-    }
-    if record.ordering is not None:
-        data["epoch"] = record.ordering.epoch
-        data["seq"] = record.ordering.seq
-    return _StoredWire.model_validate(data)
-
-
-def _serialize(record: WorkstreamMetadataRecord) -> str:
-    return json.dumps(
-        _wire_from_record(record).model_dump(mode="json", exclude_none=True),
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=False,
-    )
-
-
-def _record_from_wire(wire: _StoredWire, *, dirty: bool = False) -> WorkstreamMetadataRecord:
-    ordering = None
-    if wire.epoch is not None and wire.seq is not None:
-        ordering = work_state_store.WorkStateOrdering(epoch=wire.epoch, seq=wire.seq)
-    return WorkstreamMetadataRecord(
-        seat_id=wire.seat_id,
-        work_state=wire.work_state,
-        phase_code=wire.phase_code,
-        current_action=wire.current_action,
-        next_step=wire.next_step,
-        blocker_hint=wire.blocker_hint,
-        artifact_ref=wire.artifact_ref,
-        updated_at=wire.updated_at,
-        collapsed_heartbeats=wire.collapsed_heartbeats,
-        ordering=ordering,
-        fingerprint=wire.fingerprint,
-        dirty=dirty,
-    )
-
-
-def _parse_stored(raw: object) -> WorkstreamMetadataRecord | None:
-    try:
-        if isinstance(raw, bytes):
-            raw = raw.decode("utf-8")
-        if not isinstance(raw, str):
-            return None
-        data = json.loads(raw)
-        if not isinstance(data, dict):
-            return None
-        return _record_from_wire(_StoredWire.model_validate(data))
-    except (TypeError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
-        return None
-
-
 def _mirror_live(key: str, now_ns: int) -> WorkstreamMetadataRecord | None:
     record = _fallback.get(key)
     if record is None:
@@ -478,66 +194,8 @@ def _mirror_live(key: str, now_ns: int) -> WorkstreamMetadataRecord | None:
     return record
 
 
-def _set_redis_state(state: str, reason: str = "") -> None:
-    global _redis_state
-    if state != _redis_state:
-        logger.warning("workstream Redis circuit breaker: %s -> %s %s", _redis_state, state, reason)
-    _redis_state = state
-
-
-def _trip_breaker() -> None:
-    global _redis_async_client, _redis_async_loop, _redis_opened_at
-    _redis_async_client = None
-    _redis_async_loop = None
-    _redis_opened_at = time.time()
-    _set_redis_state(_STATE_OPEN, "(Redis unavailable, using in-process mirror)")
-
-
-async def _trip_breaker_async(client: Any) -> None:
-    closer = getattr(client, "aclose", None) or getattr(client, "close", None)
-    if closer is not None:
-        try:
-            await closer()
-        except Exception:
-            pass
-    _trip_breaker()
-
-
-def _breaker_allows_attempt(now: float) -> bool:
-    if _redis_state == _STATE_OPEN:
-        if now - _redis_opened_at < _REDIS_DISABLE_COOLOFF_SECONDS:
-            return False
-        _set_redis_state(_STATE_HALF_OPEN, "(probing Redis)")
-    return True
-
-
 async def _get_redis_async() -> Any:
-    global _redis_async_client, _redis_async_loop
-    if not _breaker_allows_attempt(time.time()):
-        return None
-    loop = __import__("asyncio").get_running_loop()
-    if _redis_async_client is not None and _redis_async_loop is not loop:
-        _redis_async_client = None
-        _redis_async_loop = None
-    if _redis_async_client is None:
-        try:
-            import redis.asyncio as redis_asyncio
-
-            client = redis_asyncio.Redis.from_url(
-                redis_settings.effective_redis_url(),
-                socket_timeout=_REDIS_TIMEOUT_SECONDS,
-                socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
-                decode_responses=True,
-            )
-            await client.ping()
-        except Exception:
-            _trip_breaker()
-            return None
-        _redis_async_client = client
-        _redis_async_loop = loop
-        _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
-    return _redis_async_client
-
+    return await open_redis_async()
 
 async def _write_entry_to_redis(
     client: Any,
@@ -698,100 +356,8 @@ async def write_workstream_heartbeat(
         _fallback.pop(key, None)
     raise StaleHeartbeatError("heartbeat ordering regresses this seat lane")
 
-
 def reset_workstream_circuit_for_tests() -> None:
-    global _redis_async_client, _redis_async_loop, _redis_opened_at, _redis_state
-    _redis_async_client = None
-    _redis_async_loop = None
-    _redis_opened_at = 0.0
-    _redis_state = _STATE_CLOSED
-
-
-def public_work_state(state: work_state_store.WorkState) -> PublicWorkState:
-    return cast(PublicWorkState, "review" if state == "needs_review" else state)
-
-
-def internal_work_state(state: PublicWorkState) -> work_state_store.WorkState:
-    return cast(work_state_store.WorkState, "needs_review" if state == "review" else state)
-
-
-def _iso_ns(value_ns: int) -> str:
-    return datetime.fromtimestamp(value_ns / 1_000_000_000, timezone.utc).isoformat()
-
-
-def _datetime_ns(value: datetime) -> int:
-    return int(as_utc(value).timestamp() * 1_000_000_000)
-
-
-def _fallback_phase(state: PublicWorkState) -> PhaseCode | None:
-    if state == "blocked":
-        return "blocked_input"
-    if state == "review":
-        return "awaiting_review"
-    if state == "idle":
-        return "idle"
-    return None
-
-
-def build_workstream_view(
-    *,
-    seat_id: str,
-    seat_name: str,
-    base_state: work_state_store.SeatWorkStateRecord,
-    metadata: WorkstreamMetadataRecord | None,
-    active_task: WorkstreamTaskRef | None,
-    latest_activity_ns: int | None,
-) -> AssistantWorkstream:
-    if metadata is not None:
-        state = metadata.work_state
-        phase = metadata.phase_code
-        current_action = metadata.current_action
-        next_step = metadata.next_step
-        blocker_hint = metadata.blocker_hint
-        artifact_ref = metadata.artifact_ref
-        collapsed = metadata.collapsed_heartbeats
-        updated_ns = metadata.updated_at
-    else:
-        state = public_work_state(base_state.work_state)
-        phase = _fallback_phase(state)
-        current_action = None
-        next_step = None
-        blocker_hint = None
-        artifact_ref = None
-        collapsed = 0
-        updated_ns = base_state.updated_at or 0
-    if latest_activity_ns is not None:
-        updated_ns = max(updated_ns, latest_activity_ns)
-    clean_seat_name = normalize_visible_name(seat_name) or "Assistant"
-    if _contains_secret_like_text(clean_seat_name):
-        clean_seat_name = "Assistant"
-    return AssistantWorkstream(
-        seat_id=seat_id,
-        seat_name=clean_seat_name,
-        work_state=state,
-        phase_code=phase,
-        current_action=current_action,
-        next_step=next_step,
-        blocker_hint=blocker_hint,
-        artifact_ref=artifact_ref,
-        active_task=active_task,
-        updated_at=_iso_ns(updated_ns) if updated_ns else None,
-        collapsed_heartbeats=collapsed,
-    )
-
-
-_WORK_STATE_PRIORITY: dict[str, int] = {"blocked": 0, "review": 1, "working": 2, "idle": 3}
-
-
-def sort_workstreams(views: list[AssistantWorkstream]) -> list[AssistantWorkstream]:
-    def key(view: AssistantWorkstream) -> tuple[int, float, str]:
-        timestamp = 0.0
-        if view.updated_at:
-            timestamp = datetime.fromisoformat(view.updated_at.replace("Z", "+00:00")).timestamp()
-        return (_WORK_STATE_PRIORITY[view.work_state], -timestamp, view.seat_id)
-
-    return sorted(views, key=key)
-
+    reset_redis_circuit()
 
 _TASK_ACTIVITY_COLUMNS = union_column_types(
     ("task_id", A2ATask.id.type),
