@@ -44,7 +44,6 @@ import {
   type InspectorLevel,
 } from "../lib/domain/streamItems";
 import type { DisplayMessage } from "../lib/domain/displayMessages";
-import { useAuthStore } from "../stores/authStore";
 import "../styles-workspace.css";
 
 const waitingPageStyle: CSSProperties = {
@@ -198,7 +197,6 @@ export function RoomPage() {
   const navigate = useNavigate();
   const client = useQueryClient();
   const workspace = useRoomWorkspace(roomId);
-  const authToken = useAuthStore((state) => state.token);
   const unlockedChecklistIdentity = workspace.isEncrypted
     ? workspace.myXmtpAddress
       || workspace.permissionsQuery.data?.members?.find((member) => member.user_id === workspace.user?.id)?.xmtp_address
@@ -214,7 +212,7 @@ export function RoomPage() {
   const checklist = useRoomChecklist({
     roomId,
     identityAddress: checklistIdentity,
-    keyMaterial: workspace.isEncrypted ? workspace.draftKeyMaterial : authToken,
+    keyMaterial: workspace.isEncrypted ? workspace.draftKeyMaterial : workspace.unencryptedDraftKeyMaterial,
     xmtpGroupId: workspace.isEncrypted ? workspace.room?.xmtp_group_id : null,
     publishGate: workspace.checklistPublishGate,
   });
@@ -604,7 +602,7 @@ export function RoomPage() {
             <Composer disabled={!workspace.canSendNow} candidates={workspace.candidates} onlineAgents={workspace.onlineAgentNames}
               encrypted={isEncrypted} onSend={workspace.handleSend} roomId={roomId} prefill={prefill}
               identityAddress={isEncrypted ? myXmtpAddress || null : user?.id}
-              draftKeyMaterial={isEncrypted ? workspace.draftKeyMaterial : authToken} onRequestFocus={focusComposer}
+              draftKeyMaterial={isEncrypted ? workspace.draftKeyMaterial : workspace.unencryptedDraftKeyMaterial} onRequestFocus={focusComposer}
               replyTarget={workspace.replyTarget} onCancelReply={() => workspace.setReplyTarget(null)} />
           </div>}
         </div>}
