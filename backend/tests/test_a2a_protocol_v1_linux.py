@@ -22,7 +22,7 @@ from app.models.room_permission import RoomPermission
 from app.a2a.models import A2ATask
 from app.a2a.task_service import TaskService
 from app.a2a import http_protocol as protocol
-from app.core.security import create_access_token
+from app.core.security import create_access_token, revoke_session
 from app.a2a.client import A2AClient
 from app.a2a import url_policy
 from conftest import fake_agent_dns
@@ -318,18 +318,44 @@ async def test_standard_version_and_client_result_compatibility(client,actors):
 async def test_standard_jwt_algorithm_expiry_signature_and_db_identity(client,actors):
     import base64,hashlib,hmac,time
     from app.config import get_settings
-    def jwt(alg='HS256',exp=None,key=None,sub=None,typ='human'):
+    def jwt(alg='HS256',exp=None,key=None,sub=None,typ='human',sid=None):
         def encode(obj):
             return base64.urlsafe_b64encode(json.dumps(obj).encode()).decode().rstrip('=')
-        body=encode({'alg':alg,'typ':'JWT'})+'.'+encode({'sub':sub or actors.users['owner'].id,'exp':exp if exp is not None else time.time()+60,'typ':typ} if typ else {'sub':sub or actors.users['owner'].id,'exp':exp if exp is not None else time.time()+60})
+        claims={'sub':sub or actors.users['owner'].id,'exp':exp if exp is not None else time.time()+60,'iat':time.time()}
+        if typ:
+            claims['typ']=typ
+        if sid:
+            claims['sid']=sid
+        body=encode({'alg':alg,'typ':'JWT'})+'.'+encode(claims)
         sig=hmac.new((key or get_settings().auth_secret_key).encode(),body.encode(),hashlib.sha256).digest()
         return body+'.'+base64.urlsafe_b64encode(sig).decode().rstrip('=')
+    valid_exp=time.time()+120
+    valid_sid=uuid.uuid4().hex
+    revoked_sid=uuid.uuid4().hex
+    assert revoke_session(revoked_sid,valid_exp)
     # A token with no `typ` claim is rejected: the audit requires typ to be present
     # and to match the stored account type, with no fallback.
-    for token,code in [(jwt(),200),(jwt(alg='none'),401),(jwt(exp=time.time()-1),401),(jwt(key='synthetic-wrong'),401),(jwt(sub='missing'),401),(jwt(typ=None),401),(jwt(typ='agent'),401)]:
+    for token,code in [
+        (jwt(exp=valid_exp,sid=valid_sid),200),
+        (jwt(exp=valid_exp,sid=revoked_sid),401),
+        (jwt(alg='none'),401),
+        (jwt(exp=time.time()-1),401),
+        (jwt(key='synthetic-wrong'),401),
+        (jwt(sub='missing'),401),
+        (jwt(typ=None),401),
+        (jwt(typ='agent'),401),
+    ]:
         r=await client.get('/a2a/tasks',headers={'Authorization':'Bearer '+token,'A2A-Version':'1.0'})
         assert r.status_code==code
         assert token not in r.text
+
+    other_hs256_sid=uuid.uuid4().hex
+    other_hs256=jwt(exp=time.time()+120,sid=other_hs256_sid)
+    assert (await client.get('/a2a/tasks',headers={'Authorization':'Bearer '+other_hs256,'A2A-Version':'1.0'})).status_code==200
+    revoked=await client.post('/api/v1/auth/revoke-other-sessions',headers=actors.headers['owner'])
+    assert revoked.status_code==200,revoked.text
+    assert (await client.get('/a2a/tasks',headers={'Authorization':'Bearer '+other_hs256,'A2A-Version':'1.0'})).status_code==401
+    assert (await client.get('/a2a/tasks',headers=actors.headers['owner'])).status_code==200
 
 @pytest.mark.asyncio
 async def test_stream_real_httpcore_pin_tls_no_proxy(monkeypatch):

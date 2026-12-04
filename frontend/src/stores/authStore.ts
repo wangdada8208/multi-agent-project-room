@@ -22,6 +22,7 @@ interface AuthState {
   logoutNotice: string | null;
   setSession: (user: AuthUser, token: string) => void;
   logout: () => void;
+  revokeOtherSessions: () => Promise<boolean>;
 }
 
 const safeStorage =
@@ -44,11 +45,11 @@ if (storedUser) {
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 
-async function revokeSessionOnServer(token: string): Promise<boolean> {
+async function postSessionRevocation(token: string, path: string): Promise<boolean> {
   // Raw fetch intentionally avoids api.ts: api.ts imports this store for logout
   // on 401, so importing it here would create a circular module dependency.
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       credentials: "omit",
@@ -94,12 +95,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     lockXmtpIdentity("logout");
     if (token && userType === "human") {
-      void revokeSessionOnServer(token).then((confirmed) => {
+      void postSessionRevocation(token, "/api/v1/auth/logout").then((confirmed) => {
         if (confirmed || generation !== sessionGeneration) return;
         set({ logoutNotice: LOGOUT_NOTICE });
         toast(LOGOUT_NOTICE, "danger");
       });
     }
+  },
+  revokeOtherSessions: async () => {
+    const { token, userType } = get();
+    if (!token || userType !== "human") return false;
+    return postSessionRevocation(token, "/api/v1/auth/revoke-other-sessions");
   },
 }));
 
