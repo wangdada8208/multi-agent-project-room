@@ -1188,6 +1188,14 @@
   .wb-room-head__title h1 {
     max-width: none;
   }
+
+  .wb-mobile-command-deck[data-action="unlock"] {
+    display: none;
+  }
+
+  .wb-room-head .wb-encryption:has(.wb-encryption__badge[data-state="locked"]) {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
