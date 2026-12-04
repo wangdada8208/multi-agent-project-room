@@ -42,6 +42,7 @@ import {
   type ChunkedAttachmentSendPart,
 } from "../../lib/encryptedAttachmentChunks";
 import { listLocalSeats, type HubSeatView } from "../../lib/localHelper";
+import { retireUnencryptedDraftIdentity, unencryptedDraftKeyMaterialForIdentity } from "../../lib/encryptedDrafts";
 import { useAuthStore } from "../../stores/authStore";
 import { useChatStore } from "../../stores/chatStore";
 import type { SenderType } from "../../types/chat";
@@ -75,12 +76,44 @@ export function useRoomWorkspace(roomId: string) {
   const inviteAcceptError = invite.kind === "acceptFailed" ? invite.message : null;
   const roomReadyForQueries = Boolean(roomId) && !inviteAccepting;
   const user = useAuthStore((state) => state.user);
-  const authToken = useAuthStore((state) => state.token);
   const { roomQuery, permissionsQuery, roomSeatsQuery, myRoomRole, roomError, isObserver, pendingApproval, roomBootstrapSettled } =
     useRoomData(roomId, user?.id, roomReadyForQueries);
   const roomBootstrapReady = roomBootstrapSettled ?? true;
   const room = roomQuery.data;
   const isEncrypted = room?.transport === "xmtp";
+  const [localDraftKey, setLocalDraftKey] = useState<{ identity: string; material: string } | null>(null);
+  const draftIdentityRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const identity = user?.id ?? null;
+    const previous = draftIdentityRef.current;
+    if (previous && previous !== identity) retireUnencryptedDraftIdentity(previous);
+    draftIdentityRef.current = identity;
+    if (isEncrypted || !identity) {
+      setLocalDraftKey(null);
+      return;
+    }
+    let active = true;
+    void unencryptedDraftKeyMaterialForIdentity(identity)
+      .then((material) => {
+        if (active) setLocalDraftKey(material ? { identity, material } : null);
+      })
+      .catch(() => {
+        if (active) setLocalDraftKey(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isEncrypted, user?.id]);
+
+  useEffect(() => () => {
+    const identity = draftIdentityRef.current;
+    if (identity && useAuthStore.getState().user?.id !== identity) retireUnencryptedDraftIdentity(identity);
+  }, []);
+
+  const unencryptedDraftKeyMaterial = !isEncrypted && user?.id && localDraftKey?.identity === user.id
+    ? localDraftKey.material
+    : null;
   const templateKey = roomTemplateKey(room);
   const templates = useQuery({ queryKey: ["templates"], queryFn: fetchTemplates, enabled: Boolean(templateKey), retry: false });
   const template = templates.data?.find((entry) => entry.key === templateKey)?.name ?? templateKey;
@@ -206,7 +239,7 @@ export function useRoomWorkspace(roomId: string) {
   const checklist = useRoomChecklist({
     roomId,
     identityAddress: checklistIdentity,
-    keyMaterial: isEncrypted ? draftKeyMaterial : authToken,
+    keyMaterial: isEncrypted ? draftKeyMaterial : unencryptedDraftKeyMaterial,
     xmtpGroupId: isEncrypted ? room?.xmtp_group_id : null,
     publishGate: checklistPublishGate,
   });
@@ -485,7 +518,7 @@ export function useRoomWorkspace(roomId: string) {
   return {
     room, user, template, isEncrypted, roomError, roomLoaded: roomQuery.isSuccess, isObserver, myRoomRole, permissionsQuery, roomQuery, pendingApproval,
     invite, inviteAccepting, inviteAcceptError, retryInvite, session, xmtpClient, setUnlockedKey, lock, reconnect,
-    myXmtpAddress, draftKeyMaterial, bindingGroup, handleQuickBindGroup, seats, participants, tasks,
+    myXmtpAddress, draftKeyMaterial, unencryptedDraftKeyMaterial, bindingGroup, handleQuickBindGroup, seats, participants, tasks,
     search, displayMessages, displayMessageById, statusView, candidates, onlineAgentNames, starterChips, xmtpPlaintextVisible,
     checklist, openRoomSearch, openInvitePanel, runRoomCommand,
     notifEnabled, toggleNotifications,
