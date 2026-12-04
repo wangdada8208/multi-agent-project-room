@@ -5,11 +5,12 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, ChevronDown, Plus, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { HomeAttention } from "../components/home/HomeAttention";
+import { HomeRoomCard } from "../components/home/HomeRoomCard";
+import { HomeStatusStripMotion } from "../components/home/HomeStatusStripMotion";
 import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
 import { roomMatchesSearch } from "../components/home/roomSearch";
-import { HomeStatusStrip } from "../components/rooms/HomeStatusStrip";
-import { RoomCard } from "../components/rooms/RoomCard";
+import { WorkspaceMotion } from "../components/motion";
 import { Button } from "../components/ui/Button";
 import { Segmented } from "../components/ui/Segmented";
 import { toast } from "../components/ui/Toast";
@@ -1065,6 +1066,7 @@ export function HomePage() {
 
   return (
     <AppShell>
+      <WorkspaceMotion>
       <div className="wb-rooms-page">
         <header className="wb-rooms-head">
           <div className="wb-rooms-head__copy">
@@ -1115,7 +1117,7 @@ export function HomePage() {
             <span>服务端还没有批量首页。详情请求已限制为最多 {LEGACY_DETAIL_ROOM_BUDGET} 个房间、每 30 秒一轮；其余房间进入后再加载。</span>
           </div>
         )}
-        {!roomsLoading && !roomsError && <HomeStatusStrip summary={homeStatusSummary} />}
+        {!roomsLoading && !roomsError && <HomeStatusStripMotion summary={homeStatusSummary} />}
 
         {actionError && (
           <div className="wb-rooms-alert" role="alert">
@@ -1243,7 +1245,7 @@ export function HomePage() {
                       data-room-card-shell={room.id}
                       data-keyboard-active={keyboardActive ? "true" : undefined}
                     >
-                      <RoomCard
+                      <HomeRoomCard
                         room={room}
                         currentUserId={user?.id}
                         currentUserName={userName}
@@ -1251,6 +1253,7 @@ export function HomePage() {
                         attention={roomAttentionById.get(room.id)}
                         seats={seatsByRoom.get(room.id) ?? []}
                         activity={activityByRoom.get(room.id) ?? null}
+                        keyboardActive={keyboardActive}
                         confirmingDelete={confirmDeleteId === room.id}
                         deleting={deletingId === room.id}
                         onEnter={() => navigate(`/rooms/${encodeURIComponent(room.id)}`)}
@@ -1285,6 +1288,7 @@ export function HomePage() {
         onBatchAction={executeTriageBatchAction}
         onExitSelection={() => changeAttentionSelectionMode(false)}
       />
+      </WorkspaceMotion>
     </AppShell>
   );
 }
