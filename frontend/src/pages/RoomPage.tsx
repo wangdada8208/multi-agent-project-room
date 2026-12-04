@@ -8,7 +8,7 @@ import { toast } from "../components/ui/Toast";
 import { IconButton } from "../components/ui/IconButton";
 import { Composer } from "../components/room/Composer";
 import { MessageList, MESSAGE_LIST_SCROLL_TO_EVENT } from "../components/room/MessageList";
-import { MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
+import { completeMobileCommandDeckAction, MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
 import { RoomHeader } from "../components/room/RoomHeader";
 import { inspectorTab, InspectorStatusPill, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
 import { RoomChecklistCard } from "../components/room/RoomChecklistCard";
@@ -26,16 +26,20 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
 import { useRoomChecklist } from "../hooks/room/useRoomChecklist";
 import { useRoomWorkspace } from "../hooks/room/useRoomWorkspace";
+import { redemptionsKey } from "../hooks/room/usePendingRequests";
 import { useSeatWorkStates } from "../hooks/room/useSeatWorkStates";
 import { apiJson } from "../lib/apiError";
+import type { RedemptionView } from "../lib/localHelper";
 import { checklistDraftFromMessage } from "../lib/domain/roomChecklist";
 import type { PendingRequest } from "../lib/domain/pendingRequests";
 import {
   activeAssistantStatusRows,
+  assistantRowsWithActivity,
   checklistSummaryFrom,
   inspectorStatusText,
   latestAssistantActivities,
   mergeMessagesByCreatedAt,
+  redemptionRequestKey,
   streamItemsWithDecisions,
   type InspectorLevel,
 } from "../lib/domain/streamItems";
@@ -383,8 +387,8 @@ export function RoomPage() {
     ...(requests.syncing ? { syncingName: requests.syncing } : {}),
     ...(syncingRequest ? { syncingRequest } : {}),
   });
-  const assistantRows = activeAssistantStatusRows(seats, workStates.states);
   const assistantActivities = latestAssistantActivities(renderedMessages);
+  const assistantRows = assistantRowsWithActivity(activeAssistantStatusRows(seats, workStates.states), assistantActivities);
   const assistantActivityLocked = isEncrypted && workspace.session.kind !== "ready";
   const checklistSummary = checklist.state === "ready" ? checklistSummaryFrom(checklist.items) : null;
   const onlineMembers = [...new Set(workspace.participants
@@ -422,12 +426,14 @@ export function RoomPage() {
   function collapseComposer() {
     setMobileEditing(false);
     window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(
-      '[data-action="reply"] .wb-mobile-command-deck__button',
+      ".wb-mobile-command-deck__button",
     )?.focus());
   }
 
-  function focusFirstDecision() {
-    const card = document.querySelector<HTMLElement>(".wb-decision-card");
+  function focusDecision(request: PendingRequest) {
+    const key = redemptionRequestKey(request);
+    const card = [...document.querySelectorAll<HTMLElement>(".wb-decision-card")]
+      .find((element) => element.dataset.redemptionKey === key);
     if (!card) {
       openFocus("members");
       return;
@@ -440,23 +446,90 @@ export function RoomPage() {
     document.querySelector<HTMLInputElement>("#xmtp-unlock-password")?.focus();
   }
 
-  const reviewRow = assistantRows.find((row) => row.workState === "needs_review");
-  const blockedRow = assistantRows.find((row) => row.workState === "blocked");
-  let mobileCommand: MobileCommandDeckAction | null = null;
+  function decideRequest(request: PendingRequest, allow: boolean) {
+    completeMobileCommandDeckAction(`decide-${redemptionRequestKey(request)}`);
+    window.setTimeout(() => {
+      const key = [...redemptionsKey(roomId), "pending"];
+      client.setQueryData<RedemptionView[]>(key, (current) => current?.filter((row) => row.id !== request.id) ?? current);
+      void requests.onDecide(request, allow);
+    }, 0);
+  }
+
+  const requestActions = { ...requests, onDecide: decideRequest };
+  const reviewRows = assistantRows.filter((row) => row.workState === "needs_review");
+  const blockedRows = assistantRows.filter((row) => row.workState === "blocked");
+  const mobileCommands: MobileCommandDeckAction[] = [];
   if (isEncrypted && statusView?.kind === "locked") {
-    mobileCommand = { kind: "unlock", label: "解锁房间", hint: "输入口令后才能阅读加密聊天", onPress: focusUnlock };
-  } else if (workspace.canSendNow && !editing && !visibleSearch) {
-    mobileCommand = { kind: "reply", label: "回复消息", onPress: focusComposer };
-  } else if (!workspace.canSendNow && isOwner && pending.length > 0) {
-    mobileCommand = { kind: "decide", label: "拍板审批", hint: `${pending.length} 件加入申请等你处理`, onPress: focusFirstDecision };
-  } else if (!workspace.canSendNow && reviewRow) {
-    mobileCommand = { kind: "review", label: "验收成果", hint: `${reviewRow.label} 的结果等你验收`, onPress: focusChecklist };
-  } else if (!workspace.canSendNow && blockedRow) {
-    mobileCommand = { kind: "blocked", label: "查看卡住助手", hint: `${blockedRow.label} 需要帮忙`, onPress: () => handleAssistantStatusSelect(blockedRow) };
+    mobileCommands.push({
+      id: "unlock-room",
+      kind: "unlock",
+      label: "解锁房间",
+      hint: "输入口令后才能阅读加密聊天",
+      onPress: focusUnlock,
+    });
+  }
+  if (isOwner) {
+    for (const request of pending) {
+      const key = redemptionRequestKey(request);
+      mobileCommands.push({
+        id: `decide-${key}`,
+        kind: "decide",
+        label: "拍板审批",
+        hint: request.kind === "agent" ? `${request.displayName} 想使用助手席位` : `${request.displayName} 想加入房间`,
+        onPress: () => focusDecision(request),
+        secondary: {
+          label: "成员页",
+          ariaLabel: "打开成员页，查看全部加入申请",
+          onPress: () => openFocus("members"),
+        },
+      });
+    }
+  }
+  for (const row of reviewRows) {
+    const activityId = row.activity?.messageId;
+    mobileCommands.push({
+      id: `review-${row.seatId}`,
+      kind: "review",
+      label: "验收成果",
+      hint: `${row.label} 的结果等你验收`,
+      onPress: focusChecklist,
+      ...(activityId ? {
+        secondary: {
+          label: "看成果",
+          ariaLabel: `查看 ${row.label} 的最新成果`,
+          onPress: () => jumpToMessage(activityId),
+        },
+      } : {}),
+    });
+  }
+  for (const row of blockedRows) {
+    const activityId = row.activity?.messageId;
+    mobileCommands.push({
+      id: `blocked-${row.seatId}`,
+      kind: "blocked",
+      label: "查看卡住助手",
+      hint: `${row.label} 需要帮忙`,
+      onPress: () => handleAssistantStatusSelect(row),
+      ...(activityId ? {
+        secondary: {
+          label: "看回复",
+          ariaLabel: `查看 ${row.label} 的最近回复`,
+          onPress: () => jumpToMessage(activityId),
+        },
+      } : {}),
+    });
+  }
+  if (workspace.canSendNow && !editing && !visibleSearch) {
+    mobileCommands.push({
+      id: "reply-composer",
+      kind: "reply",
+      label: "回复消息",
+      onPress: focusComposer,
+    });
   }
 
   return (
-    <RoomShell roomId={roomId} pendingCount={pending.length} searchOpen={visibleSearch} mobileEditing={editing && !visibleSearch} mobileDeck={<MobileCommandDeck action={mobileCommand} />}
+    <RoomShell roomId={roomId} pendingCount={pending.length} searchOpen={visibleSearch} mobileEditing={editing && !visibleSearch} mobileDeck={<MobileCommandDeck key={roomId} actions={mobileCommands} />}
       header={<div className="wb-room-head-wrap">
         <RoomHeader name={room?.name ?? "加载中…"} template={workspace.template}
           encryption={encryption}
@@ -474,7 +547,7 @@ export function RoomPage() {
         ? <RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} />
         : null}
       messages={<MessageList messages={renderedMessages} items={streamItems} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
-        decisionActions={{ busy: requests.busy, encrypted: isEncrypted, error: requests.error, onDecide: requests.onDecide }}
+        decisionActions={{ busy: requestActions.busy, encrypted: isEncrypted, error: requestActions.error, onDecide: requestActions.onDecide }}
         onAssistantStatusSelect={handleAssistantStatusSelect}
         onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onReply={isEncrypted && !workspace.isObserver ? (message) => {
           focusComposer();
@@ -537,7 +610,7 @@ export function RoomPage() {
         </div>}
       inspector={<RoomInspector level={inspectorLevel} tab={tab} pending={pending.length} peek={peekModel}
         onTab={openFocus} onClose={closeInspector} onChecklist={focusChecklist}>
-        {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requests}
+        {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requestActions}
           seats={seats} localSeats={workspace.localSeats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}
           online={new Set(workspace.participants.map((participant) => participant.sender_id))} onInvite={() => openFocus("invite")}
           seatWorkStates={workStates.bySeatId} updatingWorkSeatId={workStates.updatingSeatId} workStateError={workStates.updateError}

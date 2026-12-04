@@ -1,16 +1,30 @@
-import type { ReactNode } from "react";
-import { CheckCircle2, Gavel, LockKeyhole, MessageCircle, TriangleAlert } from "lucide-react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { CheckCircle2, ChevronRight, Gavel, LockKeyhole, MessageCircle, TriangleAlert } from "lucide-react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
 import "./MobileCommandDeck.css";
 
 export type MobileCommandKind = "unlock" | "decide" | "review" | "blocked" | "reply";
 
+const COMPLETE_EVENT = "parlor:complete-mobile-command";
+
+export function completeMobileCommandDeckAction(id: string) {
+  window.dispatchEvent(new CustomEvent(COMPLETE_EVENT, { detail: id }));
+}
+
+export interface MobileCommandDeckSecondaryAction {
+  label: string;
+  ariaLabel?: string;
+  onPress: () => void;
+}
+
 export interface MobileCommandDeckAction {
+  id: string;
   kind: MobileCommandKind;
   label: string;
   hint?: string;
   onPress: () => void;
+  secondary?: MobileCommandDeckSecondaryAction;
 }
 
 function actionIcon(kind: MobileCommandKind): ReactNode {
@@ -22,17 +36,82 @@ function actionIcon(kind: MobileCommandKind): ReactNode {
   return <MessageCircle {...props} />;
 }
 
-export function MobileCommandDeck({ action }: { action: MobileCommandDeckAction | null }) {
-  if (!action) return null;
-  return <div className="wb-mobile-command-deck" data-action={action.kind}>
+function activate(event: MouseEvent<HTMLButtonElement>, onPress: () => void) {
+  event.preventDefault();
+  event.stopPropagation();
+  onPress();
+}
+
+export function MobileCommandDeck({ actions }: { actions: readonly MobileCommandDeckAction[] }) {
+  const [deferredIds, setDeferredIds] = useState<readonly string[]>([]);
+  const [completedIds, setCompletedIds] = useState<readonly string[]>([]);
+
+  useEffect(() => {
+    function complete(event: Event) {
+      const id = (event as CustomEvent<string>).detail;
+      if (typeof id !== "string" || !id) return;
+      setCompletedIds((current) => current.includes(id) ? current : [...current, id]);
+      window.setTimeout(() => setCompletedIds((current) => current.filter((item) => item !== id)), 2500);
+    }
+    window.addEventListener(COMPLETE_EVENT, complete);
+    return () => window.removeEventListener(COMPLETE_EVENT, complete);
+  }, []);
+
+  const visibleActions = actions.filter((action) => !completedIds.includes(action.id));
+  const actionIds = new Set(visibleActions.map((action) => action.id));
+  const deferred = new Set(deferredIds.filter((id) => actionIds.has(id)));
+  const firstOpen = visibleActions.find((action) => !deferred.has(action.id));
+  const completedCycle = visibleActions.length > 0 && !firstOpen;
+
+  useEffect(() => {
+    if (completedCycle) setDeferredIds((current) => current.length === 0 ? current : []);
+  }, [completedCycle, visibleActions]);
+
+  if (visibleActions.length === 0) return null;
+
+  const active = firstOpen ?? visibleActions[0];
+  const total = visibleActions.length;
+  const queued = total > 1;
+  const remaining = total - 1;
+  const hasFooter = Boolean(active.secondary) || queued;
+  const labelParts = [active.label, active.hint, queued ? `还有 ${remaining} 件待处理` : undefined]
+    .filter((part): part is string => Boolean(part));
+
+  function showNext() {
+    setDeferredIds((current) => {
+      const next = new Set(current.filter((id) => actionIds.has(id)));
+      if (!firstOpen) next.clear();
+      next.add(active.id);
+      return next.size >= total ? [] : [...next];
+    });
+  }
+
+  return <div className={`wb-mobile-command-deck${hasFooter ? " wb-mobile-command-deck--with-footer" : ""}`}
+    data-action={active.kind} role="region" aria-label="房间待办操作">
     <Glass variant="regular" className="wb-mobile-command-deck__glass" aria-hidden />
-    <button type="button" className="wb-mobile-command-deck__button" onClick={action.onPress}
-      aria-label={action.hint ? `${action.label}，${action.hint}` : action.label}>
-      <span className="wb-mobile-command-deck__icon">{actionIcon(action.kind)}</span>
-      <span className="wb-mobile-command-deck__copy">
-        <strong>{action.label}</strong>
-        {action.hint && <small>{action.hint}</small>}
-      </span>
-    </button>
+    <div className="wb-mobile-command-deck__content" key={active.id}>
+      <button type="button" className="wb-mobile-command-deck__button" onClick={(event) => activate(event, active.onPress)}
+        aria-label={labelParts.join("，")}>
+        <span className="wb-mobile-command-deck__icon">{actionIcon(active.kind)}</span>
+        <span className="wb-mobile-command-deck__copy">
+          <strong>{active.label}</strong>
+          {active.hint && <small>{active.hint}</small>}
+        </span>
+        {queued && <span className="wb-mobile-command-deck__count" aria-hidden="true">还有 {remaining} 件</span>}
+      </button>
+      {hasFooter && <div className="wb-mobile-command-deck__footer">
+        {active.secondary && <button type="button" className="wb-mobile-command-deck__secondary"
+          aria-label={active.secondary.ariaLabel ?? active.secondary.label}
+          onClick={(event) => activate(event, active.secondary?.onPress ?? (() => {}))}>
+          {active.secondary.label}
+        </button>}
+        {queued && <button type="button" className="wb-mobile-command-deck__next"
+          aria-label={`查看下一条事项。还有 ${remaining} 件待处理`}
+          onClick={(event) => activate(event, showNext)}>
+          下一条
+          <ChevronRight size={16} strokeWidth={2.1} aria-hidden="true" />
+        </button>}
+      </div>}
+    </div>
   </div>;
 }
