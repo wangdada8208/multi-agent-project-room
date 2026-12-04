@@ -10,7 +10,7 @@ from app.activity.workstream_models import WorkstreamMetadataRecord
 from app.auth import redis_settings
 from app.helper import work_state as work_state_store
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("app.activity.workstream")
 
 WORKSTREAM_TTL_SECONDS = work_state_store.WORK_STATE_TTL_SECONDS
 _WORKSTREAM_TTL_NS = WORKSTREAM_TTL_SECONDS * 1_000_000_000

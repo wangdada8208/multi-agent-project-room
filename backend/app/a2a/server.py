@@ -1,15 +1,29 @@
 """A2A Protocol v1.0 server — official a2a-sdk integration.
 
+Replaces the hand-written JSON-RPC implementation with the official SDK.
+The RoomAgentExecutor bridges A2A protocol requests to our room/chat system.
+
 Protocol routes:
   GET  /.well-known/agent-card.json   — Agent Card discovery
   POST /a2a/rpc                       — JSON-RPC unified endpoint
 """
 from __future__ import annotations
 
+import logging
+import uuid
+from datetime import datetime, timedelta, timezone
+
 import pydantic
 from fastapi import APIRouter, Depends, HTTPException
 
+from a2a.server.agent_execution.agent_executor import AgentExecutor
+from a2a.server.agent_execution.context import RequestContext
+from a2a.server.context import ServerCallContext
+from a2a.server.events.event_queue import EventQueue
 from a2a.server.routes.agent_card_routes import create_agent_card_routes
+from a2a.server.tasks.task_store import TaskStore
+from a2a.types import Task, TaskState
+from a2a.types.a2a_pb2 import ListTasksRequest, ListTasksResponse
 
 from app.a2a.agent_card import build_hub_card
 from app.a2a.dialogue_common import (
@@ -37,13 +51,19 @@ from app.a2a.dialogue_rpc import (
     rpc_dialogues_start,
     rpc_dialogues_status,
 )
+from app.a2a import task_manager as tm
 from app.a2a.discovery import AgentDiscovery
+from app.a2a.models import A2ATask
+from app.a2a.task_service import TaskService
 from app.a2a.room_executor import RoomAgentExecutor
 from app.a2a.task_store import _STATUS_TO_TASK_STATE, _TASK_STATE_TO_STATUS, TaskServiceTaskStore
 from app.config import get_settings
+from app.chat import service as chat_service
+from app.chat.models import Message as ChatMessage
 from app.core.database import async_session
 from app.core.security import get_current_user
 from app.models.user import User
+from app.ws.connection_manager import connection_manager
 
 settings = get_settings()
 router = APIRouter(prefix="/a2a", tags=["a2a-dialogue"])
@@ -77,6 +97,8 @@ async def handle_dialogue_jsonrpc(request: DialogueRequest, current_user: User =
     except Exception:
         return {"jsonrpc": "2.0", "error": {"code": -32000, "message": "Dialogue unavailable"}, "id": request.id}
 
+
+# ── Mount function ─────────────────────────────────
 
 def mount_a2a(app) -> None:
     """Mount A2A v1.0 protocol routes on the FastAPI app."""

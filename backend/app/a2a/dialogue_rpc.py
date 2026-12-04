@@ -17,11 +17,10 @@ from app.a2a.dialogue_common import (
     _schedule_dialogue_cleanup,
     _serialize_dialogue,
     _session,
+    _server_module,
     rpc_method,
 )
-from app.a2a.discovery import AgentDiscovery
 from app.models.user import User
-from app.ws.connection_manager import connection_manager
 
 @rpc_method("dialogues/create")
 async def rpc_dialogues_create(params: dict, user: User) -> dict:
@@ -138,11 +137,11 @@ async def rpc_dialogues_send(params: dict, user: User) -> dict:
     message_payload["dialogue_id"] = dialogue_id
     message_payload["target_agent"] = target_agent
 
-    await connection_manager.broadcast(
+    await _server_module().connection_manager.broadcast(
         dialogue["room_id"],
         {"type": "message", "message": message_payload},
     )
-    await connection_manager.broadcast(
+    await _server_module().connection_manager.broadcast(
         dialogue["room_id"],
         {
             "type": "agent_dialogue_message",
@@ -173,7 +172,7 @@ async def rpc_dialogues_end(params: dict, user: User) -> dict:
     dialogue["status"] = "ended"
     dialogue["ended_at"] = _now()
     dialogue["reason"] = params.get("reason") or "ended"
-    await connection_manager.broadcast(
+    await _server_module().connection_manager.broadcast(
         dialogue["room_id"],
         {"type": "agent_dialogue_ended", "dialogue": _serialize_dialogue(dialogue)},
     )
@@ -198,7 +197,7 @@ async def rpc_dialogues_status(params: dict, user: User) -> dict:
 
 @rpc_method("agent/list")
 async def rpc_agent_list(params: dict) -> dict:
-    agents = await AgentDiscovery.list_available(capability=params.get("capability"))
+    agents = await _server_module().AgentDiscovery.list_available(capability=params.get("capability"))
     return {"agents": agents}
 
 @rpc_method("agent/register")
@@ -211,4 +210,4 @@ async def rpc_agent_register(params: dict, user: User) -> dict:
         raise HTTPException(status_code=400, detail="name and url are required")
     async with _session() as db:
         name = await authorize_agent_registration(db, user, name)
-    return await AgentDiscovery.register(name, url, agent_user_id=user.id)
+    return await _server_module().AgentDiscovery.register(name, url, agent_user_id=user.id)

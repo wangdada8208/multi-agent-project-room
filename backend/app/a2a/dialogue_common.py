@@ -7,18 +7,24 @@ from datetime import datetime, timezone
 
 from fastapi import HTTPException
 
-from app.chat import service as chat_service
 from app.chat.models import Message as ChatMessage
 
 logger = logging.getLogger("app.a2a.server")
+
+# ── Legacy dialogue RPC methods ────────────────────────
+
 DIALOGUES: dict[str, dict] = {}
 RUNNING_LOOPS: set[str] = set()
 DIALOGUE_METHODS: dict[str, callable] = {}
 
 
-def _session():
+def _server_module():
     from app.a2a import server
-    return server.async_session()
+    return server
+
+
+def _session():
+    return _server_module().async_session()
 
 async def _require_dialogue_room_role(db, room_id: str, user_id: str, *, allow_viewer: bool = False):
     """Require an existing room and an explicit permission record for the user."""
@@ -86,10 +92,10 @@ async def _save_room_message(
 
     try:
         async with _session() as db:
-            await chat_service.get_or_create_room(
+            await _server_module().chat_service.get_or_create_room(
                 db, room_id, name=f"Room {room_id[:8]}"
             )
-            message = await chat_service.save_message(
+            message = await _server_module().chat_service.save_message(
                 db=db,
                 room_id=room_id,
                 sender_id=sender_id,

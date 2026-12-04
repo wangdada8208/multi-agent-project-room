@@ -16,19 +16,20 @@ from app.a2a.dialogue_common import (
     _schedule_dialogue_cleanup,
     _serialize_dialogue,
     _session,
+    _server_module,
     logger,
     rpc_method,
 )
-from app.a2a.discovery import AgentDiscovery
 from app.models.user import User
-from app.ws.connection_manager import connection_manager
+
+# ── Dialogue auto-run ──────────────────────────────────
 
 async def _send_to_agent(agent_name: str, prompt: str) -> str:
     """Send a prompt to a registered agent via its A2A task endpoint.
 
     Uses the standard client and its pinned-IP egress policy.
     """
-    agents = await AgentDiscovery.list_available()
+    agents = await _server_module().AgentDiscovery.list_available()
     target = next(
         (a for a in agents if a["name"].lower() == agent_name.lower()), None
     )
@@ -123,7 +124,7 @@ async def _run_dialogue_loop(dialogue_id: str):
                 )
 
                 # Send to agent and get response
-                response_text = await _send_to_agent(agent_name, context)
+                response_text = await _server_module()._send_to_agent(agent_name, context)
 
                 # Owner may stop while the remote call is in flight.
                 if dialogue["status"] != "active":
@@ -159,7 +160,7 @@ async def _run_dialogue_loop(dialogue_id: str):
                 dialogue["turns"].append(turn_data)
 
                 # Broadcast to WebSocket
-                await connection_manager.broadcast(room_id, {
+                await _server_module().connection_manager.broadcast(room_id, {
                     "type": "message",
                     "message": message_payload,
                 })
@@ -185,7 +186,7 @@ async def _run_dialogue_loop(dialogue_id: str):
     finally:
         RUNNING_LOOPS.discard(dialogue_id)
         _schedule_dialogue_cleanup(dialogue_id)
-        await connection_manager.broadcast(room_id, {
+        await _server_module().connection_manager.broadcast(room_id, {
             "type": "agent_dialogue_ended",
             "dialogue": _serialize_dialogue(dialogue),
         })

@@ -8,8 +8,9 @@ from a2a.server.agent_execution.context import RequestContext
 from a2a.server.events.event_queue import EventQueue
 from a2a.types import Task, TaskState
 
-from app.a2a import task_manager as tm
-from app.a2a.dialogue_common import logger
+from app.a2a.dialogue_common import _server_module, logger
+
+# ── A2A v1.0 Agent Executor ────────────────────────────
 
 class RoomAgentExecutor(AgentExecutor):
     """Bridges A2A protocol requests to the room/chat system."""
@@ -31,7 +32,7 @@ class RoomAgentExecutor(AgentExecutor):
 
         # Submit task through existing task manager
         try:
-            task_data = await tm.submit_task(
+            task_data = await _server_module().tm.submit_task(
                 query=query,
                 target_agent=target_agent or None,
                 source_agent=source_agent,
@@ -75,4 +76,4 @@ class RoomAgentExecutor(AgentExecutor):
         """Cancel a running task."""
         task_id = getattr(context, 'task_id', None)
         if task_id:
-            await tm.cancel_task(task_id)
+            await _server_module().tm.cancel_task(task_id)

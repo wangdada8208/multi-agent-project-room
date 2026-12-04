@@ -8,9 +8,8 @@ from a2a.server.tasks.task_store import TaskStore
 from a2a.types import Task, TaskState
 from a2a.types.a2a_pb2 import ListTasksRequest, ListTasksResponse
 
-from app.a2a.dialogue_common import _session
+from app.a2a.dialogue_common import _server_module, _session
 from app.a2a.models import A2ATask
-from app.a2a.task_service import TaskService
 
 _STATUS_TO_TASK_STATE = {
     "submitted": TaskState.TASK_STATE_SUBMITTED,
@@ -32,6 +31,8 @@ _TASK_STATE_TO_STATUS = {
 }
 
 
+# ── TaskStore implementation ───────────────────────────
+
 class TaskServiceTaskStore(TaskStore):
     """Adapter bridging A2A SDK TaskStore to unified SQL TaskService & A2ATask."""
 
@@ -39,7 +40,7 @@ class TaskServiceTaskStore(TaskStore):
         self, task_id: str, context: Optional[ServerCallContext] = None
     ) -> Optional[Task]:
         async with _session() as session:
-            db_task = await TaskService.get_task(session, task_id)
+            db_task = await _server_module().TaskService.get_task(session, task_id)
             if not db_task:
                 return None
             return self._to_sdk_task(db_task)
@@ -63,22 +64,22 @@ class TaskServiceTaskStore(TaskStore):
 
         async def apply_target_status(session) -> None:
             if target_status == "working":
-                await TaskService.start_task(session, task.id)
+                await _server_module().TaskService.start_task(session, task.id)
             elif target_status == "completed":
-                completed, _, code = await TaskService.complete_task(session, task.id, result_data)
+                completed, _, code = await _server_module().TaskService.complete_task(session, task.id, result_data)
                 if code == 'completed' and result_data:
                     from app.a2a.task_service import _append_event
                     for index in range(len(result_data)):
                         await _append_event(session, task.id, 'artifact_update', {'artifact_index': index})
             elif target_status == "failed":
-                await TaskService.fail_task(
+                await _server_module().TaskService.fail_task(
                     session, task.id, str(result_data or "Task failed")
                 )
             elif target_status == "canceled":
-                await TaskService.cancel_task(session, task.id)
+                await _server_module().TaskService.cancel_task(session, task.id)
 
         async with _session() as session:
-            db_task = await TaskService.get_task(session, task.id)
+            db_task = await _server_module().TaskService.get_task(session, task.id)
             if not db_task:
                 query = ""
                 if task.history:
@@ -92,7 +93,7 @@ class TaskServiceTaskStore(TaskStore):
                 if not query:
                     query = f"Task {task.id}"
 
-                await TaskService.create_task(
+                await _server_module().TaskService.create_task(
                     session,
                     task_id=task.id,
                     query=query,
@@ -110,7 +111,7 @@ class TaskServiceTaskStore(TaskStore):
         context: Optional[ServerCallContext] = None,
     ) -> ListTasksResponse:
         async with _session() as session:
-            db_tasks = await TaskService.list_tasks(session, page=1, limit=100)
+            db_tasks = await _server_module().TaskService.list_tasks(session, page=1, limit=100)
             sdk_tasks = [self._to_sdk_task(t) for t in db_tasks]
             resp = ListTasksResponse()
             resp.tasks.extend(sdk_tasks)
@@ -120,7 +121,7 @@ class TaskServiceTaskStore(TaskStore):
         self, task_id: str, context: Optional[ServerCallContext] = None
     ) -> None:
         async with _session() as session:
-            await TaskService.cancel_task(
+            await _server_module().TaskService.cancel_task(
                 session, task_id, reason="deleted_via_task_store"
             )
             await session.commit()
