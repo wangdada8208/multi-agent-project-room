@@ -51,13 +51,14 @@
 }
 
 .motion-avatar-stack__item + .motion-avatar-stack__item {
-  margin-inline-start: -7px;
+  margin-inline-start: -4px;
 }
 
 .motion-avatar-stack__item .ui-avatar,
 .motion-avatar-stack__overflow {
-  border: 1px solid var(--border-1);
-  box-shadow: 0 0 0 2px var(--bg-surface);
+  border: 2px solid var(--bg-surface);
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px var(--border-1);
 }
 
 .motion-avatar-stack__item::after {

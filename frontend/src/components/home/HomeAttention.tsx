@@ -177,6 +177,7 @@ export function HomeAttention({
                 const copy = homeAttentionItemCopy(item);
                 const status = homeAttentionItemStatus(item);
                 const detailId = `attention-detail-${item.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+                const decisionActionsVisible = item.kind === "approval" && (!decisionState || decisionState.status === "failed") && !selectionMode;
                 return (
                   <m.li
                     className={`wb-attention__item wb-attention__item--${item.kind}${highlighted ? " wb-attention__item--active" : ""}${selectionMode ? " wb-attention__item--selection" : ""}${selected ? " wb-attention__item--selected" : ""}${expanded ? " wb-attention__item--expanded" : ""}`}
@@ -226,7 +227,7 @@ export function HomeAttention({
                       {copy.detail && <small>{copy.detail}</small>}
                     </div>
                     <span className={`wb-attention__state wb-attention__state--${status.kind} wb-attention__state--${item.kind}`}>{status.label}</span>
-                    <div className="wb-attention__actions">
+                    <div className={`wb-attention__actions${decisionActionsVisible ? " wb-attention__actions--approval-decisions" : ""}`}>
                       {!selectionMode && (
                         <button
                           type="button"
@@ -265,12 +266,12 @@ export function HomeAttention({
                               <span>正在提交「{decisionName(decisionState)}」…</span>
                             </div>
                           )}
-                          {(!decisionState || decisionState.status === "failed") && !selectionMode && (
+                          {decisionActionsVisible && (
                             <>
                               <Button
                                 variant="primary"
                                 size="sm"
-                                className="wb-attention__decide"
+                                className="wb-attention__decide wb-attention__decide--approve"
                                 aria-label={`${copy.title}，同意`}
                                 onClick={() => onDecide(item, "approve")}
                               >
@@ -280,7 +281,7 @@ export function HomeAttention({
                               <Button
                                 variant="secondary"
                                 size="sm"
-                                className="wb-attention__decide"
+                                className="wb-attention__decide wb-attention__decide--deny"
                                 aria-label={`${copy.title}，拒绝`}
                                 onClick={() => onDecide(item, "deny")}
                               >

@@ -267,3 +267,46 @@
     gap: 5px;
   }
 }
+
+@media (max-width: 480px) {
+  .wb-rooms-page .wb-attention__actions--approval-decisions {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "expand approve deny"
+      "action action action";
+    gap: 8px;
+  }
+
+  .wb-rooms-page .wb-attention__actions--approval-decisions .wb-attention__expand {
+    grid-area: expand;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: 0;
+  }
+
+  .wb-rooms-page .wb-attention__actions--approval-decisions .wb-attention__decide {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding-inline: 14px;
+    justify-content: center;
+  }
+
+  .wb-rooms-page .wb-attention__actions--approval-decisions .wb-attention__decide--approve {
+    grid-area: approve;
+  }
+
+  .wb-rooms-page .wb-attention__actions--approval-decisions .wb-attention__decide--deny {
+    grid-area: deny;
+  }
+
+  .wb-rooms-page .wb-attention__actions--approval-decisions .wb-attention__action:last-child {
+    grid-area: action;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 16px;
+    justify-content: center;
+  }
+}
