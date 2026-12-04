@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ErrorBoundary } from "./ErrorBoundary";
 
 function BrokenComponent(): never {
-  throw new Error("测试渲染错误");
+  throw new Error("测试渲染错误 token=secret alice@example.com 房间正文");
 }
 
 describe("ErrorBoundary", () => {
@@ -15,6 +15,7 @@ describe("ErrorBoundary", () => {
   beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
+    window.history.pushState({}, "", "/rooms/room-private-id?invite=secret-token");
     host = document.createElement("div");
     document.body.appendChild(host);
     root = createRoot(host);
@@ -23,33 +24,39 @@ describe("ErrorBoundary", () => {
   afterEach(() => {
     act(() => root.unmount());
     host.remove();
+    window.history.pushState({}, "", "/");
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it("catches a rendering error and shows a recoverable Chinese card instead of a blank page", async () => {
+  async function renderBroken() {
     await act(async () => {
       root.render(<ErrorBoundary><BrokenComponent /></ErrorBoundary>);
       await Promise.resolve();
     });
+  }
 
-    expect(host.textContent).toContain("页面刚才出错了");
-    expect(host.textContent).toContain("你的房间数据没有丢");
-    expect(host.textContent).toContain("刷新页面");
-    expect(host.textContent).toContain("返回房间列表");
-    expect(host.textContent).toContain("复制错误详情");
+  it("catches a rendering error and shows a plain-language recovery card without raw technical details", async () => {
+    await renderBroken();
+
+    expect(host.textContent).toContain("这个页面刚刚遇到了一点小问题");
+    expect(host.textContent).toContain("你的草稿和房间内容不会丢");
+    expect(host.textContent).toContain("重新加载当前页面");
+    expect(host.textContent).toContain("回到房间列表");
+    expect(host.textContent).toContain("复制脱敏排错摘要");
     expect(host.querySelector('a[href="/home"]')).not.toBeNull();
-    expect(host.textContent).toContain("测试渲染错误");
+    expect(host.textContent).not.toContain("测试渲染错误");
+    expect(host.textContent).not.toContain("调用栈");
+    expect(host.textContent).not.toContain("组件位置");
+    expect(host.querySelector("pre")?.textContent).not.toContain("测试渲染错误");
+    expect(host.querySelector("details")?.hasAttribute("open")).toBe(false);
   });
 
-  it("copies error details when the user asks for them", async () => {
+  it("copies only the sanitized four-line diagnostic summary", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-    await act(async () => {
-      root.render(<ErrorBoundary><BrokenComponent /></ErrorBoundary>);
-      await Promise.resolve();
-    });
-    const copy = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("复制错误详情"));
+    await renderBroken();
+    const copy = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("复制脱敏排错摘要"));
     expect(copy).toBeDefined();
 
     await act(async () => {
@@ -58,13 +65,53 @@ describe("ErrorBoundary", () => {
     });
 
     expect(writeText).toHaveBeenCalledTimes(1);
-    expect(writeText.mock.calls[0]?.[0]).toContain("测试渲染错误");
-    expect(copy?.textContent).toContain("已复制");
+    const copied = String(writeText.mock.calls[0]?.[0] ?? "");
+    const lines = copied.split("\n");
+    expect(lines).toHaveLength(4);
+    expect(lines[0]).toMatch(/^短码：P-[0-9A-Z]{6}$/);
+    expect(lines[1]).toMatch(/^时间：\d{4}-\d{2}-\d{2}T/);
+    expect(lines[2]).toBe("页面：/rooms/room-private-id");
+    expect(lines[3]).toBe("错误类型：Error");
+    for (const forbidden of ["测试渲染错误", "secret", "alice@example.com", "房间正文", "token=secret", "invite=secret-token"]) {
+      expect(copied).not.toContain(forbidden);
+    }
+    expect(host.textContent).toContain("已复制脱敏排错摘要。");
+  });
+
+  it("redacts shared invite tokens from the reported page path", async () => {
+    window.history.pushState({}, "", "/shared/very-secret-invite-token");
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    await renderBroken();
+    const copy = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("复制脱敏排错摘要"));
+
+    await act(async () => {
+      copy?.click();
+      await Promise.resolve();
+    });
+
+    const copied = String(writeText.mock.calls[0]?.[0] ?? "");
+    expect(copied).toContain("页面：/shared/<已隐藏>");
+    expect(copied).not.toContain("very-secret-invite-token");
+  });
+
+  it("shows copy failure as a recoverable state", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("clipboard unavailable"));
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    await renderBroken();
+    const copy = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("复制脱敏排错摘要"));
+
+    await act(async () => {
+      copy?.click();
+      await Promise.resolve();
+    });
+
+    expect(host.textContent).toContain("复制未成功，请记下短码。");
   });
 
   it("renders children normally when nothing throws", () => {
     act(() => root.render(<ErrorBoundary><p>正常内容</p></ErrorBoundary>));
     expect(host.textContent).toContain("正常内容");
-    expect(host.textContent).not.toContain("页面刚才出错了");
+    expect(host.textContent).not.toContain("这个页面刚刚遇到了一点小问题");
   });
 });

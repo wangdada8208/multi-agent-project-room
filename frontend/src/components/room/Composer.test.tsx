@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act } from "react";
+import type { ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -217,6 +218,109 @@ async function flushUntil(check: () => boolean, description: string, timeoutMs =
     });
   }
 }
+
+describe("Composer recovery center", () => {
+  function renderComposer(send: ComponentProps<typeof Composer>["onSend"]) {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => root.render(<Composer disabled={false} onlineAgents={[]} candidates={[]} onSend={send} />));
+    const input = host.querySelector<HTMLTextAreaElement>("textarea");
+    const sendButton = host.querySelector<HTMLButtonElement>(".wb-send");
+    if (!input || !sendButton) throw new Error("Missing composer controls");
+    return { host, root, input, sendButton };
+  }
+
+  function enter(input: HTMLTextAreaElement) {
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it("keeps the draft after a failed send, explains it plainly, and retries the same message", async () => {
+    const send = vi.fn()
+      .mockImplementationOnce(() => false)
+      .mockImplementationOnce(() => true);
+    const { host, root, input, sendButton } = renderComposer(send);
+    try {
+      typeText(input, "这句话发送失败后也不能丢");
+      await act(async () => { sendButton.click(); });
+      await flushUntil(() => host.textContent?.includes("这条消息没有发出去") === true, "send failure recovery bar");
+
+      expect(input.value).toBe("这句话发送失败后也不能丢");
+      expect(host.textContent).toContain("内容已保留在输入框里，可以重新发送。");
+      expect(host.textContent).toContain("保存草稿并关闭");
+      expect(host.textContent).not.toMatch(/network|offline|token|RPC|WebSocket/iu);
+
+      const retry = [...host.querySelectorAll<HTMLButtonElement>(".composer-recovery__action")]
+        .find((button) => button.textContent?.includes("重新发送"));
+      expect(retry?.disabled).toBe(false);
+      await act(async () => { retry?.click(); });
+      await flushUntil(() => send.mock.calls.length === 2, "retry send");
+      expect(send.mock.calls[1]?.[0]).toBe("这句话发送失败后也不能丢");
+      await flushUntil(() => input.value === "", "successful retry clears only the unchanged draft");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("closes the recovery bar only after keeping the draft in the composer", async () => {
+    const send = vi.fn(() => false);
+    const { host, root, input, sendButton } = renderComposer(send);
+    try {
+      typeText(input, "先存下来，稍后继续写");
+      await act(async () => { sendButton.click(); });
+      await flushUntil(() => host.textContent?.includes("这条消息没有发出去") === true, "send failure recovery bar");
+      const close = [...host.querySelectorAll<HTMLButtonElement>(".composer-recovery__action")]
+        .find((button) => button.textContent?.includes("保存草稿并关闭"));
+      await act(async () => { close?.click(); });
+      expect(host.querySelector(".composer-recovery")).toBeNull();
+      expect(input.value).toBe("先存下来，稍后继续写");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("protects an offline draft and offers one-click resend when connectivity returns", async () => {
+    let online = true;
+    vi.spyOn(navigator, "onLine", "get").mockImplementation(() => online);
+    const send = vi.fn(() => true);
+    const { host, root, input } = renderComposer(send);
+    try {
+      online = false;
+      act(() => { window.dispatchEvent(new Event("offline")); });
+      expect(host.textContent).toContain("网络已断开");
+
+      typeText(input, "离线时写下的重要草稿");
+      await act(async () => { enter(input); });
+      expect(send).not.toHaveBeenCalled();
+      expect(input.value).toBe("离线时写下的重要草稿");
+      expect(host.textContent).toContain("你写的内容会保留在这里");
+      const disabledRetry = host.querySelector<HTMLButtonElement>(".composer-recovery__action--primary");
+      expect(disabledRetry?.disabled).toBe(true);
+
+      online = true;
+      act(() => { window.dispatchEvent(new Event("online")); });
+      await flushUntil(() => host.textContent?.includes("网络已恢复") === true, "online recovery notice");
+      expect(host.textContent).toContain("草稿还在输入框里，现在可以重新发送。");
+      const retry = host.querySelector<HTMLButtonElement>(".composer-recovery__action--primary");
+      expect(retry?.disabled).toBe(false);
+      await act(async () => { retry?.click(); });
+      await flushUntil(() => send.mock.calls.length === 1, "offline draft resend");
+      expect(send).toHaveBeenCalledWith("离线时写下的重要草稿", "human");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+});
 
 describe("Composer input synchronization", () => {
   afterEach(() => {
