@@ -1,10 +1,34 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from "vitest";
 import { bytesToHex } from "viem";
-import { draftStorageKey, openEncryptedDraft } from "./encryptedDrafts";
+import {
+  draftStorageKey,
+  openEncryptedDraft,
+  purgeDraftsForIdentity,
+  retireUnencryptedDraftIdentity,
+  unencryptedDraftKeyMaterialForIdentity,
+} from "./encryptedDrafts";
+import { lockXmtpIdentity } from "./xmtpUnlockSession";
 import { memoryStorage } from "../__properties__/propertyTestUtils";
 
 const scope = { roomId: "room-1", identityAddress: "0xAbCDef" };
 const material = "test draft material";
+
+function copyStorage(storage: ReturnType<typeof memoryStorage>) {
+  const copy = memoryStorage();
+  for (const [key, value] of storage.map) copy.setItem(key, value);
+  return copy;
+}
+
+function draftKeysInLocalStorage(): string[] {
+  return Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index) ?? "")
+    .filter((key) => key.startsWith("mapr-draft-v1:"));
+}
+
+afterEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});
 
 describe("encrypted drafts", () => {
   it("commits immediately and restores across editor lifecycles", () => {
@@ -13,6 +37,7 @@ describe("encrypted drafts", () => {
     expect(draft?.text).toBe("");
     draft?.save("最后一笔");
     draft?.close();
+    draft?.save("锁房后迟到写入");
     expect([...storage.map.values()][0]).not.toContain("最后一笔");
     expect(openEncryptedDraft(scope, null, storage)).toBeNull();
     expect(openEncryptedDraft(scope, material, storage)?.text).toBe("最后一笔");
@@ -47,5 +72,84 @@ describe("encrypted drafts", () => {
     const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoder.encode("旧版草稿"));
     storage.setItem(draftStorageKey(scope), JSON.stringify({ v: 1, iv: bytesToHex(iv), ct: bytesToHex(new Uint8Array(ct)) }));
     expect(openEncryptedDraft(scope, material, storage)?.text).toBe("旧版草稿");
+  });
+
+  it("derives stable identity-scoped material without using a login token", async () => {
+    const identity = `user-${crypto.randomUUID()}`;
+    const storage = memoryStorage();
+    const scoped = { roomId: "room-token-boundary", identityAddress: identity };
+    const first = await unencryptedDraftKeyMaterialForIdentity(identity);
+    const repeated = await unencryptedDraftKeyMaterialForIdentity(identity);
+    const otherIdentity = await unencryptedDraftKeyMaterialForIdentity(`${identity}-other`);
+    expect(first).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(repeated).toBe(first);
+    expect(otherIdentity).not.toBe(first);
+
+    const plaintext = "令牌泄露后也不能离线还原的草稿";
+    openEncryptedDraft(scoped, first, storage)?.save(plaintext);
+    const offlineCopy = copyStorage(storage);
+    expect(openEncryptedDraft(scoped, "leaked-login-token", offlineCopy)?.text).toBe("");
+    expect(openEncryptedDraft(scoped, first, storage)?.text).toBe(plaintext);
+    retireUnencryptedDraftIdentity(identity, storage);
+    retireUnencryptedDraftIdentity(`${identity}-other`, storage);
+  });
+
+  it("retiring an identity removes every draft revision and rotates its key material", async () => {
+    const identity = `user-${crypto.randomUUID()}`;
+    const scoped = { roomId: "room-retire", identityAddress: identity };
+    const storage = memoryStorage();
+    const before = await unencryptedDraftKeyMaterialForIdentity(identity);
+    const first = openEncryptedDraft(scoped, before, storage);
+    const second = openEncryptedDraft(scoped, before, storage);
+    first?.save("第一个标签页");
+    second?.save("第二个标签页");
+    first?.close();
+    second?.close();
+    expect(storage.map.size).toBeGreaterThan(1);
+    const storedBeforeRetire = storage.map.size;
+
+    const removed = retireUnencryptedDraftIdentity(identity, storage);
+    expect(removed).toBe(storedBeforeRetire);
+    expect(storage.map.size).toBe(0);
+    expect(purgeDraftsForIdentity(identity, storage)).toBe(0);
+
+    const after = await unencryptedDraftKeyMaterialForIdentity(identity);
+    expect(after).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(after).not.toBe(before);
+    retireUnencryptedDraftIdentity(identity, storage);
+  });
+
+  it("a cross-tab account switch retires the previous identity drafts", async () => {
+    const identity = `user-${crypto.randomUUID()}`;
+    const scoped = { roomId: "room-switch", identityAddress: identity };
+    const material = await unencryptedDraftKeyMaterialForIdentity(identity);
+    openEncryptedDraft(scoped, material)?.save("切换账号前不能留下");
+    expect(draftKeysInLocalStorage().length).toBeGreaterThan(0);
+
+    window.dispatchEvent(new StorageEvent("storage", {
+      key: "mapr-auth-user",
+      newValue: JSON.stringify({ id: `user-${crypto.randomUUID()}` }),
+    }));
+
+    expect(draftKeysInLocalStorage()).toEqual([]);
+    retireUnencryptedDraftIdentity(identity);
+  });
+
+  it("logout invalidation purges active unencrypted-room drafts and their cached key material", async () => {
+    const identity = `user-${crypto.randomUUID()}`;
+    const scoped = { roomId: "room-logout", identityAddress: identity };
+    const before = await unencryptedDraftKeyMaterialForIdentity(identity);
+    const openHandle = openEncryptedDraft(scoped, before);
+    openHandle?.save("登出后不能留下的草稿");
+    expect(draftKeysInLocalStorage().length).toBeGreaterThan(0);
+
+    lockXmtpIdentity("logout");
+    openHandle?.save("登出后的迟到写入");
+
+    expect(draftKeysInLocalStorage()).toEqual([]);
+    expect(openEncryptedDraft(scoped, before)?.text).toBe("");
+    const after = await unencryptedDraftKeyMaterialForIdentity(identity);
+    expect(after).not.toBe(before);
+    retireUnencryptedDraftIdentity(identity);
   });
 });

@@ -14,6 +14,7 @@ import {
   registerOutboundChunkedAttachment,
 } from "../../lib/encryptedAttachmentChunks";
 import { serializeEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
+import { openEncryptedDraft } from "../../lib/encryptedDrafts";
 import { useRoomWorkspace } from "./useRoomWorkspace";
 
 const mocks = vi.hoisted(() => ({
@@ -278,6 +279,25 @@ describe("useRoomWorkspace room commands", () => {
     const stored = localStorage.getItem(roomChecklistStorageKey({ roomId: "room-1", identityAddress: "user-1" })) ?? "";
     expect(stored).not.toContain("确认价格");
     expect(JSON.parse(stored)).toMatchObject({ v: 1 });
+  });
+
+  it("uses isolated device draft material instead of the login token for hub rooms", async () => {
+    await flushUntil(() => Boolean(latest.unencryptedDraftKeyMaterial), "unencrypted draft key material");
+    const material = latest.unencryptedDraftKeyMaterial;
+    expect(material).toBeTruthy();
+    expect(material).not.toBe("hub-session-token");
+    const scope = { roomId: "room-1", identityAddress: "user-1" };
+    openEncryptedDraft(scope, material)?.save("只有设备密钥能还原");
+    expect(openEncryptedDraft(scope, material)?.text).toBe("只有设备密钥能还原");
+    expect(openEncryptedDraft(scope, "hub-session-token")?.text).toBe("");
+  });
+
+  it("keeps xmtp rooms on the in-memory xmtp key material", async () => {
+    const sendText = vi.fn(async (_content: string, _options?: unknown) => {});
+    enableEncryptedWorkspace(sendText);
+    await flush();
+    expect(latest.draftKeyMaterial).toBe("workspace-test-key-material");
+    expect(latest.unencryptedDraftKeyMaterial).toBeNull();
   });
 
   it("opens search and invite locally from slash commands", async () => {
