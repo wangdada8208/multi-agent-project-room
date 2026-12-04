@@ -210,3 +210,48 @@
 .app-shell .input { color-scheme: inherit; }
 [data-theme="light"] .app-shell { color-scheme: light; }
 [data-theme="dark"] .app-shell { color-scheme: dark; }
+.signout-other-browsers.lg-dialog .lg-modal-card {
+  --lg-modal-width: 420px;
+  color: var(--text-1);
+  font: var(--fs-body)/var(--lh-body) var(--font-sans);
+}
+.signout-other-browsers.lg-dialog .lg-modal-bar {
+  min-height: 56px;
+  padding-inline: var(--s-5);
+}
+.signout-other-browsers.lg-dialog .lg-modal-bar .lg-sheet-title {
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-lg);
+  letter-spacing: var(--tracking-tight);
+}
+.signout-other-browsers.lg-dialog .lg-modal-card:has(> .lg-modal-bar) .lg-modal-body {
+  padding: 60px var(--s-5) var(--s-3);
+  scroll-padding-top: 60px;
+}
+.signout-other-browsers.lg-dialog .signout-other-browsers__copy {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.signout-other-browsers.lg-dialog .lg-modal-footer {
+  flex-wrap: nowrap;
+  gap: var(--s-2);
+  padding: 0 var(--s-5) var(--s-5);
+}
+.signout-other-browsers.lg-dialog .lg-modal-footer .ui-button {
+  min-height: 40px;
+}
+@media (max-width: 640px) {
+  .signout-other-browsers.lg-dialog .lg-modal-footer .ui-button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 767px) {
+  .app-account .lg-menu-item,
+  .app-account__menu button {
+    min-height: 44px;
+  }
+}

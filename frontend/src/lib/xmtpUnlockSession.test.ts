@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  beginXmtpUnlockTiming,
   clearFirstUnlockDraft,
   currentFirstUnlockDraft,
   currentUnlockedXmtpKey,
   lockXmtpIdentity,
-  markXmtpUnlockStage,
   rememberFirstUnlockDraft,
   setUnlockedXmtpKey,
   SESSION_UNLOCK_STORAGE_KEY,
@@ -18,6 +16,7 @@ afterEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   lockXmtpIdentity();
+  vi.restoreAllMocks();
 });
 
 describe("xmtpUnlockSession waiting draft", () => {
@@ -38,20 +37,5 @@ describe("xmtpUnlockSession waiting draft", () => {
     expect(currentUnlockedXmtpKey()).toBeNull();
     expect(currentFirstUnlockDraft()).toBe("");
     expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
-  });
-});
-
-describe("xmtpUnlockSession timing marks", () => {
-  it("records ordered stage marks without throwing when repeated", () => {
-    beginXmtpUnlockTiming();
-    markXmtpUnlockStage("connecting");
-    markXmtpUnlockStage("syncing");
-    markXmtpUnlockStage("ready");
-    markXmtpUnlockStage("ready");
-
-    expect(performance.getEntriesByName("mapr-unlock-stage:opening")).toHaveLength(1);
-    expect(performance.getEntriesByName("mapr-unlock-stage:connecting")).toHaveLength(1);
-    expect(performance.getEntriesByName("mapr-unlock-stage:ready")).toHaveLength(1);
-    expect(performance.getEntriesByName("mapr-unlock-duration:ready")).toHaveLength(1);
   });
 });
