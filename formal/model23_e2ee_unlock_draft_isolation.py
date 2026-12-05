@@ -203,6 +203,7 @@ def unlock_steps(state: UnlockState, mutation: UnlockMutation) -> Iterable[tuple
     if state.epoch < MAX_UNLOCK_EPOCH:
         if state.phase in ("passphrase_verified", "client_bound", "group_synced_active"):
             yield "user cancels the unlock handoff and returns to locked", invalidate_unlock(state, "cancel", mutation)
+            yield "an unlock stage failure fails closed and returns to locked", invalidate_unlock(state, "failure", mutation)
         if state.key_available or state.decrypted_owner is not None or state.exposed_owner is not None:
             yield "explicit lock clears key material and readable plaintext", invalidate_unlock(state, "lock", mutation)
         yield "account switch invalidates the session and returns to locked", invalidate_unlock(state, "account-switch", mutation)
@@ -244,6 +245,7 @@ class DraftKeyState:
     ciphertext_generation: int | None
     ciphertext_exists: bool
     retired: bool
+    session_account: str
     recovered_after_retire: bool
 
 
@@ -257,6 +259,7 @@ def draft_key_initial(indexeddb_available: bool) -> DraftKeyState:
         ciphertext_generation=None,
         ciphertext_exists=False,
         retired=False,
+        session_account="account-a",
         recovered_after_retire=False,
     )
 
@@ -310,8 +313,14 @@ def draft_key_steps(state: DraftKeyState, mutation: DraftKeyMutation) -> Iterabl
             session_generation=state.generation,
         )
 
+    if state.retired and state.session_generation is not None and state.session_account == "account-a":
+        yield "another account receives no key material for the retired identity draft", replace(
+            state,
+            session_account="account-b",
+        )
+
     if state.ciphertext_exists and state.session_generation is not None:
-        key_matches = state.session_generation == state.ciphertext_generation
+        key_matches = state.session_generation == state.ciphertext_generation and state.session_account == "account-a"
         if key_matches and not state.recovered_after_retire:
             yield "session decrypts draft ciphertext only when identity and generation match", replace(
                 state,
@@ -332,7 +341,7 @@ def fmt_key(state: DraftKeyState) -> str:
         f"idb={state.indexeddb_available}, source={state.key_source}, exportable={state.key_exportable}, "
         f"generation={state.generation}, sessionGeneration={state.session_generation}, "
         f"ciphertextGeneration={state.ciphertext_generation}, ciphertext={state.ciphertext_exists}, "
-        f"retired={state.retired}, recoveredAfterRetire={state.recovered_after_retire}"
+        f"retired={state.retired}, sessionAccount={state.session_account}, recoveredAfterRetire={state.recovered_after_retire}"
     )
 
 # ---------------------------------------------------------------------------

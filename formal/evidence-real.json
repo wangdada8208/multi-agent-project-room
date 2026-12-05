@@ -2752,7 +2752,7 @@
       "invariant": "incomplete four-stage unlock or inactive membership never exposes room plaintext",
       "status": "proved",
       "states_explored": 157,
-      "transitions_explored": 426,
+      "transitions_explored": 470,
       "max_depth": 9,
       "expected": "proved"
     },
@@ -2761,7 +2761,7 @@
       "invariant": "cancel, lock, or account switch leaves no readable plaintext residue",
       "status": "proved",
       "states_explored": 157,
-      "transitions_explored": 426,
+      "transitions_explored": 470,
       "max_depth": 9,
       "expected": "proved"
     },
@@ -2769,18 +2769,18 @@
       "model": "unencrypted-draft-key-isolation",
       "invariant": "unencrypted-room draft key material never comes from authToken and is not exportable",
       "status": "proved",
-      "states_explored": 10,
-      "transitions_explored": 10,
-      "max_depth": 4,
+      "states_explored": 12,
+      "transitions_explored": 12,
+      "max_depth": 5,
       "expected": "proved"
     },
     {
       "model": "unencrypted-draft-key-isolation",
       "invariant": "retired unencrypted-room draft ciphertext is not readable by a new session",
       "status": "proved",
-      "states_explored": 10,
-      "transitions_explored": 10,
-      "max_depth": 4,
+      "states_explored": 12,
+      "transitions_explored": 12,
+      "max_depth": 5,
       "expected": "proved"
     },
     {

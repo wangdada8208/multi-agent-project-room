@@ -3552,7 +3552,7 @@
       "invariant": "mutation exposing plaintext before group_synced_active violates the four-stage gate",
       "status": "counterexample",
       "states_explored": 18,
-      "transitions_explored": 20,
+      "transitions_explored": 22,
       "max_depth": 3,
       "shortest_counterexample": "1. correct passphrase verifies the local vault and starts client binding  →  account=account-a, phase=passphrase_verified, memberActive=True, epoch=0, pendingClient=0, pendingSync=None, key=True, decryptedOwner=None, exposedOwner=None\n2. mutation: plaintext is exposed before group_synced_active  →  account=account-a, phase=passphrase_verified, memberActive=True, epoch=0, pendingClient=0, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=account-a\nviolation-state: account=account-a, phase=passphrase_verified, memberActive=True, epoch=0, pendingClient=0, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=account-a",
       "counterexample_actions": [
@@ -3566,7 +3566,7 @@
       "invariant": "mutation skipping the active-member check exposes plaintext to inactive membership",
       "status": "counterexample",
       "states_explored": 130,
-      "transitions_explored": 270,
+      "transitions_explored": 302,
       "max_depth": 6,
       "shortest_counterexample": "1. member revocation closes the group, clears plaintext, and falls back before sync  →  account=account-a, phase=locked, memberActive=False, epoch=1, pendingClient=None, pendingSync=None, key=False, decryptedOwner=None, exposedOwner=None\n2. correct passphrase verifies the local vault and starts client binding  →  account=account-a, phase=passphrase_verified, memberActive=False, epoch=1, pendingClient=1, pendingSync=None, key=True, decryptedOwner=None, exposedOwner=None\n3. client binding completion is current and advances to client_bound  →  account=account-a, phase=client_bound, memberActive=False, epoch=1, pendingClient=None, pendingSync=1, key=True, decryptedOwner=None, exposedOwner=None\n4. mutation: group sync completion skips the active-membership check  →  account=account-a, phase=group_synced_active, memberActive=False, epoch=1, pendingClient=None, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=None\n5. mutation: inactive member exposes room plaintext  →  account=account-a, phase=group_synced_active, memberActive=False, epoch=1, pendingClient=None, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=account-a\nviolation-state: account=account-a, phase=group_synced_active, memberActive=False, epoch=1, pendingClient=None, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=account-a",
       "counterexample_actions": [
@@ -3583,7 +3583,7 @@
       "invariant": "mutation failing to clear plaintext on lock or account switch leaves readable residue",
       "status": "counterexample",
       "states_explored": 71,
-      "transitions_explored": 112,
+      "transitions_explored": 125,
       "max_depth": 5,
       "shortest_counterexample": "1. correct passphrase verifies the local vault and starts client binding  →  account=account-a, phase=passphrase_verified, memberActive=True, epoch=0, pendingClient=0, pendingSync=None, key=True, decryptedOwner=None, exposedOwner=None\n2. client binding completion is current and advances to client_bound  →  account=account-a, phase=client_bound, memberActive=True, epoch=0, pendingClient=None, pendingSync=0, key=True, decryptedOwner=None, exposedOwner=None\n3. group sync completion proves membership active and reaches group_synced_active  →  account=account-a, phase=group_synced_active, memberActive=True, epoch=0, pendingClient=None, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=None\n4. user cancels the unlock handoff and returns to locked  →  account=account-a, phase=locked, memberActive=True, epoch=1, pendingClient=None, pendingSync=None, key=False, decryptedOwner=account-a, exposedOwner=None\nviolation-state: account=account-a, phase=locked, memberActive=True, epoch=1, pendingClient=None, pendingSync=None, key=False, decryptedOwner=account-a, exposedOwner=None",
       "counterexample_actions": [
@@ -3601,7 +3601,7 @@
       "states_explored": 4,
       "transitions_explored": 2,
       "max_depth": 1,
-      "shortest_counterexample": "1. mutation: unencrypted-room draft key is derived from the login auth token  →  idb=True, source=auth-token, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, recoveredAfterRetire=False\nviolation-state: idb=True, source=auth-token, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, recoveredAfterRetire=False",
+      "shortest_counterexample": "1. mutation: unencrypted-room draft key is derived from the login auth token  →  idb=True, source=auth-token, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False\nviolation-state: idb=True, source=auth-token, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False",
       "counterexample_actions": [
         "mutation: unencrypted-room draft key is derived from the login auth token"
       ],
@@ -3614,7 +3614,7 @@
       "states_explored": 4,
       "transitions_explored": 2,
       "max_depth": 1,
-      "shortest_counterexample": "1. mutation: IndexedDB draft root key is exportable  →  idb=True, source=device, exportable=True, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, recoveredAfterRetire=False\nviolation-state: idb=True, source=device, exportable=True, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, recoveredAfterRetire=False",
+      "shortest_counterexample": "1. mutation: IndexedDB draft root key is exportable  →  idb=True, source=device, exportable=True, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False\nviolation-state: idb=True, source=device, exportable=True, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False",
       "counterexample_actions": [
         "mutation: IndexedDB draft root key is exportable"
       ],
@@ -3624,10 +3624,10 @@
       "model": "unencrypted-draft-key-isolation/logout-keeps-draft-key",
       "invariant": "mutation skipping logout key retirement lets a post-retirement session read old ciphertext",
       "status": "counterexample",
-      "states_explored": 10,
-      "transitions_explored": 10,
+      "states_explored": 12,
+      "transitions_explored": 12,
       "max_depth": 4,
-      "shortest_counterexample": "1. IndexedDB stores a non-extractable device HKDF key  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, recoveredAfterRetire=False\n2. user writes an unencrypted-room draft ciphertext under the current key generation  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=False, recoveredAfterRetire=False\n3. mutation: logout does not retire the draft key or rotate its generation  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=True, recoveredAfterRetire=False\n4. session decrypts draft ciphertext only when identity and generation match  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=True, recoveredAfterRetire=True\nviolation-state: idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=True, recoveredAfterRetire=True",
+      "shortest_counterexample": "1. IndexedDB stores a non-extractable device HKDF key  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False\n2. user writes an unencrypted-room draft ciphertext under the current key generation  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=False, sessionAccount=account-a, recoveredAfterRetire=False\n3. mutation: logout does not retire the draft key or rotate its generation  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=True, sessionAccount=account-a, recoveredAfterRetire=False\n4. session decrypts draft ciphertext only when identity and generation match  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=True, sessionAccount=account-a, recoveredAfterRetire=True\nviolation-state: idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=True, sessionAccount=account-a, recoveredAfterRetire=True",
       "counterexample_actions": [
         "IndexedDB stores a non-extractable device HKDF key",
         "user writes an unencrypted-room draft ciphertext under the current key generation",
