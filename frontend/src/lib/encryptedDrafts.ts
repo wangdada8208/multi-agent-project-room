@@ -5,6 +5,7 @@ import { bytesToHex, hexToBytes } from "viem";
 import { subscribeSessionInvalidation } from "./xmtpUnlockSession";
 
 const DRAFT_KEY_PREFIX = "mapr-draft-v1";
+const DRAFT_GENERATION_PREFIX = "mapr-draft-generation-v1";
 const DEVICE_DATABASE_NAME = "mapr-draft-device-security";
 const DEVICE_STORE_NAME = "device-keys";
 const DEVICE_HKDF_KEY_PREFIX = "hkdf-identity-v1";
@@ -34,6 +35,45 @@ function draftStorage(): Storage | undefined {
     return globalThis.localStorage;
   } catch {
     return undefined;
+  }
+}
+
+function draftGenerationStorageKey(identityAddress: string): string {
+  return `${DRAFT_GENERATION_PREFIX}:${encodeURIComponent(identityAddress.toLowerCase())}`;
+}
+
+function readDraftGeneration(storage: DraftStorage | undefined, identityAddress: string): number {
+  if (!storage) return 0;
+  try {
+    const raw = storage.getItem(draftGenerationStorageKey(identityAddress));
+    if (!raw) return 0;
+    const generation = Number(raw);
+    return Number.isSafeInteger(generation) && generation >= 0 ? generation : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeDraftGeneration(storage: DraftStorage | undefined, identityAddress: string, generation: number): boolean {
+  if (!storage) return false;
+  try {
+    const key = draftGenerationStorageKey(identityAddress);
+    const serialized = String(generation);
+    storage.setItem(key, serialized);
+    return storage.getItem(key) === serialized;
+  } catch {
+    return false;
+  }
+}
+
+function draftRecordGeneration(raw: string): number | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    if (!("g" in parsed)) return 0;
+    return typeof parsed.g === "number" && Number.isSafeInteger(parsed.g) && parsed.g >= 0 ? parsed.g : null;
+  } catch {
+    return null;
   }
 }
 
@@ -92,25 +132,30 @@ async function generateDeviceHkdfKey(): Promise<CryptoKey | null> {
   }
 }
 
-function deviceHkdfKeyId(identityAddress: string): string {
+function deviceHkdfKeyId(identityAddress: string, generation: number): string {
+  const base = `${DEVICE_HKDF_KEY_PREFIX}:${identityAddress}`;
+  return generation === 0 ? base : `${base}:g${generation}`;
+}
+
+function deviceHkdfKeyPrefix(identityAddress: string): string {
   return `${DEVICE_HKDF_KEY_PREFIX}:${identityAddress}`;
 }
 
-async function readDeviceKey(database: IDBDatabase, identityAddress: string): Promise<CryptoKey | null> {
+async function readDeviceKey(database: IDBDatabase, identityAddress: string, generation: number): Promise<CryptoKey | null> {
   const transaction = database.transaction(DEVICE_STORE_NAME, "readonly");
-  const stored = await idbRequest<unknown>(transaction.objectStore(DEVICE_STORE_NAME).get(deviceHkdfKeyId(identityAddress)));
+  const stored = await idbRequest<unknown>(transaction.objectStore(DEVICE_STORE_NAME).get(deviceHkdfKeyId(identityAddress, generation)));
   return isCryptoKey(stored) ? stored : null;
 }
 
-async function persistDeviceKeyIfFirst(database: IDBDatabase, identityAddress: string, key: CryptoKey): Promise<CryptoKey> {
+async function persistDeviceKeyIfFirst(database: IDBDatabase, identityAddress: string, generation: number, key: CryptoKey): Promise<CryptoKey> {
   const transaction = database.transaction(DEVICE_STORE_NAME, "readwrite");
   try {
-    transaction.objectStore(DEVICE_STORE_NAME).add(key, deviceHkdfKeyId(identityAddress));
+    transaction.objectStore(DEVICE_STORE_NAME).add(key, deviceHkdfKeyId(identityAddress, generation));
     await idbTransactionDone(transaction);
     return key;
   } catch {
     try {
-      return await readDeviceKey(database, identityAddress) ?? key;
+      return await readDeviceKey(database, identityAddress, generation) ?? key;
     } catch {
       return key;
     }
@@ -122,7 +167,12 @@ async function deletePersistedDeviceKey(identityAddress: string): Promise<boolea
   if (!database) return true;
   try {
     const transaction = database.transaction(DEVICE_STORE_NAME, "readwrite");
-    transaction.objectStore(DEVICE_STORE_NAME).delete(deviceHkdfKeyId(identityAddress));
+    const store = transaction.objectStore(DEVICE_STORE_NAME);
+    const keys = await idbRequest<IDBValidKey[]>(store.getAllKeys());
+    const prefix = deviceHkdfKeyPrefix(identityAddress);
+    for (const key of keys) {
+      if (typeof key === "string" && (key === prefix || key.startsWith(`${prefix}:g`))) store.delete(key);
+    }
     await idbTransactionDone(transaction);
     return true;
   } catch {
@@ -132,14 +182,14 @@ async function deletePersistedDeviceKey(identityAddress: string): Promise<boolea
   }
 }
 
-async function loadPersistedDeviceKey(identityAddress: string): Promise<CryptoKey | null> {
+async function loadPersistedDeviceKey(identityAddress: string, generation: number): Promise<CryptoKey | null> {
   const database = await openDeviceDatabase();
   if (!database) return null;
   try {
-    const existing = await readDeviceKey(database, identityAddress);
+    const existing = await readDeviceKey(database, identityAddress, generation);
     if (existing) return existing;
     const generated = await generateDeviceHkdfKey();
-    return generated ? persistDeviceKeyIfFirst(database, identityAddress, generated) : null;
+    return generated ? persistDeviceKeyIfFirst(database, identityAddress, generation, generated) : null;
   } catch {
     return null;
   } finally {
@@ -151,6 +201,21 @@ const identityDeviceKeys = new Map<string, CryptoKey>();
 const identityDeviceKeyPromises = new Map<string, Promise<CryptoKey | null>>();
 const identityDeviceKeyDeletions = new Map<string, Promise<boolean>>();
 const identityDeviceKeyGenerations = new Map<string, number>();
+
+function currentIdentityGeneration(identityAddress: string, storage: DraftStorage | undefined = draftStorage()): number {
+  const inMemory = identityDeviceKeyGenerations.get(identityAddress) ?? 0;
+  const durable = readDraftGeneration(storage, identityAddress);
+  const generation = Math.max(inMemory, durable);
+  if (generation !== inMemory) identityDeviceKeyGenerations.set(identityAddress, generation);
+  return generation;
+}
+
+function advanceIdentityGeneration(identityAddress: string, storage: DraftStorage | undefined): number {
+  const generation = currentIdentityGeneration(identityAddress, storage) + 1;
+  identityDeviceKeyGenerations.set(identityAddress, generation);
+  writeDraftGeneration(storage, identityAddress, generation);
+  return generation;
+}
 
 function queueDeviceKeyDeletion(identityAddress: string): void {
   const previous = identityDeviceKeyDeletions.get(identityAddress) ?? Promise.resolve(true);
@@ -166,12 +231,12 @@ function currentDeviceKey(identityAddress: string): Promise<CryptoKey | null> {
   if (cached) return Promise.resolve(cached);
   const existing = identityDeviceKeyPromises.get(identityAddress);
   if (existing) return existing;
-  const generation = identityDeviceKeyGenerations.get(identityAddress) ?? 0;
+  const generation = currentIdentityGeneration(identityAddress);
   const promise = (async () => {
     const deletion = identityDeviceKeyDeletions.get(identityAddress);
     if (deletion && !await deletion.catch(() => false)) return null;
-    const key = await loadPersistedDeviceKey(identityAddress) ?? await generateDeviceHkdfKey();
-    const currentGeneration = identityDeviceKeyGenerations.get(identityAddress) ?? 0;
+    const key = await loadPersistedDeviceKey(identityAddress, generation) ?? await generateDeviceHkdfKey();
+    const currentGeneration = currentIdentityGeneration(identityAddress);
     if (!key || generation !== currentGeneration || !activeUnencryptedIdentities.has(identityAddress)) return null;
     identityDeviceKeys.set(identityAddress, key);
     return key;
@@ -182,7 +247,7 @@ function currentDeviceKey(identityAddress: string): Promise<CryptoKey | null> {
   return promise;
 }
 
-async function deriveMaterialForIdentity(key: CryptoKey, identityAddress: string): Promise<string | null> {
+async function deriveMaterialForIdentity(key: CryptoKey, identityAddress: string, generation: number): Promise<string | null> {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) return null;
   try {
@@ -190,7 +255,7 @@ async function deriveMaterialForIdentity(key: CryptoKey, identityAddress: string
       name: "HKDF",
       hash: "SHA-256",
       salt: encoder.encode("mapr-draft-device-v1"),
-      info: encoder.encode(`identity:${identityAddress.toLowerCase()}`),
+      info: encoder.encode(`identity:${identityAddress.toLowerCase()}:generation:${generation}`),
     }, key, 256);
     const bytes = new Uint8Array(bits);
     try {
@@ -203,19 +268,24 @@ async function deriveMaterialForIdentity(key: CryptoKey, identityAddress: string
   }
 }
 
-const identityMaterialPromises = new Map<string, Promise<string | null>>();
+const identityMaterialPromises = new Map<string, { generation: number; promise: Promise<string | null> }>();
 const fallbackIdentityMaterials = new Map<string, string>();
 const activeUnencryptedIdentities = new Set<string>();
 
-function fallbackMaterialForIdentity(identityAddress: string): string | null {
+function fallbackMaterialKey(identityAddress: string, generation: number): string {
+  return `${identityAddress}:g${generation}`;
+}
+
+function fallbackMaterialForIdentity(identityAddress: string, generation: number): string | null {
   const normalized = identityAddress.toLowerCase();
-  const existing = fallbackIdentityMaterials.get(normalized);
+  const key = fallbackMaterialKey(normalized, generation);
+  const existing = fallbackIdentityMaterials.get(key);
   if (existing) return existing;
   if (!globalThis.crypto?.getRandomValues) return null;
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   try {
     const material = bytesToHex(bytes);
-    fallbackIdentityMaterials.set(normalized, material);
+    fallbackIdentityMaterials.set(key, material);
     return material;
   } finally {
     bytes.fill(0);
@@ -226,17 +296,17 @@ export function unencryptedDraftKeyMaterialForIdentity(identityAddress: string):
   const normalized = identityAddress.trim().toLowerCase();
   if (!normalized) return Promise.resolve(null);
   activeUnencryptedIdentities.add(normalized);
+  const generation = currentIdentityGeneration(normalized);
   const existing = identityMaterialPromises.get(normalized);
-  if (existing) return existing;
-  const generation = identityDeviceKeyGenerations.get(normalized) ?? 0;
+  if (existing?.generation === generation) return existing.promise;
   const promise = (async () => {
     const key = await currentDeviceKey(normalized);
-    if ((identityDeviceKeyGenerations.get(normalized) ?? 0) !== generation || !activeUnencryptedIdentities.has(normalized)) return null;
-    const derived = key ? await deriveMaterialForIdentity(key, normalized) : null;
-    if ((identityDeviceKeyGenerations.get(normalized) ?? 0) !== generation || !activeUnencryptedIdentities.has(normalized)) return null;
-    return derived ?? fallbackMaterialForIdentity(normalized);
+    if (currentIdentityGeneration(normalized) !== generation || !activeUnencryptedIdentities.has(normalized)) return null;
+    const derived = key ? await deriveMaterialForIdentity(key, normalized, generation) : null;
+    if (currentIdentityGeneration(normalized) !== generation || !activeUnencryptedIdentities.has(normalized)) return null;
+    return derived ?? fallbackMaterialForIdentity(normalized, generation);
   })();
-  identityMaterialPromises.set(normalized, promise);
+  identityMaterialPromises.set(normalized, { generation, promise });
   return promise;
 }
 
@@ -275,18 +345,34 @@ function untrackDraftHandle(identityAddress: string, handles: Set<EncryptedDraft
   if (handles.size === 0 && activeDraftHandles.get(identityAddress) === handles) activeDraftHandles.delete(identityAddress);
 }
 
+function purgeRetiredDraftsForIdentity(identityAddress: string, storage: DraftStorage | undefined, generation: number): number {
+  if (!storage) return 0;
+  const keys: string[] = [];
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index);
+    if (!key || !draftKeyBelongsToIdentity(key, identityAddress)) continue;
+    const raw = storage.getItem(key);
+    const recordGeneration = raw === null ? null : draftRecordGeneration(raw);
+    if (recordGeneration === null || recordGeneration < generation) keys.push(key);
+  }
+  for (const key of keys) storage.removeItem(key);
+  return keys.length;
+}
+
 export function retireUnencryptedDraftIdentity(identityAddress: string, storage: DraftStorage | undefined = draftStorage()): number {
   const normalized = identityAddress.trim().toLowerCase();
+  const generation = advanceIdentityGeneration(normalized, storage);
   for (const handle of [...activeDraftHandles.get(normalized) ?? []]) handle.close();
   activeDraftHandles.delete(normalized);
   identityMaterialPromises.delete(normalized);
-  fallbackIdentityMaterials.delete(normalized);
+  for (const key of [...fallbackIdentityMaterials.keys()]) {
+    if (key.startsWith(`${normalized}:g`)) fallbackIdentityMaterials.delete(key);
+  }
   identityDeviceKeys.delete(normalized);
   identityDeviceKeyPromises.delete(normalized);
-  identityDeviceKeyGenerations.set(normalized, (identityDeviceKeyGenerations.get(normalized) ?? 0) + 1);
   queueDeviceKeyDeletion(normalized);
   activeUnencryptedIdentities.delete(normalized);
-  return purgeDraftsForIdentity(normalized, storage);
+  return purgeRetiredDraftsForIdentity(normalized, storage, generation);
 }
 
 function identityFromStoredAuthUser(raw: string | null): string | null {
@@ -319,8 +405,10 @@ if (typeof window !== "undefined") {
 
 function decryptDraft(raw: string, key: Uint8Array): string {
   const parsed: unknown = JSON.parse(raw);
+  const validGeneration = !parsed || typeof parsed !== "object" || !("g" in parsed)
+    || (typeof parsed.g === "number" && Number.isSafeInteger(parsed.g) && parsed.g >= 0);
   if (!parsed || typeof parsed !== "object" || !("v" in parsed) || (parsed.v !== 1 && parsed.v !== 2)
-    || !("iv" in parsed) || !isHex(parsed.iv) || !("ct" in parsed) || !isHex(parsed.ct)) {
+    || !("iv" in parsed) || !isHex(parsed.iv) || !("ct" in parsed) || !isHex(parsed.ct) || !validGeneration) {
     throw new Error("Invalid draft record");
   }
   return decoder.decode(gcm(key, hexToBytes(parsed.iv)).decrypt(hexToBytes(parsed.ct)));
@@ -328,8 +416,10 @@ function decryptDraft(raw: string, key: Uint8Array): string {
 
 export function openEncryptedDraft(scope: DraftScope, material: string | null, storage: DraftStorage | undefined = draftStorage()) {
   if (!material || !storage) return null;
+  const normalizedIdentity = scope.identityAddress.toLowerCase();
+  const generation = currentIdentityGeneration(normalizedIdentity, storage);
   const key = hkdf(sha256, encoder.encode(material),
-    encoder.encode(`mapr-draft:${scope.identityAddress.toLowerCase()}`), encoder.encode(`room:${scope.roomId}`), 32);
+    encoder.encode(`mapr-draft:${normalizedIdentity}`), encoder.encode(`room:${scope.roomId}`), 32);
   const baseKey = draftStorageKey(scope);
   const revisionPrefix = `${baseKey}:revision:`;
   const candidates = [baseKey];
@@ -343,6 +433,12 @@ export function openEncryptedDraft(scope: DraftScope, material: string | null, s
   for (const candidate of candidates.sort()) {
     const raw = storage.getItem(candidate);
     if (raw === null) continue;
+    const recordGeneration = draftRecordGeneration(raw);
+    if (recordGeneration === null || recordGeneration < generation) {
+      if (storage.getItem(candidate) === raw) storage.removeItem(candidate);
+      continue;
+    }
+    if (recordGeneration !== generation) continue;
     try {
       recovered.add(decryptDraft(raw, key));
       observed.set(candidate, raw);
@@ -354,19 +450,19 @@ export function openEncryptedDraft(scope: DraftScope, material: string | null, s
   const text = [...recovered].join("\n\n");
   let lastText = text;
   let closed = false;
-  const normalizedIdentity = scope.identityAddress.toLowerCase();
   let registeredHandles: Set<EncryptedDraftHandle> | null = null;
   const handle: EncryptedDraftHandle = {
     text,
     conflicted: recovered.size > 1,
     save(nextText: string) {
       if (closed || nextText === lastText) return;
+      if (currentIdentityGeneration(normalizedIdentity, storage) !== generation) return;
       const next = new Map<string, string>();
       if (nextText) {
         const revision = `${Date.now()}-${crypto.randomUUID()}`;
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const ct = gcm(key, iv).encrypt(encoder.encode(nextText));
-        const raw = JSON.stringify({ v: 2, iv: bytesToHex(iv), ct: bytesToHex(ct) });
+        const raw = JSON.stringify({ v: 2, g: generation, iv: bytesToHex(iv), ct: bytesToHex(ct) });
         const revisionKey = revisionPrefix + revision;
         storage.setItem(revisionKey, raw);
         next.set(revisionKey, raw);
