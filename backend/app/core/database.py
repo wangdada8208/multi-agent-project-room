@@ -94,7 +94,7 @@ async def check_database_connection() -> dict:
         return {"status": "error", "reason": "Database unavailable"}
 
 
-EXPECTED_ALEMBIC_HEAD = "o50c20261202"
+EXPECTED_ALEMBIC_HEAD = "p60c20261206"
 CRITICAL_TABLES = ("users",)
 
 
