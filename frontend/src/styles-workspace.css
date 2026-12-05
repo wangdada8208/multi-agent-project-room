@@ -11,14 +11,12 @@
      styles/tokens.css; both manual dark mode and system dark mode inherit the
      same values without maintaining a second workspace palette. */
   --ws-canvas: var(--bg-canvas);
-  --ws-rail-bg: var(--bg-rail);
   --ws-surface: var(--bg-surface);
   --ws-surface-raised: var(--bg-raised);
   --ws-surface-subtle: var(--bg-subtle);
   --ws-surface-hover: var(--bg-hover);
   --ws-surface-active: color-mix(in srgb, var(--text-1) 8%, transparent);
   --ws-glass-surface: color-mix(in srgb, var(--bg-canvas) 84%, transparent);
-  --ws-glass-panel: color-mix(in srgb, var(--bg-raised) 90%, transparent);
   --ws-composer-bg: color-mix(in srgb, var(--bg-surface) 94%, transparent);
   --ws-step-current-bg: color-mix(in srgb, var(--text-1) 2.4%, transparent);
 
@@ -47,20 +45,9 @@
   --ws-progress-fill: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
   --ws-progress-glow: var(--progress-glow);
 
-  --ws-dot-decide: var(--presence-pending);
-  --ws-dot-blocked: var(--danger);
-  --ws-dot-review: var(--presence-online);
-  --ws-dot-working: var(--text-2);
-  --ws-dot-idle: var(--presence-paused);
-  --ws-decide-ink: var(--warn);
-  --ws-blocked-ink: var(--danger);
-  --ws-review-ink: var(--jade);
   --ws-danger-bg: var(--danger-bg);
   --ws-danger-border: var(--danger-border);
   --ws-danger-ink: var(--danger);
-  --ws-brand-bg: var(--accent);
-  --ws-brand-fg: var(--accent-fg);
-  --ws-badge-alert: var(--danger);
 }
 
 /* ── Pathology ①: Attachment Sending Dock, Preview Modal & Cards ── */
@@ -801,10 +788,8 @@
 .composer-intent button,
 .wb-composer .wb-mention-trigger,
 .composer-attachment-dock__trigger,
-.wb-rooms-head__actions .ui-glisse-button.ui-button,
 .approval-item__details summary,
 .approval-item__room-link,
-.wb-rooms-page .wb-home-status__metric,
 .wb-rooms-page .wb-room-card,
 .wb-setup-step,
 .wb-cloud-card.agents-preset-card,
