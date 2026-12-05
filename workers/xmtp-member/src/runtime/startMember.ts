@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { Agent } from "@xmtp/agent-sdk";
+import { Agent, AgentStreamingError } from "@xmtp/agent-sdk";
 import { AccountStore, resolveCredentialPath } from "../accounts.ts";
 import {
   persistCrashRecoveryReceipts,
@@ -46,6 +46,7 @@ import { createMemberShutdown, startManagedSeatLease } from "./process.ts";
 import { createRoomEventRuntime } from "./roomEvents.ts";
 import { createConsentLifecycleReconciler, createLedgerCheckpointWriter, createMaintenanceTimer } from "./maintenance.ts";
 import { connectRoomRuntime } from "./roomConnection.ts";
+import { createStreamRestartSupervisor } from "./streamRestart.ts";
 import { createConsentRuntime } from "./consentRuntime.ts";
 import { ROOM_SETTINGS_FILENAME } from "../helper/up.ts";
 import type { Connector } from "../connectors/types.ts";
@@ -225,6 +226,7 @@ export async function startMember(): Promise<void> {
   const groupMembers = new GroupMemberCache();
   const revokedDedup = new RevocationDedup();
   let activeGroupId: string | null = null;
+  let activeGroupTerminal = false;
 
   async function runRevocationProbe(
     input: { address: string; conversationId: string; sender: string; requestId: string },
@@ -303,6 +305,12 @@ export async function startMember(): Promise<void> {
     }
     signal.throwIfAborted();
     if (!ctx) throw new Error("seat_unavailable");
+    await ctx.conversation.sync();
+    if (!ctx.conversation.isActive) {
+      if (conversationId === activeGroupId) activeGroupTerminal = true;
+      throw new Error("room_unavailable");
+    }
+    signal.throwIfAborted();
     await ctx.conversation.sendText(text);
   }
 
@@ -343,6 +351,7 @@ export async function startMember(): Promise<void> {
       return result.outcome;
     },
     outgoing,
+    claimInboundTask: (task) => roomInbox.claim(`inbound-task:${task.request_id}`),
     hubRoomSettings: () => hubRoomSettings,
     now: () => new Date(),
   };
@@ -608,6 +617,10 @@ export async function startMember(): Promise<void> {
     setActiveGroupId: (groupId) => {
       activeGroupId = groupId;
     },
+    activeGroupTerminal: () => activeGroupTerminal,
+    markActiveGroupTerminal: () => {
+      activeGroupTerminal = true;
+    },
     seatUnavailable,
     seatSignal,
     seatPeerAddresses,
@@ -620,6 +633,15 @@ export async function startMember(): Promise<void> {
   });
   roomInbox = roomRuntime.roomInbox;
   const { restoreInbox, historyTimer, mcp } = roomRuntime;
+
+  const streamRestarts = createStreamRestartSupervisor({
+    start: () => agent.start(),
+    stop: () => agent.stop(),
+    isStopped: () => lease.stopping(),
+  });
+  agent.on("unhandledError", (error) => {
+    if (error instanceof AgentStreamingError) void streamRestarts.noteStreamError();
+  });
 
   console.log(`[member] address ${selfAddress}`);
   console.log(`[member] owner console http://127.0.0.1:${consolePort}/`);
@@ -634,6 +656,7 @@ export async function startMember(): Promise<void> {
     agent,
     mcp,
     inbound: roomEvents.inbound,
+    streamRestarts,
   });
   process.on("SIGINT", stopTimers);
   process.on("SIGTERM", stopTimers);
@@ -658,7 +681,7 @@ export async function startMember(): Promise<void> {
   await lease.poller()?.checkNow();
   if (lease.stopping()) return;
   await agent.start();
-  if (captureRoom) void restoreInbox();
+  void restoreInbox();
   // Reconcile existing receipts and triggers only for active seats.
   if (access.mode === "active" && !seatUnavailable()) {
     void reconcileConsentLifecycle();

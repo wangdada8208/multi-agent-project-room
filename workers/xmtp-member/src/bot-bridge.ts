@@ -12,6 +12,7 @@ import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from "viem
 import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
 import { writeJsonSecure } from "./secureFile.ts";
+import { roomTextForProcessing } from "./roomText.ts";
 import { trustFrame } from "./trustFrame.ts";
 
 const DEFAULT_HUB = "https://hub.wangdada8208.xyz";
@@ -518,8 +519,10 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
         const sender = (await ctx.getSenderAddress?.())?.toLowerCase();
         if (!sender || sender === address || active.aborted || signal.aborted) return;
         const content = ctx.message?.content;
-        const text = typeof content === "string" ? content : jsonObject(content).text;
-        if (typeof text !== "string" || !text.trim()) return;
+        const wireText = typeof content === "string" ? content : jsonObject(content).text;
+        if (typeof wireText !== "string") return;
+        const text = roomTextForProcessing(wireText).text;
+        if (!text.trim()) return;
         const ts = (ctx.message?.sentAt ?? new Date()).toISOString();
         const frame = trustFrame(text, { sender, role: "unknown", roomId: seat?.room_id || roomGroup, sentAt: ts });
         await appendFile(inboundFile, formatInboundLine(sender, frame, ts) + "\n", { mode: 0o600 });

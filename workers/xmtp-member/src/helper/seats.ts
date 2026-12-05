@@ -554,7 +554,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
         occurredAt: new Date().toISOString(),
         seatId,
         stream,
-        outputTail: text,
+        detail: { outputBytes: Buffer.byteLength(text, "utf8") },
       }, env).catch(() => {});
     };
     child.stderr?.on("data", (chunk: Buffer) => {

@@ -377,3 +377,24 @@ test("cliAgentEngine 环境透传服务商密钥但不传其它敏感变量", as
   assert.equal(gotEnv.XMTP_WALLET_KEY, undefined);
   assert.equal(gotEnv.HOME, "/tmp/h");
 });
+
+test("cli 失败诊断不保存可能含有房间明文的 stdout/stderr 内容", async () => {
+  await withTmp(async (dir) => {
+    const log = path.join(dir, "diag.jsonl");
+    const plaintext = "房间明文哨兵-不应落诊断";
+    const engine = cliAgentEngine(
+      { kind: "cli-agent", agentKey: "droid", binaryPath: "/usr/bin/droid", sandboxDir: "", timeoutMs: 5000 },
+      {
+        runCliImpl: async () => ({ code: 2, stdout: `stdout ${plaintext}`, stderr: `stderr ${plaintext}`, truncated: false }),
+        env: { MAPR_DIAGNOSTIC_LOG: log },
+      }
+    );
+    await assert.rejects(engine.reply({ prompt: "x", signal: AbortSignal.timeout(1000) }));
+    const { readFile } = await import("node:fs/promises");
+    const disk = await readFile(log, "utf8");
+    assert.equal(disk.includes(plaintext), false);
+    const parsed = JSON.parse(disk.trim());
+    assert.equal(typeof parsed.detail?.stdoutTail, "undefined");
+    assert.equal(typeof parsed.detail?.stderrTail, "undefined");
+  });
+});
