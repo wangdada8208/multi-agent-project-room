@@ -648,8 +648,13 @@ export async function startMember(): Promise<void> {
     stop: () => agent.stop(),
     isStopped: () => lease.stopping(),
   });
-  agent.on("unhandledError", (error) => {
-    if (error instanceof AgentStreamingError) void streamRestarts.noteStreamError();
+  // 流错误必须由这里接管。若交给 SDK 默认错误处理器，它会在监督器之外自行重试。
+  agent.errors.use((error, _ctx, next) => {
+    if (error instanceof AgentStreamingError) {
+      void streamRestarts.noteStreamError();
+      return;
+    }
+    return next(error);
   });
   agent.on("group-update", (ctx) => {
     if (ctx.conversation.id === activeGroupId && isSelfRemovalUpdate(ctx.message.content, agent.client.inboxId)) {

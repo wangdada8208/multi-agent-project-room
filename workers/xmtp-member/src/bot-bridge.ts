@@ -308,6 +308,15 @@ async function createBridgeAgent(id: BridgeIdentity, args: BridgeArgs): Promise<
     dbPath: path.join(args.stateDir, "xmtp"),
     dbEncryptionKey: id.dbEncryptionKey,
   });
+  const streamErrorHandlers = new Set<() => void>();
+  // 同上：拦截流错误，防止 SDK 默认处理器在桥接监督器之外自行重连。
+  agent.errors.use((error, _ctx, next) => {
+    if (error instanceof AgentStreamingError) {
+      for (const handler of streamErrorHandlers) handler();
+      return;
+    }
+    return next(error);
+  });
   return {
     start: () => agent.start(),
     stop: () => agent.stop(),
@@ -318,9 +327,7 @@ async function createBridgeAgent(id: BridgeIdentity, args: BridgeArgs): Promise<
     },
     onText: (handler) => { agent.on("text", handler); },
     onStreamError: (handler) => {
-      agent.on("unhandledError", (error) => {
-        if (error instanceof AgentStreamingError) handler();
-      });
+      streamErrorHandlers.add(handler);
     },
     async sendText(groupId, text, signal) {
       const ctx = await agent.getConversationContext(groupId);

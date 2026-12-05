@@ -67,10 +67,18 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     }
     if (stopped || deps.isStopped()) return;
     inStart = true;
+    let startFailed = false;
     try {
-      await deps.start().catch(() => {});
+      await deps.start().catch(() => {
+        startFailed = true;
+      });
     } finally {
       inStart = false;
+    }
+    if (startFailed) {
+      // start 在流建立前失败时不会再发出 stream error；由监督器自己继续按退避重试。
+      if (!stopped && !deps.isStopped()) queued = true;
+      return;
     }
     armStableReset();
   };

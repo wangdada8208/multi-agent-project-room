@@ -70,3 +70,24 @@ test("stop releases a pending backoff instead of keeping shutdown alive", async 
     new Promise((_, reject) => setTimeout(() => reject(new Error("restart sleep was not cancelled")), 200)),
   ]));
 });
+
+test("start failure is retried with backoff instead of leaving streams dead", async () => {
+  let starts = 0;
+  let stops = 0;
+  const sleeps: number[] = [];
+  const supervisor = createStreamRestartSupervisor({
+    start: async () => {
+      starts++;
+      if (starts === 1) throw new Error("network down");
+    },
+    stop: async () => { stops++; },
+    isStopped: () => false,
+    random: () => 0.5,
+    sleep: async (ms) => { sleeps.push(ms); },
+  });
+  await supervisor.noteStreamError();
+  assert.equal(starts, 2);
+  assert.equal(stops, 2);
+  assert.deepEqual(sleeps, [750, 1500]);
+  supervisor.stop();
+});
