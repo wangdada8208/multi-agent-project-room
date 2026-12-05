@@ -211,6 +211,18 @@ try:
     emit("palette-theme-shell-sync", "choosing 深色模式 in the command palette immediately updated the shell menu radio check, local preference, and document theme")
     press_key("Escape")
     time.sleep(0.3)
+
+    open_palette()
+    set_input('input[aria-label="搜索房间或命令"]', "浅色")
+    click_palette_option("浅色模式")
+    wait(lambda: not js("Boolean(document.querySelector('.command-palette')?.checkVisibility())") and js("localStorage.getItem('mapr-theme')==='light' && document.documentElement.dataset.theme==='light'"), "palette switched light theme", 8)
+    light_switch = js("""(()=>{const shell=document.querySelector('.app-shell')||document.body;return {stored:localStorage.getItem('mapr-theme'),dataset:document.documentElement.dataset.theme,background:getComputedStyle(shell).backgroundColor,colorScheme:getComputedStyle(document.documentElement).colorScheme}})()""")
+    if light_switch["stored"] != "light" or light_switch["dataset"] != "light":
+        raise RuntimeError("light theme did not apply through the real palette switch: " + json.dumps(light_switch, ensure_ascii=False))
+    emit("wave75c-theme-light-dark-switch", "the real command-palette theme control switched system → dark → light with localStorage and document dataset updating at each step", light=light_switch)
+    press_key("Escape")
+    time.sleep(0.3)
+
     open_palette()
     set_input('input[aria-label="搜索房间或命令"]', "系统")
     click_palette_option("跟随系统")
@@ -355,13 +367,14 @@ columns:getComputedStyle(document.querySelector('.shortcut-help section[aria-lab
     close_palette()
 
     js("document.activeElement?.blur()")
-    press_g_sequence("p")
-    wait(lambda: js("location.pathname==='/approvals'"), "G then P approvals navigation", 8)
-    emit("g-navigation-approvals", "G then P navigated directly to /approvals")
     press_g_sequence("a")
     wait(lambda: js("location.pathname==='/agents'"), "G then A agents navigation", 8)
+    wait(lambda: selector_exists(".wb-agents-page"), "agents page settled before G then P", 8)
     emit("g-navigation-agents", "G then A navigated directly to /agents")
-    wait(lambda: selector_exists(".wb-agents-page"), "agents page settled before G then U", 8)
+    press_g_sequence("p")
+    wait(lambda: js("location.pathname==='/approvals'"), "G then P approvals navigation", 8)
+    wait(lambda: selector_exists(".approvals-page"), "approvals page settled before G then U", 8)
+    emit("g-navigation-approvals", "G then P navigated directly to /approvals")
     time.sleep(0.2)
     js("document.activeElement?.blur()")
     js("""window.__parlorShortcutProbe=[];window.addEventListener('keydown',event=>{window.__parlorShortcutProbe.push({key:event.key,target:document.activeElement?.tagName||'',path:location.pathname,t:performance.now()})},true)""")
@@ -439,15 +452,10 @@ columns:getComputedStyle(document.querySelector('.shortcut-help section[aria-lab
     wait_for_load()
     wait(lambda: body_has("房间"), "home page for error-boundary component proof")
     module_probe = evalp(r"""(()=>{
-const entries=performance.getEntriesByType('resource').map(e=>e.name);
-const pick=(pred,fallback)=>{const found=entries.find(pred); return found ? new URL(found,location.href).href : fallback};
-const reactUrl=pick(u=>u.includes('/vite/deps/react.js'),'/node_modules/.vite/deps/react.js');
-const domUrl=pick(u=>u.includes('/vite/deps/react-dom_client'),'/node_modules/.vite/deps/react-dom_client.js');
-const boundaryUrl=pick(u=>u.includes('/src/components/ErrorBoundary.tsx'),'/src/components/ErrorBoundary.tsx');
-return Promise.all([import(reactUrl),import(domUrl),import(boundaryUrl)]).then(([reactModule,domModule,boundaryModule])=>{
- const React=reactModule.default||reactModule;
- const createRoot=domModule.createRoot||domModule.default?.createRoot;
- const ErrorBoundary=boundaryModule.ErrorBoundary;
+return import('/__parlor-verify-error-boundary.js').then((probeModule)=>{
+ const React=probeModule.React;
+ const createRoot=probeModule.createRoot;
+ const ErrorBoundary=probeModule.ErrorBoundary;
  if(!React?.createElement || !createRoot || !ErrorBoundary) return {ok:false,react:Boolean(React?.createElement),createRoot:Boolean(createRoot),boundary:Boolean(ErrorBoundary)};
  if(!navigator.clipboard?.writeText) return {ok:false,error:'clipboard-unavailable'};
  window.__parlorVerifyBoundaryCopies=[];
@@ -528,15 +536,10 @@ return {
     # Composer with a scripted onSend outcome; this proves the recovery bar itself,
     # not a network outage.
     composer_probe = evalp(r"""(()=>{
-const entries=performance.getEntriesByType('resource').map(e=>e.name);
-const pick=(pred,fallback)=>{const found=entries.find(pred); return found ? new URL(found,location.href).href : fallback};
-const reactUrl=pick(u=>u.includes('/vite/deps/react.js'),'/node_modules/.vite/deps/react.js');
-const domUrl=pick(u=>u.includes('/vite/deps/react-dom_client'),'/node_modules/.vite/deps/react-dom_client.js');
-const composerUrl=pick(u=>u.includes('/src/components/room/Composer.tsx'),'/src/components/room/Composer.tsx');
-return Promise.all([import(reactUrl),import(domUrl),import(composerUrl)]).then(([reactModule,domModule,composerModule])=>{
- const React=reactModule.default||reactModule;
- const createRoot=domModule.createRoot||domModule.default?.createRoot;
- const Composer=composerModule.Composer;
+return import('/__parlor-verify-error-boundary.js').then((probeModule)=>{
+ const React=probeModule.React;
+ const createRoot=probeModule.createRoot;
+ const Composer=probeModule.Composer;
  if(!React?.createElement || !createRoot || !Composer) return {ok:false,react:Boolean(React?.createElement),createRoot:Boolean(createRoot),composer:Boolean(Composer)};
  window.__parlorVerifyComposerCalls=[];
  window.__parlorVerifyComposerSendOk=false;

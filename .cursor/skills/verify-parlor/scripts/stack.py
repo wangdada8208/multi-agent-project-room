@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run a disposable Parlor Hub, frontend and browser on Linux."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -85,7 +86,9 @@ def inspect(state):
     hub, web = state["hub_url"], state["web_url"]
     readiness = json.loads(fetch(f"{hub}/ready"))
     require(readiness["status"] == "ready" and readiness["service"] == "Parlor", "Hub is not ready")
-    require(b"<title>Parlor" in fetch(web), "Frontend is not Parlor")
+    html = fetch(web)
+    require(b"<title>Parlor" in html, "Frontend is not Parlor")
+    require(b"/assets/" in html and b"@vite/client" not in html, "Frontend is not the production build")
     templates = json.loads(fetch(f"{web}/api/v1/templates"))["templates"]
     require(templates, "Built-in room templates have not been seeded")
     providers = json.loads(fetch(f"{web}/api/v1/auth/providers"))
@@ -164,16 +167,32 @@ def launch(run):
         children[name] = child
         state["processes"][name] = {"pid": child.pid, "start": process_start(child.pid)}
 
-    def run_command(log_name, args):
+    def run_command(log_name, args, cwd=runtime, timeout=90):
         with (evidence / f"{log_name}.log").open("w") as log:
-            subprocess.run(args, cwd=runtime, env=env, stdout=log, stderr=subprocess.STDOUT,
-                           timeout=90, check=True)
+            subprocess.run(args, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT,
+                           timeout=timeout, check=True)
+
+    def frontend_fingerprint():
+        digest = hashlib.sha256()
+        files = subprocess.check_output(["git", "ls-files", "-z", "frontend"], cwd=REPO).split(b"\0")
+        for raw in sorted(x for x in files if x):
+            path = REPO / raw.decode()
+            if not path.is_file():
+                continue
+            digest.update(raw + b"\0" + path.read_bytes())
+        return digest.hexdigest()
 
     def interrupt(*_):
         raise KeyboardInterrupt
 
     signal.signal(signal.SIGTERM, interrupt)
     try:
+        dist = REPO / "frontend/dist"
+        fingerprint = frontend_fingerprint()
+        stamp = dist / ".wave75-build-inputs.sha256"
+        if not (dist / "index.html").is_file() or not stamp.is_file() or stamp.read_text().strip() != fingerprint:
+            run_command("frontend-build", ["npm", "run", "build"], cwd=REPO / "frontend", timeout=180)
+            stamp.write_text(fingerprint + "\n")
         pg = Path(os.environ.get("PARLOR_PG_BIN") or subprocess.check_output(
             ["pg_config", "--bindir"], text=True).strip())
         db = runtime / "postgres"
@@ -186,17 +205,45 @@ def launch(run):
         run_command("alembic", [sys.executable, "-m", "alembic", "-c", REPO / "alembic.ini", "upgrade", "head"])
         start("hub", [sys.executable, "-m", "uvicorn", "app.main:app",
                       "--host", LOOPBACK, "--port", str(ports["hub"])])
+        probe_entry = """
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { ErrorBoundary } from './src/components/ErrorBoundary'
+import { Composer } from './src/components/room/Composer'
+export { React, createRoot, ErrorBoundary, Composer }
+"""
+        probe_build = """
+import { build } from 'esbuild'
+const [outfile, entry] = process.argv.slice(1)
+await build({ stdin: { contents: entry, loader: 'tsx', resolveDir: process.cwd() },
+  bundle: true, format: 'esm', platform: 'browser', outfile, logLevel: 'silent',
+  define: {
+    'import.meta.env.MODE': '"production"',
+    'import.meta.env.VITE_API_BASE_URL': '""',
+    'import.meta.env.VITE_WS_BASE_URL': '""',
+    'import.meta.env.VITE_XMTP_ENV': '"dev"',
+  } })
+"""
+        run_command("error-boundary-probe-build", [
+            "node", "--input-type=module", "-e", probe_build,
+            str(runtime / "error-boundary-probe.js"), probe_entry,
+        ], cwd=REPO / "frontend", timeout=30)
         vite = """
-import { createServer } from 'vite'
-const [hub, port, cacheDir] = process.argv.slice(1)
+import { createReadStream } from 'node:fs'
+import { preview } from 'vite'
+const [hub, port, cacheDir, probePath] = process.argv.slice(1)
 const proxy = Object.fromEntries(['/api', '/a2a', '/.well-known', '/ws']
   .map(prefix => [prefix, { target: hub, ws: prefix === '/ws' }]))
-const server = await createServer({ envFile: false, cacheDir,
-  server: { host: '127.0.0.1', port: Number(port), strictPort: true, proxy } })
-await server.listen()
+const server = await preview({ envFile: false, cacheDir, logLevel: 'silent',
+  preview: { host: '127.0.0.1', port: Number(port), strictPort: true, proxy } })
+server.middlewares.use('/__parlor-verify-error-boundary.js', (req, res, next) => {
+  if (req.method !== 'GET') return next()
+  res.setHeader('content-type', 'text/javascript; charset=utf-8')
+  createReadStream(probePath).pipe(res)
+})
 """
         start("web", ["node", "--input-type=module", "-e", vite, state["hub_url"],
-                      str(ports["web"]), runtime / "vite"], cwd=REPO / "frontend")
+                      str(ports["web"]), runtime / "vite", runtime / "error-boundary-probe.js"], cwd=REPO / "frontend")
         chrome = os.environ.get("PARLOR_CHROMIUM", "chromium")
         start("browser", [chrome, "--headless", "--disable-background-networking", "--no-proxy-server",
                           "--disable-breakpad", "--disable-crash-reporter", "--window-size=1440,1000",

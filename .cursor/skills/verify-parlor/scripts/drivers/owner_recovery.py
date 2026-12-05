@@ -101,8 +101,16 @@ def require_badge(expected, mobile=False):
             and state["mobileDisplay"] == "none"
         )
     else:
-        ready_mismatch = expected != "已端到端加密" and "已端到端加密" in state["desktopText"]
-        ok = state["desktopDisplay"] != "none" and expected in state["desktopText"] and not ready_mismatch and state["mobileDisplay"] == "none"
+        expected_state = "ready" if expected == "已端到端加密" else "locked"
+        ready_mismatch = expected != "已端到端加密" and state["aria"].startswith("已端到端加密")
+        ok = (
+            state["aria"] == expected + "，点按查看说明"
+            and state["dataState"] == expected_state
+            and state["desktopDisplay"] != "none"
+            and expected in (state["desktopText"] if expected != "已端到端加密" else state["aria"])
+            and not ready_mismatch
+            and state["mobileDisplay"] == "none"
+        )
     if not ok:
         raise RuntimeError(f"encryption badge is not honest for {expected}: " + json.dumps(state, ensure_ascii=False))
     return state
@@ -166,8 +174,8 @@ try:
     if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
         set_input("#xmtp-unlock-confirm", old_password)
     click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "single-owner encrypted room ready", 80)
-    wait(lambda: "已端到端加密" in badge_state()["desktopText"], "ready desktop encryption badge", 20)
+    wait(lambda: js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "single-owner encrypted room ready", 80)
+    wait(lambda: badge_state()["aria"].startswith("已端到端加密") and badge_state()["dataState"]=="ready", "ready semantic encryption badge", 20)
     require_badge("已端到端加密", mobile=False)
     phone_viewport(True)
     try:

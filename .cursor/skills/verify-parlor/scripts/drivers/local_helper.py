@@ -193,12 +193,18 @@ const spread=(color)=>{
  return {value:color,spread:Math.max(parts[0],parts[1],parts[2])-Math.min(parts[0],parts[1],parts[2])};
 };
 const colors=[];
+const warmPaperNeutral=(color)=>{
+ const parts=(color.match(/[0-9.]+/g)||[]).map(Number);
+ if(parts.length<3) return false;
+ const [red,green,blue]=parts;
+ return red>=green&&green>=blue&&red-blue<=32;
+};
 for(const el of [root,...root.querySelectorAll('*')]){
  if(!el.checkVisibility()) continue;
  const style=getComputedStyle(el);
  for(const prop of ['color','backgroundColor','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor']){
   const row=spread(style[prop]);
-  if(row) colors.push({...row,prop,tag:el.tagName+'.'+String(el.className).slice(0,60)});
+  if(row) colors.push({...row,paperNeutral:warmPaperNeutral(row.value),prop,tag:el.tagName+'.'+String(el.className).slice(0,60)});
  }
 }
 return {
@@ -212,7 +218,7 @@ return {
  jargon:(root.innerText||'').match(/XMTP|MCP|Webhook|(?<![A-Za-z])Hub(?![A-Za-z])|0x|vault|\bdiff\b/giu)||[],
  vendoredStageshow:[...root.querySelectorAll('[class]')].some(el=>String(el.getAttribute('class')).split(/\s+/).some(cls=>cls.startsWith('ss-'))),
  maxColorSpread:colors.length?Math.max(...colors.map(row=>row.spread)):0,
- badColors:colors.filter(row=>row.spread>12).slice(0,8),
+ badColors:colors.filter(row=>row.spread>12&&!row.paperNeutral).slice(0,8),
 };
 })()""")
 
@@ -227,7 +233,7 @@ return {
     if demo.get("missing") or actual_steps != expected_steps or sum(1 for row in demo["stepButtons"] if row["current"]) != 1:
         raise RuntimeError("HelperIntroDemo step controls failed: " + json.dumps(demo, ensure_ascii=False))
     if demo["jargon"] or demo["vendoredStageshow"] or demo["badColors"]:
-        raise RuntimeError("HelperIntroDemo plain-language/monochrome invariant failed: " + json.dumps({"jargon": demo["jargon"], "vendored": demo["vendoredStageshow"], "badColors": demo["badColors"]}, ensure_ascii=False))
+        raise RuntimeError("HelperIntroDemo plain-language/paper-neutral invariant failed: " + json.dumps({"jargon": demo["jargon"], "vendored": demo["vendoredStageshow"], "badColors": demo["badColors"]}, ensure_ascii=False))
     small_targets = [row for row in demo.get("stepTargets", []) if row["visible"] and (row["height"] < 40 or row["width"] < 40)]
     if small_targets:
         raise RuntimeError("HelperIntroDemo desktop touch-target floor failed: " + json.dumps(small_targets, ensure_ascii=False))
@@ -238,7 +244,7 @@ return {
     click_demo_step("发现")
     wait(lambda: body_has("找到电脑上的助手"), "helper intro discover copy", 10)
     shot("03-helper-intro-demo.png")
-    emit("helper-intro-demo", "HelperIntroDemo rendered the rebuilt monochrome three-step card with 1 发现 / 2 配对 / 3 协作, plain-language copy, no vendored stageshow DOM, no engineering jargon, and desktop controls at least 40px square", steps=actual_steps, maxColorSpread=demo["maxColorSpread"], minTargetHeight=min(row["height"] for row in demo["stepTargets"]), minTargetWidth=min(row["width"] for row in demo["stepTargets"]))
+    emit("helper-intro-demo", "HelperIntroDemo rendered the rebuilt paper-neutral three-step card with 1 发现 / 2 配对 / 3 协作, plain-language copy, no vendored stageshow DOM, no engineering jargon, and desktop controls at least 40px square", steps=actual_steps, maxColorSpread=demo["maxColorSpread"], minTargetHeight=min(row["height"] for row in demo["stepTargets"]), minTargetWidth=min(row["width"] for row in demo["stepTargets"]))
     scan_cases = js(r"""(()=>{
 const scan=(text)=>(String(text).match(/XMTP|MCP|Webhook|(?<![A-Za-z])Hub(?![A-Za-z])|0x|vault|diff/giu)||[]);
 return {

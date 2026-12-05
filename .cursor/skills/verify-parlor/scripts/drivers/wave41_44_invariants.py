@@ -171,7 +171,7 @@ def stage_aware_recovery_label():
 
 
 def ensure_room_unlocked():
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") or body_has("已端到端加密"), "room lock state", 35)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") or js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "room lock state", 35)
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         unlock_now()
     outcome = wait(lambda: (

@@ -161,7 +161,7 @@ try:
     # ---------- Wave 40A: zero first-screen workstream budget in a locked room ----------
     goto_url(web + f"/rooms/{room_id}")
     wait_for_load()
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("已端到端加密"), "locked or ready room", 45)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "locked or ready room", 45)
     if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         lock_now()
     time.sleep(2.0)
@@ -172,10 +172,10 @@ try:
 
     # Open Level-1 现在: workstreams load on demand and render gracefully.
     # In a locked room the status pill is suppressed by the lock status card,
-    # so the sidebar toggle is the real user entry point into the 现在 overview.
-    wait(lambda: js("Boolean(document.querySelector('button[aria-label=\"切换侧栏\"]'))"), "sidebar toggle in locked room", 15)
+    # so the more-actions button is the real user entry point into the 现在 overview.
+    wait(lambda: js("Boolean(document.querySelector('button[aria-label=\"更多房间操作\"]'))"), "more-actions button in locked room", 15)
     baseline_count = workstream_requests()
-    js("document.querySelector('button[aria-label=\"切换侧栏\"]')?.click()")
+    js("document.querySelector('button[aria-label=\"更多房间操作\"]')?.click()")
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "level-1 peek in locked room", 15)
     wait(lambda: workstream_requests() > baseline_count, "on-demand workstream request after Level-1 expansion", 15)
     demand_count = workstream_requests()
@@ -218,8 +218,8 @@ try:
     # heartbeat lanes through a real reload + Level-1 reopen instead of the poll timer.
     reload_and_wait()
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "locked room after heartbeat reload", 30)
-    wait(lambda: js("Boolean(document.querySelector('button[aria-label=\"切换侧栏\"]'))"), "sidebar toggle after reload", 15)
-    js("document.querySelector('button[aria-label=\"切换侧栏\"]')?.click()")
+    wait(lambda: js("Boolean(document.querySelector('button[aria-label=\"更多房间操作\"]'))"), "more-actions button after reload", 15)
+    js("document.querySelector('button[aria-label=\"更多房间操作\"]')?.click()")
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "level-1 peek after reload", 15)
     wait(lambda: body_has("等你补一句验收范围"), "blocked heartbeat copy in rhythm bar", 20)
     rhythm_text = js("document.querySelector('.wb-assistant-workstream')?.innerText||''")
@@ -233,7 +233,7 @@ try:
     # ---------- Wave 40B: attachment entry, composer slot, code review panel at 390px ----------
     goto_url(web + f"/rooms/{room_id}")
     wait_for_load()
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("已端到端加密"), "room lock state", 30)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "room lock state", 30)
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         unlock_now()
     wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "unlocked composer", 90)
