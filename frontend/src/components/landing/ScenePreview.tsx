@@ -1,5 +1,3 @@
-import "../ui/glisseCompat";
-import { Glass } from "glisse";
 import { useState, type KeyboardEvent } from "react";
 import { ArrowUp, AtSign, Check, Lock, ShieldCheck } from "lucide-react";
 import type { ActorKind } from "../../lib/domain/displayMessages";
@@ -226,12 +224,10 @@ export function ScenePreview() {
         ))}
       </div>
 
-      <div className="lp-hero-stage" id="lp-scenario-panel" role="tabpanel" aria-labelledby={`lp-scenario-tab-${scenario}`} data-glisse-backdrop="">
-        <div className="lp-stage-grid" aria-hidden="true" />
+      <div className="lp-hero-stage" id="lp-scenario-panel" role="tabpanel" aria-labelledby={`lp-scenario-tab-${scenario}`}>
         <div className="lp-stage-glow" aria-hidden="true" />
 
         <div className="lp-desktop-window lp-product-window">
-          <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
           <div className="lp-macbar">
             <TrafficLights />
             <span className="lp-macbar__title">

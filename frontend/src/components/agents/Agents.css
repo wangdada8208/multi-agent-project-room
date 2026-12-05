@@ -1,32 +1,59 @@
-.wb-agents-page { max-width: 1080px; margin-inline: auto; padding: 28px 24px 44px; }
+.wb-agents-page { max-width: 920px; margin-inline: auto; padding: 40px 32px 64px; }
 .wb-agents-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
 .wb-agents-head > div { min-width: 0; }
-.wb-agents-head h1 { font: 500 26px/34px var(--font-display); letter-spacing: var(--tracking-display); }
+.wb-agents-head h1 { font: 500 30px/38px var(--font-display); letter-spacing: var(--tracking-display); }
 .wb-agents-head p { margin-top: 4px; color: var(--text-2); }
-.wb-target { display: inline-flex; align-items: center; gap: 8px; max-width: min(100%, 340px); height: 40px; padding: 0 10px 0 12px; border-radius: 10px; border: 1px solid var(--ws-hairline-strong); background: var(--ws-surface); font-size: 13.5px; box-shadow: var(--ws-shadow-sm); flex: none; color: var(--ws-ink-2); transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard); }
-.wb-target:focus-within { border-color: var(--ws-ink-2); box-shadow: var(--ws-input-focus); }
+.wb-target { display: inline-flex; align-items: center; gap: 8px; max-width: min(100%, 340px); height: 40px; padding: 0 10px 0 12px; border-radius: 10px; border: 1px solid var(--border-2); background: var(--bg-surface); font-size: 13.5px; box-shadow: var(--sh-card); flex: none; color: var(--text-2); transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard); }
+.wb-target:focus-within { border-color: var(--text-2); box-shadow: var(--focus-field); }
 .wb-target > svg { flex: none; }
 .wb-target__label { flex: none; white-space: nowrap; }
 .wb-target__select-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
 .wb-target__select-wrap .lg-select { flex: 1; min-width: 0; max-width: 100%; }
-.wb-target select { width: 100%; border: 0; outline: 0; appearance: none; height: 40px; min-width: 0; max-width: 220px; font-weight: 600; padding: 0 26px 0 4px; background: transparent; color: var(--ws-ink-1); cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wb-target select { width: 100%; border: 0; outline: 0; appearance: none; height: 40px; min-width: 0; max-width: 220px; font-weight: 600; padding: 0 26px 0 4px; background: transparent; color: var(--text-1); cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .wb-target select:disabled { cursor: default; color: var(--text-3); }
 .wb-create-room { display: grid; gap: 8px; padding: 16px; margin-bottom: 12px; border: 1px dashed var(--border-2); border-radius: var(--r-xl); background: var(--bg-surface); }
 .wb-create-room > div { display: flex; gap: 8px; flex-wrap: wrap; }
 .wb-create-room .input { flex: 1; min-width: 190px; }
 .wb-agents-section-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .wb-agents-section-head h2 { font-size: 16px; font-weight: 650; letter-spacing: var(--tracking-tight); }
-.wb-agents-section-head > svg { color: var(--actor-cloud); }
+.wb-agents-section-head > svg { color: var(--text-2); }
 .wb-cloud-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.wb-cloud-card.agents-preset-card { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; width: 100%; min-width: 0; gap: 14px; text-align: left; cursor: pointer; color: var(--ws-ink-1); transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard); }
-.wb-cloud-card:hover { border-color: var(--ws-hairline-strong); box-shadow: var(--ws-rim-top), var(--ws-shadow-float); transform: translateY(-1px); }
-.wb-cloud-card:active { transform: translateY(0) scale(0.995); }
-.wb-cloud-card[aria-expanded="true"] { border-color: var(--ws-ink-1); box-shadow: 0 0 0 1px var(--ws-ink-1), var(--ws-shadow-card); }
+.wb-cloud-card.agents-preset-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
+  color: var(--text-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wb-cloud-card.agents-preset-card:hover {
+  background: var(--bg-subtle);
+  box-shadow: var(--sh-lift);
+}
+
+.wb-cloud-card.agents-preset-card[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1px var(--border-3), var(--sh-card);
+}
+
+.wb-cloud-card.agents-preset-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .wb-cloud-card__copy { display: grid; flex: 1; min-width: 0; }
 .wb-cloud-card__copy strong { font-size: 15px; }
 .wb-cloud-card__copy small { font-size: 13px; line-height: 19px; color: var(--text-2); }
 .wb-cloud-card__action { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
-.wb-cloud-connect { margin-top: 14px; border: 1px solid var(--border-2); border-radius: 18px; background: var(--bg-surface); box-shadow: var(--sh-2); overflow: hidden; color: var(--text-1); }
+.wb-cloud-connect { margin-top: 14px; border-radius: var(--r-xl); background: var(--bg-surface); box-shadow: var(--sh-card); overflow: hidden; color: var(--text-1); }
 .wb-connect-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 20px; border-bottom: 1px solid var(--border-1); }
 .wb-connect-head h3 { flex: 1; font-size: 15px; font-weight: 600; line-height: 21px; }
 .wb-connect-head h3 small { display: block; font-size: 12.5px; line-height: 18px; font-weight: 400; color: var(--text-2); }
@@ -39,8 +66,8 @@
 .wb-connect-step > h4 { display: flex; align-items: center; gap: 8px; color: var(--text-1); font-size: 13.5px; font-weight: 600; }
 .wb-connect-step > h4 span { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--border-2); border-radius: var(--r-full); font-size: 12px; color: var(--text-2); }
 .wb-connect-step > button { align-self: start; }
-.wb-connect-step > .copy-btn { align-self: start; min-height: 40px; padding: 0 14px; border-radius: var(--r-md); border: 1px solid transparent; background: var(--accent); color: var(--accent-fg); font-size: 13px; font-weight: 550; }
-.wb-connect-step > .copy-btn:hover { background: var(--accent-hover); }
+.wb-connect-step > .copy-btn { align-self: start; min-height: 40px; padding: 0 14px; border-radius: var(--r-md); border: 1px solid transparent; background: var(--key-bg); color: var(--accent-fg); box-shadow: var(--key-shadow); font-size: 13px; font-weight: 550; }
+.wb-connect-step > .copy-btn:hover { background: var(--key-bg-hover); }
 .wb-connect-step > .copy-btn.copied { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
 .wb-invite-options { display: grid; gap: 10px; }
 .wb-invite-options .ui-switch { padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-1); border-radius: 10px; }
@@ -70,7 +97,7 @@
 .wb-local { margin-top: 26px; display: grid; gap: 12px; }
 .wb-local .wb-agents-section-head { margin-bottom: 0; }
 .wb-helper-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border-1); border-radius: var(--r-lg); background: var(--bg-surface); font-size: 13px; }
-.wb-helper-strip > svg { color: var(--actor-local); }
+.wb-helper-strip > svg { color: var(--avatar-fg); }
 .wb-helper-strip > div { flex: 1; min-width: 130px; }
 .wb-helper-strip small { margin-left: 8px; color: var(--text-2); }
 .wb-local-grid { display: grid; min-width: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -79,12 +106,14 @@
 .wb-local-card header > div { flex: 1; min-width: 0; }
 .wb-local-card header strong, .wb-local-card header small { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .wb-local-card header small, .wb-local-card p { font-size: 12px; color: var(--text-2); }
-.wb-local-card__icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--r-md); color: var(--actor-local); background: var(--actor-local-bg); }
+.wb-local-card__icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--r-md); color: var(--avatar-fg); background: var(--avatar-bg); }
 .wb-local-card .ui-button { max-width: 100%; white-space: normal; text-align: left; line-height: 18px; }
 .wb-local-card .ui-button svg { flex: none; }
 .wb-local-install { min-width: 0; max-width: 100%; }
 .wb-local-install code { display: block; overflow-wrap: anywhere; padding: 4px 0; }
 .wb-local-detail, .wb-device-list, .wb-pairing { display: grid; gap: 10px; min-width: 0; padding: 14px; background: var(--bg-surface); border: 1px solid var(--border-1); border-radius: var(--r-lg); }
+.wb-device-list { border: 0; box-shadow: var(--sh-card); }
+.wb-device-list .ui-button { min-height: 40px; }
 .wb-pairing.step-one-highlight { border-color: var(--info); }
 .wb-pairing header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .wb-pairing header > div:first-child { flex: 1; min-width: min(260px, 100%); }
@@ -111,6 +140,7 @@
   .wb-connect-step { padding-inline: 14px; }
 }
 @media (max-width: 767px) {
+  .wb-device-list .ui-button { min-height: 44px; }
   .wb-agents-page { padding: calc(16px + var(--safe-top)) 16px 20px; }
   .wb-agents-head { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 14px; }
   .wb-agents-head h1 { font-size: 26px; line-height: 34px; }
@@ -154,8 +184,8 @@
   place-items: center;
   flex: none;
   border-radius: var(--r-md);
-  color: var(--actor-local);
-  background: var(--actor-local-bg);
+  color: var(--avatar-fg);
+  background: var(--avatar-bg);
 }
 
 .wb-discovered__icon {
@@ -322,19 +352,6 @@
   z-index: 1;
 }
 
-.wb-cloud-card {
-  width: 100%;
-  min-height: 64px;
-  border: 0;
-  text-align: left;
-  cursor: pointer;
-}
-
-.wb-cloud-card:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 .wb-target select,
 .wb-cloud-connect select {
   min-height: 40px;
@@ -350,11 +367,7 @@
 
 /* ---- Wave 47A: quiet local assistant discovery ---- */
 .wb-local-assistant-scope {
-  --wb-discovery-dot: #147844;
-}
-
-[data-theme="dark"] .wb-local-assistant-scope {
-  --wb-discovery-dot: var(--ok);
+  --wb-discovery-dot: var(--text-3);
 }
 
 .wb-local-discovery {
@@ -384,8 +397,8 @@
   width: 32px;
   height: 32px;
   border-radius: var(--r-md);
-  color: var(--actor-local);
-  background: var(--actor-local-bg);
+  color: var(--avatar-fg);
+  background: var(--avatar-bg);
 }
 
 .wb-local-discovery__copy {

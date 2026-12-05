@@ -1,4 +1,3 @@
-import { Glass } from "glisse";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ParlorMark } from "../BrandMark";
@@ -15,7 +14,6 @@ export function Hero({ isAuthenticated, startHref }: HeroProps) {
   return (
     <>
       <nav className="lp-nav" aria-label="主导航">
-        <Glass variant="regular" className="lp-nav__glass" aria-hidden="true" />
         <div className="lp-wrap lp-nav__inner">
           <Link to="/" className="lp-brand" aria-label="Parlor 首页">
             <span className="lp-brand__mark" aria-hidden="true">

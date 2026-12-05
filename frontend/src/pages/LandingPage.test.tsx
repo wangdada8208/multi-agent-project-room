@@ -277,15 +277,16 @@ describe("LandingPage", () => {
 
   it("keeps weak landing text on AA semantic tokens without hardcoded faint gray", async () => {
     const css = await textSource("../components/landing/Landing.css");
-    expect(css).not.toContain("#8c8a84");
-    expect(css).not.toMatch(/(?:^|[;{])\s*color:\s*#6e6e6e\b/iu);
-    expect(css).not.toMatch(/color:#6e6e6e\b/iu);
-
-    const faint = Array.from(css.matchAll(/--lp-faint:\s*(#[0-9a-f]{6})/giu), (match) => match[1]);
-    expect(faint.length).toBeGreaterThanOrEqual(2);
-    expect(contrast(faint[0], "#f7f7f5")).toBeGreaterThanOrEqual(4.5);
-    for (const darkFaint of faint.slice(1)) {
-      expect(contrast(darkFaint, "#09090b")).toBeGreaterThanOrEqual(4.5);
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(/iu);
+    expect(css).toContain("color: var(--text-3);");
+    expect(css).toContain("background: var(--bg-canvas);");
+    const tokens = await textSource("../styles/tokens.css");
+    const mutedText = Array.from(tokens.matchAll(/--text-3:\s*(#[0-9a-f]{6})/giu), (match) => match[1]);
+    const canvases = Array.from(tokens.matchAll(/--bg-canvas:\s*(#[0-9a-f]{6})/giu), (match) => match[1]);
+    expect(mutedText.length).toBeGreaterThanOrEqual(3);
+    expect(canvases).toHaveLength(mutedText.length);
+    for (const [index, foreground] of mutedText.entries()) {
+      expect(contrast(foreground, canvases[index])).toBeGreaterThanOrEqual(4.5);
     }
   });
 

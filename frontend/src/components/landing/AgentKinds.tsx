@@ -1,5 +1,3 @@
-import "../ui/glisseCompat";
-import { Glass } from "glisse";
 import { ArrowRight, Check, Lock, RefreshCw, Smartphone } from "lucide-react";
 import { Avatar } from "../ui/Avatar";
 import { NamedBrandIcon } from "../ui/BrandIcon";
@@ -23,9 +21,8 @@ const DISCOVERED_ASSISTANTS = [
 function LocalParallelVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--right">
-      <div className="lp-studio-well lp-studio-well--local" aria-hidden="true" data-glisse-backdrop="" />
+      <div className="lp-studio-well lp-studio-well--local" aria-hidden="true" />
       <div className="lp-mini-window lp-pair-window">
-        <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
         <MiniBar title="电脑上的助手" />
         <div className="lp-pair-window__body">
           <div className="lp-pair-command">
@@ -53,9 +50,8 @@ function LocalParallelVisual() {
 function CloudPhoneVisual() {
   return (
     <div className="lp-feature-art lp-feature-art--left">
-      <div className="lp-studio-well lp-studio-well--cloud" aria-hidden="true" data-glisse-backdrop="" />
+      <div className="lp-studio-well lp-studio-well--cloud" aria-hidden="true" />
       <div className="lp-mini-window lp-cloud-window">
-        <Glass variant="regular" className="lp-window-glass" aria-hidden="true" />
         <MiniBar title="云端助手" />
         <div className="lp-cloud-window__body">
           <div className="lp-cloud-row">

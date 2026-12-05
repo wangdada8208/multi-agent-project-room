@@ -1,5 +1,5 @@
 import { Check, Clock3, Hand, LoaderCircle } from "lucide-react";
-import { Checkbox, Glass, SegmentedControl } from "glisse";
+import { SegmentedControl } from "glisse";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
@@ -66,10 +66,6 @@ function hasOpenModalLayer(): boolean {
   return Boolean(document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]'));
 }
 
-function GlassBackdrop({ className = "" }: { className?: string }) {
-  return <Glass variant="regular" className={`glassy-backdrop ${className}`} aria-hidden="true" />;
-}
-
 function ApprovalTrustSteps({ compact = false }: { compact?: boolean }) {
   return (
     <ol className={compact ? "approval-trust approval-trust--compact" : "approval-trust"} aria-label="同意后的三步进度">
@@ -106,9 +102,7 @@ function LoadingSkeleton() {
 function EmptyState() {
   return (
     <section className="approvals-empty">
-      <GlassBackdrop />
       <span className="approvals-empty__icon" aria-hidden="true"><Hand size={22} strokeWidth={1.7} /></span>
-      <span className="approvals-empty__eyebrow">审批中心</span>
       <h2>当前没有待审批事项</h2>
       <p>你不需要做任何事。新的入房或助手接入申请出现后，会显示在这里。</p>
       <Link className="ui-button ui-button--secondary approvals-empty__button" to="/home">回到房间</Link>
@@ -139,7 +133,6 @@ function UndoControls({ action, batchId, compact = false, onUndo, onFlush }: {
   const label = approvalDecisionActionLabel(action);
   return (
     <div className={compact ? "approval-undo approval-undo--inline" : "approval-undo"} role="status">
-      <GlassBackdrop />
       <span className="approval-undo__copy">
         <strong>即将{label}</strong>
         <small>5 秒内可撤销；现在离开会立即提交。</small>
@@ -210,15 +203,15 @@ function ApprovalRow({
       data-approval-item-id={item.id}
       data-triage-active={keyboardActive ? "true" : undefined}
     >
-      <GlassBackdrop />
       {batchMode && (
         <label className="approval-item__select">
-          <Checkbox
+          <input
+            type="checkbox"
             className="approval-item__checkbox"
             checked={selected}
             disabled={Boolean(entry)}
             aria-label={`选择${displayName}的申请`}
-            onCheckedChange={() => onToggleSelect(item)}
+            onChange={() => onToggleSelect(item)}
           />
           <span className="approval-item__box" aria-hidden="true"><Check size={12} strokeWidth={2.8} /></span>
         </label>
@@ -250,16 +243,18 @@ function ApprovalRow({
             <dd>{answers.reject}</dd>
           </div>
         </dl>
-        <details className="approval-item__details">
-          <summary>做决定前看一眼</summary>
-          <p>{answers.detail}</p>
-        </details>
-        <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
+        <div className="approval-item__context">
+          <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
+          <details className="approval-item__details">
+            <summary>做决定前看一眼</summary>
+            <p>{answers.detail}</p>
+          </details>
+        </div>
       </div>
       <div className="approval-item__actions">
         {!entry && (
           <>
-            <Button variant="danger" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} onClick={() => onDecide(item, "reject")}>拒绝</Button>
+            <Button variant="ghost" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} onClick={() => onDecide(item, "reject")}>拒绝</Button>
             <Button variant="primary" className="approval-item__approve" aria-label={`同意${displayName}${actionWord}`} onClick={() => onDecide(item, "approve")}>同意</Button>
           </>
         )}
@@ -612,7 +607,6 @@ function ApprovalsPageContent() {
 
         {trustReceipts.size > 0 && (
           <section className="approvals-trust-panel" aria-label="同意后的进度">
-            <GlassBackdrop />
             <div className="approvals-trust-panel__copy">
               <strong>已同意，后半段正在自动接力</strong>
               <span>你已经完成拍板；这台已解锁设备会自动把对方加入加密群，对方确认入群后就能阅读允许查看的内容。</span>
@@ -632,7 +626,6 @@ function ApprovalsPageContent() {
 
         {batchMode && (
           <section className="approvals-batch" aria-label="批量处理">
-            <GlassBackdrop />
             <div className="approvals-batch__copy">
               <strong>批量处理</strong>
               <span>已选 {selectedItems.length} 条，共 {selectableItems.length} 条可选择</span>
@@ -641,7 +634,7 @@ function ApprovalsPageContent() {
               <Button variant="ghost" size="sm" onClick={toggleSelectAll}>
                 {selectableItems.every((item) => selectedIds.has(item.id)) ? "清空选择" : `全选 ${selectableItems.length} 条`}
               </Button>
-              <Button variant="danger" size="sm" disabled={selectedItems.length === 0} onClick={() => handleBatchDecision("reject")}>
+              <Button variant="ghost" size="sm" disabled={selectedItems.length === 0} onClick={() => handleBatchDecision("reject")}>
                 拒绝所选（{selectedItems.length} 条）
               </Button>
               <Button size="sm" disabled={selectedItems.length === 0} onClick={() => handleBatchDecision("approve")}>
@@ -653,7 +646,6 @@ function ApprovalsPageContent() {
 
         {multiUndoBatches.map((batch) => (
           <section className="approvals-undo-batch" key={batch.batchId} aria-label="批量处理撤销">
-            <GlassBackdrop />
             <div className="approvals-undo-batch__copy">
               <strong>即将{approvalDecisionActionLabel(batch.action)} {batch.items.length} 条申请</strong>
               <span>5 秒内可撤销；现在离开会立即提交。</span>
@@ -668,7 +660,6 @@ function ApprovalsPageContent() {
 
         {center.isPending ? <LoadingSkeleton /> : center.isError ? (
           <section className="approvals-error-state">
-            <GlassBackdrop />
             <h2>暂时没能读取审批列表</h2>
             <p>检查网络连接后再试。</p>
             <Button variant="secondary" onClick={() => void center.reload()}>重新加载</Button>
