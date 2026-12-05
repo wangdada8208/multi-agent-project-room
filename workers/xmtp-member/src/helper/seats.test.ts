@@ -550,3 +550,28 @@ test("SeatSupervisor.stop 取消仍在准备的异步 spawn，关停后不得再
     await assert.rejects(readFile(path.join(root, "seats", "s-late", "xmtp", "dev", "pid"), "utf8"), /ENOENT/);
   });
 });
+
+test("SeatSupervisor zero-plaintext boundary: member stdout/stderr is not forwarded to helper logs", { timeout: 10_000 }, async () => {
+  await withTmp(async (root) => {
+    const sentinel = "房间明文-子进程边界-991";
+    const member = path.join(root, "noisy-member.mjs");
+    await writeFile(member, `console.log(${JSON.stringify(sentinel)}); console.error(${JSON.stringify(sentinel)}); setInterval(() => {}, 1000);`, "utf8");
+    const store = createSeatStore(root);
+    await store.save(seatRecord("s-noisy"));
+    const originalStdout = process.stdout.write;
+    const originalStderr = process.stderr.write;
+    let forwarded = "";
+    process.stdout.write = ((chunk: unknown) => { forwarded += String(chunk); return true; }) as typeof process.stdout.write;
+    process.stderr.write = ((chunk: unknown) => { forwarded += String(chunk); return true; }) as typeof process.stderr.write;
+    try {
+      const sup = createSeatSupervisor(fakeDeps(root, member));
+      await sup.start("s-noisy");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      await sup.stop("s-noisy");
+      assert.equal(forwarded.includes(sentinel), false);
+    } finally {
+      process.stdout.write = originalStdout;
+      process.stderr.write = originalStderr;
+    }
+  });
+});

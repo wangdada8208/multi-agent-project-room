@@ -40,6 +40,7 @@ import model20_home_cursor as m20  # noqa: E402
 import model21_approval_invite_idempotency as m21  # noqa: E402
 import model22_removed_member_reconnect as m22  # noqa: E402
 import model23_e2ee_unlock_draft_isolation as m23  # noqa: E402
+import model24_ws_membership_and_approval_boundary as m24  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -85,6 +86,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m21.run_checks(mutate=mutate))
     checks.extend(m22.run_checks(mutate=mutate))
     checks.extend(m23.run_checks(mutate=mutate))
+    checks.extend(m24.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

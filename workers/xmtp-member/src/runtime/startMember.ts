@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { Agent } from "@xmtp/agent-sdk";
+import { Agent, AgentStreamingError } from "@xmtp/agent-sdk";
 import { AccountStore, resolveCredentialPath } from "../accounts.ts";
 import {
   persistCrashRecoveryReceipts,
@@ -15,6 +15,7 @@ import {
   type TaskEnvelope,
 } from "../envelope.ts";
 import { hashPayload } from "../grant.ts";
+import { isSelfRemovalUpdate } from "../groupUpdates.ts";
 import { handleEnvelope, type HandleEnvelopeDeps } from "../handleEnvelope.ts";
 import { appendInboxOnce, readInbox } from "../inbox.ts";
 import { appendLedger, buildLedgerEntry, readLedger, type LedgerEntry } from "../ledger.ts";
@@ -46,6 +47,7 @@ import { createMemberShutdown, startManagedSeatLease } from "./process.ts";
 import { createRoomEventRuntime } from "./roomEvents.ts";
 import { createConsentLifecycleReconciler, createLedgerCheckpointWriter, createMaintenanceTimer } from "./maintenance.ts";
 import { connectRoomRuntime } from "./roomConnection.ts";
+import { createStreamRestartSupervisor } from "./streamRestart.ts";
 import { createConsentRuntime } from "./consentRuntime.ts";
 import { ROOM_SETTINGS_FILENAME } from "../helper/up.ts";
 import type { Connector } from "../connectors/types.ts";
@@ -225,6 +227,16 @@ export async function startMember(): Promise<void> {
   const groupMembers = new GroupMemberCache();
   const revokedDedup = new RevocationDedup();
   let activeGroupId: string | null = null;
+  let activeGroupTerminal = false;
+  let terminalShutdown: (() => Promise<void>) | undefined;
+  const beginTerminalShutdown = () => {
+    void terminalShutdown?.().catch(() => {}).finally(() => process.exit(0));
+  };
+  const terminateActiveGroup = () => {
+    if (activeGroupTerminal) return;
+    activeGroupTerminal = true;
+    beginTerminalShutdown();
+  };
 
   async function runRevocationProbe(
     input: { address: string; conversationId: string; sender: string; requestId: string },
@@ -261,7 +273,7 @@ export async function startMember(): Promise<void> {
   }
 
   const reportRevocationError = (error: unknown) => {
-    console.error("Revocation reconcile error:", error instanceof Error ? error.message : "unknown error");
+    console.error("Revocation reconcile error: reconcile_failed");
   };
   const revocationReconciler = new RevocationReconciler({
     retries: revokedRetries,
@@ -303,6 +315,12 @@ export async function startMember(): Promise<void> {
     }
     signal.throwIfAborted();
     if (!ctx) throw new Error("seat_unavailable");
+    await ctx.conversation.sync();
+    if (!ctx.conversation.isActive) {
+      if (conversationId === activeGroupId) terminateActiveGroup();
+      throw new Error("room_unavailable");
+    }
+    signal.throwIfAborted();
     await ctx.conversation.sendText(text);
   }
 
@@ -343,6 +361,7 @@ export async function startMember(): Promise<void> {
       return result.outcome;
     },
     outgoing,
+    claimInboundTask: (task) => roomInbox.claim(`inbound-task:${task.request_id}`),
     hubRoomSettings: () => hubRoomSettings,
     now: () => new Date(),
   };
@@ -352,7 +371,7 @@ export async function startMember(): Promise<void> {
   // M1：给崩溃恢复的 uncertain 条目补签真实回执——状态留终态，只补发不重放；
   // 发送交给 resendPendingReceipts（启动后 + 周期对账）。
   await persistCrashRecoveryReceipts(recovered, actionDeps)
-    .catch((err) => console.error("Recovery receipt error:", err.message));
+    .catch((err) => console.error("Recovery receipt error: recovery_receipt_failed"));
 
   // M5：把已验链头签成锚点落盘，/api/activity 拿它检出相对锚点的截断与改写。
   // 链校验不过或为空时不刷新——宁可留旧锚点让问题暴露，也不用可疑状态盖掉它。
@@ -367,7 +386,7 @@ export async function startMember(): Promise<void> {
     currentHubToken: () => currentHubToken,
     lifetimeSignal: lifetime.signal,
   });
-  await writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error:", err.message));
+  await writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error: checkpoint_failed"));
 
   // WP7：触发器引擎——与 approveConsent 完全同一条批准执行路径；start 是幂等的，
   // 只有存在启用中的触发器才会真正起巡检定时器。
@@ -562,6 +581,7 @@ export async function startMember(): Promise<void> {
     captureRoom,
     roomSeat,
     activeGroupId: () => activeGroupId,
+    activeGroupTerminal: () => activeGroupTerminal,
     allowedSenders: config.allowedSenders,
     dmHandoffEnabled,
     dmHandoffSenders,
@@ -608,6 +628,8 @@ export async function startMember(): Promise<void> {
     setActiveGroupId: (groupId) => {
       activeGroupId = groupId;
     },
+    activeGroupTerminal: () => activeGroupTerminal,
+    markActiveGroupTerminal: terminateActiveGroup,
     seatUnavailable,
     seatSignal,
     seatPeerAddresses,
@@ -620,6 +642,25 @@ export async function startMember(): Promise<void> {
   });
   roomInbox = roomRuntime.roomInbox;
   const { restoreInbox, historyTimer, mcp } = roomRuntime;
+
+  const streamRestarts = createStreamRestartSupervisor({
+    start: () => agent.start(),
+    stop: () => agent.stop(),
+    isStopped: () => lease.stopping(),
+  });
+  // 流错误必须由这里接管。若交给 SDK 默认错误处理器，它会在监督器之外自行重试。
+  agent.errors.use((error, _ctx, next) => {
+    if (error instanceof AgentStreamingError) {
+      void streamRestarts.noteStreamError();
+      return;
+    }
+    return next(error);
+  });
+  agent.on("group-update", (ctx) => {
+    if (ctx.conversation.id === activeGroupId && isSelfRemovalUpdate(ctx.message.content, agent.client.inboxId)) {
+      terminateActiveGroup();
+    }
+  });
 
   console.log(`[member] address ${selfAddress}`);
   console.log(`[member] owner console http://127.0.0.1:${consolePort}/`);
@@ -634,7 +675,10 @@ export async function startMember(): Promise<void> {
     agent,
     mcp,
     inbound: roomEvents.inbound,
+    streamRestarts,
   });
+  terminalShutdown = stopTimers;
+  if (activeGroupTerminal) beginTerminalShutdown();
   process.on("SIGINT", stopTimers);
   process.on("SIGTERM", stopTimers);
   lease.setPoller(startManagedSeatLease({
@@ -658,7 +702,7 @@ export async function startMember(): Promise<void> {
   await lease.poller()?.checkNow();
   if (lease.stopping()) return;
   await agent.start();
-  if (captureRoom) void restoreInbox();
+  void restoreInbox();
   // Reconcile existing receipts and triggers only for active seats.
   if (access.mode === "active" && !seatUnavailable()) {
     void reconcileConsentLifecycle();

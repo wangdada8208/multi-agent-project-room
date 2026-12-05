@@ -378,7 +378,7 @@ test("rate limit caps enqueues per hour; remainder is retried in the next window
 });
 
 test("poll failure backs off exponentially and skips until next_poll_at", async () => {
-  const s = await setup({ fetchError: new Error("socket hangup") });
+  const s = await setup({ fetchError: new Error("private-body-sentinel-991") });
   await s.triggers.add(BASE_CONFIG);
   const first = await s.engine.pollDue();
   assert.equal(first.failures, 1);
@@ -386,6 +386,7 @@ test("poll failure backs off exponentially and skips until next_poll_at", async 
   assert.equal(st.consecutive_failures, 1);
   assert.equal(Date.parse(st.next_poll_at!), NOW.getTime() + 60_000);
   assert.ok(s.ledger.some((e) => e.kind === "send_failed" && /trigger_poll_failed/.test(e.reason ?? "")));
+  assert.equal(JSON.stringify(s.ledger).includes("private-body-sentinel-991"), false);
   // next_poll_at 未到 → 本轮直接跳过
   const second = await s.engine.pollDue();
   assert.equal(second.polled, 0);

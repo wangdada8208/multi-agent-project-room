@@ -46,6 +46,8 @@ export interface HandleEnvelopeDeps {
   storeActionResult?: (env: ActionResultEnvelope, from: string) => Promise<boolean>;
   /** 出站请求登记：响应必须匹配本机真正发过的请求，否则一律拒。 */
   outgoing?: OutgoingRequests;
+  /** 入站交办在执行前按 request_id 持久占位；重启重放同一交办时不得再次执行。 */
+  claimInboundTask?: (task: TaskEnvelope) => Promise<boolean>;
   /** Hub 下发的房间安全元数据（只作建议：allow 降格 ask、cannot 收紧、本机优先）。 */
   hubRoomSettings?: () => HubRoomSettings | null;
   now: () => Date;
@@ -465,6 +467,7 @@ export async function handleEnvelope(
       return "denied";
     }
     if (deps.completeModel) {
+      if (deps.claimInboundTask && !await deps.claimInboundTask(env)) return "duplicate";
       const prompt = buildTaskPrompt(env, {
         teamConfigMarkdown: deps.hubRoomSettings?.()?.teamConfigMarkdown,
         source: input.source,

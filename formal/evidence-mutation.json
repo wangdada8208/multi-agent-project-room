@@ -397,7 +397,7 @@
     {
       "id": "m5.strip.empty-hidden",
       "model": "attention-queue-isolation",
-      "path": "frontend/src/components/rooms/AttentionStrip.tsx",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
       "meaning": "an empty attention queue hides the whole container",
       "found": true
     },
@@ -1870,6 +1870,90 @@
       "path": "frontend/src/lib/encryptedDrafts.ts",
       "meaning": "a cross-tab account switch retires inactive unencrypted-room draft identities",
       "found": true
+    },
+    {
+      "id": "m24.ws.write-postgres-room-row-lock",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "PostgreSQL hub message persistence takes the room row FOR UPDATE before writing",
+      "found": true
+    },
+    {
+      "id": "m24.ws.write-membership-recheck",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the same write transaction re-reads permission and accepts only owner/member before persistence",
+      "found": true
+    },
+    {
+      "id": "m24.ws.write-denial-error-frame",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a removed member receives an explicit room_access_denied error instead of a silent write outcome",
+      "found": true
+    },
+    {
+      "id": "m24.ws.viewer-read-only-error",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a viewer write is rejected with an explicit read_only error before persistence",
+      "found": true
+    },
+    {
+      "id": "m24.ws.removal-same-room-row-lock",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member removal uses the same per-room row lock as the PostgreSQL write transaction",
+      "found": true
+    },
+    {
+      "id": "m24.ws.removal-delete-commit",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member removal deletes the Hub permission row and commits that terminal authorization change",
+      "found": true
+    },
+    {
+      "id": "m24.approval.metadata-shape-validator",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "grant/task metadata shape validation covers scope, action type, agent, params, and task id",
+      "found": true
+    },
+    {
+      "id": "m24.approval.create-validation-before-insert",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval creation validates metadata before inserting the pending row",
+      "found": true
+    },
+    {
+      "id": "m24.approval.approve-validation-before-terminal-update",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "legacy pending approval metadata is validated before an approved terminal UPDATE",
+      "found": true
+    },
+    {
+      "id": "m24.approval.pending-conditional-terminal-update",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "the approval terminal write is a conditional UPDATE restricted to a still-pending row",
+      "found": true
+    },
+    {
+      "id": "m24.approval.approved-grant-task-projection",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "a valid approved decision issues an ActionGrant and projects the linked task as working",
+      "found": true
+    },
+    {
+      "id": "m24.approval.rejected-no-grant-task-projection",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "a rejected decision issues no grant and projects the linked task as canceled",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2084,7 +2168,7 @@
       "states_explored": 637,
       "transitions_explored": 636,
       "max_depth": 9,
-      "shortest_counterexample": "1. requester role is member  →  role=member, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n2. room fact pending=present  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n3. room fact blocked=absent  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n4. room fact review=absent  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n5. room fact working=absent  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n6. room fact idle=absent  →  role=member, phase=project, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n7. mutation: backend flattens role filtering in home-summary  →  role=member, phase=derive, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False\n8. mutation: frontend promotes quiet states and reverses priority  →  role=member, phase=render, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False\n9. homepage renders AttentionStrip only when the queue is non-empty  →  role=member, phase=rendered, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False\nviolation-state: role=member, phase=rendered, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False",
+      "shortest_counterexample": "1. requester role is member  →  role=member, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n2. room fact pending=present  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n3. room fact blocked=absent  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n4. room fact review=absent  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n5. room fact working=absent  →  role=member, phase=choose-facts, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n6. room fact idle=absent  →  role=member, phase=project, facts=pending, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n7. mutation: backend flattens role filtering in home-summary  →  role=member, phase=derive, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False\n8. mutation: frontend promotes quiet states and reverses priority  →  role=member, phase=render, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False\n9. homepage renders HomeAttention only when the queue is non-empty  →  role=member, phase=rendered, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False\nviolation-state: role=member, phase=rendered, facts=pending, roomVisible=True, workRows=False, approvalRows=True, queue=empty, pill=idle, stripVisible=False",
       "counterexample_actions": [
         "requester role is member",
         "room fact pending=present",
@@ -2094,7 +2178,7 @@
         "room fact idle=absent",
         "mutation: backend flattens role filtering in home-summary",
         "mutation: frontend promotes quiet states and reverses priority",
-        "homepage renders AttentionStrip only when the queue is non-empty"
+        "homepage renders HomeAttention only when the queue is non-empty"
       ],
       "expected": "counterexample"
     },
@@ -2105,7 +2189,7 @@
       "states_explored": 637,
       "transitions_explored": 636,
       "max_depth": 9,
-      "shortest_counterexample": "1. requester role is owner  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n2. room fact pending=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n3. room fact blocked=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n4. room fact review=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n5. room fact working=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n6. room fact idle=present  →  role=owner, phase=project, facts=idle, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n7. mutation: backend flattens role filtering in home-summary  →  role=owner, phase=derive, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n8. mutation: frontend promotes quiet states and reverses priority  →  role=owner, phase=render, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle',), pill=idle, stripVisible=False\n9. homepage renders AttentionStrip only when the queue is non-empty  →  role=owner, phase=rendered, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle',), pill=idle, stripVisible=True\nviolation-state: role=owner, phase=rendered, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle',), pill=idle, stripVisible=True",
+      "shortest_counterexample": "1. requester role is owner  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n2. room fact pending=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n3. room fact blocked=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n4. room fact review=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n5. room fact working=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n6. room fact idle=present  →  role=owner, phase=project, facts=idle, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n7. mutation: backend flattens role filtering in home-summary  →  role=owner, phase=derive, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n8. mutation: frontend promotes quiet states and reverses priority  →  role=owner, phase=render, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle',), pill=idle, stripVisible=False\n9. homepage renders HomeAttention only when the queue is non-empty  →  role=owner, phase=rendered, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle',), pill=idle, stripVisible=True\nviolation-state: role=owner, phase=rendered, facts=idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle',), pill=idle, stripVisible=True",
       "counterexample_actions": [
         "requester role is owner",
         "room fact pending=absent",
@@ -2115,7 +2199,7 @@
         "room fact idle=present",
         "mutation: backend flattens role filtering in home-summary",
         "mutation: frontend promotes quiet states and reverses priority",
-        "homepage renders AttentionStrip only when the queue is non-empty"
+        "homepage renders HomeAttention only when the queue is non-empty"
       ],
       "expected": "counterexample"
     },
@@ -2126,7 +2210,7 @@
       "states_explored": 637,
       "transitions_explored": 636,
       "max_depth": 9,
-      "shortest_counterexample": "1. requester role is owner  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n2. room fact pending=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n3. room fact blocked=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n4. room fact review=present  →  role=owner, phase=choose-facts, facts=review, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n5. room fact working=absent  →  role=owner, phase=choose-facts, facts=review, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n6. room fact idle=present  →  role=owner, phase=project, facts=review,idle, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n7. mutation: backend flattens role filtering in home-summary  →  role=owner, phase=derive, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n8. mutation: frontend promotes quiet states and reverses priority  →  role=owner, phase=render, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle', 'needs_review'), pill=needs_review, stripVisible=False\n9. homepage renders AttentionStrip only when the queue is non-empty  →  role=owner, phase=rendered, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle', 'needs_review'), pill=needs_review, stripVisible=True\nviolation-state: role=owner, phase=rendered, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle', 'needs_review'), pill=needs_review, stripVisible=True",
+      "shortest_counterexample": "1. requester role is owner  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n2. room fact pending=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n3. room fact blocked=absent  →  role=owner, phase=choose-facts, facts=none, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n4. room fact review=present  →  role=owner, phase=choose-facts, facts=review, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n5. room fact working=absent  →  role=owner, phase=choose-facts, facts=review, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n6. room fact idle=present  →  role=owner, phase=project, facts=review,idle, roomVisible=False, workRows=False, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n7. mutation: backend flattens role filtering in home-summary  →  role=owner, phase=derive, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=empty, pill=idle, stripVisible=False\n8. mutation: frontend promotes quiet states and reverses priority  →  role=owner, phase=render, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle', 'needs_review'), pill=needs_review, stripVisible=False\n9. homepage renders HomeAttention only when the queue is non-empty  →  role=owner, phase=rendered, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle', 'needs_review'), pill=needs_review, stripVisible=True\nviolation-state: role=owner, phase=rendered, facts=review,idle, roomVisible=True, workRows=True, approvalRows=False, queue=('idle', 'needs_review'), pill=needs_review, stripVisible=True",
       "counterexample_actions": [
         "requester role is owner",
         "room fact pending=absent",
@@ -2136,7 +2220,7 @@
         "room fact idle=present",
         "mutation: backend flattens role filtering in home-summary",
         "mutation: frontend promotes quiet states and reverses priority",
-        "homepage renders AttentionStrip only when the queue is non-empty"
+        "homepage renders HomeAttention only when the queue is non-empty"
       ],
       "expected": "counterexample"
     },
@@ -3663,6 +3747,103 @@
       "counterexample_actions": [
         "tab 0 opens the room-a draft at the current generation",
         "mutation: tab 0 writes room-a draft bytes into the other room"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ws-membership-write-serialization/ws-no-room-row-lock",
+      "invariant": "mutation removing the room-row FOR UPDATE lock serializes nothing and leaks a post-removal write",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 83,
+      "max_depth": 8,
+      "shortest_counterexample": "1. owner starts the member removal transaction  →  lock=none, permission=member, removal=waiting, precheck=idle, write=idle, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n2. member removal acquires the room row FOR UPDATE  →  lock=removal, permission=member, removal=locked, precheck=idle, write=idle, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n3. websocket precheck sees the member role and the write becomes in-flight  →  lock=removal, permission=member, removal=locked, precheck=passed, write=waiting, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n4. mutation: write transaction skips the room row FOR UPDATE lock  →  lock=removal, permission=member, removal=locked, precheck=passed, write=recheck, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n5. write transaction rechecks owner/member membership without lock exclusion  →  lock=removal, permission=member, removal=locked, precheck=passed, write=write_ready, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n6. member removal deletes the permission row and commits  →  lock=none, permission=absent, removal=committed, precheck=passed, write=write_ready, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n7. write transaction commits the message and releases its room row lock  →  lock=none, permission=absent, removal=committed, precheck=passed, write=committed, wsError=none, wsRows=1, afterRemoval=True, unauthorizedCommit=True, viewer=idle, viewerError=none, viewerRows=0\nviolation-state: lock=none, permission=absent, removal=committed, precheck=passed, write=committed, wsError=none, wsRows=1, afterRemoval=True, unauthorizedCommit=True, viewer=idle, viewerError=none, viewerRows=0",
+      "counterexample_actions": [
+        "owner starts the member removal transaction",
+        "member removal acquires the room row FOR UPDATE",
+        "websocket precheck sees the member role and the write becomes in-flight",
+        "mutation: write transaction skips the room row FOR UPDATE lock",
+        "write transaction rechecks owner/member membership without lock exclusion",
+        "member removal deletes the permission row and commits",
+        "write transaction commits the message and releases its room row lock"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ws-membership-write-serialization/ws-skip-membership-recheck",
+      "invariant": "mutation removing the in-transaction membership recheck lets a removed member write after removal",
+      "status": "counterexample",
+      "states_explored": 39,
+      "transitions_explored": 65,
+      "max_depth": 8,
+      "shortest_counterexample": "1. owner starts the member removal transaction  →  lock=none, permission=member, removal=waiting, precheck=idle, write=idle, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n2. member removal acquires the room row FOR UPDATE  →  lock=removal, permission=member, removal=locked, precheck=idle, write=idle, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n3. websocket precheck sees the member role and the write becomes in-flight  →  lock=removal, permission=member, removal=locked, precheck=passed, write=waiting, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n4. member removal deletes the permission row and commits  →  lock=none, permission=absent, removal=committed, precheck=passed, write=waiting, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n5. write transaction acquires the room row FOR UPDATE before membership recheck  →  lock=write, permission=absent, removal=committed, precheck=passed, write=recheck, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n6. mutation: write transaction skips the in-transaction membership recheck  →  lock=write, permission=absent, removal=committed, precheck=passed, write=write_ready, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=idle, viewerError=none, viewerRows=0\n7. write transaction commits the message and releases its room row lock  →  lock=none, permission=absent, removal=committed, precheck=passed, write=committed, wsError=none, wsRows=1, afterRemoval=True, unauthorizedCommit=True, viewer=idle, viewerError=none, viewerRows=0\nviolation-state: lock=none, permission=absent, removal=committed, precheck=passed, write=committed, wsError=none, wsRows=1, afterRemoval=True, unauthorizedCommit=True, viewer=idle, viewerError=none, viewerRows=0",
+      "counterexample_actions": [
+        "owner starts the member removal transaction",
+        "member removal acquires the room row FOR UPDATE",
+        "websocket precheck sees the member role and the write becomes in-flight",
+        "member removal deletes the permission row and commits",
+        "write transaction acquires the room row FOR UPDATE before membership recheck",
+        "mutation: write transaction skips the in-transaction membership recheck",
+        "write transaction commits the message and releases its room row lock"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ws-membership-write-serialization/ws-omit-denial-error",
+      "invariant": "mutation omitting denial error codes makes a rejected write silent",
+      "status": "counterexample",
+      "states_explored": 9,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: viewer write is rejected without read_only  →  lock=none, permission=member, removal=idle, precheck=idle, write=idle, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=rejected, viewerError=none, viewerRows=0\nviolation-state: lock=none, permission=member, removal=idle, precheck=idle, write=idle, wsError=none, wsRows=0, afterRemoval=False, unauthorizedCommit=False, viewer=rejected, viewerError=none, viewerRows=0",
+      "counterexample_actions": [
+        "mutation: viewer write is rejected without read_only"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "approval-metadata-terminal-boundary/approval-create-skips-metadata-validation",
+      "invariant": "mutation skipping create-time metadata validation stores an invalid approval row",
+      "status": "counterexample",
+      "states_explored": 15,
+      "transitions_explored": 16,
+      "max_depth": 3,
+      "shortest_counterexample": "1. new approval metadata is invalid  →  createMeta=invalid, createStage=idle, createRows=0, createError=none, legacyMeta=unset, status=pending, terminalHistory=none, inflight=none, errors=none, grantCount=0, task=input_required\n2. mutation: create boundary stores invalid metadata without validation  →  createMeta=invalid, createStage=created, createRows=1, createError=none, legacyMeta=unset, status=pending, terminalHistory=none, inflight=none, errors=none, grantCount=0, task=input_required\nviolation-state: createMeta=invalid, createStage=created, createRows=1, createError=none, legacyMeta=unset, status=pending, terminalHistory=none, inflight=none, errors=none, grantCount=0, task=input_required",
+      "counterexample_actions": [
+        "new approval metadata is invalid",
+        "mutation: create boundary stores invalid metadata without validation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "approval-metadata-terminal-boundary/approval-approve-skips-metadata-validation",
+      "invariant": "mutation skipping pre-terminal metadata validation approves a bad legacy row",
+      "status": "counterexample",
+      "states_explored": 51,
+      "transitions_explored": 74,
+      "max_depth": 5,
+      "shortest_counterexample": "1. new approval metadata is valid  →  createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=unset, status=pending, terminalHistory=none, inflight=none, errors=none, grantCount=0, task=input_required\n2. legacy pending approval metadata is invalid  →  createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=invalid, status=pending, terminalHistory=none, inflight=none, errors=none, grantCount=0, task=input_required\n3. approve decision request is sent for the legacy pending approval  →  createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=invalid, status=pending, terminalHistory=none, inflight=approve, errors=none, grantCount=0, task=input_required\n4. mutation: approve skips metadata validation and wins the terminal UPDATE  →  createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=invalid, status=approved, terminalHistory=approved, inflight=none, errors=none, grantCount=1, task=working\nviolation-state: createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=invalid, status=approved, terminalHistory=approved, inflight=none, errors=none, grantCount=1, task=working",
+      "counterexample_actions": [
+        "new approval metadata is valid",
+        "legacy pending approval metadata is invalid",
+        "approve decision request is sent for the legacy pending approval",
+        "mutation: approve skips metadata validation and wins the terminal UPDATE"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "approval-metadata-terminal-boundary/approval-approved-write-without-grant",
+      "invariant": "mutation committing approved without grant issuance tears the terminal projection",
+      "status": "counterexample",
+      "states_explored": 49,
+      "transitions_explored": 67,
+      "max_depth": 5,
+      "shortest_counterexample": "1. new approval metadata is valid  →  createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=unset, status=pending, terminalHistory=none, inflight=none, errors=none, grantCount=0, task=input_required\n2. legacy pending approval metadata is valid  →  createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=valid, status=pending, terminalHistory=none, inflight=none, errors=none, grantCount=0, task=input_required\n3. approve decision request is sent for the legacy pending approval  →  createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=valid, status=pending, terminalHistory=none, inflight=approve, errors=none, grantCount=0, task=input_required\n4. mutation: approved terminal commits without issuing the grant or task projection  →  createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=valid, status=approved, terminalHistory=approved, inflight=none, errors=none, grantCount=0, task=input_required\nviolation-state: createMeta=valid, createStage=idle, createRows=0, createError=none, legacyMeta=valid, status=approved, terminalHistory=approved, inflight=none, errors=none, grantCount=0, task=input_required",
+      "counterexample_actions": [
+        "new approval metadata is valid",
+        "legacy pending approval metadata is valid",
+        "approve decision request is sent for the legacy pending approval",
+        "mutation: approved terminal commits without issuing the grant or task projection"
       ],
       "expected": "counterexample"
     }

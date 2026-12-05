@@ -542,8 +542,8 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       }
     });
 
-    // 成员进程输出先脱敏再透传；原始第三方 stdout/stderr 不进入 helper 状态。
-    // 排障细节只写入席位私有 0600 诊断日志。
+    // 成员进程 stdout/stderr 可能意外含有房间明文；不透传到 helper 终端或服务日志。
+    // 这里只保留内存尾部用于封闭错误分类，诊断文件也只记录字节数。
     let errTail = "";
     const diagnosticFile = env.MAPR_DIAGNOSTIC_LOG;
     const appendOutputDiagnostic = (stream: "stdout" | "stderr", text: string): void => {
@@ -554,19 +554,17 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
         occurredAt: new Date().toISOString(),
         seatId,
         stream,
-        outputTail: text,
+        detail: { outputBytes: Buffer.byteLength(text, "utf8") },
       }, env).catch(() => {});
     };
     child.stderr?.on("data", (chunk: Buffer) => {
       const text = redactSensitiveText(chunk.toString("utf8"), env);
       errTail = (errTail + text).slice(-PIPE_TAIL_BYTES);
       appendOutputDiagnostic("stderr", text);
-      process.stderr.write(text);
     });
     child.stdout?.on("data", (chunk: Buffer) => {
       const text = redactSensitiveText(chunk.toString("utf8"), env);
       appendOutputDiagnostic("stdout", text);
-      process.stdout.write(text);
     });
 
     let settled = false;

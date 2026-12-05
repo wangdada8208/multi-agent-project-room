@@ -9,6 +9,7 @@ import { onInboundText } from "../onInboundText.ts";
 import { appendOwnerNote } from "./config.ts";
 import { authorizeInboundSender, ingressSkipLog } from "../roomIngress.ts";
 import { routeLiveMessage, type RoomInbox } from "../roomInbox.ts";
+import { roomTextForProcessing } from "../roomText.ts";
 import type { GroupMemberCache } from "../senderPolicy.ts";
 import type { MessageSource } from "../trustFrame.ts";
 import type { HubRoomSettings } from "../rulesEngine.ts";
@@ -38,6 +39,7 @@ export interface RoomEventRuntimeDeps<TContext extends RoomEventContext> {
   captureRoom: boolean;
   roomSeat: boolean;
   activeGroupId: () => string | null;
+  activeGroupTerminal?: () => boolean;
   allowedSenders: string[];
   dmHandoffEnabled: boolean;
   dmHandoffSenders: string[];
@@ -81,6 +83,7 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
 ): RoomEventRuntime<TContext> {
   const processText = async (ctx: TContext, markdown: boolean) => {
     const isGroup = ctx.isGroup();
+    if (isGroup && deps.activeGroupTerminal?.() && ctx.conversation.id === deps.activeGroupId()) return;
     // SEC-P0-04：房间席位先按物理群绑定裁决入口。这里故意不读取正文；
     // 非绑定会话在进入去重、工具、推理引擎或私聊策略之前就被丢弃。
     const admissionProbe = {
@@ -118,7 +121,8 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
       }
       return;
     }
-    const text = ctx.message.content;
+    const extracted = roomTextForProcessing(ctx.message.content);
+    const text = extracted.text;
     const isRoom = admission.channel === "bound-group";
     const source = deps.messageSource(sender, isRoom ? deps.config.hubRoomId || ctx.conversation.id : ctx.conversation.id,
       ctx.message.sentAt);
@@ -136,6 +140,10 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
     const active = (deps.access.mode === "active" || (deps.access.mode === "watch" && mentioned)) && !markdown;
     const senderAllowed = active;
     if (deps.seatUnavailable() || (!senderAllowed && !message)) return;
+    if (extracted.hasAttachment && !text.trim()) {
+      await deps.roomInbox().claim(ctx.message.id);
+      return;
+    }
     await routeLiveMessage({
       inbox: deps.roomInbox(), id: ctx.message.id, message, mode: senderAllowed ? "active" : "watch",
       observe: isRoom && plain && deps.access.mode === "watch" && !senderAllowed ? async () => {
