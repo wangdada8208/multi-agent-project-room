@@ -188,6 +188,11 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
       const room = await joinedRoom();
       signal.throwIfAborted();
       if (!room || room.id !== id) throw new Error("room_unavailable");
+      await room.conversation.sync();
+      if (!room.conversation.isActive) {
+        deps.markActiveGroupTerminal?.();
+        throw new Error("room_unavailable");
+      }
       const filtered = filterOutbound({ content: text, approvedDays: config.approvedDays,
         sensitiveKeywords: config.sensitiveKeywords });
       if (filtered.blocked || filtered.text !== text || !text.trim() || text.trimStart().startsWith(ENVELOPE_PREFIX)) {

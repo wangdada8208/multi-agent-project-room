@@ -52,3 +52,21 @@ test("a failure during the restarted stream schedules the next backed-off restar
   assert.equal(stops, 2);
   assert.equal(starts, 2);
 });
+
+test("stop releases a pending backoff instead of keeping shutdown alive", async () => {
+  const supervisor = createStreamRestartSupervisor({
+    start: async () => {},
+    stop: async () => {},
+    isStopped: () => false,
+    baseDelayMs: 10_000,
+    capDelayMs: 10_000,
+    random: () => 1,
+  });
+  const restart = supervisor.noteStreamError();
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  supervisor.stop();
+  await assert.doesNotReject(Promise.race([
+    restart,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("restart sleep was not cancelled")), 200)),
+  ]));
+});

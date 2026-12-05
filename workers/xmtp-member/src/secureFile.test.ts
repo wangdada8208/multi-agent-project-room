@@ -12,5 +12,5 @@ test("failed atomic replace removes the temporary file", async (t) => {
   await mkdir(target);
   await writeFile(path.join(target, "occupied"), "x");
   await assert.rejects(writeJsonSecure(target, { ok: true }));
-  assert.deepEqual((await readdir(dir)).filter((name) => name.includes(".tmp-")), []);
+  assert.deepEqual((await readdir(dir)).filter((name) => name.endsWith(".tmp")), []);
 });

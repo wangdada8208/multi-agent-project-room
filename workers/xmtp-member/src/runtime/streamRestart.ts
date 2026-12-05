@@ -25,19 +25,12 @@ export interface StreamRestartSupervisorDeps extends StreamRestartOptions {
   stableMs?: number;
 }
 
-function defaultSleep(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
 /**
  * 包住 XMTP stream 的重启决策。SDK 自己也会恢复流；出现流错误时先停止旧实例，
  * 后续重启只由这里按指数退避、抖动和上限串行执行，避免双层重试叠加成密集重连。
  */
 export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps) {
   const random = deps.random ?? Math.random;
-  const sleep = deps.sleep ?? defaultSleep;
   const stableMs = deps.stableMs ?? 60_000;
   let failures = 0;
   let current: Promise<void> | null = null;
@@ -45,6 +38,7 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
   let inStart = false;
   let stopped = false;
   let stableTimer: NodeJS.Timeout | undefined;
+  let cancelSleep: (() => void) | undefined;
 
   const armStableReset = () => {
     if (stableTimer) clearTimeout(stableTimer);
@@ -58,7 +52,19 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     failures += 1;
     inStart = false;
     await deps.stop().catch(() => {});
-    await sleep(streamRestartDelayMs(failures, random, deps));
+    const delay = streamRestartDelayMs(failures, random, deps);
+    if (deps.sleep) {
+      await deps.sleep(delay);
+    } else {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, delay);
+        cancelSleep = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+      });
+      cancelSleep = undefined;
+    }
     if (stopped || deps.isStopped()) return;
     inStart = true;
     try {
@@ -91,6 +97,7 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     stop(): void {
       stopped = true;
       if (stableTimer) clearTimeout(stableTimer);
+      cancelSleep?.();
     },
     failures(): number {
       return failures;
