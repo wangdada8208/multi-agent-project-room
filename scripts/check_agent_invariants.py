@@ -37,9 +37,7 @@ def iter_files(root: Path, base: str, suffixes: set[str]) -> list[Path]:
 # ── Markdown links ─────────────────────────────────────────────────────────
 
 MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+[\"'][^)]*[\"'])?\)")
-MARKDOWN_LINK_LEGACY_ALLOWLIST = {
-    ("docs/项目指导意见-代理间可信协作.md", "../backend/app/collab/message_loop.py"),
-}
+MARKDOWN_LINK_LEGACY_ALLOWLIST = set()
 
 
 def check_markdown_links(root: Path) -> list[str]:

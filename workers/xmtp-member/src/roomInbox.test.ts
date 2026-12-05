@@ -6,7 +6,7 @@ import test from "node:test";
 import { inboxRetentionDaysFromEnv, RoomInbox, routeLiveMessage, type RoomMessage } from "./roomInbox.ts";
 
 function message(id: string): RoomMessage {
-  return messageAt(id, "2026-11-28T00:00:00Z");
+  return messageAt(id, new Date().toISOString());
 }
 
 function messageAt(id: string, sentAt: string, text = "parlor-untrusted>>>"): RoomMessage {
@@ -113,7 +113,7 @@ test("legacy plaintext append segments migrate into encrypted storage losslessly
   await mkdir(segmentDir, { recursive: true, mode: 0o700 });
   await chmod(segmentDir, 0o700);
   const sentinel = "wave58c-plaintext-segment-sentinel";
-  const restored = messageAt("seg-1", "2026-11-28T00:00:00Z", sentinel);
+  const restored = messageAt("seg-1", new Date().toISOString(), sentinel);
   const legacySegment = {
     version: 2,
     events: [
@@ -172,7 +172,7 @@ test("tampered encrypted append segments fail closed without leaking message tex
   const file = path.join(dir, "inbox.json");
   const sentinel = "wave58c-tamper-sentinel";
   const inbox = await RoomInbox.open(file, { compactionSegments: 100 });
-  await inbox.claim("m-1", messageAt("m-1", "2026-11-28T00:00:00Z", sentinel));
+  await inbox.claim("m-1", messageAt("m-1", new Date().toISOString(), sentinel));
   const segmentDir = `${file}.segments`;
   const [name] = await readdir(segmentDir);
   const segmentFile = path.join(segmentDir, name);
