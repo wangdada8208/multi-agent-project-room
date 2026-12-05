@@ -1,16 +1,8 @@
-/* =====================================================================
-   Parlor Login & Invite Entry — Serene Architectural Focus
-   Strictly semantic tokens only (zero literal hex/rgb/rgba per CSS guard).
-   ===================================================================== */
-
 .wb-auth {
-  --brand-mark-dot: var(--jade);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(760px 360px at 50% 0%, color-mix(in srgb, var(--jade-glow) 4%, transparent), transparent 72%),
-    var(--bg-canvas);
+  background: var(--bg-window);
   color: var(--text-1);
   font-family: var(--font-sans);
 }
@@ -67,6 +59,7 @@
 
 .wb-auth__center {
   flex: 1;
+  background: var(--bg-sheet-glow), var(--bg-canvas);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -76,35 +69,23 @@
 .wb-auth-card {
   position: relative;
   width: min(424px, 100%);
-  overflow: hidden;
-  border: 1px solid var(--border-1);
   border-radius: var(--r-xl);
   background: var(--bg-surface);
-  box-shadow: var(--sh-2);
+  box-shadow: var(--sh-lift);
   padding: 34px 32px 28px;
 }
 
-.wb-auth-card__glass {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0.35;
-  pointer-events: none;
-}
-
 .wb-auth-card__content {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
 }
 
 .wb-auth-card h1 {
   font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 32px;
+  font-size: 28px;
+  line-height: 36px;
   font-weight: var(--fw-semibold);
-  letter-spacing: -0.026em;
+  letter-spacing: var(--tracking-display);
   color: var(--text-1);
 }
 
@@ -148,7 +129,7 @@
 .wb-auth-mode span {
   display: grid;
   place-items: center;
-  min-height: 36px;
+  min-height: 40px;
   padding-inline: 14px;
   border-radius: 8px;
   color: var(--text-3);
@@ -165,21 +146,25 @@
   background: var(--bg-surface);
   color: var(--text-1);
   font-weight: var(--fw-semibold);
-  box-shadow: 0 0 0 1px var(--border-1), var(--sh-1);
+  box-shadow: var(--sh-card);
 }
 
 [data-theme="dark"] .wb-auth-mode input:checked + span {
   background: var(--bg-muted);
   color: var(--text-1);
-  box-shadow: inset 0 1px 0 var(--border-2), 0 0 0 1px var(--border-2), var(--sh-1);
+  box-shadow: var(--sh-card);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .wb-auth-mode input:checked + span {
     background: var(--bg-muted);
     color: var(--text-1);
-    box-shadow: inset 0 1px 0 var(--border-2), 0 0 0 1px var(--border-2), var(--sh-1);
+    box-shadow: var(--sh-card);
   }
+}
+
+.wb-auth-mode input:focus-visible + span {
+  box-shadow: var(--focus-ring);
 }
 
 .wb-auth-mode input:active + span {
@@ -193,9 +178,9 @@
   gap: 7px;
   padding: 7px 11px;
   border-radius: 10px;
-  background: var(--jade-bg);
-  border: 1px solid var(--jade-border);
-  color: var(--jade);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
   font-size: var(--fs-caption);
   font-weight: var(--fw-medium);
 }
@@ -289,7 +274,7 @@
   padding: 0 13px;
   border-radius: 10px;
   border: 1px solid var(--border-2);
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
   font-size: var(--fs-body);
   color: var(--text-1);
   transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
@@ -357,11 +342,11 @@
 
 .wb-auth-password__toggle {
   position: absolute;
-  right: 4px;
+  right: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -465,7 +450,7 @@
 
 .wb-auth-foot svg {
   flex: none;
-  color: var(--jade);
+  color: var(--text-2);
 }
 
 @media (max-width: 767px), (pointer: coarse) {
@@ -490,10 +475,6 @@
 }
 
 @media (max-width: 640px) {
-  .wb-auth {
-    overflow-x: hidden;
-  }
-
   .wb-auth__top {
     padding: calc(14px + var(--safe-top)) 16px 8px;
   }
@@ -527,11 +508,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .wb-auth-mode input:active + span,
   .wb-auth-mode span,
   .wb-auth-input,
   .wb-otp-cell,
   .wb-auth-password__toggle,
   .wb-auth-link-btn {
     transition: none;
+    transform: none;
+  }
+
+  .wb-auth-password__toggle {
+    transform: translateY(-50%);
   }
 }

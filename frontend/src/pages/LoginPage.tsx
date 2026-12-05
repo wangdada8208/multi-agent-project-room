@@ -1,6 +1,4 @@
-import "../components/ui/glisseCompat";
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
-import { Glass } from "glisse";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, Link2, Lock } from "lucide-react";
 import { ParlorMark } from "../components/BrandMark";
@@ -421,18 +419,29 @@ export function LoginPage() {
       return;
     }
     const container = googleButtonRef.current;
-    container.replaceChildren();
-    window.google.accounts.id.initialize({
+    const google = window.google.accounts.id;
+    google.initialize({
       client_id: googleClientId,
       callback: (resp) => googleHandlerRef.current(resp),
     });
-    window.google.accounts.id.renderButton(container, {
-      theme: "outline",
-      size: "large",
-      shape: "rectangular",
-      text: mode === "register" ? "signup_with" : "signin_with",
-      width: 336,
-    });
+    let renderedWidth = 0;
+    function render() {
+      const width = Math.min(336, container.clientWidth);
+      if (width === 0 || width === renderedWidth) return;
+      renderedWidth = width;
+      container.replaceChildren();
+      google.renderButton(container, {
+        theme: "outline",
+        size: "large",
+        shape: "rectangular",
+        text: mode === "register" ? "signup_with" : "signin_with",
+        width,
+      });
+    }
+    render();
+    const observer = new ResizeObserver(render);
+    observer.observe(container);
+    return () => observer.disconnect();
   }, [googleReady, googleClientId, mode]);
 
   useEffect(() => {
@@ -682,9 +691,8 @@ export function LoginPage() {
         </Link>
       </header>
 
-      <main className="wb-auth__center" data-glisse-backdrop="">
+      <main className="wb-auth__center">
         <section className="wb-auth-card" aria-label={mode === "login" ? "登录" : "注册"}>
-          <Glass variant="regular" className="wb-auth-card__glass" aria-hidden="true" />
           <div className="wb-auth-card__content">
           <h1>{mode === "login" ? "登录 Parlor" : "创建账户"}</h1>
           <p className="wb-auth-card__sub">

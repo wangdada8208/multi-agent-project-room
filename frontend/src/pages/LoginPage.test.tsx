@@ -144,6 +144,38 @@ describe("LoginPage", () => {
     }
   });
 
+  it("keeps the Google sign-in button within the form when the viewport narrows", async () => {
+    let width = 336;
+    const renderButton = vi.fn();
+    const disconnect = vi.fn();
+    let resize: (() => void) | undefined;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => width);
+    vi.stubGlobal("google", { accounts: { id: { initialize: vi.fn(), renderButton } } });
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(callback: () => void) { resize = callback; }
+      observe() {}
+      disconnect = disconnect;
+    });
+    fetcher.mockResolvedValue(Response.json({
+      email_enabled: true,
+      google_enabled: true,
+      google_client_id: "google-test-client-id",
+    }));
+
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const slot = host.querySelector(".wb-auth-google__slot");
+      expect(renderButton).toHaveBeenLastCalledWith(slot, expect.objectContaining({ width: 336 }));
+      width = 294;
+      resize?.();
+      expect(renderButton).toHaveBeenLastCalledWith(slot, expect.objectContaining({ width: 294 }));
+    } finally {
+      unmount();
+    }
+    expect(disconnect).toHaveBeenCalled();
+  });
+
   it("preserves ?next= redirect after email code login and splits pasted 6-digit OTP", async () => {
     fetcher.mockImplementation(async (input, init) => {
       const url = typeof input === "string" ? input : input.toString();
