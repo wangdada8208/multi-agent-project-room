@@ -386,26 +386,6 @@ def counter_map(entries: dict[str, tuple[str, ...]]) -> dict[str, Counter[str]]:
 
 
 LEGACY_COLOR_BASELINE = counter_map({
-    "components/agents/Agents.css": ("#147844",),
-    "components/landing/Landing.css": (
-        "#000000", "#000000", "#000000", "#000000",
-        "#09090b", "#09090b", "#09090b", "#09090b",
-        "#0b0b0d", "#0b0b0d", "#0b0b0d", "#0b0b0d", "#0b0b0d", "#0b0b0d",
-        "#0d0d10", "#0d0d10",
-        "#111113", "#111113", "#111113", "#111113", "#111113",
-        "#111114", "#111114", "#111114", "#111114", "#111114", "#111114",
-        "#141417", "#141417",
-        "#17171a", "#17171a",
-        "#1b1b1f", "#1b1b1f", "#1b1b1f", "#1b1b1f",
-        "#222227", "#222227",
-        "#242428", "#27272b", "#3f3f46", "#45454b", "#56565c", "#5b5b61", "#66666c",
-        "#93939b", "#93939b", "#9e9ea6", "#9e9ea6", "#b0b0b8", "#b0b0b8",
-        "#c2c2ca", "#c2c2ca", "#d4d4da", "#d4d4da", "#d4d4da", "#d4d4da",
-        "#e6e6e2", "#e9e9e5", "#eaeae6", "#eaeae6", "#ecece9",
-        "#ededef", "#ededef", "#ededef", "#ededef", "#ededef", "#ededef",
-        "#f0f0ed", "#f2f2f0", "#f3f3f0", "#f3f3f0", "#f3f3f0", "#f7f7f5",
-        "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff",
-    ),
     "components/panels/OwnerApprovalPanel.tsx": (
         "#0071e3", "#1d1d1f", "#1d1d1f", "#1d1d1f", "#1d7a3c",
         "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73",
