@@ -12,6 +12,7 @@ import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from "viem
 import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
 import { writeJsonSecure } from "./secureFile.ts";
+import { OutboxRetryPolicy } from "./outboxRetry.ts";
 import { roomTextForProcessing } from "./roomText.ts";
 import { createStreamRestartSupervisor } from "./runtime/streamRestart.ts";
 import { trustFrame } from "./trustFrame.ts";
@@ -595,27 +596,40 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     io.stdout(`[bot-bridge] 已进群 ${roomGroup}，开始收发`);
 
     let flushing = false;
+    const outboxRetry = new OutboxRetryPolicy();
     const flushOutbox = async () => {
       const active = activity?.signal;
-      if (flushing || !active || signal.aborted) return;
+      if (flushing || !active || signal.aborted || !outboxRetry.canRun()) return;
       flushing = true;
+      let failed = false;
       try {
         for (const file of await readdir(outboxDir)) {
           if (active.aborted || signal.aborted) break;
           if (!file.endsWith(".txt")) continue;
           const src = path.join(outboxDir, file);
+          let text: string;
           try {
-            const text = await readFile(src, "utf8");
-            if (active.aborted || signal.aborted) break;
+            text = await readFile(src, "utf8");
+          } catch {
+            if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
+            continue;
+          }
+          if (active.aborted || signal.aborted) break;
+          try {
             await send(text, active);
             await rename(src, path.join(sentDir, `${Date.now()}-${file}`));
           } catch {
+            failed = true;
             if (!active.aborted && !signal.aborted) io.stderr("[bot-bridge] 发送发件箱消息失败");
+            break;
           }
         }
       } catch {
+        failed = true;
         if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
       } finally {
+        if (failed) outboxRetry.failure();
+        else if (!signal.aborted && !(active?.aborted)) outboxRetry.success();
         flushing = false;
       }
     };
