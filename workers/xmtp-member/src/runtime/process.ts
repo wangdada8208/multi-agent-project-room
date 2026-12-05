@@ -18,6 +18,7 @@ export interface MemberShutdownDeps {
   agent: Pick<Agent, "stop">;
   mcp: { stop: () => Promise<void> } | null;
   inbound: () => Promise<unknown>;
+  streamRestarts?: { stop: () => void };
 }
 
 /** 进程停机编排：先吊销新工作，再停周期任务、外部入口与正在收尾的审批。 */
@@ -28,6 +29,7 @@ export function createMemberShutdown(deps: MemberShutdownDeps): () => Promise<vo
     deps.emitWorkState("idle", "idle");
     clearInterval(deps.expiryTimer);
     clearInterval(deps.historyTimer);
+    deps.streamRestarts?.stop();
     deps.triggerEngine.stop();
     deps.lease.poller()?.stop();
     deps.consoleServer.close();

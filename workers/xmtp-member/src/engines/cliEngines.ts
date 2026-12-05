@@ -52,7 +52,11 @@ async function cliFailure(
       requestId: info.requestId,
       errorCode,
       exitCode: result.code,
-      detail: { engine, stdoutTail: result.stdout, stderrTail: result.stderr },
+      detail: {
+        engine,
+        stdoutBytes: Buffer.byteLength(result.stdout, "utf8"),
+        stderrBytes: Buffer.byteLength(result.stderr, "utf8"),
+      },
     }, env).catch(() => {});
   }
   return new StructuredOperationError(info);
