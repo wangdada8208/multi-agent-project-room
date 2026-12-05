@@ -335,3 +335,44 @@ test("加密附件控制帧只转发人类附带文本，密钥和密文不进�
   process.emit("SIGTERM");
   await run;
 });
+
+test("standalone 群失效后停止桥接，不用旧会话反复投递发件箱", async (t) => {
+  const f = await fixture(t);
+  let groupActive = true;
+  let sendAttempts = 0;
+  const createAgent = async (): Promise<BridgeAgent> => ({
+    start: async () => {},
+    stop: async () => {},
+    syncGroup: async () => groupActive,
+    onText: () => {},
+    sendText: async () => { sendAttempts++; },
+  });
+  const run = f.launch(["--group", "group-1"], { createAgent });
+  await until(() => f.log.some((line) => line.includes("开始收发")));
+  groupActive = false;
+  f.input.write("offline reply\n");
+  await run;
+  assert.equal(sendAttempts, 0);
+});
+
+test("standalone XMTP 流失败按退避串行重启一次", async (t) => {
+  const f = await fixture(t);
+  let streamError: (() => void) | undefined;
+  let starts = 0;
+  let stops = 0;
+  const createAgent = async (): Promise<BridgeAgent> => ({
+    start: async () => { starts++; },
+    stop: async () => { stops++; },
+    syncGroup: async () => true,
+    onText: () => {},
+    onStreamError: (listen) => { streamError = listen; },
+    sendText: async () => {},
+  });
+  const run = f.launch(["--group", "group-1"], { createAgent });
+  await until(() => starts === 1 && streamError !== undefined);
+  streamError!();
+  await until(() => starts === 2);
+  assert.equal(stops, 1);
+  process.emit("SIGTERM");
+  await run;
+});

@@ -7,12 +7,13 @@ import path from "node:path";
 import readline from "node:readline";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { Agent, createSigner, createUser } from "@xmtp/agent-sdk";
+import { Agent, AgentStreamingError, createSigner, createUser } from "@xmtp/agent-sdk";
 import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from "viem/accounts";
 import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
 import { writeJsonSecure } from "./secureFile.ts";
 import { roomTextForProcessing } from "./roomText.ts";
+import { createStreamRestartSupervisor } from "./runtime/streamRestart.ts";
 import { trustFrame } from "./trustFrame.ts";
 
 const DEFAULT_HUB = "https://hub.wangdada8208.xyz";
@@ -297,6 +298,7 @@ interface BridgeAgent {
   stop(): Promise<void>;
   syncGroup(groupId: string): Promise<boolean>;
   onText(handler: (event: BridgeTextEvent) => Promise<void>): void;
+  onStreamError?(handler: () => void): void;
   sendText(groupId: string, text: string, signal: AbortSignal): Promise<void>;
 }
 
@@ -311,9 +313,15 @@ async function createBridgeAgent(id: BridgeIdentity, args: BridgeArgs): Promise<
     stop: () => agent.stop(),
     async syncGroup(groupId) {
       await agent.client.conversations.syncAll();
-      return Boolean(await agent.client.conversations.getConversationById(groupId));
+      const conversation = await agent.client.conversations.getConversationById(groupId);
+      return Boolean(conversation?.isActive);
     },
     onText: (handler) => { agent.on("text", handler); },
+    onStreamError: (handler) => {
+      agent.on("unhandledError", (error) => {
+        if (error instanceof AgentStreamingError) handler();
+      });
+    },
     async sendText(groupId, text, signal) {
       const ctx = await agent.getConversationContext(groupId);
       if (!ctx?.conversation) throw new BridgeError("群会话不可用");
@@ -377,6 +385,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
   let watcher: FSWatcher | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
   let stdin: readline.Interface | undefined;
+  let streamRestarts: { stop: () => void } | undefined;
   let checkpoint = Promise.resolve();
 
   process.on("SIGINT", stop);
@@ -494,6 +503,13 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       stopped,
     ]);
     if (!client) return;
+    const restarts = createStreamRestartSupervisor({
+      start: () => client.start(),
+      stop: () => client.stop(),
+      isStopped: () => signal.aborted,
+    });
+    streamRestarts = restarts;
+    client.onStreamError?.(() => void restarts.noteStreamError());
     const groupDeadline = Date.now() + GROUP_WAIT_MS;
     let hinted = false;
     while (!await Promise.race([client.syncGroup(roomGroup).catch(() => false), stopped])) {
@@ -509,7 +525,15 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
 
     const send = async (text: string, active: AbortSignal): Promise<void> => {
       const body = text.trim();
-      if (body && !active.aborted && !signal.aborted) await client.sendText(roomGroup, body, active);
+      if (!body || active.aborted || signal.aborted) return;
+      const usable = await client.syncGroup(roomGroup);
+      if (!usable) {
+        io.stderr("[bot-bridge] 加密群已失效或被移出，停止桥接");
+        stop();
+        throw new BridgeError("群会话不可用");
+      }
+      signal.throwIfAborted();
+      await client.sendText(roomGroup, body, active);
     };
 
     client.onText(async (ctx) => {
@@ -613,6 +637,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     stdin?.close();
     process.off("SIGINT", stop);
     process.off("SIGTERM", stop);
+    streamRestarts?.stop();
     await agent?.stop().catch(() => io.stderr("[bot-bridge] 停止 XMTP 客户端失败"));
     await checkpoint;
   }

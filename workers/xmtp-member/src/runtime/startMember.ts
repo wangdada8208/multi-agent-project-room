@@ -15,6 +15,7 @@ import {
   type TaskEnvelope,
 } from "../envelope.ts";
 import { hashPayload } from "../grant.ts";
+import { isSelfRemovalUpdate } from "../groupUpdates.ts";
 import { handleEnvelope, type HandleEnvelopeDeps } from "../handleEnvelope.ts";
 import { appendInboxOnce, readInbox } from "../inbox.ts";
 import { appendLedger, buildLedgerEntry, readLedger, type LedgerEntry } from "../ledger.ts";
@@ -263,7 +264,7 @@ export async function startMember(): Promise<void> {
   }
 
   const reportRevocationError = (error: unknown) => {
-    console.error("Revocation reconcile error:", error instanceof Error ? error.message : "unknown error");
+    console.error("Revocation reconcile error: reconcile_failed");
   };
   const revocationReconciler = new RevocationReconciler({
     retries: revokedRetries,
@@ -361,7 +362,7 @@ export async function startMember(): Promise<void> {
   // M1：给崩溃恢复的 uncertain 条目补签真实回执——状态留终态，只补发不重放；
   // 发送交给 resendPendingReceipts（启动后 + 周期对账）。
   await persistCrashRecoveryReceipts(recovered, actionDeps)
-    .catch((err) => console.error("Recovery receipt error:", err.message));
+    .catch((err) => console.error("Recovery receipt error: recovery_receipt_failed"));
 
   // M5：把已验链头签成锚点落盘，/api/activity 拿它检出相对锚点的截断与改写。
   // 链校验不过或为空时不刷新——宁可留旧锚点让问题暴露，也不用可疑状态盖掉它。
@@ -376,7 +377,7 @@ export async function startMember(): Promise<void> {
     currentHubToken: () => currentHubToken,
     lifetimeSignal: lifetime.signal,
   });
-  await writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error:", err.message));
+  await writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error: checkpoint_failed"));
 
   // WP7：触发器引擎——与 approveConsent 完全同一条批准执行路径；start 是幂等的，
   // 只有存在启用中的触发器才会真正起巡检定时器。
@@ -641,6 +642,11 @@ export async function startMember(): Promise<void> {
   });
   agent.on("unhandledError", (error) => {
     if (error instanceof AgentStreamingError) void streamRestarts.noteStreamError();
+  });
+  agent.on("group-update", (ctx) => {
+    if (ctx.conversation.id === activeGroupId && isSelfRemovalUpdate(ctx.message.content, agent.client.inboxId)) {
+      activeGroupTerminal = true;
+    }
   });
 
   console.log(`[member] address ${selfAddress}`);
