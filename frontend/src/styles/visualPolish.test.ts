@@ -22,17 +22,11 @@ function contrast(foreground: string, background: string): number {
 }
 
 describe("Wave 14C visual polish contracts", () => {
-  it("keeps tablet room cards on a readable minimum track and lets titles use two lines", async () => {
-    const rooms = await cssSource("../components/rooms/Rooms.css");
-    const grid = rooms.match(/\.wb-rooms-grid\s*\{(?<body>[\s\S]*?)\n\}/u)?.groups?.body ?? "";
-    expect(grid).toContain("grid-template-columns: repeat(3, minmax(0, 1fr));");
-    expect(rooms).toContain("@media (max-width: 1120px)");
-    expect(rooms).toContain("grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));");
-    const title = rooms.match(/\.wb-room-card__title\s*\{(?<body>[\s\S]*?)\n\}/u)?.groups?.body ?? "";
-    expect(title).toContain("-webkit-line-clamp: 2");
-    expect(title).not.toContain("white-space: nowrap");
-    const top = rooms.match(/\.wb-room-card__top\s*\{(?<body>[\s\S]*?)\n\}/u)?.groups?.body ?? "";
-    expect(top).toContain("flex-wrap: wrap");
+  it("keeps room rows on one readable track at tablet and desktop widths", async () => {
+    const home = await cssSource("../pages/HomePage.css");
+    expect(home).toMatch(/\.wb-rooms-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/u);
+    expect(home).toMatch(/\.wb-room-card__row\s*\{[^}]*grid-template-columns:[^;]*minmax\(0, 1fr\)/u);
+    expect(home).toMatch(/\.wb-room-card__title,[^{]+\{[^}]*text-overflow:\s*ellipsis/u);
   });
 
   it("defines soft code and scrollbar tokens for both explicit and system dark mode", async () => {
@@ -83,7 +77,7 @@ describe("Wave 30B focus and calm interaction contracts", () => {
   it("keeps checklist controls responsive without motion for reduced-motion users", async () => {
     const checklist = await cssSource("../components/room/RoomChecklistCard.css");
     expect(checklist).toContain(".wb-checklist-card__primary:hover:not(:disabled)");
-    expect(checklist).toContain("border-color: var(--accent-hover);");
+    expect(checklist).toContain("background: var(--key-bg-hover);");
     expect(checklist).toContain("@media (prefers-reduced-motion: reduce)");
     expect(checklist).toContain("transition: none;");
   });

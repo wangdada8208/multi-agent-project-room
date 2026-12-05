@@ -840,9 +840,6 @@
     min-height: 44px;
   }
 
-  .wb-room:has(.wb-inspector-status-pill-wrap) .wb-stream-shell .wb-stream__inner {
-    padding-top: calc(128px + var(--safe-top));
-  }
 }
 
 @media (max-width: 640px) {
@@ -1210,26 +1207,12 @@
     gap: 2px;
   }
 
-  .wb-room-head__title h1 {
-    flex: 1 1 120px;
-    min-width: 120px;
-  }
 
   .wb-room-head__actions {
     flex: none;
     gap: 0;
   }
 
-  .ui-glisse-button.ui-button.wb-encryption__badge,
-  .wb-encryption__badge {
-    width: 44px;
-    min-width: 44px;
-    max-width: 44px;
-    height: 44px;
-    min-height: 44px;
-    flex: none;
-    padding-inline: 0;
-  }
 
   .wb-encryption__label-full,
   .wb-encryption__label-short {
@@ -1242,18 +1225,10 @@
   display: none;
 }
 
-.wb-room:has(.wb-inspector-status-pill-wrap) .wb-chat--searching {
-  padding-top: calc(108px + var(--safe-top));
-}
-
 .wb-chat:is(.wb-chat--searching, :has(.wb-checklist-card)) .wb-stream-shell {
   position: relative;
   flex: 1;
   min-height: 0;
-}
-
-.wb-room .wb-chat:is(.wb-chat--searching, :has(.wb-checklist-card)) .wb-stream-shell .wb-stream__inner {
-  padding-top: var(--s-3);
 }
 
 .wb-search {

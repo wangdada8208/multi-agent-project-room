@@ -45,7 +45,7 @@ describe("RoomHeader pointer ergonomics", () => {
   it("keeps the room actions discoverable with plain accessible names", () => {
     const html = renderHeader();
 
-    for (const label of ["返回房间", "打开成员", "搜索消息", "开启助手回复通知", "邀请成员或助手", "切换侧栏"]) {
+    for (const label of ["返回房间", "打开成员", "搜索消息", "开启助手回复通知", "邀请成员或助手", "更多房间操作"]) {
       expect(html).toContain(`aria-label="${label}"`);
     }
   });

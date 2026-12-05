@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeAttention } from "../components/home/HomeAttention";
-import { RoomCard } from "../components/rooms/RoomCard";
+import { HomeRoomCard } from "../components/home/HomeRoomCard";
 import { homeRoomStatusFrom } from "../components/home/plainStatus";
 import type { AttentionItemVm } from "../lib/domain/attentionQueue";
 import { ApprovalsPage } from "../pages/ApprovalsPage";
@@ -141,7 +141,7 @@ describe("home and approvals triage plain-language properties", () => {
         const attention = homeRoomStatusFrom({ roomId: room.id, kind: sourceKind, label: null, count: 1 });
         const host = await render(
           <MemoryRouter>
-            <RoomCard
+            <HomeRoomCard
               room={room}
               currentUserId="user-1"
               currentUserName="我"
@@ -151,14 +151,13 @@ describe("home and approvals triage plain-language properties", () => {
               activity={null}
               confirmingDelete={false}
               deleting={false}
-              onEnter={() => {}}
               onRequestDelete={() => {}}
               onCancelDelete={() => {}}
               onConfirmDelete={() => {}}
             />
           </MemoryRouter>,
         );
-        const pill = host.querySelector(".wb-room-status-pill");
+        const pill = host.querySelector(".wb-room-card__status");
         expect(["等你拍板", "等你验收", "干活中", "空闲"]).toContain(pill?.textContent?.replace(/ \d+$/u, ""));
         const text = stripInputs(host.textContent ?? "", [roomName, actorName]);
         expect(text).not.toMatch(jargon);

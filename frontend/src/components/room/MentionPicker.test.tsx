@@ -24,7 +24,7 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
     const input = host.querySelector("textarea");
     if (!input) throw new Error("Missing composer textarea");
     act(() => {
-      const trigger = host.querySelector<HTMLButtonElement>(".wb-composer > button");
+      const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="提及成员"]');
       trigger?.click();
     });
     expect(input.value).toBe("@");

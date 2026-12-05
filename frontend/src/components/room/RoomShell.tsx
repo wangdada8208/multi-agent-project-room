@@ -1,37 +1,53 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AppShell } from "../layout/AppShell";
 import "./RoomShell.css";
+import "./RoomPaper.css";
 
-export function RoomShell({ roomId, pendingCount, header, banner, search, messages, status, composer, inspector, mobileDeck, searchOpen, mobileEditing }: {
+export function RoomShell({ roomId, pendingCount, header, checklist, search, messages, status, composer, inspector, mobileDeck, searchOpen }: {
   roomId: string;
   pendingCount: number;
   header: ReactNode;
-  banner?: ReactNode;
+  checklist?: { id: string; open: boolean; drawer: boolean; content: ReactNode; close: () => void };
   search?: ReactNode;
   messages: ReactNode;
   status?: ReactNode;
-  composer: ReactNode;
+  composer?: ReactNode;
   inspector?: ReactNode;
   mobileDeck?: ReactNode;
   searchOpen?: boolean;
-  mobileEditing?: boolean;
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const drawerOpen = checklist?.drawer && checklist.open;
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (drawerOpen && !dialog.open) dialog.showModal();
+    else if (!drawerOpen && dialog.open) dialog.close();
+  }, [drawerOpen]);
+
   return <AppShell roomId={roomId} pending={pendingCount}>
-    <div className="wb-room">
-      {header}
+    <div className="wb-room wb-paper-room">
       <div className="wb-room-body">
-        <section className={`wb-chat${searchOpen ? " wb-chat--searching" : ""}${mobileEditing ? " wb-chat--editing" : ""}`} aria-label="对话">
-          {banner}
+        <section className={`wb-chat${searchOpen ? " wb-chat--searching" : ""}`} aria-label="对话">
+          {header}
           {search}
           {messages}
           <div className="wb-room-dock">
             {status}
+            {mobileDeck}
             {composer}
           </div>
         </section>
         {inspector}
+        {checklist && (checklist.drawer
+          ? <dialog ref={dialogRef} id={checklist.id} className="wb-checklist-drawer" aria-label="核对清单"
+              onCancel={(event) => { event.preventDefault(); checklist.close(); }}>
+              {checklist.content}
+            </dialog>
+          : <aside id={checklist.id} className="wb-checklist-pane" data-open={checklist.open} inert={!checklist.open} aria-label="核对清单">
+              {checklist.content}
+            </aside>)}
       </div>
-      {mobileDeck}
     </div>
   </AppShell>;
 }

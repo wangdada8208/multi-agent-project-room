@@ -169,15 +169,6 @@
     box-shadow: var(--focus-ring);
   }
 
-  .wb-room:has(.wb-mobile-command-deck) .wb-chat--editing .wb-room-dock {
-    padding-bottom: 92px;
-  }
-
-  .wb-room:has(.wb-mobile-command-deck--with-footer) .wb-room-dock,
-  .wb-room:has(.wb-mobile-command-deck--with-footer) .wb-chat--editing .wb-room-dock {
-    padding-bottom: 144px;
-  }
-
   @keyframes wb-mobile-command-deck-enter {
     from {
       opacity: 0;

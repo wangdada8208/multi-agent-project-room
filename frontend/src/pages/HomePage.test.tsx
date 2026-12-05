@@ -354,7 +354,7 @@ it("keeps the cross-room overview out of the zero-room first-run empty state", a
   expect(container.querySelector(".wb-home-status")).toBeNull();
 });
 
-it("summarizes waiting work, active rooms and assistants across rooms", async () => {
+it("summarizes what needs attention beside the room creation action", async () => {
   localStorage.setItem("mapr-onboarding-dismissed", "1");
   const payload = mockHome([room], (summary) => {
     summary.pending_redemption_count = 1;
@@ -407,15 +407,11 @@ it("summarizes waiting work, active rooms and assistants across rooms", async ()
   await renderHome();
   await flushQueries();
 
-  const strip = container.querySelector('[aria-label="协作状态总览"]');
-  expect(strip).not.toBeNull();
-  expect(strip?.textContent).toContain("等你处理");
-  expect(strip?.textContent).toContain("3 件等你拍板 · 2 项等你验收");
-  expect(strip?.textContent).toContain("活跃房间");
-  expect(strip?.textContent).toContain("协作助手");
-  expect(strip?.textContent).toContain("2 位干活中 · 1 位等你拍板 · 2 项等你验收");
-  expect(strip?.querySelector('a[href="/approvals"]')).not.toBeNull();
-  expect(strip?.querySelector('a[href="/agents"]')).not.toBeNull();
+  expect(container.querySelector(".wb-rooms-head p")?.textContent).toContain("等你处理");
+  expect(container.querySelector(".wb-rooms-head h1")?.textContent).toMatch(/(?:上|下)午好|晚上好/u);
+  expect(container.querySelector(".wb-rooms-head button")?.textContent).toBe("新建房间");
+  expect(container.querySelector('.app-rail__nav a[href="/approvals"]')).not.toBeNull();
+  expect(container.querySelector('.app-rail__nav a[href="/agents"]')).not.toBeNull();
 });
 
 describe("Wave 31B attention queue and outcome-first rooms", () => {
@@ -439,14 +435,19 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
     await flushQueries();
 
     const queue = container.querySelector(".wb-attention");
-    expect(queue?.textContent).toContain("林小满想进入「第一个房间」");
-    expect(queue?.textContent).toContain("「第一个房间」里的 Muse 需要你拍板");
+    expect(queue?.textContent).toContain("林小满 想加入 第一个房间");
+    expect(queue?.textContent).toContain("Muse 停下来了，等你拍板 第一个房间");
     expect(queue?.textContent).toContain("等你拍板");
     expect(queue?.textContent).toContain("等你验收");
-    expect(queue?.textContent).toContain("「第一个房间」里有 1 项等你验收");
+    expect(queue?.textContent).toContain("Codex 交来了 1 项成果，等你验收 第一个房间");
     expect(queue?.textContent).not.toContain("Gemini");
-    const actions = [...(queue?.querySelectorAll(".wb-attention__action") ?? [])].map((node) => node.textContent);
-    expect(actions).toEqual(["进房看", "看看", "去验收"]);
+    const triggers = queue?.querySelectorAll<HTMLButtonElement>(".wb-attention__expand");
+    expect(triggers).toHaveLength(3);
+    for (const [index, action] of ["进房看", "看看", "去验收"].entries()) {
+      await act(async () => triggers?.[index].click());
+      expect(queue?.querySelectorAll(".wb-attention__details")).toHaveLength(1);
+      expect(queue?.querySelector(".wb-attention__action")?.textContent).toBe(action);
+    }
   });
 
   it("removes the whole queue container when every room is idle", async () => {
@@ -479,11 +480,10 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
     await renderHome();
     await flushQueries();
 
-    expect(container.textContent).toContain("先看要你处理的事");
     const titles = [...container.querySelectorAll(".wb-room-card__title")].map((node) => node.textContent);
     expect(titles.slice(0, 2)).toEqual(["第一个房间", "安静房间"]);
     const firstCard = container.querySelector("article.wb-room-card");
-    expect(firstCard?.querySelector(".wb-room-status-pill")?.textContent).toBe("等你拍板");
+    expect(firstCard?.querySelector(".wb-room-card__status")?.textContent).toBe("等你拍板");
   });
 });
 
@@ -676,8 +676,7 @@ describe("home-summary migration", () => {
     expect(container.textContent).toContain("速度房间 0");
     expect(container.textContent).toContain("速度房间 49");
     expect(container.querySelector(".wb-attention")?.textContent).toContain("林小满");
-    expect(container.querySelector('[aria-label="协作状态总览"]')?.textContent)
-      .toContain("3 件等你拍板 · 3 项等你验收");
+    expect(container.querySelector(".wb-rooms-head p")?.textContent).toMatch(/有 [1-9] 件事等你处理/u);
     expect(container.querySelector("details.wb-onb-collapsible")).not.toBeNull();
   });
 });
@@ -838,6 +837,7 @@ describe("Wave 35C home keyboard triage", () => {
     await pressKey("u");
 
     expect(container.textContent).not.toContain("正在提交「同意」");
+    await act(async () => container.querySelector<HTMLButtonElement>(".wb-attention__expand")?.click());
     expect(container.textContent).toContain("进房看");
     expect(fetcher.mock.calls.some(([input]) => String(input).includes("/redemptions/redemption-1/approve"))).toBe(false);
   });
@@ -907,6 +907,7 @@ describe("Wave 35C home keyboard triage", () => {
     const row = container.querySelector('[data-attention-item-id="approval:redemption-1"]');
     expect(row).not.toBeNull();
     expect(row?.textContent).toContain("加入申请已处理，请刷新后查看");
+    await act(async () => row?.querySelector<HTMLButtonElement>(".wb-attention__expand")?.click());
     expect(row?.textContent).toContain("同意");
     expect(row?.textContent).toContain("拒绝");
   });
@@ -938,6 +939,7 @@ describe("Wave 44B home snooze undo and recovery", () => {
     await renderHome();
     await flushQueries();
 
+    await clickButton(container.querySelector<HTMLButtonElement>(".wb-attention__expand[aria-expanded=false]"));
     await clickButton(snoozeButton());
 
     const undoBar = container.querySelector(".wb-home-snooze-undo");
@@ -961,7 +963,8 @@ describe("Wave 44B home snooze undo and recovery", () => {
 
     vi.useFakeTimers();
     try {
-      await clickButton(snoozeButton());
+      await clickButton(container.querySelector<HTMLButtonElement>(".wb-attention__expand[aria-expanded=false]"));
+    await clickButton(snoozeButton());
       expect(container.querySelector(".wb-home-snooze-undo")).not.toBeNull();
       await act(async () => {
         vi.advanceTimersByTime(5000);

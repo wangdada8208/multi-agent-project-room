@@ -607,7 +607,7 @@ describe("room security and state integration", () => {
     const deck = container.querySelector(".wb-mobile-command-deck");
     expect(deck?.textContent).toContain("拍板审批");
     expect(deck?.textContent).toContain("林溪 想加入房间");
-    expect(deck?.textContent).toContain("还有 2 件");
+    expect(deck?.textContent).toContain("还有 1 件");
     expect(deck?.textContent).toContain("成员页");
     expect(deck?.textContent).toContain("下一条");
     expect(deck?.textContent).not.toContain("解锁房间");
@@ -623,11 +623,11 @@ describe("room security and state integration", () => {
     expect(calls("/api/v1/rooms/room/redemptions/redemption-1/approve")).toHaveLength(1);
     const advanced = container.querySelector(".wb-mobile-command-deck");
     expect(advanced?.textContent).toContain("阿澈 想加入房间");
-    expect(advanced?.textContent).toContain("还有 1 件");
+    expect(advanced?.querySelector(".wb-mobile-command-deck__next")).toBeNull();
     expect(advanced?.textContent).not.toContain("林溪 想加入房间");
   });
 
-  it("keeps the remaining mobile queue visible beside the focused composer without passing the reply tap through", async () => {
+  it("keeps the remaining mobile queue visible beside the directly reachable composer", async () => {
     setViewportWidth(390);
     redemptionRows = [pendingRedemption()];
     sdk.group.mockResolvedValue({
@@ -639,17 +639,10 @@ describe("room security and state integration", () => {
 
     const deck = container.querySelector(".wb-mobile-command-deck");
     expect(deck?.textContent).toContain("拍板审批");
-    const next = deck?.querySelector<HTMLButtonElement>(".wb-mobile-command-deck__next");
-    expect(next).toBeDefined();
-    await act(async () => next?.click());
-    expect(container.querySelector(".wb-mobile-command-deck")?.textContent).toContain("回复消息");
-
-    const reply = container.querySelector<HTMLButtonElement>(".wb-mobile-command-deck__button");
-    await act(async () => reply?.click());
-    await advance();
-
     const composer = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="输入消息"]');
     expect(composer).not.toBeNull();
+    expect(composer?.closest("[hidden]")).toBeNull();
+    await act(async () => composer?.focus());
     expect(document.activeElement).toBe(composer);
     const remainingDeck = container.querySelector(".wb-mobile-command-deck");
     expect(remainingDeck?.textContent).toContain("拍板审批");
