@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { bytesToHex } from "viem";
 import {
   draftStorageKey,
@@ -23,6 +23,10 @@ function copyStorage(storage: ReturnType<typeof memoryStorage>) {
 function draftKeysInLocalStorage(): string[] {
   return Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index) ?? "")
     .filter((key) => key.startsWith("mapr-draft-v1:"));
+}
+
+function draftKeysInStorage(storage: ReturnType<typeof memoryStorage>): string[] {
+  return [...storage.map.keys()].filter((key) => key.startsWith("mapr-draft-v1:"));
 }
 
 afterEach(() => {
@@ -110,13 +114,36 @@ describe("encrypted drafts", () => {
 
     const removed = retireUnencryptedDraftIdentity(identity, storage);
     expect(removed).toBe(storedBeforeRetire);
-    expect(storage.map.size).toBe(0);
+    expect(draftKeysInStorage(storage)).toEqual([]);
     expect(purgeDraftsForIdentity(identity, storage)).toBe(0);
 
     const after = await unencryptedDraftKeyMaterialForIdentity(identity);
     expect(after).toMatch(/^0x[0-9a-f]{64}$/);
     expect(after).not.toBe(before);
     retireUnencryptedDraftIdentity(identity, storage);
+  });
+
+  it("fences a delayed write from a stale tab after another tab retires the identity", async () => {
+    vi.resetModules();
+    const staleTab = await import("./encryptedDrafts");
+    vi.resetModules();
+    const retiringTab = await import("./encryptedDrafts");
+    const identity = `user-${crypto.randomUUID()}`;
+    const scoped = { roomId: "room-stale-tab", identityAddress: identity };
+    const storage = memoryStorage();
+    const stale = staleTab.openEncryptedDraft(scoped, material, storage);
+    stale?.save("退役前已经看见");
+    expect(stale).not.toBeNull();
+
+    const removed = retiringTab.retireUnencryptedDraftIdentity(identity, storage);
+    expect(removed).toBeGreaterThan(0);
+    stale?.save("旧标签页延迟写入");
+    expect(draftKeysInStorage(storage)).toEqual([]);
+
+    const reopened = retiringTab.openEncryptedDraft(scoped, material, storage);
+    expect(reopened?.text ?? "").toBe("");
+    reopened?.close();
+    stale?.close();
   });
 
   it("a cross-tab account switch retires the previous identity drafts", async () => {
