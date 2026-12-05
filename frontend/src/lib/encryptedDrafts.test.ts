@@ -138,6 +138,7 @@ describe("encrypted drafts", () => {
     const removed = retiringTab.retireUnencryptedDraftIdentity(identity, storage);
     expect(removed).toBeGreaterThan(0);
     stale?.save("旧标签页延迟写入");
+    expect(draftKeysInStorage(storage)).toEqual([]);
 
     const reopened = retiringTab.openEncryptedDraft(scoped, material, storage);
     expect(reopened?.text ?? "").toBe("");
