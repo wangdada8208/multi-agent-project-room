@@ -25,6 +25,13 @@
 }
 .wb-rooms-head p { margin: 6px 0 0; color: var(--text-2); font-size: 15px; }
 
+.wb-paper-primary > svg,
+.wb-paper-primary > svg > path {
+  color: inherit;
+  stroke: currentColor;
+  transition-property: none;
+}
+
 .wb-section-head {
   display: flex;
   align-items: center;
