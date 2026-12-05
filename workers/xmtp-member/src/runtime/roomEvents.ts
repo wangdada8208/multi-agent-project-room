@@ -39,6 +39,7 @@ export interface RoomEventRuntimeDeps<TContext extends RoomEventContext> {
   captureRoom: boolean;
   roomSeat: boolean;
   activeGroupId: () => string | null;
+  activeGroupTerminal?: () => boolean;
   allowedSenders: string[];
   dmHandoffEnabled: boolean;
   dmHandoffSenders: string[];
@@ -82,6 +83,7 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
 ): RoomEventRuntime<TContext> {
   const processText = async (ctx: TContext, markdown: boolean) => {
     const isGroup = ctx.isGroup();
+    if (isGroup && deps.activeGroupTerminal?.() && ctx.conversation.id === deps.activeGroupId()) return;
     // SEC-P0-04：房间席位先按物理群绑定裁决入口。这里故意不读取正文；
     // 非绑定会话在进入去重、工具、推理引擎或私聊策略之前就被丢弃。
     const admissionProbe = {

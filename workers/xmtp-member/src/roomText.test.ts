@@ -30,6 +30,21 @@ test("malformed or textless attachment control frames never enter the plaintext 
     assert.equal(JSON.stringify(extracted).includes(secret), false);
   }
 });
+test("10 MiB chunked attachment ciphertext frames are dropped before room processing", () => {
+  const ciphertext = `chunk-ciphertext-${"x".repeat(160 * 1024)}`;
+  const frame = `MAPRA1C|${JSON.stringify({
+    v: 1,
+    kind: "encrypted-attachment-chunk",
+    attachmentId: "att-1",
+    index: 0,
+    ciphertext,
+  })}`;
+  const extracted = roomTextForProcessing(frame);
+  assert.equal(extracted.text, "");
+  assert.equal(extracted.hasAttachment, true);
+  assert.equal(JSON.stringify(extracted).includes("chunk-ciphertext"), false);
+});
+
 
 test("ordinary room text is passed through unchanged", () => {
   const extracted = roomTextForProcessing("@Codex 请看这个");

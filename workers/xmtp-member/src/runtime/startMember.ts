@@ -228,6 +228,15 @@ export async function startMember(): Promise<void> {
   const revokedDedup = new RevocationDedup();
   let activeGroupId: string | null = null;
   let activeGroupTerminal = false;
+  let terminalShutdown: (() => Promise<void>) | undefined;
+  const beginTerminalShutdown = () => {
+    void terminalShutdown?.().catch(() => {}).finally(() => process.exit(0));
+  };
+  const terminateActiveGroup = () => {
+    if (activeGroupTerminal) return;
+    activeGroupTerminal = true;
+    beginTerminalShutdown();
+  };
 
   async function runRevocationProbe(
     input: { address: string; conversationId: string; sender: string; requestId: string },
@@ -308,7 +317,7 @@ export async function startMember(): Promise<void> {
     if (!ctx) throw new Error("seat_unavailable");
     await ctx.conversation.sync();
     if (!ctx.conversation.isActive) {
-      if (conversationId === activeGroupId) activeGroupTerminal = true;
+      if (conversationId === activeGroupId) terminateActiveGroup();
       throw new Error("room_unavailable");
     }
     signal.throwIfAborted();
@@ -572,6 +581,7 @@ export async function startMember(): Promise<void> {
     captureRoom,
     roomSeat,
     activeGroupId: () => activeGroupId,
+    activeGroupTerminal: () => activeGroupTerminal,
     allowedSenders: config.allowedSenders,
     dmHandoffEnabled,
     dmHandoffSenders,
@@ -619,9 +629,7 @@ export async function startMember(): Promise<void> {
       activeGroupId = groupId;
     },
     activeGroupTerminal: () => activeGroupTerminal,
-    markActiveGroupTerminal: () => {
-      activeGroupTerminal = true;
-    },
+    markActiveGroupTerminal: terminateActiveGroup,
     seatUnavailable,
     seatSignal,
     seatPeerAddresses,
@@ -645,7 +653,7 @@ export async function startMember(): Promise<void> {
   });
   agent.on("group-update", (ctx) => {
     if (ctx.conversation.id === activeGroupId && isSelfRemovalUpdate(ctx.message.content, agent.client.inboxId)) {
-      activeGroupTerminal = true;
+      terminateActiveGroup();
     }
   });
 
@@ -664,6 +672,8 @@ export async function startMember(): Promise<void> {
     inbound: roomEvents.inbound,
     streamRestarts,
   });
+  terminalShutdown = stopTimers;
+  if (activeGroupTerminal) beginTerminalShutdown();
   process.on("SIGINT", stopTimers);
   process.on("SIGTERM", stopTimers);
   lease.setPoller(startManagedSeatLease({

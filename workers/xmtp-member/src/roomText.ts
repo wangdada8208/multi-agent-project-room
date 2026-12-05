@@ -1,4 +1,5 @@
 const ATTACHMENT_FRAME_PREFIX = "MAPRA1|";
+const CHUNKED_ATTACHMENT_FRAME_PREFIX = "MAPRA1C|";
 const MAX_ATTACHMENT_FRAME_BYTES = 512 * 1024;
 
 export interface RoomTextForProcessing {
@@ -12,6 +13,9 @@ export interface RoomTextForProcessing {
  * 控制帧其余字段不得进入房间收件箱、模型提示词、桥接输出或日志。
  */
 export function roomTextForProcessing(content: string): RoomTextForProcessing {
+  // MAPRA1C 是 10 MiB 分块附件的密文片。成员端不组装、不缓存、不投递：
+  // 无论帧是否完整，都不能把大块密文当成房间正文写入收件箱或模型提示词。
+  if (content.startsWith(CHUNKED_ATTACHMENT_FRAME_PREFIX)) return { text: "", hasAttachment: true };
   if (!content.startsWith(ATTACHMENT_FRAME_PREFIX)) return { text: content, hasAttachment: false };
   if (Buffer.byteLength(content, "utf8") > MAX_ATTACHMENT_FRAME_BYTES) return { text: "", hasAttachment: true };
   try {
