@@ -1744,6 +1744,132 @@
       "path": "workers/xmtp-member/src/roomInbox.ts",
       "meaning": "worker room inbox persistence is ciphertext at rest with authenticated decryption",
       "found": true
+    },
+    {
+      "id": "m23.unlock.passphrase-vault-gate",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "the passphrase must open the local encrypted vault before any room unlock starts",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.key-before-room-handoff",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "a verified key is installed before the room handoff can bind or sync a client",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.client-bind-after-key",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "the XMTP client binding is created only from an unlocked key",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.stale-completion-fence",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "lock versions discard stale bind completions across cancellation and relock",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.sync-active-before-read",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "group synchronization proves active membership before plaintext history is read",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.visible-ready-gate",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "room plaintext is visible only with a client, key, and ready session",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.history-visible-gate",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "raw decrypted history is returned only while unlocked and plaintext-visible",
+      "found": true
+    },
+    {
+      "id": "m23.lock.clears-plaintext-and-key",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "the lock action clears visible plaintext before locking the session key",
+      "found": true
+    },
+    {
+      "id": "m23.lock.durable-cross-tab-invalidation",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "session invalidation clears the unlocked key and waiting plaintext in every subscribed tab",
+      "found": true
+    },
+    {
+      "id": "m23.lock.logout-generation-broadcast",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "lock and logout publish a durable generation and broadcast the invalidation",
+      "found": true
+    },
+    {
+      "id": "m23.draft.no-auth-token-source",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "the unencrypted-room draft key module has no authToken input or derivation path",
+      "found": true
+    },
+    {
+      "id": "m23.draft.nonextractable-device-key",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "the IndexedDB root key is imported as a non-extractable HKDF CryptoKey",
+      "found": true
+    },
+    {
+      "id": "m23.draft.memory-only-fallback",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "without IndexedDB the fallback root secret is random memory-only key material",
+      "found": true
+    },
+    {
+      "id": "m23.draft.generation-scoped-material",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "draft key material is HKDF-bound to the monotonically advancing identity generation",
+      "found": true
+    },
+    {
+      "id": "m23.draft.retire-advance-then-purge",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "retirement advances the durable generation before purging older draft revisions",
+      "found": true
+    },
+    {
+      "id": "m23.draft.write-generation-fence",
+      "model": "unencrypted-draft-multitab-fencing",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "draft reads discard older-generation records and writes are fenced to the handle generation",
+      "found": true
+    },
+    {
+      "id": "m23.draft.logout-retirement",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "logout invalidation retires every active unencrypted-room draft identity",
+      "found": true
+    },
+    {
+      "id": "m23.draft.account-switch-retirement",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "a cross-tab account switch retires inactive unencrypted-room draft identities",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2619,6 +2745,60 @@
       "states_explored": 914,
       "transitions_explored": 3020,
       "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "e2ee-unlock-draft-isolation",
+      "invariant": "incomplete four-stage unlock or inactive membership never exposes room plaintext",
+      "status": "proved",
+      "states_explored": 157,
+      "transitions_explored": 426,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "e2ee-unlock-draft-isolation",
+      "invariant": "cancel, lock, or account switch leaves no readable plaintext residue",
+      "status": "proved",
+      "states_explored": 157,
+      "transitions_explored": 426,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "unencrypted-draft-key-isolation",
+      "invariant": "unencrypted-room draft key material never comes from authToken and is not exportable",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 10,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "unencrypted-draft-key-isolation",
+      "invariant": "retired unencrypted-room draft ciphertext is not readable by a new session",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 10,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "unencrypted-draft-multitab-fencing",
+      "invariant": "stale tab writes never revive retired draft ciphertext as readable plaintext",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 63,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "unencrypted-draft-multitab-fencing",
+      "invariant": "concurrent draft writes never cross their room storage boundary",
+      "status": "proved",
+      "states_explored": 44,
+      "transitions_explored": 63,
+      "max_depth": 5,
       "expected": "proved"
     }
   ]
