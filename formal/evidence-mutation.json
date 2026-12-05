@@ -1744,6 +1744,132 @@
       "path": "workers/xmtp-member/src/roomInbox.ts",
       "meaning": "worker room inbox persistence is ciphertext at rest with authenticated decryption",
       "found": true
+    },
+    {
+      "id": "m23.unlock.passphrase-vault-gate",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "the passphrase must open the local encrypted vault before any room unlock starts",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.key-before-room-handoff",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "a verified key is installed before the room handoff can bind or sync a client",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.client-bind-after-key",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "the XMTP client binding is created only from an unlocked key",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.stale-completion-fence",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useXmtpSession.ts",
+      "meaning": "lock versions discard stale bind completions across cancellation and relock",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.sync-active-before-read",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "group synchronization proves active membership before plaintext history is read",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.visible-ready-gate",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "room plaintext is visible only with a client, key, and ready session",
+      "found": true
+    },
+    {
+      "id": "m23.unlock.history-visible-gate",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useXmtpMessages.ts",
+      "meaning": "raw decrypted history is returned only while unlocked and plaintext-visible",
+      "found": true
+    },
+    {
+      "id": "m23.lock.clears-plaintext-and-key",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "the lock action clears visible plaintext before locking the session key",
+      "found": true
+    },
+    {
+      "id": "m23.lock.durable-cross-tab-invalidation",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "session invalidation clears the unlocked key and waiting plaintext in every subscribed tab",
+      "found": true
+    },
+    {
+      "id": "m23.lock.logout-generation-broadcast",
+      "model": "e2ee-unlock-draft-isolation",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "lock and logout publish a durable generation and broadcast the invalidation",
+      "found": true
+    },
+    {
+      "id": "m23.draft.no-auth-token-source",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "the unencrypted-room draft key module has no authToken input or derivation path",
+      "found": true
+    },
+    {
+      "id": "m23.draft.nonextractable-device-key",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "the IndexedDB root key is imported as a non-extractable HKDF CryptoKey",
+      "found": true
+    },
+    {
+      "id": "m23.draft.memory-only-fallback",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "without IndexedDB the fallback root secret is random memory-only key material",
+      "found": true
+    },
+    {
+      "id": "m23.draft.generation-scoped-material",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "draft key material is HKDF-bound to the monotonically advancing identity generation",
+      "found": true
+    },
+    {
+      "id": "m23.draft.retire-advance-then-purge",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "retirement advances the durable generation before purging older draft revisions",
+      "found": true
+    },
+    {
+      "id": "m23.draft.write-generation-fence",
+      "model": "unencrypted-draft-multitab-fencing",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "draft reads discard older-generation records and writes are fenced to the handle generation",
+      "found": true
+    },
+    {
+      "id": "m23.draft.logout-retirement",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "logout invalidation retires every active unencrypted-room draft identity",
+      "found": true
+    },
+    {
+      "id": "m23.draft.account-switch-retirement",
+      "model": "unencrypted-draft-key-isolation",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "a cross-tab account switch retires inactive unencrypted-room draft identities",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -3418,6 +3544,125 @@
       "counterexample_actions": [
         "Hub deletes the member permission and writes the pinned revoking intent atomically",
         "mutation: Hub confirmation is written while the target is still in XMTP"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "e2ee-unlock-draft-isolation/early-plaintext",
+      "invariant": "mutation exposing plaintext before group_synced_active violates the four-stage gate",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 22,
+      "max_depth": 3,
+      "shortest_counterexample": "1. correct passphrase verifies the local vault and starts client binding  →  account=account-a, phase=passphrase_verified, memberActive=True, epoch=0, pendingClient=0, pendingSync=None, key=True, decryptedOwner=None, exposedOwner=None\n2. mutation: plaintext is exposed before group_synced_active  →  account=account-a, phase=passphrase_verified, memberActive=True, epoch=0, pendingClient=0, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=account-a\nviolation-state: account=account-a, phase=passphrase_verified, memberActive=True, epoch=0, pendingClient=0, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=account-a",
+      "counterexample_actions": [
+        "correct passphrase verifies the local vault and starts client binding",
+        "mutation: plaintext is exposed before group_synced_active"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "e2ee-unlock-draft-isolation/skip-active-check",
+      "invariant": "mutation skipping the active-member check exposes plaintext to inactive membership",
+      "status": "counterexample",
+      "states_explored": 130,
+      "transitions_explored": 302,
+      "max_depth": 6,
+      "shortest_counterexample": "1. member revocation closes the group, clears plaintext, and falls back before sync  →  account=account-a, phase=locked, memberActive=False, epoch=1, pendingClient=None, pendingSync=None, key=False, decryptedOwner=None, exposedOwner=None\n2. correct passphrase verifies the local vault and starts client binding  →  account=account-a, phase=passphrase_verified, memberActive=False, epoch=1, pendingClient=1, pendingSync=None, key=True, decryptedOwner=None, exposedOwner=None\n3. client binding completion is current and advances to client_bound  →  account=account-a, phase=client_bound, memberActive=False, epoch=1, pendingClient=None, pendingSync=1, key=True, decryptedOwner=None, exposedOwner=None\n4. mutation: group sync completion skips the active-membership check  →  account=account-a, phase=group_synced_active, memberActive=False, epoch=1, pendingClient=None, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=None\n5. mutation: inactive member exposes room plaintext  →  account=account-a, phase=group_synced_active, memberActive=False, epoch=1, pendingClient=None, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=account-a\nviolation-state: account=account-a, phase=group_synced_active, memberActive=False, epoch=1, pendingClient=None, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=account-a",
+      "counterexample_actions": [
+        "member revocation closes the group, clears plaintext, and falls back before sync",
+        "correct passphrase verifies the local vault and starts client binding",
+        "client binding completion is current and advances to client_bound",
+        "mutation: group sync completion skips the active-membership check",
+        "mutation: inactive member exposes room plaintext"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "e2ee-unlock-draft-isolation/invalidation-keeps-plaintext",
+      "invariant": "mutation failing to clear plaintext on lock or account switch leaves readable residue",
+      "status": "counterexample",
+      "states_explored": 71,
+      "transitions_explored": 125,
+      "max_depth": 5,
+      "shortest_counterexample": "1. correct passphrase verifies the local vault and starts client binding  →  account=account-a, phase=passphrase_verified, memberActive=True, epoch=0, pendingClient=0, pendingSync=None, key=True, decryptedOwner=None, exposedOwner=None\n2. client binding completion is current and advances to client_bound  →  account=account-a, phase=client_bound, memberActive=True, epoch=0, pendingClient=None, pendingSync=0, key=True, decryptedOwner=None, exposedOwner=None\n3. group sync completion proves membership active and reaches group_synced_active  →  account=account-a, phase=group_synced_active, memberActive=True, epoch=0, pendingClient=None, pendingSync=None, key=True, decryptedOwner=account-a, exposedOwner=None\n4. user cancels the unlock handoff and returns to locked  →  account=account-a, phase=locked, memberActive=True, epoch=1, pendingClient=None, pendingSync=None, key=False, decryptedOwner=account-a, exposedOwner=None\nviolation-state: account=account-a, phase=locked, memberActive=True, epoch=1, pendingClient=None, pendingSync=None, key=False, decryptedOwner=account-a, exposedOwner=None",
+      "counterexample_actions": [
+        "correct passphrase verifies the local vault and starts client binding",
+        "client binding completion is current and advances to client_bound",
+        "group sync completion proves membership active and reaches group_synced_active",
+        "user cancels the unlock handoff and returns to locked"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "unencrypted-draft-key-isolation/auth-token-draft-key",
+      "invariant": "mutation deriving the unencrypted-room draft key from authToken breaks key provenance",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: unencrypted-room draft key is derived from the login auth token  →  idb=True, source=auth-token, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False\nviolation-state: idb=True, source=auth-token, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False",
+      "counterexample_actions": [
+        "mutation: unencrypted-room draft key is derived from the login auth token"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "unencrypted-draft-key-isolation/exportable-device-key",
+      "invariant": "mutation making the IndexedDB draft root key exportable breaks the key boundary",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: IndexedDB draft root key is exportable  →  idb=True, source=device, exportable=True, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False\nviolation-state: idb=True, source=device, exportable=True, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False",
+      "counterexample_actions": [
+        "mutation: IndexedDB draft root key is exportable"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "unencrypted-draft-key-isolation/logout-keeps-draft-key",
+      "invariant": "mutation skipping logout key retirement lets a post-retirement session read old ciphertext",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 12,
+      "max_depth": 4,
+      "shortest_counterexample": "1. IndexedDB stores a non-extractable device HKDF key  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=None, ciphertext=False, retired=False, sessionAccount=account-a, recoveredAfterRetire=False\n2. user writes an unencrypted-room draft ciphertext under the current key generation  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=False, sessionAccount=account-a, recoveredAfterRetire=False\n3. mutation: logout does not retire the draft key or rotate its generation  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=True, sessionAccount=account-a, recoveredAfterRetire=False\n4. session decrypts draft ciphertext only when identity and generation match  →  idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=True, sessionAccount=account-a, recoveredAfterRetire=True\nviolation-state: idb=True, source=device, exportable=False, generation=0, sessionGeneration=0, ciphertextGeneration=0, ciphertext=True, retired=True, sessionAccount=account-a, recoveredAfterRetire=True",
+      "counterexample_actions": [
+        "IndexedDB stores a non-extractable device HKDF key",
+        "user writes an unencrypted-room draft ciphertext under the current key generation",
+        "mutation: logout does not retire the draft key or rotate its generation",
+        "session decrypts draft ciphertext only when identity and generation match"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "unencrypted-draft-multitab-fencing/stale-tab-write-bypasses-generation",
+      "invariant": "mutation bypassing generation fencing revives a retired draft through a stale tab",
+      "status": "counterexample",
+      "states_explored": 54,
+      "transitions_explored": 75,
+      "max_depth": 5,
+      "shortest_counterexample": "1. tab 0 opens the room-a draft at the current generation  →  generation=0, records=none, tab0=(0,room-a), tab1=(None,None), staleRead=False\n2. retirement advances the durable generation and purges only older draft revisions  →  generation=1, records=none, tab0=(0,room-a), tab1=(None,None), staleRead=False\n3. mutation: stale tab 0 writes without the generation fence  →  generation=1, records=room-a->room-a@g0, tab0=(0,room-a), tab1=(None,None), staleRead=False\n4. mutation: reader accepts a stale pre-retirement draft revision  →  generation=1, records=room-a->room-a@g0, tab0=(0,room-a), tab1=(None,None), staleRead=True\nviolation-state: generation=1, records=room-a->room-a@g0, tab0=(0,room-a), tab1=(None,None), staleRead=True",
+      "counterexample_actions": [
+        "tab 0 opens the room-a draft at the current generation",
+        "retirement advances the durable generation and purges only older draft revisions",
+        "mutation: stale tab 0 writes without the generation fence",
+        "mutation: reader accepts a stale pre-retirement draft revision"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "unencrypted-draft-multitab-fencing/cross-room-write",
+      "invariant": "mutation dropping the room scope writes one room's draft into another room",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. tab 0 opens the room-a draft at the current generation  →  generation=0, records=none, tab0=(0,room-a), tab1=(None,None), staleRead=False\n2. mutation: tab 0 writes room-a draft bytes into the other room  →  generation=0, records=room-a->room-b@g0, tab0=(0,room-a), tab1=(None,None), staleRead=False\nviolation-state: generation=0, records=room-a->room-b@g0, tab0=(0,room-a), tab1=(None,None), staleRead=False",
+      "counterexample_actions": [
+        "tab 0 opens the room-a draft at the current generation",
+        "mutation: tab 0 writes room-a draft bytes into the other room"
       ],
       "expected": "counterexample"
     }
