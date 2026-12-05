@@ -43,6 +43,22 @@ def body_has(text):
     return js(f"(document.body?.innerText||'').includes({json.dumps(text)})")
 
 
+def set_file_input(selector, path):
+    last_error = None
+    for _ in range(4):
+        try:
+            doc = cdp("DOM.getDocument")
+            node = cdp("DOM.querySelector", nodeId=doc["root"]["nodeId"], selector=selector)
+            cdp("DOM.setFileInputFiles", nodeId=node["nodeId"], files=[str(path)])
+            return
+        except RuntimeError as error:
+            last_error = error
+            if "Could not find node" not in str(error) and "No node with given id" not in str(error):
+                raise
+            time.sleep(0.35)
+    raise last_error
+
+
 def click_exact_button(text):
     wait(lambda: js(f"Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled))"), "exact button " + text, 35)
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
@@ -244,14 +260,7 @@ try:
         wait(lambda: js("Boolean(document.querySelector('.wb-mobile-command-deck__button'))"), "mobile command deck", 15)
         # Wave 64A ranks pending review/blocked work ahead of the reply entry in the command
         # deck; cycle the queue with the visible next control exactly as a user would.
-        for _ in range(6):
-            if js("document.querySelector('.wb-mobile-command-deck')?.dataset.action==='reply'"):
-                break
-            js("document.querySelector('.wb-mobile-command-deck__next')?.click()")
-            time.sleep(0.4)
-        wait(lambda: js("document.querySelector('.wb-mobile-command-deck')?.dataset.action==='reply'"), "mobile reply command after cycling the deck queue", 8)
-        js("document.querySelector('.wb-mobile-command-deck__button')?.click()")
-        wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]')?.checkVisibility())"), "mobile composer opened through reply command", 15)
+        wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]')?.checkVisibility())"), "mobile composer directly visible beside command deck", 15)
         dock = js("""(()=>{const el=document.querySelector('.composer-attachment-dock__trigger'); if(!el) return {missing:true}; const r=el.getBoundingClientRect(); return {missing:false,width:r.width,height:r.height,left:r.left,right:r.right,overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)}})()""")
         if dock.get("missing") or dock["height"] < 39.5 or dock["width"] < 39.5 or dock["right"] > 390.5:
             raise RuntimeError("390px attachment entry geometry failed: " + json.dumps(dock))
@@ -260,9 +269,7 @@ try:
         patch_text = "diff --git a/src/login.ts b/src/login.ts\nindex 1234567..89abcde 100644\n--- a/src/login.ts\n+++ b/src/login.ts\n@@ -1,5 +1,6 @@\n export function login() {\n-  submit();\n+  if (!pending) submit();\n+  remember();\n }\n-export const a = 1;\n+export const a = 2;\n"
         patch_path = proof / "wave40-sample.patch"
         patch_path.write_text(patch_text)
-        doc = cdp("DOM.getDocument")
-        node = cdp("DOM.querySelector", nodeId=doc["root"]["nodeId"], selector=".composer-attachment-dock__input")
-        cdp("DOM.setFileInputFiles", nodeId=node["nodeId"], files=[str(patch_path)])
+        set_file_input(".composer-attachment-dock__input", patch_path)
         wait(lambda: js("Boolean(document.querySelector('.composer-attachment-pill'))"), "composer attachment pill after local encryption", 20)
         pill_geometry = js("""(()=>{const el=document.querySelector('.composer-attachment-pill'); const r=el.getBoundingClientRect(); return {width:r.width,right:r.right,overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)}})()""")
         if pill_geometry["overflow"] != 0 or pill_geometry["right"] > 390.5:

@@ -31,7 +31,7 @@ def wait(check, description, timeout=30):
         if value:
             return value
         time.sleep(0.35)
-    raise RuntimeError(f"Missing {description} at {js('location.pathname + location.search')}: {js('document.body.innerText.slice(0,700)')}")
+    raise RuntimeError(f"Missing {description} at {js('location.pathname + location.search')}: {js('document.body.innerText.slice(0,2400)')}")
 
 
 def wait_for_reload_ready(timeout=30):
@@ -331,16 +331,24 @@ return {
     wait(lambda: js(join_available) or body_has("席位已建立") or body_has("已加入「"), "local join state", 35)
     if js(join_available):
         click_button("加入房间")
+        wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("席位已建立") or body_has("已加入「"), "join unlock prompt or direct seat creation", 20)
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         set_input("#xmtp-unlock-password", password)
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", password)
         click_exact_button("解锁" if not js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "保存并进入")
-    wait(lambda: body_has("席位已建立") or body_has("等待完成加密加入") or body_has("打开房间并完成加密加入") or body_has("助手已启动") or body_has("已在当前房间"), "seat join acknowledgement", 60)
+    def local_room_seat_rows():
+        seat_status, rows = helper_api("/api/seats")
+        if seat_status != 200 or not isinstance(rows, list):
+            return []
+        return [row for row in rows if row.get("roomId") == room_id]
+
+    wait(lambda: local_room_seat_rows(), "helper local seat creation", 60)
+    wait(lambda: body_has("席位已建立") or body_has("等待完成加密加入") or body_has("打开房间并完成加密加入") or body_has("已加入「"), "seat join acknowledgement", 30)
     emit("seat-join", "browser submitted a join ticket and the helper started a local seat")
-    status, seats = helper_api("/api/seats")
-    if status != 200 or not seats:
-        raise RuntimeError(f"helper seats unavailable: {status} {seats}")
+    seats = local_room_seat_rows()
+    if not seats:
+        raise RuntimeError("helper seats unavailable after local-seat wait")
     seat = sorted(seats, key=lambda row: row.get("createdAt", ""))[-1]
     seat_id = seat["seatId"]
     (proof / "03-seat.json").write_text(json.dumps({k: seat.get(k) for k in ("seatId", "agentKey", "roomId", "roomName", "xmtpAddress", "status")}, ensure_ascii=False, indent=2) + "\n")

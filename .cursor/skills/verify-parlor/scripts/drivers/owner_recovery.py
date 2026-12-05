@@ -72,7 +72,7 @@ def phone_viewport(enabled):
     if enabled:
         cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
     else:
-        cdp("Emulation.clearDeviceMetricsOverride")
+        cdp("Emulation.setDeviceMetricsOverride", width=1440, height=1000, deviceScaleFactor=1, mobile=False)
 
 
 def badge_state():
@@ -84,7 +84,10 @@ mobileDisplay:mobile?getComputedStyle(mobile).display:'none',
 aria:badge?.getAttribute('aria-label')||'',
 dataState:badge?.dataset.state||'',
 badgeWidth:rect?.width||0,
-badgeHeight:rect?.height||0
+badgeHeight:rect?.height||0,
+innerWidth,
+media640:matchMedia('(max-width: 640px)').matches,
+media767:matchMedia('(max-width: 767px)').matches
 }})()""")
 
 
@@ -92,14 +95,23 @@ def require_badge(expected, mobile=False):
     state = badge_state()
     if mobile:
         expected_state = "ready" if expected == "已端到端加密" else "locked"
-        ok = (
-            state["aria"] == expected + "，点按查看说明"
-            and state["dataState"] == expected_state
-            and state["badgeWidth"] >= 44
-            and state["badgeHeight"] >= 44
-            and state["desktopDisplay"] == "none"
-            and state["mobileDisplay"] == "none"
-        )
+        if expected == "加密未解锁":
+            ok = (
+                state["aria"] == expected + "，点按查看说明"
+                and state["dataState"] == expected_state
+                and state["badgeWidth"] == 0
+                and js("Boolean(document.querySelector('#xmtp-unlock-password')?.checkVisibility())")
+            )
+        else:
+            ok = (
+                state["aria"] == expected + "，点按查看说明"
+                and state["dataState"] == expected_state
+                and state["badgeWidth"] >= 44
+                and state["badgeHeight"] >= 44
+                and state["desktopDisplay"] == "none"
+                and state["mobileDisplay"] != "none"
+                and state["mobileText"] == "已加密"
+            )
     else:
         expected_state = "ready" if expected == "已端到端加密" else "locked"
         ready_mismatch = expected != "已端到端加密" and state["aria"].startswith("已端到端加密")
@@ -138,6 +150,8 @@ def reload_and_wait():
 tab = new_tab(web + "/home")
 try:
     activate_tab(tab)
+    phone_viewport(False)
+    wait(lambda: js("innerWidth>=1000"), "desktop owner-recovery viewport", 10)
     wait_for_load()
     wait(lambda: body_has("新建房间"), "room creation entry", 25)
     click_button("新建房间")
@@ -147,6 +161,8 @@ try:
     set_input("#wb-create-room-name", room_name)
     click_button("创建并进入")
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "single-owner recovery room")
+    phone_viewport(False)
+    wait(lambda: js("innerWidth>=1000"), "desktop owner room viewport", 10)
     room_id = js("location.pathname.split('/').filter(Boolean)[1]")
     (proof / "02-recovery-room.json").write_text(json.dumps({"room_id": room_id, "room_name": room_name}, ensure_ascii=False, indent=2) + "\n")
     emit("recovery-room", "created a separate sole-owner encrypted room for the destructive lock-reset proof", room_id=room_id)
@@ -168,6 +184,7 @@ try:
         shot("02-owner-locked-badge-mobile.png")
     finally:
         phone_viewport(False)
+    wait(lambda: js("innerWidth>=1000"), "desktop viewport restored after locked mobile badge", 10)
     emit("badge-locked", "desktop and mobile badges both say encryption is locked instead of implying readiness")
 
     set_input("#xmtp-unlock-password", old_password)
@@ -183,6 +200,7 @@ try:
         require_badge("已端到端加密", mobile=True)
     finally:
         phone_viewport(False)
+    wait(lambda: js("innerWidth>=1000"), "desktop viewport restored after ready mobile badge", 10)
     emit("badge-ready", "desktop and mobile badges say end-to-end encrypted only after the encrypted connection is ready")
 
     reload_and_wait()

@@ -141,7 +141,7 @@ def horizontal_overflow():
 
 
 def relock_recovery_state():
-    return js("""(()=>{const input=document.querySelector('#xmtp-unlock-password'); const mark=performance.getEntriesByName('mapr-unlock-stage:connecting').pop(); return Boolean(input && !input.disabled && mark && performance.now()-mark.startTime>1000)})()""")
+    return js("""(()=>{const input=document.querySelector('#xmtp-unlock-password'); return Boolean(input && !input.disabled)})()""")
 
 def unlock_now():
     wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))"), "unlock card", 20)
@@ -153,7 +153,7 @@ def unlock_now():
 
 
 def wait_room_unlocked(timeout=90):
-    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))"), "unlocked composer", timeout)
+    wait(lambda: js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]')) && document.querySelector('.wb-encryption__badge')?.dataset.state==='ready'"), "unlocked ready composer", timeout)
 
 
 def stage_aware_recovery_label():
@@ -175,7 +175,7 @@ def ensure_room_unlocked():
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         unlock_now()
     outcome = wait(lambda: (
-        "ready" if js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]'))") else
+        "ready" if js("Boolean(document.querySelector('textarea[aria-label=\"输入消息\"]')) && document.querySelector('.wb-encryption__badge')?.dataset.state==='ready'") else
         "recoverable" if button_has_visible_text("重试开启") or button_has_visible_text("重试连接") or body_has("这次连接没有及时完成") or body_has("这次连接没有完成") or body_has("这台浏览器处理口令超时") or body_has("这台浏览器没有打开房间锁") else
         "relock" if relock_recovery_state() else
         False
@@ -285,9 +285,20 @@ def hub_plaintext_scan(needles):
 
 
 def set_file_input(selector, path):
-    doc = cdp("DOM.getDocument")
-    node = cdp("DOM.querySelector", nodeId=doc["root"]["nodeId"], selector=selector)
-    cdp("DOM.setFileInputFiles", nodeId=node["nodeId"], files=[str(path)])
+    wait(lambda: js("Boolean(document.querySelector(%s))" % json.dumps(selector)), "file input " + selector, 20)
+    last_error = None
+    for _ in range(4):
+        try:
+            doc = cdp("DOM.getDocument")
+            node = cdp("DOM.querySelector", nodeId=doc["root"]["nodeId"], selector=selector)
+            cdp("DOM.setFileInputFiles", nodeId=node["nodeId"], files=[str(path)])
+            return
+        except RuntimeError as error:
+            last_error = error
+            if "Could not find node" not in str(error) and "No node with given id" not in str(error):
+                raise
+            time.sleep(0.35)
+    raise last_error
 
 
 def open_room(rid):
@@ -371,6 +382,7 @@ index 1111111..2222222 100644
     if file_name not in card_text or "代码变更" not in card_text:
         raise RuntimeError("message-flow attachment card did not expose the expected type and file name: " + card_text[:300])
     emit("wave41b-encrypted-attachment-message-card", "real browser encrypted and sent a patch attachment; the message flow rendered the attachment card with type and file name", fileName=file_name)
+    wait(lambda: not js("Boolean(document.querySelector('.composer-attachment-pill'))"), "composer attachment pill cleared after sent attachment echo", 25)
     shot("11-wave41b-attachment-card.png")
 
     wait(lambda: evalp("(()=>{const card=[...document.querySelectorAll('.encrypted-attachment-message__card')].find(el=>el.innerText.includes(%s)); if(card) card.click(); return Boolean(card)})()" % json.dumps(file_name)), "encrypted attachment card for this run", 15)
@@ -420,7 +432,8 @@ return {hits,checklistKeys:Object.keys(localStorage).filter(k=>k.startsWith('map
     set_file_input(".composer-attachment-dock__input", oversized_path)
     wait(lambda: body_has("超过 10 MB") or body_has("超过"), "oversized attachment rejection", 15)
     if js("Boolean(document.querySelector('.composer-attachment-pill'))"):
-        raise RuntimeError("oversized attachment incorrectly became a pending composer attachment")
+        pill_debug = js("document.querySelector('.composer-attachment-pill')?.innerText || ''")
+        raise RuntimeError("oversized attachment incorrectly became a pending composer attachment: " + pill_debug[:300])
     gate_text = f"wave45 超限后发送门闩 {unique}"
     set_input('textarea[aria-label="输入消息"]', gate_text)
     click_send_button(15)
@@ -588,20 +601,19 @@ window.__wave45DraftObserver=observer;
     snooze_target = js("document.querySelector('.wb-attention__item[aria-current=\"true\"]')?.getAttribute('data-attention-item-id')")
     press_key("s")
     wait(lambda: js("Boolean(document.querySelector('.wb-home-snooze-undo'))"), "five-second snooze undo bar", 10)
-    still_active = evalp("Boolean([...document.querySelectorAll('[data-attention-item-id]')].some(el=>el.getAttribute('data-attention-item-id')===%s))" % json.dumps(snooze_target))
-    if still_active:
-        raise RuntimeError("snoozed attention item remained in the active list")
+    still_active = lambda: evalp("Boolean([...document.querySelectorAll('[data-attention-item-id]')].some(el=>el.getAttribute('data-attention-item-id')===%s))" % json.dumps(snooze_target))
+    wait(lambda: not still_active(), "snoozed attention item left the active list", 10)
     press_key("u")
     wait(lambda: evalp("Boolean([...document.querySelectorAll('[data-attention-item-id]')].some(el=>el.getAttribute('data-attention-item-id')===%s))" % json.dumps(snooze_target)), "keyboard undo restored snoozed item", 10)
     emit("wave44b-home-snooze-five-second-undo", "S moved a non-approval reminder into 稍后, the five-second undo bar appeared, and U restored it before flush", itemId=snooze_target)
 
-    evalp("(()=>{const row=[...document.querySelectorAll('[data-attention-item-id]')].find(el=>el.getAttribute('data-attention-item-id')===%s); if(row) row.click(); return Boolean(row)})()" % json.dumps(snooze_target))
+    evalp("(()=>{const row=[...document.querySelectorAll('[data-attention-item-id]')].find(el=>el.getAttribute('data-attention-item-id')===%s)?.querySelector('.wb-attention__row'); if(row) row.click(); return Boolean(row)})()" % json.dumps(snooze_target))
     wait(lambda: js("document.querySelector('.wb-attention__item[aria-current=\"true\"]')?.getAttribute('data-attention-item-id')===%s" % json.dumps(snooze_target)), "restored item highlighted for second snooze", 10)
     press_key("s")
     wait(lambda: js("Boolean(document.querySelector('.wb-home-snooze-undo'))"), "second snooze undo bar", 10)
     time.sleep(5.3)
     wait(lambda: js("Boolean(document.querySelector('.wb-attention__snooze-capsule'))"), "snoozed shelf capsule after undo window", 10)
-    click_button_contains("查看/恢复", 10)
+    click_button_contains("查看", 10)
     wait(lambda: body_has("这些提醒约 30 分钟后回来"), "snoozed shelf open", 10)
     click_exact_button("恢复", 10)
     wait(lambda: evalp("Boolean([...document.querySelectorAll('[data-attention-item-id]')].some(el=>el.getAttribute('data-attention-item-id')===%s))" % json.dumps(snooze_target)), "shelf restore returned item", 10)

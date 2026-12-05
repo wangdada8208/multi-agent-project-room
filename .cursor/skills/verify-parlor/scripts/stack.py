@@ -130,6 +130,7 @@ def stop_harness(run, state):
 
 def launch(run):
     require((REPO / "frontend/node_modules/vite").is_dir(), "Run npm ci in frontend first")
+    require((REPO / "workers/xmtp-member/node_modules/viem").is_dir(), "Run npm ci in workers/xmtp-member first")
     require(shutil.which("browser-harness"), "Install browser-harness first")
     require(not (run / "instance.json").exists(), "Use a fresh mktemp directory for each launch")
     runtime = run / "runtime"
@@ -226,7 +227,7 @@ await build({ stdin: { contents: entry, loader: 'tsx', resolveDir: process.cwd()
 """
         run_command("error-boundary-probe-build", [
             "node", "--input-type=module", "-e", probe_build,
-            str(runtime / "error-boundary-probe.js"), probe_entry,
+            str(dist / "__parlor-verify-error-boundary.js"), probe_entry,
         ], cwd=REPO / "frontend", timeout=30)
         vite = """
 import { createReadStream } from 'node:fs'
@@ -243,7 +244,7 @@ server.middlewares.use('/__parlor-verify-error-boundary.js', (req, res, next) =>
 })
 """
         start("web", ["node", "--input-type=module", "-e", vite, state["hub_url"],
-                      str(ports["web"]), runtime / "vite", runtime / "error-boundary-probe.js"], cwd=REPO / "frontend")
+                      str(ports["web"]), runtime / "vite", dist / "__parlor-verify-error-boundary.js"], cwd=REPO / "frontend")
         chrome = os.environ.get("PARLOR_CHROMIUM", "chromium")
         start("browser", [chrome, "--headless", "--disable-background-networking", "--no-proxy-server",
                           "--disable-breakpad", "--disable-crash-reporter", "--window-size=1440,1000",

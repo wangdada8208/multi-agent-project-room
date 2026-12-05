@@ -57,6 +57,13 @@ def click_exact_button(text):
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
 
 
+def click_button_aria_prefix(text):
+    expr = "Boolean([...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')?.startsWith(%s) && !b.disabled))" % json.dumps(text)
+    click = "[...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')?.startsWith(%s) && !b.disabled).click()" % json.dumps(text)
+    wait(lambda: js(expr), "button aria-label " + text, 35)
+    js(click)
+
+
 def open_encryption_details():
     wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "encryption badge", 20)
     if not js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-expanded')==='true'"):
@@ -534,6 +541,7 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
         if not js("document.querySelector('.wb-checklist-toggle')?.getAttribute('aria-expanded')==='true'"):
             js("document.querySelector('.wb-checklist-toggle').click()")
         wait(lambda: js("document.querySelector('.wb-checklist-pane')?.dataset.open==='true'"), "1440px checklist pane open", 15)
+        wait(lambda: js("(document.querySelector('.wb-checklist-pane')?.getBoundingClientRect().width||0)>=351"), "1440px checklist pane open width settled", 15)
         open_metrics = js("""(()=>{
 const pane=document.querySelector('.wb-checklist-pane');
 const toggle=document.querySelector('.wb-checklist-toggle');
@@ -548,6 +556,7 @@ return {ariaExpanded:toggle?.getAttribute('aria-expanded'),ariaControls:toggle?.
 
         js("document.querySelector('.wb-checklist-toggle').click()")
         wait(lambda: js("document.querySelector('.wb-checklist-pane')?.dataset.open==='false'"), "1440px checklist pane collapsed", 15)
+        wait(lambda: js("((document.querySelector('.wb-checklist-pane')?.getBoundingClientRect().width)??99)<=1"), "1440px checklist pane collapse width settled", 15)
         closed_metrics = js("""(()=>{
 const pane=document.querySelector('.wb-checklist-pane');
 const toggle=document.querySelector('.wb-checklist-toggle');
@@ -616,6 +625,7 @@ containsItem:(dialog?.innerText||'').includes({json.dumps(slash_title)})
         close_selector = "dialog.wb-checklist-drawer button[aria-label='关闭清单']"
         js(f"document.querySelector({json.dumps(close_selector)})?.click()")
         wait(lambda: not js("Boolean(document.querySelector('dialog.wb-checklist-drawer')?.open)"), "390px checklist drawer closed", 15)
+        wait(lambda: js("document.activeElement===document.querySelector('.wb-checklist-toggle')"), "390px checklist drawer focus restored", 10)
         drawer_closed = js("""(()=>{const d=document.querySelector('dialog.wb-checklist-drawer'),t=document.querySelector('.wb-checklist-toggle');return {dialogOpen:Boolean(d?.open),ariaExpanded:t?.getAttribute('aria-expanded'),focusIsToggle:document.activeElement===t}})()""")
         if drawer_closed["dialogOpen"] or drawer_closed["ariaExpanded"] != "false" or not drawer_closed["focusIsToggle"]:
             raise RuntimeError("390px checklist drawer close did not restore aria state and toggle focus: " + json.dumps(drawer_closed, ensure_ascii=False))
@@ -649,9 +659,9 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
         raise RuntimeError("checklist local persistence is not ciphertext-only: " + json.dumps(stored, ensure_ascii=False)[:800])
     emit("checklist-manual-encrypted", "manual 记一笔 created a 进行中 item while localStorage held only v/iv/ct ciphertext and no Hub request body or checklist endpoint carried plaintext")
 
-    click_button("送去验收")
+    click_button_aria_prefix("送去验收：")
     wait(lambda: body_has("等你验收"), "checklist needs-review state", 10)
-    click_button("通过验收")
+    click_button_aria_prefix("通过验收：")
     wait(lambda: body_has("已通过"), "checklist done state", 10)
     emit("checklist-state-cycle", "the lightweight checklist visibly advanced 进行中 → 等你验收 → 已通过")
 

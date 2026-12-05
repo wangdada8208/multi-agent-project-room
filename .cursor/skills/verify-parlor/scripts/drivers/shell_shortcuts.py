@@ -112,18 +112,12 @@ def arrow_until_selected(text, limit=10):
 def close_palette():
     press_key("Escape")
     wait(lambda: not js("Boolean(document.querySelector('.command-palette')?.checkVisibility())"), "command palette closed", 8)
+    wait(lambda: not js("Boolean(document.querySelector('dialog[open],[role=dialog][aria-modal=true]'))"), "command palette modal layer released", 8)
 
 
 def press_g_sequence(key):
-    def key_event(kind, value):
-        code = "Key" + value.upper()
-        vk = ord(value.upper())
-        cdp("Input.dispatchKeyEvent", type=kind, key=value, code=code, modifiers=0,
-            windowsVirtualKeyCode=vk, nativeVirtualKeyCode=vk)
-    key_event("keyDown", "g")
-    key_event("keyDown", key)
-    key_event("keyUp", "g")
-    key_event("keyUp", key)
+    press_key("g")
+    press_key(key)
 
 
 def room_entry_api_counts(room_id):
