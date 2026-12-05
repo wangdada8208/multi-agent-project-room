@@ -341,19 +341,62 @@ function blockedNameFromTitle(title: string): string {
   return /里的(.+?)卡住了/u.exec(title)?.[1]?.trim() ?? "";
 }
 
-function focusableTarget(element: HTMLElement): void {
+type PaletteTimeoutId = ReturnType<typeof window.setTimeout>;
+
+type PaletteTimerRegistry = {
+  active: Set<PaletteTimeoutId>;
+  keyed: Map<string, PaletteTimeoutId>;
+};
+
+function createPaletteTimerRegistry(): PaletteTimerRegistry {
+  return { active: new Set(), keyed: new Map() };
+}
+
+function clearPaletteTimer(registry: PaletteTimerRegistry, key: string): void {
+  const timeout = registry.keyed.get(key);
+  if (timeout === undefined) return;
+  window.clearTimeout(timeout);
+  registry.active.delete(timeout);
+  registry.keyed.delete(key);
+}
+
+function schedulePaletteTimer(
+  registry: PaletteTimerRegistry,
+  key: string | null,
+  callback: () => void,
+  delayMs: number,
+): void {
+  if (key !== null) clearPaletteTimer(registry, key);
+  const timeout = window.setTimeout(() => {
+    registry.active.delete(timeout);
+    if (key !== null && registry.keyed.get(key) === timeout) registry.keyed.delete(key);
+    callback();
+  }, delayMs);
+  registry.active.add(timeout);
+  if (key !== null) registry.keyed.set(key, timeout);
+}
+
+function clearPaletteTimers(registry: PaletteTimerRegistry): void {
+  for (const timeout of registry.active) window.clearTimeout(timeout);
+  registry.active.clear();
+  registry.keyed.clear();
+}
+
+function focusableTarget(element: HTMLElement, timers: PaletteTimerRegistry): void {
   if (!element.matches("button, a, input, textarea, select, [tabindex]")) {
     element.setAttribute("tabindex", "-1");
   }
   element.scrollIntoView?.({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
   element.classList.add("parlor-command-focus");
   element.focus({ preventScroll: true });
-  window.setTimeout(() => element.classList.remove("parlor-command-focus"), 1600);
+  schedulePaletteTimer(timers, null, () => element.classList.remove("parlor-command-focus"), 1600);
 }
 
-function scheduleAttentionFocus(item: AttentionItemVm): void {
+function scheduleAttentionFocus(item: AttentionItemVm, timers: PaletteTimerRegistry): void {
+  const timerKey = "attention-focus";
   let attempts = 0;
   const tryFocus = () => {
+    if (typeof document === "undefined") return;
     attempts += 1;
     let target: HTMLElement | null = null;
     if (item.kind === "approval") {
@@ -368,29 +411,31 @@ function scheduleAttentionFocus(item: AttentionItemVm): void {
       target = document.querySelector<HTMLElement>(".wb-checklist-card");
     }
     if (target) {
-      focusableTarget(target);
+      focusableTarget(target, timers);
       return;
     }
-    if (attempts < 40) window.setTimeout(tryFocus, 100);
+    if (attempts < 40) schedulePaletteTimer(timers, timerKey, tryFocus, 100);
   };
-  window.setTimeout(tryFocus, 60);
+  schedulePaletteTimer(timers, timerKey, tryFocus, 60);
 }
 
-function scheduleWorkingAssistantFocus(targetAssistant: WorkingAssistantTarget): void {
+function scheduleWorkingAssistantFocus(targetAssistant: WorkingAssistantTarget, timers: PaletteTimerRegistry): void {
+  const timerKey = "working-assistant-focus";
   let attempts = 0;
   const tryFocus = () => {
+    if (typeof document === "undefined") return;
     attempts += 1;
     const rows = [...document.querySelectorAll<HTMLElement>(".wb-assistant-strip__row")];
     const target = rows.find((row) => (
       row.classList.contains("wb-assistant-strip__row--working") && row.textContent?.includes(targetAssistant.seatName)
     )) ?? rows.find((row) => row.classList.contains("wb-assistant-strip__row--working")) ?? null;
     if (target) {
-      focusableTarget(target);
+      focusableTarget(target, timers);
       return;
     }
-    if (attempts < 40) window.setTimeout(tryFocus, 100);
+    if (attempts < 40) schedulePaletteTimer(timers, timerKey, tryFocus, 100);
   };
-  window.setTimeout(tryFocus, 60);
+  schedulePaletteTimer(timers, timerKey, tryFocus, 60);
 }
 
 function readCommandPaletteLaterRecords(): AttentionSnoozeMap {
@@ -418,18 +463,20 @@ function removeLaterRecords(records: AttentionSnoozeMap, itemIds: readonly strin
   return next;
 }
 
-function rescanOnAgentsPage() {
+function rescanOnAgentsPage(timers: PaletteTimerRegistry) {
+  const timerKey = "agents-rescan";
   const deadline = performance.now() + 3000;
   const tryRescan = () => {
+    if (typeof document === "undefined") return;
     if (window.location.pathname !== "/agents") return;
     const button = document.querySelector<HTMLButtonElement>(".wb-local-discovery > button");
     if (button && !button.disabled) {
       button.click();
       return;
     }
-    if (performance.now() < deadline) window.setTimeout(tryRescan, 50);
+    if (performance.now() < deadline) schedulePaletteTimer(timers, timerKey, tryRescan, 50);
   };
-  window.setTimeout(tryRescan, 50);
+  schedulePaletteTimer(timers, timerKey, tryRescan, 50);
 }
 
 function EntryIcon({ entry }: { entry: PaletteEntry }) {
@@ -488,6 +535,7 @@ export function CommandPalette({
   const listRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [paletteTimers] = useState(createPaletteTimerRegistry);
   const [query, setQuery] = useState("");
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [hotkeysArmed, setHotkeysArmed] = useState(false);
@@ -554,6 +602,8 @@ export function CommandPalette({
       .map((row) => row.entry);
   }, [allEntries, normalizedQuery]);
   const active = Math.max(0, entries.findIndex((entry) => entry.key === activeKey));
+
+  useEffect(() => () => clearPaletteTimers(paletteTimers), [paletteTimers]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -748,7 +798,7 @@ export function CommandPalette({
         return;
       case "rescan-assistants":
         if (location.pathname !== "/agents") navigate("/agents");
-        rescanOnAgentsPage();
+        rescanOnAgentsPage(paletteTimers);
         return;
       case "approvals":
         navigate("/approvals");
@@ -757,7 +807,7 @@ export function CommandPalette({
         const target = workingAssistants[0];
         if (target) {
           navigate(`/rooms/${encodeURIComponent(target.roomId)}`);
-          scheduleWorkingAssistantFocus(target);
+          scheduleWorkingAssistantFocus(target, paletteTimers);
         } else {
           navigate("/agents");
         }
@@ -801,7 +851,7 @@ export function CommandPalette({
       navigate(`/rooms/${encodeURIComponent(entry.id)}`);
     } else if (entry.kind === "attention") {
       navigate(entry.item.href);
-      scheduleAttentionFocus(entry.item);
+      scheduleAttentionFocus(entry.item, paletteTimers);
     } else if (entry.kind === "command") {
       executeCommand(entry);
     } else if (entry.kind === "room-action") {
