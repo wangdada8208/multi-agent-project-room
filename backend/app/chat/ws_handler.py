@@ -43,6 +43,11 @@ logger = logging.getLogger(__name__)
 
 MAX_FRAME_BYTES = 65536
 
+
+class RoomAccessDeniedError(Exception):
+    """The sender lost room membership before the write transaction committed."""
+
+
 class FrameRejected(ValueError):
     def __init__(self, code):
         self.code = code
@@ -179,10 +184,16 @@ async def persist_incoming_message(
     msg_type: str,
     parent_id: str | None,
     client_message_id: str | None = None,
+    enforce_membership: bool = False,
 ):
 
     async with async_session() as db:
-        room = await db.get(Room, room_id)
+        if enforce_membership and db.get_bind().dialect.name == "postgresql":
+            room = (await db.execute(
+                select(Room).where(Room.id == room_id).with_for_update()
+            )).scalar_one_or_none()
+        else:
+            room = await db.get(Room, room_id)
         if room is None:
             # An unknown room materializes as an encrypted (XMTP) room so that
             # inbound plaintext still has nowhere safe to land.
@@ -191,6 +202,13 @@ async def persist_incoming_message(
             )
         if room.transport == "xmtp":
             return None
+        if enforce_membership:
+            permission = (await db.execute(select(RoomPermission).where(
+                RoomPermission.room_id == room_id,
+                RoomPermission.user_id == sender_id,
+            ))).scalar_one_or_none()
+            if permission is None or permission.role not in {"owner", "member"}:
+                raise RoomAccessDeniedError()
         if parent_id is not None:
             parent = await db.get(Message, parent_id)
             if parent is None or parent.room_id != room_id:
@@ -706,7 +724,11 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                         msg_type=message_kind,
                         parent_id=raw.get("parent_id"),
                         **({"client_message_id": client_key} if client_key is not None else {}),
+                        enforce_membership=not is_agent_channel,
                     )
+                except RoomAccessDeniedError:
+                    await connection_manager.send_checked(websocket, {"type": "error", "code": "room_access_denied"})
+                    continue
                 except ValueError:
                     await connection_manager.send_checked(websocket, {"type": "error", "code": "message_key_conflict"})
                     continue

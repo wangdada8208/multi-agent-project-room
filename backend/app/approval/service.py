@@ -20,6 +20,24 @@ class ApprovalDecisionConflict(ValueError):
     """A terminal approval was asked to move to the opposite terminal state."""
 
 
+def validate_approval_metadata(metadata: dict | None) -> None:
+    """Reject grant/task metadata shapes that cannot survive the decision path."""
+    if metadata is None:
+        return
+    if not isinstance(metadata, dict):
+        raise ValueError("approval metadata must be an object")
+    for key in ("scope", "action_type", "agent_name"):
+        value = metadata.get(key)
+        if value is not None and (not isinstance(value, str) or len(value) > 100):
+            raise ValueError(f"approval metadata {key} must be a string of at most 100 characters")
+    params = metadata.get("params")
+    if params is not None and not isinstance(params, (dict, list, str)):
+        raise ValueError("approval metadata params must be an object, array, string, or null")
+    task_id = metadata.get("task_id")
+    if task_id is not None and (not isinstance(task_id, str) or len(task_id) > 100):
+        raise ValueError("approval metadata task_id must be a string of at most 100 characters")
+
+
 async def create_approval(
     db: AsyncSession,
     room_id: str,
@@ -30,6 +48,7 @@ async def create_approval(
     metadata: dict | None = None,
 ) -> Approval:
     """Create a new approval request."""
+    validate_approval_metadata(metadata)
     task_id = (metadata or {}).get("task_id")
     if task_id:
         task = await tm.get_task(str(task_id))
@@ -113,6 +132,8 @@ async def decide_approval(
 
     if approval.status != "pending":
         return terminal_or_conflict()
+    if decision == "approved":
+        validate_approval_metadata(approval.approval_meta)
 
     now = datetime.now(timezone.utc)
     claim = await db.execute(
