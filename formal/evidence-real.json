@@ -397,7 +397,7 @@
     {
       "id": "m5.strip.empty-hidden",
       "model": "attention-queue-isolation",
-      "path": "frontend/src/components/rooms/AttentionStrip.tsx",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
       "meaning": "an empty attention queue hides the whole container",
       "found": true
     },
@@ -1870,6 +1870,90 @@
       "path": "frontend/src/lib/encryptedDrafts.ts",
       "meaning": "a cross-tab account switch retires inactive unencrypted-room draft identities",
       "found": true
+    },
+    {
+      "id": "m24.ws.write-postgres-room-row-lock",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "PostgreSQL hub message persistence takes the room row FOR UPDATE before writing",
+      "found": true
+    },
+    {
+      "id": "m24.ws.write-membership-recheck",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the same write transaction re-reads permission and accepts only owner/member before persistence",
+      "found": true
+    },
+    {
+      "id": "m24.ws.write-denial-error-frame",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a removed member receives an explicit room_access_denied error instead of a silent write outcome",
+      "found": true
+    },
+    {
+      "id": "m24.ws.viewer-read-only-error",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a viewer write is rejected with an explicit read_only error before persistence",
+      "found": true
+    },
+    {
+      "id": "m24.ws.removal-same-room-row-lock",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member removal uses the same per-room row lock as the PostgreSQL write transaction",
+      "found": true
+    },
+    {
+      "id": "m24.ws.removal-delete-commit",
+      "model": "ws-membership-write-serialization",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "member removal deletes the Hub permission row and commits that terminal authorization change",
+      "found": true
+    },
+    {
+      "id": "m24.approval.metadata-shape-validator",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "grant/task metadata shape validation covers scope, action type, agent, params, and task id",
+      "found": true
+    },
+    {
+      "id": "m24.approval.create-validation-before-insert",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval creation validates metadata before inserting the pending row",
+      "found": true
+    },
+    {
+      "id": "m24.approval.approve-validation-before-terminal-update",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "legacy pending approval metadata is validated before an approved terminal UPDATE",
+      "found": true
+    },
+    {
+      "id": "m24.approval.pending-conditional-terminal-update",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "the approval terminal write is a conditional UPDATE restricted to a still-pending row",
+      "found": true
+    },
+    {
+      "id": "m24.approval.approved-grant-task-projection",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "a valid approved decision issues an ActionGrant and projects the linked task as working",
+      "found": true
+    },
+    {
+      "id": "m24.approval.rejected-no-grant-task-projection",
+      "model": "approval-metadata-terminal-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "a rejected decision issues no grant and projects the linked task as canceled",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2799,6 +2883,60 @@
       "states_explored": 44,
       "transitions_explored": 63,
       "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-membership-write-serialization",
+      "invariant": "a successful member removal never lets an in-flight removed-member write land afterward",
+      "status": "proved",
+      "states_explored": 38,
+      "transitions_explored": 65,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-membership-write-serialization",
+      "invariant": "every persisted websocket write still has owner or member role at its commit instant",
+      "status": "proved",
+      "states_explored": 38,
+      "transitions_explored": 65,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-membership-write-serialization",
+      "invariant": "removed members and viewers receive explicit errors and never pollute the message table",
+      "status": "proved",
+      "states_explored": 38,
+      "transitions_explored": 65,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "approval-metadata-terminal-boundary",
+      "invariant": "invalid approval metadata is rejected at creation before any approval row exists",
+      "status": "proved",
+      "states_explored": 85,
+      "transitions_explored": 148,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "approval-metadata-terminal-boundary",
+      "invariant": "invalid legacy approval metadata never reaches the approved terminal state",
+      "status": "proved",
+      "states_explored": 85,
+      "transitions_explored": 148,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "approval-metadata-terminal-boundary",
+      "invariant": "approved implies one grant and working task while rejected implies no grant and canceled task",
+      "status": "proved",
+      "states_explored": 85,
+      "transitions_explored": 148,
+      "max_depth": 7,
       "expected": "proved"
     }
   ]
