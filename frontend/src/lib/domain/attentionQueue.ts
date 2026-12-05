@@ -8,6 +8,9 @@ interface AttentionItemBase {
   roomName: string;
   title: string;
   detail?: string;
+  /** 首页一行里的「谁」和「做什么」；缺省时整行显示 title。 */
+  actor?: { name: string; kind: "human" | "agent" };
+  action?: string;
   createdAt?: string | null;
   priority: number;
   href: string;
@@ -114,6 +117,8 @@ export function approvalAttentionItem({
     roomName,
     title: `${applicant}${isAgent ? "想接入" : "想进入"}「${roomName}」`,
     detail: "通过邀请链接 · 等你决定",
+    actor: { name: applicant, kind: isAgent ? "agent" : "human" },
+    action: isAgent ? "想接入" : "想加入",
     createdAt: redemption.created_at,
     priority: 0,
     href: roomHref(roomId),
@@ -318,6 +323,8 @@ export function buildWorkspaceAttention(summary: HomeSummaryResponse): Workspace
         roomName: room.name,
         title: `「${room.name}」里的${seatName}卡住了`,
         detail: "先去看看哪里停下来",
+        actor: { name: seatName, kind: "agent" },
+        action: "停下来了，等你拍板",
         createdAt: state.updatedAt,
         priority: 1,
         href: roomHref(room.id),
@@ -333,6 +340,10 @@ export function buildWorkspaceAttention(summary: HomeSummaryResponse): Workspace
         roomName: room.name,
         title: `「${room.name}」里有 ${reviewStates.length} 项等你验收`,
         detail: "做完了，等你确认",
+        actor: reviewStates.length === 1
+          ? { name: cleanName(seatNameById.get(reviewStates[0].seatId)) ?? "助手", kind: "agent" }
+          : { name: "助手", kind: "agent" },
+        action: `交来了 ${reviewStates.length} 项成果，等你验收`,
         createdAt: latestTime(reviewStates.map((state) => state.updatedAt)),
         priority: 2,
         href: roomHref(room.id),

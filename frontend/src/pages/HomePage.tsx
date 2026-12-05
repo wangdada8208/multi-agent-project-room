@@ -1,12 +1,12 @@
 import "../components/ui/glisseCompat";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bot, ChevronDown, Plus, Search } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { PaperIcon } from "../components/ui/PaperIcon";
 import { AppShell } from "../components/layout/AppShell";
 import { HomeAttention } from "../components/home/HomeAttention";
 import { HomeRoomCard } from "../components/home/HomeRoomCard";
-import { HomeStatusStripMotion } from "../components/home/HomeStatusStripMotion";
 import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
 import { roomMatchesSearch } from "../components/home/roomSearch";
@@ -870,7 +870,7 @@ export function HomePage() {
     return rooms
       .filter((room) => {
         if (filter === "mine" && room.created_by !== user?.id) return false;
-        if (filter === "pending" && (pendingByRoom.get(room.id)?.length ?? 0) === 0) return false;
+        if (filter === "pending" && !activeAttentionItems.some((item) => item.roomId === room.id)) return false;
         if (!q) return true;
         return roomMatchesSearch({
           room,
@@ -889,7 +889,7 @@ export function HomePage() {
         const activityDiff = Date.parse(bAt) - Date.parse(aAt);
         return activityDiff || a.id.localeCompare(b.id);
       });
-  }, [rooms, filter, search, user?.id, pendingByRoom, activityByRoom, roomAttentionById, seatsByRoom]);
+  }, [rooms, filter, search, user?.id, pendingByRoom, activityByRoom, roomAttentionById, seatsByRoom, homeSummary, activeAttentionItems]);
 
   useEffect(() => {
     function moveAttentionHighlight(delta: 1 | -1) {
@@ -1050,6 +1050,9 @@ export function HomePage() {
     }
   }
 
+  const today = new Date();
+  const hour = today.getHours();
+  const greeting = hour < 12 ? "上午好" : hour < 18 ? "下午好" : "晚上好";
   const totalPending = pendingApprovalCount;
   const userName = user?.display_name || user?.username || "我";
   const showOnboarding =
@@ -1070,24 +1073,18 @@ export function HomePage() {
       <div className="wb-rooms-page">
         <header className="wb-rooms-head">
           <div className="wb-rooms-head__copy">
-            <h1>房间</h1>
-            <p>
-              {rooms.length} 个房间
-              {totalPending > 0 ? ` · ${totalPending} 条待审批` : ""}
+            <time className="wb-rooms-head__date">{new Intl.DateTimeFormat("zh-CN", {
+              month: "long", day: "numeric", weekday: "long",
+            }).format(today)}</time>
+            <h1>{greeting}，{userName}</h1>
+            <p>{activeAttentionItems.length > 0
+              ? `有 ${activeAttentionItems.length} 件事等你处理。`
+              : roomsLoading ? "正在查看房间动态…" : "目前没有等你处理的事。"}
             </p>
           </div>
-          {!showFirstTimeOnboarding && (
-            <div className="wb-rooms-head__actions">
-              <Link to="/agents" className="ui-button ui-button--secondary ui-button--md">
-                <Bot size={16} strokeWidth={1.8} />
-                <span>接入助手</span>
-              </Link>
-              <Button variant="primary" size="md" onClick={openCreateRoom}>
-                <Plus size={16} strokeWidth={2} />
-                <span>新建房间</span>
-              </Button>
-            </div>
-          )}
+          {!showFirstTimeOnboarding && <button type="button" className="wb-paper-primary" onClick={openCreateRoom}>
+            <PaperIcon name="plus" size={14} />新建房间
+          </button>}
         </header>
 
         <HomeAttention
@@ -1117,7 +1114,6 @@ export function HomePage() {
             <span>服务端还没有批量首页。详情请求已限制为最多 {LEGACY_DETAIL_ROOM_BUDGET} 个房间、每 30 秒一轮；其余房间进入后再加载。</span>
           </div>
         )}
-        {!roomsLoading && !roomsError && <HomeStatusStripMotion summary={homeStatusSummary} />}
 
         {actionError && (
           <div className="wb-rooms-alert" role="alert">
@@ -1170,9 +1166,11 @@ export function HomePage() {
                 onDismiss={dismissOnboarding}
               />
             ))}
-            <div className="wb-rooms-toolbar">
+            <div className="wb-rooms-toolbar wb-section-head">
+              <h2>房间</h2>
+              <span className="wb-section-head__count">{filteredRooms.length}</span>
               <label className="wb-rooms-search">
-                <Search size={15} strokeWidth={1.9} className="wb-rooms-search__icon" aria-hidden="true" />
+                <PaperIcon name="search" size={15} className="wb-rooms-search__icon" />
                 <input
                   ref={searchInputRef}
                   className="wb-rooms-search__input"
@@ -1202,17 +1200,11 @@ export function HomePage() {
                 value={filter}
                 onChange={setFilter}
                 options={[
-                  { value: "all", label: "全部" },
+                  { value: "all", label: "最近" },
                   { value: "mine", label: "我创建的" },
-                  { value: "pending", label: totalPending > 0 ? `待审批 (${totalPending})` : "待审批" },
+                  { value: "pending", label: "等你处理" },
                 ]}
               />
-              <span className="wb-rooms-toolbar__sort">
-                <span>先看要你处理的事</span>
-                <span className="wb-rooms-toolbar__keys" aria-label="键盘操作提示">
-                  <kbd>/</kbd> 搜索 · <kbd>N</kbd> 新建 · <kbd>J</kbd>/<kbd>K</kbd> 选房 · <kbd>Enter</kbd> 进房
-                </span>
-              </span>
             </div>
 
             {filteredRooms.length === 0 ? (
@@ -1253,10 +1245,8 @@ export function HomePage() {
                         attention={roomAttentionById.get(room.id)}
                         seats={seatsByRoom.get(room.id) ?? []}
                         activity={activityByRoom.get(room.id) ?? null}
-                        keyboardActive={keyboardActive}
                         confirmingDelete={confirmDeleteId === room.id}
                         deleting={deletingId === room.id}
-                        onEnter={() => navigate(`/rooms/${encodeURIComponent(room.id)}`)}
                         onRequestDelete={() => setConfirmDeleteId(room.id)}
                         onCancelDelete={() => setConfirmDeleteId(null)}
                         onConfirmDelete={() => void handleDeleteRoom(room)}
@@ -1264,17 +1254,6 @@ export function HomePage() {
                     </div>
                   );
                 })}
-                <button
-                  type="button"
-                  className="wb-room-card wb-room-card--new"
-                  onClick={openCreateRoom}
-                >
-                  <span className="wb-room-card__plus" aria-hidden="true">
-                    <Plus size={18} strokeWidth={2} />
-                  </span>
-                  <strong>新建房间</strong>
-                  <span>选个模板，或建空白房间</span>
-                </button>
               </div>
             )}
           </>

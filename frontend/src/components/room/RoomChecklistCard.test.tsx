@@ -76,12 +76,12 @@ describe("RoomChecklistCard", () => {
     expect(host.textContent).toContain("进行中");
 
     const sendReview = [...host.querySelectorAll<HTMLButtonElement>("button")]
-      .find((button) => button.textContent === "送去验收");
+      .find((button) => button.getAttribute("aria-label")?.startsWith("送去验收："));
     await act(async () => sendReview?.click());
     await flushUntil(() => host.textContent?.includes("等你验收") === true, "needs-review state");
 
     const accept = [...host.querySelectorAll<HTMLButtonElement>("button")]
-      .find((button) => button.textContent === "通过验收");
+      .find((button) => button.getAttribute("aria-label")?.startsWith("通过验收："));
     await act(async () => accept?.click());
     await flushUntil(() => host.textContent?.includes("已通过") === true, "done state");
 

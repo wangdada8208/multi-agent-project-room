@@ -61,11 +61,16 @@ describe("home attention motion interactions", () => {
     expect(trigger?.getAttribute("aria-expanded")).toBe("false");
     await act(async () => trigger?.click());
     expect(trigger?.getAttribute("aria-expanded")).toBe("true");
-    expect(host.querySelector(".wb-attention__details")?.textContent).toContain("入房申请");
+    expect(host.querySelector(".wb-attention__details")?.textContent).toContain("协作者，可以阅读和发言");
     expect(host.querySelectorAll(".wb-attention__details")).toHaveLength(1);
 
-    await act(async () => trigger?.click());
+    const second = host.querySelectorAll<HTMLButtonElement>(".wb-attention__expand")[1];
+    await act(async () => second.click());
     expect(trigger?.getAttribute("aria-expanded")).toBe("false");
+    expect(second.getAttribute("aria-expanded")).toBe("true");
+    expect(host.querySelectorAll(".wb-attention__details")).toHaveLength(1);
+    await act(async () => second.click());
+    expect(second.getAttribute("aria-expanded")).toBe("false");
     expect(host.querySelector(".wb-attention__details")).toBeNull();
   });
 });

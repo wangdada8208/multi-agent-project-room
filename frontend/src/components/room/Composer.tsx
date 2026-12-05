@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUp, AtSign, LoaderCircle, LockKeyhole, Paperclip, RefreshCw, X } from "lucide-react";
-import { Glass } from "glisse";
+import { LoaderCircle, Paperclip, RefreshCw, X } from "lucide-react";
+import { PaperIcon } from "../ui/PaperIcon";
 import "../ui/glisseCompat";
 import type { SenderType } from "../../types/chat";
 import { openEncryptedDraft } from "../../lib/encryptedDrafts";
@@ -679,7 +679,7 @@ export function Composer({
               onClick={() => insertMention("全体")}
               disabled={disabled}
             >
-              <AtSign size={12} strokeWidth={2} />
+              <PaperIcon name="at" size={12} />
               <span>全体</span>
             </button>
           )}
@@ -691,13 +691,13 @@ export function Composer({
               onClick={() => insertMention(agent)}
               disabled={disabled}
             >
-              <AtSign size={12} strokeWidth={1.9} />
+              <PaperIcon name="at" size={12} />
               <span>{agent}</span>
             </button>
           ))}
           {pausedAgents.map((agent) => (
             <button key={agent} type="button" className="mention-btn" title="已暂停" disabled>
-              <AtSign size={12} strokeWidth={1.9} />
+              <PaperIcon name="at" size={12} />
               <span>{agent}</span>
             </button>
           ))}
@@ -705,12 +705,10 @@ export function Composer({
       )}
 
       <div className={`wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}>
-        <Glass variant="regular" className="wb-composer__glass" aria-hidden />
         {hasCommandMenu && (
           <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
         )}
         {hasPicker && <MentionPicker id={pickerId} items={matches} activeId={active?.id} onChoose={choose} />}
-        <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
         <textarea
           ref={inputRef}
           className="wb-composer__input"
@@ -799,18 +797,25 @@ export function Composer({
             ? "等待加密连接就绪…"
             : intent === "handoff"
               ? "说清要助手做成什么样…"
-              : "发消息，输入 @ 呼叫助手；输入 / 打开动作…"}
+              : "发消息，输入 @ 呼叫助手…"}
           disabled={disabled}
         />
         <div className="wb-composer__bar">
           <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled || !encrypted} onReady={attachmentReady} triggerRef={attachmentTriggerRef} />
-          <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><AtSign size={17} /></button>
-          <div className="composer-intent" role="group" aria-label="选择发送方式" title="Alt+M 切换聊天与交办">
-            <button type="button" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
-            <button type="button" aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
+          <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><PaperIcon name="at" /></button>
+          <div className="composer-intent" role="group" aria-label="选择发送方式" title="Alt+M 切换聊天与交办"
+            onKeyDown={(event) => {
+              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+              event.preventDefault();
+              const next = event.key === "ArrowLeft" ? "chat" : "handoff";
+              setIntent(next);
+              event.currentTarget.querySelector<HTMLButtonElement>(`[data-intent="${next}"]`)?.focus();
+            }}>
+            <button type="button" data-intent="chat" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
+            <button type="button" data-intent="handoff" aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
           </div>
           <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
-          <span>{encrypted && <><LockKeyhole size={12} />端到端加密 · </>}<kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
+          <span className="wb-composer__hint" title="Shift + Enter 换行"><kbd>Enter</kbd> 发送</span>
           <button
             type="button"
             className={`wb-send wb-send--${sendState}${intent === "handoff" ? " wb-send--handoff" : ""}`}
@@ -824,7 +829,7 @@ export function Composer({
               ? <LoaderCircle size={15} strokeWidth={2.2} className="wb-send__spinner wb-spin" />
               : intent === "handoff"
                 ? <span className="wb-send__label">交办</span>
-                : <ArrowUp size={15} strokeWidth={2.2} />}
+                : <PaperIcon name="up" size={16} />}
           </button>
         </div>
       </div>

@@ -208,7 +208,7 @@ describe("AppShell approvals navigation", () => {
 
     const trigger = host.querySelector<HTMLButtonElement>(".app-rail__quick-jump");
     if (!trigger) throw new Error("missing quick jump button");
-    expect(trigger.textContent).toContain("快速跳转");
+    expect(trigger.textContent).toContain("搜索");
     expect(trigger.querySelector("kbd")?.textContent).toBe(keycap);
     expect(trigger.getAttribute("aria-keyshortcuts")).toBe(shortcut);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -274,14 +274,14 @@ describe("AppShell approvals navigation", () => {
 
     const desktopNav = host.querySelector(".app-rail__nav");
     const desktop = [...(desktopNav?.querySelectorAll<HTMLAnchorElement>("a") ?? [])]
-      .find((link) => link.textContent?.includes("待审批"));
+      .find((link) => link.textContent?.includes("等你处理"));
     expect(desktop?.getAttribute("href")).toBe("/approvals");
 
     const mobile = host.querySelector(".app-mobile-tabs");
     expect(mobile?.querySelectorAll(":scope > a")).toHaveLength(3);
     expect(mobile?.querySelector(".app-account--mobile")).not.toBeNull();
     const mobileLink = [...(mobile?.querySelectorAll<HTMLAnchorElement>("a") ?? [])]
-      .find((link) => link.textContent?.includes("待审批"));
+      .find((link) => link.textContent?.includes("等你处理"));
     expect(mobileLink?.getAttribute("href")).toBe("/approvals");
 
     await act(async () => mobileLink?.click());
@@ -494,7 +494,7 @@ describe("AppShell approvals navigation", () => {
     await renderShell();
 
     const tab = host.querySelector('.app-mobile-tabs a[href="/approvals"]');
-    expect(tab?.getAttribute("aria-label")).toBe("待审批，120 条");
+    expect(tab?.getAttribute("aria-label")).toBe("等你处理，120 件");
     expect(tab?.querySelector(".app-nav-badge")?.textContent).toBe("99+");
     expect(tab?.querySelector(".app-nav-badge")?.closest('[aria-hidden="true"]')).not.toBeNull();
   });

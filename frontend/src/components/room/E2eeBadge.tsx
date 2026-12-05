@@ -132,7 +132,7 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
   </div>;
 }
 
-export function E2eeBadge(details: EncryptionDetailsProps) {
+export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & { roomHeader?: boolean }) {
   const id = useId();
   const label = encryptionStatusLabel(details);
   const shortLabel = encryptionShortLabel(details);
@@ -196,7 +196,7 @@ export function E2eeBadge(details: EncryptionDetailsProps) {
       data-state={details.ready ? "ready" : details.connecting ? "connecting" : "locked"}
       onClick={() => setOpen((current) => !current)}
     >
-      <span className="wb-encryption__label-full">{label}</span>
+      <span className="wb-encryption__label-full">{roomHeader && details.ready ? "只有房间里的人能看到" : label}</span>
       <span className="wb-encryption__label-short">{shortLabel}</span>
     </Button>
     {open && <Glass variant="regular" id={id} role="dialog" aria-label="加密说明" className="wb-encryption__popover">

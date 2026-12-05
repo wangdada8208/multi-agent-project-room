@@ -1,5 +1,5 @@
 import { subscribeSessionInvalidation } from "../lib/xmtpUnlockSession";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, Clock3, Infinity as InfinityIcon, RefreshCw, X } from "lucide-react";
@@ -11,6 +11,7 @@ import { MessageList, MESSAGE_LIST_SCROLL_TO_EVENT } from "../components/room/Me
 import { completeMobileCommandDeckAction, MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
 import { RoomHeader } from "../components/room/RoomHeader";
 import { inspectorTab, InspectorStatusPill, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
+import { openRoomChecklist } from "../components/room/roomChecklistFocus";
 import { RoomChecklistCard } from "../components/room/RoomChecklistCard";
 import { AssistantStatusStrip } from "../components/room/AssistantStatusStrip";
 import { RoomSearch } from "../components/room/RoomSearch";
@@ -221,34 +222,36 @@ export function RoomPage() {
   const { room, user, isEncrypted, myXmtpAddress, seats, pending, requests, search, statusView } = workspace;
   const isOwner = workspace.myRoomRole === "owner";
   const [prefill, setPrefill] = useState<{ text: string }>();
-  const [mobileEditing, setMobileEditing] = useState(false);
   const composerSlot = useRef<HTMLDivElement>(null);
-  const mobile = width <= 640;
-  const editing = mobile && mobileEditing && workspace.canSendNow;
   const visibleSearch = search.showSearch && (!isEncrypted || workspace.xmtpPlaintextVisible);
-
-  useEffect(() => subscribeSessionInvalidation(() => {
-    setPrefill(undefined);
-    setMobileEditing(false);
-  }), []);
+  useEffect(() => subscribeSessionInvalidation(() => setPrefill(undefined)), []);
   const lockRoom = workspace.lock;
   const focusComposer = useCallback(() => {
-    setMobileEditing(true);
     composerSlot.current?.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus();
   }, []);
 
-  useLayoutEffect(() => {
-    if (editing) composerSlot.current?.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus();
-  }, [editing]);
-
   const workStates = useSeatWorkStates(roomId, workspace.roomLoaded);
   const [peekOpen, setPeekOpen] = useState(false);
-  const [checklistFocusSignal, setChecklistFocusSignal] = useState(0);
+  const [checklistChoice, setChecklistChoice] = useState<{ roomId: string; open: boolean }>();
+  const checklistId = useId();
+  const checklistDrawer = width < 1100;
+  const checklistVisible = (!checklistLocked || checklist.state === "locked")
+    && (checklist.state === "ready" || checklist.state === "locked");
+  const checklistRequested = checklistChoice?.roomId === roomId
+    ? checklistChoice.open
+    : !checklistDrawer && checklist.state === "ready" && checklist.items.length > 0;
+  const setChecklistOpen = useCallback((open: boolean) => setChecklistChoice({ roomId, open }), [roomId]);
+  const revealChecklist = useCallback(() => setChecklistOpen(true), [setChecklistOpen]);
+  function closeChecklist() {
+    setChecklistOpen(false);
+    window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(".wb-checklist-toggle")?.focus({ preventScroll: true }));
+  }
   const tabParam = params.get("panel");
   const panel = inspectorTab(tabParam);
   const tab = panel ?? "members";
   const inspectorLevel: InspectorLevel = panel ? "focus" : peekOpen ? "peek" : "status";
   const showInspector = inspectorLevel !== "status";
+  const checklistOpen = checklistRequested && !showInspector;
 
   function openFocus(next: InspectorTab) {
     setPeekOpen(false);
@@ -279,7 +282,7 @@ export function RoomPage() {
 
   function focusChecklist() {
     closeInspector();
-    setChecklistFocusSignal((current) => current + 1);
+    openRoomChecklist(roomId);
   }
 
   const knownPendingRequests = useRef(new Map<string, PendingRequest>());
@@ -368,7 +371,10 @@ export function RoomPage() {
   } : undefined;
   const onAddToChecklist = (message: DisplayMessage) => {
     const added = checklist.addItem(checklistDraftFromMessage(message));
-    if (added) toast("已记入验收清单。", "ok");
+    if (added) {
+      setChecklistOpen(true);
+      toast("已记入验收清单。", "ok");
+    }
     else toast("清单还没有准备好，请稍后再试。", "danger");
   };
   const approvedMessages = requests.joined.map((request) => ({
@@ -419,13 +425,6 @@ export function RoomPage() {
     target.scrollIntoView({ behavior: "smooth", block: "center" });
     target.classList.add("wb-search-hit");
     window.setTimeout(() => target.classList.remove("wb-search-hit"), 1500);
-  }
-
-  function collapseComposer() {
-    setMobileEditing(false);
-    window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(
-      ".wb-mobile-command-deck__button",
-    )?.focus());
   }
 
   function focusDecision(request: PendingRequest) {
@@ -517,19 +516,16 @@ export function RoomPage() {
       } : {}),
     });
   }
-  if (workspace.canSendNow && !editing && !visibleSearch) {
-    mobileCommands.push({
-      id: "reply-composer",
-      kind: "reply",
-      label: "回复消息",
-      onPress: focusComposer,
-    });
-  }
-
   return (
-    <RoomShell roomId={roomId} pendingCount={pending.length} searchOpen={visibleSearch} mobileEditing={editing && !visibleSearch} mobileDeck={<MobileCommandDeck key={roomId} actions={mobileCommands} />}
+    <RoomShell roomId={roomId} pendingCount={pending.length} searchOpen={visibleSearch} mobileDeck={<MobileCommandDeck key={roomId} actions={mobileCommands} />}
       header={<div className="wb-room-head-wrap">
-        <RoomHeader name={room?.name ?? "加载中…"} template={workspace.template}
+        <RoomHeader name={room?.name ?? "加载中…"}
+          checklist={checklistVisible ? { id: checklistId, open: checklistOpen,
+            done: checklistSummary?.done, total: checklistSummary?.total, onToggle: () => {
+              if (showInspector) closeInspector();
+              setChecklistOpen(!checklistOpen);
+            },
+          } : undefined}
           encryption={encryption}
           avatars={avatars} pending={pending.length} inspector={showInspector} searchOpen={search.showSearch} notifications={workspace.notifEnabled}
           onSearch={() => search.showSearch ? search.closeSearch() : search.setShowSearch(true)}
@@ -538,9 +534,11 @@ export function RoomPage() {
           onInspector={() => showInspector ? closeInspector() : openPeek()} />
         <InspectorStatusPill text={statusView ? null : statusText} onOpen={openPeek} />
       </div>}
-      banner={(!checklistLocked || checklist.state === "locked")
-        ? <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel={user?.display_name || user?.username || "我"} focusSignal={checklistFocusSignal} />
-        : null}
+      checklist={checklistVisible ? {
+        id: checklistId, open: checklistOpen, drawer: checklistDrawer, close: closeChecklist,
+        content: <RoomChecklistCard roomId={roomId} checklist={checklist} currentUserLabel={user?.display_name || user?.username || "我"}
+          onOpen={revealChecklist} onClose={closeChecklist} assignees={avatars} />,
+      } : undefined}
       search={!isEncrypted || workspace.xmtpPlaintextVisible
         ? <RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} />
         : null}
@@ -597,8 +595,7 @@ export function RoomPage() {
               onClick={() => void workspace.recheckRevocations()}
             >重新核对</button>}
           </div>}
-          {(workspace.canSendNow || !isEncrypted) && <div ref={composerSlot} hidden={!workspace.canSendNow || (mobile && (!editing || visibleSearch))}>
-            {editing && <button type="button" className="wb-composer-collapse" onClick={collapseComposer}>收起输入框</button>}
+          {(workspace.canSendNow || !isEncrypted) && <div ref={composerSlot} hidden={!workspace.canSendNow}>
             <Composer disabled={!workspace.canSendNow} candidates={workspace.candidates} onlineAgents={workspace.onlineAgentNames}
               encrypted={isEncrypted} onSend={workspace.handleSend} roomId={roomId} prefill={prefill}
               identityAddress={isEncrypted ? myXmtpAddress || null : user?.id}

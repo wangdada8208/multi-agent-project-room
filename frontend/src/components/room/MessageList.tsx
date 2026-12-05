@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Fragment, type ComponentProps, type ReactNode } from "react";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import type { StreamItem } from "../../lib/domain/streamItems";
 import { Button } from "../ui/Button";
@@ -14,6 +14,7 @@ const ESTIMATED_ROW_HEIGHT = 96;
 const ROW_GAP_PX = 3;
 const OVERSCAN_PX = 640;
 const LOAD_OLDER_DISTANCE_PX = 260;
+const dayFormat = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "short" });
 export const MESSAGE_LIST_SCROLL_TO_EVENT = "parlor:message-list-scroll-to";
 
 function isContinuation(message: DisplayMessage, previous: DisplayMessage | undefined) {
@@ -92,8 +93,7 @@ function VirtualRow({ itemId, top, highlighted, onMeasure, children }: {
     data-virtual-item-id={itemId} style={{ top }}>{children}</div>;
 }
 
-function StaticMessageList({ messages, streamItems, notice, renderItem, decisionCount, jump, scrollToBottom, updateScrollState, refObject }: {
-  messages: DisplayMessage[];
+function StaticMessageList({ streamItems, notice, renderItem, decisionCount, jump, scrollToBottom, updateScrollState, refObject }: {
   streamItems: StreamItem[];
   notice?: ReactNode;
   renderItem: (item: StreamItem, index: number, allItems: readonly StreamItem[]) => ReactNode;
@@ -110,7 +110,6 @@ function StaticMessageList({ messages, streamItems, notice, renderItem, decision
       <div className="wb-stream__inner" data-rendered-count={streamItems.length}>
         {notice}
         {streamItems.map((item, index) => renderItem(item, index, streamItems))}
-        {messages.length === 0 ? null : null}
       </div>
     </div>
     {(jump.away || jump.leaving) && (
@@ -166,19 +165,36 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
   const lastId = streamItemsLastId(items, messages);
   const fallbackStreamItems = useMemo(() => messageStreamItems(messages), [messages]);
   const streamItems = items ?? fallbackStreamItems;
-  const decisionCount = streamItems.reduce((count, item) => count + (item.type === "decision" ? 1 : 0), 0);
-  const virtualized = streamItems.length > VIRTUALIZE_AFTER;
-  const geometry = useMemo(() => measureGeometry(streamItems, measurements.current), [streamItems, measurementVersion]);
-
+  const dateLabels = useMemo(() => {
+    const labels = new Map<string, string>();
+    let previousDay = "";
+    for (const item of streamItems) {
+      if (item.type !== "message") continue;
+      const date = new Date(item.message.created_at);
+      if (Number.isNaN(date.getTime())) continue;
+      const day = date.toDateString();
+      if (day !== previousDay) labels.set(item.id, dayFormat.format(date));
+      previousDay = day;
+    }
+    return labels;
+  }, [streamItems]);
   const renderItem = useCallback((item: StreamItem, index: number, allItems: readonly StreamItem[]) => {
     const previous = allItems[index - 1];
     const previousMessage = item.type === "message" && previous?.type === "message" ? previous.message : undefined;
     const message = item.type === "message" ? item.message : undefined;
-    return <StreamItemView key={item.id} item={item}
-      continued={Boolean(message && previousMessage && isContinuation(message, previousMessage))}
-      replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
-      decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />;
-  }, [byId, decisionActions, onAssistantStatusSelect, actions]);
+    const dateLabel = dateLabels.get(item.id);
+    return <Fragment key={item.id}>
+      {dateLabel && message && <div className="wb-stream-day"><time dateTime={message.created_at}>{dateLabel}</time></div>}
+      <StreamItemView item={item}
+        continued={Boolean(!dateLabel && message && previousMessage && isContinuation(message, previousMessage))}
+        replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
+        decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />
+    </Fragment>;
+  }, [byId, dateLabels, decisionActions, onAssistantStatusSelect, actions]);
+
+  const decisionCount = streamItems.reduce((count, item) => count + (item.type === "decision" ? 1 : 0), 0);
+  const virtualized = streamItems.length > VIRTUALIZE_AFTER;
+  const geometry = useMemo(() => measureGeometry(streamItems, measurements.current), [streamItems, measurementVersion]);
 
   const measureItem = useCallback((itemId: string, height: number) => {
     const current = measurements.current.get(itemId) ?? ESTIMATED_ROW_HEIGHT;
@@ -193,6 +209,17 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
       return Math.abs(current.top - next.top) < 1 && Math.abs(current.height - next.height) < 1 ? current : next;
     });
   }, []);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (atBottom.current) setInstantScrollTop(element, element.scrollHeight);
+      updateViewport(element);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [updateViewport, virtualized]);
 
   const updateScrollState = useCallback((el: HTMLDivElement) => {
     updateViewport(el);
@@ -307,7 +334,7 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
   }, [streamItems, geometry]);
 
   if (typeof window === "undefined" || !virtualized) {
-    return <StaticMessageList messages={messages} streamItems={streamItems} notice={notice} renderItem={renderItem}
+    return <StaticMessageList streamItems={streamItems} notice={notice} renderItem={renderItem}
       decisionCount={decisionCount} jump={jump} scrollToBottom={scrollToBottom} updateScrollState={updateScrollState} refObject={ref} />;
   }
 

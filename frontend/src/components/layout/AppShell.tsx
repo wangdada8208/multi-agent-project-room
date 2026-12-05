@@ -1,8 +1,7 @@
-import { Bot, Check, Code, Folder, Hand, LayoutGrid, Lightbulb, LogOut, Monitor, MonitorSmartphone, Moon, Plus, Scale, Search, SlidersHorizontal, Sun, User, Workflow } from "lucide-react";
+import { Check, LogOut, Monitor, MonitorSmartphone, Moon, Sun, User } from "lucide-react";
 import { Glass, Menu } from "glisse";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { roomTemplateKey } from "../../lib/roomTemplate";
 import { roomAttentionRank } from "../../lib/domain/attentionQueue";
 import { useApprovalCenter, useApprovalDecisionQueue } from "../../hooks/useApprovalCenter";
 import { useWorkspaceAttention } from "../../hooks/useWorkspaceAttention";
@@ -15,13 +14,11 @@ import { HOME_STATUS_LABELS, homeRoomStatusFrom, type HomePlainStatusKind } from
 import { ShortcutHelpModal } from "../ShortcutHelpModal";
 import { SignOutOtherBrowsersDialog } from "./SignOutOtherBrowsersDialog";
 import { CreateRoomDrawer } from "../rooms/CreateRoomDrawer";
-import { ParlorMark } from "../BrandMark";
 import "../ui/glisseCompat";
 import { Avatar } from "../ui/Avatar";
+import { PaperIcon } from "../ui/PaperIcon";
 import "./AppShell.css";
 import "../../styles-workspace.css";
-
-const roomIcons = new Map([["code_review", Code], ["brainstorm", Lightbulb], ["debate", Scale], ["dev_team", Workflow]]);
 
 const themes = [
   { value: "light", label: "浅色模式", icon: Sun },
@@ -143,7 +140,6 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
           <summary title={name}>
             {mobile ? <User size={20} /> : <Avatar actor="me" name={name} size="sm" />}
             <span>{mobile ? "我的" : <>{name}{user?.email && <small>{user.email}</small>}</>}</span>
-            {!mobile && <SlidersHorizontal size={16} />}
           </summary>
           <div className="app-account__menu" role="menu" aria-label="账号和外观">
             <span>外观</span>
@@ -189,7 +185,6 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
               <span>{name}</span>
               {user?.email && <small>{user.email}</small>}
             </span>
-            <SlidersHorizontal size={16} aria-hidden="true" />
           </span>
         )}
         items={[
@@ -202,12 +197,13 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
     );
   };
 
+  const resolvedDark = theme === "dark" || (theme === "system" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
   return (
     <div className={roomId ? "app-shell app-shell--room" : "app-shell"}>
       <aside className="app-rail">
-        <Glass variant="regular" className="app-rail__glass" aria-hidden="true" />
-        <Link to="/home" className="app-rail__brand" title="Parlor 房间">
-          <span><ParlorMark size={16} strokeWidth={1.9} /></span><strong>Parlor</strong>
+        <Link to="/home" className="app-rail__brand" title="Parlor 首页">
+          <PaperIcon name="mark" size={20} /><strong>Parlor</strong>
         </Link>
         <nav className="app-rail__nav" aria-label="主导航">
           <button
@@ -222,29 +218,40 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
               setPaletteOpen(true);
             }}
           >
-            <Search size={16} aria-hidden="true" />
-            <span>快速跳转</span>
+            <PaperIcon name="search" size={15} />
+            <span>搜索</span>
             <kbd aria-hidden="true">{usesCommandKey ? "⌘K" : "Ctrl K"}</kbd>
           </button>
-          <NavLink to="/home" title="房间"><LayoutGrid size={17} /><span>房间</span></NavLink>
-          <NavLink to="/approvals" title="待审批">
-            <Hand size={17} /><span>待审批</span>{count > 0 && <b className="app-nav-badge" aria-label={`${count} 条待审批`}>{count}</b>}
+          <NavLink to="/home" title="首页"><PaperIcon name="home" /><span>首页</span></NavLink>
+          <NavLink to="/approvals" title="等你处理">
+            <PaperIcon name="inbox" /><span>等你处理</span>{count > 0 && <b className="app-nav-badge" aria-label={`${count} 件等你处理`}>{count}</b>}
           </NavLink>
-          <NavLink to="/agents" title="接入助手"><Bot size={17} /><span>接入助手</span></NavLink>
+          <NavLink to="/agents" title="助手"><PaperIcon name="assistant" /><span>助手</span></NavLink>
         </nav>
-        <nav className="app-rail__rooms" aria-label="我的房间">
-          <h2>我的房间 <Link to="/setup" aria-label="创建房间" title="创建房间"><Plus size={16} /></Link></h2>
-          {roomsWithAttention.map(({ room, status }) => {
-            const Icon = roomIcons.get(roomTemplateKey(room) ?? "") ?? Folder;
-            return <NavLink key={room.id} to={`/rooms/${encodeURIComponent(room.id)}`} title={room.name}>
-              <span><Icon size={13} /></span><strong>{room.name}</strong>
+        <nav className="app-rail__rooms" aria-label="房间">
+          <h2>房间 <Link to="/setup" aria-label="新建房间" title="新建房间"><PaperIcon name="plus" size={14} /></Link></h2>
+          {roomsWithAttention.map(({ room, status }) => (
+            <NavLink key={room.id} to={`/rooms/${encodeURIComponent(room.id)}`} title={room.name}>
+              <strong>{room.name}</strong>
               <span className={`app-rail__status-pill app-rail__status-pill--${status}`}>
                 {HOME_STATUS_LABELS[status]}
               </span>
-            </NavLink>;
-          })}
+              {status !== "idle" && <i className={`app-rail__dot app-rail__dot--${status}`} aria-hidden="true" />}
+            </NavLink>
+          ))}
         </nav>
-        {account(false)}
+        <div className="app-rail__me">
+          {account(false)}
+          <button
+            type="button"
+            className="app-rail__theme"
+            aria-label={resolvedDark ? "切换到浅色" : "切换到深色"}
+            title={resolvedDark ? "切换到浅色" : "切换到深色"}
+            onClick={() => setThemePreference(resolvedDark ? "light" : "dark")}
+          >
+            <PaperIcon name={resolvedDark ? "sun" : "moon"} size={15} />
+          </button>
+        </div>
       </aside>
       <main className="app-shell__main" data-glisse-backdrop="">{children}</main>
       <CommandPalette
@@ -267,15 +274,15 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} />
       {!roomId && <nav className="app-mobile-tabs" aria-label="主导航">
         <Glass variant="regular" className="app-mobile-tabs__glass" aria-hidden="true" />
-        <NavLink to="/home"><LayoutGrid size={20} aria-hidden="true" /><span>房间</span></NavLink>
-        <NavLink to="/approvals" aria-label={count > 0 ? `待审批，${count} 条` : undefined}>
+        <NavLink to="/home"><PaperIcon name="home" size={20} /><span>首页</span></NavLink>
+        <NavLink to="/approvals" aria-label={count > 0 ? `等你处理，${count} 件` : undefined}>
           <span className="app-mobile-tabs__icon" aria-hidden="true">
-            <Hand size={20} />
+            <PaperIcon name="inbox" size={20} />
             {count > 0 && <span className="app-nav-badge">{count > 99 ? "99+" : count}</span>}
           </span>
-          <span>待审批</span>
+          <span>等你处理</span>
         </NavLink>
-        <NavLink to="/agents"><Bot size={20} aria-hidden="true" /><span>接入助手</span></NavLink>
+        <NavLink to="/agents"><PaperIcon name="assistant" size={20} /><span>助手</span></NavLink>
         {account(true)}
       </nav>}
     </div>
