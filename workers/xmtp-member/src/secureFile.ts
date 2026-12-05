@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { chmod, mkdir, open, rename } from "node:fs/promises";
+import { chmod, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 
 const writeChains = new Map<string, Promise<void>>();
@@ -11,12 +11,17 @@ async function writeSnapshot(file: string, serialized: string): Promise<void> {
   const tmp = path.join(dir, `.${path.basename(file)}.${randomUUID()}.tmp`);
   const handle = await open(tmp, "wx", 0o600);
   try {
-    await handle.writeFile(serialized, "utf8");
-    await handle.sync();
-  } finally {
-    await handle.close();
+    try {
+      await handle.writeFile(serialized, "utf8");
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    await rename(tmp, file);
+  } catch (error) {
+    await rm(tmp, { force: true }).catch(() => {});
+    throw error;
   }
-  await rename(tmp, file);
   const dirHandle = await open(dir, "r");
   try {
     await dirHandle.sync();

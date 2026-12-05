@@ -20,12 +20,12 @@ export function createConsentLifecycleReconciler(deps: ConsentLifecycleDeps): ()
     try {
       changed += await expireDue(deps.actionDeps);
     } catch (err) {
-      console.error("Expiry error:", err instanceof Error ? err.message : "unknown error");
+      console.error("Expiry error: consent_expiry_failed");
     }
     try {
       changed += await resendPendingReceipts(deps.actionDeps);
     } catch (err) {
-      console.error("Receipt resend error:", err instanceof Error ? err.message : "unknown error");
+      console.error("Receipt resend error: receipt_resend_failed");
     }
     if (changed > 0 && before !== deps.consentWorkState()) deps.emitConsentSettledWorkState();
   };
@@ -99,7 +99,7 @@ export interface MaintenanceTimerDeps {
 export function createMaintenanceTimer(deps: MaintenanceTimerDeps): NodeJS.Timeout {
   const timer = setInterval(() => {
     if (deps.accessMode === "active" && !deps.seatUnavailable()) void deps.reconcileConsentLifecycle();
-    deps.writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error:", err.message));
+    deps.writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error: checkpoint_failed"));
     loadHubRoomSettings(deps.hubRoomSettingsPath)
       .then((next) => deps.applyHubRoomSettings(next))
       .catch(() => {});

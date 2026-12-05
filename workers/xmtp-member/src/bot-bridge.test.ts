@@ -308,3 +308,71 @@ test("待审批达到 --wait 后停止轮询", { timeout: 4000 }, async (t) => {
   assert.ok(polls > 0);
   assert.deepEqual(f.synced, []);
 });
+
+test("加密附件控制帧只转发人类附带文本，密钥和密文不进入桥接边界", async (t) => {
+  const f = await fixture(t);
+  const key = `key-${randomUUID()}`;
+  const ciphertext = `ciphertext-${randomUUID()}`;
+  const inboundFile = path.join(f.stateDir, "mailbox", "inbound.jsonl");
+  const wakes: Record<string, unknown>[] = [];
+  const fetchImpl: typeof fetch = async (_input, init) => {
+    wakes.push(JSON.parse(String(init?.body)));
+    return new Response(null, { status: 204 });
+  };
+  const run = f.launch(["--group", "group-1", "--wake-url", "https://wake.example/run"], { fetchImpl });
+  await until(() => f.log.some((line) => line.includes("开始收发")));
+  const frame = `MAPRA1|${JSON.stringify({
+    v: 1, kind: "encrypted-attachment", text: "请处理附件",
+    attachment: { key, encryptedMetadata: { ciphertext } },
+  })}`;
+  await f.emit(frame);
+  await until(() => wakes.length === 1);
+  const disk = await readFile(inboundFile, "utf8");
+  const boundary = `${disk}\n${JSON.stringify(wakes)}\n${f.log.join("\n")}`;
+  assert.equal(boundary.includes(key), false);
+  assert.equal(boundary.includes(ciphertext), false);
+  assert.equal(boundary.includes("请处理附件"), true);
+  process.emit("SIGTERM");
+  await run;
+});
+
+test("standalone 群失效后停止桥接，不用旧会话反复投递发件箱", async (t) => {
+  const f = await fixture(t);
+  let groupActive = true;
+  let sendAttempts = 0;
+  const createAgent = async (): Promise<BridgeAgent> => ({
+    start: async () => {},
+    stop: async () => {},
+    syncGroup: async () => groupActive,
+    onText: () => {},
+    sendText: async () => { sendAttempts++; },
+  });
+  const run = f.launch(["--group", "group-1"], { createAgent });
+  await until(() => f.log.some((line) => line.includes("开始收发")));
+  groupActive = false;
+  f.input.write("offline reply\n");
+  await run;
+  assert.equal(sendAttempts, 0);
+});
+
+test("standalone XMTP 流失败按退避串行重启一次", async (t) => {
+  const f = await fixture(t);
+  let streamError: (() => void) | undefined;
+  let starts = 0;
+  let stops = 0;
+  const createAgent = async (): Promise<BridgeAgent> => ({
+    start: async () => { starts++; },
+    stop: async () => { stops++; },
+    syncGroup: async () => true,
+    onText: () => {},
+    onStreamError: (listen) => { streamError = listen; },
+    sendText: async () => {},
+  });
+  const run = f.launch(["--group", "group-1"], { createAgent });
+  await until(() => starts === 1 && streamError !== undefined);
+  streamError!();
+  await until(() => starts === 2);
+  assert.equal(stops, 1);
+  process.emit("SIGTERM");
+  await run;
+});

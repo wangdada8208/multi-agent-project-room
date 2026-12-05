@@ -7,11 +7,14 @@ import path from "node:path";
 import readline from "node:readline";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { Agent, createSigner, createUser } from "@xmtp/agent-sdk";
+import { Agent, AgentStreamingError, createSigner, createUser } from "@xmtp/agent-sdk";
 import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from "viem/accounts";
 import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
 import { writeJsonSecure } from "./secureFile.ts";
+import { OutboxRetryPolicy } from "./outboxRetry.ts";
+import { roomTextForProcessing } from "./roomText.ts";
+import { createStreamRestartSupervisor } from "./runtime/streamRestart.ts";
 import { trustFrame } from "./trustFrame.ts";
 
 const DEFAULT_HUB = "https://hub.wangdada8208.xyz";
@@ -296,6 +299,7 @@ interface BridgeAgent {
   stop(): Promise<void>;
   syncGroup(groupId: string): Promise<boolean>;
   onText(handler: (event: BridgeTextEvent) => Promise<void>): void;
+  onStreamError?(handler: () => void): void;
   sendText(groupId: string, text: string, signal: AbortSignal): Promise<void>;
 }
 
@@ -305,14 +309,27 @@ async function createBridgeAgent(id: BridgeIdentity, args: BridgeArgs): Promise<
     dbPath: path.join(args.stateDir, "xmtp"),
     dbEncryptionKey: id.dbEncryptionKey,
   });
+  const streamErrorHandlers = new Set<() => void>();
+  // 同上：拦截流错误，防止 SDK 默认处理器在桥接监督器之外自行重连。
+  agent.errors.use((error, _ctx, next) => {
+    if (error instanceof AgentStreamingError) {
+      for (const handler of streamErrorHandlers) handler();
+      return;
+    }
+    return next(error);
+  });
   return {
     start: () => agent.start(),
     stop: () => agent.stop(),
     async syncGroup(groupId) {
       await agent.client.conversations.syncAll();
-      return Boolean(await agent.client.conversations.getConversationById(groupId));
+      const conversation = await agent.client.conversations.getConversationById(groupId);
+      return Boolean(conversation?.isActive);
     },
     onText: (handler) => { agent.on("text", handler); },
+    onStreamError: (handler) => {
+      streamErrorHandlers.add(handler);
+    },
     async sendText(groupId, text, signal) {
       const ctx = await agent.getConversationContext(groupId);
       if (!ctx?.conversation) throw new BridgeError("群会话不可用");
@@ -376,6 +393,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
   let watcher: FSWatcher | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
   let stdin: readline.Interface | undefined;
+  let streamRestarts: { stop: () => void } | undefined;
   let checkpoint = Promise.resolve();
 
   process.on("SIGINT", stop);
@@ -493,6 +511,13 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       stopped,
     ]);
     if (!client) return;
+    const restarts = createStreamRestartSupervisor({
+      start: () => client.start(),
+      stop: () => client.stop(),
+      isStopped: () => signal.aborted,
+    });
+    streamRestarts = restarts;
+    client.onStreamError?.(() => void restarts.noteStreamError());
     const groupDeadline = Date.now() + GROUP_WAIT_MS;
     let hinted = false;
     while (!await Promise.race([client.syncGroup(roomGroup).catch(() => false), stopped])) {
@@ -508,7 +533,15 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
 
     const send = async (text: string, active: AbortSignal): Promise<void> => {
       const body = text.trim();
-      if (body && !active.aborted && !signal.aborted) await client.sendText(roomGroup, body, active);
+      if (!body || active.aborted || signal.aborted) return;
+      const usable = await client.syncGroup(roomGroup);
+      if (!usable) {
+        io.stderr("[bot-bridge] 加密群已失效或被移出，停止桥接");
+        stop();
+        throw new BridgeError("群会话不可用");
+      }
+      signal.throwIfAborted();
+      await client.sendText(roomGroup, body, active);
     };
 
     client.onText(async (ctx) => {
@@ -518,8 +551,10 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
         const sender = (await ctx.getSenderAddress?.())?.toLowerCase();
         if (!sender || sender === address || active.aborted || signal.aborted) return;
         const content = ctx.message?.content;
-        const text = typeof content === "string" ? content : jsonObject(content).text;
-        if (typeof text !== "string" || !text.trim()) return;
+        const wireText = typeof content === "string" ? content : jsonObject(content).text;
+        if (typeof wireText !== "string") return;
+        const text = roomTextForProcessing(wireText).text;
+        if (!text.trim()) return;
         const ts = (ctx.message?.sentAt ?? new Date()).toISOString();
         const frame = trustFrame(text, { sender, role: "unknown", roomId: seat?.room_id || roomGroup, sentAt: ts });
         await appendFile(inboundFile, formatInboundLine(sender, frame, ts) + "\n", { mode: 0o600 });
@@ -561,27 +596,40 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     io.stdout(`[bot-bridge] 已进群 ${roomGroup}，开始收发`);
 
     let flushing = false;
+    const outboxRetry = new OutboxRetryPolicy();
     const flushOutbox = async () => {
       const active = activity?.signal;
-      if (flushing || !active || signal.aborted) return;
+      if (flushing || !active || signal.aborted || !outboxRetry.canRun()) return;
       flushing = true;
+      let failed = false;
       try {
         for (const file of await readdir(outboxDir)) {
           if (active.aborted || signal.aborted) break;
           if (!file.endsWith(".txt")) continue;
           const src = path.join(outboxDir, file);
+          let text: string;
           try {
-            const text = await readFile(src, "utf8");
-            if (active.aborted || signal.aborted) break;
+            text = await readFile(src, "utf8");
+          } catch {
+            if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
+            continue;
+          }
+          if (active.aborted || signal.aborted) break;
+          try {
             await send(text, active);
             await rename(src, path.join(sentDir, `${Date.now()}-${file}`));
           } catch {
+            failed = true;
             if (!active.aborted && !signal.aborted) io.stderr("[bot-bridge] 发送发件箱消息失败");
+            break;
           }
         }
       } catch {
+        failed = true;
         if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
       } finally {
+        if (failed) outboxRetry.failure();
+        else if (!signal.aborted && !(active?.aborted)) outboxRetry.success();
         flushing = false;
       }
     };
@@ -610,6 +658,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     stdin?.close();
     process.off("SIGINT", stop);
     process.off("SIGTERM", stop);
+    streamRestarts?.stop();
     await agent?.stop().catch(() => io.stderr("[bot-bridge] 停止 XMTP 客户端失败"));
     await checkpoint;
   }

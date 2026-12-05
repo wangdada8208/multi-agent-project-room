@@ -26,6 +26,10 @@ export interface RoomConnectionDeps {
   currentHubToken: () => string;
   activeGroupId: () => string | null;
   setActiveGroupId: (groupId: string | null) => void;
+  activeGroupTerminal?: () => boolean;
+  markActiveGroupTerminal?: () => void;
+  groupJoinGraceMs?: number;
+  now?: () => number;
   seatUnavailable: () => boolean;
   seatSignal: () => AbortSignal;
   seatPeerAddresses: Set<string>;
@@ -114,7 +118,7 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
   const roomInbox = await RoomInbox.open(path.join(deps.stateDir, `room-inbox-${journalId}.json`));
   const joinedRoom = async () => {
     const activeGroupId = deps.activeGroupId();
-    if (!activeGroupId || deps.seatUnavailable()) return null;
+    if (!activeGroupId || deps.seatUnavailable() || deps.activeGroupTerminal?.()) return null;
     const ctx = await agent.getConversationContext(activeGroupId);
     if (!ctx || !ctx.isGroup() || !ctx.conversation.isActive) return null;
     return {
@@ -125,16 +129,33 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
     };
   };
   let syncing = false;
+  let activeObserved = false;
+  let firstMissingAt: number | null = null;
   const senderIdentities = new BoundedIdentityCache(512);
   const restoreInbox = async () => {
-    if (syncing || deps.seatUnavailable()) return;
+    if (syncing || deps.seatUnavailable() || deps.activeGroupTerminal?.()) return;
     syncing = true;
     try {
       await agent.client.conversations.sync();
       const room = await joinedRoom();
-      if (!room) return;
+      if (!room) {
+        // 从未进群可能是房主尚未拉人，给有界宽限；宽限耗尽或曾进群后消失都按移除终态处理。
+        const now = deps.now?.() ?? Date.now();
+        firstMissingAt ??= now;
+        const grace = deps.groupJoinGraceMs ?? 10 * 60_000;
+        if (deps.activeGroupId() && (activeObserved || now - firstMissingAt >= grace)) {
+          deps.markActiveGroupTerminal?.();
+        }
+        return;
+      }
+      activeObserved = true;
+      firstMissingAt = null;
       await room.conversation.sync();
-      if (!deps.seatUnavailable()) {
+      if (!room.conversation.isActive) {
+        deps.markActiveGroupTerminal?.();
+        return;
+      }
+      if (captureRoom && !deps.seatUnavailable()) {
         await syncRoomHistory({
           conversation: room.conversation as unknown as HistoryConversationLike,
           selfInboxId: agent.client.inboxId,
@@ -167,6 +188,11 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
       const room = await joinedRoom();
       signal.throwIfAborted();
       if (!room || room.id !== id) throw new Error("room_unavailable");
+      await room.conversation.sync();
+      if (!room.conversation.isActive) {
+        deps.markActiveGroupTerminal?.();
+        throw new Error("room_unavailable");
+      }
       const filtered = filterOutbound({ content: text, approvedDays: config.approvedDays,
         sensitiveKeywords: config.sensitiveKeywords });
       if (filtered.blocked || filtered.text !== text || !text.trim() || text.trimStart().startsWith(ENVELOPE_PREFIX)) {
@@ -177,8 +203,9 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
   }) : null;
   agent.on("start", () => { connected = true; });
   agent.on("stop", () => { connected = false; });
-  const historyTimer = captureRoom ? setInterval(() => void restoreInbox(), 30_000) : undefined;
-  historyTimer?.unref();
+  // 即使不落房间正文，也用同一低频对账探测群活性；一旦确认缺失/失效即进入终态，后续不再重试。
+  const historyTimer = setInterval(() => void restoreInbox(), 30_000);
+  historyTimer.unref();
 
   return {
     roomInbox,

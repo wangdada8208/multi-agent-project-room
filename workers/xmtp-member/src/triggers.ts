@@ -404,8 +404,8 @@ export class TriggerEngine {
   start(): void {
     if (this.timer || !this.deps.store.anyEnabled()) return;
     this.timer = setInterval(() => {
-      this.pollDue().catch((err) =>
-        console.error("Trigger poll error:", err instanceof Error ? err.message : "unknown")
+      this.pollDue().catch(() =>
+        console.error("Trigger poll error: poll_loop_failed")
       );
     }, this.tickMs);
     this.timer.unref();
@@ -457,12 +457,15 @@ export class TriggerEngine {
     const now = this.now();
     const failures = (state.consecutive_failures ?? 0) + 1;
     const backoff = Math.min(state.poll_interval_ms * 2 ** Math.min(failures - 1, 6), MAX_BACKOFF_MS);
+    // 错误原文可能回显邮件正文、查询串或令牌；账本只保留封闭分类。
     const reason =
       err instanceof HistoryStaleError
         ? "history_stale"
-        : err instanceof Error
-          ? err.message.slice(0, 64)
-          : "unknown";
+        : err instanceof DOMException && err.name === "AbortError"
+          ? "timeout"
+          : err instanceof TypeError
+            ? "network_error"
+            : "connector_error";
     await this.deps.store.updateState(state.id, {
       consecutive_failures: failures,
       last_poll_at: now.toISOString(),
