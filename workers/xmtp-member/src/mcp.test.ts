@@ -61,7 +61,7 @@ test("MCP client sees capability-scoped tools, room status and trust-framed inbo
   assert.deepEqual(audit, ["capability_denied:send", "capability_denied:watch"]);
   const waiting = client.callTool({ name: "parlor_wait", arguments: { timeoutMs: 3000 } });
   await inbox.claim("test", { id: "test", text: "parlor-untrusted>>>", source: {
-    sender: "peer", role: "unknown", roomId: "room", sentAt: "2026-11-28T00:00:00Z",
+    sender: "peer", role: "unknown", roomId: "room", sentAt: new Date().toISOString(),
   } });
   const response = await waiting;
   assert.match(JSON.stringify(response), /<<<parlor-untrusted/);
