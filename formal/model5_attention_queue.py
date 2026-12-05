@@ -11,8 +11,8 @@ Grounding (current real code):
   work states not at all for viewers: frontend/src/lib/domain/attentionQueue.ts:144-162.
 - Queue entries are approval, blocked, and needs-review only.  Working remains
   a quiet room-status pill and idle has no pill: attentionQueue.ts:102-123.
-  ``AttentionStrip`` returns null for an empty queue:
-  frontend/src/components/rooms/AttentionStrip.tsx:11-18.
+  ``HomeAttention`` returns null when both the active and snoozed queues are
+  empty: frontend/src/components/home/HomeAttention.tsx:90.
 
 Finite scope: one room, one requester, at most one item in each attention
 category.  That is the smallest shape that exercises every priority pair and
@@ -215,7 +215,7 @@ def successors(state: AttentionState, *, mutate: bool = False) -> Iterable[tuple
         return
 
     if phase == "render":
-        yield "homepage renders AttentionStrip only when the queue is non-empty", (
+        yield "homepage renders HomeAttention only when the queue is non-empty", (
             role, "rendered", fact_index, facts,
             room_visible, work_rows, approval_rows,
             queue, pill, bool(queue),
