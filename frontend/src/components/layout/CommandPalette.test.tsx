@@ -435,6 +435,64 @@ describe("CommandPalette", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("cancels a pending working-assistant focus retry when the palette unmounts", async () => {
+    vi.useFakeTimers();
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": {
+        name: "发布冲刺",
+        seats: [seat("seat-1", "room-1", "Muse")],
+        workStates: [{ seatId: "seat-1", workState: "working", updatedAt: "2026-11-30T11:20:00Z" }],
+      },
+    }));
+    renderPalette();
+    const row = document.createElement("div");
+    row.className = "wb-assistant-strip__row wb-assistant-strip__row--working";
+    row.textContent = "Muse 正在干活";
+    document.body.appendChild(row);
+
+    const working = [...host.querySelectorAll("button")]
+      .find((button) => button.textContent?.includes("正在干活的助手 1 位"));
+    expect(working).toBeDefined();
+    await act(async () => working?.click());
+    act(() => root.render(null));
+
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+      await Promise.resolve();
+    });
+    expect(row.classList.contains("parlor-command-focus")).toBe(false);
+    expect(document.activeElement).not.toBe(row);
+    row.remove();
+  });
+
+  it("cancels a pending agents rescan retry when the palette unmounts", async () => {
+    vi.useFakeTimers();
+    const discovery = document.createElement("section");
+    discovery.className = "wb-local-discovery";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.disabled = true;
+    button.textContent = "重新扫描本电脑";
+    discovery.appendChild(button);
+    document.body.appendChild(discovery);
+    const rescan = vi.fn();
+    button.addEventListener("click", rescan);
+    renderPalette("/home", true, undefined, true);
+
+    await type("ｑｊｒｙｃｓｄｎｚｓ");
+    await press("Enter");
+    expect(window.location.pathname).toBe("/agents");
+    act(() => root.render(null));
+    button.disabled = false;
+
+    await act(async () => {
+      vi.advanceTimersByTime(3000);
+      await Promise.resolve();
+    });
+    expect(rescan).not.toHaveBeenCalled();
+    discovery.remove();
+  });
+
   it("finds high-frequency intents by plain Chinese, pinyin, and initials", async () => {
     queryClient.setQueryData(["home-summary"], homeSummary({
       "room-1": {
