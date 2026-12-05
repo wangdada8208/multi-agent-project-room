@@ -1,5 +1,4 @@
-.ui-button,
-.wb-rooms-head__actions .ui-button {
+.ui-button {
   min-height: 40px;
 }
 
@@ -271,8 +270,7 @@
     min-height: 44px;
   }
 
-  .ui-button,
-  .wb-rooms-head__actions .ui-button {
+  .ui-button {
     min-height: 44px;
   }
 }

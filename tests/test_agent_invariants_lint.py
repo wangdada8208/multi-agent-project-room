@@ -90,12 +90,12 @@ class AgentInvariantLintTest(unittest.TestCase):
             root = Path(directory)
             write(
                 root,
-                "frontend/src/components/rooms/HomeStatusStrip.css",
-                ".a { color: #ffc9a8; }\n.b { color: #ffc9a8; }\n.c { color: #ffc9a8; }\n",
+                "frontend/src/components/agents/Agents.css",
+                ".a { color: #147844; }\n.b { color: #147844; }\n",
             )
             violations = lint.check_frontend_color_ratchet(root)
         self.assertTrue(violations)
-        self.assertIn("above the legacy count 2", violations[0])
+        self.assertIn("above the legacy count 1", violations[0])
 
     def test_utc_check_fails_on_naive_now_and_unnormalized_timestamp(self):
         with self.isolated() as directory:
@@ -111,6 +111,22 @@ class AgentInvariantLintTest(unittest.TestCase):
             violations = lint.check_utc_timestamp_discipline(root)
         self.assertTrue(any("datetime.now() without a timezone" in item for item in violations))
         self.assertTrue(any("without a visible UTC normalization boundary" in item for item in violations))
+
+    def test_utc_check_rejects_fromisoformat_timestamp_without_as_utc(self):
+        with self.isolated() as directory:
+            root = Path(directory)
+            write(
+                root,
+                "backend/app/activity/workstream_projection.py",
+                "from datetime import datetime\n"
+                "def sort_key(updated_at):\n"
+                "    return datetime.fromisoformat(updated_at.replace('Z', '+00:00')).timestamp()\n",
+            )
+            violations = lint.check_utc_timestamp_discipline(root)
+        self.assertTrue(violations)
+        self.assertIn("workstream_projection.py", violations[0])
+        self.assertIn("without a visible UTC normalization boundary", violations[0])
+        self.assertIn("as_utc(...)", violations[0])
 
     def test_utc_check_accepts_as_utc_before_timestamp(self):
         with self.isolated() as directory:

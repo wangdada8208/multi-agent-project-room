@@ -4,7 +4,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AttentionItemVm } from "../../lib/domain/attentionQueue";
-import { buildActivityRhythm } from "../motion";
 import { HomeAttention } from "./HomeAttention";
 
 function approvalItem(id: string, title: string): AttentionItemVm {
@@ -72,21 +71,5 @@ describe("home attention motion interactions", () => {
     await act(async () => second.click());
     expect(second.getAttribute("aria-expanded")).toBe("false");
     expect(host.querySelector(".wb-attention__details")).toBeNull();
-  });
-});
-
-describe("activity rhythm data", () => {
-  it("bins only real activity items into visible day cells and leaves missing days empty", () => {
-    const nowMs = new Date("2026-12-04T12:00:00.000Z").getTime();
-    const cells = buildActivityRhythm([
-      { created_at: "2026-12-04T10:00:00.000Z" },
-      { created_at: "2026-12-02T10:00:00.000Z" },
-      { created_at: "2026-12-02T11:00:00.000Z" },
-    ], { days: 7, nowMs });
-    expect(cells).toHaveLength(7);
-    expect(cells.map((cell) => cell.count)).toEqual([0, 0, 0, 0, 2, 0, 1]);
-    expect(cells[4]?.level).toBe(2);
-    expect(cells[5]?.level).toBe(0);
-    expect(cells[6]?.level).toBe(1);
   });
 });

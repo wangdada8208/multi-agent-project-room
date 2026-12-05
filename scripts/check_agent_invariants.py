@@ -412,7 +412,6 @@ LEGACY_COLOR_BASELINE = counter_map({
         "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73",
         "#8a6500", "#b3261e", "#b3261e", "#f5f5f7",
     ),
-    "components/rooms/HomeStatusStrip.css": ("#ffc9a8", "#ffc9a8"),
     "components/ui/glisse-compat.css": (
         "#000000", "#000000", "#000000", "#ffffff", "#ffffff", "#ffffff", "#ffffff",
     ),
@@ -446,14 +445,6 @@ def check_frontend_color_ratchet(root: Path) -> list[str]:
 
 
 # ── UTC timestamp discipline ───────────────────────────────────────────────
-
-
-UTC_TIMESTAMP_LEGACY_ALLOWLIST = {
-    (
-        "backend/app/activity/workstream_projection.py",
-        "datetime.fromisoformat(view.updated_at.replace('Z', '+00:00'))",
-    ),
-}
 
 
 def dotted_name(node: ast.AST) -> str:
@@ -546,10 +537,8 @@ def check_utc_timestamp_discipline(root: Path) -> list[str]:
             for node in ast.walk(function):
                 if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "timestamp"):
                     continue
-                expression_key = (relative, ast.unparse(node.func.value))
                 if (
                     node.lineno in reported_timestamp_lines
-                    or expression_key in UTC_TIMESTAMP_LEGACY_ALLOWLIST
                     or utc_expression(node.func.value, environment)
                 ):
                     continue
