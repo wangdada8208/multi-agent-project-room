@@ -3186,6 +3186,286 @@
       "path": "workers/xmtp-member/src/helper/knownAgents.ts",
       "meaning": "both probe error and close paths clear the timeout before settling",
       "found": true
+    },
+    {
+      "id": "m32.helper.lock-for-update-populate",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "the shared helper lifecycle lock is a PostgreSQL FOR UPDATE read that repopulates the row",
+      "found": true
+    },
+    {
+      "id": "m32.helper.create-locks-helper-before-room",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "create_seat locks HelperDevice before it enters the Room lifecycle lock",
+      "found": true
+    },
+    {
+      "id": "m32.helper.create-rechecks-revoked-before-room",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "create_seat rejects a freshly reread revoked helper before room writes",
+      "found": true
+    },
+    {
+      "id": "m32.helper.revoke-locks-helper-first",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service.py",
+      "meaning": "revoke_helper starts by locking the same HelperDevice row",
+      "found": true
+    },
+    {
+      "id": "m32.helper.revoke-scan-ordered-before-retire",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service.py",
+      "meaning": "revoke_helper scans live seats in canonical room order before retiring them",
+      "found": true
+    },
+    {
+      "id": "m32.helper.retire-locks-room-before-writes",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service.py",
+      "meaning": "seat retirement takes the room lifecycle lock before removal and membership-release writes",
+      "found": true
+    },
+    {
+      "id": "m32.helper.permission-release-counts-live-seats",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "RoomPermission is deleted only after the same-transaction remaining-live-seat count reaches zero",
+      "found": true
+    },
+    {
+      "id": "m32.helper.remove-seat-uses-retire-path",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service.py",
+      "meaning": "human seat removal uses the same room-locked retirement path and commits it",
+      "found": true
+    },
+    {
+      "id": "m32.helper.create-commit-boundary",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "create_seat commits permission and seat writes as one transaction before returning a grant",
+      "found": true
+    },
+    {
+      "id": "m32.hub.max-bytes-1mib",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "the Hub response cap is exactly 1 MiB",
+      "found": true
+    },
+    {
+      "id": "m32.hub.timeout-and-redirect-error",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "hubRequestInit composes a timeout signal and hard-fails redirects",
+      "found": true
+    },
+    {
+      "id": "m32.hub-declared-oversize-cancelled",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "a declared over-cap response cancels its body before streaming",
+      "found": true
+    },
+    {
+      "id": "m32.hub-stream-overflow-cancelled",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "a cumulative stream overflow cancels the reader and raises the bounded-response error",
+      "found": true
+    },
+    {
+      "id": "m32.hub-reader-lock-released",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "the streaming reader lock is released in a finally block",
+      "found": true
+    },
+    {
+      "id": "m32.hub-close-response-body-cancel",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "status-only responses are closed by cancelling their unused body stream",
+      "found": true
+    },
+    {
+      "id": "m32.hub-groupplan-uses-bounded-init-and-reader",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-plan Hub JSON calls use the redirect/timeout init boundary and bounded reader",
+      "found": true
+    },
+    {
+      "id": "m32.hub-client-uses-bounded-init-and-reader",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "shared helper Hub JSON calls use the redirect/timeout init boundary and bounded reader",
+      "found": true
+    },
+    {
+      "id": "m32.hub-cloudseat-uses-bounded-init-and-reader",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud-seat polling uses the redirect/timeout init boundary and bounded reader",
+      "found": true
+    },
+    {
+      "id": "m32.hub-status-reporter-closes-body",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "status-only work-state responses initiate closeResponseBody cancellation",
+      "found": true
+    },
+    {
+      "id": "m32.hub-peer-timer-created",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "the Hub seat-peer refresh interval is created and unrefed",
+      "found": true
+    },
+    {
+      "id": "m32.hub-peer-timer-returned",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "connectRoomRuntime returns peerTimer together with historyTimer so shutdown owns it",
+      "found": true
+    },
+    {
+      "id": "m32.shutdown-clears-three-timers",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "member shutdown synchronously clears expiry, history, and peer intervals",
+      "found": true
+    },
+    {
+      "id": "m32.shutdown-receives-peer-timer",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "startMember passes the returned peerTimer into createMemberShutdown",
+      "found": true
+    },
+    {
+      "id": "m32.diagnostics-helper-token-redaction",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostics redact mhp/mpc/mjt helper token shapes",
+      "found": true
+    },
+    {
+      "id": "m32.diagnostics-bare-hex-redaction",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostics redact bare 64-character hex tokens",
+      "found": true
+    },
+    {
+      "id": "m32.diagnostics-secret-assignment-redaction",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostics redact sensitive assignment and query values such as secret= or access_token=",
+      "found": true
+    },
+    {
+      "id": "m32.query-auth-subscribe-clear",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/appQueryClient.tsx",
+      "meaning": "the auth-store subscription synchronously clears the shared query client when the user id changes",
+      "found": true
+    },
+    {
+      "id": "m32.query-owner-updated-before-clear",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/appQueryClient.tsx",
+      "meaning": "cache ownership advances with the same synchronous notification that clears old entries",
+      "found": true
+    },
+    {
+      "id": "m32.query-401-invokes-logout",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/api/io.ts",
+      "meaning": "an authenticated 401 response invokes the same logout invalidation path",
+      "found": true
+    },
+    {
+      "id": "m32.query-logout-listeners-synchronous",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "logout invalidation invokes registered listeners synchronously in the same call stack",
+      "found": true
+    },
+    {
+      "id": "m32.query-invalidation-clears-auth-user",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "the auth store clears the authenticated user inside the synchronous logout-invalidation listener",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-hex-rejected",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "the client snippet boundary rejects token-shaped 64-character hex",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-local-path-rejected",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "the client snippet boundary rejects Linux, macOS, root, and Windows user-path shapes",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-bearer-placeholder-only",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "the client snippet boundary rejects every Bearer token except the exact placeholder",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-expected-key-required",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "a snippet whose key does not exactly match the requested integration is rejected",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-whitelisted-enums",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "snippet format and trigger mode are parsed through closed whitelists",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-redaction-gates-parse",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "the redaction predicate is the final fail-closed gate before a parsed snippet is returned",
+      "found": true
+    },
+    {
+      "id": "m32.component-unmount-invalidates-requests",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/components/agents/LocalAgentSection.tsx",
+      "meaning": "component unmount both clears mountedRef and invalidates outstanding request versions",
+      "found": true
+    },
+    {
+      "id": "m32.component-version-captured-per-request",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/components/agents/LocalAgentSection.tsx",
+      "meaning": "each snippet request captures a fresh monotonic version and compares it before writing",
+      "found": true
+    },
+    {
+      "id": "m32.component-mounted-and-version-guard",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/components/agents/LocalAgentSection.tsx",
+      "meaning": "late snippet responses are dropped unless the component is still mounted at the same request version",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -5167,6 +5447,249 @@
       "status": "proved",
       "states_explored": 170,
       "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order",
+      "invariant": "concurrent HelperDevice/Room lock waits never form a deadlock cycle",
+      "status": "proved",
+      "states_explored": 94,
+      "transitions_explored": 158,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order",
+      "invariant": "create/revoke lock acquisitions follow the canonical HelperDevice then Room order",
+      "status": "proved",
+      "states_explored": 94,
+      "transitions_explored": 158,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order",
+      "invariant": "create_seat and revoke_helper never hold a Room row lock without first holding HelperDevice",
+      "status": "proved",
+      "states_explored": 94,
+      "transitions_explored": 158,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order",
+      "invariant": "every successful create_seat uses the locked freshly reread HelperDevice row",
+      "status": "proved",
+      "states_explored": 94,
+      "transitions_explored": 158,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order",
+      "invariant": "a create carrying pre-revocation authentication never commits after helper revocation",
+      "status": "proved",
+      "states_explored": 94,
+      "transitions_explored": 158,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order",
+      "invariant": "committed helper revocation leaves no live AgentSeat for that helper",
+      "status": "proved",
+      "states_explored": 94,
+      "transitions_explored": 158,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order",
+      "invariant": "committed helper revocation leaves no orphaned RoomPermission for that helper's seats",
+      "status": "proved",
+      "states_explored": 94,
+      "transitions_explored": 158,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "redirects are never followed and never forward helper credentials cross-origin",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "every in-flight Hub request carries a composed timeout signal",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "declared over-1MiB responses are rejected before entering the streaming reader",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "retained Hub response bytes never exceed the 1 MiB cumulative cap",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "an observed stream overflow is cancelled and never accepted as successful JSON",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "status-only Hub responses initiate cancellation of intentionally unread body streams",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "terminal streaming responses release the reader lock in every outcome",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "completed member shutdown clears expiry, history, and peer periodic timers",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "diagnostic output never contains mhp/mpc/mjt helper token shapes",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "diagnostic output never contains bare 64-character hex tokens",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "invariant": "diagnostic output never contains secret assignment values",
+      "status": "proved",
+      "states_explored": 67,
+      "transitions_explored": 66,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "invariant": "logout, 401 invalidation, and account switching remove prior-account cache entries",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 54,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "invariant": "post-transition cache reads never return prior-account data",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 54,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "invariant": "refreshing the same account session preserves that account's query cache",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 54,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "invariant": "snippets containing token-shaped 64-character hex never render or persist",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 54,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "invariant": "snippets containing local user/home paths never render or persist",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 54,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "invariant": "snippets containing a non-placeholder Bearer token never render or persist",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 54,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "invariant": "snippets with the wrong key or a non-whitelisted enum never render or persist",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 54,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "invariant": "stale snippet responses never overwrite the current component state",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 54,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "invariant": "snippet responses arriving after unmount never write component state",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 54,
       "max_depth": 6,
       "expected": "proved"
     }
