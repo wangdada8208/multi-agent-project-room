@@ -38,6 +38,7 @@ from app.helper.service_common import (
     _find_helper_by_token,
     _get_or_create_agent_user,
     _limit_attempt,
+    _lock_helper_for_seat_lifecycle,
     _lock_room_for_seat_lifecycle,
     _mint,
     _now,
@@ -222,7 +223,7 @@ def _seat_view(seat: AgentSeat, owner_user_id: str, agent_display_name: str) -> 
 
 async def revoke_helper(db: AsyncSession, owner_user_id: str, helper_id: str) -> None:
     """Sets revoked_at and marks all its seats removed. Next heartbeat returns revoked=true."""
-    helper = await db.get(HelperDevice, helper_id)
+    helper = await _lock_helper_for_seat_lifecycle(db, helper_id)
     if helper is None or helper.owner_user_id != owner_user_id:
         raise HTTPException(404, "Helper not found")
     now = _now()

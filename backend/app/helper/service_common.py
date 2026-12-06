@@ -38,6 +38,14 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+async def _lock_helper_for_seat_lifecycle(db: AsyncSession, helper_id: str) -> HelperDevice | None:
+    """Serialize helper revocation and seat creation before any room lifecycle lock."""
+    statement = select(HelperDevice).where(HelperDevice.id == helper_id)
+    if db.get_bind().dialect.name == "postgresql":
+        statement = statement.with_for_update()
+    return (await db.execute(statement.execution_options(populate_existing=True))).scalar_one_or_none()
+
+
 async def _lock_room_for_seat_lifecycle(db: AsyncSession, room_id: str) -> None:
     """Serialize seat/membership lifecycle transitions for one room on PostgreSQL."""
     if db.get_bind().dialect.name == "postgresql":
