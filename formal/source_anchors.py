@@ -1022,6 +1022,9 @@ ANCHORS = [
     A("m26.timer.room-search-timeout-uses-owner", "ui-owned-timer-unmount-lifecycle", "frontend/src/pages/RoomPage.tsx",
       r"ownedDomCallbacks\.timeout\(\(\) => target\.classList\.remove\(\"wb-search-hit\"\), 1500\);",
       "RoomPage routes the delayed search-highlight DOM timeout through the owned callback lifecycle"),
+    A("m26.timer.room-decision-timeout-uses-owner", "ui-owned-timer-unmount-lifecycle", "frontend/src/pages/RoomPage.tsx",
+      r"ownedDomCallbacks\.timeout\(\(\) => card\.querySelector<HTMLButtonElement>\(\"\.wb-decision-card__actions button\"\)\?\.focus\(\), 180\);",
+      "RoomPage routes the delayed decision-focus DOM timeout through the owned callback lifecycle"),
 ]
 
 

@@ -2255,6 +2255,13 @@
       "path": "frontend/src/pages/RoomPage.tsx",
       "meaning": "RoomPage routes the delayed search-highlight DOM timeout through the owned callback lifecycle",
       "found": true
+    },
+    {
+      "id": "m26.timer.room-decision-timeout-uses-owner",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage routes the delayed decision-focus DOM timeout through the owned callback lifecycle",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
