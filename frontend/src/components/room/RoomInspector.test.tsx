@@ -57,6 +57,7 @@ function appendComposerFixture() {
   input.className = "wb-composer__input";
   const handoff = document.createElement("button");
   handoff.type = "button";
+  handoff.dataset.intent = "handoff";
   handoff.textContent = "交办";
   handoff.addEventListener("click", () => handoff.setAttribute("aria-pressed", "true"));
   const intent = document.createElement("div");
@@ -211,9 +212,9 @@ it("turns peek into an acceptance and replay bench with in-place review actions"
   const checklist = document.createElement("section");
   checklist.className = "wb-checklist-card";
   checklist.innerHTML = `<button type="button" class="wb-checklist-card__summary" aria-expanded="true">验收清单</button>
-    <div class="wb-checklist-card__body"><ul><li class="wb-checklist-item wb-checklist-item--needs_review">
+    <div class="wb-checklist-card__body"><ul><li class="wb-checklist-item wb-checklist-item--needs_review" data-checklist-assignee="Muse">
       <div class="wb-checklist-item__main"><strong>写报告</strong><small>交给 Muse</small></div>
-      <div class="wb-checklist-item__actions"><button type="button" class="wb-checklist-item__action" aria-label="通过验收：写报告">通过验收</button></div>
+      <div class="wb-checklist-item__actions"><button type="button" class="wb-checklist-item__action" data-checklist-action="advance" aria-label="通过验收：写报告"></button></div>
     </li></ul></div>`;
   checklist.querySelector(".wb-checklist-item__action")?.addEventListener("click", passClick);
   document.body.append(checklist);
@@ -233,6 +234,53 @@ it("turns peek into an acceptance and replay bench with in-place review actions"
     expect(pass).toBeDefined();
     expect(sendBack).toBeDefined();
 
+    act(() => pass?.click());
+    expect(passClick).toHaveBeenCalledOnce();
+
+    act(() => sendBack?.click());
+    expect(composer.input.value).toBe("@Muse ");
+    expect(composer.handoff.getAttribute("aria-pressed")).toBe("true");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    stream.remove();
+    composer.wrap.remove();
+    checklist.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("uses semantic checklist and composer controls instead of visible Chinese copy", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const stream = appendInspectorMessage({ id: "m-semantic", name: "Muse", content: "已经写好验收稿。" });
+  const composer = appendComposerFixture();
+  composer.handoff.textContent = "派单";
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const passClick = vi.fn();
+  const checklist = document.createElement("section");
+  checklist.className = "wb-checklist-card";
+  checklist.innerHTML = `<button type="button" class="wb-checklist-card__summary" aria-expanded="true">验收清单</button>
+    <div class="wb-checklist-card__body"><ul><li class="wb-checklist-item wb-checklist-item--needs_review" data-checklist-assignee="Muse">
+      <div class="wb-checklist-item__main"><strong>写报告</strong><small>交给 Muse</small></div>
+      <div class="wb-checklist-item__actions"><button type="button" class="wb-checklist-item__action" data-checklist-action="advance" aria-label="换个验收动作：写报告"></button></div>
+    </li></ul></div>`;
+  checklist.querySelector(".wb-checklist-item__action")?.addEventListener("click", passClick);
+  document.body.append(checklist);
+  const peek: InspectorPeekModel = {
+    ...emptyPeek,
+    assistantRows: [{ seatId: "seat-review", label: "Muse", workState: "needs_review", updatedAt: null }],
+  };
+
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={peek}
+      onTab={() => {}} onClose={() => {}} onChecklist={() => {}}><p>完整内容</p></RoomInspector>));
+
+    const pass = [...host.querySelectorAll("button")].find((button) => button.textContent === "通过");
+    const sendBack = [...host.querySelectorAll("button")].find((button) => button.textContent === "打回补充");
     act(() => pass?.click());
     expect(passClick).toHaveBeenCalledOnce();
 

@@ -74,6 +74,9 @@ describe("RoomChecklistCard", () => {
     act(() => root.render(<Probe />));
     await flushUntil(() => host.textContent?.includes("核对明天上线前") === true, "decrypted checklist item");
     expect(host.textContent).toContain("进行中");
+    const firstItem = host.querySelector<HTMLElement>("[data-checklist-item-id='item-1']");
+    expect(firstItem?.dataset.checklistAssignee).toBe("小助手");
+    expect(firstItem?.querySelector<HTMLButtonElement>(".wb-checklist-item__action")?.dataset.checklistAction).toBe("advance");
 
     const sendReview = [...host.querySelectorAll<HTMLButtonElement>("button")]
       .find((button) => button.getAttribute("aria-label")?.startsWith("送去验收："));
