@@ -88,7 +88,7 @@ def relock_recovery_state():
     return js("""(()=>{const input=document.querySelector('#xmtp-unlock-password'); const mark=performance.getEntriesByName('mapr-unlock-stage:connecting').pop(); return Boolean(input && !input.disabled && mark && performance.now()-mark.startTime>1000)})()""")
 
 def encryption_ready():
-    return body_has("端到端加密对话已就绪") or (body_has("已端到端加密") and js("Boolean(document.querySelector('textarea[aria-label=输入消息]'))"))
+    return js("""(()=>{const label=document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')||''; const composer=Boolean(document.querySelector('textarea[aria-label=输入消息]')); return label.startsWith('已端到端加密') && composer || document.body.innerText.includes('端到端加密对话已就绪')})()""")
 
 
 def stage_aware_recovery_label():
@@ -520,8 +520,41 @@ return {
         shot("02-mobile-rich-markdown.png")
         emit("mobile-rich-markdown", "390px table scrolled inside its own container while the page itself had no horizontal overflow", dom=table_state)
 
-        click_selector('.wb-head-members-mobile button[aria-label="打开成员"]')
-        wait(lambda: js("Boolean(document.querySelector('dialog[open].wb-inspector-dialog'))"), "390px room-info sheet", 15)
+        dock_metrics = js(r"""(()=>{
+const rect=(el)=>{if(!el) return null; const r=el.getBoundingClientRect(); return {top:r.top,right:r.right,bottom:r.bottom,left:r.left,width:r.width,height:r.height,visible:Boolean(el.checkVisibility())}};
+const overlap=(a,b)=>a&&b?Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))*Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left)):0;
+const dock=rect(document.querySelector('.wb-room-dock'));
+const composer=rect(document.querySelector('.wb-composer-wrap'));
+const input=rect(document.querySelector('.wb-composer__input'));
+const send=rect(document.querySelector('.wb-send'));
+const deck=rect(document.querySelector('.wb-mobile-command-deck'));
+const tabs=rect(document.querySelector('.app-mobile-tabs'));
+return {
+ innerWidth,
+ innerHeight,
+ documentScrollWidth:document.documentElement.scrollWidth,
+ bodyScrollWidth:document.body.scrollWidth,
+ horizontalOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth||document.body.scrollWidth>document.documentElement.clientWidth,
+ dock,composer,input,send,deck,tabs,
+ bottomTabsVisible:Boolean(tabs?.visible),
+ deckComposerOverlap:overlap(deck,composer),
+ composerTabsOverlap:overlap(composer,tabs),
+ dockTabsOverlap:overlap(dock,tabs),
+ composerOffscreen:!composer||composer.left<-0.5||composer.right>innerWidth+0.5||composer.bottom>innerHeight+0.5,
+ inputTooSmall:!input||input.height<40.5,
+ sendTooSmall:!send||send.width<43.5||send.height<43.5,
+};
+})()""")
+        if (dock_metrics["horizontalOverflow"] or dock_metrics["deckComposerOverlap"] or dock_metrics["composerTabsOverlap"]
+                or dock_metrics["dockTabsOverlap"] or dock_metrics["composerOffscreen"] or dock_metrics["inputTooSmall"] or dock_metrics["sendTooSmall"]):
+            raise RuntimeError("390px room composer/navigation overlap invariant failed: " + json.dumps(dock_metrics, ensure_ascii=False)[:1800])
+        (proof / "02-mobile-room-composer-390.json").write_text(json.dumps(dock_metrics, ensure_ascii=False, indent=2) + "\n")
+        emit("wave75c-mobile-composer-zero-overlap", "390px room kept the composer fully on screen with zero overlap against the mobile command deck or any visible bottom navigation", bottomTabsVisible=dock_metrics["bottomTabsVisible"], composerBottom=dock_metrics["composer"]["bottom"], deckComposerOverlap=dock_metrics["deckComposerOverlap"])
+
+        click_selector('button[aria-label="更多房间操作"]')
+        wait(lambda: js("Boolean(document.querySelector('dialog[open].wb-inspector-dialog'))"), "390px room peek sheet", 15)
+        js("[...document.querySelectorAll('dialog[open].wb-inspector-dialog .wb-peek-manage button')].find(b=>b.textContent.trim()==='成员')?.click()")
+        wait(lambda: js("document.querySelector('dialog[open].wb-inspector-dialog .ui-drawer__header h2')?.textContent.trim()==='房间信息'"), "390px room-info sheet", 15)
         sheet_state = js("""(()=>{
 const dialog=document.querySelector('dialog[open].wb-inspector-dialog');
 return {

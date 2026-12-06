@@ -237,9 +237,9 @@ return {
 })()"""
 
 
-dark_canvas = "rgb(9, 9, 11)"
-dark_rail = "rgb(11, 11, 13)"
-dark_surface = "rgb(17, 17, 19)"
+dark_canvas = "rgb(12, 12, 13)"
+dark_rail = "rgb(12, 12, 13)"
+dark_surface = "rgb(27, 27, 29)"
 
 
 def reload_and_wait():
@@ -277,7 +277,7 @@ try:
     light_roles = light_landing.get("roleCards", [])
     visible_light_roles = [row for row in light_roles if row.get("visible")]
     engineering_hits = light_landing.get("visibleEngineering", [])
-    if light_landing.get("missing") or light_landing["background"] != "rgb(247, 247, 245)" or light_landing.get("diffCount") != 0 or not light_captions or low_captions or not visible_weak or low_weak or light_landing.get("rolesKicker") != "先给助手一张岗位名片。" or len(visible_light_roles) != 4 or engineering_hits:
+    if light_landing.get("missing") or light_landing["background"] != "rgb(236, 233, 228)" or light_landing.get("diffCount") != 0 or not light_captions or low_captions or not visible_weak or low_weak or light_landing.get("rolesKicker") != "先给助手一张岗位名片。" or len(visible_light_roles) != 4 or engineering_hits:
         raise RuntimeError("light landing plain-language/sidebar/weak-text contrast failed: " + json.dumps({"result": light_landing, "lowCaptions": low_captions, "lowWeak": low_weak, "engineeringHits": engineering_hits}, ensure_ascii=False)[:1800])
     shot("07-light-landing.png")
     (proof / "07-light-landing.json").write_text(json.dumps({"background": light_landing["background"], "diffCount": light_landing["diffCount"], "roomCaptions": light_captions, "weakText": weak_rows, "rolesKicker": light_landing["rolesKicker"], "roleCards": light_roles, "visibleEngineering": engineering_hits}, ensure_ascii=False, indent=2) + "\n")
@@ -302,7 +302,7 @@ try:
         claude_mention = next((row for row in mentions if row["text"] == "@Claude Code"), None)
         low_mentions = [row for row in mentions if row["ratio"] < 4.5 or not row["visible"]]
         weak_rows, visible_weak, low_weak = weak_contrast_summary(result)
-        if result.get("missing") or result["theme"] != "dark" or result["background"] != "rgb(9, 9, 11)" or result["pageLuminance"] >= 0.25 or not hero or low_contrast or not claude_mention or low_mentions or not visible_weak or low_weak or result["scrollWidth"] > result["clientWidth"] or result["innerWidth"] != width:
+        if result.get("missing") or result["theme"] != "dark" or result["background"] != "rgb(20, 20, 21)" or result["pageLuminance"] >= 0.25 or not hero or low_contrast or not claude_mention or low_mentions or not visible_weak or low_weak or result["scrollWidth"] > result["clientWidth"] or result["innerWidth"] != width:
             raise RuntimeError(f"{width}px dark landing failed: " + json.dumps({"result": result, "hero": hero, "lowContrast": low_contrast, "claudeMention": claude_mention, "lowMentions": low_mentions, "lowWeak": low_weak}, ensure_ascii=False)[:1800])
         shot(shot_name)
         landing_results.append({"width": width, "background": result["background"], "heroContrast": round(hero["ratio"], 2), "primaryCount": len(result["buttons"]), "mentionContrast": round(claude_mention["ratio"], 2), "mentionCount": len(mentions), "minWeakContrast": round(min(row["ratio"] for row in visible_weak), 2), "scrollWidth": result["scrollWidth"], "clientWidth": result["clientWidth"]})
@@ -316,7 +316,7 @@ try:
     wait_for_load()
     wait(lambda: js("Boolean(document.querySelector('.app-rail'))"), "desktop shell", 20)
     rail_create_hit = js("""(()=>{
-const el=document.querySelector('.app-rail__rooms h2 a[aria-label="创建房间"]');
+const el=document.querySelector('.app-rail__rooms h2 a[aria-label="新建房间"]');
 if(!el) return {missing:true};
 const rect=el.getBoundingClientRect();
 return {missing:false,width:rect.width,height:rect.height,visible:el.checkVisibility(),innerWidth};
@@ -339,7 +339,7 @@ const links=[...document.querySelectorAll('.app-rail__nav a')].map(link=>{
 return {innerWidth,railWidth:railRect.width,railVisible:railRect.width>0&&getComputedStyle(rail).display!=='none',links};
 })()""")
         labels = {row["label"] for row in tablet["links"]}
-        missing = {"房间", "待审批", "接入助手"} - labels
+        missing = {"首页", "等你处理", "助手"} - labels
         short = [row for row in tablet["links"] if row["height"] < 44]
         invisible = [row for row in tablet["links"] if not row["visible"]]
         if abs(tablet["railWidth"] - 184) > 1 or not tablet["railVisible"] or missing or short or invisible:
@@ -360,7 +360,7 @@ return {innerWidth,railWidth:railRect.width,railVisible:railRect.width>0&&getCom
         ".wb-room-card": dark_surface,
     }, "home")
     shot("07-dark-home.png")
-    emit("dark-home", "dark theme kept visibly dark Glisse surfaces on the shell, rail, main canvas, and room cards", surfaces=home_rows)
+    emit("dark-home", "dark theme kept visibly dark surfaces on the shell, rail, main canvas, and room cards", surfaces=home_rows)
 
     goto_url(web + "/rooms/" + room_id + "?panel=members")
     wait_for_load()
@@ -386,7 +386,7 @@ return {innerWidth,rows,small:rows.filter(row=>row.width<39.5||row.height<39.5)}
     room_expected[".wb-inspector"] = dark_canvas
     room_rows = require_dark(room_expected, "room")
     shot("07-dark-room.png")
-    emit("dark-room", "dark theme kept visibly dark Glisse surfaces in the room canvas, header, chat, rail, and inspector", surfaces=room_rows)
+    emit("dark-room", "dark theme kept visibly dark surfaces in the room canvas, header, chat, rail, and inspector", surfaces=room_rows)
 finally:
     try:
         tablet_viewport(False)

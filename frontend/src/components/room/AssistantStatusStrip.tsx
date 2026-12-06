@@ -22,11 +22,14 @@ type RenderedMessageSnapshot = Pick<DisplayMessage,
   "id" | "room_id" | "sender_id" | "sender_type" | "sender_name" | "content" | "msg_type" | "created_at" | "actor"
 >;
 
+function encryptionBadgeState(doc: Document): string | null {
+  return doc.querySelector(".wb-encryption__badge")?.getAttribute("data-state") ?? null;
+}
+
 function encryptedSummariesLocked(doc: Document): boolean {
-  const badge = doc.querySelector(".wb-encryption__badge");
-  if (!badge) return false;
-  const label = badge.textContent ?? "";
-  return doc.body.classList.contains("parlor-room-locking") || !label.includes("已端到端加密");
+  const state = encryptionBadgeState(doc);
+  if (!state) return false;
+  return doc.body.classList.contains("parlor-room-locking") || state !== "ready";
 }
 
 function levelOneOpen(doc: Document): boolean {
@@ -34,10 +37,7 @@ function levelOneOpen(doc: Document): boolean {
 }
 
 function encryptedRoomUnlocked(doc: Document): boolean {
-  const badge = doc.querySelector(".wb-encryption__badge");
-  if (!badge) return false;
-  const label = badge.textContent ?? "";
-  return label.includes("已端到端加密") && !doc.body.classList.contains("parlor-room-locking");
+  return encryptionBadgeState(doc) === "ready" && !doc.body.classList.contains("parlor-room-locking");
 }
 
 function readWorkstreamAccess(doc: Document): { levelOneOpen: boolean; unlocked: boolean } {

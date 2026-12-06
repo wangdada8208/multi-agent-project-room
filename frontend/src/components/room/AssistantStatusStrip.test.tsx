@@ -173,6 +173,7 @@ describe("AssistantStatusStrip", () => {
     const stream = appendRenderedAssistantMessage({ id: "m-secret", name: "Muse", content: "这是一句不能出现在锁房态的明文。" });
     const badge = document.createElement("div");
     badge.className = "wb-encryption__badge";
+    badge.dataset.state = "locked";
     badge.textContent = "加密未解锁";
     document.body.append(badge);
     const host = document.createElement("div");
@@ -278,7 +279,8 @@ describe("AssistantStatusStrip", () => {
     window.history.replaceState({}, "", "/rooms/room-1");
     const badge = document.createElement("div");
     badge.className = "wb-encryption__badge";
-    badge.textContent = "已端到端加密";
+    badge.dataset.state = "ready";
+    badge.textContent = "只有房间里的人能看到已加密";
     document.body.append(badge);
     const fetcher = vi.fn<typeof fetch>(async () => Response.json(workstreamPayload()));
     vi.stubGlobal("fetch", fetcher);
