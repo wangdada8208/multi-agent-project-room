@@ -3186,6 +3186,286 @@
       "path": "workers/xmtp-member/src/helper/knownAgents.ts",
       "meaning": "both probe error and close paths clear the timeout before settling",
       "found": true
+    },
+    {
+      "id": "m32.helper.lock-for-update-populate",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "the shared helper lifecycle lock is a PostgreSQL FOR UPDATE read that repopulates the row",
+      "found": true
+    },
+    {
+      "id": "m32.helper.create-locks-helper-before-room",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "create_seat locks HelperDevice before it enters the Room lifecycle lock",
+      "found": true
+    },
+    {
+      "id": "m32.helper.create-rechecks-revoked-before-room",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "create_seat rejects a freshly reread revoked helper before room writes",
+      "found": true
+    },
+    {
+      "id": "m32.helper.revoke-locks-helper-first",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service.py",
+      "meaning": "revoke_helper starts by locking the same HelperDevice row",
+      "found": true
+    },
+    {
+      "id": "m32.helper.revoke-scan-ordered-before-retire",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service.py",
+      "meaning": "revoke_helper scans live seats in canonical room order before retiring them",
+      "found": true
+    },
+    {
+      "id": "m32.helper.retire-locks-room-before-writes",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service.py",
+      "meaning": "seat retirement takes the room lifecycle lock before removal and membership-release writes",
+      "found": true
+    },
+    {
+      "id": "m32.helper.permission-release-counts-live-seats",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "RoomPermission is deleted only after the same-transaction remaining-live-seat count reaches zero",
+      "found": true
+    },
+    {
+      "id": "m32.helper.remove-seat-uses-retire-path",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service.py",
+      "meaning": "human seat removal uses the same room-locked retirement path and commits it",
+      "found": true
+    },
+    {
+      "id": "m32.helper.create-commit-boundary",
+      "model": "helper-revoke-create-canonical-lock-order",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "create_seat commits permission and seat writes as one transaction before returning a grant",
+      "found": true
+    },
+    {
+      "id": "m32.hub.max-bytes-1mib",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "the Hub response cap is exactly 1 MiB",
+      "found": true
+    },
+    {
+      "id": "m32.hub.timeout-and-redirect-error",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "hubRequestInit composes a timeout signal and hard-fails redirects",
+      "found": true
+    },
+    {
+      "id": "m32.hub-declared-oversize-cancelled",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "a declared over-cap response cancels its body before streaming",
+      "found": true
+    },
+    {
+      "id": "m32.hub-stream-overflow-cancelled",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "a cumulative stream overflow cancels the reader and raises the bounded-response error",
+      "found": true
+    },
+    {
+      "id": "m32.hub-reader-lock-released",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "the streaming reader lock is released in a finally block",
+      "found": true
+    },
+    {
+      "id": "m32.hub-close-response-body-cancel",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "status-only responses are closed by cancelling their unused body stream",
+      "found": true
+    },
+    {
+      "id": "m32.hub-groupplan-uses-bounded-init-and-reader",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "group-plan Hub JSON calls use the redirect/timeout init boundary and bounded reader",
+      "found": true
+    },
+    {
+      "id": "m32.hub-client-uses-bounded-init-and-reader",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/helper/hubClient.ts",
+      "meaning": "shared helper Hub JSON calls use the redirect/timeout init boundary and bounded reader",
+      "found": true
+    },
+    {
+      "id": "m32.hub-cloudseat-uses-bounded-init-and-reader",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "cloud-seat polling uses the redirect/timeout init boundary and bounded reader",
+      "found": true
+    },
+    {
+      "id": "m32.hub-status-reporter-closes-body",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "status-only work-state responses initiate closeResponseBody cancellation",
+      "found": true
+    },
+    {
+      "id": "m32.hub-peer-timer-created",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "the Hub seat-peer refresh interval is created and unrefed",
+      "found": true
+    },
+    {
+      "id": "m32.hub-peer-timer-returned",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "connectRoomRuntime returns peerTimer together with historyTimer so shutdown owns it",
+      "found": true
+    },
+    {
+      "id": "m32.shutdown-clears-three-timers",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "member shutdown synchronously clears expiry, history, and peer intervals",
+      "found": true
+    },
+    {
+      "id": "m32.shutdown-receives-peer-timer",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "startMember passes the returned peerTimer into createMemberShutdown",
+      "found": true
+    },
+    {
+      "id": "m32.diagnostics-helper-token-redaction",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostics redact mhp/mpc/mjt helper token shapes",
+      "found": true
+    },
+    {
+      "id": "m32.diagnostics-bare-hex-redaction",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostics redact bare 64-character hex tokens",
+      "found": true
+    },
+    {
+      "id": "m32.diagnostics-secret-assignment-redaction",
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostics redact sensitive assignment and query values such as secret= or access_token=",
+      "found": true
+    },
+    {
+      "id": "m32.query-auth-subscribe-clear",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/appQueryClient.tsx",
+      "meaning": "the auth-store subscription synchronously clears the shared query client when the user id changes",
+      "found": true
+    },
+    {
+      "id": "m32.query-owner-updated-before-clear",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/appQueryClient.tsx",
+      "meaning": "cache ownership advances with the same synchronous notification that clears old entries",
+      "found": true
+    },
+    {
+      "id": "m32.query-401-invokes-logout",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/api/io.ts",
+      "meaning": "an authenticated 401 response invokes the same logout invalidation path",
+      "found": true
+    },
+    {
+      "id": "m32.query-logout-listeners-synchronous",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "logout invalidation invokes registered listeners synchronously in the same call stack",
+      "found": true
+    },
+    {
+      "id": "m32.query-invalidation-clears-auth-user",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/stores/authStore.ts",
+      "meaning": "the auth store clears the authenticated user inside the synchronous logout-invalidation listener",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-hex-rejected",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "the client snippet boundary rejects token-shaped 64-character hex",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-local-path-rejected",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "the client snippet boundary rejects Linux, macOS, root, and Windows user-path shapes",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-bearer-placeholder-only",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "the client snippet boundary rejects every Bearer token except the exact placeholder",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-expected-key-required",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "a snippet whose key does not exactly match the requested integration is rejected",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-whitelisted-enums",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "snippet format and trigger mode are parsed through closed whitelists",
+      "found": true
+    },
+    {
+      "id": "m32.snippet-redaction-gates-parse",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/lib/localHelper.ts",
+      "meaning": "the redaction predicate is the final fail-closed gate before a parsed snippet is returned",
+      "found": true
+    },
+    {
+      "id": "m32.component-unmount-invalidates-requests",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/components/agents/LocalAgentSection.tsx",
+      "meaning": "component unmount both clears mountedRef and invalidates outstanding request versions",
+      "found": true
+    },
+    {
+      "id": "m32.component-version-captured-per-request",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/components/agents/LocalAgentSection.tsx",
+      "meaning": "each snippet request captures a fresh monotonic version and compares it before writing",
+      "found": true
+    },
+    {
+      "id": "m32.component-mounted-and-version-guard",
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary",
+      "path": "frontend/src/components/agents/LocalAgentSection.tsx",
+      "meaning": "late snippet responses are dropped unless the component is still mounted at the same request version",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -6820,6 +7100,295 @@
         "probe spawns the binary directly with shell:false in a detached process group",
         "probe exits before timeout and the close event is pending",
         "mutation: close settles without clearTimeout and leaves the timer active"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order/create-reverses-room-helper-order",
+      "invariant": "mutation reversing create_seat to Room then HelperDevice creates a lock wait cycle",
+      "status": "counterexample",
+      "states_explored": 61,
+      "transitions_explored": 89,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter PostgreSQL HelperDevice/Room row-lock interleaving  →  mode=lock, create_seat(pos=0, held=(), wait=-, done=False, orderErr=False); revoke_helper(pos=0, held=(), wait=-, done=False, orderErr=False); remove_seat(pos=0, held=(), wait=-, done=False, orderErr=False)\n2. create_seat acquires room:a  →  mode=lock, create_seat(pos=1, held=('room:a',), wait=-, done=False, orderErr=False); revoke_helper(pos=0, held=(), wait=-, done=False, orderErr=False); remove_seat(pos=0, held=(), wait=-, done=False, orderErr=False)\n3. revoke_helper acquires helper  →  mode=lock, create_seat(pos=1, held=('room:a',), wait=-, done=False, orderErr=False); revoke_helper(pos=1, held=('helper',), wait=-, done=False, orderErr=False); remove_seat(pos=0, held=(), wait=-, done=False, orderErr=False)\n4. create_seat waits for helper held by revoke_helper  →  mode=lock, create_seat(pos=1, held=('room:a',), wait=helper, done=False, orderErr=False); revoke_helper(pos=1, held=('helper',), wait=-, done=False, orderErr=False); remove_seat(pos=0, held=(), wait=-, done=False, orderErr=False)\n5. revoke_helper waits for room:a held by create_seat  →  mode=lock, create_seat(pos=1, held=('room:a',), wait=helper, done=False, orderErr=False); revoke_helper(pos=1, held=('helper',), wait=room:a, done=False, orderErr=False); remove_seat(pos=0, held=(), wait=-, done=False, orderErr=False)\nviolation-state: mode=lock, create_seat(pos=1, held=('room:a',), wait=helper, done=False, orderErr=False); revoke_helper(pos=1, held=('helper',), wait=room:a, done=False, orderErr=False); remove_seat(pos=0, held=(), wait=-, done=False, orderErr=False)",
+      "counterexample_actions": [
+        "enter PostgreSQL HelperDevice/Room row-lock interleaving",
+        "create_seat acquires room:a",
+        "revoke_helper acquires helper",
+        "create_seat waits for helper held by revoke_helper",
+        "revoke_helper waits for room:a held by create_seat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order/create-skips-helper-lock",
+      "invariant": "mutation skipping the HelperDevice row lock lets an unscanned seat survive revocation",
+      "status": "counterexample",
+      "states_explored": 75,
+      "transitions_explored": 114,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter READ COMMITTED create/revoke/remove visibility race  →  mode=race, create=idle/locked=False/fresh=False, revoke=idle/scan=(False,False), revoked=False, new=(uncommitted=False,live=False,perm=False), old=(live=True,perm=True), removeDone=False\n2. mutation: create_seat starts seat and permission writes without the HelperDevice row lock  →  mode=race, create=uncommitted/locked=False/fresh=False, revoke=idle/scan=(False,False), revoked=False, new=(uncommitted=True,live=False,perm=False), old=(live=True,perm=True), removeDone=False\n3. revoke_helper holds the HelperDevice row and takes one READ COMMITTED scan of committed live seats  →  mode=race, create=uncommitted/locked=False/fresh=False, revoke=scanned/scan=(False,True), revoked=False, new=(uncommitted=True,live=False,perm=False), old=(live=True,perm=True), removeDone=False\n4. the unlocked create_seat transaction commits its previously invisible seat and permission writes  →  mode=race, create=committed/locked=False/fresh=True, revoke=scanned/scan=(False,True), revoked=False, new=(uncommitted=False,live=True,perm=True), old=(live=True,perm=True), removeDone=False\n5. revoke_helper retires every scanned seat in ascending room order and commits revocation plus cleanup atomically  →  mode=race, create=committed/locked=False/fresh=True, revoke=committed/scan=(False,True), revoked=True, new=(uncommitted=False,live=True,perm=True), old=(live=False,perm=False), removeDone=False\nviolation-state: mode=race, create=committed/locked=False/fresh=True, revoke=committed/scan=(False,True), revoked=True, new=(uncommitted=False,live=True,perm=True), old=(live=False,perm=False), removeDone=False",
+      "counterexample_actions": [
+        "enter READ COMMITTED create/revoke/remove visibility race",
+        "mutation: create_seat starts seat and permission writes without the HelperDevice row lock",
+        "revoke_helper holds the HelperDevice row and takes one READ COMMITTED scan of committed live seats",
+        "the unlocked create_seat transaction commits its previously invisible seat and permission writes",
+        "revoke_helper retires every scanned seat in ascending room order and commits revocation plus cleanup atomically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order/create-skips-revoked-recheck",
+      "invariant": "mutation skipping the locked revoked_at recheck lets stale pre-revocation authentication commit",
+      "status": "counterexample",
+      "states_explored": 52,
+      "transitions_explored": 74,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter READ COMMITTED create/revoke/remove visibility race  →  mode=race, create=idle/locked=False/fresh=False, revoke=idle/scan=(False,False), revoked=False, new=(uncommitted=False,live=False,perm=False), old=(live=True,perm=True), removeDone=False\n2. revoke_helper holds the HelperDevice row and takes one READ COMMITTED scan of committed live seats  →  mode=race, create=idle/locked=False/fresh=False, revoke=scanned/scan=(False,True), revoked=False, new=(uncommitted=False,live=False,perm=False), old=(live=True,perm=True), removeDone=False\n3. revoke_helper retires every scanned seat in ascending room order and commits revocation plus cleanup atomically  →  mode=race, create=idle/locked=False/fresh=False, revoke=committed/scan=(False,True), revoked=True, new=(uncommitted=False,live=False,perm=False), old=(live=False,perm=False), removeDone=False\n4. mutation: create_seat uses its stale pre-revocation authentication state without the locked revoked_at recheck  →  mode=race, create=committed/locked=True/fresh=False, revoke=committed/scan=(False,True), revoked=True, new=(uncommitted=False,live=True,perm=True), old=(live=False,perm=False), removeDone=False\nviolation-state: mode=race, create=committed/locked=True/fresh=False, revoke=committed/scan=(False,True), revoked=True, new=(uncommitted=False,live=True,perm=True), old=(live=False,perm=False), removeDone=False",
+      "counterexample_actions": [
+        "enter READ COMMITTED create/revoke/remove visibility race",
+        "revoke_helper holds the HelperDevice row and takes one READ COMMITTED scan of committed live seats",
+        "revoke_helper retires every scanned seat in ascending room order and commits revocation plus cleanup atomically",
+        "mutation: create_seat uses its stale pre-revocation authentication state without the locked revoked_at recheck"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order/revoke-scan-outside-helper-lock",
+      "invariant": "mutation scanning outside helper-lock serialization misses a serialized create and leaves a live seat",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 79,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter READ COMMITTED create/revoke/remove visibility race  →  mode=race, create=idle/locked=False/fresh=False, revoke=idle/scan=(False,False), revoked=False, new=(uncommitted=False,live=False,perm=False), old=(live=True,perm=True), removeDone=False\n2. revoke_helper holds the HelperDevice row and takes one READ COMMITTED scan of committed live seats  →  mode=race, create=idle/locked=False/fresh=False, revoke=scanned/scan=(False,True), revoked=False, new=(uncommitted=False,live=False,perm=False), old=(live=True,perm=True), removeDone=False\n3. create_seat passes the locked fresh revoked_at recheck and commits seat plus permission  →  mode=race, create=committed/locked=True/fresh=True, revoke=scanned/scan=(False,True), revoked=False, new=(uncommitted=False,live=True,perm=True), old=(live=True,perm=True), removeDone=False\n4. revoke_helper retires every scanned seat in ascending room order and commits revocation plus cleanup atomically  →  mode=race, create=committed/locked=True/fresh=True, revoke=committed/scan=(False,True), revoked=True, new=(uncommitted=False,live=True,perm=True), old=(live=False,perm=False), removeDone=False\nviolation-state: mode=race, create=committed/locked=True/fresh=True, revoke=committed/scan=(False,True), revoked=True, new=(uncommitted=False,live=True,perm=True), old=(live=False,perm=False), removeDone=False",
+      "counterexample_actions": [
+        "enter READ COMMITTED create/revoke/remove visibility race",
+        "revoke_helper holds the HelperDevice row and takes one READ COMMITTED scan of committed live seats",
+        "create_seat passes the locked fresh revoked_at recheck and commits seat plus permission",
+        "revoke_helper retires every scanned seat in ascending room order and commits revocation plus cleanup atomically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-revoke-create-canonical-lock-order/retire-leaves-permissions",
+      "invariant": "mutation retiring scanned seats without permission cleanup leaves orphaned RoomPermission rows",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 44,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter READ COMMITTED create/revoke/remove visibility race  →  mode=race, create=idle/locked=False/fresh=False, revoke=idle/scan=(False,False), revoked=False, new=(uncommitted=False,live=False,perm=False), old=(live=True,perm=True), removeDone=False\n2. revoke_helper holds the HelperDevice row and takes one READ COMMITTED scan of committed live seats  →  mode=race, create=idle/locked=False/fresh=False, revoke=scanned/scan=(False,True), revoked=False, new=(uncommitted=False,live=False,perm=False), old=(live=True,perm=True), removeDone=False\n3. mutation: revoke_helper removes scanned seats but leaves their RoomPermission rows behind  →  mode=race, create=idle/locked=False/fresh=False, revoke=committed/scan=(False,True), revoked=True, new=(uncommitted=False,live=False,perm=False), old=(live=False,perm=True), removeDone=False\nviolation-state: mode=race, create=idle/locked=False/fresh=False, revoke=committed/scan=(False,True), revoked=True, new=(uncommitted=False,live=False,perm=False), old=(live=False,perm=True), removeDone=False",
+      "counterexample_actions": [
+        "enter READ COMMITTED create/revoke/remove visibility race",
+        "revoke_helper holds the HelperDevice row and takes one READ COMMITTED scan of committed live seats",
+        "mutation: revoke_helper removes scanned seats but leaves their RoomPermission rows behind"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene/redirect-passed-through",
+      "invariant": "mutation allowing redirects forwards helper credentials to a third-party endpoint",
+      "status": "counterexample",
+      "states_explored": 53,
+      "transitions_explored": 52,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter Hub response shape redirect  →  mode=http, shape=redirect, phase=idle, timeout=False, redirectError=True, followed=False, leaked=False, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n2. mutation: hubRequestInit allows redirects to pass through  →  mode=http, shape=redirect, phase=requesting, timeout=True, redirectError=False, followed=False, leaked=False, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n3. mutation: the redirect is followed and helper credentials reach the third-party endpoint  →  mode=http, shape=redirect, phase=terminal, timeout=True, redirectError=False, followed=True, leaked=True, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=accepted\nviolation-state: mode=http, shape=redirect, phase=terminal, timeout=True, redirectError=False, followed=True, leaked=True, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=accepted",
+      "counterexample_actions": [
+        "enter Hub response shape redirect",
+        "mutation: hubRequestInit allows redirects to pass through",
+        "mutation: the redirect is followed and helper credentials reach the third-party endpoint"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene/timeout-signal-missing",
+      "invariant": "mutation omitting AbortSignal.timeout leaves an in-flight Hub request without a deadline",
+      "status": "counterexample",
+      "states_explored": 29,
+      "transitions_explored": 28,
+      "max_depth": 2,
+      "shortest_counterexample": "1. enter Hub response shape small-declared  →  mode=http, shape=small-declared, phase=idle, timeout=False, redirectError=True, followed=False, leaked=False, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n2. mutation: hubRequestInit omits the timeout signal  →  mode=http, shape=small-declared, phase=requesting, timeout=False, redirectError=True, followed=False, leaked=False, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\nviolation-state: mode=http, shape=small-declared, phase=requesting, timeout=False, redirectError=True, followed=False, leaked=False, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none",
+      "counterexample_actions": [
+        "enter Hub response shape small-declared",
+        "mutation: hubRequestInit omits the timeout signal"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene/oversize-response-buffered",
+      "invariant": "mutation buffering over-1MiB responses violates the cumulative memory bound",
+      "status": "counterexample",
+      "states_explored": 71,
+      "transitions_explored": 70,
+      "max_depth": 7,
+      "shortest_counterexample": "1. enter Hub response shape declared-oversize  →  mode=http, shape=declared-oversize, phase=idle, timeout=False, redirectError=True, followed=False, leaked=False, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n2. hubRequestInit combines caller/lifetime signals with AbortSignal.timeout and forces redirect:error  →  mode=http, shape=declared-oversize, phase=requesting, timeout=True, redirectError=True, followed=False, leaked=False, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n3. the Hub response headers arrive  →  mode=http, shape=declared-oversize, phase=headers, timeout=True, redirectError=True, followed=False, leaked=False, declared=1048577, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n4. streaming begins with an empty cumulative retained buffer  →  mode=http, shape=declared-oversize, phase=reading, timeout=True, redirectError=True, followed=False, leaked=False, declared=1048577, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n5. a response chunk is retained inside the cumulative 1 MiB bound  →  mode=http, shape=declared-oversize, phase=reading, timeout=True, redirectError=True, followed=False, leaked=False, declared=1048577, streamed=600000, retained=600000, overflow=False, cancelled=False, outcome=none\n6. mutation: an over-cap response chunk is appended to the in-memory buffer  →  mode=http, shape=declared-oversize, phase=reading, timeout=True, redirectError=True, followed=False, leaked=False, declared=1048577, streamed=1200000, retained=1200000, overflow=True, cancelled=False, outcome=none\nviolation-state: mode=http, shape=declared-oversize, phase=reading, timeout=True, redirectError=True, followed=False, leaked=False, declared=1048577, streamed=1200000, retained=1200000, overflow=True, cancelled=False, outcome=none",
+      "counterexample_actions": [
+        "enter Hub response shape declared-oversize",
+        "hubRequestInit combines caller/lifetime signals with AbortSignal.timeout and forces redirect:error",
+        "the Hub response headers arrive",
+        "streaming begins with an empty cumulative retained buffer",
+        "a response chunk is retained inside the cumulative 1 MiB bound",
+        "mutation: an over-cap response chunk is appended to the in-memory buffer"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene/status-body-left-open",
+      "invariant": "mutation leaving status-only response bodies open retains keep-alive resources",
+      "status": "counterexample",
+      "states_explored": 59,
+      "transitions_explored": 58,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter Hub response shape status-only  →  mode=http, shape=status-only, phase=idle, timeout=False, redirectError=True, followed=False, leaked=False, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n2. hubRequestInit combines caller/lifetime signals with AbortSignal.timeout and forces redirect:error  →  mode=http, shape=status-only, phase=requesting, timeout=True, redirectError=True, followed=False, leaked=False, declared=-1, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n3. the Hub response headers arrive  →  mode=http, shape=status-only, phase=headers, timeout=True, redirectError=True, followed=False, leaked=False, declared=0, streamed=0, retained=0, overflow=False, cancelled=False, outcome=none\n4. mutation: the status-only response body is left open  →  mode=http, shape=status-only, phase=terminal, timeout=True, redirectError=True, followed=False, leaked=False, declared=0, streamed=0, retained=0, overflow=False, cancelled=False, outcome=closed\nviolation-state: mode=http, shape=status-only, phase=terminal, timeout=True, redirectError=True, followed=False, leaked=False, declared=0, streamed=0, retained=0, overflow=False, cancelled=False, outcome=closed",
+      "counterexample_actions": [
+        "enter Hub response shape status-only",
+        "hubRequestInit combines caller/lifetime signals with AbortSignal.timeout and forces redirect:error",
+        "the Hub response headers arrive",
+        "mutation: the status-only response body is left open"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene/shutdown-skips-peer-timer",
+      "invariant": "mutation omitting clearInterval(deps.peerTimer) leaves peer refresh active after shutdown",
+      "status": "counterexample",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter member shutdown with peerTimer present=True  →  mode=shutdown, phase=idle, expiry=True, history=True, peerPresent=True, peer=True, calls=0\n2. mutation: createMemberShutdown omits clearInterval(deps.peerTimer)  →  mode=shutdown, phase=stopped, expiry=False, history=False, peerPresent=True, peer=True, calls=1\nviolation-state: mode=shutdown, phase=stopped, expiry=False, history=False, peerPresent=True, peer=True, calls=1",
+      "counterexample_actions": [
+        "enter member shutdown with peerTimer present=True",
+        "mutation: createMemberShutdown omits clearInterval(deps.peerTimer)"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene/diagnostic-helper-token-missing",
+      "invariant": "mutation omitting helper-token redaction emits an mhp/mpc/mjt token shape",
+      "status": "counterexample",
+      "states_explored": 43,
+      "transitions_explored": 42,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter diagnostic input shape mhp-helper-token  →  mode=diagnostics, shape=mhp-helper-token, written=False, helperLeak=False, hexLeak=False, secretLeak=False\n2. mutation: diagnostics omit helper-token redaction  →  mode=diagnostics, shape=mhp-helper-token, written=True, helperLeak=True, hexLeak=False, secretLeak=False\nviolation-state: mode=diagnostics, shape=mhp-helper-token, written=True, helperLeak=True, hexLeak=False, secretLeak=False",
+      "counterexample_actions": [
+        "enter diagnostic input shape mhp-helper-token",
+        "mutation: diagnostics omit helper-token redaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene/diagnostic-hex-redaction-missing",
+      "invariant": "mutation omitting bare-hex redaction emits a 64-character secret token",
+      "status": "counterexample",
+      "states_explored": 43,
+      "transitions_explored": 42,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter diagnostic input shape bare-64-hex  →  mode=diagnostics, shape=bare-64-hex, written=False, helperLeak=False, hexLeak=False, secretLeak=False\n2. mutation: diagnostics omit bare 64-character hex redaction  →  mode=diagnostics, shape=bare-64-hex, written=True, helperLeak=False, hexLeak=True, secretLeak=False\nviolation-state: mode=diagnostics, shape=bare-64-hex, written=True, helperLeak=False, hexLeak=True, secretLeak=False",
+      "counterexample_actions": [
+        "enter diagnostic input shape bare-64-hex",
+        "mutation: diagnostics omit bare 64-character hex redaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "helper-hub-http-bounds-and-shutdown-hygiene/diagnostic-secret-assignment-missing",
+      "invariant": "mutation omitting assignment redaction emits a secret= value",
+      "status": "counterexample",
+      "states_explored": 43,
+      "transitions_explored": 42,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter diagnostic input shape secret-assignment  →  mode=diagnostics, shape=secret-assignment, written=False, helperLeak=False, hexLeak=False, secretLeak=False\n2. mutation: diagnostics omit secret assignment redaction  →  mode=diagnostics, shape=secret-assignment, written=True, helperLeak=False, hexLeak=False, secretLeak=True\nviolation-state: mode=diagnostics, shape=secret-assignment, written=True, helperLeak=False, hexLeak=False, secretLeak=True",
+      "counterexample_actions": [
+        "enter diagnostic input shape secret-assignment",
+        "mutation: diagnostics omit secret assignment redaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary/account-switch-skips-cache-clear",
+      "invariant": "mutation skipping appQueryClient.clear lets account B read account A cache data",
+      "status": "counterexample",
+      "states_explored": 49,
+      "transitions_explored": 50,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter query-cache auth transition switch-b  →  mode=query, event=switch-b, seeded=False, eventDone=False, auth=A, cacheOwner=A, cacheA=False, cacheB=False, read=none, inflight=(present=False,done=False,destroyed=False)\n2. account A populates the shared React Query cache  →  mode=query, event=switch-b, seeded=True, eventDone=False, auth=A, cacheOwner=A, cacheA=True, cacheB=False, read=none, inflight=(present=True,done=False,destroyed=False)\n3. mutation: the account transition does not clear appQueryClient  →  mode=query, event=switch-b, seeded=True, eventDone=True, auth=B, cacheOwner=B, cacheA=True, cacheB=False, read=none, inflight=(present=True,done=False,destroyed=False)\n4. the in-flight account A query resolves after the auth transition; destroyed queries cannot re-enter the cache  →  mode=query, event=switch-b, seeded=True, eventDone=True, auth=B, cacheOwner=B, cacheA=True, cacheB=False, read=none, inflight=(present=True,done=True,destroyed=False)\n5. a post-transition cache read observes the shared query cache  →  mode=query, event=switch-b, seeded=True, eventDone=True, auth=B, cacheOwner=B, cacheA=True, cacheB=False, read=A, inflight=(present=True,done=True,destroyed=False)\nviolation-state: mode=query, event=switch-b, seeded=True, eventDone=True, auth=B, cacheOwner=B, cacheA=True, cacheB=False, read=A, inflight=(present=True,done=True,destroyed=False)",
+      "counterexample_actions": [
+        "enter query-cache auth transition switch-b",
+        "account A populates the shared React Query cache",
+        "mutation: the account transition does not clear appQueryClient",
+        "the in-flight account A query resolves after the auth transition; destroyed queries cannot re-enter the cache",
+        "a post-transition cache read observes the shared query cache"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary/hex-redaction-missing",
+      "invariant": "mutation omitting the 64-character hex check renders or persists a secret-shaped snippet",
+      "status": "counterexample",
+      "states_explored": 29,
+      "transitions_explored": 28,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter snippet input shape hex64  →  mode=snippet, shape=hex64, parsed=False, visible=False, hex=False, path=False, bearer=False, invalid=False\n2. mutation: the 64-character hex check is missing  →  mode=snippet, shape=hex64, parsed=True, visible=True, hex=True, path=False, bearer=False, invalid=False\nviolation-state: mode=snippet, shape=hex64, parsed=True, visible=True, hex=True, path=False, bearer=False, invalid=False",
+      "counterexample_actions": [
+        "enter snippet input shape hex64",
+        "mutation: the 64-character hex check is missing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary/path-redaction-missing",
+      "invariant": "mutation omitting the local path check renders or persists a user home path",
+      "status": "counterexample",
+      "states_explored": 29,
+      "transitions_explored": 28,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter snippet input shape home-path  →  mode=snippet, shape=home-path, parsed=False, visible=False, hex=False, path=False, bearer=False, invalid=False\n2. mutation: the local home-path check is missing  →  mode=snippet, shape=home-path, parsed=True, visible=True, hex=False, path=True, bearer=False, invalid=False\nviolation-state: mode=snippet, shape=home-path, parsed=True, visible=True, hex=False, path=True, bearer=False, invalid=False",
+      "counterexample_actions": [
+        "enter snippet input shape home-path",
+        "mutation: the local home-path check is missing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary/bearer-redaction-missing",
+      "invariant": "mutation omitting the Bearer check renders or persists a non-placeholder bearer token",
+      "status": "counterexample",
+      "states_explored": 29,
+      "transitions_explored": 28,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter snippet input shape real-bearer  →  mode=snippet, shape=real-bearer, parsed=False, visible=False, hex=False, path=False, bearer=False, invalid=False\n2. mutation: the non-placeholder Bearer check is missing  →  mode=snippet, shape=real-bearer, parsed=True, visible=True, hex=False, path=False, bearer=True, invalid=False\nviolation-state: mode=snippet, shape=real-bearer, parsed=True, visible=True, hex=False, path=False, bearer=True, invalid=False",
+      "counterexample_actions": [
+        "enter snippet input shape real-bearer",
+        "mutation: the non-placeholder Bearer check is missing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary/wrong-key-or-enum-accepted",
+      "invariant": "mutation accepting wrong keys or unknown enums crosses the typed snippet boundary",
+      "status": "counterexample",
+      "states_explored": 29,
+      "transitions_explored": 28,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter snippet input shape wrong-key  →  mode=snippet, shape=wrong-key, parsed=False, visible=False, hex=False, path=False, bearer=False, invalid=False\n2. mutation: wrong integration keys and non-whitelisted enum values are accepted  →  mode=snippet, shape=wrong-key, parsed=True, visible=True, hex=False, path=False, bearer=False, invalid=True\nviolation-state: mode=snippet, shape=wrong-key, parsed=True, visible=True, hex=False, path=False, bearer=False, invalid=True",
+      "counterexample_actions": [
+        "enter snippet input shape wrong-key",
+        "mutation: wrong integration keys and non-whitelisted enum values are accepted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-query-isolation-and-snippet-redaction-boundary/stale-version-guard-missing",
+      "invariant": "mutation removing requestVersionRef lets an older response overwrite the latest state",
+      "status": "counterexample",
+      "states_explored": 45,
+      "transitions_explored": 44,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter two-click snippet component race  →  mode=component, mounted=True, version=0, r1=idle@v-1, r2=idle@v-1, panel=idle, staleWrite=False, unmountedWrite=False\n2. the first snippet click increments requestVersionRef and starts request 1  →  mode=component, mounted=True, version=1, r1=inflight@v1, r2=idle@v-1, panel=loading, staleWrite=False, unmountedWrite=False\n3. a concurrent second click increments requestVersionRef and starts request 2  →  mode=component, mounted=True, version=2, r1=inflight@v1, r2=inflight@v2, panel=loading, staleWrite=False, unmountedWrite=False\n4. mutation: request 1 returns with the requestVersionRef stale guard removed  →  mode=component, mounted=True, version=2, r1=done@v1, r2=inflight@v2, panel=ready-first, staleWrite=True, unmountedWrite=False\nviolation-state: mode=component, mounted=True, version=2, r1=done@v1, r2=inflight@v2, panel=ready-first, staleWrite=True, unmountedWrite=False",
+      "counterexample_actions": [
+        "enter two-click snippet component race",
+        "the first snippet click increments requestVersionRef and starts request 1",
+        "a concurrent second click increments requestVersionRef and starts request 2",
+        "mutation: request 1 returns with the requestVersionRef stale guard removed"
       ],
       "expected": "counterexample"
     }
