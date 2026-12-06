@@ -2997,6 +2997,195 @@
       "path": "backend/app/auth/routes.py",
       "meaning": "email login failure raises before reservation release, while the successful path releases afterward",
       "found": true
+    },
+    {
+      "id": "m31.lock.shared-room-for-update",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "the shared seat lifecycle primitive takes the room row with SELECT FOR UPDATE on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m31.lock.create-seat-before-writes",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "create_seat enters the room lifecycle lock before owner, room, permission, ticket, membership, and seat writes",
+      "found": true
+    },
+    {
+      "id": "m31.lock.retire-seat-room-lock",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service.py",
+      "meaning": "_retire_seat enters the same room lock before revocation intent and removal writes",
+      "found": true
+    },
+    {
+      "id": "m31.lock.revoke-helper-canonical-scan",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service.py",
+      "meaning": "revoke_helper scans live seats in ascending room_id, created_at, id order before retirement",
+      "found": true
+    },
+    {
+      "id": "m31.retire.releases-membership-after-removal",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service.py",
+      "meaning": "_retire_seat flushes seat removal and then runs same-transaction membership release",
+      "found": true
+    },
+    {
+      "id": "m31.permission.release-counts-remaining-live-seats",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "_release_membership deletes RoomPermission only when no remaining live seat for that agent exists in the room",
+      "found": true
+    },
+    {
+      "id": "m31.invite.capacity-room-cte-lock",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite capacity consumption includes the PostgreSQL room FOR UPDATE CTE in the same update",
+      "found": true
+    },
+    {
+      "id": "m31.invite.capacity-conditional-update",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite capacity is consumed only by the conditional unrevoked unexpired update",
+      "found": true
+    },
+    {
+      "id": "m31.approve.pending-only-claim",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "approval claims a redemption only while it is pending and unexpired",
+      "found": true
+    },
+    {
+      "id": "m31.approve.race-rollback-populate",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "a lost approval claim rolls back capacity and rereads the redemption with populate_existing",
+      "found": true
+    },
+    {
+      "id": "m31.expire.pending-only-rowcount",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "pending invitation expiry is one conditional update judged by rowcount",
+      "found": true
+    },
+    {
+      "id": "m31.agent.expire-loss-populate",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "agent registration rereads the newest redemption row when the atomic expiry update loses",
+      "found": true
+    },
+    {
+      "id": "m31.heartbeat.revoked-flag",
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "heartbeat revoked is derived directly from helper.revoked_at",
+      "found": true
+    },
+    {
+      "id": "m31.heartbeat.revoked-empty-paused",
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "a revoked helper receives an empty pause projection",
+      "found": true
+    },
+    {
+      "id": "m31.heartbeat.revoked-empty-rooms",
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "a revoked helper receives no room settings rows",
+      "found": true
+    },
+    {
+      "id": "m31.snippet.placeholder-constants",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/configWrite/snippets.ts",
+      "meaning": "the snippet module uses exactly the URL and token placeholder constants",
+      "found": true
+    },
+    {
+      "id": "m31.snippet.placeholder-connection",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/configWrite/snippets.ts",
+      "meaning": "renderPersonalAgentSnippet starts from a placeholder-only connection object",
+      "found": true
+    },
+    {
+      "id": "m31.snippet.argv-control-rejected",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/configWrite/snippets.ts",
+      "meaning": "CLI snippets reject empty argv entries and ASCII control characters",
+      "found": true
+    },
+    {
+      "id": "m31.snippet.redaction-assertions",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/configWrite/snippets.ts",
+      "meaning": "serialized snippets are asserted free of token-shaped hex and home-directory paths",
+      "found": true
+    },
+    {
+      "id": "m31.server.snippet-owner-read",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "GET /api/agent-integrations/:key/snippet is classified owner-read",
+      "found": true
+    },
+    {
+      "id": "m31.server.snippet-private-response",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the snippet route calls privateResponse before sending the rendered snippet",
+      "found": true
+    },
+    {
+      "id": "m31.probe.shell-false-detached",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "probe spawn is direct shell:false and detached into a process group off Windows",
+      "found": true
+    },
+    {
+      "id": "m31.probe.killtree-negative-pid",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "killTree sends negative-PID group SIGKILL and then direct child SIGKILL",
+      "found": true
+    },
+    {
+      "id": "m31.probe.timeout-killtree",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "the probe timeout fires killTree before resolving failure",
+      "found": true
+    },
+    {
+      "id": "m31.probe.output-cap-killtree",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "probe stdout is capped at 64 KiB and reaching the cap kills the process tree",
+      "found": true
+    },
+    {
+      "id": "m31.probe.output-truncated-before-capture-cap",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "captured probe stdout is truncated before the 64 KiB cap and reaching that cap invokes killTree",
+      "found": true
+    },
+    {
+      "id": "m31.probe.close-error-clear-timeout",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "both probe error and close paths clear the timeout before settling",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -6277,6 +6466,360 @@
         "Redis Lua atomically trims the window and reserves one unique member below the threshold",
         "Redis Lua atomically trims the window and reserves one unique member below the threshold",
         "mutation: successful login release clears other live reservations as well"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption/reversed-cross-room-lock-order",
+      "invariant": "mutation reversing one cross-room revoke lock order creates a two-operation deadlock cycle",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 84,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter PostgreSQL lock-interleaving scenario 1  →  mode=lock, ordered-revoke-helper-x(pos=0, held=(), wait=-, done=False, orderErr=False); ordered-revoke-helper-y(pos=0, held=(), wait=-, done=False, orderErr=False)\n2. ordered-revoke-helper-x acquires room:a before its next write  →  mode=lock, ordered-revoke-helper-x(pos=1, held=('room:a',), wait=-, done=False, orderErr=False); ordered-revoke-helper-y(pos=0, held=(), wait=-, done=False, orderErr=False)\n3. ordered-revoke-helper-y acquires room:b before its next write  →  mode=lock, ordered-revoke-helper-x(pos=1, held=('room:a',), wait=-, done=False, orderErr=False); ordered-revoke-helper-y(pos=1, held=('room:b',), wait=-, done=False, orderErr=False)\n4. ordered-revoke-helper-x waits for room:b already held by ordered-revoke-helper-y  →  mode=lock, ordered-revoke-helper-x(pos=1, held=('room:a',), wait=room:b, done=False, orderErr=False); ordered-revoke-helper-y(pos=1, held=('room:b',), wait=-, done=False, orderErr=False)\n5. ordered-revoke-helper-y waits for room:a already held by ordered-revoke-helper-x  →  mode=lock, ordered-revoke-helper-x(pos=1, held=('room:a',), wait=room:b, done=False, orderErr=False); ordered-revoke-helper-y(pos=1, held=('room:b',), wait=room:a, done=False, orderErr=False)\nviolation-state: mode=lock, ordered-revoke-helper-x(pos=1, held=('room:a',), wait=room:b, done=False, orderErr=False); ordered-revoke-helper-y(pos=1, held=('room:b',), wait=room:a, done=False, orderErr=False)",
+      "counterexample_actions": [
+        "enter PostgreSQL lock-interleaving scenario 1",
+        "ordered-revoke-helper-x acquires room:a before its next write",
+        "ordered-revoke-helper-y acquires room:b before its next write",
+        "ordered-revoke-helper-x waits for room:b already held by ordered-revoke-helper-y",
+        "ordered-revoke-helper-y waits for room:a already held by ordered-revoke-helper-x"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption/invite-before-room-lock",
+      "invariant": "mutation locking RoomInvite before Room violates the strict lock hierarchy",
+      "status": "counterexample",
+      "states_explored": 38,
+      "transitions_explored": 43,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter PostgreSQL lock-interleaving scenario 2  →  mode=lock, ordered-revoke-helper-x(pos=0, held=(), wait=-, done=False, orderErr=False); approve-redemption-b(pos=0, held=(), wait=-, done=False, orderErr=False)\n2. approve-redemption-b acquires invite:b before its next write  →  mode=lock, ordered-revoke-helper-x(pos=0, held=(), wait=-, done=False, orderErr=False); approve-redemption-b(pos=1, held=('invite:b',), wait=-, done=False, orderErr=False)\n3. approve-redemption-b acquires room:b before its next write  →  mode=lock, ordered-revoke-helper-x(pos=0, held=(), wait=-, done=False, orderErr=False); approve-redemption-b(pos=2, held=('invite:b', 'room:b'), wait=-, done=False, orderErr=True)\nviolation-state: mode=lock, ordered-revoke-helper-x(pos=0, held=(), wait=-, done=False, orderErr=False); approve-redemption-b(pos=2, held=('invite:b', 'room:b'), wait=-, done=False, orderErr=True)",
+      "counterexample_actions": [
+        "enter PostgreSQL lock-interleaving scenario 2",
+        "approve-redemption-b acquires invite:b before its next write",
+        "approve-redemption-b acquires room:b before its next write"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption/create-commits-seat-without-permission",
+      "invariant": "mutation committing a created seat without ensuring permission breaks create atomicity",
+      "status": "counterexample",
+      "states_explored": 80,
+      "transitions_explored": 97,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter the same-room create_seat and direct _retire_seat lifecycle race  →  mode=seat, create=idle, retire=idle, lock=none, targetLive=True, createdLive=False, permission=True\n2. _retire_seat enters the same Room FOR UPDATE lifecycle lock before removal writes  →  mode=seat, create=idle, retire=locked, lock=retire, targetLive=True, createdLive=False, permission=True\n3. _retire_seat removes the target seat and releases permission only when no live seat remains  →  mode=seat, create=idle, retire=committed, lock=none, targetLive=False, createdLive=False, permission=False\n4. create_seat enters the shared Room FOR UPDATE lifecycle lock before seat or membership writes  →  mode=seat, create=locked, retire=committed, lock=create, targetLive=False, createdLive=False, permission=False\n5. mutation: create_seat commits the new seat without ensuring the agent RoomPermission  →  mode=seat, create=committed, retire=committed, lock=none, targetLive=False, createdLive=True, permission=False\nviolation-state: mode=seat, create=committed, retire=committed, lock=none, targetLive=False, createdLive=True, permission=False",
+      "counterexample_actions": [
+        "enter the same-room create_seat and direct _retire_seat lifecycle race",
+        "_retire_seat enters the same Room FOR UPDATE lifecycle lock before removal writes",
+        "_retire_seat removes the target seat and releases permission only when no live seat remains",
+        "create_seat enters the shared Room FOR UPDATE lifecycle lock before seat or membership writes",
+        "mutation: create_seat commits the new seat without ensuring the agent RoomPermission"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption/retire-skips-permission-release",
+      "invariant": "mutation skipping _release_membership leaves orphaned agent permission after the last seat removal",
+      "status": "counterexample",
+      "states_explored": 49,
+      "transitions_explored": 56,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter the same-room create_seat and direct _retire_seat lifecycle race  →  mode=seat, create=idle, retire=idle, lock=none, targetLive=True, createdLive=False, permission=True\n2. _retire_seat enters the same Room FOR UPDATE lifecycle lock before removal writes  →  mode=seat, create=idle, retire=locked, lock=retire, targetLive=True, createdLive=False, permission=True\n3. mutation: _retire_seat marks the seat removed but skips _release_membership  →  mode=seat, create=idle, retire=committed, lock=none, targetLive=False, createdLive=False, permission=True\nviolation-state: mode=seat, create=idle, retire=committed, lock=none, targetLive=False, createdLive=False, permission=True",
+      "counterexample_actions": [
+        "enter the same-room create_seat and direct _retire_seat lifecycle race",
+        "_retire_seat enters the same Room FOR UPDATE lifecycle lock before removal writes",
+        "mutation: _retire_seat marks the seat removed but skips _release_membership"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption/retire-releases-with-live-seat",
+      "invariant": "mutation deleting permission despite a remaining live seat revokes that live seat's room authorization",
+      "status": "counterexample",
+      "states_explored": 80,
+      "transitions_explored": 97,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter the same-room create_seat and direct _retire_seat lifecycle race  →  mode=seat, create=idle, retire=idle, lock=none, targetLive=True, createdLive=False, permission=True\n2. create_seat enters the shared Room FOR UPDATE lifecycle lock before seat or membership writes  →  mode=seat, create=locked, retire=idle, lock=create, targetLive=True, createdLive=False, permission=True\n3. create_seat atomically ensures the agent RoomPermission and live seat, then commits  →  mode=seat, create=committed, retire=idle, lock=none, targetLive=True, createdLive=True, permission=True\n4. _retire_seat enters the same Room FOR UPDATE lifecycle lock before removal writes  →  mode=seat, create=committed, retire=locked, lock=retire, targetLive=True, createdLive=True, permission=True\n5. mutation: _release_membership deletes the permission even though another live seat remains  →  mode=seat, create=committed, retire=committed, lock=none, targetLive=False, createdLive=True, permission=False\nviolation-state: mode=seat, create=committed, retire=committed, lock=none, targetLive=False, createdLive=True, permission=False",
+      "counterexample_actions": [
+        "enter the same-room create_seat and direct _retire_seat lifecycle race",
+        "create_seat enters the shared Room FOR UPDATE lifecycle lock before seat or membership writes",
+        "create_seat atomically ensures the agent RoomPermission and live seat, then commits",
+        "_retire_seat enters the same Room FOR UPDATE lifecycle lock before removal writes",
+        "mutation: _release_membership deletes the permission even though another live seat remains"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak/revoked-flag-false",
+      "invariant": "mutation reporting revoked=false lets a revoked helper believe it is still active",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 56,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the owner revokes the helper device  →  revoked=True, pauseBit=False, settingsBit=False, open=False, snapshotRevoked=False, response=(visible=False, revoked=False, paused=0, rooms=0)\n2. heartbeat starts and linearizes on the helper row's current revoked_at value  →  revoked=True, pauseBit=False, settingsBit=False, open=True, snapshotRevoked=True, response=(visible=False, revoked=False, paused=0, rooms=0)\n3. mutation: revoked helper heartbeat reports revoked=false  →  revoked=True, pauseBit=False, settingsBit=False, open=False, snapshotRevoked=True, response=(visible=True, revoked=False, paused=0, rooms=0)\nviolation-state: revoked=True, pauseBit=False, settingsBit=False, open=False, snapshotRevoked=True, response=(visible=True, revoked=False, paused=0, rooms=0)",
+      "counterexample_actions": [
+        "the owner revokes the helper device",
+        "heartbeat starts and linearizes on the helper row's current revoked_at value",
+        "mutation: revoked helper heartbeat reports revoked=false"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak/paused-metadata-leak",
+      "invariant": "mutation returning paused rows exposes seat pause metadata to a revoked helper",
+      "status": "counterexample",
+      "states_explored": 44,
+      "transitions_explored": 72,
+      "max_depth": 5,
+      "shortest_counterexample": "1. an owner pauses one live seat before the heartbeat  →  revoked=False, pauseBit=True, settingsBit=False, open=False, snapshotRevoked=False, response=(visible=False, revoked=False, paused=0, rooms=0)\n2. the owner revokes the helper device  →  revoked=True, pauseBit=True, settingsBit=False, open=False, snapshotRevoked=False, response=(visible=False, revoked=False, paused=0, rooms=0)\n3. heartbeat starts and linearizes on the helper row's current revoked_at value  →  revoked=True, pauseBit=True, settingsBit=False, open=True, snapshotRevoked=True, response=(visible=False, revoked=False, paused=0, rooms=0)\n4. mutation: revoked helper heartbeat leaks paused seat metadata  →  revoked=True, pauseBit=True, settingsBit=False, open=False, snapshotRevoked=True, response=(visible=True, revoked=True, paused=1, rooms=0)\nviolation-state: revoked=True, pauseBit=True, settingsBit=False, open=False, snapshotRevoked=True, response=(visible=True, revoked=True, paused=1, rooms=0)",
+      "counterexample_actions": [
+        "an owner pauses one live seat before the heartbeat",
+        "the owner revokes the helper device",
+        "heartbeat starts and linearizes on the helper row's current revoked_at value",
+        "mutation: revoked helper heartbeat leaks paused seat metadata"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak/room-settings-leak",
+      "invariant": "mutation returning room rows exposes settings metadata to a revoked helper",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 81,
+      "max_depth": 5,
+      "shortest_counterexample": "1. a room settings version changes before the heartbeat  →  revoked=False, pauseBit=False, settingsBit=True, open=False, snapshotRevoked=False, response=(visible=False, revoked=False, paused=0, rooms=0)\n2. the owner revokes the helper device  →  revoked=True, pauseBit=False, settingsBit=True, open=False, snapshotRevoked=False, response=(visible=False, revoked=False, paused=0, rooms=0)\n3. heartbeat starts and linearizes on the helper row's current revoked_at value  →  revoked=True, pauseBit=False, settingsBit=True, open=True, snapshotRevoked=True, response=(visible=False, revoked=False, paused=0, rooms=0)\n4. mutation: revoked helper heartbeat leaks room settings metadata  →  revoked=True, pauseBit=False, settingsBit=True, open=False, snapshotRevoked=True, response=(visible=True, revoked=True, paused=0, rooms=1)\nviolation-state: revoked=True, pauseBit=False, settingsBit=True, open=False, snapshotRevoked=True, response=(visible=True, revoked=True, paused=0, rooms=1)",
+      "counterexample_actions": [
+        "a room settings version changes before the heartbeat",
+        "the owner revokes the helper device",
+        "heartbeat starts and linearizes on the helper row's current revoked_at value",
+        "mutation: revoked helper heartbeat leaks room settings metadata"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak/expire-unconditional-overwrite",
+      "invariant": "mutation making expiry unconditional overwrites the approved terminal redemption state",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 7,
+      "max_depth": 3,
+      "shortest_counterexample": "1. approve_redemption consumes invite capacity through the conditional RoomInvite update under the Room lock  →  mode=redemption, status=pending, approvedOnce=False, expiredOnce=False, inviteUses=1, approve=capacity/fresh=False/reserved=True, expire=idle/fresh=False\n2. approve_redemption wins the conditional pending-only redemption claim  →  mode=redemption, status=approved, approvedOnce=True, expiredOnce=False, inviteUses=1, approve=committed/fresh=False/reserved=False, expire=idle/fresh=False\n3. mutation: _expire_pending_redemption overwrites a terminal approved row  →  mode=redemption, status=expired, approvedOnce=True, expiredOnce=True, inviteUses=1, approve=committed/fresh=False/reserved=False, expire=committed/fresh=False\nviolation-state: mode=redemption, status=expired, approvedOnce=True, expiredOnce=True, inviteUses=1, approve=committed/fresh=False/reserved=False, expire=committed/fresh=False",
+      "counterexample_actions": [
+        "approve_redemption consumes invite capacity through the conditional RoomInvite update under the Room lock",
+        "approve_redemption wins the conditional pending-only redemption claim",
+        "mutation: _expire_pending_redemption overwrites a terminal approved row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak/expire-failure-skips-populate-existing",
+      "invariant": "mutation skipping populate_existing leaves the expiry loser with a stale row after the atomic update fails",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 7,
+      "max_depth": 3,
+      "shortest_counterexample": "1. approve_redemption consumes invite capacity through the conditional RoomInvite update under the Room lock  →  mode=redemption, status=pending, approvedOnce=False, expiredOnce=False, inviteUses=1, approve=capacity/fresh=False/reserved=True, expire=idle/fresh=False\n2. approve_redemption wins the conditional pending-only redemption claim  →  mode=redemption, status=approved, approvedOnce=True, expiredOnce=False, inviteUses=1, approve=committed/fresh=False/reserved=False, expire=idle/fresh=False\n3. mutation: the losing expiry caller returns after a stale in-memory row without populate_existing  →  mode=redemption, status=approved, approvedOnce=True, expiredOnce=False, inviteUses=1, approve=committed/fresh=False/reserved=False, expire=failed/fresh=False\nviolation-state: mode=redemption, status=approved, approvedOnce=True, expiredOnce=False, inviteUses=1, approve=committed/fresh=False/reserved=False, expire=failed/fresh=False",
+      "counterexample_actions": [
+        "approve_redemption consumes invite capacity through the conditional RoomInvite update under the Room lock",
+        "approve_redemption wins the conditional pending-only redemption claim",
+        "mutation: the losing expiry caller returns after a stale in-memory row without populate_existing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak/approve-failure-keeps-capacity",
+      "invariant": "mutation keeping capacity after a failed approval leaks one invite use",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 7,
+      "max_depth": 3,
+      "shortest_counterexample": "1. approve_redemption consumes invite capacity through the conditional RoomInvite update under the Room lock  →  mode=redemption, status=pending, approvedOnce=False, expiredOnce=False, inviteUses=1, approve=capacity/fresh=False/reserved=True, expire=idle/fresh=False\n2. _expire_pending_redemption atomically claims the still-pending row  →  mode=redemption, status=expired, approvedOnce=False, expiredOnce=True, inviteUses=1, approve=capacity/fresh=False/reserved=True, expire=committed/fresh=False\n3. mutation: approve_redemption loses the race but keeps the consumed invite capacity  →  mode=redemption, status=expired, approvedOnce=False, expiredOnce=True, inviteUses=1, approve=failed/fresh=True/reserved=True, expire=committed/fresh=False\nviolation-state: mode=redemption, status=expired, approvedOnce=False, expiredOnce=True, inviteUses=1, approve=failed/fresh=True/reserved=True, expire=committed/fresh=False",
+      "counterexample_actions": [
+        "approve_redemption consumes invite capacity through the conditional RoomInvite update under the Room lock",
+        "_expire_pending_redemption atomically claims the still-pending row",
+        "mutation: approve_redemption loses the race but keeps the consumed invite capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/real-connection-injected",
+      "invariant": "mutation injecting the real MCP URL or bearer token violates placeholder-only rendering",
+      "status": "counterexample",
+      "states_explored": 143,
+      "transitions_explored": 142,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=clean  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=none, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n2. classify GET /api/agent-integrations/:key/snippet as owner-read  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n3. the loopback or Hub origin passes the configured read guard  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pass, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n4. mutation: snippet renderer injects the real MCP URL and bearer token  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pending, url=real, token=real, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\nviolation-state: mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pending, url=real, token=real, hexOut=False, homeOut=False, controlOut=False, response=none, private=False",
+      "counterexample_actions": [
+        "enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=clean",
+        "classify GET /api/agent-integrations/:key/snippet as owner-read",
+        "the loopback or Hub origin passes the configured read guard",
+        "mutation: snippet renderer injects the real MCP URL and bearer token"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/control-argv-accepted",
+      "invariant": "mutation accepting control-character CLI argv puts control bytes into the snippet",
+      "status": "counterexample",
+      "states_explored": 178,
+      "transitions_explored": 177,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=True, inputShape=clean  →  mode=snippet, spec=cli, origin=loopback, controlArgv=True, inputShape=clean, route=none, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n2. classify GET /api/agent-integrations/:key/snippet as owner-read  →  mode=snippet, spec=cli, origin=loopback, controlArgv=True, inputShape=clean, route=owner-read, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n3. the loopback or Hub origin passes the configured read guard  →  mode=snippet, spec=cli, origin=loopback, controlArgv=True, inputShape=clean, route=owner-read, guard=pass, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n4. mutation: CLI snippet accepts a control-character argv entry  →  mode=snippet, spec=cli, origin=loopback, controlArgv=True, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pending, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=True, response=none, private=False\n5. assertRedacted finds no enabled token-shaped hex or home-path violation  →  mode=snippet, spec=cli, origin=loopback, controlArgv=True, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=True, response=none, private=False\n6. privateResponse marks the snippet no-store before sending it  →  mode=snippet, spec=cli, origin=loopback, controlArgv=True, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=True, response=200, private=True\nviolation-state: mode=snippet, spec=cli, origin=loopback, controlArgv=True, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=True, response=200, private=True",
+      "counterexample_actions": [
+        "enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=True, inputShape=clean",
+        "classify GET /api/agent-integrations/:key/snippet as owner-read",
+        "the loopback or Hub origin passes the configured read guard",
+        "mutation: CLI snippet accepts a control-character argv entry",
+        "assertRedacted finds no enabled token-shaped hex or home-path violation",
+        "privateResponse marks the snippet no-store before sending it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/token-redaction-check-missing",
+      "invariant": "mutation removing the token-shaped hex assertion lets token-shaped content reach a successful snippet",
+      "status": "counterexample",
+      "states_explored": 176,
+      "transitions_explored": 175,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=token-hex  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=token-hex, route=none, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n2. classify GET /api/agent-integrations/:key/snippet as owner-read  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=token-hex, route=owner-read, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n3. the loopback or Hub origin passes the configured read guard  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=token-hex, route=owner-read, guard=pass, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n4. snippet renderer starts from placeholder-only connection fields  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=token-hex, route=owner-read, guard=pass, render=rendered, redaction=pending, url=placeholder, token=none, hexOut=True, homeOut=False, controlOut=False, response=none, private=False\n5. mutation: the token-shaped hex redaction check is missing  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=token-hex, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=True, homeOut=False, controlOut=False, response=none, private=False\n6. privateResponse marks the snippet no-store before sending it  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=token-hex, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=True, homeOut=False, controlOut=False, response=200, private=True\nviolation-state: mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=token-hex, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=True, homeOut=False, controlOut=False, response=200, private=True",
+      "counterexample_actions": [
+        "enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=token-hex",
+        "classify GET /api/agent-integrations/:key/snippet as owner-read",
+        "the loopback or Hub origin passes the configured read guard",
+        "snippet renderer starts from placeholder-only connection fields",
+        "mutation: the token-shaped hex redaction check is missing",
+        "privateResponse marks the snippet no-store before sending it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/home-path-redaction-check-missing",
+      "invariant": "mutation removing the home-path assertion lets a home path reach a successful snippet",
+      "status": "counterexample",
+      "states_explored": 176,
+      "transitions_explored": 175,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=home-path  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=home-path, route=none, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n2. classify GET /api/agent-integrations/:key/snippet as owner-read  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=home-path, route=owner-read, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n3. the loopback or Hub origin passes the configured read guard  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=home-path, route=owner-read, guard=pass, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n4. snippet renderer starts from placeholder-only connection fields  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=home-path, route=owner-read, guard=pass, render=rendered, redaction=pending, url=placeholder, token=none, hexOut=False, homeOut=True, controlOut=False, response=none, private=False\n5. mutation: the home-path redaction check is missing  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=home-path, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=True, controlOut=False, response=none, private=False\n6. privateResponse marks the snippet no-store before sending it  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=home-path, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=True, controlOut=False, response=200, private=True\nviolation-state: mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=home-path, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=True, controlOut=False, response=200, private=True",
+      "counterexample_actions": [
+        "enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=home-path",
+        "classify GET /api/agent-integrations/:key/snippet as owner-read",
+        "the loopback or Hub origin passes the configured read guard",
+        "snippet renderer starts from placeholder-only connection fields",
+        "mutation: the home-path redaction check is missing",
+        "privateResponse marks the snippet no-store before sending it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/snippet-route-public",
+      "invariant": "mutation classifying the snippet GET as public-read crosses the owner-read boundary",
+      "status": "counterexample",
+      "states_explored": 194,
+      "transitions_explored": 193,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=clean  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=none, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n2. mutation: snippet GET is classified as public-read  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=public-read, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n3. the loopback or Hub origin passes the configured read guard  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=public-read, guard=pass, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n4. snippet renderer starts from placeholder-only connection fields  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=public-read, guard=pass, render=rendered, redaction=pending, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n5. assertRedacted finds no enabled token-shaped hex or home-path violation  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=public-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n6. privateResponse marks the snippet no-store before sending it  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=public-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=False, response=200, private=True\nviolation-state: mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=public-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=False, response=200, private=True",
+      "counterexample_actions": [
+        "enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=clean",
+        "mutation: snippet GET is classified as public-read",
+        "the loopback or Hub origin passes the configured read guard",
+        "snippet renderer starts from placeholder-only connection fields",
+        "assertRedacted finds no enabled token-shaped hex or home-path violation",
+        "privateResponse marks the snippet no-store before sending it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/private-response-missing",
+      "invariant": "mutation omitting privateResponse makes the snippet response cacheable",
+      "status": "counterexample",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=clean  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=none, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n2. classify GET /api/agent-integrations/:key/snippet as owner-read  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pending, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n3. the loopback or Hub origin passes the configured read guard  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pass, render=pending, redaction=pending, url=none, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n4. snippet renderer starts from placeholder-only connection fields  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pending, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n5. assertRedacted finds no enabled token-shaped hex or home-path violation  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=False, response=none, private=False\n6. mutation: snippet response is sent without privateResponse/no-store  →  mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=False, response=200, private=False\nviolation-state: mode=snippet, spec=cli, origin=loopback, controlArgv=False, inputShape=clean, route=owner-read, guard=pass, render=rendered, redaction=pass, url=placeholder, token=none, hexOut=False, homeOut=False, controlOut=False, response=200, private=False",
+      "counterexample_actions": [
+        "enter snippet GET boundary for spec=cli, origin=loopback, controlArgv=False, inputShape=clean",
+        "classify GET /api/agent-integrations/:key/snippet as owner-read",
+        "the loopback or Hub origin passes the configured read guard",
+        "snippet renderer starts from placeholder-only connection fields",
+        "assertRedacted finds no enabled token-shaped hex or home-path violation",
+        "mutation: snippet response is sent without privateResponse/no-store"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/shell-enabled",
+      "invariant": "mutation enabling shell:true weakens direct probe execution",
+      "status": "counterexample",
+      "states_explored": 111,
+      "transitions_explored": 110,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter POSIX probe process-tree lifecycle  →  mode=probe, phase=idle, shell=False, detached=False, leader=False, groupChild=False, outKiB=0, timer=False, kill=none, outcome=none\n2. mutation: probe spawn enables a shell  →  mode=probe, phase=running, shell=True, detached=True, leader=True, groupChild=True, outKiB=0, timer=True, kill=none, outcome=none\nviolation-state: mode=probe, phase=running, shell=True, detached=True, leader=True, groupChild=True, outKiB=0, timer=True, kill=none, outcome=none",
+      "counterexample_actions": [
+        "enter POSIX probe process-tree lifecycle",
+        "mutation: probe spawn enables a shell"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/not-detached",
+      "invariant": "mutation disabling detached process groups prevents negative-PID tree cleanup",
+      "status": "counterexample",
+      "states_explored": 111,
+      "transitions_explored": 110,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter POSIX probe process-tree lifecycle  →  mode=probe, phase=idle, shell=False, detached=False, leader=False, groupChild=False, outKiB=0, timer=False, kill=none, outcome=none\n2. mutation: probe spawn is not detached into a process group  →  mode=probe, phase=running, shell=False, detached=False, leader=True, groupChild=True, outKiB=0, timer=True, kill=none, outcome=none\nviolation-state: mode=probe, phase=running, shell=False, detached=False, leader=True, groupChild=True, outKiB=0, timer=True, kill=none, outcome=none",
+      "counterexample_actions": [
+        "enter POSIX probe process-tree lifecycle",
+        "mutation: probe spawn is not detached into a process group"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/child-only-kill",
+      "invariant": "mutation killing only the direct child leaves the probe process group alive",
+      "status": "counterexample",
+      "states_explored": 142,
+      "transitions_explored": 141,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter POSIX probe process-tree lifecycle  →  mode=probe, phase=idle, shell=False, detached=False, leader=False, groupChild=False, outKiB=0, timer=False, kill=none, outcome=none\n2. probe spawns the binary directly with shell:false in a detached process group  →  mode=probe, phase=running, shell=False, detached=True, leader=True, groupChild=True, outKiB=0, timer=True, kill=none, outcome=none\n3. mutation: timeout cleanup kills only the direct child and leaves the process group  →  mode=probe, phase=closing, shell=False, detached=True, leader=False, groupChild=True, outKiB=0, timer=False, kill=child, outcome=timeout\nviolation-state: mode=probe, phase=closing, shell=False, detached=True, leader=False, groupChild=True, outKiB=0, timer=False, kill=child, outcome=timeout",
+      "counterexample_actions": [
+        "enter POSIX probe process-tree lifecycle",
+        "probe spawns the binary directly with shell:false in a detached process group",
+        "mutation: timeout cleanup kills only the direct child and leaves the process group"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/cap-not-killed",
+      "invariant": "mutation skipping killTree when stdout reaches the truncation cap leaves the producer running",
+      "status": "counterexample",
+      "states_explored": 162,
+      "transitions_explored": 161,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter POSIX probe process-tree lifecycle  →  mode=probe, phase=idle, shell=False, detached=False, leader=False, groupChild=False, outKiB=0, timer=False, kill=none, outcome=none\n2. probe spawns the binary directly with shell:false in a detached process group  →  mode=probe, phase=running, shell=False, detached=True, leader=True, groupChild=True, outKiB=0, timer=True, kill=none, outcome=none\n3. probe stdout produces a bounded 32 KiB chunk  →  mode=probe, phase=running, shell=False, detached=True, leader=True, groupChild=True, outKiB=32, timer=True, kill=none, outcome=none\n4. mutation: stdout reaches the 64 KiB truncation cap but killTree is not invoked  →  mode=probe, phase=running, shell=False, detached=True, leader=True, groupChild=True, outKiB=64, timer=True, kill=none, outcome=none\nviolation-state: mode=probe, phase=running, shell=False, detached=True, leader=True, groupChild=True, outKiB=64, timer=True, kill=none, outcome=none",
+      "counterexample_actions": [
+        "enter POSIX probe process-tree lifecycle",
+        "probe spawns the binary directly with shell:false in a detached process group",
+        "probe stdout produces a bounded 32 KiB chunk",
+        "mutation: stdout reaches the 64 KiB truncation cap but killTree is not invoked"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree/timer-not-cleared",
+      "invariant": "mutation omitting clearTimeout leaks the probe timer after close",
+      "status": "counterexample",
+      "states_explored": 161,
+      "transitions_explored": 160,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter POSIX probe process-tree lifecycle  →  mode=probe, phase=idle, shell=False, detached=False, leader=False, groupChild=False, outKiB=0, timer=False, kill=none, outcome=none\n2. probe spawns the binary directly with shell:false in a detached process group  →  mode=probe, phase=running, shell=False, detached=True, leader=True, groupChild=True, outKiB=0, timer=True, kill=none, outcome=none\n3. probe exits before timeout and the close event is pending  →  mode=probe, phase=closing, shell=False, detached=True, leader=False, groupChild=False, outKiB=0, timer=True, kill=none, outcome=success\n4. mutation: close settles without clearTimeout and leaves the timer active  →  mode=probe, phase=finished, shell=False, detached=True, leader=False, groupChild=False, outKiB=0, timer=True, kill=none, outcome=success\nviolation-state: mode=probe, phase=finished, shell=False, detached=True, leader=False, groupChild=False, outKiB=0, timer=True, kill=none, outcome=success",
+      "counterexample_actions": [
+        "enter POSIX probe process-tree lifecycle",
+        "probe spawns the binary directly with shell:false in a detached process group",
+        "probe exits before timeout and the close event is pending",
+        "mutation: close settles without clearTimeout and leaves the timer active"
       ],
       "expected": "counterexample"
     }

@@ -47,6 +47,7 @@ import model27_nul_boundary_and_signed_compaction as m27  # noqa: E402
 import model28_ws_revocation_and_cross_room_isolation as m28  # noqa: E402
 import model29_personal_agent_and_a2a_bounds as m29  # noqa: E402
 import model30_zero_plaintext_and_ratelimit_bounds as m30  # noqa: E402
+import model31_room_lock_redemption_and_snippet_redaction as m31  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -99,6 +100,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m28.run_checks(mutate=mutate))
     checks.extend(m29.run_checks(mutate=mutate))
     checks.extend(m30.run_checks(mutate=mutate))
+    checks.extend(m31.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
