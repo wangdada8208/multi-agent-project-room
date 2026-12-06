@@ -2150,6 +2150,111 @@
       "path": "workers/xmtp-member/src/handleEnvelope.ts",
       "meaning": "duplicate inbound tasks return before any model execution",
       "found": true
+    },
+    {
+      "id": "m26.summary.badge-failclosed-default",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "an existing encryption badge is locked unless data-state is exactly ready and the locking class is absent",
+      "found": true
+    },
+    {
+      "id": "m26.summary.locked-rows-drop-activity",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "locked encrypted rows drop decrypted activity before summary derivation",
+      "found": true
+    },
+    {
+      "id": "m26.summary.strip-uses-locked-placeholder",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "the Level-0 strip derives its visible summary from the shared locked flag",
+      "found": true
+    },
+    {
+      "id": "m26.summary.inspector-uses-shared-gate",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "the Level-1 inspector reuses the same activity-stripping encryption gate",
+      "found": true
+    },
+    {
+      "id": "m26.summary.inspector-summary-uses-lock-flag",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "the Level-1 inspector derives its visible summary from the locked flag",
+      "found": true
+    },
+    {
+      "id": "m26.timer.palette-keyed-replacement",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "a keyed palette timer clears its replaced predecessor before registration",
+      "found": true
+    },
+    {
+      "id": "m26.timer.palette-callback-self-unregisters",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "a palette timer removes itself from the active and keyed registries before running its callback",
+      "found": true
+    },
+    {
+      "id": "m26.timer.palette-unmount-clears-registry",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "CommandPalette clears the whole owned timer registry on unmount",
+      "found": true
+    },
+    {
+      "id": "m26.timer.palette-raf-canceled",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "the opening palette animation frame is canceled when its effect is destroyed",
+      "found": true
+    },
+    {
+      "id": "m26.timer.mobile-completion-timers-owned",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/room/MobileCommandDeck.tsx",
+      "meaning": "MobileCommandDeck owns completion timers in a set and each callback unregisters itself",
+      "found": true
+    },
+    {
+      "id": "m26.timer.mobile-unmount-clears-completion-timers",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/room/MobileCommandDeck.tsx",
+      "meaning": "MobileCommandDeck removes its listener and clears every pending completion timer on unmount",
+      "found": true
+    },
+    {
+      "id": "m26.timer.room-owned-unmount-cleanup",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage clears all owned timeout and animation-frame handles on unmount",
+      "found": true
+    },
+    {
+      "id": "m26.timer.room-owned-callback-self-unregisters",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage timeout and animation-frame callbacks unregister themselves before running",
+      "found": true
+    },
+    {
+      "id": "m26.timer.room-checklist-frame-uses-owner",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage routes the delayed checklist-focus frame through the owned callback lifecycle",
+      "found": true
+    },
+    {
+      "id": "m26.timer.room-search-timeout-uses-owner",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage routes the delayed search-highlight DOM timeout through the owned callback lifecycle",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -3277,6 +3382,96 @@
       "states_explored": 54,
       "transitions_explored": 65,
       "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-summary-fail-closed",
+      "invariant": "encrypted missing or non-ready data-state never exposes settled summary plaintext",
+      "status": "proved",
+      "states_explored": 489,
+      "transitions_explored": 4077,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-summary-fail-closed",
+      "invariant": "parlor-room-locking never exposes settled summary plaintext even when data-state is ready",
+      "status": "proved",
+      "states_explored": 489,
+      "transitions_explored": 4077,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-summary-fail-closed",
+      "invariant": "summary plaintext is confined to plain rooms or ready non-locking encrypted rooms",
+      "status": "proved",
+      "states_explored": 489,
+      "transitions_explored": 4077,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-summary-fail-closed",
+      "invariant": "a settled ready non-locking encrypted render is not overlocked when plaintext exists",
+      "status": "proved",
+      "states_explored": 489,
+      "transitions_explored": 4077,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-summary-fail-closed",
+      "invariant": "a settled plain-room render without an encryption badge is not overlocked",
+      "status": "proved",
+      "states_explored": 489,
+      "transitions_explored": 4077,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "invariant": "an unmounted component has no live owned timeout or animation-frame handle",
+      "status": "proved",
+      "states_explored": 379,
+      "transitions_explored": 544,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "invariant": "no owned timer or animation-frame callback runs after component unmount",
+      "status": "proved",
+      "states_explored": 379,
+      "transitions_explored": 544,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "invariant": "no owned callback accesses the jsdom document after it is destroyed",
+      "status": "proved",
+      "states_explored": 379,
+      "transitions_explored": 544,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "invariant": "keyed timer re-entry leaves at most one live handle for that key",
+      "status": "proved",
+      "states_explored": 379,
+      "transitions_explored": 544,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "invariant": "every registered owned callback runs at most once",
+      "status": "proved",
+      "states_explored": 379,
+      "transitions_explored": 544,
+      "max_depth": 11,
       "expected": "proved"
     }
   ]
