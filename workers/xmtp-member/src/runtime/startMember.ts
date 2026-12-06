@@ -642,7 +642,7 @@ export async function startMember(): Promise<void> {
     emitWorkState,
   });
   roomInbox = roomRuntime.roomInbox;
-  const { restoreInbox, historyTimer, mcp } = roomRuntime;
+  const { restoreInbox, historyTimer, peerTimer, mcp } = roomRuntime;
 
   const streamRestarts = createStreamRestartSupervisor({
     start: () => agent.start(),
@@ -671,6 +671,7 @@ export async function startMember(): Promise<void> {
     emitWorkState,
     expiryTimer,
     historyTimer,
+    peerTimer,
     triggerEngine,
     consoleServer,
     agent,

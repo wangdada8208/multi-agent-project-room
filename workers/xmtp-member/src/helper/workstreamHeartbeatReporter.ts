@@ -4,6 +4,7 @@ import {
   type WorkstreamEventInput,
   type WorkstreamHeartbeatPayload,
 } from "../workstreamHeartbeat.ts";
+import { closeResponseBody } from "../hubHttp.ts";
 
 export interface WorkstreamHeartbeatTarget {
   roomId: string;
@@ -167,6 +168,7 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
     } catch {
       return { kind: "retryable" };
     }
+    void closeResponseBody(response);
     if (response.ok) return { kind: "success" };
     if (response.status === 404 || response.status === 405 || response.status === 501) return { kind: "unsupported" };
     if (response.status === 429 || response.status >= 500) return { kind: "retryable" };

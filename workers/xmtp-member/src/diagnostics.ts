@@ -25,6 +25,9 @@ export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = proc
   out = out.replace(/\bsk-[A-Za-z0-9_-]{6,}\b/gi, "[redacted-token]");
   out = out.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[redacted-jwt]");
   out = out.replace(/\b0x[0-9a-fA-F]{64}\b/g, "0x[redacted-private-key]");
+  out = out.replace(/\b(?:mhp|mpc|mjt)_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/gi, "[redacted-helper-token]");
+  out = out.replace(/\b[0-9a-fA-F]{64}\b/g, "[redacted-hex-token]");
+  out = out.replace(/\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key)\s*[:=]\s*)([^\s,;&]+)/gi, "$1[redacted]");
   out = out.replace(/\b([A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE)[A-Z0-9_]*=)([^\s,;]+)/g, "$1[redacted]");
   out = out.replace(/\b[A-Z0-9_]{0,48}(?:SECRET|TOKEN|PRIVATE|KEY)[A-Z0-9_]{0,48}\b/g, "[redacted-sensitive-token]");
   const home = env.HOME || os.homedir();

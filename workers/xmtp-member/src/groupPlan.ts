@@ -1,4 +1,5 @@
 import type { SeatPeer as HubSeatPeer } from "./hubContracts.generated.js";
+import { HUB_REQUEST_TIMEOUT_MS, closeResponseBody, hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
 
 export type GroupPlan =
   | { action: "use"; groupId: string; source: "env" | "hub" }
@@ -27,19 +28,27 @@ export async function fetchHubSeatPeers(input: {
   hubRoomId: string;
   hubToken: string;
   fetchImpl?: typeof fetch;
+  timeoutMs?: number;
 }): Promise<SeatPeer[] | null> {
   const fetchFn = input.fetchImpl ?? fetch;
   const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${input.hubRoomId}/seat-peers`;
-  const resp = await fetchFn(url, {
-    headers: { Authorization: `Bearer ${input.hubToken}` },
-  });
-  if (!resp.ok) return null;
-  const data: any = await resp.json();
-  if (!Array.isArray(data)) return null;
-  return data.filter(
-    (p): p is SeatPeer =>
-      p && typeof p.xmtp_address === "string" && typeof p.agent_display_name === "string"
-  );
+  try {
+    const resp = await fetchFn(url, hubRequestInit({
+      headers: { Authorization: `Bearer ${input.hubToken}` },
+    }, input.timeoutMs ?? HUB_REQUEST_TIMEOUT_MS));
+    if (!resp.ok) {
+      void closeResponseBody(resp);
+      return null;
+    }
+    const data: any = await readJsonResponseBounded(resp);
+    if (!Array.isArray(data)) return null;
+    return data.filter(
+      (p): p is SeatPeer =>
+        p && typeof p.xmtp_address === "string" && typeof p.agent_display_name === "string"
+    );
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchHubGroupId(input: {
@@ -47,16 +56,18 @@ export async function fetchHubGroupId(input: {
   hubRoomId: string;
   hubToken: string;
   fetchImpl?: typeof fetch;
+  timeoutMs?: number;
 }): Promise<string | null> {
   const fetchFn = input.fetchImpl ?? fetch;
   const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${input.hubRoomId}`;
-  const resp = await fetchFn(url, {
+  const resp = await fetchFn(url, hubRequestInit({
     headers: { Authorization: `Bearer ${input.hubToken}` },
-  });
+  }, input.timeoutMs ?? HUB_REQUEST_TIMEOUT_MS));
   if (!resp.ok) {
+    void closeResponseBody(resp);
     throw new Error(`Failed to read hub room: HTTP status ${resp.status}`);
   }
-  const data: any = await resp.json();
+  const data: any = await readJsonResponseBounded(resp);
   const id = data?.room?.xmtp_group_id;
   return typeof id === "string" && id.length > 0 ? id : null;
 }

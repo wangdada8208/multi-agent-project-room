@@ -1,4 +1,5 @@
 import type { LocalAccount } from "viem/accounts";
+import { hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
 
 const JOIN_REQUEST_TIMEOUT_MS = 15_000;
 
@@ -15,22 +16,19 @@ export async function joinHubCall(
   request: { method: "GET"; headers: HeadersInit } | { method: "POST"; body: unknown },
   signal?: AbortSignal
 ): Promise<HubCallResult> {
-  const timeout = AbortSignal.timeout(JOIN_REQUEST_TIMEOUT_MS);
   let res: Response;
   try {
-    res = await fetchImpl(`${base}${apiPath}`, {
+    res = await fetchImpl(`${base}${apiPath}`, hubRequestInit({
       method: request.method,
       headers: request.method === "POST" ? { "Content-Type": "application/json" } : request.headers,
       body: request.method === "POST" ? JSON.stringify(request.body) : undefined,
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-      redirect: "error",
-    });
+    }, JOIN_REQUEST_TIMEOUT_MS, signal));
   } catch {
     return { status: 0, body: null };
   }
   let parsed: Record<string, unknown> | null = null;
   try {
-    const data = await res.json();
+    const data = await readJsonResponseBounded(res);
     if (data && typeof data === "object" && !Array.isArray(data)) parsed = Object.fromEntries(Object.entries(data));
   } catch {
     parsed = null;

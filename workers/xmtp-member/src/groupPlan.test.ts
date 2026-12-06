@@ -58,3 +58,28 @@ test("fetchHubGroupId throws on HTTP errors without echoing the token", async ()
     (err: Error) => err.message.includes("403") && !err.message.includes("secret-token")
   );
 });
+
+test("fetchHubGroupId 禁止重定向并给请求设置超时上限", async () => {
+  let seenRedirect: unknown;
+  const fakeFetch = (async (_url: string, init: any) => {
+    seenRedirect = init?.redirect;
+    return await new Promise<Response>((resolve, reject) => {
+      const late = setTimeout(() => {
+        resolve(new Response(JSON.stringify({ room: { xmtp_group_id: "g-late" } }), { status: 200 }));
+      }, 80);
+      init?.signal?.addEventListener("abort", () => {
+        clearTimeout(late);
+        reject(new DOMException("aborted", "AbortError"));
+      }, { once: true });
+    });
+  }) as unknown as typeof fetch;
+  const input = {
+    hubBaseUrl: "http://hub.local",
+    hubRoomId: "r1",
+    hubToken: "tok",
+    fetchImpl: fakeFetch,
+    timeoutMs: 10,
+  };
+  await assert.rejects((fetchHubGroupId as unknown as (value: unknown) => Promise<string | null>)(input));
+  assert.equal(seenRedirect, "error");
+});

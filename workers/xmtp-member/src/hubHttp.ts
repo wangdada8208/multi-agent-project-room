@@ -1,0 +1,71 @@
+/** Shared network boundary for Hub calls: no redirects, bounded time, bounded JSON bodies. */
+export const HUB_RESPONSE_MAX_BYTES = 1024 * 1024;
+export const HUB_REQUEST_TIMEOUT_MS = 15_000;
+
+export class HubResponseTooLargeError extends Error {
+  constructor() {
+    super("hub_response_too_large");
+    this.name = "HubResponseTooLargeError";
+  }
+}
+
+export function hubRequestInit(
+  init: RequestInit,
+  timeoutMs = HUB_REQUEST_TIMEOUT_MS,
+  lifetime?: AbortSignal,
+): RequestInit {
+  const signals = [init.signal, lifetime, AbortSignal.timeout(timeoutMs)]
+    .filter((signal): signal is AbortSignal => Boolean(signal));
+  const signal = signals.length === 1 ? signals[0] : AbortSignal.any(signals);
+  return { ...init, signal, redirect: "error" };
+}
+
+async function readTextBounded(response: Response, maxBytes: number): Promise<string> {
+  const declared = Number(response.headers.get("content-length") ?? "");
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    await response.body?.cancel().catch(() => {});
+    throw new HubResponseTooLargeError();
+  }
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new HubResponseTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+export async function readJsonResponseBounded(
+  response: Response,
+  maxBytes = HUB_RESPONSE_MAX_BYTES,
+): Promise<unknown> {
+  return JSON.parse(await readTextBounded(response, maxBytes));
+}
+
+/** Release keep-alive resources for responses whose body is intentionally unused. */
+export async function closeResponseBody(response: Response): Promise<void> {
+  try {
+    await response.body?.cancel();
+  } catch {
+    // Best-effort cleanup only.
+  }
+}
