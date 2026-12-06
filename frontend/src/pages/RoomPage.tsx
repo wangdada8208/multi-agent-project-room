@@ -116,6 +116,36 @@ const waitingIconStyle: CSSProperties = {
   color: "var(--text-1)",
 };
 
+function useOwnedDomCallbacks() {
+  const timeoutIds = useRef(new Set<ReturnType<typeof window.setTimeout>>());
+  const frameIds = useRef(new Set<ReturnType<typeof window.requestAnimationFrame>>());
+
+  useEffect(() => () => {
+    for (const id of timeoutIds.current) window.clearTimeout(id);
+    timeoutIds.current.clear();
+    for (const id of frameIds.current) window.cancelAnimationFrame(id);
+    frameIds.current.clear();
+  }, []);
+
+  const timeout = useCallback((callback: () => void, delayMs: number) => {
+    const id = window.setTimeout(() => {
+      timeoutIds.current.delete(id);
+      callback();
+    }, delayMs);
+    timeoutIds.current.add(id);
+  }, []);
+
+  const frame = useCallback((callback: () => void) => {
+    const id = window.requestAnimationFrame(() => {
+      frameIds.current.delete(id);
+      callback();
+    });
+    frameIds.current.add(id);
+  }, []);
+
+  return { timeout, frame };
+}
+
 function InviteWaitingPage({ roomName, compact, onRefresh }: { roomName: string; compact: boolean; onRefresh: () => void }) {
   const cardStyle: CSSProperties = {
     width: "min(640px, 100%)",
@@ -223,6 +253,7 @@ export function RoomPage() {
   const isOwner = workspace.myRoomRole === "owner";
   const [prefill, setPrefill] = useState<{ text: string }>();
   const composerSlot = useRef<HTMLDivElement>(null);
+  const ownedDomCallbacks = useOwnedDomCallbacks();
   const visibleSearch = search.showSearch && (!isEncrypted || workspace.xmtpPlaintextVisible);
   useEffect(() => subscribeSessionInvalidation(() => setPrefill(undefined)), []);
   const lockRoom = workspace.lock;
@@ -244,7 +275,7 @@ export function RoomPage() {
   const revealChecklist = useCallback(() => setChecklistOpen(true), [setChecklistOpen]);
   function closeChecklist() {
     setChecklistOpen(false);
-    window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(".wb-checklist-toggle")?.focus({ preventScroll: true }));
+    ownedDomCallbacks.frame(() => document.querySelector<HTMLButtonElement>(".wb-checklist-toggle")?.focus({ preventScroll: true }));
   }
   const tabParam = params.get("panel");
   const panel = inspectorTab(tabParam);
@@ -424,7 +455,7 @@ export function RoomPage() {
     document.querySelectorAll(".wb-search-hit").forEach((node) => node.classList.remove("wb-search-hit"));
     target.scrollIntoView({ behavior: "smooth", block: "center" });
     target.classList.add("wb-search-hit");
-    window.setTimeout(() => target.classList.remove("wb-search-hit"), 1500);
+    ownedDomCallbacks.timeout(() => target.classList.remove("wb-search-hit"), 1500);
   }
 
   function focusDecision(request: PendingRequest) {
@@ -436,7 +467,7 @@ export function RoomPage() {
       return;
     }
     card.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.setTimeout(() => card.querySelector<HTMLButtonElement>(".wb-decision-card__actions button")?.focus(), 180);
+    ownedDomCallbacks.timeout(() => card.querySelector<HTMLButtonElement>(".wb-decision-card__actions button")?.focus(), 180);
   }
 
   function focusUnlock() {

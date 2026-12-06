@@ -650,4 +650,23 @@ describe("room security and state integration", () => {
     expect(remainingDeck?.textContent).not.toContain("回复消息");
   });
 
+  it("cancels a pending decision focus callback when the room unmounts", async () => {
+    setViewportWidth(390);
+    roomTransport = "hub";
+    redemptionRows = [pendingRedemption()];
+    await renderRoom();
+    await advance();
+    await advance();
+
+    const press = container.querySelector<HTMLButtonElement>(".wb-mobile-command-deck__button");
+    expect(press?.textContent).toContain("拍板审批");
+    const focusSpy = vi.spyOn(HTMLElement.prototype, "focus");
+    await act(async () => press?.click());
+    act(() => root.render(null));
+    focusSpy.mockClear();
+
+    await act(async () => vi.advanceTimersByTimeAsync(250));
+    expect(focusSpy).not.toHaveBeenCalled();
+  });
+
 });

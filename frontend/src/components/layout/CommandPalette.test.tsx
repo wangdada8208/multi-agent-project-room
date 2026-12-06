@@ -297,12 +297,12 @@ describe("CommandPalette", () => {
     vi.useFakeTimers();
     const rescan = vi.fn();
     renderPalette("/home", true,
-      <section className="wb-local-discovery">
-        <button type="button">重新扫描本电脑</button>
+      <section>
+        <button type="button" data-command-rescan-assistants>重新扫描本电脑</button>
       </section>,
       true,
     );
-    const button = host.querySelector<HTMLButtonElement>(".wb-local-discovery > button")!;
+    const button = host.querySelector<HTMLButtonElement>("[data-command-rescan-assistants]")!;
     button.addEventListener("click", rescan);
     button.disabled = true;
     await type("ｑｊｒｙｃｓｄｎｚｓ");
@@ -468,9 +468,9 @@ describe("CommandPalette", () => {
   it("cancels a pending agents rescan retry when the palette unmounts", async () => {
     vi.useFakeTimers();
     const discovery = document.createElement("section");
-    discovery.className = "wb-local-discovery";
     const button = document.createElement("button");
     button.type = "button";
+    button.setAttribute("data-command-rescan-assistants", "");
     button.disabled = true;
     button.textContent = "重新扫描本电脑";
     discovery.appendChild(button);
