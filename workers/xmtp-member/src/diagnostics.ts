@@ -1,8 +1,5 @@
-import { chmod, mkdir, open } from "node:fs/promises";
 import os from "node:os";
-import path from "node:path";
-
-const writeChains = new Map<string, Promise<void>>();
+import { appendJsonLineBounded } from "./boundedJsonl.ts";
 const SENSITIVE_KEY_RE = /(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE)/i;
 const MAX_FIELD_CHARS = 1200;
 
@@ -65,28 +62,8 @@ export interface DiagnosticEvent {
 
 /** 追加一条 JSONL 诊断。文件与目录始终是 0600/0700；写入前逐字段脱敏并限长。 */
 export async function appendDiagnosticEvent(file: string, event: DiagnosticEvent, env: NodeJS.ProcessEnv = process.env): Promise<void> {
-  const key = path.resolve(file);
-  const previous = writeChains.get(key) ?? Promise.resolve();
-  const run = previous.then(async () => {
-    await mkdir(path.dirname(key), { recursive: true, mode: 0o700 });
-    await chmod(path.dirname(key), 0o700);
-    const safe = redactValue(event, env);
-    const handle = await open(key, "a", 0o600);
-    try {
-      await chmod(key, 0o600);
-      await handle.writeFile(JSON.stringify(safe) + "\n", "utf8");
-      await handle.sync();
-    } finally {
-      await handle.close();
-    }
-  });
-  const tail = run.catch(() => {});
-  writeChains.set(key, tail);
-  try {
-    await run;
-  } finally {
-    if (writeChains.get(key) === tail) writeChains.delete(key);
-  }
+  const safe = redactValue(event, env);
+  await appendJsonLineBounded(file, safe);
 }
 
 export function diagnosticLogPath(env: NodeJS.ProcessEnv = process.env): string | null {

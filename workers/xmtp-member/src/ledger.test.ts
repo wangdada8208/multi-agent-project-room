@@ -3,6 +3,7 @@ import test from "node:test";
 import { appendFile, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { privateKeyToAccount } from "viem/accounts";
 import {
   LEDGER_GENESIS_PREV_HASH,
   appendLedger,
@@ -238,4 +239,39 @@ test("verifyLedgerEntries verifies parsed arrays and verifyLedger on a missing f
   ]);
   assert.equal(array.ok, false);
   assert.ok(array.issues.some((i) => i.code === "entry_hash_mismatch"));
+});
+
+test("compaction requires a signer and the signed base must match the expected signer", async () => {
+  const file = await tmpLedger();
+  const key = `0x${"22".repeat(32)}` as const;
+  const signer = privateKeyToAccount(key).address.toLowerCase();
+  await appendLedger(file, entry("2026-10-01T00:00:00Z", "request_sent", "r1"), { maxEntries: 2, keepEntries: 1 });
+  await appendLedger(file, entry("2026-10-01T00:01:00Z", "request_sent", "r2"), { maxEntries: 2, keepEntries: 1 });
+  await assert.rejects(
+    appendLedger(file, entry("2026-10-01T00:02:00Z", "request_sent", "r3"), { maxEntries: 2, keepEntries: 1 }),
+    /ledger_base_signer_required/,
+  );
+  await appendLedger(file, entry("2026-10-01T00:02:00Z", "request_sent", "r3"), { maxEntries: 2, keepEntries: 1, baseSignerKey: key });
+  assert.equal((await verifyLedger(file, { baseSigner: signer })).ok, true);
+  const unauthenticated = await verifyLedger(file);
+  assert.equal(unauthenticated.ok, false);
+  assert.ok(unauthenticated.issues.some((issue) => issue.code === "invalid_base"));
+  const wrongSigner = await verifyLedger(file, { baseSigner: "0x0000000000000000000000000000000000000001" });
+  assert.equal(wrongSigner.ok, false);
+  assert.ok(wrongSigner.issues.some((issue) => issue.code === "invalid_base"));
+});
+
+test("compaction refuses a corrupted chain before appending more entries", async () => {
+  const file = await tmpLedger();
+  const key = `0x${"33".repeat(32)}` as const;
+  await appendLedger(file, entry("2026-10-01T00:00:00Z", "request_sent", "r1"), { maxEntries: 2, keepEntries: 1, baseSignerKey: key });
+  await appendLedger(file, entry("2026-10-01T00:01:00Z", "request_sent", "r2"), { maxEntries: 2, keepEntries: 1, baseSignerKey: key });
+  const lines = (await readFile(file, "utf8")).split("\n").filter(Boolean);
+  const tampered = { ...JSON.parse(lines[0]), reason: "forged" };
+  await writeFile(file, `${JSON.stringify(tampered)}\n${lines[1]}\n`, "utf8");
+  await assert.rejects(
+    appendLedger(file, entry("2026-10-01T00:02:00Z", "request_sent", "r3"), { maxEntries: 2, keepEntries: 1, baseSignerKey: key }),
+    /ledger_compaction_refused_unverified_chain/,
+  );
+  assert.equal((await readLedger(file)).length, 2);
 });
