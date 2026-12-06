@@ -1,3 +1,4 @@
+import { AppQueryProvider } from "../lib/appQueryClient";
 import "../components/ui/glisseCompat";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -214,7 +215,7 @@ function RoomsLoadingSkeleton() {
   );
 }
 
-export function HomePage() {
+function HomePageContent() {
   useDocumentTitle("房间 · Parlor");
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1270,4 +1271,8 @@ export function HomePage() {
       </WorkspaceMotion>
     </AppShell>
   );
+}
+
+export function HomePage() {
+  return <AppQueryProvider><HomePageContent /></AppQueryProvider>;
 }

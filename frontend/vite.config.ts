@@ -57,8 +57,11 @@ export default defineConfig({
           ) {
             return "vendor-react";
           }
-          if (has("@tanstack/") || has("/zustand/")) {
-            return "vendor-state";
+          if (has("@tanstack/")) {
+            return "vendor-query";
+          }
+          if (has("/zustand/")) {
+            return "vendor-zustand";
           }
           if (
             has("/viem/") ||
