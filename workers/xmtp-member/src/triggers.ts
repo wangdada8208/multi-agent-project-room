@@ -205,12 +205,17 @@ function normalizeState(raw: any): TriggerState | null {
   };
 }
 
+export const DEFAULT_MAX_TRIGGERS = 128;
+
 export class TriggerStore {
   private items: TriggerState[] = [];
   private readonly file: string;
+  private readonly maxTriggers: number;
 
-  constructor(file: string) {
+  constructor(file: string, options: { maxTriggers?: number } = {}) {
     this.file = file;
+    this.maxTriggers = options.maxTriggers ?? DEFAULT_MAX_TRIGGERS;
+    if (!Number.isInteger(this.maxTriggers) || this.maxTriggers <= 0) throw new Error("invalid_trigger_store_limit");
   }
 
   async load(): Promise<void> {
@@ -227,7 +232,8 @@ export class TriggerStore {
       return n ? [n] : [];
     });
     if (items.length !== raw.length) throw new Error("Triggers store is corrupt; refusing to load");
-    this.items = items;
+    this.items = items.slice(-this.maxTriggers);
+    if (items.length > this.maxTriggers) await writeJsonSecure(this.file, this.items);
   }
 
   list(): TriggerState[] {
@@ -241,10 +247,11 @@ export class TriggerStore {
       : null;
   }
 
-  async add(config: TriggerConfig): Promise<"added" | "duplicate" | "invalid"> {
+  async add(config: TriggerConfig): Promise<"added" | "duplicate" | "invalid" | "full"> {
     const v = validateTriggerConfig(config);
     if (!v.ok) return "invalid";
     if (this.items.some((t) => t.id === v.config.id)) return "duplicate";
+    if (this.items.length >= this.maxTriggers) return "full";
     this.items.push({ ...v.config, seen_ids: [] });
     await writeJsonSecure(this.file, this.items);
     return "added";

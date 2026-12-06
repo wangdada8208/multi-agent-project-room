@@ -12,6 +12,7 @@ export interface WorkStateReporter {
   flush(): Promise<void>;
   /** 清理定时器并中止在飞请求；已经产生的局部结果由调用方如实保留。 */
   stop(): void;
+  forget?(target: SeatWorkStateTarget): void;
 }
 
 export interface WorkStateHubCredentials {
@@ -343,21 +344,30 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
     return enqueue(target, entry, state, false);
   }
 
+  const stopEntry = (entry: Entry): void => {
+    entry.stopped = true;
+    entry.pending?.resolve();
+    entry.pending = null;
+    clearRetry(entry);
+    clearRefresh(entry);
+    entry.inflightAbort?.abort();
+    entry.cancelWake?.();
+  };
+
   return {
     report,
+    forget(target) {
+      const key = keyOf(target);
+      const entry = entries.get(key);
+      if (!entry) return;
+      stopEntry(entry);
+      entries.delete(key);
+    },
     async flush() {
       await Promise.all([...entries.values()].map((entry) => entry.pump ?? Promise.resolve()));
     },
     stop() {
-      for (const entry of entries.values()) {
-        entry.stopped = true;
-        entry.pending?.resolve();
-        entry.pending = null;
-        clearRetry(entry);
-        clearRefresh(entry);
-        entry.inflightAbort?.abort();
-        entry.cancelWake?.();
-      }
+      for (const entry of entries.values()) stopEntry(entry);
     },
   };
 }

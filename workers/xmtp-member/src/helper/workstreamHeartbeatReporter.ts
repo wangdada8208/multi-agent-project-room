@@ -14,6 +14,7 @@ export interface WorkstreamHeartbeatReporter {
   report(target: WorkstreamHeartbeatTarget, event: WorkstreamEventInput): Promise<void>;
   flush(): Promise<void>;
   stop(): void;
+  forget?(target: WorkstreamHeartbeatTarget): void;
 }
 
 export interface WorkstreamHeartbeatHubCredentials {
@@ -307,7 +308,9 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
         entry.lastConfirmedAt = now();
         scheduleRefresh(target, entry, candidate);
       } else if (outcome.kind === "unsupported") {
+        unsupportedRooms.delete(target.roomId);
         unsupportedRooms.set(target.roomId, now() + unsupportedCooldownMs);
+        while (unsupportedRooms.size > 512) unsupportedRooms.delete(unsupportedRooms.keys().next().value as string);
         clearRefresh(entry);
       } else if (
         outcome.kind === "retryable" &&
@@ -325,21 +328,30 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
     return enqueue(target, entry, event, false);
   }
 
+  const stopEntry = (entry: Entry): void => {
+    entry.stopped = true;
+    entry.pending?.resolve();
+    entry.pending = null;
+    clearRetry(entry);
+    clearRefresh(entry);
+    entry.inflightAbort?.abort();
+    entry.cancelWake?.();
+  };
+
   return {
     report,
+    forget(target) {
+      const key = keyOf(target);
+      const entry = entries.get(key);
+      if (!entry) return;
+      stopEntry(entry);
+      entries.delete(key);
+    },
     async flush() {
       await Promise.all([...entries.values()].map((entry) => entry.pump ?? Promise.resolve()));
     },
     stop() {
-      for (const entry of entries.values()) {
-        entry.stopped = true;
-        entry.pending?.resolve();
-        entry.pending = null;
-        clearRetry(entry);
-        clearRefresh(entry);
-        entry.inflightAbort?.abort();
-        entry.cancelWake?.();
-      }
+      for (const entry of entries.values()) stopEntry(entry);
     },
   };
 }

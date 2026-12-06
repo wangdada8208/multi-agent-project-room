@@ -602,7 +602,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           : null;
         const verification = await verifyLedger(
           deps.ledgerFile,
-          anchor ? { anchoredCheckpoint: anchor } : undefined
+          { ...(anchor ? { anchoredCheckpoint: anchor } : {}), baseSigner: deps.selfAddress }
         );
         const result = queryLocalActivity(entries, {
           actor: url.searchParams.get("actor") ?? undefined,

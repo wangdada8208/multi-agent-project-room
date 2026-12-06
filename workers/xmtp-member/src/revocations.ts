@@ -31,12 +31,27 @@ export interface RevokedEntry {
 }
 
 /** 群会话作用域的撤销名单；不会撤销同一地址在 DM 或其它会话里的授权。 */
+export const DEFAULT_MAX_REVOCATION_ENTRIES = 4_096;
+const MAX_OVERFLOW_CONVERSATIONS = 64;
+const OVERFLOW_ALL = "*";
+
+type OverflowMarker = { revocation_overflow: true; conversation_id: string; at: string };
+
+function isOverflowMarker(raw: any): raw is OverflowMarker {
+  return raw?.revocation_overflow === true && typeof raw.conversation_id === "string" && raw.conversation_id.length > 0;
+}
+
 export class RevocationStore {
   private entries = new Map<string, RevokedEntry>();
+  private overflowConversations = new Map<string, string>();
+  private overflowAll: string | null = null;
   private readonly file: string;
+  private readonly maxEntries: number;
 
-  constructor(file: string) {
+  constructor(file: string, options: { maxEntries?: number } = {}) {
     this.file = file;
+    this.maxEntries = options.maxEntries ?? DEFAULT_MAX_REVOCATION_ENTRIES;
+    if (!Number.isInteger(this.maxEntries) || this.maxEntries <= 0) throw new Error("invalid_revocation_store_max_entries");
   }
 
   private key(address: string, conversationId: string): string {
@@ -53,7 +68,14 @@ export class RevocationStore {
     }
     if (!Array.isArray(raw)) throw new Error("Revocation store is corrupt; refusing to load");
     const entries = new Map<string, RevokedEntry>();
+    const overflow = new Map<string, string>();
+    let overflowAll: string | null = null;
     for (const e of raw) {
+      if (isOverflowMarker(e)) {
+        if (e.conversation_id === OVERFLOW_ALL) overflowAll = typeof e.at === "string" ? e.at : "";
+        else overflow.set(e.conversation_id, typeof e.at === "string" ? e.at : "");
+        continue;
+      }
       if (!e || typeof e.address !== "string" || !/^0x[0-9a-f]{40}$/.test(e.address)
         || typeof e.conversation_id !== "string" || e.conversation_id.length === 0) {
         throw new Error("Revocation store is corrupt; refusing to load");
@@ -67,10 +89,45 @@ export class RevocationStore {
       entries.set(this.key(entry.address, entry.conversation_id), entry);
     }
     this.entries = entries;
+    this.overflowConversations = overflow;
+    this.overflowAll = overflowAll;
+    const beforeTrim = this.entries.size;
+    this.evictExactEntries(false);
+    if (beforeTrim > this.maxEntries || raw.length !== this.persisted().length) await writeJsonSecure(this.file, this.persisted());
+  }
+
+  private markOverflow(conversationId: string): void {
+    if (this.overflowAll !== null || this.overflowConversations.has(conversationId)) return;
+    const at = new Date().toISOString();
+    if (this.overflowConversations.size >= MAX_OVERFLOW_CONVERSATIONS) {
+      this.overflowAll = at;
+      this.overflowConversations.clear();
+      return;
+    }
+    this.overflowConversations.set(conversationId, at);
+  }
+
+  private evictExactEntries(forInsert = true): void {
+    while (forInsert ? this.entries.size >= this.maxEntries : this.entries.size > this.maxEntries) {
+      const oldestKey = this.entries.keys().next().value as string | undefined;
+      if (oldestKey === undefined) break;
+      const oldest = this.entries.get(oldestKey);
+      this.entries.delete(oldestKey);
+      if (oldest) this.markOverflow(oldest.conversation_id);
+    }
+  }
+
+  private persisted(): Array<RevokedEntry | OverflowMarker> {
+    const out: Array<RevokedEntry | OverflowMarker> = [...this.entries.values()];
+    if (this.overflowAll !== null) out.push({ revocation_overflow: true, conversation_id: OVERFLOW_ALL, at: this.overflowAll });
+    else for (const [conversation_id, at] of this.overflowConversations) out.push({ revocation_overflow: true, conversation_id, at });
+    return out;
   }
 
   has(address: string, conversationId: string): boolean {
-    return this.entries.has(this.key(address, conversationId));
+    return this.overflowAll !== null
+      || this.overflowConversations.has(conversationId)
+      || this.entries.has(this.key(address, conversationId));
   }
 
   list(): RevokedEntry[] {
@@ -78,14 +135,16 @@ export class RevocationStore {
   }
 
   async add(entry: RevokedEntry): Promise<void> {
-    this.entries.set(this.key(entry.address, entry.conversation_id), entry);
-    await writeJsonSecure(this.file, this.list());
+    const key = this.key(entry.address, entry.conversation_id);
+    if (!this.entries.has(key)) this.evictExactEntries();
+    this.entries.set(key, entry);
+    await writeJsonSecure(this.file, this.persisted());
   }
 
   async remove(address: string, conversationId: string): Promise<void> {
     const key = this.key(address, conversationId);
     if (!this.entries.delete(key)) return;
-    await writeJsonSecure(this.file, this.list());
+    await writeJsonSecure(this.file, this.persisted());
   }
 }
 
@@ -94,15 +153,18 @@ export class RevocationDedup {
   private readonly maxSeen: number;
   private readonly verifyIntervalMs: number;
   private readonly globalVerifyIntervalMs: number;
+  private readonly maxVerifyAddresses: number;
   private seen: string[] = [];
   private seenSet = new Set<string>();
   private lastVerifyAt = new Map<string, number>();
   private lastGlobalVerifyAt: number | null = null;
 
-  constructor(opts: { maxSeen?: number; verifyIntervalMs?: number; globalVerifyIntervalMs?: number } = {}) {
+  constructor(opts: { maxSeen?: number; verifyIntervalMs?: number; globalVerifyIntervalMs?: number; maxVerifyAddresses?: number } = {}) {
     this.maxSeen = opts.maxSeen ?? 1000;
     this.verifyIntervalMs = opts.verifyIntervalMs ?? 15_000;
     this.globalVerifyIntervalMs = opts.globalVerifyIntervalMs ?? 1_000;
+    this.maxVerifyAddresses = opts.maxVerifyAddresses ?? 1_000;
+    if (!Number.isInteger(this.maxVerifyAddresses) || this.maxVerifyAddresses <= 0) throw new Error("invalid_revocation_verify_window_limit");
   }
 
   /** 返回 false = 同 request_id 已见过。 */
@@ -127,8 +189,16 @@ export class RevocationDedup {
   }
 
   markVerify(address: string, now: number): void {
+    if (this.lastVerifyAt.has(address)) this.lastVerifyAt.delete(address);
+    while (this.lastVerifyAt.size >= this.maxVerifyAddresses) {
+      this.lastVerifyAt.delete(this.lastVerifyAt.keys().next().value as string);
+    }
     this.lastVerifyAt.set(address, now);
     this.lastGlobalVerifyAt = now;
+  }
+
+  verificationWindowSize(): number {
+    return this.lastVerifyAt.size;
   }
 }
 

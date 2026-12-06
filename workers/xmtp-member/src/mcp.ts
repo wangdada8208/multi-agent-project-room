@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { readFile, lstat, unlink } from "node:fs/promises";
+import { lstat, opendir, readFile, unlink } from "node:fs/promises";
 import { createServer, type IncomingMessage } from "node:http";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -15,10 +15,66 @@ const approvalId = z.uuid();
 const sendArgs = { roomId: z.string().min(1), text: z.string().min(1).max(4000) };
 const approvedSend = z.object({ ...sendArgs, expiresAt: z.number() });
 const approvalPath = (dir: string, id: string) => path.join(dir, "mcp-approvals", id + ".json");
+export const MAX_MCP_APPROVAL_FILES = 64;
+
+async function readApprovalFile(file: string): Promise<{ expiresAt: number } | null> {
+  try {
+    const parsed = approvedSend.safeParse(JSON.parse(await readFile(file, "utf8")));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function pruneMcpApprovals(dir: string, maxFiles = MAX_MCP_APPROVAL_FILES): Promise<void> {
+  if (!Number.isInteger(maxFiles) || maxFiles <= 0) throw new Error("invalid_mcp_approval_limit");
+  const approvalDir = path.join(dir, "mcp-approvals");
+  const now = Date.now();
+  const retained: { name: string; expiresAt: number }[] = [];
+  let listing;
+  try {
+    listing = await opendir(approvalDir);
+  } catch {
+    return;
+  }
+  try {
+    for await (const entry of listing) {
+      if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+      const file = path.join(approvalDir, entry.name);
+      const approval = await readApprovalFile(file);
+      if (!approval || approval.expiresAt <= now) {
+        await unlink(file).catch(() => {});
+        continue;
+      }
+      retained.push({ name: entry.name, expiresAt: approval.expiresAt });
+      retained.sort((a, b) => a.expiresAt - b.expiresAt || a.name.localeCompare(b.name));
+      if (retained.length > maxFiles) retained.shift();
+    }
+  } finally {
+    await listing.close().catch(() => {});
+  }
+  if (retained.length < maxFiles) return;
+  const cutoff = retained[0];
+  const beforeCutoff = (candidate: { name: string; expiresAt: number }) =>
+    candidate.expiresAt < cutoff.expiresAt || (candidate.expiresAt === cutoff.expiresAt && candidate.name.localeCompare(cutoff.name) < 0);
+  const second = await opendir(approvalDir);
+  try {
+    for await (const entry of second) {
+      if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+      const approval = await readApprovalFile(path.join(approvalDir, entry.name));
+      if (approval && beforeCutoff({ name: entry.name, expiresAt: approval.expiresAt })) {
+        await unlink(path.join(approvalDir, entry.name)).catch(() => {});
+      }
+    }
+  } finally {
+    await second.close().catch(() => {});
+  }
+}
 
 export async function authorizeMcpSend(dir: string, roomId: string, text: string): Promise<string> {
   const approved = approvedSend.parse({ roomId, text, expiresAt: Date.now() + 5 * 60_000 });
   const id = globalThis.crypto.randomUUID();
+  await pruneMcpApprovals(dir, MAX_MCP_APPROVAL_FILES - 1);
   await writeJsonSecure(approvalPath(dir, id), approved);
   return id;
 }
