@@ -133,7 +133,7 @@ jobs:
         run: |
           python -m alembic heads | tee /tmp/alembic-heads.txt
           test "$(grep -c '(head)' /tmp/alembic-heads.txt)" = "1"
-          grep -q 'o50c20261202' /tmp/alembic-heads.txt
+          grep -q 'q70c20261206' /tmp/alembic-heads.txt
 
       - name: Alembic upgrade head (fresh database)
         run: python -m alembic upgrade head
@@ -142,7 +142,7 @@ jobs:
         run: |
           python -m alembic downgrade g70c20261012
           python -m alembic upgrade head
-          python -m alembic current | grep 'o50c20261202'
+          python -m alembic current | grep 'q70c20261206'
 
       - name: Stage an isolated PostgreSQL 17 binary tree
         run: |
