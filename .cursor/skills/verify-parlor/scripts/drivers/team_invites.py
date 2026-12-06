@@ -222,9 +222,9 @@ return {x:r.left+r.width/2,y:r.top+r.height/2};
     if not url.startswith(web + "/rooms/" + room_id + "?invite=") or len(url.split("invite=", 1)[1]) < 20:
         raise RuntimeError("expanded invite link is not a complete usable room invite")
     emit("invite-copy-" + label, "real pointer copy wrote the complete usable invite link while the default card remained compact", copyInvocations=len(copies), linkTail=url[-4:])
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner lock or ready state after invite generation", 45)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner lock or ready state after invite generation", 45)
     unlock_owner_if_locked()
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready after invite generation", 75)
+    wait(lambda: js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner encrypted room ready after invite generation", 75)
     return url
 
 
@@ -289,9 +289,9 @@ owner_tab = new_tab(web + "/rooms/" + room_id)
 try:
     wait_for_load()
     activate_tab(owner_tab)
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlock or ready state", 45)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner unlock or ready state", 45)
     unlock_owner_if_locked()
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready", 60)
+    wait(lambda: js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner encrypted room ready", 60)
     member_invite = generate_invite(True, True, "member")
     member_user = "wave6b_member_" + token_run[-6:]
     member_tab = register_invited(member_invite, member_user, "Wave6B Member")
@@ -362,28 +362,45 @@ const rows=performance.getEntriesByType('resource').map(e=>({path:new URL(e.name
 const queue=document.querySelector('.wb-attention');
 const fanout=rows.filter(r=>new RegExp('^/api/v1/rooms/[^/]+/(seats|activity-summary|permissions|redemptions)$').test(r.path)||r.path==='/api/v1/seat-work-states/summary').length;
 return {
- actions:[...document.querySelectorAll('.wb-attention__action')].map(x=>x.textContent.trim()),
  itemCount:document.querySelectorAll('.wb-attention__item').length,
  queueText:queue?.innerText||'',
  railPills:[...document.querySelectorAll('.app-rail__status-pill')].map(x=>x.textContent.trim()),
- cardPills:[...document.querySelectorAll('.wb-room-status-pill')].map(x=>x.textContent.trim()),
+ cardPills:[...document.querySelectorAll('.wb-room-card__status')].map(x=>x.textContent.trim()),
  homeSummary:rows.filter(r=>r.path==='/api/v1/home-summary').length,
  roomsList:rows.filter(r=>r.path==='/api/v1/rooms').length,
  fanout,
- sortCopy:document.querySelector('.wb-rooms-toolbar__sort')?.textContent.trim()||''
+ filterLabels:[...document.querySelectorAll('.wb-rooms-toolbar [role="tab"], .wb-rooms-toolbar .lg-tab')].map(x=>x.textContent.trim()),
+ searchPresent:Boolean(document.querySelector('.wb-rooms-search input[aria-label="搜索房间"]'))
 }})()""")
+    if attention_state["itemCount"] != 3:
+        raise RuntimeError("home attention queue did not render approval, blocked, and review work: " + json.dumps(attention_state, ensure_ascii=False))
+    queue_text = attention_state["queueText"]
+    approval_pos = queue_text.find("Wave6B Member")
+    blocked_pos = queue_text.find("验证卡住助手")
+    review_pos = queue_text.find("验证验收助手")
+    if not (0 <= approval_pos < blocked_pos < review_pos):
+        raise RuntimeError("home attention queue did not order approval, blocked, and review work correctly: " + queue_text)
+
+    # Wave 74 keeps the actions behind each row's explicit expansion. Open one
+    # row at a time, exactly as a user does, and collect the primary room link.
+    attention_actions = []
+    for index in range(3):
+        js(f"document.querySelectorAll('.wb-attention__item')[{index}]?.querySelector('.wb-attention__expand')?.click()")
+        wait(lambda: js(f"Boolean(document.querySelectorAll('.wb-attention__item')[{index}]?.querySelector('.wb-attention__details .wb-attention__action'))"), "expanded attention action " + str(index), 10)
+        attention_actions.append(js(f"document.querySelectorAll('.wb-attention__item')[{index}]?.querySelector('.wb-attention__details .wb-attention__action')?.textContent.trim()"))
     expected_queue_actions = ["进房看", "看看", "去验收"]
-    if attention_state["actions"] != expected_queue_actions or attention_state["itemCount"] != 3:
-        raise RuntimeError("home attention queue did not order approval, blocked, and review work correctly: " + json.dumps(attention_state, ensure_ascii=False))
-    for required in ("Wave6B Member", "需要你拍板", "等你验收"):
+    if attention_actions != expected_queue_actions:
+        raise RuntimeError("home attention expanded actions failed: " + json.dumps({"actions": attention_actions, "state": attention_state}, ensure_ascii=False))
+    for required in ("Wave6B Member", "等你拍板", "等你验收"):
         if required not in attention_state["queueText"]:
             raise RuntimeError("home attention queue missing " + required + ": " + attention_state["queueText"])
     if attention_state["homeSummary"] != 1 or attention_state["roomsList"] != 0 or attention_state["fanout"] != 0:
         raise RuntimeError("attention /home fanout invariant failed: " + json.dumps(attention_state, ensure_ascii=False))
-    if "等你拍板" not in attention_state["railPills"] or "等你拍板" not in attention_state["cardPills"] or not attention_state["sortCopy"].startswith("先看要你处理的事") or "/ 搜索" not in attention_state["sortCopy"]:
-        raise RuntimeError("attention room status pills or sort copy failed: " + json.dumps(attention_state, ensure_ascii=False))
+    missing_filters = [label for label in ("最近", "我创建的", "等你处理") if label not in attention_state["filterLabels"]]
+    if "等你拍板" not in attention_state["railPills"] or "等你拍板" not in attention_state["cardPills"] or missing_filters or not attention_state["searchPresent"]:
+        raise RuntimeError("attention room status pills or Wave 74 room toolbar failed: " + json.dumps(attention_state, ensure_ascii=False))
     shot("05-home-attention-queue.png")
-    emit("wave31b-home-attention-queue", "/home rendered approval, blocked, and review work in 进房看/看看/去验收 order with rail and room-card status pills while preserving exactly one home-summary request", counts={key: attention_state[key] for key in ("homeSummary", "roomsList", "fanout")}, actions=attention_state["actions"], railPills=attention_state["railPills"])
+    emit("wave31b-home-attention-queue", "/home rendered approval, blocked, and review work in order; expanding each row exposed 进房看/看看/去验收 while rail and room-card status pills and the Wave 74 filter/search toolbar stayed consistent with exactly one home-summary request", counts={key: attention_state[key] for key in ("homeSummary", "roomsList", "fanout")}, actions=attention_actions, railPills=attention_state["railPills"])
 
     cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
     try:
@@ -399,17 +416,19 @@ return {
  keysText:keys?.innerText||'',
 };
 })()""")
-        if not mobile_attention["queueVisible"] or mobile_attention["itemCount"] != 3 or not mobile_attention["keysPresent"] or mobile_attention["keysDisplay"] != "none":
-            raise RuntimeError("390px home attention keyboard-legend invariant failed: " + json.dumps(mobile_attention, ensure_ascii=False))
+        if not mobile_attention["queueVisible"] or mobile_attention["itemCount"] != 3 or (mobile_attention["keysPresent"] and mobile_attention["keysDisplay"] != "none"):
+            raise RuntimeError("390px home attention mobile invariant failed: " + json.dumps(mobile_attention, ensure_ascii=False))
         (proof / "05-mobile-attention-390.json").write_text(json.dumps(mobile_attention, ensure_ascii=False, indent=2) + "\n")
-        emit("mobile-attention-keyboard-legend", "390px home attention queue kept the desktop J/K keyboard legend display:none while the triage items stayed visible", metrics=mobile_attention)
+        emit("mobile-attention-keyboard-legend", "390px home attention queue kept the triage items visible with no desktop-only keyboard legend intruding into the mobile layout", metrics=mobile_attention)
     finally:
         cdp("Emulation.clearDeviceMetricsOverride")
 
     js("document.activeElement?.blur()")
+    press_key("j")
+    time.sleep(0.25)
     first_attention = js("document.querySelector('.wb-attention__item[aria-current=\"true\"]')?.getAttribute('data-attention-item-id')")
     if not first_attention:
-        raise RuntimeError("home attention queue did not expose an initial keyboard highlight")
+        raise RuntimeError("home attention queue did not expose a keyboard highlight after J")
     press_key("j")
     time.sleep(0.25)
     second_attention = js("document.querySelector('.wb-attention__item[aria-current=\"true\"]')?.getAttribute('data-attention-item-id')")
@@ -424,7 +443,7 @@ return {
     press_key("j")
     time.sleep(0.2)
     press_key("s")
-    wait(lambda: js("Boolean(document.querySelector('.wb-attention__snooze-capsule'))"), "snoozed attention capsule", 10)
+    wait(lambda: js("document.querySelectorAll('.wb-attention__item').length===2 && Boolean(document.querySelector('.wb-attention__snooze-capsule'))"), "snoozed attention capsule and active-row exit", 10)
     snooze_state = js("""(()=>({active:document.querySelectorAll('.wb-attention__item').length,snoozed:document.querySelector('.wb-attention__snooze-capsule')?.innerText||'',path:location.pathname}))()""")
     if snooze_state["active"] != 2 or "已暂缓 1 项" not in snooze_state["snoozed"] or snooze_state["path"] != "/home":
         raise RuntimeError("S did not move one non-approval attention item into the later tray: " + json.dumps(snooze_state, ensure_ascii=False))
@@ -434,9 +453,9 @@ return {
 
     goto_url(web + "/rooms/" + room_id)
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room route for room approval", 20)
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlock or ready state before room approval", 45)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner unlock or ready state before room approval", 45)
     unlock_owner_if_locked()
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready before room approval", 60)
+    wait(lambda: js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner encrypted room ready before room approval", 60)
     wait(lambda: js("Boolean(document.querySelector('.wb-stream__inner .wb-decision-card'))"), "inline pending decision card", 25)
     wait(lambda: js("Boolean(document.querySelector('.wb-assistant-workstream, .wb-assistant-strip'))"), "non-idle assistant status surface", 25)
     wave32_initial = js("""(()=>{
@@ -490,9 +509,9 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
     emit("wave32a-focus-inspector", "the level-1 full-management member entry opened the level-2 four-tab focus inspector at panel=members")
 
     goto_url(web + "/rooms/" + room_id)
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner lock or ready state after returning to collapsed room", 45)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner lock or ready state after returning to collapsed room", 45)
     unlock_owner_if_locked()
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready after returning to collapsed room", 75)
+    wait(lambda: js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner encrypted room ready after returning to collapsed room", 75)
     wait(lambda: js("Boolean(document.querySelector('.wb-stream__inner .wb-decision-card'))"), "inline decision card after returning to collapsed room", 30)
     wait(lambda: js("Boolean(document.querySelector('.wb-inspector-status-pill')) && !document.querySelector('.wb-inspector')"), "desktop inspector collapsed again", 20)
     write_work_state(helper_seat_id, "idle")
@@ -526,7 +545,7 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
         switch_tab(member_tab)
         activate_tab(member_tab)
         time.sleep(4)
-        if body_has("端到端加密对话已就绪") or body_has("已端到端加密"):
+        if js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"):
             member_ready = True
             break
     activate_tab(member_tab)
@@ -554,7 +573,7 @@ peek:Boolean(document.querySelector('.wb-inspector--peek'))
         switch_tab(observer_tab)
         activate_tab(observer_tab)
         time.sleep(4)
-        if body_has("端到端加密对话已就绪") or body_has("已端到端加密"):
+        if js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"):
             viewer_state = True
             break
     activate_tab(observer_tab)
