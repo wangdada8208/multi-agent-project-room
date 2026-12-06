@@ -1,3 +1,4 @@
+import { AppQueryProvider } from "../lib/appQueryClient";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
@@ -19,7 +20,7 @@ import "../components/agents/Agents.css";
 import "./AgentsPage.css";
 import "../styles-workspace.css";
 
-export function AgentsPage() {
+function AgentsPageContent() {
   useDocumentTitle("接入助手 · Parlor");
   const [params, setParams] = useSearchParams();
   const [managing, setManaging] = useState(false);
@@ -70,4 +71,8 @@ export function AgentsPage() {
       {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><PairedDevices /></Drawer>}
     </div>
   </AppShell>;
+}
+
+export function AgentsPage() {
+  return <AppQueryProvider><AgentsPageContent /></AppQueryProvider>;
 }

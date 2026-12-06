@@ -1,3 +1,4 @@
+import { AppQueryProvider } from "../lib/appQueryClient";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -20,7 +21,7 @@ import "./SetupPage.css";
 
 type StepState = "idle" | "running" | "done" | "failed";
 
-export function SetupPage() {
+function SetupPageContent() {
   const { roomId } = useParams();
   const navigate = useNavigate();
 
@@ -222,4 +223,8 @@ export function SetupPage() {
       </div>
     </AppShell>
   );
+}
+
+export function SetupPage() {
+  return <AppQueryProvider><SetupPageContent /></AppQueryProvider>;
 }

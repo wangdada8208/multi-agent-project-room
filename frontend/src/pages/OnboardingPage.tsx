@@ -1,3 +1,4 @@
+import { AppQueryProvider } from "../lib/appQueryClient";
 import "../components/ui/glisseCompat";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Glass } from "glisse";
@@ -306,7 +307,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   );
 }
 
-export function OnboardingPage() {
+function OnboardingPageContent() {
   useDocumentTitle("开始使用 · Parlor");
   const progress = useOnboardingProgress();
   return (
@@ -327,4 +328,8 @@ export function OnboardingPage() {
       </main>
     </div>
   );
+}
+
+export function OnboardingPage() {
+  return <AppQueryProvider><OnboardingPageContent /></AppQueryProvider>;
 }

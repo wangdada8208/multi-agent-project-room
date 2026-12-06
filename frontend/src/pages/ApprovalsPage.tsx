@@ -1,3 +1,4 @@
+import { AppQueryProvider } from "../lib/appQueryClient";
 import { Check, Clock3, Hand, LoaderCircle } from "lucide-react";
 import { SegmentedControl } from "glisse";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -718,8 +719,10 @@ function ApprovalsPageContent() {
 
 export function ApprovalsPage() {
   return (
-    <ApprovalCenterFeedContext.Provider value="global">
-      <ApprovalsPageContent />
-    </ApprovalCenterFeedContext.Provider>
+    <AppQueryProvider>
+      <ApprovalCenterFeedContext.Provider value="global">
+        <ApprovalsPageContent />
+      </ApprovalCenterFeedContext.Provider>
+    </AppQueryProvider>
   );
 }

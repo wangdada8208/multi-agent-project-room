@@ -1,3 +1,4 @@
+import { AppQueryProvider } from "../lib/appQueryClient";
 import { subscribeSessionInvalidation } from "../lib/xmtpUnlockSession";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -221,7 +222,7 @@ function InviteWaitingPage({ roomName, compact, onRefresh }: { roomName: string;
   );
 }
 
-export function RoomPage() {
+function RoomPageContent() {
   const roomId = useParams().roomId ?? "";
   const width = useViewportWidth();
   const [params, setParams] = useSearchParams();
@@ -645,4 +646,8 @@ export function RoomPage() {
       </RoomInspector>}
     />
   );
+}
+
+export function RoomPage() {
+  return <AppQueryProvider><RoomPageContent /></AppQueryProvider>;
 }
