@@ -2719,10 +2719,10 @@
       "found": true
     },
     {
-      "id": "m29.integration.remove-current-no-confirm-shape",
+      "id": "m29.integration.remove-requires-confirm",
       "model": "personal-agent-config-atomic-safety",
       "path": "workers/xmtp-member/src/helper/agentIntegrations.ts",
-      "meaning": "origin/main 075e786 remove-mcp goes from seatId validation directly to the write path, so this model does not claim a remove confirmation gate",
+      "meaning": "remove-mcp requires confirm===true after seatId validation",
       "found": true
     },
     {
@@ -4397,7 +4397,7 @@
     },
     {
       "model": "personal-agent-config-atomic-safety",
-      "invariant": "seatId validation is mandatory and install-mcp requires confirm===true in 075e786",
+      "invariant": "seatId validation is mandatory and install/remove require confirm===true",
       "status": "proved",
       "states_explored": 409,
       "transitions_explored": 408,

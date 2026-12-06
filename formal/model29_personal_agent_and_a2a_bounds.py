@@ -18,9 +18,8 @@ Grounding (real code, origin/main 075e786):
 - The helper classifies install/remove/probe as ``owner-write``, requires a
   loopback-or-CLI owner boundary plus a local session before dispatch, validates
   ``seatId``, and currently requires ``confirm === true`` for ``install-mcp``
-  only.  In 075e786 ``remove-mcp`` does not yet require confirmation; Wave 84B
-  PR #266 is separately adding that line.  This model deliberately describes
-  075e786, not the pending fix: ``workers/xmtp-member/src/helper/server.ts``
+  only.  After Wave 84B PR #266 landed, both actions require confirmation on
+  current main: ``workers/xmtp-member/src/helper/server.ts``
   and ``workers/xmtp-member/src/helper/agentIntegrations.ts``.
 - ``atomicEditTextFile`` validates the target before editing, rejects symlink
   or invalid parents, symlink/hardlinked/non-regular/oversized/invalid-UTF-8
@@ -568,8 +567,7 @@ def request_reject_reason(state: PersonalState, mutation: PersonalMutation) -> s
     owner_ok = state.req_owner_header
     session_ok = state.req_local_session
     seat_ok = state.req_seat_valid
-    # This is the exact 075e786 boundary: install requires confirmation, remove does not yet.
-    confirm_ok = state.req_confirm or state.req_action == "remove"
+    confirm_ok = state.req_confirm
     if mutation == "cross-origin-write-allowed":
         origin_ok = True
     if mutation == "missing-session-write-allowed":
@@ -788,7 +786,7 @@ def config_write_inputs_match_their_action_specific_validation(state: PersonalSt
         return True
     if not state.req_seat_valid:
         return False
-    return state.req_confirm or state.req_action == "remove"
+    return state.req_confirm
 
 
 def rejected_integration_requests_never_reach_config_writers(state: PersonalState) -> bool:
@@ -1058,7 +1056,7 @@ A2A_SPECS = (
 PERSONAL_SPECS = (
     ("cross-origin or missing-owner requests cannot trigger install/remove config writes", owner_write_boundary_cannot_be_crossed_for_config_writes),
     ("install/remove config writes always require a valid local session", config_write_requires_local_session),
-    ("seatId validation is mandatory and install-mcp requires confirm===true in 075e786", config_write_inputs_match_their_action_specific_validation),
+    ("seatId validation is mandatory and install/remove require confirm===true", config_write_inputs_match_their_action_specific_validation),
     ("rejected integration requests never reach atomic config writers", rejected_integration_requests_never_reach_config_writers),
     ("symlink, hardlink, non-regular, oversized, and invalid-UTF-8 targets fail closed byte-identically", unsafe_config_targets_fail_closed_without_modification),
     ("atomic config writes never expose partial target bytes even when rename or fsync fails", atomic_config_write_never_exposes_partial_target_bytes),
