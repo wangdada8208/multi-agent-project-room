@@ -265,7 +265,7 @@ it("uses semantic checklist and composer controls instead of visible Chinese cop
   checklist.className = "wb-checklist-card";
   checklist.innerHTML = `<button type="button" class="wb-checklist-card__summary" aria-expanded="true">验收清单</button>
     <div class="wb-checklist-card__body"><ul><li class="wb-checklist-item wb-checklist-item--needs_review" data-checklist-assignee="Muse">
-      <div class="wb-checklist-item__main"><strong>写报告</strong><small>交给 Muse</small></div>
+      <div class="wb-checklist-item__main"><strong>写报告</strong><small>负责人：Muse</small></div>
       <div class="wb-checklist-item__actions"><button type="button" class="wb-checklist-item__action" data-checklist-action="advance" aria-label="换个验收动作：写报告"></button></div>
     </li></ul></div>`;
   checklist.querySelector(".wb-checklist-item__action")?.addEventListener("click", passClick);
