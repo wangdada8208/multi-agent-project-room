@@ -27,7 +27,7 @@ export function RemoteMcpConfigCopy({ mode, mcpUrl, secret, disabled = false }: 
   disabled?: boolean;
 }) {
   const [liveMessage, setLiveMessage] = useState("");
-  const urlDisabled = disabled || !mcpUrl;
+  const urlDisabled = !mcpUrl;
   const secretDisabled = disabled || !secret;
   const copyFailure = () => setLiveMessage("复制失败，请检查浏览器剪贴板权限");
 

@@ -54,7 +54,8 @@ export function RemoteMcpTokenIssuer({ roomSelected, unavailable, disabled, issu
       <legend>允许这个云端代理做什么</legend>
       {REMOTE_MCP_SCOPES.map((scope) => <label key={scope} className="remote-mcp-scope">
         <input type="checkbox" checked={scopes.includes(scope)} onChange={() => toggle(scope)} />
-        <span><strong>{SCOPE_COPY[scope].label}</strong><small>{SCOPE_COPY[scope].help}</small></span>
+        <span className="remote-mcp-scope__box" aria-hidden="true" />
+        <span className="remote-mcp-scope__copy"><strong>{SCOPE_COPY[scope].label}</strong><small>{SCOPE_COPY[scope].help}</small></span>
       </label>)}
     </fieldset>
     <div className="remote-mcp-issuer__actions">
