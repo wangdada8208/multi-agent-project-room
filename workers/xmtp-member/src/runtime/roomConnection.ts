@@ -67,6 +67,7 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
       })
     : null;
 
+  let peerTimer: NodeJS.Timeout | undefined;
   if (hubConfigured) {
     const refreshSeatPeers = async () => {
       try {
@@ -89,7 +90,7 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
       }
     };
     await refreshSeatPeers();
-    const peerTimer = setInterval(refreshSeatPeers, 60_000);
+    peerTimer = setInterval(refreshSeatPeers, 60_000);
     peerTimer.unref();
   }
 
@@ -212,6 +213,7 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
     joinedRoom,
     restoreInbox,
     historyTimer,
+    peerTimer,
     mcp,
     connected: () => connected,
   };

@@ -7,6 +7,7 @@ import { memberAccess, type MemberAccess } from "../capabilities.ts";
 import { ConsentQueue } from "../consentQueue.ts";
 import type { EngineConfig, ReplyEngine } from "../engines/types.ts";
 import { writeJsonSecure } from "../secureFile.ts";
+import { closeResponseBody } from "../hubHttp.ts";
 import { HubError } from "./hubError.ts";
 import { createHubClient, createSeatLease, SEAT_POLL_INTERVAL_MS, type HubClient, type LeaseState } from "./hubClient.ts";
 import {
@@ -671,6 +672,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
           signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(15_000)]),
           redirect: "error",
         });
+        void closeResponseBody(response);
         if (!response.ok) throw new HelperHttpError(502, "unpair_unconfirmed");
         await retirePairing(client);
       } catch {
