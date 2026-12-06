@@ -1,12 +1,12 @@
 import { Check } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roomSeatsKey } from "../../hooks/room/useRoomData";
 import type { useLocalAgents } from "../../hooks/agents/useLocalAgents";
 import { AGENT_PRESETS } from "../../lib/agentPresets";
-import { buildPersonalAgentCopyText, matchPersonalAgentIntegration, PERSONAL_AGENT_CATALOG, personalAgentSupport } from "../../lib/personalAgentCatalog";
-import { helperPackageUrl, listAgentIntegrations, listRoomSeats, type AgentIntegrationView } from "../../lib/localHelper";
+import { buildPersonalAgentCopyText, matchPersonalAgentIntegration, PERSONAL_AGENT_CATALOG, personalAgentSupport, type PersonalAgentCatalogEntry, type PersonalAgentIntegrationLike } from "../../lib/personalAgentCatalog";
+import { getAgentIntegrationSnippet, helperPackageUrl, listAgentIntegrations, listRoomSeats, type AgentIntegrationSnippet, type AgentIntegrationView } from "../../lib/localHelper";
 import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
 import { CopyButton } from "../CopyButton";
@@ -54,6 +54,88 @@ function integrationNotice(state: string): string {
   return "";
 }
 
+type SnippetPanelState =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "ready"; snippet: AgentIntegrationSnippet }
+  | { kind: "unavailable" };
+
+const SNIPPET_UNAVAILABLE_MESSAGE = "请先启动或更新最新版桌面小助手后再查看示例。如果它已经启动，请在浏览器允许读取本机状态。";
+
+function PersonalAgentCatalogRow({ agent, integration }: {
+  agent: PersonalAgentCatalogEntry;
+  integration?: PersonalAgentIntegrationLike;
+}) {
+  const support = personalAgentSupport(agent, integration);
+  const detected = integration ? integration.detected ? "已检测到" : "未检测到" : "等待本机状态";
+  const panelId = useId();
+  const mountedRef = useRef(true);
+  const requestVersionRef = useRef(0);
+  const [open, setOpen] = useState(false);
+  const [snippetState, setSnippetState] = useState<SnippetPanelState>({ kind: "idle" });
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      requestVersionRef.current += 1;
+    };
+  }, []);
+
+  async function loadSnippet() {
+    const version = ++requestVersionRef.current;
+    setSnippetState({ kind: "loading" });
+    const result = await getAgentIntegrationSnippet(agent.key);
+    if (!mountedRef.current || version !== requestVersionRef.current) return;
+    setSnippetState(result.state === "ready"
+      ? { kind: "ready", snippet: result.snippet }
+      : { kind: "unavailable" });
+  }
+
+  function toggleSnippet() {
+    const nextOpen = !open;
+    setOpen(nextOpen);
+    if (nextOpen && snippetState.kind === "idle") void loadSnippet();
+  }
+
+  return <li className="agent-catalog-entry" data-support={support.kind}>
+    <div className="agent-catalog-entry__main">
+      <strong>{agent.displayName}</strong>
+      <span>{agent.family}</span>
+      <p>{agent.description}</p>
+      {agent.guiNote ? <p className="agent-catalog-entry__gui">{agent.guiNote}</p> : null}
+      {integration?.loginState === "needs-login" ? <p className="agent-catalog-entry__gui">需要先登录这个工具</p> : null}
+    </div>
+    <div className="agent-catalog-entry__status">
+      <span className="agent-catalog-entry__pill">{support.label}</span>
+      <span>{detected}</span>
+    </div>
+    <div className="agent-catalog-entry__actions">
+      {support.kind === "auto-configure" || support.kind === "configured" || support.kind === "needs-check"
+        ? <HelperLink action="console" className="ui-button ui-button--secondary ui-button--sm">在本机页面配置</HelperLink>
+        : support.kind === "copy-config" ? <CopyButton text={buildPersonalAgentCopyText(agent)} label="复制配置说明" /> : null}
+      <button type="button" className="ui-button ui-button--secondary ui-button--sm agent-catalog-entry__snippet-toggle"
+        aria-expanded={open} aria-controls={panelId} onClick={toggleSnippet}>查看脱敏示例</button>
+    </div>
+    {open ? <div className="agent-catalog-entry__snippet" id={panelId}>
+      <p className="agent-catalog-entry__snippet-note">示例不含真实密钥与电脑路径，仅用于手动粘贴参考。</p>
+      {snippetState.kind === "loading" ? <p role="status">正在读取脱敏示例…</p> : null}
+      {snippetState.kind === "unavailable" ? <div className="agent-catalog-entry__snippet-error" role="status">
+        <p>{SNIPPET_UNAVAILABLE_MESSAGE}</p>
+        <button type="button" className="ui-button ui-button--secondary ui-button--sm" onClick={() => void loadSnippet()}>重试</button>
+      </div> : null}
+      {snippetState.kind === "ready" ? <div className="agent-catalog-snippet">
+        <div className="agent-catalog-snippet__head">
+          <strong>{snippetState.snippet.configLabel}</strong>
+          <CopyButton text={snippetState.snippet.snippet} label="复制示例" />
+        </div>
+        <pre tabIndex={0} aria-label={`${agent.displayName} 脱敏配置示例`}><code>{snippetState.snippet.snippet}</code></pre>
+        <p className="agent-catalog-snippet__instructions">{snippetState.snippet.instructions}</p>
+      </div> : null}
+    </div> : null}
+  </li>;
+}
+
 export function PersonalAgentCatalogSection({ local }: {
   local: ReturnType<typeof useLocalAgents>;
 }) {
@@ -85,26 +167,7 @@ export function PersonalAgentCatalogSection({ local }: {
     <ul className="agent-catalog__list">
       {PERSONAL_AGENT_CATALOG.map((agent) => {
         const integration = matchPersonalAgentIntegration(agent, integrations);
-        const support = personalAgentSupport(agent, integration);
-        const detected = integration ? integration.detected ? "已检测到" : "未检测到" : "等待本机状态";
-        return <li key={agent.key} className="agent-catalog-entry" data-support={support.kind}>
-          <div className="agent-catalog-entry__main">
-            <strong>{agent.displayName}</strong>
-            <span>{agent.family}</span>
-            <p>{agent.description}</p>
-            {agent.guiNote ? <p className="agent-catalog-entry__gui">{agent.guiNote}</p> : null}
-            {integration?.loginState === "needs-login" ? <p className="agent-catalog-entry__gui">需要先登录这个工具</p> : null}
-          </div>
-          <div className="agent-catalog-entry__status">
-            <span className="agent-catalog-entry__pill">{support.label}</span>
-            <span>{detected}</span>
-          </div>
-          <div className="agent-catalog-entry__actions">
-            {support.kind === "auto-configure" || support.kind === "configured" || support.kind === "needs-check"
-              ? <HelperLink action="console" className="ui-button ui-button--secondary ui-button--sm">在本机页面配置</HelperLink>
-              : support.kind === "copy-config" ? <CopyButton text={buildPersonalAgentCopyText(agent)} label="复制配置说明" /> : null}
-          </div>
-        </li>;
+        return <PersonalAgentCatalogRow key={agent.key} agent={agent} integration={integration} />;
       })}
     </ul>
   </section>;
