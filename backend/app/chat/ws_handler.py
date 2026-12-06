@@ -435,20 +435,20 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
     except (ValueError, TypeError):
         await websocket.close(code=4003, reason="Invalid message cursor")
         return
-    connection_id = str(uuid.uuid4())
-    await connection_manager.connect(room_id, websocket)
-    logger.info("ws connected room=%s user=%s", room_id[:8], authenticated_user_id[:8])
-    connection_manager.set_authorization_check(websocket, authorize_outbound, credential_context)
-    connection_manager.set_batch_authorization_check(room_id, authorize_batch)
-    connection_manager.register(websocket, room_id, authenticated_user_id, connection_id)
-    if connection_manager.room_sync and not is_agent_channel:
-        connection_manager.room_sync.set_cursor(websocket, initial_cursor)
-    else:
-        await connection_manager.send_checked(websocket, {
-            "type": "presence_snapshot", "participants": connection_manager.presence_snapshot(room_id)})
-    await connection_manager.broadcast(room_id, {"type": "system", "content": "A participant joined the room."})
-
     try:
+        connection_id = str(uuid.uuid4())
+        await connection_manager.connect(room_id, websocket)
+        logger.info("ws connected room=%s user=%s", room_id[:8], authenticated_user_id[:8])
+        connection_manager.set_authorization_check(websocket, authorize_outbound, credential_context)
+        connection_manager.set_batch_authorization_check(room_id, authorize_batch)
+        connection_manager.register(websocket, room_id, authenticated_user_id, connection_id)
+        if connection_manager.room_sync and not is_agent_channel:
+            connection_manager.room_sync.set_cursor(websocket, initial_cursor)
+        else:
+            await connection_manager.send_checked(websocket, {
+                "type": "presence_snapshot", "participants": connection_manager.presence_snapshot(room_id)})
+        await connection_manager.broadcast(room_id, {"type": "system", "content": "A participant joined the room."})
+
         while True:
             try:
                 raw = await _receive_frame(websocket)
@@ -789,3 +789,5 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
             room_id,
             {"type": "system", "content": "Connection error"},
         )
+    finally:
+        connection_manager.disconnect(room_id, websocket)
