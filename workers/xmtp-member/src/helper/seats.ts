@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { chmod, copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
@@ -45,6 +46,7 @@ export function createSeatStore(rootDir: string): SeatStore {
   const seatsDir = path.join(rootDir, "seats");
   const dirOf = (seatId: string) => path.join(seatsDir, seatId);
   const fileOf = (seatId: string) => path.join(dirOf(seatId), "seat.json");
+  const writeChains = new Map<string, Promise<void>>();
 
   // mkdir 对已存在的目录不改权限，权限位必须显式 chmod 一次。
   const ensureDir = async (dir: string): Promise<void> => {
@@ -86,22 +88,37 @@ export function createSeatStore(rootDir: string): SeatStore {
     return out;
   };
 
+  const enqueueMutation = async <T>(file: string, operation: () => Promise<T>): Promise<T> => {
+    const previous = writeChains.get(file) ?? Promise.resolve();
+    const run = previous.then(operation);
+    const tail = run.then(() => undefined, () => undefined);
+    writeChains.set(file, tail);
+    try {
+      return await run;
+    } finally {
+      if (writeChains.get(file) === tail) writeChains.delete(file);
+    }
+  };
+
   return {
     list: listRecords,
     get: readRecord,
     async save(seat) {
       if (!SEAT_ID_RE.test(seat.seatId)) throw new Error(`invalid seat id ${seat.seatId}`);
-      await ensureDir(seatsDir);
-      await ensureDir(dirOf(seat.seatId));
-      // 先写临时文件再 rename：进程中途被杀不会留下半份 seat.json。
-      const tmp = `${fileOf(seat.seatId)}.tmp-${process.pid}`;
-      await writeFile(tmp, JSON.stringify(seat, null, 2), { encoding: "utf8", mode: 0o600 });
-      await chmod(tmp, 0o600);
-      await rename(tmp, fileOf(seat.seatId));
+      const file = fileOf(seat.seatId);
+      await enqueueMutation(file, async () => {
+        await ensureDir(seatsDir);
+        await ensureDir(dirOf(seat.seatId));
+        // 先写临时文件再 rename：进程中途被杀不会留下半份 seat.json。
+        const tmp = `${file}.tmp-${process.pid}-${randomUUID()}`;
+        await writeFile(tmp, JSON.stringify(seat, null, 2), { encoding: "utf8", mode: 0o600 });
+        await chmod(tmp, 0o600);
+        await rename(tmp, file);
+      });
     },
     async remove(seatId) {
       if (!SEAT_ID_RE.test(seatId)) return;
-      await rm(dirOf(seatId), { recursive: true, force: true });
+      await enqueueMutation(fileOf(seatId), () => rm(dirOf(seatId), { recursive: true, force: true }));
     },
     async nextFreePort() {
       const used = new Set((await listRecords()).map((s) => s.consolePort));

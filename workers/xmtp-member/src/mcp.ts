@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { lstat, opendir, readFile, unlink } from "node:fs/promises";
+import { link, lstat, opendir, readFile, unlink } from "node:fs/promises";
 import { createServer, type IncomingMessage } from "node:http";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -81,10 +81,18 @@ export async function authorizeMcpSend(dir: string, roomId: string, text: string
 
 async function consumeApproval(dir: string, id: string, roomId: string, text: string): Promise<boolean> {
   const file = approvalPath(dir, id);
+  const claim = `${file}.consuming`;
+  let claimed = false;
   try {
     const info = await lstat(file);
     if (!info.isFile() || (info.mode & 0o077)) return false;
-    const record = approvedSend.safeParse(JSON.parse(await readFile(file, "utf8")));
+    try {
+      await link(file, claim);
+    } catch {
+      return false;
+    }
+    claimed = true;
+    const record = approvedSend.safeParse(JSON.parse(await readFile(claim, "utf8")));
     if (!record.success) return false;
     if (record.data.expiresAt <= Date.now()) {
       await unlink(file);
@@ -95,6 +103,8 @@ async function consumeApproval(dir: string, id: string, roomId: string, text: st
     return true;
   } catch {
     return false;
+  } finally {
+    if (claimed) await unlink(claim).catch(() => {});
   }
 }
 
@@ -215,6 +225,7 @@ export async function startLocalMcp(options: McpOptions) {
   };
 
   let inFlight = 0;
+  let activeConnections = 0;
   let host = "";
   const server = createServer({ requestTimeout: 35_000, headersTimeout: 5_000 }, async (req, res) => {
     const auth = Buffer.from(req.headers.authorization ?? "");
@@ -258,6 +269,14 @@ export async function startLocalMcp(options: McpOptions) {
       await mcp.close();
       inFlight--;
     }
+  });
+  server.on("connection", (socket) => {
+    if (activeConnections >= 16) {
+      socket.destroy();
+      return;
+    }
+    activeConnections++;
+    socket.once("close", () => { activeConnections--; });
   });
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
