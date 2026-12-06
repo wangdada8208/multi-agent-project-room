@@ -28,7 +28,7 @@ function dismiss(id: number) {
 export function toast(message: string, tone: ToastMessage["tone"] = "info") {
   const id = ++nextId;
   publish([...messages, { id, message, tone }]);
-  timers.set(id, setTimeout(() => dismiss(id), tone === "danger" ? 8000 : 5000));
+  timers.set(id, setTimeout(() => dismiss(id), tone === "danger" ? 8e3 : 5e3));
   return () => dismiss(id);
 }
 
@@ -44,8 +44,8 @@ export function ToastContainer() {
       {items.map((item) => (
         <div key={item.id} className={`ui-toast ui-toast--${item.tone}`}>
           <span className="ui-toast__message" role={item.tone === "danger" ? "alert" : "status"}>{item.message}</span>
-          <button type="button" className="ui-toast__close" aria-label="关闭通知" title="关闭通知" onClick={() => dismiss(item.id)}>
-            <X size={14} strokeWidth={1.9} aria-hidden="true" />
+          <button type="button" className="ui-toast__close" aria-label="关闭通知" onClick={() => dismiss(item.id)}>
+            <X size={14} strokeWidth={1.9} />
           </button>
         </div>
       ))}
