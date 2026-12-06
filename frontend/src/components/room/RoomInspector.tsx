@@ -65,9 +65,7 @@ function setComposerText(text: string): HTMLTextAreaElement | null {
 }
 
 function switchComposerToHandoff(): void {
-  const handoff = [...document.querySelectorAll<HTMLButtonElement>(".composer-intent button")]
-    .find((button) => cleanText(button.textContent) === "交办");
-  handoff?.click();
+  document.querySelector<HTMLButtonElement>(".composer-intent button[data-intent=\"handoff\"]")?.click();
 }
 
 function prefillAssistantCommand(row: AssistantStatusRow): boolean {
@@ -84,10 +82,10 @@ function nextUiTask(): Promise<void> {
 function checklistPassButton(label: string): HTMLButtonElement | null {
   const wanted = cleanText(label);
   for (const item of document.querySelectorAll<HTMLElement>(".wb-checklist-item--needs_review")) {
-    const assignee = cleanText(item.querySelector("small")?.textContent).replace(/^交给\s*/u, "");
+    const assignee = cleanText(item.dataset.checklistAssignee);
     if (assignee !== wanted) continue;
-    const button = item.querySelector<HTMLButtonElement>(".wb-checklist-item__action");
-    if (button && button.textContent?.includes("通过验收")) return button;
+    const button = item.querySelector<HTMLButtonElement>("[data-checklist-action=\"advance\"]");
+    if (button) return button;
   }
   return null;
 }
