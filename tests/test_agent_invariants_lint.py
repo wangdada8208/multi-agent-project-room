@@ -77,6 +77,48 @@ class AgentInvariantLintTest(unittest.TestCase):
         self.assertIn("URL query string", violations[0])
         self.assertIn("headers or a request body", violations[0])
 
+    def test_sensitive_query_check_accepts_the_current_websocket_legacy_boundary(self):
+        with self.isolated() as directory:
+            root = Path(directory)
+            write(
+                root,
+                "backend/app/chat/ws_handler.py",
+                "from fastapi import Query\n"
+                "async def handle_chat(token: str = Query(default=''), ticket: str = Query(default='')):\n"
+                "    return {}\n",
+            )
+            self.assertEqual(lint.check_sensitive_query_parameters(root), [])
+
+    def test_sensitive_query_check_accepts_the_current_invite_status_legacy_boundary(self):
+        with self.isolated() as directory:
+            root = Path(directory)
+            write(
+                root,
+                "backend/app/api/invites_agent.py",
+                "from fastapi import Query\n"
+                "async def agent_register_status(nonce: str = Query(default=''), signature: str = Query(default='')):\n"
+                "    return {}\n",
+            )
+            self.assertEqual(lint.check_sensitive_query_parameters(root), [])
+
+    def test_sensitive_query_check_fails_on_an_extra_credential_next_to_legacy_parameters(self):
+        with self.isolated() as directory:
+            root = Path(directory)
+            write(
+                root,
+                "backend/app/chat/ws_handler.py",
+                "from fastapi import Query\n"
+                "async def handle_chat("
+                "token: str = Query(default=''), "
+                "ticket: str = Query(default=''), "
+                "api_key: str = Query(default='')"
+                "):\n"
+                "    return {}\n",
+            )
+            violations = lint.check_sensitive_query_parameters(root)
+        self.assertEqual(len(violations), 1)
+        self.assertIn("api_key", violations[0])
+
     def test_frontend_color_ratchet_fails_on_a_new_hardcoded_color(self):
         with self.isolated() as directory:
             root = Path(directory)
@@ -90,12 +132,34 @@ class AgentInvariantLintTest(unittest.TestCase):
             root = Path(directory)
             write(
                 root,
-                "frontend/src/components/agents/Agents.css",
-                ".a { color: #147844; }\n.b { color: #147844; }\n",
+                "frontend/src/components/panels/OwnerApprovalPanel.tsx",
+                "const first = '#0071e3';\nconst second = '#0071e3';\n",
             )
             violations = lint.check_frontend_color_ratchet(root)
         self.assertTrue(violations)
         self.assertIn("above the legacy count 1", violations[0])
+
+    def test_frontend_color_ratchet_accepts_the_current_legacy_counts(self):
+        with self.isolated() as directory:
+            root = Path(directory)
+            write(
+                root,
+                "frontend/src/components/ui/glisse-compat.css",
+                ".a { color: #000000; border-color: #000000; outline-color: #000000; }\n"
+                ".b { color: #ffffff; border-color: #ffffff; outline-color: #ffffff; background: #ffffff; }\n",
+            )
+            self.assertEqual(lint.check_frontend_color_ratchet(root), [])
+
+    def test_frontend_color_ratchet_fails_when_retired_legacy_files_reintroduce_color(self):
+        with self.isolated() as directory:
+            root = Path(directory)
+            write(root, "frontend/src/components/agents/Agents.css", ".a { color: #147844; }\n")
+            write(root, "frontend/src/components/landing/Landing.css", ".a { color: #000000; }\n")
+            violations = lint.check_frontend_color_ratchet(root)
+        self.assertEqual(len(violations), 2)
+        self.assertTrue(any("components/agents/Agents.css" in item for item in violations))
+        self.assertTrue(any("components/landing/Landing.css" in item for item in violations))
+        self.assertTrue(all("not allowed" in item for item in violations))
 
     def test_utc_check_fails_on_naive_now_and_unnormalized_timestamp(self):
         with self.isolated() as directory:
