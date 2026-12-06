@@ -121,7 +121,7 @@ async def accept_room_invite(
 
     from app.api.invites import _consume_invite_use
 
-    if not await _consume_invite_use(db, token):
+    if not await _consume_invite_use(db, token, room_id=invite.room_id):
         await _raise_invite_capacity_failure(db, token, now, "邀请链接已被使用")
 
     room = await db.get(Room, invite.room_id)
@@ -304,7 +304,8 @@ async def redeem_room_invite(
     from app.api.invites import _consume_invite_use
 
     if not await _consume_invite_use(
-        db, token, legacy_address=normalized_address, legacy_now=now
+        db, token, room_id=invite.room_id,
+        legacy_address=normalized_address, legacy_now=now,
     ):
         await db.rollback()
         await _raise_invite_capacity_failure(db, token, now, "邀请链接已被使用")
