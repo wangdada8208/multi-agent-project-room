@@ -13,6 +13,7 @@ export interface MemberShutdownDeps {
   emitWorkState: SeatWorkStateEmit;
   expiryTimer?: NodeJS.Timeout;
   historyTimer?: NodeJS.Timeout;
+  peerTimer?: NodeJS.Timeout;
   triggerEngine: Pick<TriggerEngine, "stop">;
   consoleServer: http.Server;
   agent: Pick<Agent, "stop">;
@@ -29,6 +30,7 @@ export function createMemberShutdown(deps: MemberShutdownDeps): () => Promise<vo
     deps.emitWorkState("idle", "idle");
     clearInterval(deps.expiryTimer);
     clearInterval(deps.historyTimer);
+    clearInterval(deps.peerTimer);
     deps.streamRestarts?.stop();
     deps.triggerEngine.stop();
     deps.lease.poller()?.stop();

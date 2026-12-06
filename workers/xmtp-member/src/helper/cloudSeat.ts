@@ -15,6 +15,7 @@
  * 任何返回值/错误都不带令牌、签名或响应原文。
  */
 import { explicitRevocation } from "../pairingCredentials.ts";
+import { hubRequestInit, readJsonResponseBounded } from "../hubHttp.ts";
 import { createSeatLease, SEAT_POLL_INTERVAL_MS, type LeaseState } from "./hubClient.ts";
 
 export type CloudSeatState = "active" | "paused" | "removed" | "unknown";
@@ -58,18 +59,16 @@ async function callSeatApi(
 ): Promise<ApiResult> {
   let res: Response;
   try {
-    res = await fetchImpl(`${base}${apiPath}`, {
+    res = await fetchImpl(`${base}${apiPath}`, hubRequestInit({
       method,
       headers: { Authorization: `Bearer ${agentToken}` },
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
-      redirect: "error",
-    });
+    }, timeoutMs, signal));
   } catch {
     return { status: 0, body: null };
   }
   if (res.status === 204) return { status: res.status, body: null };
   try {
-    return { status: res.status, body: await res.json() };
+    return { status: res.status, body: await readJsonResponseBounded(res) };
   } catch {
     return { status: res.status, body: null };
   }

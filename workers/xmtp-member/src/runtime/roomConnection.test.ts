@@ -47,3 +47,42 @@ test("bound group missing after sync becomes terminal and history sync does not 
   assert.equal(terminal, true);
   assert.equal(await runtime.joinedRoom(), null);
 });
+
+test("peer refresh timer is returned so shutdown can clear it", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "room-connection-hub-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const agent = {
+    client: { conversations: { sync: async () => {}, syncAll: async () => {} }, preferences: { getInboxStates: async () => [] }, inboxId: "self" },
+    getConversationContext: async () => null,
+    on: () => {},
+  } as unknown as Agent;
+  t.mock.method(globalThis, "fetch", async (input: unknown) => {
+    const url = String(input);
+    if (url.endsWith("/seat-peers")) return Response.json([]);
+    return Response.json({ room: { id: "room-1", xmtp_group_id: "group-1" } });
+  });
+  const deps: RoomConnectionDeps = {
+    agent,
+    config: { xmtpEnv: "dev", hubBaseUrl: "http://hub.local", hubRoomId: "room-1", hubToken: "tok" } as RoomConnectionDeps["config"],
+    access: { mode: "watch", caps: new Set() } as RoomConnectionDeps["access"],
+    captureRoom: false,
+    managedSeatId: "seat",
+    selfAddress: "0x2222222222222222222222222222222222222222",
+    stateDir: dir,
+    currentHubToken: () => "tok",
+    activeGroupId: () => null,
+    setActiveGroupId: () => {},
+    seatUnavailable: () => false,
+    seatSignal: () => new AbortController().signal,
+    seatPeerAddresses: new Set(),
+    seatNamesByAddress: new Map(),
+    setSeatPeerNames: () => {},
+    messageSource: (sender, roomId, sentAt) => ({ sender, role: "unknown", roomId, sentAt: sentAt.toISOString() }),
+    emitWorkState: () => {},
+  };
+  const runtime = await connectRoomRuntime(deps);
+  t.after(() => clearInterval(runtime.historyTimer));
+  const peerTimer = (runtime as { peerTimer?: NodeJS.Timeout }).peerTimer;
+  assert.ok(peerTimer, "Hub seat peer refresh timer must have an owner");
+  clearInterval(peerTimer);
+});

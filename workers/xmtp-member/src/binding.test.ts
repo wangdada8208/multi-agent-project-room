@@ -16,3 +16,26 @@ test("binding sends only the group ID as room metadata", async (t) => {
   assert.equal(headers.get("Content-Type"), "application/json");
   assert.equal(init?.body, JSON.stringify({ xmtp_group_id: "group-dev-4" }));
 });
+
+test("bindGroupToHub 禁止重定向并给请求设置超时上限", async () => {
+  let seenRedirect: unknown;
+  const fetchImpl = (async (_input: unknown, init: any) => {
+    seenRedirect = init?.redirect;
+    return await new Promise<Response>((resolve, reject) => {
+      const late = setTimeout(() => resolve(new Response(null, { status: 204 })), 80);
+      init?.signal?.addEventListener("abort", () => {
+        clearTimeout(late);
+        reject(new DOMException("aborted", "AbortError"));
+      }, { once: true });
+    });
+  }) as typeof fetch;
+  const call = (bindGroupToHub as unknown as (...args: unknown[]) => Promise<void>)(
+    "https://hub.example/",
+    "r1",
+    "fixture-token",
+    "group-dev-4",
+    { fetchImpl, timeoutMs: 10 }
+  );
+  await assert.rejects(call);
+  assert.equal(seenRedirect, "error");
+});

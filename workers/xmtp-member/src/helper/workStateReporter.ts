@@ -1,4 +1,5 @@
 import type { SeatWorkState } from "../workState.ts";
+import { closeResponseBody } from "../hubHttp.ts";
 
 export interface SeatWorkStateTarget {
   roomId: string;
@@ -190,6 +191,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
       signal: AbortSignal.any([abort, AbortSignal.timeout(timeoutMs)]),
       redirect: "error",
     });
+    void closeResponseBody(response);
     if (!response.ok) {
       throw new WorkStatePostError(response.status === 429 || response.status >= 500);
     }
