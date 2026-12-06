@@ -238,7 +238,7 @@ function classify(method: string, pathname: string): RequestClass | "seat-write"
   if (method === "GET" && ["/api/hello", "/api/health"].includes(pathname)) return "public-read";
   if (
     method === "GET" &&
-    (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/discover" || pathname === "/api/rooms" || pathname === "/api/agent-integrations" || pathname === "/api/seats")
+    (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/discover" || pathname === "/api/rooms" || pathname === "/api/agent-integrations" || /^\/api\/agent-integrations\/[^/]+\/snippet$/.test(pathname) || pathname === "/api/seats")
   ) {
     return "owner-read";
   }
@@ -514,6 +514,13 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         if (!deps.agentIntegrations) throw new HelperHttpError(501, "not_implemented");
         privateResponse();
         send(200, await deps.agentIntegrations.list());
+        return;
+      }
+      const snippetMatch = url.pathname.match(/^\/api\/agent-integrations\/([^/]+)\/snippet$/);
+      if (method === "GET" && snippetMatch) {
+        if (!deps.agentIntegrations) throw new HelperHttpError(501, "not_implemented");
+        privateResponse();
+        send(200, await deps.agentIntegrations.snippet(decodeSegment(snippetMatch[1])));
         return;
       }
       const integrationMatch = url.pathname.match(/^\/api\/agent-integrations\/([^/]+)\/(install-mcp|remove-mcp|probe)$/);
