@@ -1,3 +1,6 @@
+import "glisse/styles.css";
+import "./glisse-compat.css";
+
 if (typeof window !== "undefined" && typeof window.ResizeObserver === "undefined") {
   class ResizeObserverFallback {
     observe() {}
