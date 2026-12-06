@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import uuid
 import json
+from collections import OrderedDict
 from urllib.parse import quote
 from app.a2a.url_policy import safe_agent_http_stream
 from app.a2a.url_policy import safe_agent_http_request
@@ -145,18 +146,33 @@ class A2AClient:
         return None
 
 
-class A2AClientPool:
-    """Pool of A2A clients, cached by agent name."""
+MAX_POOLED_AGENTS = 128
 
-    def __init__(self):
-        self._clients: dict[str, A2AClient] = {}
+
+class A2AClientPool:
+    """Small LRU pool of stateless A2A clients, cached by agent name."""
+
+    def __init__(self, max_entries: int = MAX_POOLED_AGENTS):
+        max_entries = int(max_entries)
+        if max_entries < 1 or max_entries > 1024:
+            raise ValueError("max_entries must be between 1 and 1024")
+        self._max_entries = max_entries
+        self._clients: OrderedDict[str, A2AClient] = OrderedDict()
 
     def get(self, name: str, url: str) -> A2AClient:
-        if name not in self._clients or self._clients[name].base_url != url.rstrip("/"):
-            self._clients[name] = A2AClient(url)
-        return self._clients[name]
+        clean_url = url.rstrip("/")
+        existing = self._clients.get(name)
+        if existing is not None and existing.base_url == clean_url:
+            self._clients.move_to_end(name)
+            return existing
+        client = A2AClient(url)
+        self._clients[name] = client
+        self._clients.move_to_end(name)
+        while len(self._clients) > self._max_entries:
+            self._clients.popitem(last=False)
+        return client
 
     async def close_all(self):
-        for client in self._clients.values():
+        for client in list(self._clients.values()):
             await client.close()
         self._clients.clear()

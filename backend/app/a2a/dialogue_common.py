@@ -1,9 +1,11 @@
 """Shared state and helpers for the legacy dialogue JSON-RPC surface."""
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from functools import wraps
 
 from fastapi import HTTPException
 
@@ -13,8 +15,19 @@ logger = logging.getLogger("app.a2a.server")
 
 # ── Legacy dialogue RPC methods ────────────────────────
 
+MAX_DIALOGUES = 128
+MAX_DIALOGUE_PARTICIPANTS = 8
+MAX_RUNNING_LOOPS = 5
+DIALOGUE_RETENTION_SECONDS = 60
+MAX_DIALOGUE_ID_CHARS = 128
+MAX_DIALOGUE_ROOM_ID_CHARS = 128
+MAX_DIALOGUE_AGENT_NAME_CHARS = 128
+MAX_DIALOGUE_TOPIC_CHARS = 1024
+MAX_DIALOGUE_REASON_CHARS = 256
+
 DIALOGUES: dict[str, dict] = {}
 RUNNING_LOOPS: set[str] = set()
+_CLEANUP_TASKS: set[asyncio.Task] = set()
 
 
 def _server_module():
@@ -49,6 +62,55 @@ async def _require_dialogue_room_role(db, room_id: str, user_id: str, *, allow_v
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+def _aware_datetime(value) -> datetime | None:
+    if not isinstance(value, datetime):
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
+def _dialogue_cleanup_deadline(dialogue: dict) -> datetime:
+    ended = _aware_datetime(dialogue.get("ended_at"))
+    expires = _aware_datetime(dialogue.get("expires_at"))
+    created = _aware_datetime(dialogue.get("created_at"))
+    base = ended or expires or created
+    if base is None:
+        return _now()
+    return base + timedelta(seconds=DIALOGUE_RETENTION_SECONDS)
+
+
+def _dialogue_is_expired(dialogue: dict, now: datetime | None = None) -> bool:
+    expires = _aware_datetime(dialogue.get("expires_at"))
+    return expires is not None and (now or _now()) >= expires
+
+
+def _sweep_dialogues(now: datetime | None = None) -> int:
+    """Remove retained terminal/expired entries during registry access."""
+    current = now or _now()
+    removed = 0
+    for dialogue_id, dialogue in list(DIALOGUES.items()):
+        if dialogue_id in RUNNING_LOOPS:
+            continue
+        if _dialogue_cleanup_deadline(dialogue) <= current:
+            DIALOGUES.pop(dialogue_id, None)
+            removed += 1
+    return removed
+
+
+def _require_dialogue_capacity() -> None:
+    _sweep_dialogues()
+    if len(DIALOGUES) >= MAX_DIALOGUES:
+        raise HTTPException(status_code=429, detail="Too many dialogues; retry after retention cleanup")
+
+
+def _bounded_text(value, max_chars: int, field: str) -> str:
+    clean = str(value).strip()
+    if len(clean) > max_chars:
+        raise HTTPException(status_code=400, detail=f"{field} is too long")
+    return clean
+
 
 
 def _serialize_dialogue(dialogue: dict) -> dict:
@@ -147,17 +209,22 @@ DIALOGUE_METHODS: dict[str, callable] = {}
 
 def rpc_method(name: str):
     def wrapper(fn):
-        DIALOGUE_METHODS[name] = fn
-        return fn
+        @wraps(fn)
+        async def bounded_rpc(*args, **kwargs):
+            _sweep_dialogues()
+            return await fn(*args, **kwargs)
+
+        DIALOGUE_METHODS[name] = bounded_rpc
+        return bounded_rpc
     return wrapper
 
 
 def _schedule_dialogue_cleanup(dialogue_id: str, delay_seconds: int = 60) -> None:
-    import asyncio
-
     async def _delayed_cleanup(did=dialogue_id):
         await asyncio.sleep(delay_seconds)
         DIALOGUES.pop(did, None)
-        RUNNING_LOOPS.discard(did)
 
-    asyncio.create_task(_delayed_cleanup())
+    task = asyncio.create_task(_delayed_cleanup())
+    if task is not None:
+        _CLEANUP_TASKS.add(task)
+        task.add_done_callback(_CLEANUP_TASKS.discard)
