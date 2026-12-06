@@ -115,7 +115,7 @@ test("property: malformed inline attachment frames fail closed with no key or ci
 
 test("property: wrong-shape inline attachment frames never contribute room text", () => {
   const inputArb = fc.record({
-    shape: fc.constantFrom("wrong-version", "wrong-kind", "primitive", "array", "textless"),
+    shape: fc.constantFrom("wrong-version", "wrong-kind", "primitive", "array", "textless", "non-string-text"),
     key: keyArb,
     ciphertext: ciphertextArb,
     controls: binaryText(0, 24),
@@ -133,6 +133,7 @@ test("property: wrong-shape inline attachment frames never contribute room text"
       if (input.shape === "wrong-kind") payload = { ...base, kind: "plaintext", text: input.key };
       if (input.shape === "primitive") payload = `not-a-frame-${input.key}`;
       if (input.shape === "array") payload = [base, input.ciphertext];
+      if (input.shape === "non-string-text") payload = { ...base, text: { value: input.key } };
       const output = roomTextForProcessing(`${INLINE_FRAME_PREFIX}${JSON.stringify(payload)}`);
       assert.deepEqual(output, { text: "", hasAttachment: true });
       assertNoAttachmentMaterial(output, input.key, input.ciphertext);
@@ -212,7 +213,9 @@ test("property: the attachment byte cap is exact and oversize frames fail closed
   );
 });
 
-const inboxIdArb = fc.integer({ min: 8, max: 64 }).chain((length) => hexText(length));
+const inboxIdArb = fc.integer({ min: 8, max: 64 })
+  .chain((length) => hexText(length))
+  .filter((id) => /[a-f]/.test(id));
 
 function toggleAlphaCase(value: string): string {
   return [...value].map((char) => {
@@ -278,10 +281,10 @@ test("property: case changes, substrings, forged shapes, and wrong keys never co
         const entries = lookalikes.map((item) => {
           const candidate = lookalikeInboxId(self, item.kind, item.noise);
           if (entryShape === "plain") return { inboxId: candidate };
-          if (entryShape === "boxed") return { inboxId: new String(candidate) };
-          if (entryShape === "missing-key") return { id: candidate };
-          if (entryShape === "primitive") return candidate;
-          if (entryShape === "nested-array") return [{ inboxId: candidate }];
+          if (entryShape === "boxed") return { inboxId: new String(self) };
+          if (entryShape === "missing-key") return { id: self };
+          if (entryShape === "primitive") return self;
+          if (entryShape === "nested-array") return [{ inboxId: self }];
           const entry: object = Object.create(null);
           Object.defineProperty(entry, "inboxId", {
             value: candidate,
@@ -417,10 +420,8 @@ test("property: randomized outbox retry sequences preserve capped backoff, gatin
         assert.ok(delay <= Math.max(1, exponential), `retry delay ${delay} forgot the success reset`);
         assert.ok(delay >= Math.max(1, Math.floor(exponential * 0.5)), `retry delay ${delay} below jitter lower bound`);
 
-        if (delay > 1) {
-          now = before + delay - 1;
-          assert.equal(policy.canRun(), false);
-        }
+        now = before + delay - 0.5;
+        assert.equal(policy.canRun(), false);
         now = before + delay;
         assert.equal(policy.canRun(), true);
       }
