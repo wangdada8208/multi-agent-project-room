@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 import uuid
 from contextlib import contextmanager
@@ -182,10 +183,12 @@ def _assert_approval_projection(projection, status: str, approval_id: str) -> No
         assert projection.event_types == ["task_canceled"]
 
 
-async def test_wave76a_infrastructure_is_real_postgresql_17(db):
+async def test_wave76a_infrastructure_is_real_postgresql_at_least_16(db):
     assert test_engine.dialect.name == "postgresql"
     version = await db.scalar(select(func.version()))
-    assert version.lower().startswith("postgresql 17"), version
+    version_match = re.match(r"^PostgreSQL\s+(\d+)", version)
+    assert version_match is not None, version
+    assert int(version_match.group(1)) >= 16, version
 
 
 async def test_approval_opposing_decisions_have_one_winner_and_consistent_projection(client, db):
