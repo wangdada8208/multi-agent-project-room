@@ -4,6 +4,7 @@ import path from "node:path";
 import { appendJsonLineBounded } from "../boundedJsonl.ts";
 import type { OwnerNote } from "../ownerNote.ts";
 import { parseAllowedSenders } from "../senderPolicy.ts";
+import { HUB_REQUEST_TIMEOUT_MS, closeResponseBody, hubRequestInit } from "../hubHttp.ts";
 
 export interface MemberConfig {
   selfName?: string;
@@ -80,19 +81,22 @@ export async function bindGroupToHub(
   hubBaseUrl: string,
   hubRoomId: string,
   hubToken: string,
-  groupId: string
+  groupId: string,
+  options: { fetchImpl?: typeof fetch; timeoutMs?: number; signal?: AbortSignal } = {}
 ): Promise<void> {
   const url = `${hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${hubRoomId}/xmtp-binding`;
+  const fetchImpl = options.fetchImpl ?? fetch;
 
-  const resp = await fetch(url, {
+  const resp = await fetchImpl(url, hubRequestInit({
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${hubToken}`,
     },
     body: JSON.stringify({ xmtp_group_id: groupId }),
-  });
+  }, options.timeoutMs ?? HUB_REQUEST_TIMEOUT_MS, options.signal));
 
+  void closeResponseBody(resp);
   if (!resp.ok) {
     throw new Error(`Failed to bind group to hub: HTTP status ${resp.status}`);
   }

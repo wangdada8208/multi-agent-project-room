@@ -5,6 +5,7 @@ import { writeJsonSecure } from "../secureFile.ts";
 import type { SeatWorkState } from "../workState.ts";
 import type { RevocationReconciler } from "../revocations.ts";
 import { loadHubRoomSettings, type HubRoomSettings } from "../rulesEngine.ts";
+import { closeResponseBody, hubRequestInit } from "../hubHttp.ts";
 
 export interface ConsentLifecycleDeps {
   actionDeps: ConsentActionDeps;
@@ -65,16 +66,16 @@ export function createLedgerCheckpointWriter(deps: LedgerCheckpointDeps): () => 
       try {
         const res = await fetch(
           `${hubOrigin}/api/v1/rooms/${encodeURIComponent(deps.hubRoomId)}/activity/checkpoints`,
-          {
+          hubRequestInit({
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${currentHubToken}`,
             },
             body: JSON.stringify({ checkpoints: [projectHubCheckpoint(checkpoint)] }),
-            signal: AbortSignal.any([deps.lifetimeSignal, AbortSignal.timeout(10_000)]),
-          }
+          }, 10_000, deps.lifetimeSignal)
         );
+        void closeResponseBody(res);
         if (res.ok) lastUploadedCheckpointSeq = checkpoint.head_seq;
       } catch {
         // 检查点上传失败不致命，下轮定时刷新会自动重传。

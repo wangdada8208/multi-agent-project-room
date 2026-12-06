@@ -160,3 +160,16 @@ test("startCloudSeatPolling: paused 边沿触发 onPaused，续约成功触发 o
   assert.ok(events.includes("token:tok-2"), events.join(","));
   assert.ok(events.includes("paused:true"), events.join(","));
 });
+
+test("checkCloudSeat: 超过 1 MiB 的席位响应按未知处理，不把超大 body 读入内存", async () => {
+  const padding = "x".repeat(1024 * 1024);
+  const fetchImpl = fakeFetch(async () => jsonRes(200, {
+    seat_id: SEAT,
+    group_status: "added",
+    paused_at: null,
+    removed_at: null,
+    padding,
+  }));
+  const res = await checkCloudSeat({ hubOrigin: "https://hub.example", seatId: SEAT, agentToken: TOKEN, fetchImpl });
+  assert.equal(res.state, "unknown");
+});

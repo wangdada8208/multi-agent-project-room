@@ -1,6 +1,7 @@
 import { projectHubActivityEvent, projectHubCheckpoint, type SignedLedgerCheckpoint } from "../activity.ts";
 import type { HubActivityIngestResult, HubSafeActivityEvent } from "../hubContracts.generated.ts";
 import { explicitRevocation } from "../pairingCredentials.ts";
+import { closeResponseBody, hubRequestInit, readJsonResponseBounded } from "../hubHttp.ts";
 import { HubError } from "./hubError.ts";
 import type {
   CreateSeatRequest,
@@ -119,29 +120,27 @@ export function createHubClient(
     }
     let res: Response;
     try {
-      res = await fetchImpl(`${base}${apiPath}`, {
+      res = await fetchImpl(`${base}${apiPath}`, hubRequestInit({
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal: lifetime
-          ? AbortSignal.any([lifetime, AbortSignal.timeout(REQUEST_TIMEOUT_MS)])
-          : AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        redirect: "error",
-      });
+      }, REQUEST_TIMEOUT_MS, lifetime));
     } catch {
       // 网络层错误统一收敛成 HubError(0)，不把底层异常文本（可能含 URL/代理细节）带出去。
       throw new HubError(0, `hub request failed: ${method} ${apiPath} network error`);
     }
     if (!res.ok) {
       // 只带状态码与路径：响应原文可能照抄请求内容（422），令牌与票据不外泄。
-      const revoked = apiPath === "/api/v1/helpers/me/heartbeat" &&
-        (res.status === 401 || res.status === 403) &&
-        explicitRevocation(res.status, await res.json().catch(() => null));
+      const revocationBodyExpected = apiPath === "/api/v1/helpers/me/heartbeat" &&
+        (res.status === 401 || res.status === 403);
+      const errorBody = revocationBodyExpected ? await readJsonResponseBounded(res).catch(() => null) : null;
+      if (!revocationBodyExpected) void closeResponseBody(res);
+      const revoked = revocationBodyExpected && explicitRevocation(res.status, errorBody);
       throw new HubError(res.status, `hub request failed: ${method} ${apiPath} -> ${res.status}`, revoked);
     }
     if (res.status === 204) return undefined as T;
     try {
-      return (await res.json()) as T;
+      return (await readJsonResponseBounded(res)) as T;
     } catch {
       throw new HubError(res.status, `hub request failed: ${method} ${apiPath} bad response`);
     }
