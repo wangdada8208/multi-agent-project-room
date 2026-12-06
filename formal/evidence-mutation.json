@@ -1954,6 +1954,202 @@
       "path": "backend/app/approval/service.py",
       "meaning": "a rejected decision issues no grant and projects the linked task as canceled",
       "found": true
+    },
+    {
+      "id": "m25.attachment.chunk-frame-dropped",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "chunked attachment ciphertext frames are dropped before any room-text processing",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.oversize-frame-dropped",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "oversized inline attachment frames fail closed with no text",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.inline-only-human-text",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "valid inline attachment frames expose only their human text field",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.room-runtime-extracts-before-sinks",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "the member room runtime uses extracted safe text before inbox, model, or trigger processing",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.textless-attachment-claim-only",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "a textless attachment is only durably claimed and is not routed onward",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.bridge-extracts-before-output",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the standalone bridge extracts safe text before the inbox file and stdout bridge output",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.cli-byte-counts-only",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI failure diagnostics persist stdout/stderr byte counts rather than output plaintext",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.cli-structured-error",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI failures return structured closed errors after bounded diagnostics",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.helper-output-byte-counts-only",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "helper child-output diagnostics persist only byte counts",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.helper-redacted-tail-only",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "only a bounded redacted in-memory tail is used for crash classification",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.trigger-closed-classes",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger failures are reduced to closed error classes",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.trigger-ledger-no-raw-error",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the trigger ledger stores the closed classification rather than the raw connector error",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.exact-self-inbox-only",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/groupUpdates.ts",
+      "meaning": "self removal is recognized only by an exact local inboxId inside removedInboxes",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.joined-room-terminal-guard",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "joined-room lookup returns nothing once the active group is terminal",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.restore-terminal-guard",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "history restore is not entered after the terminal latch",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.missing-grace-exhaustion",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "missing-group termination requires prior activity or exhaustion of the join grace period",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.inactive-room-terminal",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "an inactive bound conversation is a terminal removal signal",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.event-drop-before-member-lookup",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "terminal bound-group events return before authorization can read group members",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.self-removal-latches",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "an exact self-removal group update latches terminal shutdown",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.shutdown-exit-zero",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "terminal shutdown exits the member process with code 0",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.latch-idempotent",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the active-group terminal latch is idempotent",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.inactive-send-gate",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the final send path terminates and throws before writing to an inactive group",
+      "found": true
+    },
+    {
+      "id": "m25.stream.stop-before-start",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "the stream restart supervisor never enters start after stop",
+      "found": true
+    },
+    {
+      "id": "m25.stream.restarts-coalesced",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "simultaneous stream errors coalesce into one supervised restart",
+      "found": true
+    },
+    {
+      "id": "m25.helper.exit-zero-no-restart",
+      "model": "worker-terminal-removal-and-task-dedupe/helper-restart-policy",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "helper supervision treats child exit code 0 as clean stopped state",
+      "found": true
+    },
+    {
+      "id": "m25.helper.crash-restart-bounded",
+      "model": "worker-terminal-removal-and-task-dedupe/helper-restart-policy",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "helper crash restarts stop once the consecutive failure budget is exhausted",
+      "found": true
+    },
+    {
+      "id": "m25.task.durable-claim-key",
+      "model": "worker-terminal-removal-and-task-dedupe/inbound-task-dedupe",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "inbound tasks are claimed in the durable room inbox under inbound-task:<request_id>",
+      "found": true
+    },
+    {
+      "id": "m25.task.claim-before-model",
+      "model": "worker-terminal-removal-and-task-dedupe/inbound-task-dedupe",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "duplicate inbound tasks return before any model execution",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -3844,6 +4040,303 @@
         "legacy pending approval metadata is valid",
         "approve decision request is sent for the legacy pending approval",
         "mutation: approved terminal commits without issuing the grant or task projection"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-attachment-log-containment/inline-control-frame-forwarded",
+      "invariant": "mutation forwarding an inline control frame leaks its attachment key",
+      "status": "counterexample",
+      "states_explored": 77,
+      "transitions_explored": 147,
+      "max_depth": 3,
+      "shortest_counterexample": "1. ingress receives one inline-valid attachment frame  →  frames=inline-valid, frame=inline-valid, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n2. mutation: attachment boundary forwards inline-valid as raw-control  →  frames=inline-valid, frame=inline-valid, extracted=raw-control, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n3. publish extracted raw-control to inbox, prompt, and bridge consumers  →  frames=inline-valid, frame=none, extracted=none, inboxKey=True, inboxCt=True, promptKey=True, promptCt=True, bridgeKey=True, bridgeCt=True, invalidText=True, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\nviolation-state: frames=inline-valid, frame=none, extracted=none, inboxKey=True, inboxCt=True, promptKey=True, promptCt=True, bridgeKey=True, bridgeCt=True, invalidText=True, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False",
+      "counterexample_actions": [
+        "ingress receives one inline-valid attachment frame",
+        "mutation: attachment boundary forwards inline-valid as raw-control",
+        "publish extracted raw-control to inbox, prompt, and bridge consumers"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-attachment-log-containment/chunked-ciphertext-forwarded",
+      "invariant": "mutation forwarding a chunk frame leaks attachment ciphertext",
+      "status": "counterexample",
+      "states_explored": 134,
+      "transitions_explored": 264,
+      "max_depth": 4,
+      "shortest_counterexample": "1. ingress receives one chunked-ciphertext attachment frame  →  frames=chunked-ciphertext, frame=chunked-ciphertext, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n2. mutation: attachment boundary forwards chunked-ciphertext as raw-chunk  →  frames=chunked-ciphertext, frame=chunked-ciphertext, extracted=raw-chunk, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n3. publish extracted raw-chunk to inbox, prompt, and bridge consumers  →  frames=chunked-ciphertext, frame=none, extracted=none, inboxKey=False, inboxCt=True, promptKey=False, promptCt=True, bridgeKey=False, bridgeCt=True, invalidText=True, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\nviolation-state: frames=chunked-ciphertext, frame=none, extracted=none, inboxKey=False, inboxCt=True, promptKey=False, promptCt=True, bridgeKey=False, bridgeCt=True, invalidText=True, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False",
+      "counterexample_actions": [
+        "ingress receives one chunked-ciphertext attachment frame",
+        "mutation: attachment boundary forwards chunked-ciphertext as raw-chunk",
+        "publish extracted raw-chunk to inbox, prompt, and bridge consumers"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-attachment-log-containment/malformed-frame-fails-open",
+      "invariant": "mutation failing open on a malformed frame leaks control-frame text",
+      "status": "counterexample",
+      "states_explored": 96,
+      "transitions_explored": 186,
+      "max_depth": 4,
+      "shortest_counterexample": "1. ingress receives one inline-malformed attachment frame  →  frames=inline-malformed, frame=inline-malformed, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n2. mutation: attachment boundary forwards inline-malformed as raw-control  →  frames=inline-malformed, frame=inline-malformed, extracted=raw-control, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n3. publish extracted raw-control to inbox, prompt, and bridge consumers  →  frames=inline-malformed, frame=none, extracted=none, inboxKey=True, inboxCt=True, promptKey=True, promptCt=True, bridgeKey=True, bridgeCt=True, invalidText=True, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\nviolation-state: frames=inline-malformed, frame=none, extracted=none, inboxKey=True, inboxCt=True, promptKey=True, promptCt=True, bridgeKey=True, bridgeCt=True, invalidText=True, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False",
+      "counterexample_actions": [
+        "ingress receives one inline-malformed attachment frame",
+        "mutation: attachment boundary forwards inline-malformed as raw-control",
+        "publish extracted raw-control to inbox, prompt, and bridge consumers"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-attachment-log-containment/oversized-frame-fails-open",
+      "invariant": "mutation failing open on an oversized frame leaks control-frame text",
+      "status": "counterexample",
+      "states_explored": 115,
+      "transitions_explored": 225,
+      "max_depth": 4,
+      "shortest_counterexample": "1. ingress receives one inline-oversized attachment frame  →  frames=inline-oversized, frame=inline-oversized, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n2. mutation: attachment boundary forwards inline-oversized as raw-control  →  frames=inline-oversized, frame=inline-oversized, extracted=raw-control, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n3. publish extracted raw-control to inbox, prompt, and bridge consumers  →  frames=inline-oversized, frame=none, extracted=none, inboxKey=True, inboxCt=True, promptKey=True, promptCt=True, bridgeKey=True, bridgeCt=True, invalidText=True, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\nviolation-state: frames=inline-oversized, frame=none, extracted=none, inboxKey=True, inboxCt=True, promptKey=True, promptCt=True, bridgeKey=True, bridgeCt=True, invalidText=True, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False",
+      "counterexample_actions": [
+        "ingress receives one inline-oversized attachment frame",
+        "mutation: attachment boundary forwards inline-oversized as raw-control",
+        "publish extracted raw-control to inbox, prompt, and bridge consumers"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-attachment-log-containment/chunked-frame-cached",
+      "invariant": "mutation caching chunk ciphertext enables later reassembly",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 92,
+      "max_depth": 3,
+      "shortest_counterexample": "1. ingress receives one chunked-ciphertext attachment frame  →  frames=chunked-ciphertext, frame=chunked-ciphertext, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n2. mutation: chunk frame ciphertext is cached for later reassembly  →  frames=chunked-ciphertext, frame=chunked-ciphertext, extracted=empty, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=True, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\nviolation-state: frames=chunked-ciphertext, frame=chunked-ciphertext, extracted=empty, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=True, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False",
+      "counterexample_actions": [
+        "ingress receives one chunked-ciphertext attachment frame",
+        "mutation: chunk frame ciphertext is cached for later reassembly"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-attachment-log-containment/cli-diagnostic-logs-raw-output",
+      "invariant": "mutation writing raw CLI output makes diagnostics a plaintext sink",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 108,
+      "max_depth": 3,
+      "shortest_counterexample": "1. CLI child exits after producing plaintext stdout and stderr in memory  →  frames=none, frame=none, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=produced, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n2. mutation: CLI failure diagnostic writes raw stdout and stderr  →  frames=none, frame=none, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=diagnosed, cliRawOut=True, cliRawErr=True, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\nviolation-state: frames=none, frame=none, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=diagnosed, cliRawOut=True, cliRawErr=True, helper=idle, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False",
+      "counterexample_actions": [
+        "CLI child exits after producing plaintext stdout and stderr in memory",
+        "mutation: CLI failure diagnostic writes raw stdout and stderr"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-attachment-log-containment/helper-output-persisted-raw",
+      "invariant": "mutation persisting helper child output makes diagnostics a plaintext sink",
+      "status": "counterexample",
+      "states_explored": 75,
+      "transitions_explored": 128,
+      "max_depth": 3,
+      "shortest_counterexample": "1. member child writes plaintext stdout and stderr toward the helper pipe  →  frames=none, frame=none, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=produced, helperRawOut=False, helperRawErr=False, trigger=idle, triggerRaw=False\n2. mutation: helper persists raw child stdout and stderr  →  frames=none, frame=none, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=diagnosed, helperRawOut=True, helperRawErr=True, trigger=idle, triggerRaw=False\nviolation-state: frames=none, frame=none, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=diagnosed, helperRawOut=True, helperRawErr=True, trigger=idle, triggerRaw=False",
+      "counterexample_actions": [
+        "member child writes plaintext stdout and stderr toward the helper pipe",
+        "mutation: helper persists raw child stdout and stderr"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-attachment-log-containment/trigger-error-message-persisted",
+      "invariant": "mutation storing raw trigger errors leaks external content into the ledger",
+      "status": "counterexample",
+      "states_explored": 77,
+      "transitions_explored": 141,
+      "max_depth": 3,
+      "shortest_counterexample": "1. trigger connector fails with a raw error containing external content  →  frames=none, frame=none, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=failed, triggerRaw=False\n2. mutation: trigger failure ledger stores the raw connector error  →  frames=none, frame=none, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=recorded, triggerRaw=True\nviolation-state: frames=none, frame=none, extracted=none, inboxKey=False, inboxCt=False, promptKey=False, promptCt=False, bridgeKey=False, bridgeCt=False, invalidText=False, chunkCached=False, cli=idle, cliRawOut=False, cliRawErr=False, helper=idle, helperRawOut=False, helperRawErr=False, trigger=recorded, triggerRaw=True",
+      "counterexample_actions": [
+        "trigger connector fails with a raw error containing external content",
+        "mutation: trigger failure ledger stores the raw connector error"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence/self-removal-uses-loose-inbox-match",
+      "invariant": "mutation loosely matching removal updates terminates on another inbox id",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: other-inbox-removed is loosely mistaken for self removal  →  updates=other-inbox-removed, observed=False, missing=0, terminal=True/loose-update, falsePositive=True, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\nviolation-state: updates=other-inbox-removed, observed=False, missing=0, terminal=True/loose-update, falsePositive=True, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0",
+      "counterexample_actions": [
+        "mutation: other-inbox-removed is loosely mistaken for self removal"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence/terminal-events-still-read-members",
+      "invariant": "mutation admitting terminal events reads group members after termination",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 244,
+      "max_depth": 3,
+      "shortest_counterexample": "1. exact local inboxId removal latches the active group terminal  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\n2. a bound-group message event arrives  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=arrived, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\n3. mutation: terminal bound-group event still reads group members  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=admitted, memberAfterT=1, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\nviolation-state: updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=admitted, memberAfterT=1, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0",
+      "counterexample_actions": [
+        "exact local inboxId removal latches the active group terminal",
+        "a bound-group message event arrives",
+        "mutation: terminal bound-group event still reads group members"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence/terminal-restore-still-syncs",
+      "invariant": "mutation entering restore after terminal synchronizes history again",
+      "status": "counterexample",
+      "states_explored": 41,
+      "transitions_explored": 65,
+      "max_depth": 2,
+      "shortest_counterexample": "1. exact local inboxId removal latches the active group terminal  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\n2. mutation: restore enters conversation/history synchronization after terminal  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=1, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\nviolation-state: updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=1, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0",
+      "counterexample_actions": [
+        "exact local inboxId removal latches the active group terminal",
+        "mutation: restore enters conversation/history synchronization after terminal"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence/terminal-send-still-writes",
+      "invariant": "mutation bypassing the final inactive gate writes after termination",
+      "status": "counterexample",
+      "states_explored": 803,
+      "transitions_explored": 1982,
+      "max_depth": 6,
+      "shortest_counterexample": "1. a bound-group message event arrives  →  updates=none, observed=False, missing=0, terminal=False/none, falsePositive=False, premature=False, event=arrived, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\n2. admission reads current group members before processing  →  updates=none, observed=False, missing=0, terminal=False/none, falsePositive=False, premature=False, event=admitted, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\n3. exact local inboxId removal latches the active group terminal  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=admitted, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\n4. model processing finishes and prepares one outbound response  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=ready, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\n5. mutation: terminal group still writes a message to XMTP  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=1, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\nviolation-state: updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=1, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0",
+      "counterexample_actions": [
+        "a bound-group message event arrives",
+        "admission reads current group members before processing",
+        "exact local inboxId removal latches the active group terminal",
+        "model processing finishes and prepares one outbound response",
+        "mutation: terminal group still writes a message to XMTP"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence/missing-grace-skipped",
+      "invariant": "mutation skipping the join grace terminates a never-observed group too early",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 40,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: first missing observation skips the join grace period  →  updates=none, observed=False, missing=1, terminal=True/missing-grace, falsePositive=False, premature=True, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\nviolation-state: updates=none, observed=False, missing=1, terminal=True/missing-grace, falsePositive=False, premature=True, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0",
+      "counterexample_actions": [
+        "mutation: first missing observation skips the join grace period"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence/stream-start-after-stop",
+      "invariant": "mutation starting after stream stop recreates the shutdown restart loop",
+      "status": "counterexample",
+      "states_explored": 277,
+      "transitions_explored": 629,
+      "max_depth": 5,
+      "shortest_counterexample": "1. exact local inboxId removal latches the active group terminal  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=running, streamStop=False, streamStartsAfterStop=0\n2. XMTP stream error enters one supervised backoff  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=running, stream=backoff, streamStop=False, streamStartsAfterStop=0\n3. terminal latch starts clean worker shutdown and stops stream supervision  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=stopping, stream=backoff, streamStop=True, streamStartsAfterStop=0\n4. mutation: pending stream backoff starts the stream after shutdown stop  →  updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=stopping, stream=running, streamStop=True, streamStartsAfterStop=1\nviolation-state: updates=exact-self-removed, observed=False, missing=0, terminal=True/exact-self-removal, falsePositive=False, premature=False, event=none, memberAfterT=0, syncAfterT=0, sendAfterT=0, shutdown=stopping, stream=running, streamStop=True, streamStartsAfterStop=1",
+      "counterexample_actions": [
+        "exact local inboxId removal latches the active group terminal",
+        "XMTP stream error enters one supervised backoff",
+        "terminal latch starts clean worker shutdown and stops stream supervision",
+        "mutation: pending stream backoff starts the stream after shutdown stop"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/helper-restart-policy/helper-restarts-exit-zero",
+      "invariant": "mutation restarting clean exit code 0 recreates a stopped worker",
+      "status": "counterexample",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "shortest_counterexample": "1. member child exits cleanly with code 0 after terminal shutdown  →  child=exited-zero, failures=0, restarts=0, restartAfterZero=False\n2. mutation: helper schedules a restart for clean exit code 0  →  child=backoff, failures=0, restarts=0, restartAfterZero=True\nviolation-state: child=backoff, failures=0, restarts=0, restartAfterZero=True",
+      "counterexample_actions": [
+        "member child exits cleanly with code 0 after terminal shutdown",
+        "mutation: helper schedules a restart for clean exit code 0"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/helper-restart-policy/helper-crash-restarts-unbounded",
+      "invariant": "mutation removing the crash-restart bound exceeds the five-failure policy",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 25,
+      "max_depth": 15,
+      "shortest_counterexample": "1. member child exits nonzero before becoming stable  →  child=crashed, failures=0, restarts=0, restartAfterZero=False\n2. mutation: helper schedules another crash restart without a bound  →  child=backoff, failures=1, restarts=0, restartAfterZero=False\n3. helper restart backoff completes and the member child starts  →  child=running, failures=1, restarts=1, restartAfterZero=False\n4. member child exits nonzero before becoming stable  →  child=crashed, failures=1, restarts=1, restartAfterZero=False\n5. mutation: helper schedules another crash restart without a bound  →  child=backoff, failures=2, restarts=1, restartAfterZero=False\n6. helper restart backoff completes and the member child starts  →  child=running, failures=2, restarts=2, restartAfterZero=False\n7. member child exits nonzero before becoming stable  →  child=crashed, failures=2, restarts=2, restartAfterZero=False\n8. mutation: helper schedules another crash restart without a bound  →  child=backoff, failures=3, restarts=2, restartAfterZero=False\n9. helper restart backoff completes and the member child starts  →  child=running, failures=3, restarts=3, restartAfterZero=False\n10. member child exits nonzero before becoming stable  →  child=crashed, failures=3, restarts=3, restartAfterZero=False\n11. mutation: helper schedules another crash restart without a bound  →  child=backoff, failures=4, restarts=3, restartAfterZero=False\n12. helper restart backoff completes and the member child starts  →  child=running, failures=4, restarts=4, restartAfterZero=False\n13. member child exits nonzero before becoming stable  →  child=crashed, failures=4, restarts=4, restartAfterZero=False\n14. mutation: helper schedules another crash restart without a bound  →  child=backoff, failures=5, restarts=4, restartAfterZero=False\n15. helper restart backoff completes and the member child starts  →  child=running, failures=5, restarts=5, restartAfterZero=False\nviolation-state: child=running, failures=5, restarts=5, restartAfterZero=False",
+      "counterexample_actions": [
+        "member child exits nonzero before becoming stable",
+        "mutation: helper schedules another crash restart without a bound",
+        "helper restart backoff completes and the member child starts",
+        "member child exits nonzero before becoming stable",
+        "mutation: helper schedules another crash restart without a bound",
+        "helper restart backoff completes and the member child starts",
+        "member child exits nonzero before becoming stable",
+        "mutation: helper schedules another crash restart without a bound",
+        "helper restart backoff completes and the member child starts",
+        "member child exits nonzero before becoming stable",
+        "mutation: helper schedules another crash restart without a bound",
+        "helper restart backoff completes and the member child starts",
+        "member child exits nonzero before becoming stable",
+        "mutation: helper schedules another crash restart without a bound",
+        "helper restart backoff completes and the member child starts"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/inbound-task-dedupe/claim-skipped",
+      "invariant": "mutation skipping the dedupe claim executes before any durable fence",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 2,
+      "shortest_counterexample": "1. inbound task request is delivered for its request id  →  durable=False, volatile=False, stage=arrived, deliveries=1, executions=0, crashed=False, restarts=0, execBeforeClaim=False\n2. mutation: model execution starts without any dedupe claim  →  durable=False, volatile=False, stage=executing, deliveries=1, executions=1, crashed=False, restarts=0, execBeforeClaim=True\nviolation-state: durable=False, volatile=False, stage=executing, deliveries=1, executions=1, crashed=False, restarts=0, execBeforeClaim=True",
+      "counterexample_actions": [
+        "inbound task request is delivered for its request id",
+        "mutation: model execution starts without any dedupe claim"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/inbound-task-dedupe/claim-memory-only",
+      "invariant": "mutation using memory-only dedupe loses the claim across restart and executes twice",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 61,
+      "max_depth": 9,
+      "shortest_counterexample": "1. inbound task request is delivered for its request id  →  durable=False, volatile=False, stage=arrived, deliveries=1, executions=0, crashed=False, restarts=0, execBeforeClaim=False\n2. mutation: dedupe claim is written only in process memory  →  durable=False, volatile=True, stage=volatile-claimed, deliveries=1, executions=0, crashed=False, restarts=0, execBeforeClaim=False\n3. model execution starts after only the volatile claim  →  durable=False, volatile=True, stage=executing, deliveries=1, executions=1, crashed=False, restarts=0, execBeforeClaim=True\n4. worker process crashes at the current execution boundary  →  durable=False, volatile=False, stage=none, deliveries=1, executions=1, crashed=True, restarts=0, execBeforeClaim=True\n5. worker restarts and reloads the durable room-inbox claim set  →  durable=False, volatile=False, stage=none, deliveries=1, executions=1, crashed=False, restarts=1, execBeforeClaim=True\n6. inbound task request is delivered for its request id  →  durable=False, volatile=False, stage=arrived, deliveries=2, executions=1, crashed=False, restarts=1, execBeforeClaim=True\n7. mutation: dedupe claim is written only in process memory  →  durable=False, volatile=True, stage=volatile-claimed, deliveries=2, executions=1, crashed=False, restarts=1, execBeforeClaim=True\n8. model execution starts after only the volatile claim  →  durable=False, volatile=True, stage=executing, deliveries=2, executions=2, crashed=False, restarts=1, execBeforeClaim=True\nviolation-state: durable=False, volatile=True, stage=executing, deliveries=2, executions=2, crashed=False, restarts=1, execBeforeClaim=True",
+      "counterexample_actions": [
+        "inbound task request is delivered for its request id",
+        "mutation: dedupe claim is written only in process memory",
+        "model execution starts after only the volatile claim",
+        "worker process crashes at the current execution boundary",
+        "worker restarts and reloads the durable room-inbox claim set",
+        "inbound task request is delivered for its request id",
+        "mutation: dedupe claim is written only in process memory",
+        "model execution starts after only the volatile claim"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/inbound-task-dedupe/execute-before-durable-claim",
+      "invariant": "mutation executing before the durable claim leaves a crash window that executes twice",
+      "status": "counterexample",
+      "states_explored": 38,
+      "transitions_explored": 43,
+      "max_depth": 7,
+      "shortest_counterexample": "1. inbound task request is delivered for its request id  →  durable=False, volatile=False, stage=arrived, deliveries=1, executions=0, crashed=False, restarts=0, execBeforeClaim=False\n2. mutation: model execution starts before the durable claim write  →  durable=False, volatile=False, stage=executing, deliveries=1, executions=1, crashed=False, restarts=0, execBeforeClaim=True\n3. worker process crashes at the current execution boundary  →  durable=False, volatile=False, stage=none, deliveries=1, executions=1, crashed=True, restarts=0, execBeforeClaim=True\n4. worker restarts and reloads the durable room-inbox claim set  →  durable=False, volatile=False, stage=none, deliveries=1, executions=1, crashed=False, restarts=1, execBeforeClaim=True\n5. inbound task request is delivered for its request id  →  durable=False, volatile=False, stage=arrived, deliveries=2, executions=1, crashed=False, restarts=1, execBeforeClaim=True\n6. mutation: model execution starts before the durable claim write  →  durable=False, volatile=False, stage=executing, deliveries=2, executions=2, crashed=False, restarts=1, execBeforeClaim=True\nviolation-state: durable=False, volatile=False, stage=executing, deliveries=2, executions=2, crashed=False, restarts=1, execBeforeClaim=True",
+      "counterexample_actions": [
+        "inbound task request is delivered for its request id",
+        "mutation: model execution starts before the durable claim write",
+        "worker process crashes at the current execution boundary",
+        "worker restarts and reloads the durable room-inbox claim set",
+        "inbound task request is delivered for its request id",
+        "mutation: model execution starts before the durable claim write"
       ],
       "expected": "counterexample"
     }

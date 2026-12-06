@@ -1954,6 +1954,202 @@
       "path": "backend/app/approval/service.py",
       "meaning": "a rejected decision issues no grant and projects the linked task as canceled",
       "found": true
+    },
+    {
+      "id": "m25.attachment.chunk-frame-dropped",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "chunked attachment ciphertext frames are dropped before any room-text processing",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.oversize-frame-dropped",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "oversized inline attachment frames fail closed with no text",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.inline-only-human-text",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "valid inline attachment frames expose only their human text field",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.room-runtime-extracts-before-sinks",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "the member room runtime uses extracted safe text before inbox, model, or trigger processing",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.textless-attachment-claim-only",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "a textless attachment is only durably claimed and is not routed onward",
+      "found": true
+    },
+    {
+      "id": "m25.attachment.bridge-extracts-before-output",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the standalone bridge extracts safe text before the inbox file and stdout bridge output",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.cli-byte-counts-only",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI failure diagnostics persist stdout/stderr byte counts rather than output plaintext",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.cli-structured-error",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI failures return structured closed errors after bounded diagnostics",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.helper-output-byte-counts-only",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "helper child-output diagnostics persist only byte counts",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.helper-redacted-tail-only",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "only a bounded redacted in-memory tail is used for crash classification",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.trigger-closed-classes",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger failures are reduced to closed error classes",
+      "found": true
+    },
+    {
+      "id": "m25.diagnostics.trigger-ledger-no-raw-error",
+      "model": "worker-attachment-log-containment",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the trigger ledger stores the closed classification rather than the raw connector error",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.exact-self-inbox-only",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/groupUpdates.ts",
+      "meaning": "self removal is recognized only by an exact local inboxId inside removedInboxes",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.joined-room-terminal-guard",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "joined-room lookup returns nothing once the active group is terminal",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.restore-terminal-guard",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "history restore is not entered after the terminal latch",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.missing-grace-exhaustion",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "missing-group termination requires prior activity or exhaustion of the join grace period",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.inactive-room-terminal",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "an inactive bound conversation is a terminal removal signal",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.event-drop-before-member-lookup",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "terminal bound-group events return before authorization can read group members",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.self-removal-latches",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "an exact self-removal group update latches terminal shutdown",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.shutdown-exit-zero",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "terminal shutdown exits the member process with code 0",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.latch-idempotent",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the active-group terminal latch is idempotent",
+      "found": true
+    },
+    {
+      "id": "m25.terminal.inactive-send-gate",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the final send path terminates and throws before writing to an inactive group",
+      "found": true
+    },
+    {
+      "id": "m25.stream.stop-before-start",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "the stream restart supervisor never enters start after stop",
+      "found": true
+    },
+    {
+      "id": "m25.stream.restarts-coalesced",
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "simultaneous stream errors coalesce into one supervised restart",
+      "found": true
+    },
+    {
+      "id": "m25.helper.exit-zero-no-restart",
+      "model": "worker-terminal-removal-and-task-dedupe/helper-restart-policy",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "helper supervision treats child exit code 0 as clean stopped state",
+      "found": true
+    },
+    {
+      "id": "m25.helper.crash-restart-bounded",
+      "model": "worker-terminal-removal-and-task-dedupe/helper-restart-policy",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "helper crash restarts stop once the consecutive failure budget is exhausted",
+      "found": true
+    },
+    {
+      "id": "m25.task.durable-claim-key",
+      "model": "worker-terminal-removal-and-task-dedupe/inbound-task-dedupe",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "inbound tasks are claimed in the durable room inbox under inbound-task:<request_id>",
+      "found": true
+    },
+    {
+      "id": "m25.task.claim-before-model",
+      "model": "worker-terminal-removal-and-task-dedupe/inbound-task-dedupe",
+      "path": "workers/xmtp-member/src/handleEnvelope.ts",
+      "meaning": "duplicate inbound tasks return before any model execution",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -2937,6 +3133,150 @@
       "states_explored": 85,
       "transitions_explored": 148,
       "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-attachment-log-containment",
+      "invariant": "attachment keys never enter the room inbox, model prompt, or bridge output",
+      "status": "proved",
+      "states_explored": 2160,
+      "transitions_explored": 6912,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-attachment-log-containment",
+      "invariant": "attachment ciphertext never enters the room inbox, model prompt, or bridge output",
+      "status": "proved",
+      "states_explored": 2160,
+      "transitions_explored": 6912,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-attachment-log-containment",
+      "invariant": "malformed, oversized, and chunked attachment frames never contribute room text",
+      "status": "proved",
+      "states_explored": 2160,
+      "transitions_explored": 6912,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-attachment-log-containment",
+      "invariant": "chunked attachment ciphertext is never cached for member-side reassembly",
+      "status": "proved",
+      "states_explored": 2160,
+      "transitions_explored": 6912,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-attachment-log-containment",
+      "invariant": "CLI and helper diagnostics never persist raw stdout or stderr plaintext",
+      "status": "proved",
+      "states_explored": 2160,
+      "transitions_explored": 6912,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-attachment-log-containment",
+      "invariant": "trigger failure records use closed error classes rather than raw connector errors",
+      "status": "proved",
+      "states_explored": 2160,
+      "transitions_explored": 6912,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "invariant": "only an exact local inboxId removal can terminate the active group",
+      "status": "proved",
+      "states_explored": 1472,
+      "transitions_explored": 4288,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "invariant": "a terminal active group never reads group members again",
+      "status": "proved",
+      "states_explored": 1472,
+      "transitions_explored": 4288,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "invariant": "a terminal active group never enters history synchronization again",
+      "status": "proved",
+      "states_explored": 1472,
+      "transitions_explored": 4288,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "invariant": "a terminal active group never writes another XMTP message",
+      "status": "proved",
+      "states_explored": 1472,
+      "transitions_explored": 4288,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "invariant": "a never-observed bound group is not terminal before join grace is exhausted",
+      "status": "proved",
+      "states_explored": 1472,
+      "transitions_explored": 4288,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/terminal-fence",
+      "invariant": "a stopped XMTP stream never starts again after worker shutdown",
+      "status": "proved",
+      "states_explored": 1472,
+      "transitions_explored": 4288,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/helper-restart-policy",
+      "invariant": "helper never restarts a member child that exited cleanly with code 0",
+      "status": "proved",
+      "states_explored": 25,
+      "transitions_explored": 24,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/helper-restart-policy",
+      "invariant": "helper consecutive crash restarts are bounded by the five-failure policy",
+      "status": "proved",
+      "states_explored": 25,
+      "transitions_explored": 24,
+      "max_depth": 14,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/inbound-task-dedupe",
+      "invariant": "a durable inbound-task claim precedes every model execution",
+      "status": "proved",
+      "states_explored": 54,
+      "transitions_explored": 65,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "worker-terminal-removal-and-task-dedupe/inbound-task-dedupe",
+      "invariant": "the same inbound task request id executes at most once across restarts",
+      "status": "proved",
+      "states_explored": 54,
+      "transitions_explored": 65,
+      "max_depth": 10,
       "expected": "proved"
     }
   ]
