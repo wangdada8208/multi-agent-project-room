@@ -20,6 +20,7 @@ const marker = (path: string, minBytes = 1) => ({ path: hp(path), minBytes });
 const dirMarker = (path: string) => ({ path: hp(path), kind: "directory" as const });
 const versionProbe = { argv: ["--version"], timeoutMs: 3000 } as const;
 const mcpProbe = (argv: readonly string[]) => ({ argv, timeoutMs: 3000 }) as const;
+const cliRegistration = (argv: (ctx: { serverName: string; url: string }) => string[]) => ({ argv });
 
 function spec(input: PersonalAgentSpec): PersonalAgentSpec { return input; }
 
@@ -68,16 +69,16 @@ export const PERSONAL_AGENT_SPECS: readonly PersonalAgentSpec[] = [
     configTargets: [], mcpClientMode: "unknown", trigger: { mode: "unsupported" }, registration: { mode: "copy-only" }, verificationProbe: versionProbe, requiresEvidenceMarker: true }),
   spec({ key: "claude-code", displayName: "Claude Code", family: "dev-cli", binaries: ["claude"], loginMarkers: [marker(".claude/.credentials.json", 32)],
     configTargets: [jsonTarget("user", "Claude Code 用户配置", ".claude.json", ["mcpServers"], { urlField: "url", typeField: "type", typeValue: "http" })],
-    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "claude-code" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp", "list"]) }),
+    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "claude-code" }, registration: { mode: "file-first" }, cliRegistration: cliRegistration(({ serverName, url }) => ["claude", "mcp", "add", "--transport", "http", "--scope", "user", serverName, url, "--header", "Authorization: Bearer <PARLOR_MCP_TOKEN>"]), verificationProbe: mcpProbe(["mcp", "list"]) }),
   spec({ key: "codex", displayName: "Codex", family: "dev-cli", binaries: ["codex"], loginMarkers: [marker(".codex/auth.json", 8)],
     configTargets: [tomlTarget("user", "Codex 用户配置", ".codex/config.toml", "codex-table")],
-    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "codex" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp", "list"]) }),
+    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "codex" }, registration: { mode: "file-first" }, cliRegistration: cliRegistration(({ serverName, url }) => ["codex", "mcp", "add", serverName, "--url", url, "--bearer-token-env-var", "PARLOR_MCP_TOKEN"]), verificationProbe: mcpProbe(["mcp", "list"]) }),
   spec({ key: "gemini-cli", displayName: "Gemini CLI", family: "dev-cli", binaries: ["gemini"], loginMarkers: [dirMarker(".gemini")],
     configTargets: [jsonTarget("user", "Gemini CLI 用户配置", ".gemini/settings.json", ["mcpServers"], { urlField: "httpUrl" })],
-    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "gemini-cli" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp"]) }),
+    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "gemini-cli" }, registration: { mode: "file-first" }, cliRegistration: cliRegistration(({ serverName, url }) => ["gemini", "mcp", "add", "--transport", "http", "--scope", "user", "--header", "Authorization: Bearer <PARLOR_MCP_TOKEN>", serverName, url]), verificationProbe: mcpProbe(["mcp"]) }),
   spec({ key: "opencode", displayName: "OpenCode", family: "dev-cli", binaries: ["opencode"], loginMarkers: [marker(".local/share/opencode/auth.json", 8)],
     configTargets: [jsonTarget("user", "OpenCode 用户配置", ".config/opencode/opencode.json", ["mcp", "servers"], { urlField: "url", typeField: "type", typeValue: "remote", oauthFalse: true })],
-    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "opencode" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp", "list"]) }),
+    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "opencode" }, registration: { mode: "file-first" }, cliRegistration: cliRegistration(({ serverName, url }) => ["opencode", "mcp", "add", serverName, "--url", url, "--header", "Authorization=Bearer {env:PARLOR_MCP_TOKEN}", "--global"]), verificationProbe: mcpProbe(["mcp", "list"]) }),
   spec({ key: "goose", displayName: "Goose", family: "dev-cli", binaries: ["goose"], loginMarkers: [marker(".config/goose/config.yaml", 8)],
     configTargets: [yamlTarget("user", "Goose 用户配置", ".config/goose/config.yaml", "extensions", "goose")],
     mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "goose" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),

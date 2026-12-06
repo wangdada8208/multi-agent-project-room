@@ -47,11 +47,6 @@ test("JSON snippets are parseable exact target shapes and preserve each product'
   });
   assert.match(openclaw.instructions, /~\/\.openclaw\/openclaw\.json/);
 
-  const gemini = renderPersonalAgentSnippet(PERSONAL_AGENT_SPEC_BY_KEY.get("gemini-cli")!, "linux");
-  const geminiJson = JSON.parse(gemini.snippet);
-  assert.equal(geminiJson.mcpServers["parlor-personal"].httpUrl, "<PARLOR_MCP_URL>");
-  assert.equal(geminiJson.mcpServers["parlor-personal"].headers.Authorization, "Bearer <PARLOR_MCP_TOKEN>");
-
   const cursor = renderPersonalAgentSnippet(PERSONAL_AGENT_SPEC_BY_KEY.get("cursor")!, "linux");
   const cursorJson = JSON.parse(cursor.snippet);
   assert.equal(cursorJson.mcpServers["parlor-personal"].url, "<PARLOR_MCP_URL>");
@@ -78,12 +73,6 @@ test("YAML and TOML snippets use the same canonical managed blocks as safe file 
   assert.match(goose.snippet, /uri: "<PARLOR_MCP_URL>"/);
   assert.match(goose.snippet, /enabled: true/);
 
-  const codex = renderPersonalAgentSnippet(PERSONAL_AGENT_SPEC_BY_KEY.get("codex")!, "linux");
-  assert.equal(codex.format, "toml");
-  assert.match(codex.snippet, /\[mcp_servers\.parlor-personal\]/);
-  assert.match(codex.snippet, /url = "<PARLOR_MCP_URL>"/);
-  assert.match(codex.snippet, /bearer_token = "<PARLOR_MCP_TOKEN>"/);
-
   const zeroclaw = renderPersonalAgentSnippet(PERSONAL_AGENT_SPEC_BY_KEY.get("zeroclaw")!, "linux");
   assert.match(zeroclaw.snippet, /\[\[mcp\.servers\]\]/);
   assert.match(zeroclaw.snippet, /name = "parlor-personal"/);
@@ -102,6 +91,26 @@ test("copy-only products get an honest generic manual JSON block without invente
     assert.equal(rendered.instructions.includes("~/"), false, key);
     assert.match(rendered.instructions, /如果该产品只支持 stdio 或不支持远程 MCP，不要使用这个片段/, key);
   }
+});
+
+test("verified one-shot developer CLI registrations render exact pasteable commands", () => {
+  const claude = renderPersonalAgentSnippet(PERSONAL_AGENT_SPEC_BY_KEY.get("claude-code")!, "linux");
+  assert.equal(claude.format, "cli");
+  assert.equal(claude.snippet, "claude mcp add --transport http --scope user parlor-personal '<PARLOR_MCP_URL>' --header 'Authorization: Bearer <PARLOR_MCP_TOKEN>'\n");
+
+  const gemini = renderPersonalAgentSnippet(PERSONAL_AGENT_SPEC_BY_KEY.get("gemini-cli")!, "linux");
+  assert.equal(gemini.format, "cli");
+  assert.equal(gemini.snippet, "gemini mcp add --transport http --scope user --header 'Authorization: Bearer <PARLOR_MCP_TOKEN>' parlor-personal '<PARLOR_MCP_URL>'\n");
+
+  const codex = renderPersonalAgentSnippet(PERSONAL_AGENT_SPEC_BY_KEY.get("codex")!, "linux");
+  assert.equal(codex.format, "cli");
+  assert.equal(codex.snippet, "codex mcp add parlor-personal --url '<PARLOR_MCP_URL>' --bearer-token-env-var PARLOR_MCP_TOKEN\n");
+  assert.match(codex.instructions, /PARLOR_MCP_TOKEN 环境变量/);
+
+  const opencode = renderPersonalAgentSnippet(PERSONAL_AGENT_SPEC_BY_KEY.get("opencode")!, "linux");
+  assert.equal(opencode.format, "cli");
+  assert.equal(opencode.snippet, "opencode mcp add parlor-personal --url '<PARLOR_MCP_URL>' --header 'Authorization=Bearer {env:PARLOR_MCP_TOKEN}' --global\n");
+  assert.match(opencode.instructions, /PARLOR_MCP_TOKEN 环境变量/);
 });
 
 test("cli-first registration renders one pasteable direct command without shell evaluation or token argv", () => {

@@ -56,6 +56,9 @@ export type PersonalAgentTrigger =
   | { mode: "persistent-mcp-client" }
   | { mode: "manual-gui" }
   | { mode: "unsupported" };
+export interface PersonalAgentCliRegistration {
+  argv: (ctx: { serverName: string; url: string }) => string[];
+}
 export type PersonalAgentRegistration =
   | { mode: "cli-first"; argv: (ctx: { serverName: string; url: string }) => string[] }
   | { mode: "file-first" }
@@ -71,6 +74,8 @@ export interface PersonalAgentSpec {
   mcpClientMode: McpClientMode;
   trigger: PersonalAgentTrigger;
   registration: PersonalAgentRegistration;
+  /** 经核实可非交互执行的官方 CLI 注册方式；只用于脱敏片段，不替代安全文件写入。 */
+  cliRegistration?: PersonalAgentCliRegistration;
   verificationProbe?: { argv: readonly string[]; timeoutMs: number };
   /** 仅二进制名不足以区分同名系统程序时，必须同时命中登录/配置标记。 */
   requiresEvidenceMarker?: boolean;

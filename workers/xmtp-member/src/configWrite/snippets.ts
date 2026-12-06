@@ -1,4 +1,4 @@
-import type { ConfigFormat, ConfigTarget, PersonalAgentSpec } from "../personalAgents/types.ts";
+import type { ConfigFormat, ConfigTarget, PersonalAgentSpec, PersonalAgentCliRegistration } from "../personalAgents/types.ts";
 import { targetPathFor } from "../personalAgents/types.ts";
 import { jsonEntry, tomlFields, yamlFields } from "./mcpTargets.ts";
 import { upsertTomlServer } from "./tomlConfig.ts";
@@ -53,20 +53,24 @@ function shellQuote(arg: string): string {
   return "'" + arg.replace(/'/g, `'"'"'`) + "'";
 }
 
-function cliSnippet(spec: Extract<PersonalAgentSpec["registration"], { mode: "cli-first" }>, connection: McpConnection): string {
+function cliSnippet(spec: PersonalAgentCliRegistration, connection: McpConnection): string {
   const argv = spec.argv({ serverName: connection.serverName, url: connection.url });
   if (argv.length === 0 || argv.some((arg) => !arg || /[\x00-\x1f\x7f]/.test(arg))) throw new Error("unsafe_cli_snippet");
   return argv.map(shellQuote).join(" ") + "\n";
 }
 
+function cliRegistrationFor(spec: PersonalAgentSpec) {
+  return spec.registration.mode === "cli-first" ? spec.registration : spec.cliRegistration;
+}
+
 function formatOf(spec: PersonalAgentSpec): ConfigFormat {
   if (spec.registration.mode === "copy-only") return "copy-only";
-  if (spec.registration.mode === "cli-first") return "cli";
+  if (cliRegistrationFor(spec)) return "cli";
   return spec.configTargets[0]?.format ?? "copy-only";
 }
 
 function targetInstructions(spec: PersonalAgentSpec, target: ConfigTarget | undefined, platform: NodeJS.Platform): string {
-  if (spec.registration.mode === "cli-first") {
+  if (cliRegistrationFor(spec)) {
     return `确认命令中的服务器名称与网址后，在终端执行下面这一行；不要把它包进 sh、bash 或 eval。`;
   }
   if (target) {
@@ -93,10 +97,13 @@ function triggerInstructions(spec: PersonalAgentSpec): string {
   }
 }
 
-function instructionsFor(spec: PersonalAgentSpec, target: ConfigTarget | undefined, platform: NodeJS.Platform): string {
+function instructionsFor(spec: PersonalAgentSpec, target: ConfigTarget | undefined, platform: NodeJS.Platform, snippet: string): string {
+  const tokenStep = snippet.includes(PARLOR_MCP_TOKEN_PLACEHOLDER)
+    ? `把 ${PARLOR_MCP_TOKEN_PLACEHOLDER} 替换为对应席位的访问密钥；不要把它发给他人、写进公开仓库或拼进网址。`
+    : `把 ${PARLOR_MCP_TOKEN_PLACEHOLDER} 对应的席位访问密钥写入本机 PARLOR_MCP_TOKEN 环境变量；不要把它发给他人、写进公开仓库或拼进网址。`;
   return [
     `把 ${PARLOR_MCP_URL_PLACEHOLDER} 替换为本机 Parlor MCP 地址，例如 http://127.0.0.1:<port>/mcp。`,
-    `把 ${PARLOR_MCP_TOKEN_PLACEHOLDER} 替换为对应席位的访问密钥；不要把它发给他人、写进公开仓库或拼进网址。`,
+    tokenStep,
     targetInstructions(spec, target, platform),
     triggerInstructions(spec),
     "如果需要连接多个席位，为每个席位使用不同的 parlor- 服务器名称。",
@@ -116,8 +123,9 @@ export function renderPersonalAgentSnippet(spec: PersonalAgentSpec, platform: No
   const format = formatOf(spec);
   let snippet: string;
   let configLabel: string;
-  if (spec.registration.mode === "cli-first") {
-    snippet = cliSnippet(spec.registration, connection);
+  const cliRegistration = cliRegistrationFor(spec);
+  if (cliRegistration) {
+    snippet = cliSnippet(cliRegistration, connection);
     configLabel = "命令行注册命令";
   } else if (spec.registration.mode === "file-first" && target) {
     if (target.format === "json") snippet = jsonSnippet(target, connection);
@@ -134,7 +142,7 @@ export function renderPersonalAgentSnippet(spec: PersonalAgentSpec, platform: No
     format,
     configLabel,
     snippet,
-    instructions: instructionsFor(spec, target, platform),
+    instructions: instructionsFor(spec, target, platform, snippet),
     triggerMode: spec.trigger.mode,
   });
 }
