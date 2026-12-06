@@ -23,6 +23,7 @@ import {
 import { createAgentScanCache } from "./agentScanCache.ts";
 import { normalizeDisplayName } from "./displayName.ts";
 import { defaultDetectDeps, detectLocalAgents, type DetectDeps } from "./knownAgents.ts";
+import { createAgentIntegrationService } from "./agentIntegrations.ts";
 import {
   createSeatStore,
   createSeatSupervisor,
@@ -74,6 +75,8 @@ export interface HelperRuntimeOptions {
   rootDir: string;
   access?: MemberAccess;
   detectDeps?: DetectDeps;
+  /** 测试注入：个人代理配置写入所使用的用户主目录。 */
+  homeDir?: string;
   assistantDetectDeps?: AssistantDetectDeps;
   assistantDiscoveryDeps?: AssistantDiscoveryDeps;
   fetchImpl?: typeof fetch;
@@ -298,7 +301,8 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   }
 
   let hub: HubClient | null = config?.helperToken ? await makeHub(config.hubOrigin, config.helperToken) : null;
-  const detectDeps = options.detectDeps ?? defaultDetectDeps();
+  const homeDir = options.homeDir ?? os.homedir();
+  const detectDeps = options.detectDeps ?? defaultDetectDeps(homeDir);
   const agentScanCache = createAgentScanCache({
     scan: () => detectLocalAgents(detectDeps, config),
     onScan: (event) => {
@@ -679,6 +683,12 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     rescan,
     detectedAssistants: () => detectAssistants(options.assistantDetectDeps ?? defaultAssistantDetectDeps()),
     discoverAssistants: () => discoverAssistants(options.assistantDiscoveryDeps ?? defaultAssistantDiscoveryDeps()),
+    agentIntegrations: createAgentIntegrationService({
+      rootDir,
+      homeDir,
+      platform: runtimePlatform,
+      detectDeps,
+    }),
     store,
     supervisor,
     removeSeat: removeSeatFully,

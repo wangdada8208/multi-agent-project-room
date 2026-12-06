@@ -26,6 +26,7 @@ let paired = false;
 let hubOrigin = "";
 let rooms = [];
 let agentsCache = [];
+let seatsCache = [];
 let activePresetId = "grok";
 let pendingRoomId = "";
 let pendingTicket = null;

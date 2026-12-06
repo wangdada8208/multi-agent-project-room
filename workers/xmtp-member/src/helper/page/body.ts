@@ -71,6 +71,23 @@ export const HELPER_PAGE_BODY = `<body>
       <div id="agents" class="empty-state">正在读取可用 Agent…</div>
     </section>
 
+    <section class="card" id="agent-integrations-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            个人 Agent 的 Parlor 连接
+          </h2>
+          <p class="card-sub">只有你点击按钮时才会写入对应产品的 MCP 配置；配置内容不会显示在网页里，也不会上传到平台服务器。</p>
+        </div>
+        <button id="integrations-refresh-btn" class="btn" type="button">刷新连接状态</button>
+      </div>
+      <div id="agent-integrations" class="empty-state">正在读取个人 Agent 连接状态…</div>
+    </section>
+
     <section class="card" id="preset-card">
       <div class="card-head">
         <div>
