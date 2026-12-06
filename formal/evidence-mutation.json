@@ -2150,6 +2150,118 @@
       "path": "workers/xmtp-member/src/handleEnvelope.ts",
       "meaning": "duplicate inbound tasks return before any model execution",
       "found": true
+    },
+    {
+      "id": "m26.summary.badge-failclosed-default",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "an existing encryption badge is locked unless data-state is exactly ready and the locking class is absent",
+      "found": true
+    },
+    {
+      "id": "m26.summary.locked-rows-drop-activity",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "locked encrypted rows drop decrypted activity before summary derivation",
+      "found": true
+    },
+    {
+      "id": "m26.summary.strip-uses-locked-placeholder",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "the Level-0 strip derives its visible summary from the shared locked flag",
+      "found": true
+    },
+    {
+      "id": "m26.summary.inspector-uses-shared-gate",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "the Level-1 inspector reuses the same activity-stripping encryption gate",
+      "found": true
+    },
+    {
+      "id": "m26.summary.inspector-summary-uses-lock-flag",
+      "model": "encrypted-summary-fail-closed",
+      "path": "frontend/src/components/room/RoomInspector.tsx",
+      "meaning": "the Level-1 inspector derives its visible summary from the locked flag",
+      "found": true
+    },
+    {
+      "id": "m26.timer.palette-keyed-replacement",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "a keyed palette timer clears its replaced predecessor before registration",
+      "found": true
+    },
+    {
+      "id": "m26.timer.palette-callback-self-unregisters",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "a palette timer removes itself from the active and keyed registries before running its callback",
+      "found": true
+    },
+    {
+      "id": "m26.timer.palette-unmount-clears-registry",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "CommandPalette clears the whole owned timer registry on unmount",
+      "found": true
+    },
+    {
+      "id": "m26.timer.palette-raf-canceled",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/layout/CommandPalette.tsx",
+      "meaning": "the opening palette animation frame is canceled when its effect is destroyed",
+      "found": true
+    },
+    {
+      "id": "m26.timer.mobile-completion-timers-owned",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/room/MobileCommandDeck.tsx",
+      "meaning": "MobileCommandDeck owns completion timers in a set and each callback unregisters itself",
+      "found": true
+    },
+    {
+      "id": "m26.timer.mobile-unmount-clears-completion-timers",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/components/room/MobileCommandDeck.tsx",
+      "meaning": "MobileCommandDeck removes its listener and clears every pending completion timer on unmount",
+      "found": true
+    },
+    {
+      "id": "m26.timer.room-owned-unmount-cleanup",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage clears all owned timeout and animation-frame handles on unmount",
+      "found": true
+    },
+    {
+      "id": "m26.timer.room-owned-callback-self-unregisters",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage timeout and animation-frame callbacks unregister themselves before running",
+      "found": true
+    },
+    {
+      "id": "m26.timer.room-checklist-frame-uses-owner",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage routes the delayed checklist-focus frame through the owned callback lifecycle",
+      "found": true
+    },
+    {
+      "id": "m26.timer.room-search-timeout-uses-owner",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage routes the delayed search-highlight DOM timeout through the owned callback lifecycle",
+      "found": true
+    },
+    {
+      "id": "m26.timer.room-decision-timeout-uses-owner",
+      "model": "ui-owned-timer-unmount-lifecycle",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "RoomPage routes the delayed decision-focus DOM timeout through the owned callback lifecycle",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -4337,6 +4449,134 @@
         "worker restarts and reloads the durable room-inbox claim set",
         "inbound task request is delivered for its request id",
         "mutation: model execution starts before the durable claim write"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-summary-fail-closed/missing-state-fails-open",
+      "invariant": "mutation treating a missing encryption data-state as unlocked exposes summary plaintext",
+      "status": "counterexample",
+      "states_explored": 123,
+      "transitions_explored": 340,
+      "max_depth": 4,
+      "shortest_counterexample": "1. encrypted room mounts its badge before any data-state is assigned  →  badge=True, dataState=missing, locking=False, plaintextAvailable=False, levelOneOpen=False, strip=(rendered=False, plaintext=False, dirty=True), levelOne=(rendered=False, plaintext=False, dirty=True)\n2. an assistant plaintext summary becomes available in the rendered room stream  →  badge=True, dataState=missing, locking=False, plaintextAvailable=True, levelOneOpen=False, strip=(rendered=False, plaintext=False, dirty=True), levelOne=(rendered=False, plaintext=False, dirty=True)\n3. AssistantStatusStrip flushes a settled Level-0 summary render  →  badge=True, dataState=missing, locking=False, plaintextAvailable=True, levelOneOpen=False, strip=(rendered=True, plaintext=True, dirty=False), levelOne=(rendered=False, plaintext=False, dirty=True)\nviolation-state: badge=True, dataState=missing, locking=False, plaintextAvailable=True, levelOneOpen=False, strip=(rendered=True, plaintext=True, dirty=False), levelOne=(rendered=False, plaintext=False, dirty=True)",
+      "counterexample_actions": [
+        "encrypted room mounts its badge before any data-state is assigned",
+        "an assistant plaintext summary becomes available in the rendered room stream",
+        "AssistantStatusStrip flushes a settled Level-0 summary render"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-summary-fail-closed/unlocking-state-fails-open",
+      "invariant": "mutation treating the unlocking transition as ready exposes summary plaintext",
+      "status": "counterexample",
+      "states_explored": 181,
+      "transitions_explored": 605,
+      "max_depth": 5,
+      "shortest_counterexample": "1. encrypted room mounts its badge before any data-state is assigned  →  badge=True, dataState=missing, locking=False, plaintextAvailable=False, levelOneOpen=False, strip=(rendered=False, plaintext=False, dirty=True), levelOne=(rendered=False, plaintext=False, dirty=True)\n2. encryption badge data-state becomes unlocking  →  badge=True, dataState=unlocking, locking=False, plaintextAvailable=False, levelOneOpen=False, strip=(rendered=False, plaintext=False, dirty=True), levelOne=(rendered=False, plaintext=False, dirty=True)\n3. an assistant plaintext summary becomes available in the rendered room stream  →  badge=True, dataState=unlocking, locking=False, plaintextAvailable=True, levelOneOpen=False, strip=(rendered=False, plaintext=False, dirty=True), levelOne=(rendered=False, plaintext=False, dirty=True)\n4. AssistantStatusStrip flushes a settled Level-0 summary render  →  badge=True, dataState=unlocking, locking=False, plaintextAvailable=True, levelOneOpen=False, strip=(rendered=True, plaintext=True, dirty=False), levelOne=(rendered=False, plaintext=False, dirty=True)\nviolation-state: badge=True, dataState=unlocking, locking=False, plaintextAvailable=True, levelOneOpen=False, strip=(rendered=True, plaintext=True, dirty=False), levelOne=(rendered=False, plaintext=False, dirty=True)",
+      "counterexample_actions": [
+        "encrypted room mounts its badge before any data-state is assigned",
+        "encryption badge data-state becomes unlocking",
+        "an assistant plaintext summary becomes available in the rendered room stream",
+        "AssistantStatusStrip flushes a settled Level-0 summary render"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-summary-fail-closed/locking-class-ignored",
+      "invariant": "mutation ignoring parlor-room-locking exposes summary plaintext during lock exit",
+      "status": "counterexample",
+      "states_explored": 329,
+      "transitions_explored": 1530,
+      "max_depth": 6,
+      "shortest_counterexample": "1. encrypted room mounts its badge before any data-state is assigned  →  badge=True, dataState=missing, locking=False, plaintextAvailable=False, levelOneOpen=False, strip=(rendered=False, plaintext=False, dirty=True), levelOne=(rendered=False, plaintext=False, dirty=True)\n2. encryption badge data-state becomes ready  →  badge=True, dataState=ready, locking=False, plaintextAvailable=False, levelOneOpen=False, strip=(rendered=False, plaintext=False, dirty=True), levelOne=(rendered=False, plaintext=False, dirty=True)\n3. lock transition adds parlor-room-locking  →  badge=True, dataState=ready, locking=True, plaintextAvailable=False, levelOneOpen=False, strip=(rendered=False, plaintext=False, dirty=True), levelOne=(rendered=False, plaintext=False, dirty=True)\n4. an assistant plaintext summary becomes available in the rendered room stream  →  badge=True, dataState=ready, locking=True, plaintextAvailable=True, levelOneOpen=False, strip=(rendered=False, plaintext=False, dirty=True), levelOne=(rendered=False, plaintext=False, dirty=True)\n5. AssistantStatusStrip flushes a settled Level-0 summary render  →  badge=True, dataState=ready, locking=True, plaintextAvailable=True, levelOneOpen=False, strip=(rendered=True, plaintext=True, dirty=False), levelOne=(rendered=False, plaintext=False, dirty=True)\nviolation-state: badge=True, dataState=ready, locking=True, plaintextAvailable=True, levelOneOpen=False, strip=(rendered=True, plaintext=True, dirty=False), levelOne=(rendered=False, plaintext=False, dirty=True)",
+      "counterexample_actions": [
+        "encrypted room mounts its badge before any data-state is assigned",
+        "encryption badge data-state becomes ready",
+        "lock transition adds parlor-room-locking",
+        "an assistant plaintext summary becomes available in the rendered room stream",
+        "AssistantStatusStrip flushes a settled Level-0 summary render"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle/rekey-without-clear",
+      "invariant": "mutation failing to clear a replaced keyed timer leaves two live handles",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 20,
+      "max_depth": 3,
+      "shortest_counterexample": "1. component mounts with a live jsdom document  →  mounted=True, domDestroyed=False, live=none, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n2. component registers the first keyed retry timer  →  mounted=True, domDestroyed=False, live=keyed-focus-0, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n3. mutation: keyed retry re-registration keeps the replaced timer alive  →  mounted=True, domDestroyed=False, live=keyed-focus-0,keyed-focus-1, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\nviolation-state: mounted=True, domDestroyed=False, live=keyed-focus-0,keyed-focus-1, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0",
+      "counterexample_actions": [
+        "component mounts with a live jsdom document",
+        "component registers the first keyed retry timer",
+        "mutation: keyed retry re-registration keeps the replaced timer alive"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle/timer-not-cancelled-on-unmount",
+      "invariant": "mutation leaving an owned timeout pending lets it run after unmount",
+      "status": "counterexample",
+      "states_explored": 77,
+      "transitions_explored": 98,
+      "max_depth": 5,
+      "shortest_counterexample": "1. component mounts with a live jsdom document  →  mounted=True, domDestroyed=False, live=none, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n2. component registers the first keyed retry timer  →  mounted=True, domDestroyed=False, live=keyed-focus-0, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n3. mutation: component unmount leaves owned timeouts pending  →  mounted=False, domDestroyed=False, live=keyed-focus-0, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n4. time advances and every pending timeout reaches its deadline  →  mounted=False, domDestroyed=False, live=none, fired=keyed-focus-0, postUnmountRuns=1, destroyedDomAccesses=0, duplicateRuns=0\nviolation-state: mounted=False, domDestroyed=False, live=none, fired=keyed-focus-0, postUnmountRuns=1, destroyedDomAccesses=0, duplicateRuns=0",
+      "counterexample_actions": [
+        "component mounts with a live jsdom document",
+        "component registers the first keyed retry timer",
+        "mutation: component unmount leaves owned timeouts pending",
+        "time advances and every pending timeout reaches its deadline"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle/raf-not-cancelled-on-unmount",
+      "invariant": "mutation leaving an animation frame pending lets it run after unmount",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 133,
+      "max_depth": 5,
+      "shortest_counterexample": "1. component mounts with a live jsdom document  →  mounted=True, domDestroyed=False, live=none, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n2. component registers an owned animation frame  →  mounted=True, domDestroyed=False, live=raf-focus-0, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n3. mutation: component unmount leaves the animation frame pending  →  mounted=False, domDestroyed=False, live=raf-focus-0, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n4. the browser advances one animation frame  →  mounted=False, domDestroyed=False, live=none, fired=raf-focus-0, postUnmountRuns=1, destroyedDomAccesses=0, duplicateRuns=0\nviolation-state: mounted=False, domDestroyed=False, live=none, fired=raf-focus-0, postUnmountRuns=1, destroyedDomAccesses=0, duplicateRuns=0",
+      "counterexample_actions": [
+        "component mounts with a live jsdom document",
+        "component registers an owned animation frame",
+        "mutation: component unmount leaves the animation frame pending",
+        "the browser advances one animation frame"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle/unmount-skips-cleanup",
+      "invariant": "mutation skipping unmount cleanup lets a callback access destroyed DOM",
+      "status": "counterexample",
+      "states_explored": 170,
+      "transitions_explored": 227,
+      "max_depth": 6,
+      "shortest_counterexample": "1. component mounts with a live jsdom document  →  mounted=True, domDestroyed=False, live=none, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n2. component registers the first keyed retry timer  →  mounted=True, domDestroyed=False, live=keyed-focus-0, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n3. mutation: component unmount skips every owned-callback cleanup  →  mounted=False, domDestroyed=False, live=keyed-focus-0, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n4. jsdom destroys the document after component unmount  →  mounted=False, domDestroyed=True, live=keyed-focus-0, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n5. time advances and every pending timeout reaches its deadline  →  mounted=False, domDestroyed=True, live=none, fired=keyed-focus-0, postUnmountRuns=1, destroyedDomAccesses=1, duplicateRuns=0\nviolation-state: mounted=False, domDestroyed=True, live=none, fired=keyed-focus-0, postUnmountRuns=1, destroyedDomAccesses=1, duplicateRuns=0",
+      "counterexample_actions": [
+        "component mounts with a live jsdom document",
+        "component registers the first keyed retry timer",
+        "mutation: component unmount skips every owned-callback cleanup",
+        "jsdom destroys the document after component unmount",
+        "time advances and every pending timeout reaches its deadline"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "ui-owned-timer-unmount-lifecycle/callback-does-not-unregister",
+      "invariant": "mutation keeping a fired handle registered executes the owned callback twice",
+      "status": "counterexample",
+      "states_explored": 85,
+      "transitions_explored": 109,
+      "max_depth": 5,
+      "shortest_counterexample": "1. component mounts with a live jsdom document  →  mounted=True, domDestroyed=False, live=none, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n2. component registers the first keyed retry timer  →  mounted=True, domDestroyed=False, live=keyed-focus-0, fired=none, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n3. time advances and every pending timeout reaches its deadline  →  mounted=True, domDestroyed=False, live=keyed-focus-0, fired=keyed-focus-0, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=0\n4. time advances and every pending timeout reaches its deadline  →  mounted=True, domDestroyed=False, live=keyed-focus-0, fired=keyed-focus-0, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=1\nviolation-state: mounted=True, domDestroyed=False, live=keyed-focus-0, fired=keyed-focus-0, postUnmountRuns=0, destroyedDomAccesses=0, duplicateRuns=1",
+      "counterexample_actions": [
+        "component mounts with a live jsdom document",
+        "component registers the first keyed retry timer",
+        "time advances and every pending timeout reaches its deadline",
+        "time advances and every pending timeout reaches its deadline"
       ],
       "expected": "counterexample"
     }
