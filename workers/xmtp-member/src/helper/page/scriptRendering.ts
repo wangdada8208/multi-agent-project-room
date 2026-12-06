@@ -382,9 +382,65 @@ async function refreshAgentIntegrations() {
       note.textContent = "这个产品还没有稳定的自动配置文件，请按其官方界面手动粘贴连接信息。";
       actions.append(note);
     }
+    let integrationSnippetBox = null;
+    if (row.supportedActions.includes("copy-config")) {
+      const snippetBox = document.createElement("div");
+      integrationSnippetBox = snippetBox;
+      snippetBox.className = "probe-result";
+      snippetBox.style.display = "none";
+      snippetBox.style.whiteSpace = "pre-wrap";
+      snippetBox.style.textAlign = "left";
+      let snippetData = null;
+      const loadSnippet = async () => {
+        if (!snippetData) snippetData = await j("GET", "/api/agent-integrations/" + encodeURIComponent(row.key) + "/snippet");
+        return snippetData;
+      };
+      const viewBtn = document.createElement("button");
+      viewBtn.type = "button";
+      viewBtn.className = "btn";
+      viewBtn.textContent = "查看配置片段";
+      viewBtn.onclick = async () => {
+        viewBtn.disabled = true;
+        snippetBox.style.display = "block";
+        snippetBox.className = "probe-result";
+        snippetBox.textContent = "正在读取配置片段…";
+        try {
+          const data = await loadSnippet();
+          snippetBox.className = "probe-result probe-ok";
+          snippetBox.textContent = data.instructions + "\\n\\n" + data.snippet;
+        } catch (e) {
+          snippetBox.className = "probe-result probe-err";
+          snippetBox.textContent = "读取配置片段失败：" + e.message;
+        } finally {
+          viewBtn.disabled = false;
+        }
+      };
+      actions.append(viewBtn);
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn";
+      copyBtn.textContent = "复制配置片段";
+      copyBtn.onclick = async () => {
+        copyBtn.disabled = true;
+        try {
+          const data = await loadSnippet();
+          await navigator.clipboard.writeText(data.snippet);
+          copyBtn.textContent = "已复制片段";
+          setTimeout(() => { copyBtn.textContent = "复制配置片段"; }, 1800);
+        } catch (e) {
+          snippetBox.style.display = "block";
+          snippetBox.className = "probe-result probe-err";
+          snippetBox.textContent = "复制配置片段失败：" + e.message;
+        } finally {
+          copyBtn.disabled = false;
+        }
+      };
+      actions.append(copyBtn);
+    }
     main.append(actions);
     item.append(main);
     item.append(result);
+    if (integrationSnippetBox) item.append(integrationSnippetBox);
     el.append(item);
   }
 }

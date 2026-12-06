@@ -105,3 +105,21 @@ test("API payloads and errors never contain token or absolute config path", asyn
   assert.equal(serialized.includes("mcpServers"), false);
   await assert.rejects(f.service.install("openclaw", { seatId: f.seatId, method: "auto" }), /confirmation_required/);
 });
+
+test("service snippets expose exact redacted contract for file-first and copy-only agents", async (t) => {
+  const f = await fixture(t);
+  for (const key of ["openclaw", "hermes-agent", "zeroclaw", "devin"]) {
+    const snippet = await f.service.snippet(key);
+    assert.deepEqual(Object.keys(snippet).sort(), ["configLabel", "displayName", "format", "instructions", "key", "snippet", "triggerMode"].sort(), key);
+    assert.equal(snippet.key, key);
+    assert.equal(JSON.stringify(snippet).includes(f.conn.token), false, key);
+    assert.equal(JSON.stringify(snippet).includes(f.home), false, key);
+    assert.equal(JSON.stringify(snippet).includes("<PARLOR_MCP_TOKEN>"), true, key);
+    assert.equal(JSON.stringify(snippet).includes("<PARLOR_MCP_URL>"), true, key);
+    assert.equal(typeof snippet.instructions, "string", key);
+    assert.ok(snippet.instructions.length > 20, key);
+  }
+  assert.equal((await f.service.snippet("devin")).format, "copy-only");
+  assert.equal((await f.service.snippet("openclaw")).format, "json");
+  await assert.rejects(f.service.snippet("not-a-real-agent"), /agent_not_found/);
+});

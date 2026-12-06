@@ -19,6 +19,7 @@ const tomlTarget = (id: string, label: string, path: string, style: "codex-table
 const marker = (path: string, minBytes = 1) => ({ path: hp(path), minBytes });
 const dirMarker = (path: string) => ({ path: hp(path), kind: "directory" as const });
 const versionProbe = { argv: ["--version"], timeoutMs: 3000 } as const;
+const mcpProbe = (argv: readonly string[]) => ({ argv, timeoutMs: 3000 }) as const;
 
 function spec(input: PersonalAgentSpec): PersonalAgentSpec { return input; }
 
@@ -26,13 +27,13 @@ function spec(input: PersonalAgentSpec): PersonalAgentSpec { return input; }
 export const PERSONAL_AGENT_SPECS: readonly PersonalAgentSpec[] = [
   spec({ key: "openclaw", displayName: "OpenClaw", family: "claw", binaries: ["openclaw"], loginMarkers: [marker(".openclaw/openclaw.json", 8)],
     configTargets: [jsonTarget("user", "OpenClaw 用户配置", ".openclaw/openclaw.json", ["mcp", "servers"], { urlField: "url", typeField: "type", typeValue: "http" })],
-    mcpClientMode: "streamable-http", trigger: { mode: "persistent-mcp-client" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),
+    mcpClientMode: "streamable-http", trigger: { mode: "persistent-mcp-client" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp", "list"]) }),
   spec({ key: "hermes-agent", displayName: "Hermes Agent", family: "claw", binaries: ["hermes"], loginMarkers: [marker(".hermes/config.yaml", 8)],
     configTargets: [yamlTarget("user", "Hermes 用户配置", ".hermes/config.yaml", "mcp_servers", "hermes")],
-    mcpClientMode: "streamable-http", trigger: { mode: "persistent-mcp-client" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),
+    mcpClientMode: "streamable-http", trigger: { mode: "persistent-mcp-client" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp"]) }),
   spec({ key: "picoclaw", displayName: "PicoClaw", family: "claw", binaries: ["picoclaw"], loginMarkers: [marker(".picoclaw/config.json", 8)],
     configTargets: [jsonTarget("user", "PicoClaw 用户配置", ".picoclaw/config.json", ["tools", "mcp", "servers"], { urlField: "url", typeField: "type", typeValue: "http" })],
-    mcpClientMode: "streamable-http", trigger: { mode: "persistent-mcp-client" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),
+    mcpClientMode: "streamable-http", trigger: { mode: "persistent-mcp-client" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp", "list"]) }),
   spec({ key: "zeroclaw", displayName: "ZeroClaw", family: "claw", binaries: ["zeroclaw"], loginMarkers: [marker(".zeroclaw/config.toml", 8)],
     configTargets: [tomlTarget("user", "ZeroClaw 用户配置", ".zeroclaw/config.toml", "zeroclaw-array")],
     mcpClientMode: "streamable-http", trigger: { mode: "persistent-mcp-client" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),
@@ -67,16 +68,16 @@ export const PERSONAL_AGENT_SPECS: readonly PersonalAgentSpec[] = [
     configTargets: [], mcpClientMode: "unknown", trigger: { mode: "unsupported" }, registration: { mode: "copy-only" }, verificationProbe: versionProbe, requiresEvidenceMarker: true }),
   spec({ key: "claude-code", displayName: "Claude Code", family: "dev-cli", binaries: ["claude"], loginMarkers: [marker(".claude/.credentials.json", 32)],
     configTargets: [jsonTarget("user", "Claude Code 用户配置", ".claude.json", ["mcpServers"], { urlField: "url", typeField: "type", typeValue: "http" })],
-    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "claude-code" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),
+    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "claude-code" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp", "list"]) }),
   spec({ key: "codex", displayName: "Codex", family: "dev-cli", binaries: ["codex"], loginMarkers: [marker(".codex/auth.json", 8)],
     configTargets: [tomlTarget("user", "Codex 用户配置", ".codex/config.toml", "codex-table")],
-    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "codex" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),
+    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "codex" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp", "list"]) }),
   spec({ key: "gemini-cli", displayName: "Gemini CLI", family: "dev-cli", binaries: ["gemini"], loginMarkers: [dirMarker(".gemini")],
     configTargets: [jsonTarget("user", "Gemini CLI 用户配置", ".gemini/settings.json", ["mcpServers"], { urlField: "httpUrl" })],
-    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "gemini-cli" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),
+    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "gemini-cli" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp"]) }),
   spec({ key: "opencode", displayName: "OpenCode", family: "dev-cli", binaries: ["opencode"], loginMarkers: [marker(".local/share/opencode/auth.json", 8)],
     configTargets: [jsonTarget("user", "OpenCode 用户配置", ".config/opencode/opencode.json", ["mcp", "servers"], { urlField: "url", typeField: "type", typeValue: "remote", oauthFalse: true })],
-    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "opencode" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),
+    mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "opencode" }, registration: { mode: "file-first" }, verificationProbe: mcpProbe(["mcp", "list"]) }),
   spec({ key: "goose", displayName: "Goose", family: "dev-cli", binaries: ["goose"], loginMarkers: [marker(".config/goose/config.yaml", 8)],
     configTargets: [yamlTarget("user", "Goose 用户配置", ".config/goose/config.yaml", "extensions", "goose")],
     mcpClientMode: "streamable-http", trigger: { mode: "one-shot-cli", cliAgentKey: "goose" }, registration: { mode: "file-first" }, verificationProbe: versionProbe }),

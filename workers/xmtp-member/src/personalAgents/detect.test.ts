@@ -26,13 +26,14 @@ test("fake binary detection uses direct lookup, bounded probe and login markers 
   const calls: string[][] = [];
   const out = await detectOnePersonalAgent(spec, deps({
     findOnPath: async (name: string) => name === "openclaw" ? "/tmp/fake/openclaw" : null,
-    readVersion: async (bin: string, args: string[]) => { calls.push([bin, ...args]); return "openclaw 1.0"; },
+    readVersion: async (bin: string, args: string[], timeoutMs?: number) => { calls.push([bin, ...args, String(timeoutMs)]); return "openclaw 1.0"; },
     exists: async (rel: string) => rel === ".openclaw/openclaw.json",
   }));
   assert.equal(out.detected, true);
   assert.equal(out.loginState, "likely-ready");
   assert.equal(out.probeState, "passed");
-  assert.deepEqual(calls, [["/tmp/fake/openclaw", "--version"]]);
+  assert.equal(out.version, undefined);
+  assert.deepEqual(calls, [["/tmp/fake/openclaw", "mcp", "list", "3000"]]);
   assert.equal(JSON.stringify(out).includes("/tmp/fake"), false, "detection result must not expose absolute paths");
   assert.equal("binaryPath" in out, false);
 });
