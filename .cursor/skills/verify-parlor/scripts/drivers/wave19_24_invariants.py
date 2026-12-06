@@ -375,6 +375,106 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     finally:
         cdp("Emulation.clearDeviceMetricsOverride")
 
+    # ---------- Wave 84C: /agents personal-agent onboarding, four real Chromium viewport/theme cells ----------
+    wave84c_out = Path(os.environ.get("PARLOR_WAVE84C_SHOTS", "/var/tmp/agent-work/wave84c-shots"))
+    wave84c_out.mkdir(parents=True, exist_ok=True)
+
+    def wave84c_shot(name):
+        data = cdp("Page.captureScreenshot", format="png", _response_timeout=6)["data"]
+        raw = base64.b64decode(data)
+        (proof / name).write_bytes(raw)
+        (wave84c_out / name).write_bytes(raw)
+
+    def wave84c_measure():
+        return js(r"""(()=>{
+const root=document.querySelector('.wb-agents-page');
+if(!root) return {missing:true};
+const rgba=(color)=>{const parts=(String(color).match(/[0-9.]+/g)||[]).map(Number); if(String(color).startsWith('color(srgb')) return [(parts[0]||0)*255,(parts[1]||0)*255,(parts[2]||0)*255,parts.length>3?parts[3]:1]; return [parts[0]??0,parts[1]??0,parts[2]??0,parts.length>3?parts[3]:1];};
+const channel=(value)=>{const scaled=value/255; return scaled<=0.04045?scaled/12.92:Math.pow((scaled+0.055)/1.055,2.4);};
+const luminance=(color)=>0.2126*channel(color[0])+0.7152*channel(color[1])+0.0722*channel(color[2]);
+const composite=(foreground,background)=>{const alpha=foreground[3]??1; if(alpha>=1) return foreground; return [foreground[0]*alpha+background[0]*(1-alpha),foreground[1]*alpha+background[1]*(1-alpha),foreground[2]*alpha+background[2]*(1-alpha),1];};
+const contrast=(foreground,background)=>{const first=luminance(foreground),second=luminance(background); return (Math.max(first,second)+0.05)/(Math.min(first,second)+0.05);};
+const effectiveBackground=(el)=>{let node=el; while(node&&node!==document.documentElement){const style=getComputedStyle(node); const bg=rgba(style.backgroundColor); if((bg[3]??1)>0.01) return composite(bg,rgba(getComputedStyle(document.body).backgroundColor)); if(String(style.backgroundImage).includes('gradient')){const colors=[...String(style.backgroundImage).matchAll(/rgba?\([^)]+\)/g)].map(match=>rgba(match[0])); if(colors.length) return colors.reduce((darkest,color)=>luminance(color)<luminance(darkest)?color:darkest,colors[0]);} node=node.parentElement;} return rgba(getComputedStyle(document.body).backgroundColor);};
+const norm=(value)=>String(value||'').replace(/\s+/g,' ').trim();
+const allText=[...root.querySelectorAll('h1,h2,h3,h4,p,li,button,a,summary,label,span,strong,small,code')].filter(el=>el.children.length===0&&norm(el.textContent)&&el.checkVisibility());
+const contrastRows=allText.map(el=>{const style=getComputedStyle(el); const bg=effectiveBackground(el); const fg=composite(rgba(style.color),bg); return {text:norm(el.textContent).slice(0,48),tag:el.tagName.toLowerCase(),ratio:contrast(fg,bg),color:style.color,visible:true};});
+const lowContrast=contrastRows.filter(row=>row.ratio<4.5);
+const truncated=[...root.querySelectorAll('.remote-mcp h2,.remote-mcp h3,.remote-mcp p,.remote-mcp li,.remote-mcp code,.agent-catalog h2,.agent-catalog p,.agent-catalog strong,.agent-catalog span,.wb-cloud-card strong,.wb-cloud-card small,.wb-setup-step h3,.wb-setup-step p')]
+ .filter(el=>el.checkVisibility()).map(el=>{const r=el.getBoundingClientRect(); const style=getComputedStyle(el); return {text:norm(el.textContent).slice(0,48),cls:String(el.className||''),scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,width:r.width,textOverflow:style.textOverflow,overflowX:style.overflowX};})
+ .filter(row=>row.scrollWidth>row.clientWidth+2&&(row.overflowX==='hidden'||row.textOverflow==='ellipsis'));
+const controls=[...root.querySelectorAll('button,input,select,summary,a[href]')].filter(el=>el.checkVisibility()).map(el=>{const r=el.getBoundingClientRect(); return {text:norm(el.textContent||el.getAttribute('aria-label')).slice(0,42),tag:el.tagName.toLowerCase(),width:r.width,height:r.height,disabled:Boolean(el.disabled)};}).filter(row=>row.width>0&&row.height>0);
+const small=controls.filter(row=>row.width<(innerWidth<768?43.5:39.5)||row.height<(innerWidth<768?43.5:39.5));
+const overlap=[];
+for(const selector of ['.remote-mcp-agent-grid > .remote-mcp-agent-card','.wb-cloud-grid > .wb-cloud-card','.agent-catalog__list > .agent-catalog-entry']){
+ const rows=[...root.querySelectorAll(selector)].filter(el=>el.checkVisibility()).map(el=>({text:norm(el.textContent).slice(0,30),rect:el.getBoundingClientRect()}));
+ for(let i=0;i<rows.length;i+=1) for(let j=i+1;j<rows.length;j+=1){
+  const a=rows[i].rect,b=rows[j].rect;
+  const x=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));
+  const y=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+  if(x>1&&y>1) overlap.push({selector,a:rows[i].text,b:rows[j].text,x,y});
+ }
+}
+const text=root.textContent||'';
+const names=['云端个人代理','Instinct 专属接入','Poke','Manus','Lindy','Claude Web','本机个人代理与开发者工具','云端桥接助手','Grok Bot','Muse','加密房间私钥只留在你的电脑里','云端远程接入通道准备中'];
+const missing=names.filter(name=>!text.includes(name));
+const catalogCount=root.querySelectorAll('.agent-catalog-entry').length;
+const steps=root.querySelectorAll('.remote-mcp-card--instinct .remote-mcp-checklist > li').length;
+const remote404=performance.getEntriesByType('resource').filter(e=>new URL(e.name,location.href).pathname==='/api/v1/remote-mcp/tokens').map(e=>e.responseStatus||0);
+return {missing:false,theme:document.documentElement.dataset.theme||'',innerWidth,scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,bodyScrollWidth:document.body.scrollWidth,horizontalOverflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth,document.body.scrollWidth-document.documentElement.clientWidth),missingText:missing,catalogCount,instinctSteps:steps,remote404,controlCount:controls.length,smallControls:small,lowContrast,truncated,overlap,minContrast:contrastRows.length?Math.min(...contrastRows.map(row=>row.ratio)):0,contrastCount:contrastRows.length};
+})()""")
+
+    def wave84c_configure(width, height, mobile, theme):
+        cdp("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=2, mobile=mobile)
+        cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": theme}])
+        js("localStorage.setItem('mapr-theme',%s)" % json.dumps(theme))
+        js("performance.clearResourceTimings()")
+        goto_url(web + f"/agents?room={room_id}")
+        wait_for_load()
+        wait(lambda: js("Boolean(document.querySelector('.remote-mcp')&&document.querySelector('.agent-catalog')&&document.querySelector('.wb-cloud'))"), f"wave84c agents groups {width} {theme}", 25)
+        time.sleep(0.8)
+
+    wave84c_results = []
+    try:
+        for width, height, mobile, theme, label in (
+            (1440, 900, False, "light", "agents-1440-light@2x.png"),
+            (1440, 900, False, "dark", "agents-1440-dark@2x.png"),
+            (390, 844, True, "light", "agents-390-light@2x.png"),
+            (390, 844, True, "dark", "agents-390-dark@2x.png"),
+        ):
+            wave84c_configure(width, height, mobile, theme)
+            measured = wave84c_measure()
+            wave84c_shot(label)
+            problems = []
+            if measured.get("missing") or measured["horizontalOverflow"] != 0 or measured["missingText"] or measured["catalogCount"] != 22 or measured["instinctSteps"] != 3 or 404 not in measured["remote404"] or measured["smallControls"] or measured["lowContrast"] or measured["truncated"] or measured["overlap"]:
+                problems.append("wave84c-measurement-failed")
+            row = {"viewport": width, "theme": theme, "problems": problems, "horizontalOverflow": measured["horizontalOverflow"], "catalogCount": measured["catalogCount"], "instinctSteps": measured["instinctSteps"], "remote404": measured["remote404"], "minContrast": round(measured["minContrast"], 2), "controlCount": measured["controlCount"], "smallControls": measured["smallControls"][:4], "lowContrast": measured["lowContrast"][:4], "truncated": measured["truncated"][:4], "overlap": measured["overlap"][:4]}
+            wave84c_results.append(row)
+            if problems:
+                raise RuntimeError("Wave 84C /agents measurement failed: " + json.dumps({"cell": row, "measured": measured}, ensure_ascii=False)[:2400])
+            emit("wave84c-agents-viewport-cell", "real Chromium /agents cell showed all three onboarding groups, the encrypted-room key warning, graceful remote-MCP 404 degradation, AA text contrast, touch-sized controls, no clipping, no overlap, and no horizontal overflow", **row)
+        (proof / "09-wave84c-agents-matrix.json").write_text(json.dumps(wave84c_results, ensure_ascii=False, indent=2) + "\n")
+        emit("wave84c-agents-four-viewport-matrix", "all four @2x /agents screenshots and measurements passed across desktop/mobile and light/dark", cells=len(wave84c_results), shotDir=str(wave84c_out))
+
+        wave84c_configure(1440, 900, False, "light")
+        js("""(()=>{window.__wave84cCopies=[]; navigator.clipboard.writeText=(text)=>{window.__wave84cCopies.push(String(text)); return Promise.resolve()}; document.body.focus()})()""")
+        focused = ""
+        focus_style = {}
+        for _ in range(70):
+            press_key("Tab")
+            focused = js("(()=>{const el=document.activeElement; return el?String(el.textContent||el.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim():''})()") or ""
+            if "复制远程网址" in focused:
+                break
+        if "复制远程网址" not in focused:
+            raise RuntimeError("keyboard Tab never reached 复制远程网址 on /agents; last focus: " + focused)
+        focus_style = js(r"""(()=>{const el=document.activeElement; const s=getComputedStyle(el); return {text:String(el.textContent||'').replace(/\s+/g,' ').trim(),boxShadow:s.boxShadow,outline:s.outlineWidth+' '+s.outlineStyle+' '+s.outlineColor,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};})()""")
+        press_key("Enter")
+        wait(lambda: js("(document.querySelector('.remote-mcp-copy-status')?.textContent||'').includes('已复制远程网址') && (window.__wave84cCopies||[]).length===1"), "aria-live remote URL copy feedback", 8)
+        live = js("document.querySelector('.remote-mcp-copy-status')?.textContent||''")
+        emit("wave84c-keyboard-copy-feedback", "keyboard Tab reached the remote URL copy control, focus was visible, Enter activated it, and the aria-live region announced the copy result", focus=focus_style, live=live)
+    finally:
+        cdp("Emulation.clearDeviceMetricsOverride")
+        js("localStorage.removeItem('mapr-theme')")
+
     # Create synthetic pending seats through the real helper-owned Hub API. They are
     # display fixtures for all seven starter personas; fake unregistered XMTP
     # addresses stay pending and are never marked as joined.

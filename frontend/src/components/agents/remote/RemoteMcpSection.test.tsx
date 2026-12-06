@@ -91,4 +91,19 @@ it("degrades cleanly when the remote endpoint is not deployed", async () => {
   expect(container.textContent).toContain("云端远程接入通道准备中");
   const generate = [...container.querySelectorAll("button")].find((item) => item.textContent?.includes("通道准备中"));
   expect(generate?.disabled).toBe(true);
+  const urlButton = [...container.querySelectorAll("button")].find((item) => item.textContent?.includes("复制远程网址"));
+  expect(urlButton?.disabled).toBe(false);
+  await act(async () => urlButton?.click());
+  expect(navigator.clipboard.writeText).toHaveBeenCalledWith("https://hub.example/api/v1/mcp/room-1");
+  expect(container.querySelector('[aria-live="polite"]')?.textContent).toContain("已复制远程网址");
+  const secretButton = [...container.querySelectorAll("button")].find((item) => item.textContent?.includes("复制访问密钥"));
+  expect(secretButton?.disabled).toBe(true);
+});
+
+it("uses a full-card touch target with an independent visible checkbox box", async () => {
+  await render(hookResult({ issuedToken: null }));
+  const scope = container.querySelector(".remote-mcp-scope");
+  expect(scope?.querySelector("input[type='checkbox']")).toBeTruthy();
+  expect(scope?.querySelector(".remote-mcp-scope__box")?.getAttribute("aria-hidden")).toBe("true");
+  expect(scope?.querySelector(".remote-mcp-scope__copy")?.textContent).toContain("读取");
 });

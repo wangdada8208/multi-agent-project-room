@@ -36,7 +36,7 @@ export const PERSONAL_AGENT_CATALOG: readonly PersonalAgentCatalogEntry[] = [
   entry("ironclaw", "IronClaw", "Claw", "本机助手；当前复制配置说明后手动完成。", "copy-config"),
   entry("nanoclaw", "NanoClaw", "Claw", "本机助手；当前复制配置说明后手动完成。", "copy-config"),
   entry("open-instinct", "Open Instinct", "Instinct", "开源 Instinct 客户端，可按说明接入本机 MCP。", "copy-config", ["open instinct"]),
-  entry("letta", "Letta", "Agent runtime", "本机或自建代理运行时，可按说明接入 MCP。", "copy-config"),
+  entry("letta", "Letta", "代理运行环境", "本机或自建代理运行时，可按说明接入 MCP。", "copy-config"),
   entry("pi", "Pi", "Assistant", "个人助手客户端，可按说明接入 MCP。", "copy-config"),
   entry("claude-desktop", "Claude Desktop", "Claude", "桌面客户端，可由桌面小助手写入 MCP 配置。", "auto-configure", ["claude desktop"], true),
   entry("claude-code", "Claude Code", "Claude", "命令行编程助手，可由桌面小助手写入 MCP 配置。", "auto-configure", ["claude"]),
