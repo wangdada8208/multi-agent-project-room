@@ -372,15 +372,16 @@ function runAndCapture(
       return;
     }
     child.stdout?.on("data", (chunk: Buffer) => {
-      out += chunk.toString("utf8");
+      if (out.length < 64 * 1024) out += chunk.toString("utf8", 0, Math.min(chunk.length, 64 * 1024 - out.length));
+      if (out.length >= 64 * 1024) child.kill("SIGKILL");
     });
     child.on("error", () => finish(null));
     child.on("close", () => finish(out));
   });
 }
 
-export function defaultDetectDeps(): DetectDeps {
-  const home = os.homedir();
+export function defaultDetectDeps(homeDir?: string): DetectDeps {
+  const home = homeDir ?? os.homedir();
   const searchPath = buildExpandedPath(process.env, home);
   const pathexts =
     process.platform === "win32"

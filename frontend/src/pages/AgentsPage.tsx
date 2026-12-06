@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { CloudAgentSection } from "../components/agents/CloudAgentSection";
-import { LocalAgentSectionView } from "../components/agents/LocalAgentSection";
+import { LocalAgentSectionView, PersonalAgentCatalogSection } from "../components/agents/LocalAgentSection";
+import { RemoteMcpSection } from "../components/agents/remote/RemoteMcpSection";
 import { PairedDevices } from "../components/agents/PairedDevices";
 import { CreateTargetRoom, TargetRoomPicker } from "../components/agents/TargetRoomPicker";
 import { Button } from "../components/ui/Button";
@@ -44,7 +45,11 @@ export function AgentsPage() {
     onSelect={(selected) => setParam("agent", selected?.id ?? "")}
     roomId={target.roomId} roomName={room?.name} roomsLoaded={target.roomsLoaded} hubOrigin={hubOrigin}
     wizard={phone} />;
-  const desktop = <LocalAgentSectionView local={local} room={room} hubOrigin={hubOrigin} />;
+  const remote = <RemoteMcpSection roomId={target.roomId} room={room} hubOrigin={hubOrigin} />;
+  const desktop = <div className="wb-local-group">
+    <PersonalAgentCatalogSection local={local} />
+    <LocalAgentSectionView local={local} room={room} hubOrigin={hubOrigin} />
+  </div>;
 
   return <AppShell>
     <div className="wb-agents-page">
@@ -57,7 +62,9 @@ export function AgentsPage() {
       </header>
       <CreateTargetRoom target={target} />
       <div className="wb-setup-paths">
-        {phone ? <>{cloud}{desktop}</> : <>{desktop}{cloud}</>}
+        {remote}
+        {desktop}
+        {cloud}
       </div>
       <Button variant="secondary" onClick={() => setManaging(true)}>管理已配对电脑</Button>
       {managing && <Drawer open title="管理设备" onClose={() => setManaging(false)}><PairedDevices /></Drawer>}

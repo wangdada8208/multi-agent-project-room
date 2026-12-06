@@ -1,0 +1,367 @@
+.remote-mcp {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.remote-mcp__head,
+.remote-mcp-card__head,
+.remote-mcp-tokens__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.remote-mcp__head > svg {
+  color: var(--text-2);
+}
+
+.remote-mcp__head h2,
+.remote-mcp-tokens__head h3 {
+  font: var(--fw-semibold) var(--fs-h2)/var(--lh-h2) var(--font-sans);
+}
+
+.remote-mcp__head p,
+.remote-mcp-card__head p,
+.remote-mcp-tokens__head p,
+.remote-mcp-agent-card header p,
+.remote-mcp-issuer__actions p,
+.remote-mcp-local-note,
+.remote-mcp-copy-status,
+.remote-mcp-connection {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.remote-mcp-e2ee {
+  display: flex;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--r-xl);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.remote-mcp-e2ee p {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.remote-mcp-status {
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--info-border);
+  border-radius: var(--r-lg);
+  background: var(--info-bg);
+  color: var(--text-2);
+}
+
+.remote-mcp-error {
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.remote-mcp-card,
+.remote-mcp-agent-card,
+.remote-mcp-tokens {
+  min-width: 0;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
+  color: var(--text-1);
+}
+
+.remote-mcp-card {
+  padding: var(--s-4);
+}
+
+.remote-mcp-card__head {
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--border-1);
+}
+
+.remote-mcp-card__head h3,
+.remote-mcp-agent-card h3,
+.remote-mcp-checklist__body h3 {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.remote-mcp-card__icon {
+  display: grid;
+  place-items: center;
+  width: var(--s-10);
+  height: var(--s-10);
+  border-radius: var(--r-md);
+  background: var(--avatar-bg);
+  color: var(--avatar-fg);
+}
+
+.remote-mcp-checklist {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.remote-mcp-checklist > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-3);
+  padding-block: var(--s-4);
+}
+
+.remote-mcp-checklist > li + li {
+  border-top: 1px solid var(--border-1);
+}
+
+.remote-mcp-checklist__number {
+  display: grid;
+  place-items: center;
+  width: var(--s-8);
+  height: var(--s-8);
+  border-radius: var(--r-full);
+  background: var(--bg-muted);
+  color: var(--text-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+
+.remote-mcp-checklist li[data-state="done"] .remote-mcp-checklist__number {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.remote-mcp-checklist li[data-state="upcoming"] .remote-mcp-checklist__body {
+  color: var(--text-2);
+}
+
+.remote-mcp-checklist__body {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  min-width: 0;
+  width: 100%;
+}
+
+.remote-mcp-checklist__body > p {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.remote-mcp-issuer,
+.remote-mcp-copy,
+.remote-mcp-tokens {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.remote-mcp-issuer {
+  width: 100%;
+  padding: var(--s-3);
+  border-radius: var(--r-lg);
+  background: var(--bg-canvas);
+}
+
+.remote-mcp-issuer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 160px);
+  gap: var(--s-3);
+}
+
+.remote-mcp-field {
+  display: grid;
+  gap: var(--s-1);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+}
+
+.remote-mcp-scopes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  padding: 0;
+  border: 0;
+}
+
+.remote-mcp-scopes legend {
+  margin-bottom: var(--s-2);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+}
+
+.remote-mcp-scope {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: var(--s-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+}
+
+.remote-mcp-scope input {
+  margin-top: var(--s-1);
+}
+
+.remote-mcp-scope span {
+  display: grid;
+}
+
+.remote-mcp-scope small {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.remote-mcp-issuer__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.remote-mcp-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.remote-mcp-issued {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-3);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--r-lg);
+  background: var(--warn-bg);
+}
+
+.remote-mcp-issued code,
+.remote-mcp-copy-row code,
+.remote-mcp-token__main code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+}
+
+.remote-mcp-copy {
+  width: 100%;
+}
+
+.remote-mcp-copy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--bg-canvas);
+}
+
+.remote-mcp-copy-row__text {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.remote-mcp-copy-row__text span {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+}
+
+.remote-mcp-agent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.remote-mcp-agent-card {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  align-content: start;
+}
+
+.remote-mcp-agent-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.remote-mcp-agent-card header a {
+  color: var(--text-link);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+
+.remote-mcp-agent-card ul {
+  margin: 0;
+  padding-left: var(--s-4);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.remote-mcp-tokens {
+  padding: var(--s-4);
+}
+
+.remote-mcp-tokens__head {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.remote-mcp-tokens ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.remote-mcp-tokens li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--border-1);
+}
+
+.remote-mcp-token__main,
+.remote-mcp-token__meta {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.remote-mcp-token__meta {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+}
+
+@media (max-width: 767px) {
+  .remote-mcp-issuer__grid,
+  .remote-mcp-scopes,
+  .remote-mcp-agent-grid,
+  .remote-mcp-tokens li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .remote-mcp-copy-row,
+  .remote-mcp-tokens__head,
+  .remote-mcp-agent-card header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

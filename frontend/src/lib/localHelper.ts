@@ -208,6 +208,85 @@ export async function listDetectedAssistants(fetchImpl: typeof fetch = fetch): P
   return [];
 }
 
+export type AgentIntegrationState = "not-configured" | "configured" | "configured-but-probe-failed" | "copy-only" | "unsupported";
+
+/** 只读本机集成清单。字段刻意收窄：网页不得接收 token、完整路径、配置正文、secret 或环境变量。 */
+export interface AgentIntegrationView {
+  key: string;
+  displayName: string;
+  detected: boolean;
+  loginState: "likely-ready" | "needs-login" | "unknown";
+  integrationState: AgentIntegrationState;
+  supportedActions: ("install-mcp" | "remove-mcp" | "copy-config" | "open-config" | "probe" | "detect-only")[];
+  configFormat: string;
+}
+
+export type AgentIntegrationsResult =
+  | { state: "ready"; integrations: AgentIntegrationView[] }
+  | { state: "unsupported"; reason?: string }
+  | { state: "not-running" }
+  | { state: "blocked" };
+
+function plainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function integrationString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function parseIntegrationRow(value: unknown): AgentIntegrationView | null {
+  if (!plainRecord(value)) return null;
+  const key = integrationString(value.key);
+  const displayName = integrationString(value.displayName ?? value.display_name);
+  const loginState = integrationString(value.loginState ?? value.login_state);
+  const integrationState = integrationString(value.integrationState ?? value.integration_state);
+  const configFormat = integrationString(value.configFormat ?? value.config_format);
+  const rawActions = value.supportedActions ?? value.supported_actions;
+  const actionsRaw = Array.isArray(rawActions) ? rawActions : [];
+  const supportedActions = actionsRaw.filter((action): action is AgentIntegrationView["supportedActions"][number] =>
+    action === "install-mcp" || action === "remove-mcp" || action === "copy-config" || action === "open-config" || action === "probe" || action === "detect-only");
+  if (!key || !displayName || !configFormat) return null;
+  if (!["likely-ready", "needs-login", "unknown"].includes(loginState)) return null;
+  if (!["not-configured", "configured", "configured-but-probe-failed", "copy-only", "unsupported"].includes(integrationState)) return null;
+  return {
+    key,
+    displayName,
+    detected: value.detected === true,
+    loginState: loginState as AgentIntegrationView["loginState"],
+    integrationState: integrationState as AgentIntegrationState,
+    supportedActions,
+    configFormat,
+  };
+}
+
+/** GET /api/agent-integrations：三种降级态都返回可识别结果，不抛出异常打断页面。 */
+export async function listAgentIntegrations(fetchImpl: typeof fetch = fetch): Promise<AgentIntegrationsResult> {
+  try {
+    const res = await fetchImpl(`${HELPER_ORIGIN}/api/agent-integrations`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(DETECTED_ASSISTANTS_TIMEOUT_MS),
+    });
+    if (res.status === 404 || res.status === 501) return { state: "unsupported", reason: "helper-too-old" };
+    if (!res.ok) return { state: "unsupported", reason: `status-${res.status}` };
+    const body = await readJsonIfOk(res);
+    const rows = Array.isArray(body) ? body
+      : plainRecord(body) && Array.isArray(body.integrations) ? body.integrations
+      : plainRecord(body) && Array.isArray(body.agents) ? body.agents
+      : null;
+    if (!rows) return { state: "unsupported", reason: "invalid-response" };
+    const integrations: AgentIntegrationView[] = [];
+    for (const row of rows) {
+      const parsed = parseIntegrationRow(row);
+      if (!parsed) return { state: "unsupported", reason: "invalid-response" };
+      integrations.push(parsed);
+    }
+    return { state: "ready", integrations };
+  } catch (error) {
+    return { state: error instanceof TypeError ? "blocked" : "not-running" };
+  }
+}
+
 /** GET /api/agents */
 export async function listLocalAgents(fetchImpl: typeof fetch = fetch): Promise<LocalAgentView[]> {
   const res = await fetchImpl(`${HELPER_ORIGIN}/api/agents`, {
