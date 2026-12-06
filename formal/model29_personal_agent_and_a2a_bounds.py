@@ -120,10 +120,8 @@ class A2AState:
     dlg_running: int
     dlg_dialogues: int
     dlg_phases: tuple[str, str]
-    dlg_fail_residue: bool
-    dlg_unreserved_create: bool
-    dlg_denied_write: bool
-    dlg_capacity_before_permission: bool
+    dlg_slots: int  # bitmask: which modeled attempt currently owns a running slot
+    dlg_entries: int  # bitmask: which modeled attempt owns a retained dialogue entry
 
     pool_entries: tuple[str, ...]
 
@@ -144,10 +142,8 @@ A2A_INITIAL = A2AState(
     dlg_running=0,
     dlg_dialogues=0,
     dlg_phases=("idle", "idle"),
-    dlg_fail_residue=False,
-    dlg_unreserved_create=False,
-    dlg_denied_write=False,
-    dlg_capacity_before_permission=False,
+    dlg_slots=0,
+    dlg_entries=0,
     pool_entries=(),
 )
 
@@ -290,6 +286,8 @@ def dialogue_capacity_reserve(state: A2AState, index: int) -> tuple[str, A2AStat
             dlg_phases=tuple(phases),
             dlg_running=state.dlg_running + 1,
             dlg_dialogues=state.dlg_dialogues + 1,
+            dlg_slots=state.dlg_slots | (1 << index),
+            dlg_entries=state.dlg_entries | (1 << index),
         ),
     )
 
@@ -325,7 +323,6 @@ def dialogue_steps(state: A2AState, mutation: A2AMutation) -> Iterable[tuple[str
                 yield f"mutation: create_task failure for dialogue attempt {index + 1} leaks its reserved dialogue and running slot", replace(
                     state,
                     dlg_phases=tuple(phases),
-                    dlg_fail_residue=True,
                 )
             else:
                 phases[index] = "start-failed-clean"
@@ -334,6 +331,8 @@ def dialogue_steps(state: A2AState, mutation: A2AMutation) -> Iterable[tuple[str
                     dlg_phases=tuple(phases),
                     dlg_running=state.dlg_running - 1,
                     dlg_dialogues=state.dlg_dialogues - 1,
+                    dlg_slots=state.dlg_slots & ~(1 << index),
+                    dlg_entries=state.dlg_entries & ~(1 << index),
                 )
         elif phase == "task-created":
             phases = list(state.dlg_phases)
@@ -342,6 +341,7 @@ def dialogue_steps(state: A2AState, mutation: A2AMutation) -> Iterable[tuple[str
                 state,
                 dlg_phases=tuple(phases),
                 dlg_running=state.dlg_running - 1,
+                dlg_slots=state.dlg_slots & ~(1 << index),
             )
 
 
@@ -436,14 +436,32 @@ def successful_outbound_responses_are_bounded_materialized_and_closed(state: A2A
 def dialogue_registries_are_bounded_and_failed_starts_leave_no_slot(state: A2AState) -> bool:
     if state.mode != "dialogue":
         return True
-    return (
-        state.dlg_running <= MAX_RUNNING_LOOPS
-        and state.dlg_dialogues <= MAX_DIALOGUES
-        and not state.dlg_fail_residue
-        and not state.dlg_unreserved_create
-        and not state.dlg_denied_write
-        and not state.dlg_capacity_before_permission
-    )
+    if not (state.dlg_running <= MAX_RUNNING_LOOPS and state.dlg_dialogues <= MAX_DIALOGUES):
+        return False
+    if state.dlg_slots & ~state.dlg_entries:
+        return False
+    if (
+        state.dlg_running != INITIAL_RUNNING_LOOPS + state.dlg_slots.bit_count()
+        or state.dlg_dialogues != INITIAL_DIALOGUES + state.dlg_entries.bit_count()
+    ):
+        return False
+    for index, phase in enumerate(state.dlg_phases):
+        bit = 1 << index
+        has_slot = bool(state.dlg_slots & bit)
+        has_entry = bool(state.dlg_entries & bit)
+        if phase in ("idle", "permitted", "rejected-permission", "rejected-capacity", "start-failed-clean"):
+            if has_slot or has_entry:
+                return False
+        elif phase in ("reserved", "task-created"):
+            if not has_slot or not has_entry:
+                return False
+        elif phase == "start-failed":
+            if has_slot or has_entry:
+                return False
+        elif phase == "completed":
+            if has_slot or not has_entry:
+                return False
+    return True
 
 
 def a2a_client_pool_never_exceeds_configured_entries(state: A2AState) -> bool:
@@ -458,7 +476,7 @@ def fmt_a2a(state: A2AState) -> str:
         f"bytes={state.out_bytes_seen},complete={state.out_body_complete},elapsed={state.out_elapsed},err={state.out_error},"
         f"caller=({state.out_caller_bytes},materialized={state.out_caller_materialized},live={state.out_caller_live_stream})), "
         f"dlg=(running={state.dlg_running},dialogues={state.dlg_dialogues},phases={state.dlg_phases},"
-        f"failResidue={state.dlg_fail_residue}), pool={list(state.pool_entries)}"
+        f"slots={state.dlg_slots},entries={state.dlg_entries}), pool={list(state.pool_entries)}"
     )
 
 
@@ -495,7 +513,6 @@ class PersonalState:
     file_phase: str  # idle / temp / done / error
     file_original: int
     file_target: int
-    file_target_exists: bool
     file_temp: bool
     file_error: str
     file_partial: bool
@@ -529,7 +546,6 @@ PERSONAL_INITIAL = PersonalState(
     file_phase="idle",
     file_original=1,
     file_target=1,
-    file_target_exists=True,
     file_temp=False,
     file_error="",
     file_partial=False,
@@ -722,7 +738,6 @@ def personal_steps(state: PersonalState, mutation: PersonalMutation) -> Iterable
                 file_editor=editor,
                 file_original=original,
                 file_target=original,
-                file_target_exists=kind != "absent",
             )
 
         for regular, strict, small, loopback, valid_schema in product((False, True), repeat=5):
@@ -795,9 +810,11 @@ def atomic_config_write_never_exposes_partial_target_bytes(state: PersonalState)
 
 
 def unsafe_mcp_connection_files_and_urls_are_rejected(state: PersonalState) -> bool:
-    if state.mode != "connection" or not state.conn_read:
+    if state.mode != "connection" or state.conn_phase != "done":
         return True
-    return connection_is_safe(state)
+    if state.conn_read:
+        return connection_is_safe(state) and not state.conn_error
+    return state.conn_error
 
 
 def mcp_tokens_never_appear_in_api_response_fields(state: PersonalState) -> bool:
