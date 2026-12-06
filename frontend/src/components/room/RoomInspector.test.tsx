@@ -297,6 +297,7 @@ it("keeps Level 1 summaries and write actions locked behind the encrypted-room z
   const composer = appendComposerFixture();
   const badge = document.createElement("div");
   badge.className = "wb-encryption__badge";
+  badge.dataset.state = "locked";
   badge.textContent = "加密未解锁";
   document.body.append(badge);
   const host = document.createElement("div");
