@@ -59,6 +59,11 @@
   box-shadow: var(--sh-1);
 }
 
+.ui-glisse-button.ui-button--secondary {
+  background: var(--paper-card);
+  background-color: var(--bg-surface);
+}
+
 .ui-glisse-button.ui-button--secondary:hover:not(:disabled),
 .ui-glisse-button.ui-button--primary:not([data-variant="filled"]):hover:not(:disabled) {
   color: var(--text-1);
@@ -139,6 +144,7 @@
 .ui-segmented.lg-segmented {
   background: none;
   padding: 0;
+  border-radius: 10px;
 }
 
 .ui-glisse-drawer.ui-drawer {
@@ -296,4 +302,19 @@
   flex: 1;
   min-height: 0;
   padding: 0;
+}
+
+/* Glisse control floor: menu rows and segmented tabs follow the product-wide 40/44px touch ratchet. */
+.lg-menu-item {
+  min-height: 40px;
+}
+
+@media (max-width: 767px) {
+  .lg-menu-item {
+    min-height: 44px;
+  }
+
+  .approvals-page .lg-tab {
+    height: 44px;
+  }
 }
