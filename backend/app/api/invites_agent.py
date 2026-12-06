@@ -25,6 +25,7 @@ from app.api.invites_identity import _grant_agent_seat
 from app.api.invites_support import (
     AgentRegisterRequest,
     PENDING_REDEMPTION_TTL,
+    _expire_pending_redemption,
     _find_redemption,
     _get_invite_room_redemption_or_404,
     _invite_state,
@@ -61,11 +62,22 @@ async def _deliver_or_raise(
     status = redemption.status
     if status == "pending":
         if redemption.expires_at and as_utc(redemption.expires_at) <= datetime.now(timezone.utc):
-            redemption.status = "expired"
-            await db.commit()
-            raise HTTPException(status_code=410, detail="加入申请已过期")
-        await db.commit()  # persist the consumed nonce
-        return {"status": "pending", "redemption_id": redemption.id}
+            now = datetime.now(timezone.utc)
+            if await _expire_pending_redemption(db, redemption.id, now):
+                await db.commit()
+                raise HTTPException(status_code=410, detail="加入申请已过期")
+            redemption = await db.get(
+                RoomInviteRedemption, redemption.id, populate_existing=True
+            )
+            if redemption is None:
+                raise HTTPException(status_code=404, detail="加入申请不存在")
+            status = redemption.status
+            if status == "pending":
+                await db.commit()  # persist the consumed nonce
+                return {"status": "pending", "redemption_id": redemption.id}
+        else:
+            await db.commit()  # persist the consumed nonce
+            return {"status": "pending", "redemption_id": redemption.id}
     if status == "denied":
         raise HTTPException(status_code=409, detail="加入申请已被拒绝")
     if status == "revoked":
@@ -130,7 +142,7 @@ async def _agent_register(
 
     from app.api.invites import _consume_invite_use
 
-    if not await _consume_invite_use(db, token, legacy_address=address, legacy_now=now):
+    if not await _consume_invite_use(db, token, room_id=invite.room_id, legacy_address=address, legacy_now=now):
         await db.rollback()
         await _raise_invite_capacity_failure(db, token, now, "邀请链接使用次数已用完")
 

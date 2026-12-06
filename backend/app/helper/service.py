@@ -38,6 +38,7 @@ from app.helper.service_common import (
     _find_helper_by_token,
     _get_or_create_agent_user,
     _limit_attempt,
+    _lock_room_for_seat_lifecycle,
     _mint,
     _now,
     _reject_helper,
@@ -181,6 +182,7 @@ async def _retire_seat(
     reason: str = "seat_removed",
 ) -> None:
     """Terminate Hub authorization now and persist the XMTP removal debt."""
+    await _lock_room_for_seat_lifecycle(db, seat.room_id)
     await ensure_seat_revocation(db, seat, requested_by=requested_by, reason=reason)
     if seat.removed_at is not None:
         return
@@ -227,7 +229,8 @@ async def revoke_helper(db: AsyncSession, owner_user_id: str, helper_id: str) ->
     if helper.revoked_at is None:
         helper.revoked_at = now
     live = (await db.execute(select(AgentSeat).where(
-        AgentSeat.helper_id == helper.id, AgentSeat.removed_at.is_(None)))).scalars().all()
+        AgentSeat.helper_id == helper.id, AgentSeat.removed_at.is_(None))
+        .order_by(AgentSeat.room_id, AgentSeat.created_at, AgentSeat.id))).scalars().all()
     for seat in live:
         await _retire_seat(db, seat, requested_by=owner_user_id, reason="helper_revoked")
     await db.commit()
