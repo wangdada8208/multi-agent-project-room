@@ -44,6 +44,7 @@ import model24_ws_membership_and_approval_boundary as m24  # noqa: E402
 import model25_worker_hardening_boundaries as m25  # noqa: E402
 import model26_summary_failclosed_and_timer_lifecycle as m26  # noqa: E402
 import model27_nul_boundary_and_signed_compaction as m27  # noqa: E402
+import model28_ws_revocation_and_cross_room_isolation as m28  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -93,6 +94,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m25.run_checks(mutate=mutate))
     checks.extend(m26.run_checks(mutate=mutate))
     checks.extend(m27.run_checks(mutate=mutate))
+    checks.extend(m28.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
