@@ -35,7 +35,7 @@ test("detectAssistants：零命中时仍返回完整目录，且结果不含路�
   assert.equal(results.length, ASSISTANT_CATALOG.length);
   assert.deepEqual(
     results.map((item) => item.id),
-    ["claude-code", "codex", "gemini-cli", "cursor-agent", "devin", "opencode"]
+    ["claude-code", "codex", "gemini-cli", "cursor-agent", "devin", "opencode", "goose"]
   );
   for (const item of results) {
     assert.equal(item.detected, false);

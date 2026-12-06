@@ -27,6 +27,7 @@ const CLI_HELP = `Parlor mapr 命令行
 命令:
   up                 启动本机助手
   discover / detect  查看这台电脑已安装哪些常见助手
+  agent-mcp          查看或配置个人代理的 Parlor MCP 连接
   join               用邀请链接接入云端助手席位
   bridge             把本机助手桥接进房间
   mcp-approve-send   审批一次工具发送请求

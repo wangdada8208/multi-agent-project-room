@@ -1,0 +1,107 @@
+import { randomUUID } from "node:crypto";
+import { chmod, lstat, mkdir, open, readFile, rename, rm, stat } from "node:fs/promises";
+import path from "node:path";
+import { ConfigWriteError } from "./types.ts";
+
+export const MAX_CONFIG_BYTES = 1024 * 1024;
+const writeChains = new Map<string, Promise<void>>();
+const utf8 = new TextDecoder("utf-8", { fatal: true });
+
+async function validateRegular(file: string): Promise<import("node:fs").Stats | null> {
+  let st;
+  try { st = await lstat(file); } catch (err: any) {
+    if (err?.code === "ENOENT") return null;
+    throw new ConfigWriteError("config_stat_failed");
+  }
+  if (st.isSymbolicLink()) throw new ConfigWriteError("config_symlink_rejected");
+  if (!st.isFile()) throw new ConfigWriteError("config_not_regular_file");
+  if (st.nlink !== 1) throw new ConfigWriteError("config_hardlink_rejected");
+  if (st.size > MAX_CONFIG_BYTES) throw new ConfigWriteError("config_too_large");
+  return st;
+}
+
+export async function readConfigTextIfSafe(file: string): Promise<string | null> {
+  const st = await validateRegular(file);
+  if (!st) return null;
+  try { return utf8.decode(await readFile(file)); } catch { throw new ConfigWriteError("config_invalid_utf8"); }
+}
+
+async function fsyncDir(dir: string): Promise<void> {
+  const handle = await open(dir, "r");
+  try { await handle.sync(); } finally { await handle.close(); }
+}
+
+async function writeTempRename(file: string, text: string, mode: number): Promise<void> {
+  const dir = path.dirname(file);
+  const tmp = path.join(dir, `.${path.basename(file)}.${randomUUID()}.tmp`);
+  const handle = await open(tmp, "wx", 0o600);
+  try {
+    try { await handle.writeFile(text, "utf8"); await handle.sync(); } finally { await handle.close(); }
+    await chmod(tmp, mode);
+    await rename(tmp, file);
+  } catch (err) {
+    await rm(tmp, { force: true }).catch(() => {});
+    throw err;
+  }
+  await fsyncDir(dir);
+}
+
+function backupName(file: string, index: number): string {
+  return `${file}.mapr-backup.${index}`;
+}
+
+async function rotateBackups(file: string): Promise<void> {
+  await rm(backupName(file, 5), { force: true }).catch(() => {});
+  for (let i = 4; i >= 1; i -= 1) {
+    await rename(backupName(file, i), backupName(file, i + 1)).catch((err: any) => {
+      if (err?.code !== "ENOENT") throw new ConfigWriteError("config_backup_failed");
+    });
+  }
+  await rename(file, backupName(file, 1)).catch(() => { throw new ConfigWriteError("config_backup_failed"); });
+}
+
+async function restoreBackup(file: string, mode: number): Promise<void> {
+  try {
+    const backup = await readFile(backupName(file, 1), "utf8");
+    await writeTempRename(file, backup, mode);
+  } catch {
+    // 原文件多数情况下还未被替换；恢复失败时保留原始错误，不伪装成功。
+  }
+}
+
+export type AtomicEditDecision = { action: "noop" } | { action: "write"; text: string };
+
+async function atomicEditUnlocked(file: string, editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision): Promise<boolean> {
+  const st = await validateRegular(file);
+  const current = st ? await readConfigTextIfSafe(file) : null;
+  const decision = await editor(current);
+  if (decision.action === "noop") return false;
+  if (Buffer.byteLength(decision.text, "utf8") > MAX_CONFIG_BYTES) throw new ConfigWriteError("config_too_large");
+  const dir = path.dirname(file);
+  if (!st) {
+    await mkdir(dir, { recursive: true, mode: 0o700 });
+    const dstat = await stat(dir).catch(() => null);
+    if (!dstat?.isDirectory()) throw new ConfigWriteError("config_parent_invalid");
+  }
+  const mode = st ? st.mode & 0o777 : 0o600;
+  if (st) await rotateBackups(file);
+  try {
+    await writeTempRename(file, decision.text, mode);
+  } catch (err) {
+    if (st) await restoreBackup(file, mode);
+    throw err instanceof ConfigWriteError ? err : new ConfigWriteError("config_write_failed");
+  }
+  return true;
+}
+
+/** 同目录临时文件 + fsync + rename；同进程按规范化路径串行。失败时不把部分内容留在目标文件。 */
+export async function atomicEditTextFile(file: string, editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision): Promise<{ changed: boolean }> {
+  const key = path.resolve(file);
+  const previous = writeChains.get(key) ?? Promise.resolve();
+  let changed = false;
+  const run = previous.then(async () => { changed = await atomicEditUnlocked(key, editor); });
+  const tail = run.catch(() => {});
+  writeChains.set(key, tail);
+  try { await run; } finally { if (writeChains.get(key) === tail) writeChains.delete(key); }
+  return { changed };
+}

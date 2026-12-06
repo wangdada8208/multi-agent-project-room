@@ -5,6 +5,7 @@ import { sanitizeAssistantDiscoveryReport, type AssistantDiscoveryReport } from 
 import { HelperHttpError } from "./helperHttpError.ts";
 import { HubError } from "./hubError.ts";
 import type { HubClient } from "./hubClient.ts";
+import type { AgentIntegrationService } from "./agentIntegrations.ts";
 import type { SeatStore, SeatSupervisor } from "./seats.ts";
 import type {
   DetectedAssistant,
@@ -173,6 +174,8 @@ export interface HelperServerDeps {
    * 由 up.ts 提供（它知道 rootDir）；缺省时退化为 stop + store.remove。
    */
   removeSeat?: (seatId: string) => Promise<void>;
+  /** 个人代理 MCP 集成：探测、显式安装、显式移除；缺省时端点返回 501。 */
+  agentIntegrations?: AgentIntegrationService;
   /** helper 启动时的全局默认模式；席位一旦创建或切换会把模式写进自己的 seat.json。 */
   defaultResponseMode?: SeatResponseMode;
 }
@@ -235,7 +238,7 @@ function classify(method: string, pathname: string): RequestClass | "seat-write"
   if (method === "GET" && ["/api/hello", "/api/health"].includes(pathname)) return "public-read";
   if (
     method === "GET" &&
-    (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/discover" || pathname === "/api/rooms" || pathname === "/api/seats")
+    (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/discover" || pathname === "/api/rooms" || pathname === "/api/agent-integrations" || pathname === "/api/seats")
   ) {
     return "owner-read";
   }
@@ -246,6 +249,7 @@ function classify(method: string, pathname: string): RequestClass | "seat-write"
     return "owner-write";
   }
   if (method === "POST" && /^\/api\/agents\/[^/]+\/test$/.test(pathname)) return "owner-write";
+  if (method === "POST" && /^\/api\/agent-integrations\/[^/]+\/(install-mcp|remove-mcp|probe)$/.test(pathname)) return "owner-write";
   if (method === "DELETE" && /^\/api\/agents\/manual\/[^/]+$/.test(pathname)) return "owner-write";
   if (method === "POST" && ["/api/local-session", "/api/unpair"].includes(pathname)) return "owner-write";
   if (method === "POST" && pathname === "/api/session") return "seat-mode-write";
@@ -504,6 +508,25 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
           throw new HelperHttpError(500, "discover_failed");
         }
         send(200, report);
+        return;
+      }
+      if (method === "GET" && url.pathname === "/api/agent-integrations") {
+        if (!deps.agentIntegrations) throw new HelperHttpError(501, "not_implemented");
+        privateResponse();
+        send(200, await deps.agentIntegrations.list());
+        return;
+      }
+      const integrationMatch = url.pathname.match(/^\/api\/agent-integrations\/([^/]+)\/(install-mcp|remove-mcp|probe)$/);
+      if (method === "POST" && integrationMatch) {
+        if (!deps.agentIntegrations) throw new HelperHttpError(501, "not_implemented");
+        requireLocalSession();
+        const integrationKey = decodeSegment(integrationMatch[1]);
+        const action = integrationMatch[2];
+        const input = await readBody(req);
+        privateResponse();
+        if (action === "install-mcp") send(200, await deps.agentIntegrations.install(integrationKey, input));
+        else if (action === "remove-mcp") send(200, await deps.agentIntegrations.remove(integrationKey, input));
+        else send(200, await deps.agentIntegrations.probe(integrationKey));
         return;
       }
       if (method === "GET" && url.pathname === "/api/rooms") {

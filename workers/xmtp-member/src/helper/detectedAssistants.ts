@@ -56,6 +56,12 @@ export const ASSISTANT_CATALOG: readonly AssistantCatalogEntry[] = [
     commandCandidates: ["opencode"],
     engine: "cli-agent",
   },
+  {
+    id: "goose",
+    label: "Goose",
+    commandCandidates: ["goose"],
+    engine: "cli-agent",
+  },
 ];
 
 /**

@@ -1,0 +1,53 @@
+import { readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import { z } from "zod";
+import type { ConfigTarget, PersonalAgentSpec } from "../personalAgents/types.ts";
+import { targetPathFor } from "../personalAgents/types.ts";
+import { resolveWhitelistedPath } from "../personalAgents/detect.ts";
+import { atomicEditTextFile } from "./atomic.ts";
+import { upsertJsonServer } from "./jsonConfig.ts";
+import { upsertYamlServer } from "./yamlConfig.ts";
+import { upsertTomlServer } from "./tomlConfig.ts";
+import { jsonEntry, serverNameForSeat, tomlFields, yamlFields } from "./mcpTargets.ts";
+import { ConfigWriteError, type ConfigWriteOutcome, type McpConnection } from "./types.ts";
+
+const connectionSchema = z.object({ url: z.string().url(), token: z.string().regex(/^[a-f0-9]{64}$/) });
+export async function readMcpConnection(stateDir: string, seatId: string): Promise<McpConnection> {
+  const file = path.join(stateDir, "mcp.json");
+  try {
+    const st = await stat(file);
+    if (!st.isFile() || (st.mode & 0o077) || st.size > 4096) throw new Error("unsafe");
+    const parsed = connectionSchema.safeParse(JSON.parse(await readFile(file, "utf8")));
+    if (!parsed.success || !/^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d+\/mcp$/.test(parsed.data.url)) throw new Error("bad");
+    return { ...parsed.data, serverName: serverNameForSeat(seatId) };
+  } catch {
+    throw new ConfigWriteError("mcp_connection_unavailable");
+  }
+}
+
+export function writableTarget(spec: PersonalAgentSpec, platform: NodeJS.Platform): ConfigTarget {
+  if (spec.registration.mode === "copy-only") throw new ConfigWriteError("copy_only");
+  const target = spec.configTargets[0];
+  if (!target || spec.registration.mode !== "file-first") throw new ConfigWriteError("unsupported_agent");
+  targetPathFor(target, platform);
+  return target;
+}
+
+export async function installMcpConfiguration(input: {
+  spec: PersonalAgentSpec;
+  target: ConfigTarget;
+  connection: McpConnection;
+  homeDir: string;
+  platform: NodeJS.Platform;
+}): Promise<ConfigWriteOutcome> {
+  const file = resolveWhitelistedPath(input.homeDir, input.target, input.platform);
+  const { connection, target } = input;
+  const edited = await atomicEditTextFile(file, (current) => {
+    let next: string;
+    if (target.format === "json") next = upsertJsonServer(current, target.serverPath, connection.serverName, jsonEntry(target, connection));
+    else if (target.format === "yaml") next = upsertYamlServer(current, target.rootKey, connection.serverName, yamlFields(target, connection));
+    else next = upsertTomlServer(current, target.style, connection.serverName, tomlFields(target, connection));
+    return next === current ? { action: "noop" } : { action: "write", text: next };
+  });
+  return { changed: edited.changed, targetId: target.id, configLabel: target.label };
+}

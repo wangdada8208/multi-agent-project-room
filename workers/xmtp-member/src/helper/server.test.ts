@@ -1137,6 +1137,7 @@ test("HELPER_PAGE_HTML：已配对助手打开 #pair=mpc_old&preset=grok&room=r1
     "GET /api/rooms",
     "GET /api/agents",
     "GET /api/seats",
+    "GET /api/agent-integrations",
   ]);
   assert.equal(getEl("m-name").value, "Grok");
   assert.equal(getEl("m-room").value, "r1");

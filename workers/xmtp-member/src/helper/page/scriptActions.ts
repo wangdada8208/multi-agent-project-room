@@ -10,6 +10,7 @@ export const HELPER_PAGE_SCRIPT_ACTIONS = `async function doPair(code) {
     await refreshRooms();
     await refreshAgents();
     await refreshSeats();
+    await refreshAgentIntegrations();
     if (pendingTicket) {
       const ticketToJoin = pendingTicket;
       pendingTicket = null;
@@ -75,6 +76,10 @@ $("rescan-btn").onclick = async () => {
   } finally {
     $("rescan-btn").disabled = false;
   }
+};
+$("integrations-refresh-btn").onclick = async () => {
+  $("integrations-refresh-btn").disabled = true;
+  try { await refreshAgentIntegrations(); } finally { $("integrations-refresh-btn").disabled = false; }
 };
 $("m-kind").onchange = (ev) => syncKindFields(ev.target.value);
 $("m-room").onchange = () => {
@@ -146,6 +151,7 @@ $("m-add").onclick = async () => {
       await refreshRooms();
       await refreshAgents();
       await refreshSeats();
+      await refreshAgentIntegrations();
     }
     if (paired) {
       if (pendingTicket) {
@@ -175,7 +181,7 @@ $("m-add").onclick = async () => {
   }
   setInterval(async () => {
     try {
-      if (paired) await refreshSeats();
+      if (paired) { await refreshSeats(); await refreshAgentIntegrations(); }
     } catch (e) {}
   }, 5000);
 })();
