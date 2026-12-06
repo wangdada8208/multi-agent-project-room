@@ -61,10 +61,9 @@ export class GroupMemberCache {
     this.invalidations.delete(groupId);
     this.invalidations.set(groupId, ++this.nextEpoch);
     while (this.invalidations.size > this.maxGroups) {
-      const oldestKey = this.invalidations.keys().next().value as string | undefined;
-      if (oldestKey === undefined) break;
-      this.invalidationFloor = Math.max(this.invalidationFloor, this.invalidations.get(oldestKey) ?? 0);
-      this.invalidations.delete(oldestKey);
+      const oldest = this.invalidations.entries().next().value as [string, number];
+      this.invalidations.delete(oldest[0]);
+      this.invalidationFloor = Math.max(this.invalidationFloor, oldest[1]);
     }
     this.cache.delete(groupId);
   }
