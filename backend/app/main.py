@@ -6,6 +6,7 @@ A2A Protocol v1.0 via official a2a-sdk.
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import json
 import logging
 
 from fastapi import FastAPI, Request
@@ -54,6 +55,87 @@ logger = logging.getLogger(__name__)
 
 # Ensure logging filters are installed immediately upon module import
 install_redacting_filter()
+
+
+class EmbeddedNulRejectionMiddleware:
+    """Reject NUL text at the HTTP boundary before it reaches PostgreSQL parameters."""
+
+    def __init__(self, app):
+        self.app = app
+
+    @staticmethod
+    def _json_contains_nul(value) -> bool:
+        stack = [value]
+        while stack:
+            item = stack.pop()
+            if isinstance(item, str):
+                if "\x00" in item:
+                    return True
+            elif isinstance(item, dict):
+                stack.extend(item.keys())
+                stack.extend(item.values())
+            elif isinstance(item, list):
+                stack.extend(item)
+        return False
+
+    @staticmethod
+    def _is_json_content_type(headers) -> bool:
+        content_type = ""
+        for name, value in headers:
+            if name.lower() == b"content-type":
+                content_type = value.decode("latin-1").split(";", 1)[0].strip().lower()
+                break
+        return content_type == "application/json" or content_type.endswith("+json")
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        query_string = scope.get("query_string", b"")
+        transport_has_nul = (
+            "\x00" in scope.get("path", "")
+            or b"\x00" in query_string
+            or b"%00" in query_string.lower()
+        )
+        rejected = transport_has_nul
+        messages = []
+
+        if not rejected and self._is_json_content_type(scope.get("headers", [])):
+            while True:
+                message = await receive()
+                messages.append(message)
+                if message["type"] != "http.request" or not message.get("more_body"):
+                    break
+            if messages and messages[-1]["type"] == "http.request":
+                body = b"".join(message.get("body", b"") for message in messages)
+                if body and b"\\u0000" in body:
+                    try:
+                        parsed = json.loads(body)
+                    except (UnicodeDecodeError, ValueError, RecursionError):
+                        parsed = None
+                    if parsed is not None and self._json_contains_nul(parsed):
+                        rejected = True
+
+        if rejected:
+            response = JSONResponse({"detail": "NUL characters are not accepted"}, status_code=422)
+            await response(scope, receive, send)
+            return
+
+        if messages:
+            position = 0
+
+            async def replay_receive():
+                nonlocal position
+                if position < len(messages):
+                    message = messages[position]
+                    position += 1
+                    return message
+                return await receive()
+
+            await self.app(scope, replay_receive, send)
+            return
+        await self.app(scope, receive, send)
 
 
 class SafeHTTPErrorBoundary:
@@ -155,6 +237,7 @@ app = FastAPI(
 )
 
 # ── Middleware ─────────────────────────────────────────
+app.add_middleware(EmbeddedNulRejectionMiddleware)
 app.add_middleware(SafeHTTPErrorBoundary)
 app.add_middleware(
     CORSMiddleware,
