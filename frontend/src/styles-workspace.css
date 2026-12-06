@@ -761,7 +761,7 @@
 }
 
 .wb-rooms-page .wb-onb-collapsible summary {
-  min-height: 42px;
+  min-height: 44px;
   padding: 6px 4px;
   border-radius: 8px;
   color: var(--ws-ink-2);

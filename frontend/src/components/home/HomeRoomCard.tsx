@@ -92,26 +92,28 @@ export function HomeRoomCard({
 
   return (
     <article className="wb-room-card">
-      <Link className="wb-room-card__row" to={`/rooms/${encodeURIComponent(room.id)}`}>
-        <span className={needsAttention ? "wb-room-card__dot" : undefined} aria-hidden="true" />
-        <div className="wb-room-card__copy">
-          <div className="wb-room-card__heading">
-            <h3 className="wb-room-card__title">{room.name}</h3>
-            {isGroupReady && <span title="已端到端加密" role="img" aria-label="已端到端加密"><PaperIcon name="lock" size={13} /></span>}
-            {visibleAttention && <span className={`wb-room-card__status${visibleAttention.kind === "idle" ? " sr-only" : ""}`}>
-              {visibleAttention.label}{visibleAttention.count > 1 ? ` ${visibleAttention.count}` : ""}
-            </span>}
-            {isEncrypted && !isGroupReady && <span className="sr-only">进入后启用加密</span>}
+      <div className="wb-room-card__main">
+        <Link className="wb-room-card__row" to={`/rooms/${encodeURIComponent(room.id)}`}>
+          <span className={needsAttention ? "wb-room-card__dot" : undefined} aria-hidden="true" />
+          <div className="wb-room-card__copy">
+            <div className="wb-room-card__heading">
+              <h3 className="wb-room-card__title">{room.name}</h3>
+              {isGroupReady && <span title="已端到端加密" role="img" aria-label="已端到端加密"><PaperIcon name="lock" size={13} /></span>}
+              {visibleAttention && <span className={`wb-room-card__status${visibleAttention.kind === "idle" ? " sr-only" : ""}`}>
+                {visibleAttention.label}{visibleAttention.count > 1 ? ` ${visibleAttention.count}` : ""}
+              </span>}
+              {isEncrypted && !isGroupReady && <span className="sr-only">进入后启用加密</span>}
+            </div>
+            <p className="wb-room-card__last">{summary.text}</p>
           </div>
-          <p className="wb-room-card__last">{summary.text}</p>
-        </div>
-        <AvatarStack avatars={avatars} max={4} />
-        <time dateTime={summary.at} className="wb-room-card__time">{formatRelativeTime(summary.at) || "刚创建"}</time>
-      </Link>
-      {isOwner && <button type="button" className="wb-room-card__delete" title="删除房间" aria-label={`删除房间 ${room.name}`}
-        disabled={deleting} onClick={onRequestDelete}>
-        <PaperIcon name="trash" size={15} />
-      </button>}
+          <AvatarStack avatars={avatars} max={4} />
+          <time dateTime={summary.at} className="wb-room-card__time">{formatRelativeTime(summary.at) || "刚创建"}</time>
+        </Link>
+        {isOwner && <button type="button" className="wb-room-card__delete" title="删除房间" aria-label={`删除房间 ${room.name}`}
+          disabled={deleting} onClick={onRequestDelete}>
+          <PaperIcon name="trash" size={15} />
+        </button>}
+      </div>
       {confirmingDelete && <div className="wb-room-card__confirm">
         <ConfirmInline confirmLabel="删除房间" loading={deleting} onCancel={onCancelDelete} onConfirm={onConfirmDelete}>
           删除「{room.name}」后将停用该房间的入口。

@@ -42,7 +42,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
+  min-height: 40px;
   margin-bottom: 10px;
   padding: 0 8px 0 9px;
   border: 0;
@@ -87,7 +87,7 @@
 .app-rail__nav a > span { flex: 1; min-width: 0; }
 .app-nav-badge { margin-left: auto; color: var(--attn); font-size: 12px; font-weight: var(--fw-regular); font-variant-numeric: tabular-nums; line-height: 1; }
 .app-rail__rooms { flex: 1; min-height: 0; overflow: auto; margin-inline: -2px; padding-inline: 2px; }
-.app-rail__rooms h2 { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 14px 9px 0; color: var(--text-3); font-size: 12px; font-weight: var(--fw-regular); }
+.app-rail__rooms h2 { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 12px 9px 6px; color: var(--text-3); font-size: 12px; font-weight: var(--fw-regular); }
 .app-rail__rooms h2 a { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline-end: -7px; padding: 0; border-radius: var(--r-sm); color: var(--text-3); }
 .app-rail__rooms strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
 .app-rail__status-pill { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -100,8 +100,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: var(--r-md);
@@ -238,7 +238,8 @@
   }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
-  .app-rail__rooms h2 a { min-width: 44px; min-height: 44px; }
+  .app-rail__rooms h2 a,
+  .app-rail__theme { min-width: 44px; min-height: 44px; }
 }
 .app-shell .ui-button--primary { color: var(--accent-fg); }
 .app-shell .ui-button--secondary { color: var(--text-1); }
