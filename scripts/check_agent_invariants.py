@@ -6,7 +6,6 @@ import ast
 import re
 import sys
 import urllib.parse
-from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -374,53 +373,19 @@ def check_sensitive_query_parameters(root: Path) -> list[str]:
 HEX_COLOR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 
 
-def normalize_hex(value: str) -> str:
-    digits = value[1:].lower()
-    if len(digits) in {3, 4}:
-        digits = "".join(char * 2 for char in digits)
-    return "#" + digits
-
-
-def counter_map(entries: dict[str, tuple[str, ...]]) -> dict[str, Counter[str]]:
-    return {path: Counter(values) for path, values in entries.items()}
-
-
-LEGACY_COLOR_BASELINE = counter_map({
-    "components/panels/OwnerApprovalPanel.tsx": (
-        "#0071e3", "#1d1d1f", "#1d1d1f", "#1d1d1f", "#1d7a3c",
-        "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73",
-        "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73", "#6e6e73",
-        "#8a6500", "#b3261e", "#b3261e", "#f5f5f7",
-    ),
-    "components/ui/glisse-compat.css": (
-        "#000000", "#000000", "#000000", "#ffffff", "#ffffff", "#ffffff", "#ffffff",
-    ),
-})
-
-
 def check_frontend_color_ratchet(root: Path) -> list[str]:
     violations: list[str] = []
     for path in iter_files(root, "frontend/src", {".css", ".ts", ".tsx"}):
         relative = posix(path, root).removeprefix("frontend/src/")
         if ".test." in path.name or "__properties__" in path.parts or relative == "styles/tokens.css":
             continue
-        current = Counter(normalize_hex(match.group(0)) for match in HEX_COLOR.finditer(path.read_text(encoding="utf-8", errors="replace")))
-        if not current:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if not HEX_COLOR.search(text):
             continue
-        baseline = LEGACY_COLOR_BASELINE.get(relative)
-        if baseline is None:
-            violations.append(
-                f"frontend/src/{relative}: hardcoded hex colors are not allowed in production source. "
-                "Add a semantic token to frontend/src/styles/tokens.css and use var(--token)."
-            )
-            continue
-        for color, count in sorted(current.items()):
-            allowed = baseline.get(color, 0)
-            if count > allowed:
-                violations.append(
-                    f"frontend/src/{relative}: hardcoded color {color} appears {count} times, above the legacy count {allowed}. "
-                    "The legacy palette may only shrink; move the color to tokens.css and reference the token."
-                )
+        violations.append(
+            f"frontend/src/{relative}: hardcoded hex colors are not allowed in production source. "
+            "Add a semantic token to frontend/src/styles/tokens.css and use var(--token)."
+        )
     return violations
 
 
