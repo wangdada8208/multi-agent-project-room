@@ -2997,6 +2997,195 @@
       "path": "backend/app/auth/routes.py",
       "meaning": "email login failure raises before reservation release, while the successful path releases afterward",
       "found": true
+    },
+    {
+      "id": "m31.lock.shared-room-for-update",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "the shared seat lifecycle primitive takes the room row with SELECT FOR UPDATE on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m31.lock.create-seat-before-writes",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "create_seat enters the room lifecycle lock before owner, room, permission, ticket, membership, and seat writes",
+      "found": true
+    },
+    {
+      "id": "m31.lock.retire-seat-room-lock",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service.py",
+      "meaning": "_retire_seat enters the same room lock before revocation intent and removal writes",
+      "found": true
+    },
+    {
+      "id": "m31.lock.revoke-helper-canonical-scan",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service.py",
+      "meaning": "revoke_helper scans live seats in ascending room_id, created_at, id order before retirement",
+      "found": true
+    },
+    {
+      "id": "m31.retire.releases-membership-after-removal",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service.py",
+      "meaning": "_retire_seat flushes seat removal and then runs same-transaction membership release",
+      "found": true
+    },
+    {
+      "id": "m31.permission.release-counts-remaining-live-seats",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "_release_membership deletes RoomPermission only when no remaining live seat for that agent exists in the room",
+      "found": true
+    },
+    {
+      "id": "m31.invite.capacity-room-cte-lock",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite capacity consumption includes the PostgreSQL room FOR UPDATE CTE in the same update",
+      "found": true
+    },
+    {
+      "id": "m31.invite.capacity-conditional-update",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite capacity is consumed only by the conditional unrevoked unexpired update",
+      "found": true
+    },
+    {
+      "id": "m31.approve.pending-only-claim",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "approval claims a redemption only while it is pending and unexpired",
+      "found": true
+    },
+    {
+      "id": "m31.approve.race-rollback-populate",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites.py",
+      "meaning": "a lost approval claim rolls back capacity and rereads the redemption with populate_existing",
+      "found": true
+    },
+    {
+      "id": "m31.expire.pending-only-rowcount",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "pending invitation expiry is one conditional update judged by rowcount",
+      "found": true
+    },
+    {
+      "id": "m31.agent.expire-loss-populate",
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "agent registration rereads the newest redemption row when the atomic expiry update loses",
+      "found": true
+    },
+    {
+      "id": "m31.heartbeat.revoked-flag",
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "heartbeat revoked is derived directly from helper.revoked_at",
+      "found": true
+    },
+    {
+      "id": "m31.heartbeat.revoked-empty-paused",
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "a revoked helper receives an empty pause projection",
+      "found": true
+    },
+    {
+      "id": "m31.heartbeat.revoked-empty-rooms",
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "a revoked helper receives no room settings rows",
+      "found": true
+    },
+    {
+      "id": "m31.snippet.placeholder-constants",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/configWrite/snippets.ts",
+      "meaning": "the snippet module uses exactly the URL and token placeholder constants",
+      "found": true
+    },
+    {
+      "id": "m31.snippet.placeholder-connection",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/configWrite/snippets.ts",
+      "meaning": "renderPersonalAgentSnippet starts from a placeholder-only connection object",
+      "found": true
+    },
+    {
+      "id": "m31.snippet.argv-control-rejected",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/configWrite/snippets.ts",
+      "meaning": "CLI snippets reject empty argv entries and ASCII control characters",
+      "found": true
+    },
+    {
+      "id": "m31.snippet.redaction-assertions",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/configWrite/snippets.ts",
+      "meaning": "serialized snippets are asserted free of token-shaped hex and home-directory paths",
+      "found": true
+    },
+    {
+      "id": "m31.server.snippet-owner-read",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "GET /api/agent-integrations/:key/snippet is classified owner-read",
+      "found": true
+    },
+    {
+      "id": "m31.server.snippet-private-response",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the snippet route calls privateResponse before sending the rendered snippet",
+      "found": true
+    },
+    {
+      "id": "m31.probe.shell-false-detached",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "probe spawn is direct shell:false and detached into a process group off Windows",
+      "found": true
+    },
+    {
+      "id": "m31.probe.killtree-negative-pid",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "killTree sends negative-PID group SIGKILL and then direct child SIGKILL",
+      "found": true
+    },
+    {
+      "id": "m31.probe.timeout-killtree",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "the probe timeout fires killTree before resolving failure",
+      "found": true
+    },
+    {
+      "id": "m31.probe.output-cap-killtree",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "probe stdout is capped at 64 KiB and reaching the cap kills the process tree",
+      "found": true
+    },
+    {
+      "id": "m31.probe.output-truncated-before-capture-cap",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "captured probe stdout is truncated before the 64 KiB cap and reaching that cap invokes killTree",
+      "found": true
+    },
+    {
+      "id": "m31.probe.close-error-clear-timeout",
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "both probe error and close paths clear the timeout before settling",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -4763,6 +4952,222 @@
       "states_explored": 92052,
       "transitions_explored": 375331,
       "max_depth": 17,
+      "expected": "proved"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "invariant": "concurrent room lock waits never form a deadlock cycle",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 112,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "invariant": "modeled write paths acquire locks in ascending Room then RoomInvite then RoomInviteRedemption order",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 112,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "invariant": "the same-room lifecycle lock is mutually exclusive",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 112,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "invariant": "live seats always have an agent RoomPermission row",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 112,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "invariant": "agent RoomPermission never outlives the last live seat in its room",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 112,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "invariant": "retirement permission cleanup exactly tracks whether another live seat remains",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 112,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "room-lifecycle-lock-and-atomic-redemption",
+      "invariant": "create_seat commits the new seat and required permission atomically",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 112,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "invariant": "revoked helper heartbeat always reports revoked=true",
+      "status": "proved",
+      "states_explored": 61,
+      "transitions_explored": 129,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "invariant": "revoked helper heartbeat never leaks paused-seat metadata",
+      "status": "proved",
+      "states_explored": 61,
+      "transitions_explored": 129,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "invariant": "revoked helper heartbeat never leaks room settings metadata",
+      "status": "proved",
+      "states_explored": 61,
+      "transitions_explored": 129,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "invariant": "approved or expired terminal redemption states are never overwritten",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 7,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "invariant": "approval and expiry never both win the same redemption",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 7,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "invariant": "approve/expiry race losers reread the latest redemption row with populate_existing",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 7,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "revoked-helper-heartbeat-zero-leak",
+      "invariant": "failed approval rolls back its consumed invite capacity",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 7,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "snippet rendering starts from placeholder-only MCP connection fields",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "successful snippets never contain real connection secrets, token-shaped hex, or home paths",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "successful CLI snippets never contain empty or control-character argv",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "successful snippet GET responses come only through the owner-read classification",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "successful snippet GET responses are marked no-store by privateResponse",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "probe spawn never uses a shell",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "POSIX probe spawn uses a detached process group",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "timeout and output-cap cleanup use negative-PID process-group SIGKILL",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "probe stdout never exceeds the 64 KiB cap",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "snippet-placeholder-and-probe-process-tree",
+      "invariant": "finished probes leave no live process tree or active timer",
+      "status": "proved",
+      "states_explored": 170,
+      "transitions_explored": 169,
+      "max_depth": 6,
       "expected": "proved"
     }
   ]
