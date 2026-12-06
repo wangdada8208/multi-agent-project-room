@@ -1,4 +1,6 @@
 .ui-toast-list .ui-toast.ui-toast {
+  position: relative;
+  min-height: 44px;
   color: var(--text-1);
   background: var(--lg-glass);
   box-shadow: var(--sh-pop), var(--rim-top);
