@@ -8,8 +8,15 @@ from fastapi import HTTPException
 
 from app.a2a.dialogue_common import (
     DIALOGUES,
+    MAX_DIALOGUE_AGENT_NAME_CHARS,
+    MAX_DIALOGUE_ID_CHARS,
+    MAX_DIALOGUE_PARTICIPANTS,
+    MAX_DIALOGUE_REASON_CHARS,
+    MAX_DIALOGUE_ROOM_ID_CHARS,
     DialogueError,
+    _bounded_text,
     _normalize_participants,
+    _require_dialogue_capacity,
     _dialogue_peer,
     _now,
     _require_dialogue_room_role,
@@ -24,7 +31,7 @@ from app.models.user import User
 
 @rpc_method("dialogues/create")
 async def rpc_dialogues_create(params: dict, user: User) -> dict:
-    room_id = str(params.get("room_id", "")).strip()
+    room_id = _bounded_text(params.get("room_id", ""), MAX_DIALOGUE_ROOM_ID_CHARS, "room_id")
     if not room_id:
         raise HTTPException(status_code=400, detail="room_id is required")
 
@@ -43,14 +50,17 @@ async def rpc_dialogues_create(params: dict, user: User) -> dict:
         else:
             await _require_dialogue_room_role(db, room_id, user.id)
 
-    initiator = str(params.get("initiator_agent", "")).strip() or "hub"
-    participants = [str(p) for p in params.get("participants", [])]
+    initiator = _bounded_text(params.get("initiator_agent", ""), MAX_DIALOGUE_AGENT_NAME_CHARS, "initiator_agent") or "hub"
+    participants = [
+        _bounded_text(p, MAX_DIALOGUE_AGENT_NAME_CHARS, "participant")
+        for p in params.get("participants", [])
+    ]
     duration_seconds = int(params.get("duration_seconds") or 30)
     max_turns = int(params.get("max_turns") or 8)
     duration_seconds = max(5, min(duration_seconds, 300))
     max_turns = max(1, min(max_turns, 40))
     now = _now()
-    dialogue_id = str(params.get("dialogue_id") or uuid.uuid4())
+    dialogue_id = _bounded_text(params.get("dialogue_id") or uuid.uuid4(), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
     if dialogue_id in DIALOGUES:
         raise DialogueError("dialogue_id already exists")
     dialogue = {
@@ -69,6 +79,9 @@ async def rpc_dialogues_create(params: dict, user: User) -> dict:
     }
     if len(dialogue["participants"]) < 2:
         raise HTTPException(status_code=400, detail="dialogue requires at least two participants")
+    if len(dialogue["participants"]) > MAX_DIALOGUE_PARTICIPANTS:
+        raise HTTPException(status_code=400, detail="too many dialogue participants (max 8)")
+    _require_dialogue_capacity()
     DIALOGUES[dialogue_id] = dialogue
     return _serialize_dialogue(dialogue)
 
@@ -169,9 +182,10 @@ async def rpc_dialogues_end(params: dict, user: User) -> dict:
 
     async with _session() as db:
         await _require_dialogue_room_role(db, dialogue["room_id"], user.id)
+    reason = _bounded_text(params.get("reason") or "ended", MAX_DIALOGUE_REASON_CHARS, "reason") or "ended"
     dialogue["status"] = "ended"
     dialogue["ended_at"] = _now()
-    dialogue["reason"] = params.get("reason") or "ended"
+    dialogue["reason"] = reason
     await _server_module().connection_manager.broadcast(
         dialogue["room_id"],
         {"type": "agent_dialogue_ended", "dialogue": _serialize_dialogue(dialogue)},
