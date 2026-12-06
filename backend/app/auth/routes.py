@@ -9,7 +9,7 @@ import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -90,6 +90,13 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=254)
     password: str = Field(max_length=128)
+
+
+class ChangePasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class EmailSendCodeRequest(BaseModel):
@@ -508,6 +515,36 @@ def _bearer_payload(credentials: HTTPAuthorizationCredentials | None) -> dict:
     if credentials is None:
         raise HTTPException(status_code=401, detail="Authentication required")
     return decode_access_token(credentials.credentials)
+
+
+@router.post("/change-password")
+async def change_password(
+    request: Request,
+    payload: ChangePasswordRequest,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Change a human password and revoke every other browser session."""
+    token_payload = _bearer_payload(credentials)
+    sid = token_payload.get("sid")
+    if current_user.user_type != "human" or token_payload.get("typ") != "human" or not sid:
+        raise HTTPException(status_code=400, detail="只有用户登录会话才能修改密码")
+    reservation = await check_rate_limit(request, "password_change", identifier=current_user.id)
+    if not current_user.password_hash or not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(status_code=401, detail="当前密码不正确")
+    if not revoke_other_sessions(current_user.id, str(sid)):
+        raise HTTPException(status_code=503, detail="会话吊销服务暂时不可用")
+
+    current_user.password_hash = hash_password(payload.new_password)
+    await db.commit()
+
+    if not revoke_other_sessions(current_user.id, str(sid)):
+        raise HTTPException(status_code=503, detail="会话吊销服务暂时不可用")
+    if reservation is not None:
+        await reservation.release()
+    await clear_attempts(request, "password_change", identifier=current_user.id)
+    return {"changed": True, "revoked_other_sessions": True}
 
 
 @router.post("/logout")
