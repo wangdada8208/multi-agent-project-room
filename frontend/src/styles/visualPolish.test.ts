@@ -82,3 +82,48 @@ describe("Wave 30B focus and calm interaction contracts", () => {
     expect(checklist).toContain("transition: none;");
   });
 });
+
+describe("Wave 88C touch and layout contracts", () => {
+  it("keeps rail search and theme controls touch-sized with clear separation before room rows", async () => {
+    const appShell = await cssSource("../components/layout/AppShell.css");
+    const quickJump = appShell.match(/\.app-rail__quick-jump\s*\{([^}]*)\}/u)?.[1] ?? "";
+    const theme = appShell.match(/\.app-rail__theme\s*\{([^}]*)\}/u)?.[1] ?? "";
+    expect(quickJump).toContain("min-height: 40px;");
+    expect(quickJump).not.toContain("height: 32px;");
+    expect(theme).toContain("width: 40px;");
+    expect(theme).toContain("height: 40px;");
+    expect(appShell).toMatch(/\.app-rail__rooms h2\s*\{[^}]*padding:\s*12px 9px 6px/u);
+    expect(appShell).toMatch(/\.app-rail__rooms h2 a,\s*\.app-rail__theme\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/u);
+  });
+
+  it("keeps home room entry and delete controls in separate grid columns", async () => {
+    const home = await cssSource("../pages/HomePage.css");
+    const component = await cssSource("../components/home/HomeRoomCard.tsx");
+    const deleteBlock = home.match(/\.wb-room-card__delete\s*\{([^}]*)\}/u)?.[1] ?? "";
+    expect(component).toContain('className="wb-room-card__main"');
+    expect(home).toMatch(/\.wb-room-card__main\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto/u);
+    expect(deleteBlock).toContain("width: 44px;");
+    expect(deleteBlock).toContain("height: 44px;");
+    expect(deleteBlock).not.toContain("position: absolute");
+    expect(deleteBlock).not.toContain("inset:");
+    expect(home).not.toMatch(/wb-room-card[^\n{]*\{[^}]*padding-inline-end:\s*44px/u);
+    expect(home).not.toContain("wb-room-card__time { visibility: hidden; }");
+  });
+
+  it("keeps landing template descriptions naturally wrapped instead of single-line truncated", async () => {
+    const landing = await cssSource("../components/landing/Landing.css");
+    const small = landing.match(/\.lp-template-row__copy small\s*\{([^}]*)\}/u)?.[1] ?? "";
+    expect(small).toContain("display: block;");
+    expect(small).toContain("overflow: visible;");
+    expect(small).toContain("text-overflow: clip;");
+    expect(small).toContain("white-space: normal;");
+    expect(small).toContain("overflow-wrap: break-word;");
+    expect(small).not.toContain("white-space: nowrap");
+    expect(small).not.toContain("text-overflow: ellipsis");
+  });
+
+  it("keeps the collapsed home onboarding summary at the mobile touch floor", async () => {
+    const workspace = await cssSource("../styles-workspace.css");
+    expect(workspace).toMatch(/\.wb-rooms-page \.wb-onb-collapsible summary\s*\{[^}]*min-height:\s*44px/u);
+  });
+});
