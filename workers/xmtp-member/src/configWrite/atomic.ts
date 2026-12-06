@@ -69,6 +69,28 @@ async function restoreBackup(file: string, mode: number): Promise<void> {
   }
 }
 
+
+/** 白名单根目录内部任一已存在祖先都不能是符号链接；否则路径虽然字面上在家目录内，实际写入会逃逸。 */
+export async function assertNoSymlinkWithin(rootDir: string, file: string): Promise<void> {
+  const root = path.resolve(rootDir);
+  const target = path.resolve(file);
+  const rel = path.relative(root, target);
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) throw new ConfigWriteError("unsafe_config_path");
+  let cur = root;
+  for (const part of rel.split(path.sep).slice(0, -1)) {
+    cur = path.join(cur, part);
+    try {
+      const st = await lstat(cur);
+      if (st.isSymbolicLink()) throw new ConfigWriteError("config_symlink_rejected");
+      if (!st.isDirectory()) throw new ConfigWriteError("config_parent_invalid");
+    } catch (err: any) {
+      if (err instanceof ConfigWriteError) throw err;
+      if (err?.code === "ENOENT") return;
+      throw new ConfigWriteError("config_stat_failed");
+    }
+  }
+}
+
 export type AtomicEditDecision = { action: "noop" } | { action: "write"; text: string };
 
 async function atomicEditUnlocked(file: string, editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision): Promise<boolean> {

@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { ConfigTarget, PersonalAgentSpec } from "../personalAgents/types.ts";
 import { targetPathFor } from "../personalAgents/types.ts";
 import { resolveWhitelistedPath } from "../personalAgents/detect.ts";
-import { atomicEditTextFile } from "./atomic.ts";
+import { assertNoSymlinkWithin, atomicEditTextFile } from "./atomic.ts";
 import { upsertJsonServer } from "./jsonConfig.ts";
 import { upsertYamlServer } from "./yamlConfig.ts";
 import { upsertTomlServer } from "./tomlConfig.ts";
@@ -41,6 +41,7 @@ export async function installMcpConfiguration(input: {
   platform: NodeJS.Platform;
 }): Promise<ConfigWriteOutcome> {
   const file = resolveWhitelistedPath(input.homeDir, input.target, input.platform);
+  await assertNoSymlinkWithin(input.homeDir, file);
   const { connection, target } = input;
   const edited = await atomicEditTextFile(file, (current) => {
     let next: string;

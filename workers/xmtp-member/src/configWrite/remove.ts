@@ -1,6 +1,6 @@
 import type { ConfigTarget, PersonalAgentSpec } from "../personalAgents/types.ts";
 import { resolveWhitelistedPath } from "../personalAgents/detect.ts";
-import { atomicEditTextFile } from "./atomic.ts";
+import { assertNoSymlinkWithin, atomicEditTextFile } from "./atomic.ts";
 import { removeJsonServer } from "./jsonConfig.ts";
 import { removeYamlServer } from "./yamlConfig.ts";
 import { removeTomlServer } from "./tomlConfig.ts";
@@ -16,6 +16,7 @@ export async function removeMcpConfiguration(input: {
 }): Promise<ConfigWriteOutcome> {
   const serverName = serverNameForSeat(input.seatId);
   const file = resolveWhitelistedPath(input.homeDir, input.target, input.platform);
+  await assertNoSymlinkWithin(input.homeDir, file);
   const edited = await atomicEditTextFile(file, (current) => {
     if (current === null) return { action: "noop" as const };
     const target = input.target;
