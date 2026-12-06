@@ -47,14 +47,23 @@ export function MobileCommandDeck({ actions }: { actions: readonly MobileCommand
   const [completedIds, setCompletedIds] = useState<readonly string[]>([]);
 
   useEffect(() => {
+    const completionTimers = new Set<ReturnType<typeof window.setTimeout>>();
     function complete(event: Event) {
       const id = (event as CustomEvent<string>).detail;
       if (typeof id !== "string" || !id) return;
       setCompletedIds((current) => current.includes(id) ? current : [...current, id]);
-      window.setTimeout(() => setCompletedIds((current) => current.filter((item) => item !== id)), 2500);
+      const timer = window.setTimeout(() => {
+        completionTimers.delete(timer);
+        setCompletedIds((current) => current.filter((item) => item !== id));
+      }, 2500);
+      completionTimers.add(timer);
     }
     window.addEventListener(COMPLETE_EVENT, complete);
-    return () => window.removeEventListener(COMPLETE_EVENT, complete);
+    return () => {
+      window.removeEventListener(COMPLETE_EVENT, complete);
+      for (const timer of completionTimers) window.clearTimeout(timer);
+      completionTimers.clear();
+    };
   }, []);
 
   const visibleActions = actions.filter((action) => !completedIds.includes(action.id));
