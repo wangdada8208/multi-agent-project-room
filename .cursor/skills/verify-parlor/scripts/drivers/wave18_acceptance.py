@@ -74,18 +74,28 @@ tab = new_tab(web + "/home")
 try:
     activate_tab(tab)
     wait_for_load()
-    wait(lambda: js("Boolean(document.querySelector('.wb-home-status'))"), "cross-room home status strip", 30)
-    status_strip = js("""(()=>({
-labels:[...document.querySelectorAll('.wb-home-status__label')].map(el=>el.textContent.trim()),
-values:[...document.querySelectorAll('.wb-home-status__copy strong')].map(el=>el.textContent.trim()),
-details:[...document.querySelectorAll('.wb-home-status__copy small')].map(el=>el.textContent.trim()),
-links:[...document.querySelectorAll('.wb-home-status a')].map(el=>el.getAttribute('href')),
-metricCount:document.querySelectorAll('.wb-home-status__metric').length
-}))()""")
-    if status_strip["metricCount"] != 3 or status_strip["labels"] != ["等你处理", "活跃房间", "协作助手"] or len(status_strip["links"]) != 2 or any(not value.isdigit() for value in status_strip["values"]):
-        raise RuntimeError("home status strip failed: " + json.dumps(status_strip, ensure_ascii=False))
-    shot("08-home-status-strip.png")
-    emit("home-status-strip", "home with rooms showed exactly three cross-room status metrics: waiting, active rooms, and assistants", strip=status_strip)
+    wait(lambda: js("Boolean(document.querySelector('.wb-room-card'))"), "cross-room home room cards", 30)
+    home_overview = js(f"""(()=>({{
+headerCopy:document.querySelector('.wb-rooms-head__copy p')?.textContent.trim()||'',
+cards:[...document.querySelectorAll('.wb-room-card')].map(card=>({{
+text:card.innerText,
+href:card.querySelector('a.wb-room-card__row')?.getAttribute('href')||'',
+status:card.querySelector('.wb-room-card__status')?.textContent.trim()||'',
+avatars:card.querySelectorAll('.ui-avatar').length,
+encrypted:Boolean(card.querySelector('[aria-label="已端到端加密"]')),
+isTarget:Boolean(card.querySelector('a.wb-room-card__row')?.getAttribute('href')?.includes({json.dumps(room_id)}))
+}})),
+legacyStrip:Boolean(document.querySelector('.wb-home-status'))
+}}))()""")
+    target_card = next((card for card in home_overview["cards"] if card["isTarget"]), None)
+    valid_statuses = {"等你拍板", "等你验收", "干活中", "空闲", ""}
+    if (not home_overview["cards"] or not target_card or not target_card["href"].startswith("/rooms/")
+            or not target_card["encrypted"] or target_card["avatars"] < 2
+            or any(card["status"] not in valid_statuses for card in home_overview["cards"])
+            or (("等你处理" not in home_overview["headerCopy"]) and ("目前没有等你处理的事" not in home_overview["headerCopy"])) or home_overview["legacyStrip"]):
+        raise RuntimeError("Wave 74 home cross-room overview failed: " + json.dumps(home_overview, ensure_ascii=False)[:1400])
+    shot("08-home-cross-room-overview.png")
+    emit("home-cross-room-overview", "Wave 74 home showed the cross-room overview as room cards with plain status, encryption affordance, participant/assistant avatars, room links, and no legacy status strip", overview={"cardCount": len(home_overview["cards"]), "headerCopy": home_overview["headerCopy"], "targetStatus": target_card["status"], "targetAvatars": target_card["avatars"]})
 
     owner_token = js("localStorage.getItem('mapr-auth-token')") or ""
     if not owner_token:
