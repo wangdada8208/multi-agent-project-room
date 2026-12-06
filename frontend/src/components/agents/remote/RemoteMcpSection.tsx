@@ -58,7 +58,7 @@ export function RemoteMcpSection({ roomId, room, hubOrigin }: {
 
     <div className="remote-mcp-agent-grid">
       {REMOTE_MCP_TEMPLATE_CARDS.map((template) => <RemoteMcpAgentCard key={template.id}
-        template={template} mcpUrl={mcpUrl} secret={secret} disabled={remote.unavailable || !roomId} />)}
+        template={template} mcpUrl={mcpUrl} secret={secret} disabled={!roomId} />)}
     </div>
 
     <section className="remote-mcp-tokens" aria-labelledby="remote-mcp-token-list-title">
