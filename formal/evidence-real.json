@@ -2605,6 +2605,244 @@
       "path": "frontend/src/stores/chatStore.ts",
       "meaning": "message merging filters each room to the newest entries within the retention bound",
       "found": true
+    },
+    {
+      "id": "m29.a2a.byte-time-constants",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "the A2A outbound byte ceiling is 1 MiB and total budget is 65 seconds",
+      "found": true
+    },
+    {
+      "id": "m29.a2a.redirect-fail-closed",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "every 3xx agent response is rejected instead of trusted or followed",
+      "found": true
+    },
+    {
+      "id": "m29.a2a.size-fail-closed",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "response materialization raises once accumulated bytes cross the 1 MiB ceiling",
+      "found": true
+    },
+    {
+      "id": "m29.a2a.timeout-fail-closed",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "the overall timeout is converted into SSRFValidationError",
+      "found": true
+    },
+    {
+      "id": "m29.a2a.stream-context-close",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "the response is materialized inside the stream context rather than exposing the live stream",
+      "found": true
+    },
+    {
+      "id": "m29.a2a.total-timeout-cap",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "the composed connect/read budget cannot exceed the 65 second total cap",
+      "found": true
+    },
+    {
+      "id": "m29.dialogue.permission-before-capacity",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "dialogue room permission is validated before running-loop capacity is inspected",
+      "found": true
+    },
+    {
+      "id": "m29.dialogue.pre-reserve-before-create-task",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "the dialogue and running slot are pre-reserved before task creation",
+      "found": true
+    },
+    {
+      "id": "m29.dialogue.create-failure-cleanup",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "create_task failure discards both the running slot and dialogue entry before rethrowing",
+      "found": true
+    },
+    {
+      "id": "m29.dialogue.capacity-constants",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "the dialogue registry bounds are 128 retained dialogues and 5 running loops",
+      "found": true
+    },
+    {
+      "id": "m29.pool.lru-bound",
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "path": "backend/app/a2a/client.py",
+      "meaning": "A2AClientPool evicts oldest entries until it is within max_entries",
+      "found": true
+    },
+    {
+      "id": "m29.helper.integration-owner-write-class",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "agent integration install/remove/probe routes are classified as owner-write",
+      "found": true
+    },
+    {
+      "id": "m29.helper.owner-write-origin-owner-header",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "owner-write rejects non-loopback browser origins and requires X-MAPR-Owner: 1",
+      "found": true
+    },
+    {
+      "id": "m29.helper.local-session-before-integration-write",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the server requires a local session before dispatching install-mcp or remove-mcp",
+      "found": true
+    },
+    {
+      "id": "m29.integration.seat-id-shape",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/helper/agentIntegrations.ts",
+      "meaning": "seatId is required and constrained to the short alphanumeric seat shape",
+      "found": true
+    },
+    {
+      "id": "m29.integration.install-requires-confirm",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/helper/agentIntegrations.ts",
+      "meaning": "install-mcp requires confirm===true after seatId validation",
+      "found": true
+    },
+    {
+      "id": "m29.integration.remove-requires-confirm",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/helper/agentIntegrations.ts",
+      "meaning": "remove-mcp requires confirm===true after seatId validation",
+      "found": true
+    },
+    {
+      "id": "m29.atomic.target-validation",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "target validation rejects symlinks, non-regular files, hardlinks, and files over 1 MiB",
+      "found": true
+    },
+    {
+      "id": "m29.atomic.invalid-utf8-fails",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "invalid UTF-8 in an existing config file is a hard failure",
+      "found": true
+    },
+    {
+      "id": "m29.atomic.parent-escape-and-symlink",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "whitelisted-root escape and symlink ancestors are rejected before writing",
+      "found": true
+    },
+    {
+      "id": "m29.atomic.temp-fsync-rename",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "new content is written to an exclusive 0600 temporary file, fsynced, and atomically renamed",
+      "found": true
+    },
+    {
+      "id": "m29.atomic.backup-restore-on-failure",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "existing files are backed up and restoration is attempted when the atomic write fails",
+      "found": true
+    },
+    {
+      "id": "m29.atomic.same-path-serialized",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "same-path atomic edits are serialized through the write chain",
+      "found": true
+    },
+    {
+      "id": "m29.mcp.strict-perms-loopback",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "mcp.json must be a small regular file with no group/other permissions and a loopback /mcp URL",
+      "found": true
+    },
+    {
+      "id": "m29.integration.response-no-config-object",
+      "model": "personal-agent-config-atomic-safety",
+      "path": "workers/xmtp-member/src/helper/agentIntegrations.ts",
+      "meaning": "the install API response is a small metadata shape rather than the connection object containing token",
+      "found": true
+    },
+    {
+      "id": "m29.remote.cache-metadata-only",
+      "model": "frontend-remote-mcp-once-secret",
+      "path": "frontend/src/hooks/agents/useRemoteMcpTokens.ts",
+      "meaning": "issueToken writes only metadata returned by remoteMcpTokenMetadata into the room token-list cache",
+      "found": true
+    },
+    {
+      "id": "m29.remote.secret-component-local-room-bound",
+      "model": "frontend-remote-mcp-once-secret",
+      "path": "frontend/src/hooks/agents/useRemoteMcpTokens.ts",
+      "meaning": "the full created token is held only in component state tagged with its issuing roomId",
+      "found": true
+    },
+    {
+      "id": "m29.remote.room-change-clears-secret",
+      "model": "frontend-remote-mcp-once-secret",
+      "path": "frontend/src/hooks/agents/useRemoteMcpTokens.ts",
+      "meaning": "the roomId effect clears the issued secret when the room changes",
+      "found": true
+    },
+    {
+      "id": "m29.remote.room-gate-before-read",
+      "model": "frontend-remote-mcp-once-secret",
+      "path": "frontend/src/hooks/agents/useRemoteMcpTokens.ts",
+      "meaning": "the returned secret is gated by an exact roomId match before any component can read it",
+      "found": true
+    },
+    {
+      "id": "m29.remote.clear-hide",
+      "model": "frontend-remote-mcp-once-secret",
+      "path": "frontend/src/hooks/agents/useRemoteMcpTokens.ts",
+      "meaning": "the hide action clears the component-local issued secret",
+      "found": true
+    },
+    {
+      "id": "m29.remote.e2ee-warning",
+      "model": "frontend-remote-mcp-once-secret",
+      "path": "frontend/src/components/agents/remote/RemoteMcpSection.tsx",
+      "meaning": "transport=xmtp or xmtp_group_id makes the section render the encrypted-room warning",
+      "found": true
+    },
+    {
+      "id": "m29.remote.once-hide-copy",
+      "model": "frontend-remote-mcp-once-secret",
+      "path": "frontend/src/components/agents/remote/InstinctConnectCard.tsx",
+      "meaning": "the issued-secret card tells users it is shown once and wires hide to clearIssuedToken",
+      "found": true
+    },
+    {
+      "id": "m29.remote.encrypted-local-note",
+      "model": "frontend-remote-mcp-once-secret",
+      "path": "frontend/src/components/agents/remote/InstinctConnectCard.tsx",
+      "meaning": "the Instinct card also displays the encrypted-room local-agent note",
+      "found": true
+    },
+    {
+      "id": "m29.remote.metadata-strip-shape",
+      "model": "frontend-remote-mcp-once-secret",
+      "path": "frontend/src/lib/remoteMcp.ts",
+      "meaning": "remoteMcpTokenMetadata rebuilds only metadata fields and omits token/mcp_url",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -4092,6 +4330,168 @@
       "states_explored": 10385,
       "transitions_explored": 67423,
       "max_depth": 20,
+      "expected": "proved"
+    },
+    {
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "invariant": "3xx redirects, oversized bodies, and total timeouts fail closed with no stream escape",
+      "status": "proved",
+      "states_explored": 69,
+      "transitions_explored": 114,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "invariant": "callers never receive more than 1 MiB or a live outbound response stream",
+      "status": "proved",
+      "states_explored": 69,
+      "transitions_explored": 114,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "invariant": "successful outbound responses are complete, materialized, in-time, non-redirect, and closed",
+      "status": "proved",
+      "states_explored": 69,
+      "transitions_explored": 114,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "invariant": "dialogue registries stay bounded and failed task starts leak no pre-reserved slot",
+      "status": "proved",
+      "states_explored": 69,
+      "transitions_explored": 114,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "a2a-outbound-and-dialogue-bounds",
+      "invariant": "A2AClientPool never exceeds its configured maximum entries",
+      "status": "proved",
+      "states_explored": 69,
+      "transitions_explored": 114,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "personal-agent-config-atomic-safety",
+      "invariant": "cross-origin or missing-owner requests cannot trigger install/remove config writes",
+      "status": "proved",
+      "states_explored": 409,
+      "transitions_explored": 408,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "personal-agent-config-atomic-safety",
+      "invariant": "install/remove config writes always require a valid local session",
+      "status": "proved",
+      "states_explored": 409,
+      "transitions_explored": 408,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "personal-agent-config-atomic-safety",
+      "invariant": "seatId validation is mandatory and install/remove require confirm===true",
+      "status": "proved",
+      "states_explored": 409,
+      "transitions_explored": 408,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "personal-agent-config-atomic-safety",
+      "invariant": "rejected integration requests never reach atomic config writers",
+      "status": "proved",
+      "states_explored": 409,
+      "transitions_explored": 408,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "personal-agent-config-atomic-safety",
+      "invariant": "symlink, hardlink, non-regular, oversized, and invalid-UTF-8 targets fail closed byte-identically",
+      "status": "proved",
+      "states_explored": 409,
+      "transitions_explored": 408,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "personal-agent-config-atomic-safety",
+      "invariant": "atomic config writes never expose partial target bytes even when rename or fsync fails",
+      "status": "proved",
+      "states_explored": 409,
+      "transitions_explored": 408,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "personal-agent-config-atomic-safety",
+      "invariant": "loose-permission, malformed, oversized, or non-loopback mcp.json connections are rejected",
+      "status": "proved",
+      "states_explored": 409,
+      "transitions_explored": 408,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "personal-agent-config-atomic-safety",
+      "invariant": "MCP bearer tokens never appear in API response fields",
+      "status": "proved",
+      "states_explored": 409,
+      "transitions_explored": 408,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-remote-mcp-once-secret",
+      "invariant": "the token list cache stores metadata but never the full created secret",
+      "status": "proved",
+      "states_explored": 201,
+      "transitions_explored": 368,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-remote-mcp-once-secret",
+      "invariant": "a once-only secret is readable only in the room that issued it",
+      "status": "proved",
+      "states_explored": 201,
+      "transitions_explored": 368,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-remote-mcp-once-secret",
+      "invariant": "hide and unmount erase the once-only secret from component memory",
+      "status": "proved",
+      "states_explored": 201,
+      "transitions_explored": 368,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-remote-mcp-once-secret",
+      "invariant": "encrypted rooms render the fail-closed E2EE warning",
+      "status": "proved",
+      "states_explored": 201,
+      "transitions_explored": 368,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-remote-mcp-once-secret",
+      "invariant": "the full secret is never written to persistent storage",
+      "status": "proved",
+      "states_explored": 201,
+      "transitions_explored": 368,
+      "max_depth": 7,
       "expected": "proved"
     }
   ]
