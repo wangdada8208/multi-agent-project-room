@@ -19,6 +19,7 @@ and health checking:
 """
 
 from dataclasses import dataclass
+import asyncio
 import ipaddress
 import logging
 import os
@@ -38,6 +39,9 @@ CLOUD_METADATA_HOSTNAMES = {
     "100.100.100.200",
     "fd00:ec2::254",
 }
+
+MAX_AGENT_RESPONSE_BYTES = 1024 * 1024
+MAX_AGENT_REQUEST_TOTAL_SECONDS = 65.0
 
 FORBIDDEN_HOST_SUFFIXES = (
     ".local",
@@ -402,6 +406,61 @@ def build_pinned_request(
     return pinned_url, headers, extensions
 
 
+async def _read_bounded_response(response: httpx.Response) -> httpx.Response:
+    """Materialize a response only after enforcing its byte ceiling."""
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in response.aiter_bytes():
+        size += len(chunk)
+        if size > MAX_AGENT_RESPONSE_BYTES:
+            raise SSRFValidationError("Agent response body exceeded safety limit")
+        chunks.append(chunk)
+    body = b"".join(chunks)
+    headers = httpx.Headers(response.headers)
+    for name in ("content-length", "content-encoding", "transfer-encoding"):
+        headers.pop(name, None)
+    return httpx.Response(
+        response.status_code,
+        headers=headers,
+        content=body,
+        request=response.request,
+        extensions=response.extensions,
+        history=list(response.history),
+        default_encoding=response.default_encoding,
+    )
+
+
+async def _bounded_materialized_request(
+    client: httpx.AsyncClient,
+    method: str,
+    url: str,
+    *,
+    headers: dict[str, str],
+    json_body: dict | list | None,
+    extensions: dict[str, str],
+    total_timeout: float,
+) -> httpx.Response:
+    """Stream internally, but return a bounded already-materialized response.
+
+    The response context closes the socket on cancellation, errors, redirects,
+    and oversized bodies; callers receive no live stream they can hold open.
+    """
+    try:
+        async with asyncio.timeout(total_timeout):
+            async with client.stream(
+                method,
+                url,
+                headers=headers,
+                json=json_body,
+                extensions=extensions,
+            ) as response:
+                if 300 <= response.status_code < 400:
+                    raise SSRFValidationError("Agent redirect responses are not trusted")
+                return await _read_bounded_response(response)
+    except TimeoutError:
+        raise SSRFValidationError("Agent response exceeded total time budget") from None
+
+
 async def safe_probe_agent_url(
     target: ValidatedTarget,
     probe_path: str,
@@ -420,6 +479,7 @@ async def safe_probe_agent_url(
         target.pinned_ip, target.port, target.original_host, target.scheme
     )
     timeout_val = min(max(timeout, 0.1), 5.0)
+    total_timeout = min(MAX_AGENT_REQUEST_TOTAL_SECONDS, timeout_val * 2 + 1.0)
 
     async with httpx.AsyncClient(
         transport=transport,
@@ -427,7 +487,15 @@ async def safe_probe_agent_url(
         follow_redirects=False,
         timeout=timeout_val,
     ) as client:
-        return await client.get(pinned_url, headers=headers, extensions=extensions)
+        return await _bounded_materialized_request(
+            client,
+            "GET",
+            pinned_url,
+            headers=headers,
+            json_body=None,
+            extensions=extensions,
+            total_timeout=total_timeout,
+        )
 
 
 async def safe_agent_http_request(
@@ -507,18 +575,22 @@ async def safe_agent_http_request(
         target.pinned_ip, target.port, target.original_host, target.scheme
     )
 
+    total_timeout = min(MAX_AGENT_REQUEST_TOTAL_SECONDS, conn_to + rd_to + 1.0)
+
     async with httpx.AsyncClient(
         transport=transport,
         trust_env=False,
         follow_redirects=False,
         timeout=httpx_timeout,
     ) as client:
-        return await client.request(
-            method=method_upper,
-            url=pinned_url,
+        return await _bounded_materialized_request(
+            client,
+            method_upper,
+            pinned_url,
             headers=req_headers,
-            json=json_body,
+            json_body=json_body,
             extensions=extensions,
+            total_timeout=total_timeout,
         )
 
 
