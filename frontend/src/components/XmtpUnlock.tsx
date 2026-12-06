@@ -21,7 +21,6 @@ import {
   finishLegacyXmtpMigration,
   hasLegacyXmtpMigration,
   hasPendingLegacyXmtpKey,
-  isXmtpUnlockHandoff,
   legacyXmtpKeyForMigration,
   rememberFirstUnlockDraft,
   setUnlockedXmtpKey,
@@ -56,6 +55,22 @@ type UnlockWorkState =
 type UnlockHandoffWait =
   | { kind: "settled"; result: XmtpUnlockHandoffResult }
   | { kind: "timeout" };
+
+function isXmtpUnlockHandoff(value: unknown): value is XmtpUnlockHandoff {
+  if (!value || typeof value !== "object") return false;
+  if (!("done" in value) || !("cancel" in value) || !("subscribeStage" in value)) return false;
+  const done = value.done;
+  const cancel = value.cancel;
+  const subscribeStage = value.subscribeStage;
+  return Boolean(
+    done
+    && typeof done === "object"
+    && "then" in done
+    && typeof done.then === "function"
+    && typeof cancel === "function"
+    && typeof subscribeStage === "function",
+  );
+}
 
 const RESET_CONFIRMATION_WORD = "重设";
 
