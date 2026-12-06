@@ -13,6 +13,7 @@ import {
   createRoomInvite,
   denyRedemption,
   joinViaTicket,
+  listAgentIntegrations,
   listDetectedAssistants,
   listLocalAgents,
   listLocalSeats,
@@ -23,6 +24,7 @@ import {
   type HelperProbe,
 } from "../lib/localHelper";
 import { createRoom, fetchRooms, getHomeSummary, type HomeSummaryResponse } from "../lib/api";
+import { listRemoteMcpTokens } from "../lib/remoteMcp";
 import { useAuthStore } from "../stores/authStore";
 import type { Room } from "../types/chat";
 import indexHtml from "../../index.html?raw";
@@ -36,6 +38,7 @@ vi.mock("../lib/localHelper", async (importOriginal) => ({
   createRoomInvite: vi.fn(),
   denyRedemption: vi.fn(),
   joinViaTicket: vi.fn(),
+  listAgentIntegrations: vi.fn(),
   listDetectedAssistants: vi.fn(),
   listLocalAgents: vi.fn(),
   listLocalSeats: vi.fn(),
@@ -43,6 +46,12 @@ vi.mock("../lib/localHelper", async (importOriginal) => ({
   listRoomRedemptions: vi.fn(),
   listRoomSeats: vi.fn(),
   probeHelper: vi.fn(),
+}));
+vi.mock("../lib/remoteMcp", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../lib/remoteMcp")>(),
+  createRemoteMcpToken: vi.fn(),
+  listRemoteMcpTokens: vi.fn(),
+  revokeRemoteMcpToken: vi.fn(),
 }));
 vi.mock("../lib/api", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/api")>(),
@@ -150,6 +159,8 @@ beforeEach(() => {
   vi.mocked(fetchRooms).mockResolvedValue([]);
   vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload([]));
   vi.mocked(listDetectedAssistants).mockResolvedValue([]);
+  vi.mocked(listAgentIntegrations).mockResolvedValue({ state: "unsupported", reason: "helper-too-old" });
+  vi.mocked(listRemoteMcpTokens).mockResolvedValue([]);
   queryClient = new QueryClient();
   container = document.createElement("div");
   document.body.append(container);
@@ -351,11 +362,12 @@ it("treats a local process as joined only after Hub confirms its encrypted group
   expect(computerSteps()[3].textContent).toContain("等待这位助手在加密聊天中回复");
 });
 
-it("puts the one-time cloud flow first on mobile and does not probe its loopback", async () => {
+it("keeps the cloud bridge flow available on mobile and does not probe its loopback", async () => {
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue(mobileUA);
   await renderAgents();
   const paths = container.querySelector(".wb-setup-paths");
-  expect(paths?.firstElementChild?.classList.contains("wb-cloud")).toBe(true);
+  expect(paths?.firstElementChild?.classList.contains("remote-mcp")).toBe(true);
+  expect(paths?.lastElementChild?.classList.contains("wb-cloud")).toBe(true);
   await clickButton(container, "生成一次性接入指令");
   await advanceTime(10);
   expect(container.textContent).toContain("复制给 Grok Bot");

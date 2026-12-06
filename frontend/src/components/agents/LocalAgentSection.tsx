@@ -5,7 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { roomSeatsKey } from "../../hooks/room/useRoomData";
 import type { useLocalAgents } from "../../hooks/agents/useLocalAgents";
 import { AGENT_PRESETS } from "../../lib/agentPresets";
-import { helperPackageUrl, listRoomSeats } from "../../lib/localHelper";
+import { buildPersonalAgentCopyText, matchPersonalAgentIntegration, PERSONAL_AGENT_CATALOG, personalAgentSupport } from "../../lib/personalAgentCatalog";
+import { helperPackageUrl, listAgentIntegrations, listRoomSeats, type AgentIntegrationView } from "../../lib/localHelper";
 import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
 import { CopyButton } from "../CopyButton";
@@ -42,6 +43,71 @@ function ActiveSetupStep(props: {
   children?: ReactNode;
 }) {
   return <SetupStep {...props} current />;
+}
+
+function integrationNotice(state: string): string {
+  if (state === "mobile") return "当前是手机或平板浏览器。你仍可查看目录；自动配置请在电脑浏览器打开本页。";
+  if (state === "probing") return "正在检查本机助手…";
+  if (state === "not-running") return "没有检测到本机助手。你仍可查看目录；自动配置请在电脑的本机管理入口完成。";
+  if (state === "blocked") return "浏览器拦截了本机状态读取。你仍可查看目录；请打开本机管理入口继续。";
+  if (state === "unsupported") return "这台电脑的本机助手版本较旧，还不能回报接入状态。目录仍可查看，请在本机管理入口完成配置。";
+  return "";
+}
+
+export function PersonalAgentCatalogSection({ local }: {
+  local: ReturnType<typeof useLocalAgents>;
+}) {
+  const probeState = local.probe?.state ?? "probing";
+  const enabled = probeState === "running";
+  const helperVersion = local.probe?.state === "running" ? local.probe.hello.version : "off";
+  const query = useQuery({
+    queryKey: ["helper-agent-integrations", helperVersion],
+    queryFn: () => listAgentIntegrations(),
+    enabled,
+    retry: false,
+    staleTime: 10_000,
+    refetchInterval: (queryState) => queryState.state.data?.state === "unsupported" ? false : 15_000,
+  });
+  const result = enabled ? query.data : undefined;
+  const resultState = local.isMobile ? "mobile" : enabled ? result?.state ?? "probing" : probeState;
+  const integrations: AgentIntegrationView[] = result?.state === "ready" ? result.integrations : [];
+  const notice = integrationNotice(resultState);
+
+  return <section className="agent-catalog" aria-labelledby="agent-catalog-title">
+    <div className="agent-catalog__head">
+      <div>
+        <h2 id="agent-catalog-title">本机个人代理与开发者工具</h2>
+        <p>网页只读取状态；写入配置始终在本机管理入口完成。</p>
+      </div>
+      <HelperLink action="console" className="ui-button ui-button--secondary ui-button--sm">打开本机管理入口</HelperLink>
+    </div>
+    {notice ? <p className="agent-catalog__notice" role="status">{notice}</p> : null}
+    <ul className="agent-catalog__list">
+      {PERSONAL_AGENT_CATALOG.map((agent) => {
+        const integration = matchPersonalAgentIntegration(agent, integrations);
+        const support = personalAgentSupport(agent, integration);
+        const detected = integration ? integration.detected ? "已检测到" : "未检测到" : "等待本机状态";
+        return <li key={agent.key} className="agent-catalog-entry" data-support={support.kind}>
+          <div className="agent-catalog-entry__main">
+            <strong>{agent.displayName}</strong>
+            <span>{agent.family}</span>
+            <p>{agent.description}</p>
+            {agent.guiNote ? <p className="agent-catalog-entry__gui">{agent.guiNote}</p> : null}
+            {integration?.loginState === "needs-login" ? <p className="agent-catalog-entry__gui">需要先登录这个工具</p> : null}
+          </div>
+          <div className="agent-catalog-entry__status">
+            <span className="agent-catalog-entry__pill">{support.label}</span>
+            <span>{detected}</span>
+          </div>
+          <div className="agent-catalog-entry__actions">
+            {support.kind === "auto-configure" || support.kind === "configured" || support.kind === "needs-check"
+              ? <HelperLink action="console" className="ui-button ui-button--secondary ui-button--sm">在本机页面配置</HelperLink>
+              : support.kind === "copy-config" ? <CopyButton text={buildPersonalAgentCopyText(agent)} label="复制配置说明" /> : null}
+          </div>
+        </li>;
+      })}
+    </ul>
+  </section>;
 }
 
 export function LocalAgentSectionView({ room, hubOrigin, local }: {
