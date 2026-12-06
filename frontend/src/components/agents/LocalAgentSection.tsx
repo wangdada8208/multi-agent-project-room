@@ -101,7 +101,7 @@ export function LocalAgentSectionView({ room, hubOrigin, local }: {
         {!hello && <div className="wb-actions">
           {local.isMobile ? <CopyButton text={window.location.href} label="复制页面链接到电脑" /> : <>
             <a className="ui-button ui-button--secondary" href={helperPackageUrl(window.location.origin)} download>下载电脑助手</a>
-            <Button variant="secondary" loading={local.rescanning} onClick={() => void local.handleManualRescan()}>重新检查</Button>
+            <Button variant="secondary" loading={local.rescanning} data-command-rescan-assistants="" onClick={() => void local.handleManualRescan()}>重新检查</Button>
           </>}
         </div>}
       </SetupStep>
@@ -146,7 +146,7 @@ export function LocalAgentSectionView({ room, hubOrigin, local }: {
             disabled={selectedAgent.loginState === "needs-login" || Boolean(local.pendingJoin)}
             onClick={() => local.startJoin(selectedAgent.key)}>加入房间</Button>}
           {stopped && !paused && <HelperLink className="ui-button ui-button--secondary" action="console">打开电脑助手重启</HelperLink>}
-          {!joined && <Button variant="secondary" loading={local.rescanning} onClick={() => {
+          {!joined && <Button variant="secondary" loading={local.rescanning} data-command-rescan-assistants="" onClick={() => {
             void local.handleManualRescan();
             if (room) void seats.refetch();
           }}>重新扫描助手</Button>}
