@@ -243,7 +243,7 @@ export async function appendLedger(file: string, entry: LedgerEntry, options: Ap
   const maxEntries = options.maxEntries ?? DEFAULT_LEDGER_MAX_CHAINED_ENTRIES;
   const keepEntries = options.keepEntries ?? DEFAULT_LEDGER_COMPACTION_KEEP;
   if (!Number.isInteger(maxEntries) || maxEntries <= 0) throw new Error("invalid_ledger_max_entries");
-  if (!Number.isInteger(keepEntries) || keepEntries <= 0 || keepEntries > maxEntries) throw new Error("invalid_ledger_keep_entries");
+  if (!Number.isInteger(keepEntries) || keepEntries <= 0 || keepEntries >= maxEntries) throw new Error("invalid_ledger_keep_entries");
   const key = path.resolve(file);
   const previous = appendChains.get(key) ?? Promise.resolve();
   const run = previous.then(() => appendChained(file, entry, { maxEntries, keepEntries, baseSignerKey: options.baseSignerKey }));

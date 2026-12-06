@@ -12,6 +12,11 @@ interface RollingJsonlState {
   bytes: number;
 }
 
+interface ScannedJsonlState extends RollingJsonlState {
+  text: string;
+  dirty: boolean;
+}
+
 const DEFAULT_MAX_LINES = 1_000;
 const DEFAULT_MAX_BYTES = 1024 * 1024;
 const fileStates = new Map<string, RollingJsonlState>();
@@ -21,13 +26,36 @@ function positiveInt(value: number, name: string): void {
   if (!Number.isInteger(value) || value <= 0) throw new Error(`invalid_bounded_jsonl_${name}`);
 }
 
-async function scanFile(file: string): Promise<RollingJsonlState> {
+function isValidJsonLine(line: string): boolean {
   try {
-    const text = await readFile(file, "utf8");
-    const lines = text.split("\n").filter((line) => line.trim().length > 0).length;
-    return { lines, bytes: (await stat(file)).size };
+    JSON.parse(line);
+    return true;
   } catch {
-    return { lines: 0, bytes: 0 };
+    return false;
+  }
+}
+
+function validJsonLines(text: string): string[] {
+  return text.split("\n").filter((line) => line.trim().length > 0 && isValidJsonLine(line));
+}
+
+function serializeJsonLines(lines: string[]): string {
+  return lines.length > 0 ? `${lines.join("\n")}\n` : "";
+}
+
+async function scanFile(file: string): Promise<ScannedJsonlState> {
+  try {
+    const raw = await readFile(file, "utf8");
+    const lines = validJsonLines(raw);
+    const text = serializeJsonLines(lines);
+    return {
+      lines: lines.length,
+      bytes: Buffer.byteLength(text, "utf8"),
+      text,
+      dirty: text !== raw,
+    };
+  } catch {
+    return { lines: 0, bytes: 0, text: "", dirty: false };
   }
 }
 
@@ -59,7 +87,19 @@ export async function appendJsonLineBounded(
   const key = path.resolve(filePath);
   const previous = writeChains.get(key) ?? Promise.resolve();
   const current = previous.then(async () => {
-    if (!fileStates.has(key)) fileStates.set(key, await scanFile(key));
+    let state = fileStates.get(key);
+    let diskBytes = 0;
+    try {
+      diskBytes = (await stat(key)).size;
+    } catch {
+      diskBytes = 0;
+    }
+    if (!state || diskBytes !== state.bytes) {
+      const scanned = await scanFile(key);
+      if (scanned.dirty) await writeTextSecure(key, scanned.text);
+      state = { lines: scanned.lines, bytes: scanned.bytes };
+      fileStates.set(key, state);
+    }
     await mkdir(path.dirname(key), { recursive: true, mode: 0o700 });
     await chmod(path.dirname(key), 0o700).catch(() => {});
     const handle = await open(key, "a", 0o600);
@@ -70,13 +110,12 @@ export async function appendJsonLineBounded(
     } finally {
       await handle.close();
     }
-    const state = fileStates.get(key)!;
     state.lines += 1;
     state.bytes += recordBytes;
 
     if (state.lines <= maxLines && state.bytes <= maxBytes) return;
     const text = await readFile(key, "utf8");
-    const lines = text.split("\n").filter((line) => line.trim().length > 0);
+    const lines = validJsonLines(text);
     const targetLines = Math.max(1, Math.floor(maxLines / 2));
     const targetBytes = Math.max(1, Math.floor(maxBytes / 2));
     const kept = fitTail(lines, targetLines, targetBytes);

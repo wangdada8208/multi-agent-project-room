@@ -33,7 +33,7 @@ import {
   type RevocationGateSnapshot,
 } from "../../lib/xmtpSend";
 import { listRoomRevocations, unclosedRevocations, type RoomRevocationView } from "../../lib/seatGroupSync";
-import { parseEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
+import { clearEncryptedAttachmentMessages, parseEncryptedAttachmentMessage } from "../../lib/xmtp/attachmentMessages";
 import {
   clearChunkedAttachmentTransferState,
   hasOutboundChunkedAttachment,
@@ -251,7 +251,11 @@ export function useRoomWorkspace(roomId: string) {
   const tasks = useChatStore((state) => state.tasks);
   const setTasks = useChatStore((state) => state.setTasks);
 
-  const [replyTarget, setReplyTarget] = useState<ReplyTargetInfo | null>(null);
+  const [scopedReplyTarget, setScopedReplyTarget] = useState<{ roomId: string; target: ReplyTargetInfo } | null>(null);
+  const replyTarget = scopedReplyTarget?.roomId === roomId ? scopedReplyTarget.target : null;
+  const setReplyTarget = useCallback((target: ReplyTargetInfo | null) => {
+    setScopedReplyTarget(target ? { roomId, target } : null);
+  }, [roomId]);
   const [dismissedCrashKey, setDismissedCrashKey] = useState("");
 
   useEffect(() => {
@@ -383,6 +387,7 @@ export function useRoomWorkspace(roomId: string) {
 
   const clearRoomPlaintext = useCallback(() => {
     clearChunkedAttachmentTransferState();
+    clearEncryptedAttachmentMessages();
     clearXmtpMessages();
     setReplyTarget(null);
     search.closeSearch();
@@ -508,7 +513,7 @@ export function useRoomWorkspace(roomId: string) {
   };
 
 
-  const requests = useRoomRequestDecisions(pendingRequests.decide, inboxAddresses, isEncrypted);
+  const requests = useRoomRequestDecisions(pendingRequests.decide, inboxAddresses, isEncrypted, roomId);
   const seatActions = useSeatActions(xmtpClient, room?.xmtp_group_id, () => {
     void refetchSeats();
     void localSeatsQuery.refetch();
