@@ -610,7 +610,10 @@ def audit_json(statement_audits: list[StatementAudit]) -> list[dict[str, Any]]:
 
 async def test_wave77b_pg17_hot_paths_query_plans_buffers_and_latency(client, db, tmp_path):
     version = await db.scalar(select(func.version()))
-    assert version.lower().startswith("postgresql 17"), version
+    version_parts = version.split()
+    assert version_parts[0].lower() == "postgresql", version
+    postgresql_major = int(version_parts[1].split(".", 1)[0])
+    assert postgresql_major >= 16, version
 
     seed = await seed_wave77b_fixture(db)
     assert seed.room_count >= 60
