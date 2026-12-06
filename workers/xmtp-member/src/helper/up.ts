@@ -24,6 +24,7 @@ import { createAgentScanCache } from "./agentScanCache.ts";
 import { normalizeDisplayName } from "./displayName.ts";
 import { defaultDetectDeps, detectLocalAgents, type DetectDeps } from "./knownAgents.ts";
 import { createAgentIntegrationService } from "./agentIntegrations.ts";
+import { serializedSeatLifecycle } from "./seatLifecycleLock.ts";
 import {
   createSeatStore,
   createSeatSupervisor,
@@ -702,7 +703,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     console.warn("[helper] device pairing revoked; pair this device again");
     deviceLease.suspend("revoked");
     await supervisor.stopAll();
-    for (const seat of await store.list()) await removeSeatFully(seat.seatId);
+    for (const seat of await store.list()) await serializedSeatLifecycle(() => removeSeatFully(seat.seatId));
     if (hub !== client || !config) return;
     await writeConfig({ ...config, helperId: "", helperToken: "" });
     hub = null;
@@ -762,27 +763,31 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       for (const seatId of removed) pauseSet.delete(seatId);
       const paused = new Map([...pauseSet].map((seatId) => [seatId, supervisor.stop(seatId)]));
       const removing = [...removed].map(async (seatId) => {
-        await removeSeatFully(seatId);
+        await serializedSeatLifecycle(() => removeSeatFully(seatId));
         console.warn("[helper] seat revoked; pair this seat again");
       });
       await Promise.all([...removing, ...paused.values()]);
       // WP5：seats_to_pause 只停进程不删数据——绝不复用 seats_to_stop（后者物理删除）。
       // Hub 端恢复 = 席位不再出现在列表里，此时清标记并重启；本机手动暂停（"local"）不受对账影响。
-      for (const rec of await store.list()) {
-        if (pauseSet.has(rec.seatId)) {
-          if (!rec.pausedAt) rec.pausedAt = new Date().toISOString();
-          if (rec.pausedSource !== "local") rec.pausedSource = "hub";
-          await store.save(rec);
-        } else if (rec.pausedAt && rec.pausedSource !== "local") {
-          rec.pausedAt = null;
-          rec.pausedSource = null;
-          await store.save(rec);
-          try {
-            await supervisor.start(rec.seatId);
-          } catch (err) {
-            console.error(`[helper] seat ${rec.seatId} failed to resume: ${messageOf(err)}`);
+      for (const snapshot of await store.list()) {
+        await serializedSeatLifecycle(async () => {
+          const rec = await store.get(snapshot.seatId);
+          if (!rec) return;
+          if (pauseSet.has(rec.seatId)) {
+            if (!rec.pausedAt) rec.pausedAt = new Date().toISOString();
+            if (rec.pausedSource !== "local") rec.pausedSource = "hub";
+            await store.save(rec);
+          } else if (rec.pausedAt && rec.pausedSource !== "local") {
+            rec.pausedAt = null;
+            rec.pausedSource = null;
+            await store.save(rec);
+            try {
+              await supervisor.start(rec.seatId);
+            } catch (err) {
+              console.error(`[helper] seat ${rec.seatId} failed to resume: ${messageOf(err)}`);
+            }
           }
-        }
+        });
       }
       if (hub !== client || lifetime.signal.aborted || unpairing) return;
       deviceLease.verify(verifiedAt);
@@ -809,7 +814,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
           if (!groupId) {
             const st = await client.getSeat(rec.seatId);
             if (st.group_status === "removed") {
-              await removeSeatFully(rec.seatId);
+              await serializedSeatLifecycle(() => removeSeatFully(rec.seatId));
               continue;
             }
             groupId = st.xmtp_group_id;
@@ -817,12 +822,19 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
           const nextToken = renew ? (await client.refreshAgentToken(rec.seatId)).agent_token : rec.agentToken;
           if (hub !== client || lifetime.signal.aborted || typeof nextToken !== "string" || !nextToken) continue;
           if (groupId === rec.xmtpGroupId && nextToken === rec.agentToken) continue;
-          await store.save({ ...rec, xmtpGroupId: groupId, agentToken: nextToken });
-          const view = (await supervisor.views()).find((v) => v.seatId === rec.seatId);
-          if (!rec.pausedAt && view && view.status !== "stopped") {
-            await supervisor.stop(rec.seatId);
-            if (hub === client && !lifetime.signal.aborted) await supervisor.start(rec.seatId);
-          }
+          await serializedSeatLifecycle(async () => {
+            const current = await store.get(rec.seatId);
+            if (!current || current.xmtpAddress !== rec.xmtpAddress) return;
+            const mergedGroupId = current.xmtpGroupId ?? groupId;
+            const mergedToken = current.agentToken === rec.agentToken ? nextToken : current.agentToken;
+            if (mergedGroupId === current.xmtpGroupId && mergedToken === current.agentToken) return;
+            await store.save({ ...current, xmtpGroupId: mergedGroupId, agentToken: mergedToken });
+            const view = (await supervisor.views()).find((v) => v.seatId === rec.seatId);
+            if (!current.pausedAt && view && view.status !== "stopped") {
+              await supervisor.stop(rec.seatId);
+              if (hub === client && !lifetime.signal.aborted) await supervisor.start(rec.seatId);
+            }
+          });
         } catch {
           // 单个席位刷新失败，下一次心跳再来。
         }

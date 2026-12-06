@@ -69,6 +69,17 @@ function isLoopbackOrigin(origin: string): boolean {
   return isLoopbackHostname(url.hostname.replace(/^\[|\]$/g, ""));
 }
 
+function isSameLoopbackOrigin(origin: string, host: string | undefined): boolean {
+  if (!host) return false;
+  const url = parseHttpOrigin(origin);
+  if (!url || !isLoopbackHostname(url.hostname.replace(/^\[|\]$/g, ""))) return false;
+  try {
+    return url.origin === new URL(`http://${host}`).origin;
+  } catch {
+    return false;
+  }
+}
+
 function isHubOrigin(origin: string, hubOrigin: string | null): boolean {
   if (!hubOrigin) return false;
   const url = parseHttpOrigin(origin);
@@ -129,6 +140,7 @@ export function guardHelperRequest(input: GuardInput): GuardResult {
       // 网站来源（hubOrigin）在这里永远拿不到放行——它能做的写操作只有 ticket-write。
       if (origin !== null && !loopbackOrigin) return { ok: false, status: 403 };
       if (input.ownerHeader !== "1") return { ok: false, status: 403 };
+      if (origin !== null && !isSameLoopbackOrigin(origin, input.host)) return { ok: false, status: 403 };
       return { ok: true, corsOrigin: origin };
   }
 }

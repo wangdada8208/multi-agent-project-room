@@ -856,7 +856,7 @@ test("helper server：DELETE /api/agents/manual/:key 与 POST /api/agents/:key/t
       const delOk = await rawRequest(port, {
         method: "DELETE",
         path: "/api/agents/manual/manual%3Aabc-1",
-        headers: { Origin: "http://127.0.0.1:8790", "X-MAPR-Owner": "1" },
+        headers: { Origin: `http://127.0.0.1:${port}`, "X-MAPR-Owner": "1" },
       });
       assert.equal(delOk.status, 200);
       assert.deepEqual(delOk.body, { ok: true });
@@ -873,7 +873,7 @@ test("helper server：DELETE /api/agents/manual/:key 与 POST /api/agents/:key/t
       const probeOk = await rawRequest(port, {
         method: "POST",
         path: "/api/agents/manual%3Aabc-1/test",
-        headers: { Origin: "http://127.0.0.1:8790", "X-MAPR-Owner": "1" },
+        headers: { Origin: `http://127.0.0.1:${port}`, "X-MAPR-Owner": "1" },
         body: {},
       });
       assert.equal(probeOk.status, 200);

@@ -53,15 +53,15 @@ for (const requestClass of READ_LIKE) {
   });
 }
 
-test("guard owner-write: requires X-MAPR-Owner 1 + loopback-or-absent origin", () => {
-  // 回环页面（同源或别的回环端口）+ owner 头 → 放行
+test("guard owner-write: requires X-MAPR-Owner 1 + exact-loopback-or-absent origin", () => {
+  // 同源回环页面 + owner 头 → 放行；别的回环端口不能借页面写本机。
   assert.deepEqual(
     guard({ requestClass: "owner-write", origin: LOOP, ownerHeader: "1" }),
     { ok: true, corsOrigin: LOOP }
   );
   assert.deepEqual(
     guard({ requestClass: "owner-write", origin: LOOP2, ownerHeader: "1" }),
-    { ok: true, corsOrigin: LOOP2 }
+    { ok: false, status: 403 }
   );
   // 回环页面但缺 owner 头 → 403
   assert.deepEqual(guard({ requestClass: "owner-write", origin: LOOP }), { ok: false, status: 403 });
