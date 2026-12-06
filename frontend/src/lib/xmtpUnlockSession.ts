@@ -29,7 +29,7 @@ let pendingLegacyByStorage = new WeakMap<object, string>();
 
 function withBrowserStorage<T>(kind: "localStorage" | "sessionStorage", action: (storage: Storage) => T): T | undefined {
   try {
-    if (typeof window !== "undefined") return action(window[kind]);
+    return action(window[kind]);
   } catch {
     // A browser can revoke storage access while a tab is open.
   }

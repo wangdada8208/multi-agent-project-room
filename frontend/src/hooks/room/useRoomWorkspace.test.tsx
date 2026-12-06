@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   track: vi.fn(),
   lockXmtpSession: vi.fn(),
   clearXmtpMessages: vi.fn(),
+  clearEncryptedAttachmentMessages: vi.fn(),
   fetchTasks: vi.fn(),
   fetchAgents: vi.fn(),
   fetchTemplates: vi.fn(),
@@ -108,6 +109,10 @@ vi.mock("../../lib/seatGroupSync", () => ({
   unclosedRevocations: (revocations: { status?: string }[] | undefined | null) =>
     (revocations ?? []).filter((item) => item.status === "revoking"),
 }));
+vi.mock("../../lib/xmtp/attachmentMessages", async () => {
+  const actual = await vi.importActual<typeof import("../../lib/xmtp/attachmentMessages")>("../../lib/xmtp/attachmentMessages");
+  return { ...actual, clearEncryptedAttachmentMessages: mocks.clearEncryptedAttachmentMessages };
+});
 vi.mock("../../lib/api", () => ({
   fetchMessages: mocks.fetchMessages,
   fetchAgents: mocks.fetchAgents,
@@ -117,6 +122,12 @@ vi.mock("../../lib/api", () => ({
 
 type Workspace = ReturnType<typeof useRoomWorkspace>;
 let latest: Workspace;
+
+function DynamicProbe({ roomId }: { roomId: string }) {
+  latest = useRoomWorkspace(roomId);
+  return null;
+}
+
 let locationSearch = "";
 function Probe() {
   latest = useRoomWorkspace("room-1");
@@ -201,7 +212,7 @@ describe("useRoomWorkspace room commands", () => {
       isAuthenticated: true,
     });
     useChatStore.setState({ messages: [], participants: [], tasks: [], connectionStatus: "open" });
-    for (const fn of [mocks.sendMessage, mocks.track, mocks.lockXmtpSession, mocks.clearXmtpMessages]) fn.mockReset();
+    for (const fn of [mocks.sendMessage, mocks.track, mocks.lockXmtpSession, mocks.clearXmtpMessages, mocks.clearEncryptedAttachmentMessages]) fn.mockReset();
     for (const fn of [mocks.search.setSearchQuery, mocks.search.setShowSearch, mocks.search.closeSearch]) fn.mockReset();
     mocks.roomTransport = "hub";
     mocks.xmtpSession = null;
@@ -236,6 +247,19 @@ describe("useRoomWorkspace room commands", () => {
     useChatStore.setState(undoChat);
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("does not carry a reply target across a room switch", async () => {
+    const view = (roomId: string) => <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[`/rooms/${roomId}`]}><DynamicProbe roomId={roomId} /></MemoryRouter>
+    </QueryClientProvider>;
+    act(() => root.render(view("room-1")));
+    await flush();
+    act(() => latest.setReplyTarget({ id: "message-a", senderName: "甲房间助手", excerpt: "甲房间内容" }));
+    expect(latest.replyTarget?.id).toBe("message-a");
+
+    act(() => root.render(view("room-2")));
+    expect(latest.replyTarget).toBeNull();
   });
 
 
@@ -321,6 +345,7 @@ describe("useRoomWorkspace room commands", () => {
     expect(mocks.search.setShowSearch).toHaveBeenCalledWith(true);
     expect(locationSearch).toContain("panel=invite");
     expect(mocks.clearXmtpMessages).toHaveBeenCalled();
+    expect(mocks.clearEncryptedAttachmentMessages).toHaveBeenCalled();
     expect(mocks.search.closeSearch).toHaveBeenCalled();
     expect(mocks.lockXmtpSession).toHaveBeenCalled();
   });
