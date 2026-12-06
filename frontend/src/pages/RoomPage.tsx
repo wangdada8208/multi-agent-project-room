@@ -31,8 +31,8 @@ import { redemptionsKey } from "../hooks/room/usePendingRequests";
 import { useSeatWorkStates } from "../hooks/room/useSeatWorkStates";
 import { apiJson } from "../lib/apiError";
 import type { RedemptionView } from "../lib/localHelper";
-import { checklistDraftFromMessage } from "../lib/domain/roomChecklist";
 import type { PendingRequest } from "../lib/domain/pendingRequests";
+import { checklistDraftFromMessage } from "../lib/domain/roomChecklist";
 import {
   activeAssistantStatusRows,
   assistantRowsWithActivity,
@@ -316,11 +316,6 @@ export function RoomPage() {
     openRoomChecklist(roomId);
   }
 
-  const knownPendingRequests = useRef(new Map<string, PendingRequest>());
-  useEffect(() => {
-    for (const request of pending) knownPendingRequests.current.set(request.displayName, request);
-  }, [pending]);
-
   const deleteRoom = useMutation({
     mutationFn: () => apiJson(`/api/v1/rooms/${encodeURIComponent(roomId)}`, { method: "DELETE" }),
     onSuccess: () => {
@@ -414,7 +409,7 @@ export function RoomPage() {
     actor: "human" as const, sourceSubtitle: "", created_at: request.decided_at || new Date().toISOString(),
   }));
   const renderedMessages = mergeMessagesByCreatedAt(workspace.displayMessages, approvedMessages);
-  const syncingRequest = requests.syncing ? knownPendingRequests.current.get(requests.syncing) : undefined;
+  const syncingRequest = requests.syncingRequest;
   const streamItems = streamItemsWithDecisions({
     messages: renderedMessages,
     requests: pending,

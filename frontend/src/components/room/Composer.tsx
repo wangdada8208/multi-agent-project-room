@@ -156,11 +156,20 @@ export function Composer({
   const [attachmentPreviewOpen, setAttachmentPreviewOpen] = useState(false);
   const [attachmentSendError, setAttachmentSendError] = useState<string | null>(null);
   const roomKey = roomId ?? "";
+  const activeRoomKey = useRef(roomKey);
+  const finishSend = (key: string) => {
+    if (activeRoomKey.current !== key) return;
+    sendInFlight.current = false;
+    setSending(false);
+  };
   const [previousRoomKey, setPreviousRoomKey] = useState(roomKey);
   const checklist = useRoomChecklist({ roomId: roomKey, identityAddress, keyMaterial: draftKeyMaterial });
   const checklistReady = checklist.state === "ready";
 
   if (previousRoomKey !== roomKey) {
+    activeRoomKey.current = roomKey;
+    sendInFlight.current = false;
+    setSending(false);
     setPreviousRoomKey(roomKey);
     setInputState(EMPTY_INPUT);
     setRecipients([]);
@@ -441,8 +450,10 @@ export function Composer({
     sendInFlight.current = true;
     setSending(true);
     setRecovery({ kind: "none" });
+    const commandRoomKey = roomKey;
     void attemptSend({ text: input.commandText, onSend: (content) => onSend(content, "human") })
       .then((result) => {
+        if (activeRoomKey.current !== commandRoomKey) return;
         if (result === "sent") {
           input.cleanup();
           if (input.clearDraft) saveDraft("");
@@ -450,7 +461,7 @@ export function Composer({
           setRecovery({ kind: "send-failed" });
         }
       })
-      .finally(() => { sendInFlight.current = false; setSending(false); });
+      .finally(() => finishSend(commandRoomKey));
   };
 
   const chooseCommand = (action: ComposerMenuAction) => {
@@ -534,11 +545,13 @@ export function Composer({
       }
     }
     const sendingDraft = draftRef.current;
+    const sendRoomKey = roomKey;
     sendInFlight.current = true;
     setSending(true);
     setRecovery({ kind: "none" });
     void attemptSend({ text: outbound, onSend: (content) => onSend(content, "human") })
       .then((result) => {
+        if (activeRoomKey.current !== sendRoomKey) return;
         if (result === "sent" && sendingDraft === draftRef.current) {
           if (draftTextRef.current === visibleText) {
             saveDraft("");
@@ -552,7 +565,7 @@ export function Composer({
           setRecovery({ kind: "send-failed" });
         }
       })
-      .finally(() => { sendInFlight.current = false; setSending(false); });
+      .finally(() => finishSend(sendRoomKey));
   };
 
   const closeRecovery = () => {
