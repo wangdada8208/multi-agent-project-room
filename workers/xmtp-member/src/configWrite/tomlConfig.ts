@@ -62,8 +62,8 @@ function validate(text: string): Line[] {
   const tables = new Set<string>();
   let keys = new Set<string>();
   for (const line of lines) {
-    if (!structural(line)) continue;
     if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text)) throw new ConfigWriteError("invalid_toml_control");
+    if (!structural(line)) continue;
     const header = headerOf(line);
     if (header) {
       if (!header.array) {

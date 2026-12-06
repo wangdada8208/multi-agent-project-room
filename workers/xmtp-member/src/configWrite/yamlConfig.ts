@@ -64,8 +64,8 @@ function validate(text: string): Line[] {
   validateMarkers(lines);
   const frames = [{ indent: 0, keys: new Set<string>() }];
   for (const line of lines) {
-    if (!structural(line)) continue;
     if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text)) throw new ConfigWriteError("invalid_yaml_control");
+    if (!structural(line)) continue;
     if (line.text.startsWith("\t")) throw new ConfigWriteError("invalid_yaml");
     const key = keyOf(line);
     if (!key && !line.text.trimStart().startsWith("-")) throw new ConfigWriteError("invalid_yaml");
