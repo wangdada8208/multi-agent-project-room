@@ -403,6 +403,20 @@ test("SeatStore concurrent same-seat saves are serialized and seat.json remains 
   assert.deepEqual(leftovers.filter((name) => name.includes(".tmp")), []);
 });
 
+test("SeatStore save and remove operations are linearizable for one seat", async (t) => {
+  const root = await tmpdir(t, "wave86c-seat-remove-race-");
+  const store = createSeatStore(root);
+  const record = seatRecord("seat-remove-race");
+  const firstWrite = store.save(record);
+  const removal = store.remove("seat-remove-race");
+  const secondWrite = store.save({ ...record, responseMode: "watch" });
+  await Promise.all([firstWrite, removal, secondWrite]);
+  const file = path.join(root, "seats", "seat-remove-race", "seat.json");
+  assert.equal(JSON.parse(await readFile(file, "utf8")).responseMode, "watch");
+  const leftovers = await readdir(path.join(root, "seats", "seat-remove-race"));
+  assert.deepEqual(leftovers.filter((name) => name.includes(".tmp")), []);
+});
+
 test("concurrent local creates for one agent and room collapse to one Hub seat", async (t) => {
   const root = await tmpdir(t, "wave86c-create-race-");
   const store = createSeatStore(root);

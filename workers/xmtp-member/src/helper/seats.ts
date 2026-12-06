@@ -88,14 +88,25 @@ export function createSeatStore(rootDir: string): SeatStore {
     return out;
   };
 
+  const enqueueMutation = async <T>(file: string, operation: () => Promise<T>): Promise<T> => {
+    const previous = writeChains.get(file) ?? Promise.resolve();
+    const run = previous.then(operation);
+    const tail = run.then(() => undefined, () => undefined);
+    writeChains.set(file, tail);
+    try {
+      return await run;
+    } finally {
+      if (writeChains.get(file) === tail) writeChains.delete(file);
+    }
+  };
+
   return {
     list: listRecords,
     get: readRecord,
     async save(seat) {
       if (!SEAT_ID_RE.test(seat.seatId)) throw new Error(`invalid seat id ${seat.seatId}`);
       const file = fileOf(seat.seatId);
-      const previous = writeChains.get(file) ?? Promise.resolve();
-      const run = previous.then(async () => {
+      await enqueueMutation(file, async () => {
         await ensureDir(seatsDir);
         await ensureDir(dirOf(seat.seatId));
         // 先写临时文件再 rename：进程中途被杀不会留下半份 seat.json。
@@ -104,17 +115,10 @@ export function createSeatStore(rootDir: string): SeatStore {
         await chmod(tmp, 0o600);
         await rename(tmp, file);
       });
-      const tail = run.catch(() => {});
-      writeChains.set(file, tail);
-      try {
-        await run;
-      } finally {
-        if (writeChains.get(file) === tail) writeChains.delete(file);
-      }
     },
     async remove(seatId) {
       if (!SEAT_ID_RE.test(seatId)) return;
-      await rm(dirOf(seatId), { recursive: true, force: true });
+      await enqueueMutation(fileOf(seatId), () => rm(dirOf(seatId), { recursive: true, force: true }));
     },
     async nextFreePort() {
       const used = new Set((await listRecords()).map((s) => s.consolePort));
