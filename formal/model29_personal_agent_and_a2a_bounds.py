@@ -68,7 +68,8 @@ PersonalMutation = Literal[
     "rejected-write-reaches-editor",
     "unsafe-target-accepted",
     "atomic-write-exposes-partial",
-    "unsafe-mcp-connection-exposed",
+    "unsafe-mcp-connection-accepted",
+    "mcp-token-returned",
 ]
 SecretMutation = Literal[
     "none",
@@ -686,17 +687,24 @@ def connection_steps(state: PersonalState, mutation: PersonalMutation) -> Iterab
         return
     safe = connection_is_safe(state)
     if safe:
-        yield "strict mode, size, schema, and loopback URL checks admit the MCP connection internally", replace(
+        if mutation == "mcp-token-returned":
+            yield "mutation: the API response returns the connection object instead of metadata and exposes its token", replace(
+                state,
+                conn_phase="done",
+                conn_read=True,
+                conn_response_has_token=True,
+            )
+        else:
+            yield "strict mode, size, schema, and loopback URL checks admit the MCP connection internally", replace(
+                state,
+                conn_phase="done",
+                conn_read=True,
+            )
+    elif mutation == "unsafe-mcp-connection-accepted":
+        yield "mutation: an unsafe or non-loopback MCP connection is accepted for config writing", replace(
             state,
             conn_phase="done",
             conn_read=True,
-        )
-    elif mutation == "unsafe-mcp-connection-exposed":
-        yield "mutation: an unsafe or non-loopback MCP connection is accepted and its token reaches the API response", replace(
-            state,
-            conn_phase="done",
-            conn_read=True,
-            conn_response_has_token=True,
         )
     else:
         yield "readMcpConnection rejects the unsafe file or non-loopback URL without exposing a token", replace(
@@ -1142,9 +1150,14 @@ def run_checks(*, mutate: bool = False):
             atomic_config_write_never_exposes_partial_target_bytes,
         ),
         (
-            "unsafe-mcp-connection-exposed",
-            "mutation accepting an unsafe or non-loopback mcp.json connection also leaks its token into the response",
+            "unsafe-mcp-connection-accepted",
+            "mutation accepting an unsafe or non-loopback mcp.json connection weakens the local config-write input boundary",
             unsafe_mcp_connection_files_and_urls_are_rejected,
+        ),
+        (
+            "mcp-token-returned",
+            "mutation returning the connection object rather than response metadata exposes the MCP bearer token",
+            mcp_tokens_never_appear_in_api_response_fields,
         ),
     )
     secret_variants = (

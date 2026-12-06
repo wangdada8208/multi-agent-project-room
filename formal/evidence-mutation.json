@@ -5830,16 +5830,30 @@
       "expected": "counterexample"
     },
     {
-      "model": "personal-agent-config-atomic-safety/unsafe-mcp-connection-exposed",
-      "invariant": "mutation accepting an unsafe or non-loopback mcp.json connection also leaks its token into the response",
+      "model": "personal-agent-config-atomic-safety/unsafe-mcp-connection-accepted",
+      "invariant": "mutation accepting an unsafe or non-loopback mcp.json connection weakens the local config-write input boundary",
       "status": "counterexample",
       "states_explored": 409,
       "transitions_explored": 408,
       "max_depth": 3,
-      "shortest_counterexample": "1. mcp.json read sees regular=False, strictMode=False, small=False, loopbackUrl=False, validSchema=False  →  mode=connection, req=(install,origin=loopback,owner=True,session=True,confirm=True,seatValid=True,rejected=False,write=False), file=(parentSymlink=False,kind=regular,editor=write,phase=idle,target=1,original=1,temp=False,partial=False,changed=False,error=), conn=(regular=False,strict=False,small=False,loopback=False,schema=False,read=False,error=False,tokenInResponse=False)\n2. mutation: an unsafe or non-loopback MCP connection is accepted and its token reaches the API response  →  mode=connection, req=(install,origin=loopback,owner=True,session=True,confirm=True,seatValid=True,rejected=False,write=False), file=(parentSymlink=False,kind=regular,editor=write,phase=idle,target=1,original=1,temp=False,partial=False,changed=False,error=), conn=(regular=False,strict=False,small=False,loopback=False,schema=False,read=True,error=False,tokenInResponse=True)\nviolation-state: mode=connection, req=(install,origin=loopback,owner=True,session=True,confirm=True,seatValid=True,rejected=False,write=False), file=(parentSymlink=False,kind=regular,editor=write,phase=idle,target=1,original=1,temp=False,partial=False,changed=False,error=), conn=(regular=False,strict=False,small=False,loopback=False,schema=False,read=True,error=False,tokenInResponse=True)",
+      "shortest_counterexample": "1. mcp.json read sees regular=False, strictMode=False, small=False, loopbackUrl=False, validSchema=False  →  mode=connection, req=(install,origin=loopback,owner=True,session=True,confirm=True,seatValid=True,rejected=False,write=False), file=(parentSymlink=False,kind=regular,editor=write,phase=idle,target=1,original=1,temp=False,partial=False,changed=False,error=), conn=(regular=False,strict=False,small=False,loopback=False,schema=False,read=False,error=False,tokenInResponse=False)\n2. mutation: an unsafe or non-loopback MCP connection is accepted for config writing  →  mode=connection, req=(install,origin=loopback,owner=True,session=True,confirm=True,seatValid=True,rejected=False,write=False), file=(parentSymlink=False,kind=regular,editor=write,phase=idle,target=1,original=1,temp=False,partial=False,changed=False,error=), conn=(regular=False,strict=False,small=False,loopback=False,schema=False,read=True,error=False,tokenInResponse=False)\nviolation-state: mode=connection, req=(install,origin=loopback,owner=True,session=True,confirm=True,seatValid=True,rejected=False,write=False), file=(parentSymlink=False,kind=regular,editor=write,phase=idle,target=1,original=1,temp=False,partial=False,changed=False,error=), conn=(regular=False,strict=False,small=False,loopback=False,schema=False,read=True,error=False,tokenInResponse=False)",
       "counterexample_actions": [
         "mcp.json read sees regular=False, strictMode=False, small=False, loopbackUrl=False, validSchema=False",
-        "mutation: an unsafe or non-loopback MCP connection is accepted and its token reaches the API response"
+        "mutation: an unsafe or non-loopback MCP connection is accepted for config writing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "personal-agent-config-atomic-safety/mcp-token-returned",
+      "invariant": "mutation returning the connection object rather than response metadata exposes the MCP bearer token",
+      "status": "counterexample",
+      "states_explored": 409,
+      "transitions_explored": 408,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mcp.json read sees regular=True, strictMode=True, small=True, loopbackUrl=True, validSchema=True  →  mode=connection, req=(install,origin=loopback,owner=True,session=True,confirm=True,seatValid=True,rejected=False,write=False), file=(parentSymlink=False,kind=regular,editor=write,phase=idle,target=1,original=1,temp=False,partial=False,changed=False,error=), conn=(regular=True,strict=True,small=True,loopback=True,schema=True,read=False,error=False,tokenInResponse=False)\n2. mutation: the API response returns the connection object instead of metadata and exposes its token  →  mode=connection, req=(install,origin=loopback,owner=True,session=True,confirm=True,seatValid=True,rejected=False,write=False), file=(parentSymlink=False,kind=regular,editor=write,phase=idle,target=1,original=1,temp=False,partial=False,changed=False,error=), conn=(regular=True,strict=True,small=True,loopback=True,schema=True,read=True,error=False,tokenInResponse=True)\nviolation-state: mode=connection, req=(install,origin=loopback,owner=True,session=True,confirm=True,seatValid=True,rejected=False,write=False), file=(parentSymlink=False,kind=regular,editor=write,phase=idle,target=1,original=1,temp=False,partial=False,changed=False,error=), conn=(regular=True,strict=True,small=True,loopback=True,schema=True,read=True,error=False,tokenInResponse=True)",
+      "counterexample_actions": [
+        "mcp.json read sees regular=True, strictMode=True, small=True, loopbackUrl=True, validSchema=True",
+        "mutation: the API response returns the connection object instead of metadata and exposes its token"
       ],
       "expected": "counterexample"
     },
