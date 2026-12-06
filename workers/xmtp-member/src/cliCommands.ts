@@ -171,6 +171,21 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
         else io.stdout(rows.map((row) => `${row.key}\t${row.displayName}\t${row.detected ? "已发现" : "未发现"}\t${row.integrationState}`).join("\n"));
         return 0;
       }
+      if (action === "snippet") {
+        const agent = flags.agent || "";
+        if (!agent) {
+          io.stderr("Usage: mapr agent-mcp snippet --agent KEY");
+          return 1;
+        }
+        const result = await service.snippet(agent);
+        if (mode === "json") {
+          io.stdout(JSON.stringify(result));
+        } else {
+          const steps = result.instructions.split("\n").map((line, index) => `${index + 1}. ${line}`).join("\n");
+          io.stdout(`${result.displayName} 配置片段（${result.configLabel}）\n\n${steps}\n\n${result.snippet}`);
+        }
+        return 0;
+      }
       if (action === "install" || action === "remove") {
         const agent = flags.agent || "";
         const seat = flags.seat || "";
@@ -183,7 +198,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
         io.stdout(JSON.stringify(result));
         return 0;
       }
-      io.stderr("Usage: mapr agent-mcp status|install --agent KEY --seat SEAT_ID|remove --agent KEY --seat SEAT_ID");
+      io.stderr("Usage: mapr agent-mcp status|snippet --agent KEY|install --agent KEY --seat SEAT_ID|remove --agent KEY --seat SEAT_ID");
       return 1;
     }
 

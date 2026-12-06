@@ -11,6 +11,7 @@ import { tomlHasManagedServer } from "../configWrite/tomlConfig.ts";
 import { installMcpConfiguration, readMcpConnection, writableTarget } from "../configWrite/install.ts";
 import { removeMcpConfiguration } from "../configWrite/remove.ts";
 import { ConfigWriteError } from "../configWrite/types.ts";
+import { renderPersonalAgentSnippet, type AgentIntegrationSnippet } from "../configWrite/snippets.ts";
 
 export interface AgentIntegrationServiceOptions {
   rootDir: string;
@@ -23,6 +24,7 @@ export interface AgentIntegrationService {
   install(key: string, body: unknown): Promise<AgentIntegrationWriteResult>;
   remove(key: string, body: unknown): Promise<AgentIntegrationWriteResult>;
   probe(key: string): Promise<{ key: string; detected: boolean; probeState: string; detail: string }>;
+  snippet(key: string): Promise<AgentIntegrationSnippet>;
 }
 
 function specFor(key: string): PersonalAgentSpec {
@@ -113,6 +115,9 @@ export function createAgentIntegrationService(options: AgentIntegrationServiceOp
         await removeMcpConfiguration({ spec, target, seatId, homeDir: options.homeDir, platform });
         return { key: spec.key, seatId, configured: false, method: "file", probeState: "unavailable", detail: "本席位的配置块已移除" };
       } catch (err) { configError(err); }
+    },
+    async snippet(key) {
+      return renderPersonalAgentSnippet(specFor(key), platform);
     },
     async probe(key) {
       const spec = specFor(key);
