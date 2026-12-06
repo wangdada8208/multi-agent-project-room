@@ -105,8 +105,8 @@ export const KNOWN_CLI_AGENTS: readonly KnownCliAgent[] = [
 export interface DetectDeps {
   /** 在 PATH 中查找命令，返回绝对路径或 null。不得调用 shell（不用 `which`）。 */
   findOnPath: (binary: string) => Promise<string | null>;
-  /** 运行 `<binary> --version`，3 秒超时，返回首行或 null。 */
-  readVersion: (binaryPath: string, args: string[]) => Promise<string | null>;
+  /** 直接执行只读探测命令；默认 3 秒、调用方可给更严格超时，返回首行或 null。 */
+  readVersion: (binaryPath: string, args: string[], timeoutMs?: number) => Promise<string | null>;
   /** 判断存在与否，不读内容；minBytes 时文件还需达到最小字节数。 */
   exists: (pathFromHome: string, minBytes?: number) => Promise<boolean>;
   /** 运行命令并返回 stdout 全部行（Magpie `ls` 这类多行输出用）；失败/超时返回 null。 */
@@ -365,18 +365,29 @@ function runAndCapture(
         env: { ...process.env, PATH: searchPath },
         stdio: ["ignore", "pipe", "ignore"],
         shell: false,
-        timeout: timeoutMs,
+        detached: process.platform !== "win32",
       });
     } catch {
       finish(null);
       return;
     }
+    const killTree = () => {
+      if (process.platform !== "win32" && typeof child.pid === "number") {
+        try { process.kill(-child.pid, "SIGKILL"); } catch {}
+      }
+      try { child.kill("SIGKILL"); } catch {}
+    };
+    const timer = setTimeout(() => {
+      killTree();
+      finish(null);
+    }, Math.max(1, timeoutMs));
+    timer.unref?.();
     child.stdout?.on("data", (chunk: Buffer) => {
       if (out.length < 64 * 1024) out += chunk.toString("utf8", 0, Math.min(chunk.length, 64 * 1024 - out.length));
-      if (out.length >= 64 * 1024) child.kill("SIGKILL");
+      if (out.length >= 64 * 1024) killTree();
     });
-    child.on("error", () => finish(null));
-    child.on("close", () => finish(out));
+    child.on("error", () => { clearTimeout(timer); finish(null); });
+    child.on("close", () => { clearTimeout(timer); finish(out); });
   });
 }
 
@@ -417,8 +428,8 @@ export function defaultDetectDeps(homeDir?: string): DetectDeps {
   return {
     platform: process.platform,
     findOnPath,
-    readVersion(binaryPath, args) {
-      return runAndCapture(binaryPath, args, searchPath, 3000).then(
+    readVersion(binaryPath, args, timeoutMs = 3000) {
+      return runAndCapture(binaryPath, args, searchPath, timeoutMs).then(
         (out) =>
           out
             ?.split(/\r?\n/)

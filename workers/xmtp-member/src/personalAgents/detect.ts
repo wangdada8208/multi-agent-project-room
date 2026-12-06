@@ -29,8 +29,9 @@ export async function detectOnePersonalAgent(spec: PersonalAgentSpec, deps: Pers
   let probeState: PersonalAgentDetection["probeState"] = "unavailable";
   let version: string | undefined;
   if (binaryPath && spec.verificationProbe) {
-    version = (await deps.readVersion(binaryPath, [...spec.verificationProbe.argv])) ?? undefined;
-    probeState = version ? "passed" : "failed";
+    const probeOutput = (await deps.readVersion(binaryPath, [...spec.verificationProbe.argv], spec.verificationProbe.timeoutMs)) ?? undefined;
+    version = spec.verificationProbe.argv[0] === "--version" ? probeOutput : undefined;
+    probeState = probeOutput ? "passed" : "failed";
   }
   const detected = spec.requiresEvidenceMarker ? Boolean((markerHit || hasConfig) && binaryPath) : Boolean(binaryPath || markerHit || hasConfig);
   return {
