@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { HelperHttpError } from "./helperHttpError.ts";
 import { HubError } from "./hubError.ts";
+import { serializedSeatLifecycle } from "./seatLifecycleLock.ts";
 import type { HelperServerDeps } from "./server.ts";
 import { structuredErrorInfo, type StructuredErrorInfo } from "../structuredError.ts";
 import type {
@@ -59,7 +60,7 @@ async function seatViewOf(deps: HelperServerDeps, seatId: string): Promise<SeatV
  * 上行更新成我们刚发的新地址，所以本地旧席位记录要用新密钥覆盖并重启成员进程，
  * 否则运行中的进程还拿着 Hub 已不认识的旧地址。
  */
-export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): Promise<unknown> {
+async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): Promise<unknown> {
   const b = (body ?? {}) as Record<string, unknown>;
   const via = b.via;
   if (via !== "ticket" && via !== "local") httpError(400, "invalid_via");
@@ -170,7 +171,11 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
   return await seatViewOf(deps, grant.seat_id);
 }
 
-export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
+export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): Promise<unknown> {
+  return serializedSeatLifecycle(() => handleCreateSeatUnlocked(deps, body));
+}
+
+async function handleSetSeatResponseModeUnlocked(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
   const b = (body ?? {}) as Record<string, unknown>;
   const mode = b.mode;
   if (mode !== "active" && mode !== "watch") throw new HelperHttpError(400, "invalid_response_mode");
@@ -194,7 +199,11 @@ export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: 
   return seatViewOf(deps, seatId);
 }
 
-export async function pauseSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
+  return serializedSeatLifecycle(() => handleSetSeatResponseModeUnlocked(deps, seatId, body));
+}
+
+async function pauseSeatUnlocked(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   if (!rec.pausedAt) {
@@ -206,7 +215,11 @@ export async function pauseSeat(deps: HelperServerDeps, seatId: string): Promise
   return seatViewOf(deps, seatId);
 }
 
-export async function resumeSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+export async function pauseSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  return serializedSeatLifecycle(() => pauseSeatUnlocked(deps, seatId));
+}
+
+async function resumeSeatUnlocked(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   if (rec.pausedAt || rec.pausedSource) {
@@ -222,7 +235,11 @@ export async function resumeSeat(deps: HelperServerDeps, seatId: string): Promis
   return seatViewOf(deps, seatId);
 }
 
-export async function deleteSeat(deps: HelperServerDeps, seatId: string): Promise<void> {
+export async function resumeSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  return serializedSeatLifecycle(() => resumeSeatUnlocked(deps, seatId));
+}
+
+async function deleteSeatUnlocked(deps: HelperServerDeps, seatId: string): Promise<void> {
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   await deps.supervisor.stop(seatId);
@@ -242,4 +259,8 @@ export async function deleteSeat(deps: HelperServerDeps, seatId: string): Promis
   } else {
     await deps.store.remove(seatId);
   }
+}
+
+export async function deleteSeat(deps: HelperServerDeps, seatId: string): Promise<void> {
+  return serializedSeatLifecycle(() => deleteSeatUnlocked(deps, seatId));
 }
