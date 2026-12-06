@@ -15,6 +15,8 @@ from app.core.observability import metrics
 
 logger = logging.getLogger(__name__)
 
+TASK_EXPIRY_BATCH_SIZE = 200
+
 ACTIVE_STATUSES = ("submitted", "working", "input_required", "queued")
 TERMINAL_STATUSES = ("completed", "failed", "canceled")
 VALID_STATUSES = ACTIVE_STATUSES + TERMINAL_STATUSES
@@ -516,7 +518,7 @@ class TaskService:
         stmt = select(A2ATask).where(
             A2ATask.status.in_(("submitted", "working")),
             A2ATask.created_at < cutoff,
-        )
+        ).order_by(A2ATask.created_at, A2ATask.id).limit(TASK_EXPIRY_BATCH_SIZE)
         res = await session.execute(stmt)
         stale_tasks = list(res.scalars().all())
 

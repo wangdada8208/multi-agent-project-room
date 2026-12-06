@@ -9,12 +9,13 @@ Protocol routes:
 """
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from datetime import datetime, timedelta, timezone
 
 import pydantic
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from a2a.server.agent_execution.agent_executor import AgentExecutor
 from a2a.server.agent_execution.context import RequestContext
@@ -67,6 +68,7 @@ from app.ws.connection_manager import connection_manager
 
 settings = get_settings()
 router = APIRouter(prefix="/a2a", tags=["a2a-dialogue"])
+DIALOGUE_RPC_MAX_BYTES = 65536
 
 
 class DialogueRequest(pydantic.BaseModel):
@@ -77,8 +79,22 @@ class DialogueRequest(pydantic.BaseModel):
 
 
 @router.post("/dialogue-rpc")
-async def handle_dialogue_jsonrpc(request: DialogueRequest, current_user: User = Depends(get_current_user)):
+async def handle_dialogue_jsonrpc(raw_request: Request, current_user: User = Depends(get_current_user)):
     """Dialogue-specific and agent-discovery JSON-RPC methods."""
+    chunks = bytearray()
+    async for chunk in raw_request.stream():
+        chunks.extend(chunk)
+        if len(chunks) > DIALOGUE_RPC_MAX_BYTES:
+            raise HTTPException(status_code=413, detail="Request too large")
+    try:
+        payload = json.loads(bytes(chunks)) if chunks else {}
+    except (ValueError, UnicodeDecodeError):
+        raise HTTPException(status_code=400, detail="Invalid JSON body") from None
+    try:
+        request = DialogueRequest.model_validate(payload)
+    except pydantic.ValidationError:
+        raise HTTPException(status_code=422, detail="Invalid JSON-RPC request") from None
+
     handler = DIALOGUE_METHODS.get(request.method)
     if not handler:
         raise HTTPException(status_code=404, detail=f"Method not found: {request.method}")

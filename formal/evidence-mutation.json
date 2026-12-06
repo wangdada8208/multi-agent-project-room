@@ -2465,6 +2465,146 @@
       "path": "workers/xmtp-member/src/senderPolicy.ts",
       "meaning": "authorization fails closed when clearing a revocation cannot be persisted",
       "found": true
+    },
+    {
+      "id": "m28.auth.memory-exp-write",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "the memory revoke-before marker stores cutoff, keep_sid, and an explicit expiry",
+      "found": true
+    },
+    {
+      "id": "m28.auth.exp-max-inputs",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "the explicit expiry is the maximum of TTL slack, any existing expiry, and indexed session expiries",
+      "found": true
+    },
+    {
+      "id": "m28.auth.prune-exp-only",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "memory pruning removes a revoke-before entry only when its finite explicit expiry has passed",
+      "found": true
+    },
+    {
+      "id": "m28.auth.malformed-fails-closed",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "malformed revoke-before entries fail closed instead of being treated as unrevoked",
+      "found": true
+    },
+    {
+      "id": "m28.auth.cutoff-decides-old-tokens",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "the surviving keep_sid is exempt while other tokens at or before cutoff stay revoked",
+      "found": true
+    },
+    {
+      "id": "m28.ws.handshake-order",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the handshake orders connect, registration, initial presence, and join broadcast inside the protected try",
+      "found": true
+    },
+    {
+      "id": "m28.ws.finally-disconnect",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "every handshake or receive-loop exit passes through a final registry disconnect",
+      "found": true
+    },
+    {
+      "id": "m28.cache.epoch-uses-floor",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group epochs are the maximum of the exact invalidation marker and the eviction floor",
+      "found": true
+    },
+    {
+      "id": "m28.cache.eviction-raises-floor",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "evicting an invalidation marker preserves its epoch in the monotone floor",
+      "found": true
+    },
+    {
+      "id": "m28.cache.refresh-epoch-fence",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "an in-flight member refresh writes only when the completion epoch equals the start epoch",
+      "found": true
+    },
+    {
+      "id": "m28.cache.revoked-force-refresh",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "a revoked group sender forces a fresh membership lookup",
+      "found": true
+    },
+    {
+      "id": "m28.cache.epoch-change-denies",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "authorization fails closed when the group epoch changes during lookup",
+      "found": true
+    },
+    {
+      "id": "m28.cache.cold-eviction-bounded",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "the group member cache evicts cold groups instead of growing without bound",
+      "found": true
+    },
+    {
+      "id": "m28.composer.foreign-send-fenced",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "a late send settlement is ignored unless the active room key still matches the submission room",
+      "found": true
+    },
+    {
+      "id": "m28.composer.room-switch-resets-local-send",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "switching rooms resets the composer-local send gate and input projection for the newly active room",
+      "found": true
+    },
+    {
+      "id": "m28.decisions.scoped-error",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/hooks/room/useRoomRequestDecisions.ts",
+      "meaning": "approval decision errors are stored with their originating room and displayed only there",
+      "found": true
+    },
+    {
+      "id": "m28.seats.scoped-error-and-busy",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/hooks/room/useSeatWorkStates.ts",
+      "meaning": "seat update busy and error state are scoped to the room that started the operation",
+      "found": true
+    },
+    {
+      "id": "m28.workspace.clear-plaintext-complete",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "clearRoomPlaintext clears chunked transfer state, attachment plaintext, XMTP messages, and the reply target together",
+      "found": true
+    },
+    {
+      "id": "m28.chatstore.retention-limit-value",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/stores/chatStore.ts",
+      "meaning": "the chat store per-room retention bound is 2000 messages",
+      "found": true
+    },
+    {
+      "id": "m28.chatstore.retention-filter",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/stores/chatStore.ts",
+      "meaning": "message merging filters each room to the newest entries within the retention bound",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -5085,6 +5225,208 @@
         "persist revocation for bob@g1 within the bounded exact store",
         "refresh group member cache for g1",
         "refresh group member cache for g2"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup/exp-not-max",
+      "invariant": "mutation writing a revoke-before expiry below the explicit maximum revives an old token early",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 183,
+      "max_depth": 9,
+      "shortest_counterexample": "1. memory fallback loads the normal revoke-other-sessions lifecycle  →  mode=auth, scenario=valid, now=0, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n2. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=1, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n3. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=2, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n4. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=3, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n5. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=4, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n6. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=5, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n7. revoke_other_sessions writes cutoff, keep_sid, and explicit exp=max(ttl slack, existing, session exp)  →  mode=auth, scenario=valid, now=5, phase=revoked, index=True, entry=valid, exp=5, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n8. session_claims_revoked prunes first, then evaluates an old non-keep JWT  →  mode=auth, scenario=valid, now=5, phase=revoked, index=True, entry=absent, exp=None, check=allowed, pruneAfterExpiry=True, ws=idle, conn=False, participant=False\nviolation-state: mode=auth, scenario=valid, now=5, phase=revoked, index=True, entry=absent, exp=None, check=allowed, pruneAfterExpiry=True, ws=idle, conn=False, participant=False",
+      "counterexample_actions": [
+        "memory fallback loads the normal revoke-other-sessions lifecycle",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "revoke_other_sessions writes cutoff, keep_sid, and explicit exp=max(ttl slack, existing, session exp)",
+        "session_claims_revoked prunes first, then evaluates an old non-keep JWT"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup/no-exp-entry-dropped",
+      "invariant": "mutation dropping a no-exp legacy or malformed entry makes a revoked old token fail open",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 23,
+      "max_depth": 3,
+      "shortest_counterexample": "1. memory fallback loads a legacy revoke-before entry without an explicit expiry  →  mode=auth, scenario=legacy, now=0, phase=revoked, index=False, entry=legacy, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n2. _prune_memory runs at the current time  →  mode=auth, scenario=legacy, now=0, phase=revoked, index=False, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\nviolation-state: mode=auth, scenario=legacy, now=0, phase=revoked, index=False, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False",
+      "counterexample_actions": [
+        "memory fallback loads a legacy revoke-before entry without an explicit expiry",
+        "_prune_memory runs at the current time"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup/expired-valid-entry-retained",
+      "invariant": "mutation retaining an expired valid revoke-before entry defeats bounded memory reclamation",
+      "status": "counterexample",
+      "states_explored": 89,
+      "transitions_explored": 231,
+      "max_depth": 11,
+      "shortest_counterexample": "1. memory fallback loads the normal revoke-other-sessions lifecycle  →  mode=auth, scenario=valid, now=0, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n2. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=1, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n3. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=2, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n4. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=3, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n5. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=4, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n6. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=5, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n7. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=6, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n8. time advances by one normalized step without an implicit prune  →  mode=auth, scenario=valid, now=7, phase=ready, index=True, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n9. revoke_other_sessions writes cutoff, keep_sid, and explicit exp=max(ttl slack, existing, session exp)  →  mode=auth, scenario=valid, now=7, phase=revoked, index=True, entry=valid, exp=7, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n10. _prune_memory runs at the current time  →  mode=auth, scenario=valid, now=7, phase=revoked, index=True, entry=valid, exp=7, check=none, pruneAfterExpiry=True, ws=idle, conn=False, participant=False\nviolation-state: mode=auth, scenario=valid, now=7, phase=revoked, index=True, entry=valid, exp=7, check=none, pruneAfterExpiry=True, ws=idle, conn=False, participant=False",
+      "counterexample_actions": [
+        "memory fallback loads the normal revoke-other-sessions lifecycle",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "time advances by one normalized step without an implicit prune",
+        "revoke_other_sessions writes cutoff, keep_sid, and explicit exp=max(ttl slack, existing, session exp)",
+        "_prune_memory runs at the current time"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup/malformed-fails-open",
+      "invariant": "mutation treating a malformed revoke-before entry as unrevoked fails open",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 29,
+      "max_depth": 3,
+      "shortest_counterexample": "1. memory fallback loads a malformed revoke-before entry without a finite expiry  →  mode=auth, scenario=malformed, now=0, phase=revoked, index=False, entry=malformed, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n2. session_claims_revoked evaluates a legacy or malformed revoke-before entry  →  mode=auth, scenario=malformed, now=0, phase=revoked, index=False, entry=malformed, exp=None, check=allowed, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\nviolation-state: mode=auth, scenario=malformed, now=0, phase=revoked, index=False, entry=malformed, exp=None, check=allowed, pruneAfterExpiry=False, ws=idle, conn=False, participant=False",
+      "counterexample_actions": [
+        "memory fallback loads a malformed revoke-before entry without a finite expiry",
+        "session_claims_revoked evaluates a legacy or malformed revoke-before entry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup/ws-finally-skipped",
+      "invariant": "mutation skipping the finally disconnect leaves a zombie connection registration",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 61,
+      "max_depth": 4,
+      "shortest_counterexample": "1. a WebSocket client begins the room handshake  →  mode=ws, scenario=none, now=0, phase=none, index=False, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=idle, conn=False, participant=False\n2. connect accepts the socket and adds it to the room connection registry  →  mode=ws, scenario=none, now=0, phase=none, index=False, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=register, conn=True, participant=False\n3. register raises or is cancelled after connect and still reaches finally  →  mode=ws, scenario=none, now=0, phase=none, index=False, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=failed, conn=True, participant=False\nviolation-state: mode=ws, scenario=none, now=0, phase=none, index=False, entry=absent, exp=None, check=none, pruneAfterExpiry=False, ws=failed, conn=True, participant=False",
+      "counterexample_actions": [
+        "a WebSocket client begins the room handshake",
+        "connect accepts the socket and adds it to the room connection registry",
+        "register raises or is cancelled after connect and still reaches finally"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "eviction-floor-monotone-epoch/floor-dropped",
+      "invariant": "mutation dropping invalidationFloor during eviction lets a group epoch fall back toward zero",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 58,
+      "max_depth": 3,
+      "shortest_counterexample": "1. invalidate g1, evict the oldest invalidation marker, and delete that group's cache entry  →  invalidations=[('g1', 1)], floor=0, maxEvicted=0, next=1, high=(1,0), versions=(1,0), cache=[], inflight=(,gen=0,version=0), authBefore=-1, forceBypass=False, epochBypass=False\n2. invalidate g2, evict the oldest invalidation marker, and delete that group's cache entry  →  invalidations=[('g2', 2)], floor=0, maxEvicted=1, next=2, high=(1,2), versions=(1,1), cache=[], inflight=(,gen=0,version=0), authBefore=-1, forceBypass=False, epochBypass=False\nviolation-state: invalidations=[('g2', 2)], floor=0, maxEvicted=1, next=2, high=(1,2), versions=(1,1), cache=[], inflight=(,gen=0,version=0), authBefore=-1, forceBypass=False, epochBypass=False",
+      "counterexample_actions": [
+        "invalidate g1, evict the oldest invalidation marker, and delete that group's cache entry",
+        "invalidate g2, evict the oldest invalidation marker, and delete that group's cache entry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "eviction-floor-monotone-epoch/stale-refresh-writes",
+      "invariant": "mutation writing an in-flight refresh after an epoch change resurrects a stale member list",
+      "status": "counterexample",
+      "states_explored": 67,
+      "transitions_explored": 82,
+      "max_depth": 4,
+      "shortest_counterexample": "1. revoked sender authorization captures the epoch and starts a forced member refresh  →  invalidations=[], floor=0, maxEvicted=0, next=0, high=(0,0), versions=(0,0), cache=[('g1', 0)], inflight=(g1,gen=0,version=0), authBefore=0, forceBypass=False, epochBypass=False\n2. invalidate g1, evict the oldest invalidation marker, and delete that group's cache entry  →  invalidations=[('g1', 1)], floor=0, maxEvicted=0, next=1, high=(1,0), versions=(1,0), cache=[], inflight=(g1,gen=0,version=0), authBefore=0, forceBypass=False, epochBypass=False\n3. the in-flight member refresh for g1 completes and applies the epoch write fence  →  invalidations=[('g1', 1)], floor=0, maxEvicted=0, next=1, high=(1,0), versions=(1,0), cache=[('g1', 0)], inflight=(,gen=0,version=0), authBefore=-1, forceBypass=False, epochBypass=False\nviolation-state: invalidations=[('g1', 1)], floor=0, maxEvicted=0, next=1, high=(1,0), versions=(1,0), cache=[('g1', 0)], inflight=(,gen=0,version=0), authBefore=-1, forceBypass=False, epochBypass=False",
+      "counterexample_actions": [
+        "revoked sender authorization captures the epoch and starts a forced member refresh",
+        "invalidate g1, evict the oldest invalidation marker, and delete that group's cache entry",
+        "the in-flight member refresh for g1 completes and applies the epoch write fence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "eviction-floor-monotone-epoch/skip-forced-refresh",
+      "invariant": "mutation trusting cache for a revoked sender bypasses the forced membership refresh",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: a revoked sender is authorized from the warm cache without forceRefresh  →  invalidations=[], floor=0, maxEvicted=0, next=0, high=(0,0), versions=(0,0), cache=[('g1', 0)], inflight=(,gen=0,version=0), authBefore=-1, forceBypass=True, epochBypass=False\nviolation-state: invalidations=[], floor=0, maxEvicted=0, next=0, high=(0,0), versions=(0,0), cache=[('g1', 0)], inflight=(,gen=0,version=0), authBefore=-1, forceBypass=True, epochBypass=False",
+      "counterexample_actions": [
+        "mutation: a revoked sender is authorized from the warm cache without forceRefresh"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "eviction-floor-monotone-epoch/cache-eviction-disabled",
+      "invariant": "mutation disabling cold-group eviction grows the member cache beyond its bound",
+      "status": "counterexample",
+      "states_explored": 33,
+      "transitions_explored": 42,
+      "max_depth": 3,
+      "shortest_counterexample": "1. an ordinary member refresh starts for g2 at epoch 0  →  invalidations=[], floor=0, maxEvicted=0, next=0, high=(0,0), versions=(0,0), cache=[('g1', 0)], inflight=(g2,gen=0,version=0), authBefore=-1, forceBypass=False, epochBypass=False\n2. the in-flight member refresh for g2 completes and applies the epoch write fence  →  invalidations=[], floor=0, maxEvicted=0, next=0, high=(0,0), versions=(0,0), cache=[('g1', 0), ('g2', 0)], inflight=(,gen=0,version=0), authBefore=-1, forceBypass=False, epochBypass=False\nviolation-state: invalidations=[], floor=0, maxEvicted=0, next=0, high=(0,0), versions=(0,0), cache=[('g1', 0), ('g2', 0)], inflight=(,gen=0,version=0), authBefore=-1, forceBypass=False, epochBypass=False",
+      "counterexample_actions": [
+        "an ordinary member refresh starts for g2 at epoch 0",
+        "the in-flight member refresh for g2 completes and applies the epoch write fence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-cross-room-async-isolation/unscoped-send-settlement",
+      "invariant": "mutation settling a foreign send without the room-key fence mutates the active room",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 292,
+      "max_depth": 5,
+      "shortest_counterexample": "1. model room-scoped asynchronous send, approval, and seat operations  →  active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(0,0)\n2. start an async send in room A  →  active=A, draft=(False, False), sendInFlight=(True, False), error=(False, False), syncing=(False, False), pendingSend=(True, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(0,0)\n3. switch from room A to room B  →  active=B, draft=(False, False), sendInFlight=(True, False), error=(False, False), syncing=(False, False), pendingSend=(True, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(0,0)\n4. mutation: unscoped sent send result for room A mutates active room B  →  active=B, draft=(False, False), sendInFlight=(True, False), error=(False, True), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=True, foreignScoped=False, messages=(0,0)\nviolation-state: active=B, draft=(False, False), sendInFlight=(True, False), error=(False, True), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=True, foreignScoped=False, messages=(0,0)",
+      "counterexample_actions": [
+        "model room-scoped asynchronous send, approval, and seat operations",
+        "start an async send in room A",
+        "switch from room A to room B",
+        "mutation: unscoped sent send result for room A mutates active room B"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-cross-room-async-isolation/unscoped-approval-seat-settlement",
+      "invariant": "mutation publishing approval or seat state without its room scope crosses into the active room",
+      "status": "counterexample",
+      "states_explored": 189,
+      "transitions_explored": 340,
+      "max_depth": 5,
+      "shortest_counterexample": "1. model room-scoped asynchronous send, approval, and seat operations  →  active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(0,0)\n2. start an approval decision in room A  →  active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=A, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(0,0)\n3. switch from room A to room B  →  active=B, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=A, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(0,0)\n4. mutation: unscoped approval decision from room A publishes state into active room B  →  active=B, draft=(False, False), sendInFlight=(False, False), error=(False, True), syncing=(False, True), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=True, messages=(0,0)\nviolation-state: active=B, draft=(False, False), sendInFlight=(False, False), error=(False, True), syncing=(False, True), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=True, messages=(0,0)",
+      "counterexample_actions": [
+        "model room-scoped asynchronous send, approval, and seat operations",
+        "start an approval decision in room A",
+        "switch from room A to room B",
+        "mutation: unscoped approval decision from room A publishes state into active room B"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-cross-room-async-isolation/plaintext-clear-skips-caches",
+      "invariant": "mutation skipping attachment and reply cleanup leaves plaintext residue after clearRoomPlaintext",
+      "status": "counterexample",
+      "states_explored": 84,
+      "transitions_explored": 142,
+      "max_depth": 4,
+      "shortest_counterexample": "1. model plaintext cleanup at lock or room teardown  →  active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(0,0)\n2. prepare encrypted attachment plaintext and a reply target in room A  →  active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=True, xmtp=True, reply=A, clearRan=False, foreignSend=False, foreignScoped=False, messages=(0,0)\n3. mutation: clearRoomPlaintext leaves attachment plaintext and the reply target behind  →  active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=True, xmtp=False, reply=A, clearRan=True, foreignSend=False, foreignScoped=False, messages=(0,0)\nviolation-state: active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=True, xmtp=False, reply=A, clearRan=True, foreignSend=False, foreignScoped=False, messages=(0,0)",
+      "counterexample_actions": [
+        "model plaintext cleanup at lock or room teardown",
+        "prepare encrypted attachment plaintext and a reply target in room A",
+        "mutation: clearRoomPlaintext leaves attachment plaintext and the reply target behind"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "frontend-cross-room-async-isolation/retention-unbounded",
+      "invariant": "mutation removing the per-room retention filter keeps more than 2000 messages",
+      "status": "counterexample",
+      "states_explored": 33,
+      "transitions_explored": 45,
+      "max_depth": 3,
+      "shortest_counterexample": "1. model bounded per-room chat-store retention  →  active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(0,0)\n2. mutation: merge a 2001-message burst into room A without the per-room retention bound  →  active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(2001,0)\nviolation-state: active=A, draft=(False, False), sendInFlight=(False, False), error=(False, False), syncing=(False, False), pendingSend=(False, False), decision=, seat=, attachment=False, xmtp=False, reply=, clearRan=False, foreignSend=False, foreignScoped=False, messages=(2001,0)",
+      "counterexample_actions": [
+        "model bounded per-room chat-store retention",
+        "mutation: merge a 2001-message burst into room A without the per-room retention bound"
       ],
       "expected": "counterexample"
     }

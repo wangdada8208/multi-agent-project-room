@@ -2465,6 +2465,146 @@
       "path": "workers/xmtp-member/src/senderPolicy.ts",
       "meaning": "authorization fails closed when clearing a revocation cannot be persisted",
       "found": true
+    },
+    {
+      "id": "m28.auth.memory-exp-write",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "the memory revoke-before marker stores cutoff, keep_sid, and an explicit expiry",
+      "found": true
+    },
+    {
+      "id": "m28.auth.exp-max-inputs",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "the explicit expiry is the maximum of TTL slack, any existing expiry, and indexed session expiries",
+      "found": true
+    },
+    {
+      "id": "m28.auth.prune-exp-only",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "memory pruning removes a revoke-before entry only when its finite explicit expiry has passed",
+      "found": true
+    },
+    {
+      "id": "m28.auth.malformed-fails-closed",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "malformed revoke-before entries fail closed instead of being treated as unrevoked",
+      "found": true
+    },
+    {
+      "id": "m28.auth.cutoff-decides-old-tokens",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/core/security.py",
+      "meaning": "the surviving keep_sid is exempt while other tokens at or before cutoff stay revoked",
+      "found": true
+    },
+    {
+      "id": "m28.ws.handshake-order",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the handshake orders connect, registration, initial presence, and join broadcast inside the protected try",
+      "found": true
+    },
+    {
+      "id": "m28.ws.finally-disconnect",
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "every handshake or receive-loop exit passes through a final registry disconnect",
+      "found": true
+    },
+    {
+      "id": "m28.cache.epoch-uses-floor",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group epochs are the maximum of the exact invalidation marker and the eviction floor",
+      "found": true
+    },
+    {
+      "id": "m28.cache.eviction-raises-floor",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "evicting an invalidation marker preserves its epoch in the monotone floor",
+      "found": true
+    },
+    {
+      "id": "m28.cache.refresh-epoch-fence",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "an in-flight member refresh writes only when the completion epoch equals the start epoch",
+      "found": true
+    },
+    {
+      "id": "m28.cache.revoked-force-refresh",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "a revoked group sender forces a fresh membership lookup",
+      "found": true
+    },
+    {
+      "id": "m28.cache.epoch-change-denies",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "authorization fails closed when the group epoch changes during lookup",
+      "found": true
+    },
+    {
+      "id": "m28.cache.cold-eviction-bounded",
+      "model": "eviction-floor-monotone-epoch",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "the group member cache evicts cold groups instead of growing without bound",
+      "found": true
+    },
+    {
+      "id": "m28.composer.foreign-send-fenced",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "a late send settlement is ignored unless the active room key still matches the submission room",
+      "found": true
+    },
+    {
+      "id": "m28.composer.room-switch-resets-local-send",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "switching rooms resets the composer-local send gate and input projection for the newly active room",
+      "found": true
+    },
+    {
+      "id": "m28.decisions.scoped-error",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/hooks/room/useRoomRequestDecisions.ts",
+      "meaning": "approval decision errors are stored with their originating room and displayed only there",
+      "found": true
+    },
+    {
+      "id": "m28.seats.scoped-error-and-busy",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/hooks/room/useSeatWorkStates.ts",
+      "meaning": "seat update busy and error state are scoped to the room that started the operation",
+      "found": true
+    },
+    {
+      "id": "m28.workspace.clear-plaintext-complete",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/hooks/room/useRoomWorkspace.ts",
+      "meaning": "clearRoomPlaintext clears chunked transfer state, attachment plaintext, XMTP messages, and the reply target together",
+      "found": true
+    },
+    {
+      "id": "m28.chatstore.retention-limit-value",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/stores/chatStore.ts",
+      "meaning": "the chat store per-room retention bound is 2000 messages",
+      "found": true
+    },
+    {
+      "id": "m28.chatstore.retention-filter",
+      "model": "frontend-cross-room-async-isolation",
+      "path": "frontend/src/stores/chatStore.ts",
+      "meaning": "message merging filters each room to the newest entries within the retention bound",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -3835,6 +3975,123 @@
       "states_explored": 732,
       "transitions_explored": 5295,
       "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "invariant": "a revoke-before memory entry stores exp as max(token TTL slack, existing expiry, indexed session expiry)",
+      "status": "proved",
+      "states_explored": 101,
+      "transitions_explored": 271,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "invariant": "an old non-keep JWT stays revoked after the session index empties until the explicit expiry",
+      "status": "proved",
+      "states_explored": 101,
+      "transitions_explored": 271,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "invariant": "_prune_memory reclaims a valid revoke-before entry after its explicit expiry",
+      "status": "proved",
+      "states_explored": 101,
+      "transitions_explored": 271,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "invariant": "legacy or malformed entries without exp fail closed and are never dropped early",
+      "status": "proved",
+      "states_explored": 101,
+      "transitions_explored": 271,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "revoke-before-explicit-expiry-and-ws-cleanup",
+      "invariant": "every terminal WebSocket handshake state has no connection or participant registry residue",
+      "status": "proved",
+      "states_explored": 101,
+      "transitions_explored": 271,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "eviction-floor-monotone-epoch",
+      "invariant": "invalidationFloor preserves every evicted epoch as a cross-group monotone lower bound",
+      "status": "proved",
+      "states_explored": 260,
+      "transitions_explored": 562,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "eviction-floor-monotone-epoch",
+      "invariant": "a stale in-flight member list never writes back after invalidation and eviction",
+      "status": "proved",
+      "states_explored": 260,
+      "transitions_explored": 562,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "eviction-floor-monotone-epoch",
+      "invariant": "a revoked sender never bypasses forceRefresh or the epoch-change authorization fence",
+      "status": "proved",
+      "states_explored": 260,
+      "transitions_explored": 562,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "eviction-floor-monotone-epoch",
+      "invariant": "the member cache and invalidation index stay within their configured bounds",
+      "status": "proved",
+      "states_explored": 260,
+      "transitions_explored": 562,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-cross-room-async-isolation",
+      "invariant": "a late send result from another room never clears the active room draft, send gate, or error state",
+      "status": "proved",
+      "states_explored": 10385,
+      "transitions_explored": 67423,
+      "max_depth": 20,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-cross-room-async-isolation",
+      "invariant": "approval and seat-work-state results never publish errors or syncing state into another room",
+      "status": "proved",
+      "states_explored": 10385,
+      "transitions_explored": 67423,
+      "max_depth": 20,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-cross-room-async-isolation",
+      "invariant": "clearRoomPlaintext leaves no attachment plaintext cache, XMTP plaintext, or reply target",
+      "status": "proved",
+      "states_explored": 10385,
+      "transitions_explored": 67423,
+      "max_depth": 20,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-cross-room-async-isolation",
+      "invariant": "chatStore never retains more than 2000 messages in any one room",
+      "status": "proved",
+      "states_explored": 10385,
+      "transitions_explored": 67423,
+      "max_depth": 20,
       "expected": "proved"
     }
   ]
