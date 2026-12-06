@@ -32,13 +32,13 @@ inputs, a two-chunk JSON body, an iterative four-level JSON scan, one allowed
 CORS origin, and one PostgreSQL text parameter.  The ledger machine uses a
 max-3/keep-2 chain through sequence 6 and one bounded corruption at a time;
 hashes are injective model tokens because collision resistance is outside the
-finite scope.  The revocation machine covers two senders in two groups, two
-exact-revocation slots, one overflow-conversation slot, one cache slot, one
+finite scope.  The revocation machine covers two senders in two groups, one
+exact-revocation slot, one overflow-conversation slot, one cache slot, one
 invalidation slot, an overflow replay that completes before revalidation, and
-synchronous post-invalidation refreshes.  A refresh that
-remains in flight while enough independent invalidations evict its per-group
-epoch marker is outside this finite scope; the proved boundary here is bounded
-monotone epoch allocation plus synchronous cache invalidation.
+synchronous post-invalidation refreshes.  A refresh that remains in flight
+while enough independent invalidations evict its per-group epoch marker is
+outside this finite scope; the proved boundary here is bounded monotone epoch
+allocation plus synchronous cache invalidation.
 """
 from __future__ import annotations
 
