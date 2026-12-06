@@ -174,6 +174,7 @@ def _prune_memory(now: float | None = None) -> None:
                     sessions.pop(sid, None)
             if not sessions:
                 _memory_session_index.pop(user_id, None)
+                _memory_revoked_before.pop(user_id, None)
 
 
 def _finite_number(value: Any) -> float | None:
