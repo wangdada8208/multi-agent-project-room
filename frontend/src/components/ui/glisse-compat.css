@@ -84,13 +84,13 @@
 }
 
 .ui-glisse-button.ui-button--danger[data-destructive] {
-  color: #fff;
+  color: var(--lg-destructive-fg);
   background-color: var(--lg-button-fill);
 }
 
 .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
-  color: #fff;
-  background-color: color-mix(in srgb, var(--lg-button-fill) 88%, #000);
+  color: var(--lg-destructive-fg);
+  background-color: color-mix(in srgb, var(--lg-button-fill) 88%, var(--lg-destructive-shade));
 }
 
 .ui-glisse-button.ui-button:active:not(:disabled) {
@@ -277,15 +277,15 @@
 
 [data-theme="dark"] .ui-glisse-button.ui-button--danger[data-destructive],
 [data-theme="dark"] .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
-  color: #fff;
-  background-color: color-mix(in srgb, var(--lg-button-fill) 68%, #000);
+  color: var(--lg-destructive-fg);
+  background-color: color-mix(in srgb, var(--lg-button-fill) 68%, var(--lg-destructive-shade));
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .ui-glisse-button.ui-button--danger[data-destructive],
   :root:not([data-theme]) .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
-    color: #fff;
-    background-color: color-mix(in srgb, var(--lg-button-fill) 68%, #000);
+    color: var(--lg-destructive-fg);
+    background-color: color-mix(in srgb, var(--lg-button-fill) 68%, var(--lg-destructive-shade));
   }
 }
 

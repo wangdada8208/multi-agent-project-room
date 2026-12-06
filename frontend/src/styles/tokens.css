@@ -47,6 +47,8 @@
   --lg-fill: #2b2824;
   --lg-on: #12a17a;
   --lg-destructive: #c4302b;
+  --lg-destructive-fg: #ffffff;
+  --lg-destructive-shade: #000000;
   --lg-foreground: #23211d;
   --lg-glass: rgb(255 254 252 / 0.72);
   --lg-glass-active: rgb(242 240 236 / 0.92);
