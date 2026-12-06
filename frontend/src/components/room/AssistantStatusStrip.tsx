@@ -27,9 +27,9 @@ function encryptionBadgeState(doc: Document): string | null {
 }
 
 function encryptedSummariesLocked(doc: Document): boolean {
-  const state = encryptionBadgeState(doc);
-  if (!state) return false;
-  return doc.body.classList.contains("parlor-room-locking") || state !== "ready";
+  const badge = doc.querySelector(".wb-encryption__badge");
+  if (!badge) return false;
+  return doc.body.classList.contains("parlor-room-locking") || badge.getAttribute("data-state") !== "ready";
 }
 
 function levelOneOpen(doc: Document): boolean {
