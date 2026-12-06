@@ -1,6 +1,9 @@
 import { ConfigWriteError } from "./types.ts";
 
 type Line = { start: number; end: number; text: string; indent: number; blank: boolean; comment: boolean };
+type Marker = { family: "server" | "root"; phase: "begin" | "end"; name: string };
+type MarkedRange = { start: number; end: number };
+
 function linesOf(text: string): Line[] {
   const out: Line[] = [];
   let pos = 0;
@@ -23,11 +26,45 @@ function keyOf(line: Line): string | null {
   const m = /^[ \t]*([A-Za-z0-9_-]+):(?:\s|$)/.exec(line.text);
   return m ? m[1] : null;
 }
+
+function markerOf(line: Line): Marker | "malformed" | null {
+  const text = line.text.trim();
+  if (!text.startsWith("# mapr-")) return null;
+  let match = /^# mapr-managed-begin ([A-Za-z0-9_-]+)$/.exec(text);
+  if (match) return { family: "server", phase: "begin", name: match[1] };
+  match = /^# mapr-managed-end ([A-Za-z0-9_-]+)$/.exec(text);
+  if (match) return { family: "server", phase: "end", name: match[1] };
+  match = /^# mapr-root-begin ([A-Za-z0-9_-]+)$/.exec(text);
+  if (match) return { family: "root", phase: "begin", name: match[1] };
+  match = /^# mapr-root-end ([A-Za-z0-9_-]+)$/.exec(text);
+  if (match) return { family: "root", phase: "end", name: match[1] };
+  return "malformed";
+}
+
+function validateMarkers(lines: readonly Line[]): void {
+  const stack: Marker[] = [];
+  for (const line of lines) {
+    const marker = markerOf(line);
+    if (!marker) continue;
+    if (marker === "malformed") throw new ConfigWriteError("ambiguous_managed_markers");
+    if (marker.phase === "begin") {
+      stack.push(marker);
+      continue;
+    }
+    const open = stack.pop();
+    if (!open || open.family !== marker.family || open.name !== marker.name) throw new ConfigWriteError("ambiguous_managed_markers");
+  }
+  if (stack.length) throw new ConfigWriteError("ambiguous_managed_markers");
+}
+
 function validate(text: string): Line[] {
+  if (text.length > 0 && !text.endsWith("\n") && !text.endsWith("\r")) throw new ConfigWriteError("yaml_missing_final_newline");
   if (/(^|\n)\s*(---|\.\.\.)(?:\s|$)/.test(text)) throw new ConfigWriteError("ambiguous_yaml_document");
   const lines = linesOf(text);
+  validateMarkers(lines);
   const frames = [{ indent: 0, keys: new Set<string>() }];
   for (const line of lines) {
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text)) throw new ConfigWriteError("invalid_yaml_control");
     if (!structural(line)) continue;
     if (line.text.startsWith("\t")) throw new ConfigWriteError("invalid_yaml");
     const key = keyOf(line);
@@ -42,6 +79,13 @@ function validate(text: string): Line[] {
   }
   return lines;
 }
+
+function validateFields(fields: readonly string[]): void {
+  for (const field of fields) {
+    if (/[\x00-\x1f\x7f]/.test(field)) throw new ConfigWriteError("yaml_field_injection");
+  }
+}
+
 function topLevel(lines: Line[], rootKey: string): { root: Line; end: number; childIndent: number } | null {
   const roots = lines.filter((l) => structural(l) && l.indent === 0 && keyOf(l) === rootKey && new RegExp(`^${rootKey}:\\s*(?:#.*)?$`).test(l.text.trim()));
   if (roots.length > 1) throw new ConfigWriteError("duplicate_yaml_key");
@@ -57,6 +101,7 @@ function topLevel(lines: Line[], rootKey: string): { root: Line; end: number; ch
   }
   return { root: roots[0], end, childIndent };
 }
+
 function findServer(lines: Line[], rootIndex: number, rootEnd: number, indent: number, serverName: string): { start: number; end: number }[] {
   const found: { start: number; end: number }[] = [];
   for (let i = rootIndex + 1; i < rootEnd; i++) {
@@ -66,44 +111,122 @@ function findServer(lines: Line[], rootIndex: number, rootEnd: number, indent: n
     for (let j = i + 1; j < rootEnd; j++) {
       if (structural(lines[j]) && lines[j].indent <= indent) { end = j; break; }
     }
+    while (end > i + 1 && !structural(lines[end - 1])) end -= 1;
     found.push({ start: i, end });
   }
   if (found.length > 1) throw new ConfigWriteError("duplicate_yaml_key");
   return found;
 }
-function block(rootKey: string, serverName: string, fields: readonly string[], childIndent: number, eol: string, includeRoot: boolean): string {
+
+function markedRanges(lines: readonly Line[], family: Marker["family"], name: string, duplicateCode: string): MarkedRange[] {
+  const out: MarkedRange[] = [];
+  let open: { start: number } | null = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const marker = markerOf(lines[index]);
+    if (!marker || marker === "malformed" || marker.family !== family || marker.name !== name) continue;
+    if (marker.phase === "begin") open = { start: index };
+    else if (open) {
+      out.push({ start: open.start, end: index });
+      open = null;
+    }
+  }
+  if (out.length > 1) throw new ConfigWriteError(duplicateCode);
+  return out;
+}
+
+function beginMarker(family: Marker["family"], name: string): string {
+  const prefix = family === "server" ? "# mapr-managed-begin" : "# mapr-root-begin";
+  return `${prefix} ${name}`;
+}
+function endMarker(family: Marker["family"], name: string): string {
+  return family === "server" ? `# mapr-managed-end ${name}` : `# mapr-root-end ${name}`;
+}
+
+function serverBlock(serverName: string, fields: readonly string[], childIndent: number, eol: string): string {
   const pad = " ".repeat(childIndent);
   const fieldPad = " ".repeat(childIndent + 2);
-  const lines = includeRoot ? [rootKey + ":", `${pad}${serverName}:`] : [`${pad}${serverName}:`];
-  for (const field of fields) lines.push(fieldPad + field);
+  const lines = [
+    pad + beginMarker("server", serverName),
+    `${pad}${serverName}:`,
+    ...fields.map((field) => fieldPad + field),
+    pad + endMarker("server", serverName),
+  ];
   return lines.join(eol) + eol;
 }
+
+function rootBlock(rootKey: string, serverName: string, fields: readonly string[], eol: string): string {
+  return [
+    beginMarker("root", rootKey),
+    `${rootKey}:`,
+    serverBlock(serverName, fields, 2, eol).slice(0, -eol.length),
+    endMarker("root", rootKey),
+  ].join(eol) + eol;
+}
+
+function insertFragment(text: string, insertAt: number, fragment: string): string {
+  return text.slice(0, insertAt) + fragment + text.slice(insertAt);
+}
+
+function removeMarkedRange(text: string, lines: readonly Line[], range: MarkedRange): string {
+  return text.slice(0, lines[range.start].start) + text.slice(lines[range.end].end);
+}
+
+function cleanupOwnedRoot(text: string, rootKey: string): string {
+  const lines = validate(text);
+  const ranges = markedRanges(lines, "root", rootKey, "ambiguous_managed_markers");
+  if (!ranges.length) return text;
+  const range = ranges[0];
+  let rootLine = -1;
+  for (let index = range.start + 1; index < range.end; index += 1) {
+    const line = lines[index];
+    if (structural(line) && line.indent === 0 && keyOf(line) === rootKey) rootLine = index;
+  }
+  if (rootLine < 0) throw new ConfigWriteError("ambiguous_managed_markers");
+  for (let index = range.start + 1; index < range.end; index += 1) {
+    if (index !== rootLine) return text;
+  }
+  return removeMarkedRange(text, lines, range);
+}
+
 function checked(text: string): string { validate(text); return text; }
 
 export function upsertYamlServer(current: string | null, rootKey: string, serverName: string, fields: readonly string[]): string {
   if (!/^[A-Za-z0-9_-]+$/.test(serverName)) throw new ConfigWriteError("invalid_server_name");
-  if (!current || current.trim() === "") return checked(block(rootKey, serverName, fields, 2, "\n", true));
+  validateFields(fields);
+  if (!current || current.trim() === "") return checked(rootBlock(rootKey, serverName, fields, "\n"));
   const lines = validate(current);
   const eol = eolOf(current);
   const top = topLevel(lines, rootKey);
-  if (!top) {
-    const sep = current.endsWith("\n") || current.endsWith("\r") ? "" : eol;
-    return checked(current + sep + (current.endsWith("\n") || current === "" ? "" : "") + block(rootKey, serverName, fields, 2, eol, true));
+  if (top) {
+    const rootIndex = lines.indexOf(top.root);
+    const marked = markedRanges(lines, "server", serverName, "duplicate_yaml_key");
+    if (marked.length) {
+      const range = marked[0];
+      const replacement = serverBlock(serverName, fields, top.childIndent, eol);
+      return checked(current.slice(0, lines[range.start].start) + replacement + current.slice(lines[range.end].end));
+    }
+    const found = findServer(lines, rootIndex, top.end, top.childIndent, serverName);
+    if (found.length) {
+      const range = found[0];
+      const replacement = serverBlock(serverName, fields, top.childIndent, eol);
+      return checked(current.slice(0, lines[range.start].start) + replacement + current.slice((range.end < lines.length ? lines[range.end].start : current.length)));
+    }
+    const rootRanges = markedRanges(lines, "root", rootKey, "ambiguous_managed_markers");
+    const insertLine = rootRanges.length ? rootRanges[0].end : top.end;
+    const insertAt = lines[insertLine]?.start ?? current.length;
+    return checked(insertFragment(current, insertAt, serverBlock(serverName, fields, top.childIndent, eol)));
   }
-  const rootIndex = lines.indexOf(top.root);
-  const found = findServer(lines, rootIndex, top.end, top.childIndent, serverName);
-  const replacement = block(rootKey, serverName, fields, top.childIndent, eol, false);
-  if (found.length) {
-    const range = found[0];
-    return checked(current.slice(0, lines[range.start].start) + replacement + current.slice((range.end < lines.length ? lines[range.end].start : current.length)));
-  }
-  const insertAt = lines[top.end]?.start ?? current.length;
-  return checked(current.slice(0, insertAt) + replacement + current.slice(insertAt));
+  return checked(insertFragment(current, current.length, rootBlock(rootKey, serverName, fields, eol)));
 }
 
 export function removeYamlServer(current: string | null, rootKey: string, serverName: string): string {
   if (!current) return "";
   const lines = validate(current);
+  const marked = markedRanges(lines, "server", serverName, "duplicate_yaml_key");
+  if (marked.length) {
+    const without = removeMarkedRange(current, lines, marked[0]);
+    return checked(cleanupOwnedRoot(without, rootKey));
+  }
   const top = topLevel(lines, rootKey);
   if (!top) return current;
   const rootIndex = lines.indexOf(top.root);
