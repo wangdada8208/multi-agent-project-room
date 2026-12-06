@@ -26,8 +26,10 @@ from app.helper.service_common import (
     _digest,
     _find_code,
     _get_or_create_agent_user,
+    _lock_helper_for_seat_lifecycle,
     _lock_room_for_seat_lifecycle,
     _now,
+    _reject_helper,
     _reject_join,
     _room_permission,
 )
@@ -156,7 +158,10 @@ async def create_seat(db: AsyncSession, helper: HelperDevice, req: CreateSeatReq
     receives 409.
     """
     helper_id = helper.id
-    helper_owner_id = helper.owner_user_id
+    locked_helper = await _lock_helper_for_seat_lifecycle(db, helper_id)
+    if locked_helper is None or locked_helper.revoked_at is not None:
+        _reject_helper()
+    helper_owner_id = locked_helper.owner_user_id
     presented = None
     code_id = None
     if isinstance(req, CreateSeatViaTicket):
