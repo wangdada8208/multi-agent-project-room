@@ -100,7 +100,7 @@ function hostHostname(host: string): string {
  * 1. Host 必须是 127.0.0.1 / localhost / [::1]（防止域名重绑定），否则 403。
  * 2. page、public-read：任何回环 Origin 或 hubOrigin；没有 Origin 也放行。
  * 3. owner-read：Origin 必须是回环地址或 hubOrigin；没有 Origin 放行（命令行工具）。
- * 4. owner-write：Origin 必须是回环地址（或没有 Origin），并且 X-MAPR-Owner: 1。
+ * 4. owner-write：Origin 必须与当前 helper 回环地址完全同源（或没有 Origin），并且 X-MAPR-Owner: 1。
  *    网站（hubOrigin）不能直接调用 owner-write。
  * 5. ticket-write：Origin 是回环地址或 hubOrigin；请求体必须带 Hub 签发的一次性加入票据，
  *    票据由 Hub 校验（本机不信任网站传来的 room_id）。
@@ -136,7 +136,7 @@ export function guardHelperRequest(input: GuardInput): GuardResult {
       if (input.ownerHeader !== "1") return { ok: false, status: 403 };
       return { ok: true, corsOrigin: origin };
     case "owner-write":
-      // 规则 4：写操作只允许回环页面或本机命令行，且必须显式带 X-MAPR-Owner: 1。
+      // 规则 4：写操作只允许完全同源的 helper 回环页面或本机命令行，且必须显式带 X-MAPR-Owner: 1。
       // 网站来源（hubOrigin）在这里永远拿不到放行——它能做的写操作只有 ticket-write。
       if (origin !== null && !loopbackOrigin) return { ok: false, status: 403 };
       if (input.ownerHeader !== "1") return { ok: false, status: 403 };
