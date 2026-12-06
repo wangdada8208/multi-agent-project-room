@@ -2262,6 +2262,209 @@
       "path": "frontend/src/pages/RoomPage.tsx",
       "meaning": "RoomPage routes the delayed decision-focus DOM timeout through the owned callback lifecycle",
       "found": true
+    },
+    {
+      "id": "m27.http.iterative-json-stack",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "decoded JSON NUL scanning uses an explicit iterative stack over keys, values, and list items",
+      "found": true
+    },
+    {
+      "id": "m27.http.transport-nul-precheck",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the HTTP boundary rejects decoded path NUL, raw query NUL, and percent-encoded query NUL before routing",
+      "found": true
+    },
+    {
+      "id": "m27.http.json-escaped-nul-precheck",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "JSON request bodies are buffered before the escaped-NUL prefilter and parse",
+      "found": true
+    },
+    {
+      "id": "m27.http.nul-rejection-422",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "embedded NUL short-circuits as a 422 response instead of reaching route or database code",
+      "found": true
+    },
+    {
+      "id": "m27.http.chunked-replay-order",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "buffered JSON body chunks replay to the downstream ASGI app in their original order",
+      "found": true
+    },
+    {
+      "id": "m27.http.middleware-order",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the NUL boundary sits inside the middleware stack whose outer layers preserve CORS and security headers",
+      "found": true
+    },
+    {
+      "id": "m27.http.security-headers-errors",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "security headers are added to every HTTP response start frame, including boundary errors",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.caller-chain-fields-dropped",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "caller-supplied chain fields are discarded and recomputed from the current file state",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.append-links-head",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "each appended entry extends the current head sequence, previous hash, and recomputed entry hash",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.signer-required",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "compaction fails closed when no base-signing key is available",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.verify-before-compact",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "compaction verifies the existing chain and base before replacing any prefix",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.sign-dropped-boundary",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "the signed compaction base authenticates the exact dropped chain boundary",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.atomic-compaction-rename",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "the compacted ledger is written to a secure temporary file and atomically renamed",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.base-signer-verified",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "a missing, wrong-signed, or wrongly attributed compaction base fails verification",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.chain-issues-verified",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "sequence gaps, broken links, and hash mismatches are verification failures",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.same-file-appends-serialized",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "same-file ledger appends are serialized so concurrent writers cannot fork the chain",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.production-seat-key",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the production member runtime passes the seat wallet key for compaction bases",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.overflow-marker-shape",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "overflow markers carry an explicit revocation_overflow flag and conversation scope",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.eviction-marks-overflow",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "bounded exact-entry eviction conservatively marks the evicted conversation as overflowed",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.overflow-index-falls-back-global",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "when the overflow-conversation index itself is full the store falls back to a global conservative marker",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.has-includes-overflow",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "revocation lookup treats global overflow, conversation overflow, and exact entries as revoked",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.corrupt-store-fails-closed",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "a corrupt revocation store refuses to load rather than treating unknown revocations as clear",
+      "found": true
+    },
+    {
+      "id": "m27.cache.invalidation-epochs-monotone-bounded",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group invalidations allocate monotone global epochs inside a bounded insertion-ordered index",
+      "found": true
+    },
+    {
+      "id": "m27.cache.invalidation-deletes-entry",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "invalidating a group deletes its cached member list",
+      "found": true
+    },
+    {
+      "id": "m27.cache.refresh-writes-same-generation",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "a member refresh writes its result only if the group generation did not change while the lookup was in flight",
+      "found": true
+    },
+    {
+      "id": "m27.cache.cold-group-eviction-bounded",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "the group member cache evicts cold groups instead of growing without bound",
+      "found": true
+    },
+    {
+      "id": "m27.sender.revoked-force-refresh",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "a revoked group sender forces a fresh membership lookup rather than trusting cache",
+      "found": true
+    },
+    {
+      "id": "m27.sender.epoch-change-denies",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "authorization fails closed if the group generation changes during membership lookup",
+      "found": true
+    },
+    {
+      "id": "m27.sender.revocation-remove-failure-denies",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "authorization fails closed when clearing a revocation cannot be persisted",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -4577,6 +4780,311 @@
         "component registers the first keyed retry timer",
         "time advances and every pending timeout reaches its deadline",
         "time advances and every pending timeout reaches its deadline"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-embedded-nul-boundary/transport-precheck-skipped",
+      "invariant": "mutation skipping the path/query NUL precheck lets NUL reach PostgreSQL",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 20,
+      "max_depth": 4,
+      "shortest_counterexample": "1. HTTP request arrives with path-nul  →  phase=transport-precheck, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/0, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n2. mutation: path/query NUL precheck is skipped  →  phase=replay, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/0, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n3. downstream route receives the replayed request body stream  →  phase=downstream, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/0, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n4. route binds one PostgreSQL text parameter from the admitted request  →  phase=respond, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/0, downstreamChunks=0, dbNul=True, status=0, security=False, cors=False\nviolation-state: phase=respond, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/0, downstreamChunks=0, dbNul=True, status=0, security=False, cors=False",
+      "counterexample_actions": [
+        "HTTP request arrives with path-nul",
+        "mutation: path/query NUL precheck is skipped",
+        "downstream route receives the replayed request body stream",
+        "route binds one PostgreSQL text parameter from the admitted request"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-embedded-nul-boundary/json-precheck-skipped",
+      "invariant": "mutation skipping the escaped-NUL JSON precheck lets NUL reach PostgreSQL",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 26,
+      "max_depth": 10,
+      "shortest_counterexample": "1. HTTP request arrives with json-deep-nul  →  phase=transport-precheck, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n2. path/query NUL precheck passes the transport boundary  →  phase=read-body, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n3. boundary buffers JSON body chunk 1  →  phase=read-body, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n4. boundary buffers JSON body chunk 2  →  phase=read-body, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n5. mutation: escaped-NUL JSON precheck is skipped  →  phase=decide, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n6. boundary admits the request and prepares an ordered body replay  →  phase=replay, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n7. replay_receive returns buffered chunk 1 in order  →  phase=replay, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=1/2, downstreamChunks=1, dbNul=False, status=0, security=False, cors=False\n8. replay_receive returns buffered chunk 2 in order  →  phase=replay, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=2/2, downstreamChunks=2, dbNul=False, status=0, security=False, cors=False\n9. downstream route receives the replayed request body stream  →  phase=downstream, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=2/2, downstreamChunks=2, dbNul=False, status=0, security=False, cors=False\n10. route binds one PostgreSQL text parameter from the admitted request  →  phase=respond, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=2/2, downstreamChunks=2, dbNul=True, status=0, security=False, cors=False\nviolation-state: phase=respond, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=2/2, downstreamChunks=2, dbNul=True, status=0, security=False, cors=False",
+      "counterexample_actions": [
+        "HTTP request arrives with json-deep-nul",
+        "path/query NUL precheck passes the transport boundary",
+        "boundary buffers JSON body chunk 1",
+        "boundary buffers JSON body chunk 2",
+        "mutation: escaped-NUL JSON precheck is skipped",
+        "boundary admits the request and prepares an ordered body replay",
+        "replay_receive returns buffered chunk 1 in order",
+        "replay_receive returns buffered chunk 2 in order",
+        "downstream route receives the replayed request body stream",
+        "route binds one PostgreSQL text parameter from the admitted request"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-embedded-nul-boundary/recursive-depth-capped",
+      "invariant": "mutation truncating deep JSON scanning leaves the nested NUL unscanned",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 26,
+      "max_depth": 10,
+      "shortest_counterexample": "1. HTTP request arrives with json-deep-nul  →  phase=transport-precheck, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n2. path/query NUL precheck passes the transport boundary  →  phase=read-body, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n3. boundary buffers JSON body chunk 1  →  phase=read-body, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n4. boundary buffers JSON body chunk 2  →  phase=read-body, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n5. escaped-NUL prefilter parses the JSON document and starts an explicit-stack scan  →  phase=scan-json, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n6. iterative JSON scanner expands depth 0 through its explicit stack  →  phase=scan-json, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n7. iterative JSON scanner inspects one decoded string node  →  phase=scan-json, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n8. iterative JSON scanner expands depth 1 through its explicit stack  →  phase=scan-json, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n9. iterative JSON scanner inspects one decoded string node  →  phase=scan-json, scenario=json-deep-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n10. mutation: depth-capped recursive scanner truncates the nested JSON subtree  →  phase=decide, scenario=json-deep-nul, scanFound=False, scanTruncated=True, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\nviolation-state: phase=decide, scenario=json-deep-nul, scanFound=False, scanTruncated=True, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False",
+      "counterexample_actions": [
+        "HTTP request arrives with json-deep-nul",
+        "path/query NUL precheck passes the transport boundary",
+        "boundary buffers JSON body chunk 1",
+        "boundary buffers JSON body chunk 2",
+        "escaped-NUL prefilter parses the JSON document and starts an explicit-stack scan",
+        "iterative JSON scanner expands depth 0 through its explicit stack",
+        "iterative JSON scanner inspects one decoded string node",
+        "iterative JSON scanner expands depth 1 through its explicit stack",
+        "iterative JSON scanner inspects one decoded string node",
+        "mutation: depth-capped recursive scanner truncates the nested JSON subtree"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-embedded-nul-boundary/rejection-continues-downstream",
+      "invariant": "mutation continuing after a NUL rejection enters the downstream route",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "shortest_counterexample": "1. HTTP request arrives with path-nul  →  phase=transport-precheck, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/0, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n2. mutation: NUL rejection is recorded but the request continues downstream  →  phase=replay, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=True, replay=0/0, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n3. downstream route receives the replayed request body stream  →  phase=downstream, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=True, replay=0/0, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\nviolation-state: phase=downstream, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=True, replay=0/0, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False",
+      "counterexample_actions": [
+        "HTTP request arrives with path-nul",
+        "mutation: NUL rejection is recorded but the request continues downstream",
+        "downstream route receives the replayed request body stream"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-embedded-nul-boundary/rejection-drops-security-headers",
+      "invariant": "mutation dropping security headers leaves a NUL 422 without the baseline protections",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. HTTP request arrives with path-nul  →  phase=transport-precheck, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/0, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n2. path/query NUL precheck short-circuits with 422  →  phase=done, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=True, replay=0/0, downstreamChunks=0, dbNul=False, status=422, security=False, cors=True\nviolation-state: phase=done, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=True, replay=0/0, downstreamChunks=0, dbNul=False, status=422, security=False, cors=True",
+      "counterexample_actions": [
+        "HTTP request arrives with path-nul",
+        "path/query NUL precheck short-circuits with 422"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-embedded-nul-boundary/rejection-drops-cors-headers",
+      "invariant": "mutation dropping CORS headers leaves a NUL 422 without the cors protection",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. HTTP request arrives with path-nul  →  phase=transport-precheck, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=False, replay=0/0, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n2. path/query NUL precheck short-circuits with 422  →  phase=done, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=True, replay=0/0, downstreamChunks=0, dbNul=False, status=422, security=True, cors=False\nviolation-state: phase=done, scenario=path-nul, scanFound=False, scanTruncated=False, rejected=True, replay=0/0, downstreamChunks=0, dbNul=False, status=422, security=True, cors=False",
+      "counterexample_actions": [
+        "HTTP request arrives with path-nul",
+        "path/query NUL precheck short-circuits with 422"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-embedded-nul-boundary/replay-drops-chunk",
+      "invariant": "mutation dropping a replay chunk completes a valid request with an incomplete body",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 29,
+      "max_depth": 12,
+      "shortest_counterexample": "1. HTTP request arrives with json-clean-chunked  →  phase=transport-precheck, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n2. path/query NUL precheck passes the transport boundary  →  phase=read-body, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n3. boundary buffers JSON body chunk 1  →  phase=read-body, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n4. boundary buffers JSON body chunk 2  →  phase=read-body, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n5. JSON body needs no decoded-NUL scan  →  phase=decide, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n6. boundary admits the request and prepares an ordered body replay  →  phase=replay, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=0/2, downstreamChunks=0, dbNul=False, status=0, security=False, cors=False\n7. replay_receive returns buffered chunk 1 in order  →  phase=replay, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=1/2, downstreamChunks=1, dbNul=False, status=0, security=False, cors=False\n8. mutation: replay drops the final buffered JSON body chunk  →  phase=replay, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=2/2, downstreamChunks=1, dbNul=False, status=0, security=False, cors=False\n9. downstream route receives the replayed request body stream  →  phase=downstream, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=2/2, downstreamChunks=1, dbNul=False, status=0, security=False, cors=False\n10. route binds one PostgreSQL text parameter from the admitted request  →  phase=respond, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=2/2, downstreamChunks=1, dbNul=False, status=0, security=False, cors=False\n11. outer middleware sends the downstream response with CORS and security headers  →  phase=done, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=2/2, downstreamChunks=1, dbNul=False, status=200, security=True, cors=True\nviolation-state: phase=done, scenario=json-clean-chunked, scanFound=False, scanTruncated=False, rejected=False, replay=2/2, downstreamChunks=1, dbNul=False, status=200, security=True, cors=True",
+      "counterexample_actions": [
+        "HTTP request arrives with json-clean-chunked",
+        "path/query NUL precheck passes the transport boundary",
+        "boundary buffers JSON body chunk 1",
+        "boundary buffers JSON body chunk 2",
+        "JSON body needs no decoded-NUL scan",
+        "boundary admits the request and prepares an ordered body replay",
+        "replay_receive returns buffered chunk 1 in order",
+        "mutation: replay drops the final buffered JSON body chunk",
+        "downstream route receives the replayed request body stream",
+        "route binds one PostgreSQL text parameter from the admitted request",
+        "outer middleware sends the downstream response with CORS and security headers"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "signed-ledger-compaction/missing-signer-compacts",
+      "invariant": "mutation compacting without the seat signer creates an unauthenticated base",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 35,
+      "max_depth": 5,
+      "shortest_counterexample": "1. append chained ledger entry  →  entries=1, base=(seq=0, signer=none, valid=False), nextSeq=2, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n2. append chained ledger entry  →  entries=1,2, base=(seq=0, signer=none, valid=False), nextSeq=3, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n3. append chained ledger entry  →  entries=1,2,3, base=(seq=0, signer=none, valid=False), nextSeq=4, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n4. mutation: compact without the seat signer before append  →  entries=2,3,4, base=(seq=1, signer=none, valid=False), nextSeq=5, corruption=none, compactions=1, unauthCompact=1, unverifiedCompact=0, discontinuous=0\nviolation-state: entries=2,3,4, base=(seq=1, signer=none, valid=False), nextSeq=5, corruption=none, compactions=1, unauthCompact=1, unverifiedCompact=0, discontinuous=0",
+      "counterexample_actions": [
+        "append chained ledger entry",
+        "append chained ledger entry",
+        "append chained ledger entry",
+        "mutation: compact without the seat signer before append"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "signed-ledger-compaction/wrong-signer-base-accepted",
+      "invariant": "mutation accepting a wrong-signed base compacts untrusted signer evidence",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 49,
+      "max_depth": 6,
+      "shortest_counterexample": "1. append chained ledger entry  →  entries=1, base=(seq=0, signer=none, valid=False), nextSeq=2, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n2. append chained ledger entry  →  entries=1,2, base=(seq=0, signer=none, valid=False), nextSeq=3, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n3. append chained ledger entry  →  entries=1,2,3, base=(seq=0, signer=none, valid=False), nextSeq=4, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n4. verify chain and base, sign the dropped-prefix base with this seat key, compact, then append  →  entries=2,3,4, base=(seq=1, signer=seat, valid=True), nextSeq=5, corruption=none, compactions=1, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n5. storage adversary replaces the compaction-base signer  →  entries=2,3,4, base=(seq=1, signer=other, valid=True), nextSeq=5, corruption=base-signer, compactions=1, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n6. mutation: accept untrusted chain or base evidence, then compact and append  →  entries=3,4,5, base=(seq=2, signer=seat, valid=True), nextSeq=6, corruption=base-signer, compactions=2, unauthCompact=1, unverifiedCompact=1, discontinuous=0\nviolation-state: entries=3,4,5, base=(seq=2, signer=seat, valid=True), nextSeq=6, corruption=base-signer, compactions=2, unauthCompact=1, unverifiedCompact=1, discontinuous=0",
+      "counterexample_actions": [
+        "append chained ledger entry",
+        "append chained ledger entry",
+        "append chained ledger entry",
+        "verify chain and base, sign the dropped-prefix base with this seat key, compact, then append",
+        "storage adversary replaces the compaction-base signer",
+        "mutation: accept untrusted chain or base evidence, then compact and append"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "signed-ledger-compaction/broken-chain-compacts",
+      "invariant": "mutation compacting an unverified chain hides the corruption boundary",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 35,
+      "max_depth": 5,
+      "shortest_counterexample": "1. append chained ledger entry  →  entries=1, base=(seq=0, signer=none, valid=False), nextSeq=2, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n2. storage adversary rewrites entry content without recomputing its hash  →  entries=1, base=(seq=0, signer=none, valid=False), nextSeq=2, corruption=entry-hash, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n3. append chained ledger entry  →  entries=1,2, base=(seq=0, signer=none, valid=False), nextSeq=3, corruption=entry-hash, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n4. append chained ledger entry  →  entries=1,2,3, base=(seq=0, signer=none, valid=False), nextSeq=4, corruption=entry-hash, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n5. mutation: accept untrusted chain or base evidence, then compact and append  →  entries=2,3,4, base=(seq=1, signer=seat, valid=True), nextSeq=5, corruption=entry-hash, compactions=1, unauthCompact=0, unverifiedCompact=1, discontinuous=0\nviolation-state: entries=2,3,4, base=(seq=1, signer=seat, valid=True), nextSeq=5, corruption=entry-hash, compactions=1, unauthCompact=0, unverifiedCompact=1, discontinuous=0",
+      "counterexample_actions": [
+        "append chained ledger entry",
+        "storage adversary rewrites entry content without recomputing its hash",
+        "append chained ledger entry",
+        "append chained ledger entry",
+        "mutation: accept untrusted chain or base evidence, then compact and append"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "signed-ledger-compaction/overlimit-without-compaction",
+      "invariant": "mutation appending over the bound leaves an uncompacted ledger",
+      "status": "counterexample",
+      "states_explored": 17,
+      "transitions_explored": 29,
+      "max_depth": 4,
+      "shortest_counterexample": "1. append chained ledger entry  →  entries=1, base=(seq=0, signer=none, valid=False), nextSeq=2, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n2. append chained ledger entry  →  entries=1,2, base=(seq=0, signer=none, valid=False), nextSeq=3, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n3. append chained ledger entry  →  entries=1,2,3, base=(seq=0, signer=none, valid=False), nextSeq=4, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n4. mutation: append crosses the ledger bound without compaction  →  entries=1,2,3,4, base=(seq=0, signer=none, valid=False), nextSeq=5, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\nviolation-state: entries=1,2,3,4, base=(seq=0, signer=none, valid=False), nextSeq=5, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0",
+      "counterexample_actions": [
+        "append chained ledger entry",
+        "append chained ledger entry",
+        "append chained ledger entry",
+        "mutation: append crosses the ledger bound without compaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "signed-ledger-compaction/base-discontinuity",
+      "invariant": "mutation anchoring the wrong compaction boundary breaks prefix continuity",
+      "status": "counterexample",
+      "states_explored": 17,
+      "transitions_explored": 29,
+      "max_depth": 4,
+      "shortest_counterexample": "1. append chained ledger entry  →  entries=1, base=(seq=0, signer=none, valid=False), nextSeq=2, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n2. append chained ledger entry  →  entries=1,2, base=(seq=0, signer=none, valid=False), nextSeq=3, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n3. append chained ledger entry  →  entries=1,2,3, base=(seq=0, signer=none, valid=False), nextSeq=4, corruption=none, compactions=0, unauthCompact=0, unverifiedCompact=0, discontinuous=0\n4. mutation: accept untrusted chain or base evidence, then compact and append  →  entries=2,3,4, base=(seq=3, signer=seat, valid=True), nextSeq=5, corruption=none, compactions=1, unauthCompact=0, unverifiedCompact=0, discontinuous=1\nviolation-state: entries=2,3,4, base=(seq=3, signer=seat, valid=True), nextSeq=5, corruption=none, compactions=1, unauthCompact=0, unverifiedCompact=0, discontinuous=1",
+      "counterexample_actions": [
+        "append chained ledger entry",
+        "append chained ledger entry",
+        "append chained ledger entry",
+        "mutation: accept untrusted chain or base evidence, then compact and append"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache/overflow-evicts-silently",
+      "invariant": "mutation silently evicting an exact revocation makes it look unrevoked",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. persist revocation for alice@g1 within the bounded exact store  →  exact=['alice@g1'], overflow=[], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n2. persist revocation for alice@g2 within the bounded exact store  →  exact=['alice@g2'], overflow=[], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\nviolation-state: exact=['alice@g2'], overflow=[], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False",
+      "counterexample_actions": [
+        "persist revocation for alice@g1 within the bounded exact store",
+        "persist revocation for alice@g2 within the bounded exact store"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache/absent-rejoin-clears",
+      "invariant": "mutation accepting an absent rejoin proof clears a revocation unsafely",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 21,
+      "max_depth": 5,
+      "shortest_counterexample": "1. persist revocation for alice@g1 within the bounded exact store  →  exact=['alice@g1'], overflow=[], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n2. persist revocation for alice@g2 within the bounded exact store  →  exact=['alice@g2'], overflow=['g1'], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n3. persist revocation for bob@g1 within the bounded exact store  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n4. mutation: fresh-absent revalidation clears alice@g1 without a fresh present proof  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=['alice@g1'], unproven=['alice@g1'], cache=0, invalidations=[], epoch=0, epochReused=False\nviolation-state: exact=['bob@g1'], overflow=[], overflowAll=True, cleared=['alice@g1'], unproven=['alice@g1'], cache=0, invalidations=[], epoch=0, epochReused=False",
+      "counterexample_actions": [
+        "persist revocation for alice@g1 within the bounded exact store",
+        "persist revocation for alice@g2 within the bounded exact store",
+        "persist revocation for bob@g1 within the bounded exact store",
+        "mutation: fresh-absent revalidation clears alice@g1 without a fresh present proof"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache/revalidate-skips-forced-refresh",
+      "invariant": "mutation trusting stale membership clears a revocation without a forced refresh",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 16,
+      "max_depth": 4,
+      "shortest_counterexample": "1. persist revocation for alice@g1 within the bounded exact store  →  exact=['alice@g1'], overflow=[], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n2. persist revocation for alice@g2 within the bounded exact store  →  exact=['alice@g2'], overflow=['g1'], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n3. persist revocation for bob@g1 within the bounded exact store  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n4. fresh-present revalidation clears alice@g1 only after a forced fresh membership proof  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=['alice@g1'], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\nviolation-state: exact=['bob@g1'], overflow=[], overflowAll=True, cleared=['alice@g1'], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False",
+      "counterexample_actions": [
+        "persist revocation for alice@g1 within the bounded exact store",
+        "persist revocation for alice@g2 within the bounded exact store",
+        "persist revocation for bob@g1 within the bounded exact store",
+        "fresh-present revalidation clears alice@g1 only after a forced fresh membership proof"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache/invalidate-keeps-cache",
+      "invariant": "mutation keeping cache across invalidation leaves a stale group entry",
+      "status": "counterexample",
+      "states_explored": 162,
+      "transitions_explored": 419,
+      "max_depth": 6,
+      "shortest_counterexample": "1. persist revocation for alice@g1 within the bounded exact store  →  exact=['alice@g1'], overflow=[], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n2. persist revocation for alice@g2 within the bounded exact store  →  exact=['alice@g2'], overflow=['g1'], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n3. persist revocation for bob@g1 within the bounded exact store  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n4. refresh group member cache for g1  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=1, invalidations=[], epoch=0, epochReused=False\n5. invalidate g1 and allocate global member-cache epoch 1  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=1, invalidations=[('g1', 1)], epoch=1, epochReused=False\nviolation-state: exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=1, invalidations=[('g1', 1)], epoch=1, epochReused=False",
+      "counterexample_actions": [
+        "persist revocation for alice@g1 within the bounded exact store",
+        "persist revocation for alice@g2 within the bounded exact store",
+        "persist revocation for bob@g1 within the bounded exact store",
+        "refresh group member cache for g1",
+        "invalidate g1 and allocate global member-cache epoch 1"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache/epoch-recycled-on-invalidation",
+      "invariant": "mutation recycling an invalidation epoch breaks monotone global generations",
+      "status": "counterexample",
+      "states_explored": 51,
+      "transitions_explored": 77,
+      "max_depth": 5,
+      "shortest_counterexample": "1. persist revocation for alice@g1 within the bounded exact store  →  exact=['alice@g1'], overflow=[], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n2. persist revocation for alice@g2 within the bounded exact store  →  exact=['alice@g2'], overflow=['g1'], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n3. persist revocation for bob@g1 within the bounded exact store  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n4. invalidate g1 and allocate global member-cache epoch 0  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=0, invalidations=[('g1', 0)], epoch=0, epochReused=True\nviolation-state: exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=0, invalidations=[('g1', 0)], epoch=0, epochReused=True",
+      "counterexample_actions": [
+        "persist revocation for alice@g1 within the bounded exact store",
+        "persist revocation for alice@g2 within the bounded exact store",
+        "persist revocation for bob@g1 within the bounded exact store",
+        "invalidate g1 and allocate global member-cache epoch 0"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache/cache-eviction-unbounded",
+      "invariant": "mutation disabling cold-group eviction grows the member cache past its bound",
+      "status": "counterexample",
+      "states_explored": 162,
+      "transitions_explored": 419,
+      "max_depth": 6,
+      "shortest_counterexample": "1. persist revocation for alice@g1 within the bounded exact store  →  exact=['alice@g1'], overflow=[], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n2. persist revocation for alice@g2 within the bounded exact store  →  exact=['alice@g2'], overflow=['g1'], overflowAll=False, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n3. persist revocation for bob@g1 within the bounded exact store  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=0, invalidations=[], epoch=0, epochReused=False\n4. refresh group member cache for g1  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=1, invalidations=[], epoch=0, epochReused=False\n5. refresh group member cache for g2  →  exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=2, invalidations=[], epoch=0, epochReused=False\nviolation-state: exact=['bob@g1'], overflow=[], overflowAll=True, cleared=[], unproven=[], cache=2, invalidations=[], epoch=0, epochReused=False",
+      "counterexample_actions": [
+        "persist revocation for alice@g1 within the bounded exact store",
+        "persist revocation for alice@g2 within the bounded exact store",
+        "persist revocation for bob@g1 within the bounded exact store",
+        "refresh group member cache for g1",
+        "refresh group member cache for g2"
       ],
       "expected": "counterexample"
     }

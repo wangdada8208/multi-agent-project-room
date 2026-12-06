@@ -2262,6 +2262,209 @@
       "path": "frontend/src/pages/RoomPage.tsx",
       "meaning": "RoomPage routes the delayed decision-focus DOM timeout through the owned callback lifecycle",
       "found": true
+    },
+    {
+      "id": "m27.http.iterative-json-stack",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "decoded JSON NUL scanning uses an explicit iterative stack over keys, values, and list items",
+      "found": true
+    },
+    {
+      "id": "m27.http.transport-nul-precheck",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the HTTP boundary rejects decoded path NUL, raw query NUL, and percent-encoded query NUL before routing",
+      "found": true
+    },
+    {
+      "id": "m27.http.json-escaped-nul-precheck",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "JSON request bodies are buffered before the escaped-NUL prefilter and parse",
+      "found": true
+    },
+    {
+      "id": "m27.http.nul-rejection-422",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "embedded NUL short-circuits as a 422 response instead of reaching route or database code",
+      "found": true
+    },
+    {
+      "id": "m27.http.chunked-replay-order",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "buffered JSON body chunks replay to the downstream ASGI app in their original order",
+      "found": true
+    },
+    {
+      "id": "m27.http.middleware-order",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the NUL boundary sits inside the middleware stack whose outer layers preserve CORS and security headers",
+      "found": true
+    },
+    {
+      "id": "m27.http.security-headers-errors",
+      "model": "http-embedded-nul-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "security headers are added to every HTTP response start frame, including boundary errors",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.caller-chain-fields-dropped",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "caller-supplied chain fields are discarded and recomputed from the current file state",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.append-links-head",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "each appended entry extends the current head sequence, previous hash, and recomputed entry hash",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.signer-required",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "compaction fails closed when no base-signing key is available",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.verify-before-compact",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "compaction verifies the existing chain and base before replacing any prefix",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.sign-dropped-boundary",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "the signed compaction base authenticates the exact dropped chain boundary",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.atomic-compaction-rename",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "the compacted ledger is written to a secure temporary file and atomically renamed",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.base-signer-verified",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "a missing, wrong-signed, or wrongly attributed compaction base fails verification",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.chain-issues-verified",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "sequence gaps, broken links, and hash mismatches are verification failures",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.same-file-appends-serialized",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "same-file ledger appends are serialized so concurrent writers cannot fork the chain",
+      "found": true
+    },
+    {
+      "id": "m27.ledger.production-seat-key",
+      "model": "signed-ledger-compaction",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the production member runtime passes the seat wallet key for compaction bases",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.overflow-marker-shape",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "overflow markers carry an explicit revocation_overflow flag and conversation scope",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.eviction-marks-overflow",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "bounded exact-entry eviction conservatively marks the evicted conversation as overflowed",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.overflow-index-falls-back-global",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "when the overflow-conversation index itself is full the store falls back to a global conservative marker",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.has-includes-overflow",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "revocation lookup treats global overflow, conversation overflow, and exact entries as revoked",
+      "found": true
+    },
+    {
+      "id": "m27.revocation.corrupt-store-fails-closed",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "a corrupt revocation store refuses to load rather than treating unknown revocations as clear",
+      "found": true
+    },
+    {
+      "id": "m27.cache.invalidation-epochs-monotone-bounded",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group invalidations allocate monotone global epochs inside a bounded insertion-ordered index",
+      "found": true
+    },
+    {
+      "id": "m27.cache.invalidation-deletes-entry",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "invalidating a group deletes its cached member list",
+      "found": true
+    },
+    {
+      "id": "m27.cache.refresh-writes-same-generation",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "a member refresh writes its result only if the group generation did not change while the lookup was in flight",
+      "found": true
+    },
+    {
+      "id": "m27.cache.cold-group-eviction-bounded",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "the group member cache evicts cold groups instead of growing without bound",
+      "found": true
+    },
+    {
+      "id": "m27.sender.revoked-force-refresh",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "a revoked group sender forces a fresh membership lookup rather than trusting cache",
+      "found": true
+    },
+    {
+      "id": "m27.sender.epoch-change-denies",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "authorization fails closed if the group generation changes during membership lookup",
+      "found": true
+    },
+    {
+      "id": "m27.sender.revocation-remove-failure-denies",
+      "model": "revocation-overflow-and-member-cache",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "authorization fails closed when clearing a revocation cannot be persisted",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -3479,6 +3682,159 @@
       "states_explored": 379,
       "transitions_explored": 544,
       "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "http-embedded-nul-boundary",
+      "invariant": "embedded NUL never reaches a PostgreSQL text parameter",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 29,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "http-embedded-nul-boundary",
+      "invariant": "a rejected embedded-NUL request never enters the downstream route",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 29,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "http-embedded-nul-boundary",
+      "invariant": "every completed embedded-NUL request is a 422 rejection",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 29,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "http-embedded-nul-boundary",
+      "invariant": "embedded-NUL 422 responses preserve CORS and security headers",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 29,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "http-embedded-nul-boundary",
+      "invariant": "valid chunked JSON replay is ordered and complete",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 29,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "http-embedded-nul-boundary",
+      "invariant": "the iterative deep-JSON scan is never truncated",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 29,
+      "max_depth": 12,
+      "expected": "proved"
+    },
+    {
+      "model": "signed-ledger-compaction",
+      "invariant": "chained ledger entries stay within the compaction bound",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 61,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "signed-ledger-compaction",
+      "invariant": "corruption-free ledger files verify as one continuous chain",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 61,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "signed-ledger-compaction",
+      "invariant": "compaction never uses a missing or wrong seat signer",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 61,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "signed-ledger-compaction",
+      "invariant": "compaction never accepts an unverified chain",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 61,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "signed-ledger-compaction",
+      "invariant": "a compaction base preserves prefix continuity",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 61,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache",
+      "invariant": "evicted revocations never look unrevoked without fresh rejoin proof",
+      "status": "proved",
+      "states_explored": 732,
+      "transitions_explored": 5295,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache",
+      "invariant": "revocation clearing never uses absent or stale membership proof",
+      "status": "proved",
+      "states_explored": 732,
+      "transitions_explored": 5295,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache",
+      "invariant": "every cleared revocation was force-refreshed first",
+      "status": "proved",
+      "states_explored": 732,
+      "transitions_explored": 5295,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache",
+      "invariant": "revocation overflow, member cache, and invalidation indexes stay bounded",
+      "status": "proved",
+      "states_explored": 732,
+      "transitions_explored": 5295,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache",
+      "invariant": "group member cache epochs are strictly monotone",
+      "status": "proved",
+      "states_explored": 732,
+      "transitions_explored": 5295,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "revocation-overflow-and-member-cache",
+      "invariant": "an invalidated group cannot retain a stale cache entry",
+      "status": "proved",
+      "states_explored": 732,
+      "transitions_explored": 5295,
+      "max_depth": 10,
       "expected": "proved"
     }
   ]
