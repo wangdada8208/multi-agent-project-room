@@ -345,6 +345,49 @@ async def test_wave82a_fanout_encoding_cache_is_lru_bounded():
     assert len(websocket.texts) == _FANOUT_CACHE_LIMIT * 2 + 17
 
 
+async def test_wave82a_revoked_before_survives_empty_session_index_until_exp(monkeypatch):
+    security.reset_session_state_for_tests()
+    monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
+    monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
+    user_id = f"w82a-user-{uuid.uuid4().hex[:12]}"
+    keep_sid = "w82aKeepSession123"
+    now = time.time()
+    try:
+        assert security.register_session(user_id, keep_sid, now, now + 5) is True
+        assert security.revoke_other_sessions(user_id, keep_sid) is True
+        entry = security._memory_revoked_before[user_id]
+        cutoff = float(entry["cutoff"])
+        security._memory_session_index.pop(user_id, None)
+        security._memory_revoked.clear()
+
+        payload = {"sub": user_id, "typ": "human", "sid": "unregisteredSid123", "iat": cutoff - 0.001}
+        assert security.session_claims_revoked(payload) is True
+        security._prune_memory(float(entry["exp"]) - 1)
+        assert user_id in security._memory_revoked_before
+        assert security.session_claims_revoked(payload) is True
+    finally:
+        security.reset_session_state_for_tests()
+
+
+async def test_wave82a_revoked_before_expires_without_session_index(monkeypatch):
+    security.reset_session_state_for_tests()
+    monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
+    monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
+    user_id = f"w82a-missing-{uuid.uuid4().hex[:12]}"
+    try:
+        assert user_id not in security._memory_session_index
+        assert security.revoke_other_sessions(user_id, "w82aKeepSession123") is True
+        assert user_id in security._memory_revoked_before
+        expires_at = float(security._memory_revoked_before[user_id]["exp"])
+
+        security._prune_memory(expires_at - 0.001)
+        assert user_id in security._memory_revoked_before
+        security._prune_memory(expires_at)
+        assert user_id not in security._memory_revoked_before
+    finally:
+        security.reset_session_state_for_tests()
+
+
 async def test_wave82a_memory_revoked_before_state_is_pruned_after_session_expiry(monkeypatch):
     security.reset_session_state_for_tests()
     monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
@@ -369,7 +412,7 @@ async def test_wave82a_memory_revoked_before_state_is_pruned_after_session_expir
         assert old_sid in security._memory_revoked
         assert len(security._memory_ws_tickets) == 1
 
-        security._prune_memory(now + 70)
+        security._prune_memory(float(security._memory_revoked_before[user_id]["exp"]))
 
         assert user_id not in security._memory_session_index
         assert user_id not in security._memory_revoked_before

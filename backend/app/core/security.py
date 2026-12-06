@@ -174,6 +174,9 @@ def _prune_memory(now: float | None = None) -> None:
                     sessions.pop(sid, None)
             if not sessions:
                 _memory_session_index.pop(user_id, None)
+        for user_id, entry in list(_memory_revoked_before.items()):
+            expires_at = _finite_number(entry.get("exp")) if isinstance(entry, dict) else None
+            if expires_at is not None and expires_at <= stamp:
                 _memory_revoked_before.pop(user_id, None)
 
 
@@ -313,8 +316,19 @@ def _write_revoke_other_memory(user_id: str, keep_sid: str, cutoff: float) -> fl
         existing = _coerce_revoked_before(_memory_revoked_before.get(user_id))
         if existing and float(existing["cutoff"]) >= cutoff:
             cutoff = float(existing["cutoff"]) + 0.000001
-        _memory_revoked_before[user_id] = {"cutoff": cutoff, "keep_sid": keep_sid}
-        for sid, metadata in _memory_session_index.get(user_id, {}).items():
+        settings = get_settings()
+        expires_at = cutoff + max(1, int(settings.auth_token_ttl_minutes) * 60) + 60
+        existing_entry = _memory_revoked_before.get(user_id)
+        existing_exp = _finite_number(existing_entry.get("exp")) if isinstance(existing_entry, dict) else None
+        if existing_exp is not None:
+            expires_at = max(expires_at, existing_exp)
+        sessions = _memory_session_index.get(user_id, {})
+        for metadata in sessions.values():
+            session_exp = _finite_number(metadata.get("exp"))
+            if session_exp is not None:
+                expires_at = max(expires_at, session_exp)
+        _memory_revoked_before[user_id] = {"cutoff": cutoff, "keep_sid": keep_sid, "exp": expires_at}
+        for sid, metadata in sessions.items():
             iat = _finite_number(metadata.get("iat")) or 0.0
             exp = _finite_number(metadata.get("exp")) or cutoff
             if sid != keep_sid and iat <= cutoff < exp:
