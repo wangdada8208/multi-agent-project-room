@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
-import { appendFile, mkdir } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { appendJsonLineBounded } from "../boundedJsonl.ts";
 import type { OwnerNote } from "../ownerNote.ts";
 import { parseAllowedSenders } from "../senderPolicy.ts";
 
@@ -71,8 +72,8 @@ export async function appendOwnerNote(
   filePath: string,
   note: OwnerNote
 ): Promise<void> {
-  await mkdir(path.dirname(filePath), { recursive: true });
-  await appendFile(filePath, JSON.stringify(note) + "\n", "utf8");
+  await mkdir(path.dirname(filePath), { recursive: true, mode: 0o700 });
+  await appendJsonLineBounded(filePath, note);
 }
 
 export async function bindGroupToHub(

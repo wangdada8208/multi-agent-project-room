@@ -214,6 +214,7 @@ export interface SeatSupervisor {
   stop(seatId: string): Promise<void>;
   stopAll(): Promise<void>;
   views(): Promise<SeatView[]>;
+  forget?(seatId: string): Promise<void>;
 }
 
 export interface SupervisorDeps {
@@ -648,6 +649,13 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     },
     async stopAll() {
       await Promise.all([...states.keys()].map((seatId) => api.stop(seatId)));
+    },
+    async forget(seatId) {
+      const state = states.get(seatId);
+      if (!state) return;
+      if (state.child) await api.stop(seatId);
+      clearTimers(state);
+      states.delete(seatId);
     },
     async views() {
       // 磁盘记录是席位清单的唯一事实来源；运行态只补充 status 与 lastError。

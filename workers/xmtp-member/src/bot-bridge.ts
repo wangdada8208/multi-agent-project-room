@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
 import { watch, type FSWatcher } from "node:fs";
-import { appendFile, mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, opendir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
@@ -9,6 +9,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { Agent, AgentStreamingError, createSigner, createUser } from "@xmtp/agent-sdk";
 import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from "viem/accounts";
+import { appendJsonLineBounded } from "./boundedJsonl.ts";
 import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
 import { writeJsonSecure } from "./secureFile.ts";
@@ -223,6 +224,45 @@ function parseSeat(data: Record<string, unknown>, origin: string, address: strin
 
 export function formatInboundLine(sender: string, text: string, ts: string): string {
   return JSON.stringify({ ts, sender, text });
+}
+
+async function appendFile(file: string, line: string): Promise<void> {
+  await appendJsonLineBounded(file, JSON.parse(line));
+}
+
+export const MAX_SENT_MESSAGES_RETAINED = 256;
+
+export async function pruneSentMessages(sentDir: string, maxFiles = MAX_SENT_MESSAGES_RETAINED): Promise<void> {
+  if (!Number.isInteger(maxFiles) || maxFiles <= 0) throw new Error("invalid_sent_retention_limit");
+  const retained: { name: string; mtimeMs: number }[] = [];
+  const first = await opendir(sentDir);
+  try {
+    for await (const entry of first) {
+      if (!entry.isFile() || !entry.name.endsWith(".txt")) continue;
+      const info = await stat(path.join(sentDir, entry.name));
+      retained.push({ name: entry.name, mtimeMs: info.mtimeMs });
+      retained.sort((a, b) => a.mtimeMs - b.mtimeMs || a.name.localeCompare(b.name));
+      if (retained.length > maxFiles) retained.shift();
+    }
+  } finally {
+    await first.close().catch(() => {});
+  }
+  if (retained.length < maxFiles) return;
+  const cutoff = retained[0];
+  const beforeCutoff = (candidate: { name: string; mtimeMs: number }) =>
+    candidate.mtimeMs < cutoff.mtimeMs || (candidate.mtimeMs === cutoff.mtimeMs && candidate.name.localeCompare(cutoff.name) < 0);
+  const second = await opendir(sentDir);
+  try {
+    for await (const entry of second) {
+      if (!entry.isFile() || !entry.name.endsWith(".txt")) continue;
+      const info = await stat(path.join(sentDir, entry.name));
+      if (beforeCutoff({ name: entry.name, mtimeMs: info.mtimeMs })) {
+        await rm(path.join(sentDir, entry.name), { force: true });
+      }
+    }
+  } finally {
+    await second.close().catch(() => {});
+  }
 }
 
 async function registerInvite(
@@ -557,7 +597,9 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
         if (!text.trim()) return;
         const ts = (ctx.message?.sentAt ?? new Date()).toISOString();
         const frame = trustFrame(text, { sender, role: "unknown", roomId: seat?.room_id || roomGroup, sentAt: ts });
-        await appendFile(inboundFile, formatInboundLine(sender, frame, ts) + "\n", { mode: 0o600 });
+        const frameBytes = Buffer.byteLength(frame, "utf8");
+        const persistedFrame = frameBytes <= 32 * 1024 ? frame : `[omitted ${frameBytes}-byte inbound frame]`;
+        await appendFile(inboundFile, formatInboundLine(sender, persistedFrame, ts) + "\n");
         if (active.aborted || signal.aborted) return;
         io.stdout(`<<< ${sender}: ${frame}`);
         if (args.wakeUrl) {
@@ -603,27 +645,34 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       flushing = true;
       let failed = false;
       try {
-        for (const file of await readdir(outboxDir)) {
-          if (active.aborted || signal.aborted) break;
-          if (!file.endsWith(".txt")) continue;
-          const src = path.join(outboxDir, file);
-          let text: string;
-          try {
-            text = await readFile(src, "utf8");
-          } catch {
-            if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
-            continue;
+        const outbox = await opendir(outboxDir);
+        try {
+          for await (const dirent of outbox) {
+            if (active.aborted || signal.aborted) break;
+            if (!dirent.isFile() || !dirent.name.endsWith(".txt")) continue;
+            const file = dirent.name;
+            const src = path.join(outboxDir, file);
+            let text: string;
+            try {
+              text = await readFile(src, "utf8");
+            } catch {
+              if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
+              continue;
+            }
+            if (active.aborted || signal.aborted) break;
+            try {
+              await send(text, active);
+              await rename(src, path.join(sentDir, `${Date.now()}-${file}`));
+            } catch {
+              failed = true;
+              if (!active.aborted && !signal.aborted) io.stderr("[bot-bridge] 发送发件箱消息失败");
+              break;
+            }
           }
-          if (active.aborted || signal.aborted) break;
-          try {
-            await send(text, active);
-            await rename(src, path.join(sentDir, `${Date.now()}-${file}`));
-          } catch {
-            failed = true;
-            if (!active.aborted && !signal.aborted) io.stderr("[bot-bridge] 发送发件箱消息失败");
-            break;
-          }
+        } finally {
+          await outbox.close().catch(() => {});
         }
+        await pruneSentMessages(sentDir).catch(() => {});
       } catch {
         failed = true;
         if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");

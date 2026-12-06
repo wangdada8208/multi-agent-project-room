@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { appendFile, chmod, mkdir, readFile } from "node:fs/promises";
+import { appendFile, chmod, mkdir, readFile, rename } from "node:fs/promises";
 import path from "node:path";
 import { canonicalStringify } from "./canonical.ts";
+import { writeTextSecure } from "./secureFile.ts";
 
 export type LedgerKind =
   | "sender_dropped"
@@ -89,13 +90,84 @@ export function computeEntryHash(prevHash: string, entry: LedgerEntry): string {
 
 const appendChains = new Map<string, Promise<void>>();
 
-async function lastChainedEntry(file: string): Promise<{ seq: number; entry_hash: string }> {
-  const genesis = { seq: 0, entry_hash: LEDGER_GENESIS_PREV_HASH };
+export const DEFAULT_LEDGER_MAX_CHAINED_ENTRIES = 4_096;
+export const DEFAULT_LEDGER_COMPACTION_KEEP = 2_048;
+
+export interface AppendLedgerOptions {
+  maxEntries?: number;
+  keepEntries?: number;
+  baseSignerKey?: string;
+}
+
+type ResolvedAppendLedgerOptions = { maxEntries: number; keepEntries: number; baseSignerKey?: string };
+
+type LedgerBase = { seq: number; entry_hash: string; signer: string; signature: string };
+
+const LEDGER_BASE_PREFIX = "MAPR1-LEDGER-BASE ";
+
+function ledgerBaseMessage(base: LedgerBase): string {
+  return LEDGER_BASE_PREFIX + canonicalStringify({
+    version: 1,
+    seq: base.seq,
+    entry_hash: base.entry_hash,
+    signer: base.signer,
+  });
+}
+
+async function ledgerSignerAddress(privateKey: string): Promise<`0x${string}`> {
+  const { privateKeyToAccount } = await import("viem/accounts");
+  return privateKeyToAccount(privateKey as `0x${string}`).address;
+}
+
+async function signLedgerBase(seq: number, entryHash: string, privateKey: string): Promise<LedgerBase> {
+  const signer = (await ledgerSignerAddress(privateKey)).toLowerCase();
+  const payload = { version: 1, seq, entry_hash: entryHash, signer };
+  const { privateKeyToAccount } = await import("viem/accounts");
+  const signature = await privateKeyToAccount(privateKey as `0x${string}`).signMessage({ message: LEDGER_BASE_PREFIX + canonicalStringify(payload) });
+  return { seq, entry_hash: entryHash, signer, signature };
+}
+
+async function verifyLedgerBaseSignature(base: LedgerBase): Promise<boolean> {
+  try {
+    const { verifyMessage } = await import("viem");
+    return await verifyMessage({
+      address: base.signer as `0x${string}`,
+      message: ledgerBaseMessage(base),
+      signature: base.signature as `0x${string}`,
+    });
+  } catch {
+    return false;
+  }
+}
+
+function parseLedgerBase(value: unknown): LedgerBase | null {
+  if (!value || typeof value !== "object" || !("ledger_base" in value)) return null;
+  const base = (value as { ledger_base?: unknown }).ledger_base;
+  if (!base || typeof base !== "object") return null;
+  const record = base as Record<string, unknown>;
+  const seq = record.seq;
+  const hash = record.entry_hash;
+  const signer = record.signer;
+  const signature = record.signature;
+  if (record.version !== 1 || !Number.isInteger(seq) || (seq as number) <= 0
+    || typeof hash !== "string" || !/^[0-9a-f]{64}$/.test(hash)
+    || typeof signer !== "string" || !/^0x[0-9a-f]{40}$/.test(signer)
+    || typeof signature !== "string" || !/^0x[0-9a-f]+$/i.test(signature)) return null;
+  return { seq: seq as number, entry_hash: hash, signer, signature };
+}
+
+function hasLedgerBaseKey(value: unknown): boolean {
+  return Boolean(value && typeof value === "object" && "ledger_base" in value);
+}
+
+async function lastChainedEntry(file: string): Promise<{ seq: number; entry_hash: string; chainedEntries: number }> {
+  const genesis = { seq: 0, entry_hash: LEDGER_GENESIS_PREV_HASH, chainedEntries: 0 };
   if (!existsSync(file)) return genesis;
   const content = await readFile(file, "utf8");
-  const lines = content.split("\n");
-  for (let i = lines.length - 1; i >= 0; i -= 1) {
-    const trimmed = lines[i].trim();
+  let chainedEntries = 0;
+  let latest: { seq: number; entry_hash: string } | null = null;
+  for (const line of content.split("\n")) {
+    const trimmed = line.trim();
     if (!trimmed) continue;
     try {
       const parsed = JSON.parse(trimmed);
@@ -106,17 +178,23 @@ async function lastChainedEntry(file: string): Promise<{ seq: number; entry_hash
         typeof parsed.prev_hash === "string" &&
         typeof parsed.entry_hash === "string"
       ) {
-        return { seq: parsed.seq, entry_hash: parsed.entry_hash };
+        chainedEntries += 1;
+        latest = { seq: parsed.seq, entry_hash: parsed.entry_hash };
       }
     } catch {
       // 行损坏不影响找上一条带链 entry；verify 阶段会如实上报。
     }
   }
-  return genesis;
+  return latest ? { ...latest, chainedEntries } : genesis;
 }
 
-async function appendChained(file: string, entry: LedgerEntry): Promise<void> {
-  const prev = await lastChainedEntry(file);
+async function appendChained(file: string, entry: LedgerEntry, options: ResolvedAppendLedgerOptions): Promise<void> {
+  let prev = await lastChainedEntry(file);
+  if (prev.chainedEntries + 1 > options.maxEntries) {
+    if (!options.baseSignerKey) throw new Error("ledger_base_signer_required");
+    await compactLedgerIfNeeded(file, options);
+    prev = await lastChainedEntry(file);
+  }
   const base: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(entry)) {
     // 调用方传入的旧链字段一律丢弃，链字段只能由本函数按文件现状生成。
@@ -136,11 +214,39 @@ async function appendChained(file: string, entry: LedgerEntry): Promise<void> {
   await chmod(file, 0o600);
 }
 
+function chainedFields(entry: LedgerEntry): entry is LedgerEntry & { seq: number; prev_hash: string; entry_hash: string } {
+  return Number.isInteger(entry.seq) && typeof entry.prev_hash === "string" && typeof entry.entry_hash === "string";
+}
+
+async function compactLedgerIfNeeded(file: string, options: ResolvedAppendLedgerOptions): Promise<void> {
+  if (!options.baseSignerKey) throw new Error("ledger_base_signer_required");
+  const signer = (await ledgerSignerAddress(options.baseSignerKey)).toLowerCase();
+  const verification = await verifyLedger(file, { baseSigner: signer });
+  if (!verification.ok) throw new Error("ledger_compaction_refused_unverified_chain");
+  const entries = await readLedger(file);
+  const chained = entries.filter(chainedFields);
+  if (chained.length < options.maxEntries) return;
+  const retained = chained.slice(-options.keepEntries);
+  const dropped = chained[chained.length - retained.length - 1];
+  if (!dropped || retained.length === 0) return;
+  const signedBase = await signLedgerBase(dropped.seq, dropped.entry_hash, options.baseSignerKey);
+  const base = { ledger_base: { version: 1, ...signedBase } };
+  const text = [base, ...retained].map((line) => JSON.stringify(line)).join("\n") + "\n";
+  const tmp = `${file}.compact-${process.pid}-${Date.now()}`;
+  await writeTextSecure(tmp, text);
+  await rename(tmp, file);
+  await chmod(file, 0o600).catch(() => {});
+}
+
 /** 同文件追加按解析后的路径串行，避免并发追加把链写成两条分叉。 */
-export async function appendLedger(file: string, entry: LedgerEntry): Promise<void> {
+export async function appendLedger(file: string, entry: LedgerEntry, options: AppendLedgerOptions = {}): Promise<void> {
+  const maxEntries = options.maxEntries ?? DEFAULT_LEDGER_MAX_CHAINED_ENTRIES;
+  const keepEntries = options.keepEntries ?? DEFAULT_LEDGER_COMPACTION_KEEP;
+  if (!Number.isInteger(maxEntries) || maxEntries <= 0) throw new Error("invalid_ledger_max_entries");
+  if (!Number.isInteger(keepEntries) || keepEntries <= 0 || keepEntries > maxEntries) throw new Error("invalid_ledger_keep_entries");
   const key = path.resolve(file);
   const previous = appendChains.get(key) ?? Promise.resolve();
-  const run = previous.then(() => appendChained(file, entry));
+  const run = previous.then(() => appendChained(file, entry, { maxEntries, keepEntries, baseSignerKey: options.baseSignerKey }));
   const tail = run.catch(() => {});
   appendChains.set(key, tail);
   try {
@@ -158,7 +264,8 @@ export async function readLedger(file: string): Promise<LedgerEntry[]> {
     const trimmed = line.trim();
     if (!trimmed) continue;
     try {
-      out.push(JSON.parse(trimmed));
+      const parsed = JSON.parse(trimmed);
+      if (!hasLedgerBaseKey(parsed)) out.push(parsed);
     } catch {
       // skip malformed line
     }
@@ -181,7 +288,8 @@ export type LedgerIntegrityCode =
   | "unchained_after_chain"
   | "anchor_truncated"
   | "anchor_missing"
-  | "anchor_hash_mismatch";
+  | "anchor_hash_mismatch"
+  | "invalid_base";
 
 export interface LedgerIntegrityIssue {
   code: LedgerIntegrityCode;
@@ -211,15 +319,16 @@ interface SequenceVerifyOut {
 
 function verifySequence(
   entries: LedgerEntry[],
-  opts?: { anchoredCheckpoint?: LedgerAnchor; firstLine?: number },
+  opts?: { anchoredCheckpoint?: LedgerAnchor; firstLine?: number; base?: LedgerBase },
 ): SequenceVerifyOut {
   const issues: LedgerIntegrityIssue[] = [];
   const bySeq = new Map<number, string>();
   let chained = 0;
   let legacy = 0;
   let chainStarted = false;
-  let prevSeq = 0;
-  let prevHash = LEDGER_GENESIS_PREV_HASH;
+  let prevSeq = opts?.base?.seq ?? 0;
+  let prevHash = opts?.base?.entry_hash ?? LEDGER_GENESIS_PREV_HASH;
+  if (opts?.base) bySeq.set(opts.base.seq, opts.base.entry_hash);
   entries.forEach((entry, i) => {
     const line = (opts?.firstLine ?? 1) + i;
     const hasSeq = Number.isInteger(entry.seq);
@@ -264,6 +373,7 @@ function verifySequence(
         line: entries.length,
         detail: `ledger head seq ${head?.seq ?? 0} is behind anchored head_seq ${anchor.head_seq}`,
       });
+    } else if (opts?.base && anchor.head_seq < opts.base.seq) {
     } else {
       const anchoredHash = bySeq.get(anchor.head_seq);
       if (anchoredHash === undefined) {
@@ -301,7 +411,7 @@ export function verifyLedgerEntries(
  */
 export async function verifyLedger(
   file: string,
-  opts?: { anchoredCheckpoint?: LedgerAnchor },
+  opts?: { anchoredCheckpoint?: LedgerAnchor; baseSigner?: string },
 ): Promise<LedgerVerifyResult> {
   if (!existsSync(file)) {
     return {
@@ -319,18 +429,37 @@ export async function verifyLedger(
   const issues: LedgerIntegrityIssue[] = [];
   let total = 0;
   let malformed = 0;
+  let base: LedgerBase | undefined;
+  let sawBase = false;
   for (const line of content.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     total += 1;
     try {
-      entries.push(JSON.parse(trimmed));
+      const parsed = JSON.parse(trimmed);
+      if (hasLedgerBaseKey(parsed)) {
+        const parsedBase = parseLedgerBase(parsed);
+        if (total === 1 && !sawBase && parsedBase) {
+          base = parsedBase;
+          sawBase = true;
+        } else {
+          issues.push({ code: "invalid_base", line: total, detail: "ledger base must be the first line and well formed" });
+        }
+        continue;
+      }
+      entries.push(parsed);
     } catch {
       malformed += 1;
       issues.push({ code: "malformed_line", line: total, detail: "line is not valid JSON" });
     }
   }
-  const out = verifySequence(entries, { ...opts, firstLine: 1 });
+  if (base) {
+    const expected = opts?.baseSigner?.toLowerCase();
+    if (!expected || base.signer !== expected || !await verifyLedgerBaseSignature(base)) {
+      issues.push({ code: "invalid_base", line: 1, detail: "ledger base signature is missing, invalid, or not signed by this seat" });
+    }
+  }
+  const out = verifySequence(entries, { ...opts, firstLine: base ? 2 : 1, base });
   // verifySequence 的 line 基于解析后下标；损坏行会让行号偏移，逐条重算成本不值，
   // 行号语义注释已写明是解析序号，损坏行本身单列。
   issues.push(...out.issues);
