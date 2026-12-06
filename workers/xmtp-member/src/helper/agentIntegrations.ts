@@ -107,6 +107,7 @@ export function createAgentIntegrationService(options: AgentIntegrationServiceOp
     async remove(key, body) {
       const spec = specFor(key);
       const seatId = seatIdFromBody(body);
+      requireConfirmation(body);
       try {
         const target = writableTarget(spec, platform);
         await removeMcpConfiguration({ spec, target, seatId, homeDir: options.homeDir, platform });

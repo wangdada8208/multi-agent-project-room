@@ -364,7 +364,7 @@ async function refreshAgentIntegrations() {
         result.style.display = "block";
         result.textContent = "正在移除本席位的配置块…";
         try {
-          const res = await j("POST", "/api/agent-integrations/" + encodeURIComponent(row.key) + "/remove-mcp", { seatId: sel.value });
+          const res = await j("POST", "/api/agent-integrations/" + encodeURIComponent(row.key) + "/remove-mcp", { seatId: sel.value, method: "auto", confirm: true });
           result.className = "probe-result probe-ok";
           result.textContent = res.detail;
           await refreshAgentIntegrations();
