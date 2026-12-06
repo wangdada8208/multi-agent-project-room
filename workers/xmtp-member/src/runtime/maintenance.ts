@@ -47,7 +47,7 @@ export interface LedgerCheckpointDeps {
 export function createLedgerCheckpointWriter(deps: LedgerCheckpointDeps): () => Promise<void> {
   let lastUploadedCheckpointSeq = -1;
   return async () => {
-    const result = await verifyLedger(deps.ledgerPath);
+    const result = await verifyLedger(deps.ledgerPath, { baseSigner: deps.selfAddress });
     if (!result.ok || !result.head) return;
     const roomId = deps.hubRoomId || deps.activeGroupId() || "local";
     const checkpoint = await signLedgerCheckpoint(

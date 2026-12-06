@@ -132,7 +132,8 @@ export async function startMember(): Promise<void> {
         peer: item.requester,
         scope: item.scope,
         reason: "crash_recovery_uncertain",
-      })
+      }),
+      { baseSignerKey: walletKey }
     ).catch(() => {});
   }
   const outgoing = new OutgoingRequests(outgoingPath);
@@ -192,7 +193,7 @@ export async function startMember(): Promise<void> {
     });
   }
 
-  const writeLedger = (entry: LedgerEntry) => appendLedger(ledgerPath, entry);
+  const writeLedger = (entry: LedgerEntry) => appendLedger(ledgerPath, entry, { baseSignerKey: walletKey });
   const consentRuntime = createConsentRuntime({
     selfAddress,
     privateKey: walletKey,
@@ -511,7 +512,7 @@ export async function startMember(): Promise<void> {
         expires_at: new Date(sentAt.getTime() + consentTtl("action")).toISOString(),
       });
       if (!registered) return { ok: false, reason: "request_not_registered" };
-      await taskStore.add(taskEnv);
+      if (!await taskStore.add(taskEnv)) return { ok: false, reason: "task_store_full" };
       await sendToConversation(activeGroupId, encodeEnvelope(taskEnv));
       await writeLedger(
         buildLedgerEntry({

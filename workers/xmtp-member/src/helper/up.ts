@@ -426,9 +426,15 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     workstreamHeartbeatReporter,
   });
 
+  const activityProgress: ActivitySyncProgress = {
+    checkpointSeq: new Map(),
+    activitySeq: new Map(),
+  };
+
   /** 停进程、删 seat.json、删沙箱：三种「移除席位」的路径共用一个收口。 */
   const removeSeatFully = async (seatId: string): Promise<void> => {
     if (!SEAT_ID_RE.test(seatId)) return;
+    const record = await store.get(seatId);
     await supervisor.stop(seatId);
     const queue = new ConsentQueue(path.join(rootDir, "seats", seatId, "state", "consents.json"));
     await queue.load();
@@ -447,6 +453,13 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       console.warn(`[helper] review uncertain external actions in ${report}`);
     }
     await store.remove(seatId);
+    if (record) {
+      workStateReporter.forget?.({ roomId: record.roomId, seatId });
+      workstreamHeartbeatReporter.forget?.({ roomId: record.roomId, seatId });
+    }
+    activityProgress.checkpointSeq.delete(seatId);
+    activityProgress.activitySeq.delete(seatId);
+    await supervisor.forget?.(seatId);
     await rm(path.join(rootDir, "sandbox", seatId), { recursive: true, force: true });
   };
 
@@ -674,11 +687,6 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     testAgent,
     defaultResponseMode: options.access?.mode ?? "active",
   };
-  const activityProgress: ActivitySyncProgress = {
-    checkpointSeq: new Map(),
-    activitySeq: new Map(),
-  };
-
   async function retirePairing(client: HubClient) {
     if (hub !== client || !config) return;
     console.warn("[helper] device pairing revoked; pair this device again");

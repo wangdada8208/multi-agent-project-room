@@ -94,14 +94,18 @@ export async function readAccountCredentials(
   return raw as Record<string, unknown>;
 }
 
-export type AccountAddResult = "added" | "duplicate" | "invalid";
+export type AccountAddResult = "added" | "duplicate" | "invalid" | "full";
+export const DEFAULT_MAX_ACCOUNTS = 64;
 
 export class AccountStore {
   private items: AccountEntry[] = [];
   private readonly file: string;
+  private readonly maxAccounts: number;
 
-  constructor(file: string) {
+  constructor(file: string, options: { maxAccounts?: number } = {}) {
     this.file = file;
+    this.maxAccounts = options.maxAccounts ?? DEFAULT_MAX_ACCOUNTS;
+    if (!Number.isInteger(this.maxAccounts) || this.maxAccounts <= 0) throw new Error("invalid_account_store_limit");
   }
 
   /** 损坏的 accounts.json 一律 fail closed——静默丢账户比报错更危险。 */
@@ -124,7 +128,8 @@ export class AccountStore {
       if (seen.has(item.id)) throw new Error("Accounts store is corrupt; refusing to load");
       seen.add(item.id);
     }
-    this.items = items;
+    this.items = items.slice(-this.maxAccounts);
+    if (items.length > this.maxAccounts) await writeJsonSecure(this.file, this.items);
   }
 
   list(): AccountEntry[] {
@@ -145,6 +150,7 @@ export class AccountStore {
     const normalized = normalizeEntry(entry);
     if (!normalized) return "invalid";
     if (this.items.some((i) => i.id === normalized.id)) return "duplicate";
+    if (this.items.length >= this.maxAccounts) return "full";
     this.items.push(normalized);
     await writeJsonSecure(this.file, this.items);
     return "added";

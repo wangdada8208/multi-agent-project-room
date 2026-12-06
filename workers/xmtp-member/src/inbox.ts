@@ -27,14 +27,22 @@ export async function readInbox(file: string): Promise<InboxEntry[]> {
 
 const appendChains = new Map<string, Promise<void>>();
 
-export async function appendInboxOnce(file: string, entry: InboxEntry): Promise<boolean> {
+export const DEFAULT_MAX_INBOX_ENTRIES = 1_000;
+
+export async function appendInboxOnce(
+  file: string,
+  entry: InboxEntry,
+  options: { maxEntries?: number } = {},
+): Promise<boolean> {
+  const maxEntries = options.maxEntries ?? DEFAULT_MAX_INBOX_ENTRIES;
+  if (!Number.isInteger(maxEntries) || maxEntries <= 0) throw new Error("invalid_inbox_max_entries");
   const key = path.resolve(file);
   const previous = appendChains.get(key) ?? Promise.resolve();
   const run = previous.then(async () => {
     const all = await readInbox(file);
     if (all.some((e) => e.grant_id === entry.grant_id)) return false;
     all.push(entry);
-    await writeJsonSecure(file, all);
+    await writeJsonSecure(file, all.slice(-maxEntries));
     return true;
   });
   const tail = run.then(

@@ -26,13 +26,19 @@ export interface GroupLike {
  * 覆盖「新成员刚进群就发消息」与「旧成员退群后继续发消息」两种情况。
  * members() 拉取失败时不缓存空结果，下一条消息会重试。
  */
+export const DEFAULT_MAX_GROUP_MEMBER_CACHE_GROUPS = 64;
+
 export class GroupMemberCache {
   private readonly ttlMs: number;
+  private readonly maxGroups: number;
   private readonly cache = new Map<string, { at: number; members: Set<string> }>();
   private readonly invalidations = new Map<string, number>();
+  private nextEpoch = 0;
 
-  constructor(ttlMs = 60_000) {
+  constructor(ttlMs = 60_000, maxGroups = DEFAULT_MAX_GROUP_MEMBER_CACHE_GROUPS) {
     this.ttlMs = ttlMs;
+    this.maxGroups = maxGroups;
+    if (!Number.isInteger(this.maxGroups) || this.maxGroups <= 0) throw new Error("invalid_group_member_cache_limit");
   }
 
   epoch(groupId: string): number {
@@ -51,8 +57,16 @@ export class GroupMemberCache {
   }
 
   invalidate(groupId: string): void {
-    this.invalidations.set(groupId, this.epoch(groupId) + 1);
+    this.invalidations.delete(groupId);
+    this.invalidations.set(groupId, ++this.nextEpoch);
+    while (this.invalidations.size > this.maxGroups) {
+      this.invalidations.delete(this.invalidations.keys().next().value as string);
+    }
     this.cache.delete(groupId);
+  }
+
+  size(): number {
+    return this.cache.size;
   }
 
   private async refresh(key: string, group: GroupLike): Promise<Set<string>> {
@@ -79,7 +93,11 @@ export class GroupMemberCache {
       return members;
     }
     if (this.epoch(key) === gen) {
+      if (this.cache.has(key)) this.cache.delete(key);
       this.cache.set(key, { at: Date.now(), members });
+      while (this.cache.size > this.maxGroups) {
+        this.cache.delete(this.cache.keys().next().value as string);
+      }
     }
     return members;
   }
