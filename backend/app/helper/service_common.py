@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.identity import comparison_identity
 from app.helper.models import AgentSeat, HelperCode, HelperDevice
+from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 
@@ -35,6 +36,12 @@ _attempts: dict[tuple[str, str], deque] = defaultdict(deque)
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+async def _lock_room_for_seat_lifecycle(db: AsyncSession, room_id: str) -> None:
+    """Serialize seat/membership lifecycle transitions for one room on PostgreSQL."""
+    if db.get_bind().dialect.name == "postgresql":
+        await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
 
 
 def _digest(secret_text: str, salt: str) -> str:
