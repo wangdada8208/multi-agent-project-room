@@ -84,11 +84,11 @@ export function ConsentCard({
       style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5 }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-        <code style={{ fontFamily: "var(--font-mono-compact)", fontSize: 11.5, color: "#1d1d1f" }}>
+        <code style={{ fontFamily: "var(--font-mono-compact)", fontSize: 11.5, color: "var(--text-1)" }}>
           {consent.scope}
         </code>
         {consent.kind === "action" && (
-          <span className="trust-badge" style={{ marginLeft: 0, border: "1px solid rgba(0,0,0,0.12)" }}>
+          <span className="trust-badge" style={{ marginLeft: 0, border: "1px solid var(--border-2)" }}>
             外部动作
           </span>
         )}
@@ -96,7 +96,7 @@ export function ConsentCard({
           <span
             className="trust-badge"
             title="由本机触发器自动发起，不是群内请示"
-            style={{ marginLeft: 0, border: "1px solid rgba(0,0,0,0.12)" }}
+            style={{ marginLeft: 0, border: "1px solid var(--border-2)" }}
           >
             触发器发起
           </span>
@@ -107,10 +107,10 @@ export function ConsentCard({
             fontWeight: 600,
             color:
               consent.status === "completed"
-                ? "#1d7a3c"
+                ? "var(--ok)"
                 : consent.status === "denied" || expired || consent.status === "uncertain"
-                  ? "#b3261e"
-                  : "#8a6500",
+                  ? "var(--danger)"
+                  : "var(--warn)",
           }}
         >
           {expired ? "已过期" : statusLabel(consent.status)}
@@ -125,9 +125,9 @@ export function ConsentCard({
         </button>
       </div>
 
-      <div style={{ color: "#1d1d1f" }}>{consent.purpose || "（无说明）"}</div>
+      <div style={{ color: "var(--text-1)" }}>{consent.purpose || "（无说明）"}</div>
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", color: "#6e6e73", fontSize: 11.5 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", color: "var(--text-3)", fontSize: 11.5 }}>
         <span>发起方：{consent.requester}</span>
         {consent.rule_hit && <span>命中规则：{consent.rule_hit}</span>}
         {consent.account_id && <span>账户：{consent.account_id}</span>}
@@ -135,7 +135,7 @@ export function ConsentCard({
       </div>
 
       {consent.result_status && (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", color: "#6e6e73", fontSize: 11.5 }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", color: "var(--text-3)", fontSize: 11.5 }}>
           <span>执行结果：{RESULT_STATUS_LABEL[consent.result_status] ?? consent.result_status}</span>
           {consent.result_receipt && (
             <span>
@@ -146,7 +146,7 @@ export function ConsentCard({
         </div>
       )}
       {consent.result_summary && (
-        <div style={{ color: "#6e6e73", fontSize: 11.5 }}>{consent.result_summary}</div>
+        <div style={{ color: "var(--text-3)", fontSize: 11.5 }}>{consent.result_summary}</div>
       )}
 
       {expanded && (
@@ -154,22 +154,22 @@ export function ConsentCard({
           style={{
             padding: "8px 10px",
             borderRadius: 8,
-            background: "#f5f5f7",
+            background: "var(--bg-subtle)",
             display: "flex",
             flexDirection: "column",
             gap: 4,
             fontSize: 12,
           }}
         >
-          {detail === "loading" && <span style={{ color: "#6e6e73" }}>读取动作详情…</span>}
+          {detail === "loading" && <span style={{ color: "var(--text-3)" }}>读取动作详情…</span>}
           {previewError && <span className="panel-error">{previewError}</span>}
           {preview &&
             (Object.keys(preview).length === 0 ? (
-              <span style={{ color: "#6e6e73" }}>该请求没有附加执行参数。</span>
+              <span style={{ color: "var(--text-3)" }}>该请求没有附加执行参数。</span>
             ) : (
               Object.entries(preview).map(([key, value]) => (
                 <div key={key} style={{ display: "flex", gap: 6 }}>
-                  <code style={{ fontFamily: "var(--font-mono-compact)", color: "#6e6e73", flexShrink: 0 }}>
+                  <code style={{ fontFamily: "var(--font-mono-compact)", color: "var(--text-3)", flexShrink: 0 }}>
                     {key}:
                   </code>
                   <span style={{ wordBreak: "break-all", whiteSpace: "pre-wrap" }}>
@@ -179,7 +179,7 @@ export function ConsentCard({
               ))
             ))}
           {consent.params_hash && (
-            <span style={{ color: "#6e6e73", fontSize: 11 }}>
+            <span style={{ color: "var(--text-3)", fontSize: 11 }}>
               参数哈希：<code style={{ fontFamily: "var(--font-mono-compact)" }}>{consent.params_hash.slice(0, 16)}…</code>
             </span>
           )}
@@ -223,7 +223,7 @@ export function ConsentCard({
             </button>
           )}
           {consent.status === "uncertain" && (
-            <span style={{ fontSize: 11.5, color: "#b3261e" }}>
+            <span style={{ fontSize: 11.5, color: "var(--danger)" }}>
               该动作结果不明，需人工对账确认——不会自动重试。
             </span>
           )}
@@ -355,19 +355,19 @@ export function OwnerApprovalPanel({
 
   return (
     <div className="panel-section" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <p style={{ fontSize: 12, color: "#6e6e73", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 12, color: "var(--text-3)", lineHeight: 1.5 }}>
         <ShieldCheck size={13} strokeWidth={1.9} style={{ verticalAlign: "-2px", marginRight: 4 }} />
         审批只在你本机助手的控制台完成；动作参数（收件人、正文等）不经过 Hub。
       </p>
 
       {helperDown && (
-        <div className="panel-card" style={{ fontSize: 12.5, color: "#6e6e73" }}>
+        <div className="panel-card" style={{ fontSize: 12.5, color: "var(--text-3)" }}>
           本机助手未运行或不可达——有助手在本机运行时，审批请求才会出现在这里。
         </div>
       )}
 
       {!helperDown && sections.length === 0 && (
-        <div className="panel-card" style={{ fontSize: 12.5, color: "#6e6e73" }}>
+        <div className="panel-card" style={{ fontSize: 12.5, color: "var(--text-3)" }}>
           这台电脑上没有运行中的助手，暂无审批请求。
         </div>
       )}
@@ -378,12 +378,12 @@ export function OwnerApprovalPanel({
           style={{ display: "flex", flexDirection: "column", gap: 6 }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-            <strong style={{ fontSize: 13, color: "#1d1d1f" }}>{section.seat.agentKey}</strong>
-            <span style={{ fontSize: 11, color: "#6e6e73" }}>
+            <strong style={{ fontSize: 13, color: "var(--text-1)" }}>{section.seat.agentKey}</strong>
+            <span style={{ fontSize: 11, color: "var(--text-3)" }}>
               控制台 127.0.0.1:{section.seat.consolePort}
             </span>
             {section.role === "observer" && (
-              <span className="trust-badge" style={{ marginLeft: 0, border: "1px solid rgba(0,0,0,0.12)" }}>
+              <span className="trust-badge" style={{ marginLeft: 0, border: "1px solid var(--border-2)" }}>
                 只读
               </span>
             )}
@@ -392,7 +392,7 @@ export function OwnerApprovalPanel({
           {section.status === "unreachable" && (
             <div
               className="panel-card"
-              style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: "#6e6e73" }}
+              style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: "var(--text-3)" }}
             >
               <span>{section.error}。</span>
               <span>
@@ -400,7 +400,7 @@ export function OwnerApprovalPanel({
                 <HelperLink
                   action={{ approvalPort: section.seat.consolePort }}
                   rel="noreferrer"
-                  style={{ color: "#0071e3", marginLeft: 4 }}
+                  style={{ color: "var(--text-link)", marginLeft: 4 }}
                 >
                   本机审批控制台
                   <ExternalLink size={11} style={{ verticalAlign: "-1px", marginLeft: 2 }} />
@@ -410,7 +410,7 @@ export function OwnerApprovalPanel({
           )}
 
           {section.status === "ok" && section.consents.length === 0 && (
-            <div className="panel-card" style={{ fontSize: 12.5, color: "#6e6e73" }}>
+            <div className="panel-card" style={{ fontSize: 12.5, color: "var(--text-3)" }}>
               该助手当前没有待审批的审批请求。
             </div>
           )}
