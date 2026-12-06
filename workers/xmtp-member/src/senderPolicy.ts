@@ -33,6 +33,7 @@ export class GroupMemberCache {
   private readonly maxGroups: number;
   private readonly cache = new Map<string, { at: number; members: Set<string> }>();
   private readonly invalidations = new Map<string, number>();
+  private invalidationFloor = 0;
   private nextEpoch = 0;
 
   constructor(ttlMs = 60_000, maxGroups = DEFAULT_MAX_GROUP_MEMBER_CACHE_GROUPS) {
@@ -42,7 +43,7 @@ export class GroupMemberCache {
   }
 
   epoch(groupId: string): number {
-    return this.invalidations.get(groupId) ?? 0;
+    return Math.max(this.invalidations.get(groupId) ?? 0, this.invalidationFloor);
   }
 
   async allows(sender: string, group: GroupLike, opts: { forceRefresh?: boolean } = {}): Promise<boolean> {
@@ -60,7 +61,9 @@ export class GroupMemberCache {
     this.invalidations.delete(groupId);
     this.invalidations.set(groupId, ++this.nextEpoch);
     while (this.invalidations.size > this.maxGroups) {
-      this.invalidations.delete(this.invalidations.keys().next().value as string);
+      const oldest = this.invalidations.entries().next().value as [string, number];
+      this.invalidations.delete(oldest[0]);
+      this.invalidationFloor = Math.max(this.invalidationFloor, oldest[1]);
     }
     this.cache.delete(groupId);
   }
