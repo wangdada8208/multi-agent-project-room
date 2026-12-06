@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     auth_token_ttl_minutes: int = 60 * 24
     agent_token_ttl_minutes: int | None = None
     agent_token_ttl_max_minutes: int = AGENT_TOKEN_TTL_ABSOLUTE_MAX_MINUTES
+    remote_mcp_enabled: bool = True
+    remote_mcp_token_default_ttl_days: int = 7
+    remote_mcp_token_max_ttl_days: int = 30
+    remote_mcp_body_max_bytes: int = 64 * 1024
+    remote_mcp_usage_write_throttle_seconds: int = 60
     auth_ws_ticket_ttl_seconds: int = 45
     auth_ws_allow_legacy_bearer: bool = False
     environment: str = "development"
@@ -113,6 +118,27 @@ class Settings(BaseSettings):
             )
         return value
 
+    @field_validator("remote_mcp_token_default_ttl_days", "remote_mcp_token_max_ttl_days")
+    @classmethod
+    def validate_remote_mcp_ttl_days(cls, value: int) -> int:
+        if not 1 <= value <= 30:
+            raise ValueError("remote MCP token TTL settings must be between 1 and 30 days")
+        return value
+
+    @field_validator("remote_mcp_body_max_bytes")
+    @classmethod
+    def validate_remote_mcp_body_max_bytes(cls, value: int) -> int:
+        if not 1024 <= value <= 256 * 1024:
+            raise ValueError("MAPR_REMOTE_MCP_BODY_MAX_BYTES must be between 1 KiB and 256 KiB")
+        return value
+
+    @field_validator("remote_mcp_usage_write_throttle_seconds")
+    @classmethod
+    def validate_remote_mcp_usage_write_throttle_seconds(cls, value: int) -> int:
+        if not 0 <= value <= 3600:
+            raise ValueError("MAPR_REMOTE_MCP_USAGE_WRITE_THROTTLE_SECONDS must be between 0 and 3600")
+        return value
+
     @model_validator(mode="after")
     def validate_agent_token_ttl_relation(self) -> "Settings":
         if (
@@ -121,6 +147,10 @@ class Settings(BaseSettings):
         ):
             raise ValueError(
                 "MAPR_AGENT_TOKEN_TTL_MINUTES cannot exceed MAPR_AGENT_TOKEN_TTL_MAX_MINUTES"
+            )
+        if self.remote_mcp_token_default_ttl_days > self.remote_mcp_token_max_ttl_days:
+            raise ValueError(
+                "MAPR_REMOTE_MCP_TOKEN_DEFAULT_TTL_DAYS cannot exceed MAPR_REMOTE_MCP_TOKEN_MAX_TTL_DAYS"
             )
         return self
 
