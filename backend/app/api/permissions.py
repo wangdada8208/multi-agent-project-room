@@ -17,7 +17,7 @@ from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.permissions.schemas import RoomPermissionMember, RoomPermissionView
-from app.permissions.service import get_room_permission, require_role
+from app.permissions.service import ensure_room_role, get_room_access, get_room_permission, require_role
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["permissions"])
 
@@ -321,9 +321,10 @@ async def bind_my_xmtp_address(
     use this to complete the 'out of the XMTP group before the Hub row goes'
     removal flow.
     """
-    perm = await get_room_permission(room_id, current_user, db)
+    room, perm = await get_room_access(room_id, current_user, db)
     if perm is None:
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
+    perm = ensure_room_role(room, perm, min_role="viewer")
 
     await require_signed_nonce(
         db,
