@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MobileCommandDeck, type MobileCommandDeckAction } from "./MobileCommandDeck";
+import { completeMobileCommandDeckAction, MobileCommandDeck, type MobileCommandDeckAction } from "./MobileCommandDeck";
 
 let host: HTMLDivElement;
 let root: Root;
@@ -120,6 +120,21 @@ describe("MobileCommandDeck", () => {
     act(() => root.render(<div><MobileCommandDeck actions={[second, third]} /></div>));
     expect(host.textContent).toContain("第二件事");
     expect(host.textContent).not.toContain("回复消息 的说明");
+  });
+
+  it("clears a pending completion restore timer when the deck unmounts", () => {
+    vi.useFakeTimers();
+    try {
+      render([action("first", "第一件事")]);
+      const baselineTimers = vi.getTimerCount();
+      act(() => completeMobileCommandDeckAction("first"));
+      expect(vi.getTimerCount()).toBe(baselineTimers + 1);
+
+      act(() => root.render(null));
+      expect(vi.getTimerCount()).toBe(baselineTimers);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("renders nothing when the queue is empty", () => {
