@@ -287,6 +287,85 @@ export async function listAgentIntegrations(fetchImpl: typeof fetch = fetch): Pr
   }
 }
 
+export type AgentIntegrationSnippetFormat = "json" | "yaml" | "toml" | "cli" | "copy-only";
+export type AgentIntegrationSnippetTriggerMode = "one-shot-cli" | "persistent-mcp-client" | "manual-gui" | "unsupported";
+
+export interface AgentIntegrationSnippet {
+  key: string;
+  displayName: string;
+  format: AgentIntegrationSnippetFormat;
+  configLabel: string;
+  snippet: string;
+  instructions: string;
+  triggerMode: AgentIntegrationSnippetTriggerMode;
+}
+
+export type AgentIntegrationSnippetResult =
+  | { state: "ready"; snippet: AgentIntegrationSnippet }
+  | { state: "unsupported"; reason?: string }
+  | { state: "not-running" }
+  | { state: "blocked" };
+
+function stringEnum<T extends string>(value: string, choices: readonly T[]): T | null {
+  for (const choice of choices) {
+    if (choice === value) return choice;
+  }
+  return null;
+}
+
+function snippetLooksRedacted(snippet: AgentIntegrationSnippet): boolean {
+  const serialized = JSON.stringify(snippet);
+  if (/[a-f0-9]{64}/iu.test(serialized)) return false;
+  if (/(?:\/home\/|\/Users\/|\/root\/|[A-Za-z]:[\\\/](?:Users|home)[\\\/])/iu.test(serialized)) return false;
+  if (/Bearer\s+(?!<PARLOR_MCP_TOKEN>)[^\s"'`}]+/iu.test(serialized)) return false;
+  return true;
+}
+
+function parseAgentIntegrationSnippet(value: unknown, expectedKey: string): AgentIntegrationSnippet | null {
+  if (!plainRecord(value)) return null;
+  const key = integrationString(value.key);
+  const displayName = integrationString(value.displayName ?? value.display_name);
+  const format = stringEnum(integrationString(value.format), ["json", "yaml", "toml", "cli", "copy-only"] as const);
+  const configLabel = integrationString(value.configLabel ?? value.config_label);
+  const snippetText = typeof value.snippet === "string" ? value.snippet : "";
+  const instructions = typeof value.instructions === "string" ? value.instructions : "";
+  const triggerMode = stringEnum(integrationString(value.triggerMode ?? value.trigger_mode), [
+    "one-shot-cli", "persistent-mcp-client", "manual-gui", "unsupported",
+  ] as const);
+  if (key !== expectedKey || !displayName || !format || !configLabel || !snippetText.trim() || !instructions.trim() || !triggerMode) return null;
+  const parsed: AgentIntegrationSnippet = {
+    key,
+    displayName,
+    format,
+    configLabel,
+    snippet: snippetText,
+    instructions,
+    triggerMode,
+  };
+  return snippetLooksRedacted(parsed) ? parsed : null;
+}
+
+export async function getAgentIntegrationSnippet(
+  key: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<AgentIntegrationSnippetResult> {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/u.test(key)) return { state: "unsupported", reason: "invalid-key" };
+  try {
+    const res = await fetchImpl(`${HELPER_ORIGIN}/api/agent-integrations/${encodeURIComponent(key)}/snippet`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(LOCAL_CALL_TIMEOUT_MS),
+    });
+    if (res.status === 404 || res.status === 501) return { state: "unsupported", reason: "helper-too-old" };
+    if (!res.ok) return { state: "unsupported", reason: `status-${res.status}` };
+    const body = await readJsonIfOk(res);
+    const snippet = parseAgentIntegrationSnippet(body, key);
+    if (!snippet) return { state: "unsupported", reason: "invalid-response" };
+    return { state: "ready", snippet };
+  } catch (error) {
+    return { state: error instanceof TypeError ? "blocked" : "not-running" };
+  }
+}
+
 /** GET /api/agents */
 export async function listLocalAgents(fetchImpl: typeof fetch = fetch): Promise<LocalAgentView[]> {
   const res = await fetchImpl(`${HELPER_ORIGIN}/api/agents`, {
