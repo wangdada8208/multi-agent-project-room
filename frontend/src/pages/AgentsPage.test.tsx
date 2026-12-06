@@ -286,6 +286,16 @@ it("shows one four-step path and keeps installation commands in advanced details
   expect(createPairingCode).not.toHaveBeenCalled();
 });
 
+it("exposes the computer rescan action to the command palette and runs it", async () => {
+  await renderAgents();
+  const control = computerSteps()[0].querySelector<HTMLButtonElement>("[data-command-rescan-assistants]");
+  expect(control).not.toBeNull();
+  const before = vi.mocked(probeHelper).mock.calls.length;
+  await act(async () => control?.click());
+  await advanceTime(10);
+  expect(vi.mocked(probeHelper).mock.calls.length).toBeGreaterThan(before);
+});
+
 it("makes one-click pairing the primary action when the device is already running", async () => {
   if (runningProbe.state !== "running") throw new Error("missing helper fixture");
   vi.mocked(probeHelper).mockResolvedValue({ state: "running", hello: { ...runningProbe.hello, paired: false } });

@@ -469,7 +469,7 @@ function rescanOnAgentsPage(timers: PaletteTimerRegistry) {
   const tryRescan = () => {
     if (typeof document === "undefined") return;
     if (window.location.pathname !== "/agents") return;
-    const button = document.querySelector<HTMLButtonElement>(".wb-local-discovery > button");
+    const button = document.querySelector<HTMLButtonElement>("[data-command-rescan-assistants]");
     if (button && !button.disabled) {
       button.click();
       return;
