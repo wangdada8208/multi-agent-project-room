@@ -26,6 +26,7 @@ from app.helper.service_common import (
     _digest,
     _find_code,
     _get_or_create_agent_user,
+    _lock_room_for_seat_lifecycle,
     _now,
     _reject_join,
     _room_permission,
@@ -184,6 +185,7 @@ async def create_seat(db: AsyncSession, helper: HelperDevice, req: CreateSeatReq
         owner_id = helper_owner_id
         owner_xmtp = None
 
+    await _lock_room_for_seat_lifecycle(db, room_id)
     owner = await db.get(User, owner_id, populate_existing=True)
     if owner is None or owner.user_type != "human" or not owner.is_active:
         raise HTTPException(403, "Seat owner unavailable")
@@ -334,7 +336,7 @@ async def heartbeat(db: AsyncSession, helper: HelperDevice, req: HeartbeatReques
     if since is not None:
         dates.append(as_utc(since))
     cursor = max(dates, default=None)
-    paused = (await db.execute(select(AgentSeat.id).where(
+    paused = [] if helper.revoked_at is not None else (await db.execute(select(AgentSeat.id).where(
         AgentSeat.helper_id == helper.id,
         AgentSeat.paused_at.isnot(None),
         AgentSeat.removed_at.is_(None)).order_by(AgentSeat.id))).scalars().all()
@@ -351,7 +353,9 @@ async def heartbeat(db: AsyncSession, helper: HelperDevice, req: HeartbeatReques
             Room.id.in_(versions),
             Room.settings_version != case(versions, value=Room.id),
         )
-    room_rows = (await db.execute(room_query)).all() if versions != {} else []
+    room_rows = [] if helper.revoked_at is not None else (
+        (await db.execute(room_query)).all() if versions != {} else []
+    )
     response = HeartbeatResponse(
         revoked=helper.revoked_at is not None,
         seats_to_stop=[seat_id for seat_id, _ in rows],

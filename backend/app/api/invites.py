@@ -79,6 +79,7 @@ async def _consume_invite_use(
     db: AsyncSession,
     token: str,
     *,
+    room_id: Optional[str] = None,
     legacy_address: Optional[str] = None,
     legacy_now: Optional[datetime] = None,
 ) -> bool:
@@ -91,17 +92,24 @@ async def _consume_invite_use(
         values["redeemed_by_address"] = func.coalesce(
             RoomInvite.redeemed_by_address, legacy_address
         )
-    result = await db.execute(
-        update(RoomInvite)
-        .where(
-            RoomInvite.token == token,
-            RoomInvite.use_count < RoomInvite.max_uses,
-            or_(RoomInvite.max_uses > 1, RoomInvite.used_at.is_(None)),
-            RoomInvite.revoked_at.is_(None),
-            RoomInvite.expires_at > now,
+    conditions = [
+        RoomInvite.token == token,
+        RoomInvite.use_count < RoomInvite.max_uses,
+        or_(RoomInvite.max_uses > 1, RoomInvite.used_at.is_(None)),
+        RoomInvite.revoked_at.is_(None),
+        RoomInvite.expires_at > now,
+    ]
+    statement = update(RoomInvite).where(*conditions).values(**values)
+    if room_id is not None and db.get_bind().dialect.name == "postgresql":
+        room_lock = (
+            select(Room.id)
+            .where(Room.id == room_id)
+            .with_for_update()
+            .cte("room_seat_lifecycle_lock")
         )
-        .values(**values)
-        .execution_options(synchronize_session=False)
+        statement = statement.where(select(1).select_from(room_lock).exists())
+    result = await db.execute(
+        statement.execution_options(synchronize_session=False)
     )
     return result.rowcount == 1
 
@@ -342,7 +350,8 @@ async def approve_redemption(
 
     # Lock room_invites BEFORE room_invite_redemptions (matches revoke order).
     if not await _consume_invite_use(
-        db, invite_token, legacy_address=redemption.redeemer_address, legacy_now=now
+        db, invite_token, room_id=invite.room_id,
+        legacy_address=redemption.redeemer_address, legacy_now=now,
     ):
         await _deny_pending_redemption(
             db, redemption_id, "invite_closed", current_user.id, now
