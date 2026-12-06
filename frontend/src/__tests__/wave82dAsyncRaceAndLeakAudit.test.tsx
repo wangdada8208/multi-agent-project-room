@@ -72,7 +72,7 @@ describe("Wave 82D room-switch async race reproductions", () => {
   it("keeps approval decision progress, errors, and busy state inside the room that started them", async () => {
     type Decide = Parameters<typeof useRoomRequestDecisions>[0];
     type Decisions = ReturnType<typeof useRoomRequestDecisions>;
-    let latest: Decisions | null = null;
+    const latest: { current: Decisions | null } = { current: null };
     const first = deferred<unknown>();
     const firstDecide = {
       mutateAsync: vi.fn(() => first.promise),
@@ -84,21 +84,21 @@ describe("Wave 82D room-switch async race reproductions", () => {
     } as unknown as Decide;
 
     function Probe({ roomId, decide }: { roomId: string; decide: Decide }) {
-      latest = useRoomRequestDecisions(decide, {}, true, roomId);
+      latest.current = useRoomRequestDecisions(decide, {}, true, roomId);
       return null;
     }
 
     act(() => root.render(<Probe roomId="room-a" decide={firstDecide} />));
     const approved = request("red-a", "甲房间成员");
     await act(async () => {
-      const pending = latest?.onDecide(approved, true);
+      const pending = latest.current?.onDecide(approved, true);
       first.resolve({});
       await pending;
     });
-    expect(latest?.syncing).toBe("甲房间成员");
+    expect(latest.current?.syncing).toBe("甲房间成员");
 
     act(() => root.render(<Probe roomId="room-b" decide={secondDecide} />));
-    expect(latest?.syncing).toBeUndefined();
+    expect(latest.current?.syncing).toBeUndefined();
 
     const failing = deferred<unknown>();
     const failingDecide = {
@@ -106,14 +106,14 @@ describe("Wave 82D room-switch async race reproductions", () => {
       isPending: true,
     } as unknown as Decide;
     act(() => root.render(<Probe roomId="room-a" decide={failingDecide} />));
-    void latest?.onDecide(request("red-a2", "甲房间第二个成员"), true);
+    void latest.current?.onDecide(request("red-a2", "甲房间第二个成员"), true);
     act(() => root.render(<Probe roomId="room-b" decide={secondDecide} />));
     failing.reject(new Error("甲房间网络失败"));
     await flush();
 
-    expect(latest?.error).toBe("");
+    expect(latest.current?.error).toBe("");
     await act(async () => {
-      await latest?.onDecide(request("red-b", "乙房间成员"), true);
+      await latest.current?.onDecide(request("red-b", "乙房间成员"), true);
     });
     expect(secondDecide.mutateAsync).toHaveBeenCalled();
   });
@@ -129,23 +129,23 @@ describe("Wave 82D room-switch async race reproductions", () => {
     });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     type WorkStates = ReturnType<typeof useSeatWorkStates>;
-    let latest: WorkStates | null = null;
+    const latest: { current: WorkStates | null } = { current: null };
     function Probe({ roomId }: { roomId: string }) {
-      latest = useSeatWorkStates(roomId, true);
+      latest.current = useSeatWorkStates(roomId, true);
       return null;
     }
     const view = (roomId: string) => <QueryClientProvider client={client}><Probe roomId={roomId} /></QueryClientProvider>;
 
     act(() => root.render(view("room-a")));
     await flush();
-    void latest?.markSeatIdle("seat-1");
+    void latest.current?.markSeatIdle("seat-1");
     act(() => root.render(view("room-b")));
     await flush();
     post.reject(new Error("room-a failed"));
     await flush();
 
-    expect(latest?.updateError).toBe("");
-    expect(latest?.updatingSeatId).toBeNull();
+    expect(latest.current?.updateError).toBe("");
+    expect(latest.current?.updatingSeatId).toBeNull();
     client.clear();
   });
 

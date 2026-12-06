@@ -25,10 +25,7 @@ interface AuthState {
   revokeOtherSessions: () => Promise<boolean>;
 }
 
-const safeStorage =
-  typeof localStorage !== "undefined" && typeof localStorage?.getItem === "function"
-    ? localStorage
-    : null;
+const safeStorage = typeof localStorage === "undefined" ? null : localStorage;
 
 let storedToken = safeStorage?.getItem("mapr-auth-token") ?? null;
 const storedUser = safeStorage?.getItem("mapr-auth-user") ?? null;
