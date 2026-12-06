@@ -158,7 +158,8 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
               const editing = editingId === item.id;
               const action = roomChecklistActionLabel(item.status);
               const assignee = assignees.find((avatar) => avatar.name === item.assigneeLabel);
-              return <li key={item.id} className={`wb-checklist-item wb-checklist-item--${item.status}${highlightedId === item.id ? " wb-checklist-item--highlighted" : ""}`} data-checklist-item-id={item.id}>
+              return <li key={item.id} className={`wb-checklist-item wb-checklist-item--${item.status}${highlightedId === item.id ? " wb-checklist-item--highlighted" : ""}`}
+                  data-checklist-item-id={item.id} data-checklist-assignee={item.assigneeLabel}>
                 {editing ? (
                   <form className="wb-checklist-card__editor wb-checklist-card__editor--row" onSubmit={(event) => { event.preventDefault(); saveEdit(item.id); }}>
                     <input ref={editInputRef} value={editingTitle} maxLength={96} aria-label="编辑待办内容"
@@ -168,7 +169,7 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
                   </form>
                 ) : (
                   <>
-                    <button type="button" className="wb-checklist-item__action" aria-label={`${action}：${item.title}`}
+                    <button type="button" className="wb-checklist-item__action" data-checklist-action="advance" aria-label={`${action}：${item.title}`}
                       onClick={() => checklist.advanceItem(item.id)}>
                       {item.status === "done" && <PaperIcon name="tick" size={13} />}
                       {item.status === "needs_review" && <PaperIcon name="chev" size={12} />}
