@@ -192,6 +192,32 @@ describe("AssistantStatusStrip", () => {
     }
   });
 
+  it.each([
+    ["missing", null],
+    ["unknown", "connecting"],
+  ])("keeps plaintext summaries hidden when the encryption badge data-state is %s", (stateName, state) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const stream = appendRenderedAssistantMessage({ id: `m-secret-${stateName}`, name: "Muse", content: "这是一句状态不明时不能露出的明文。" });
+    const badge = document.createElement("div");
+    badge.className = "wb-encryption__badge";
+    if (state !== null) badge.dataset.state = state;
+    document.body.append(badge);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(stripElement([row("review", "Muse", "needs_review")], () => {})));
+      expect(host.textContent).toContain("解锁后查看助手成果摘要");
+      expect(host.textContent).not.toContain("状态不明时不能露出");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      stream.remove();
+      badge.remove();
+    }
+  });
+
   it("does not spend a room-entry request before Level 1 opens or the encrypted room unlocks", async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     window.history.replaceState({}, "", "/rooms/room-1");
