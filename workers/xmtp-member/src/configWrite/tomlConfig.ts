@@ -1,6 +1,9 @@
 import { ConfigWriteError } from "./types.ts";
 
 type Line = { start: number; end: number; text: string; blank: boolean; comment: boolean };
+type Marker = { phase: "begin" | "end"; name: string };
+type MarkedRange = { start: number; end: number };
+
 function linesOf(text: string): Line[] {
   const out: Line[] = [];
   let pos = 0;
@@ -17,6 +20,32 @@ function linesOf(text: string): Line[] {
   return out;
 }
 const structural = (line: Line) => !line.blank && !line.comment;
+
+function markerOf(line: Line): Marker | "malformed" | null {
+  const text = line.text.trim();
+  if (!text.startsWith("# mapr-managed-")) return null;
+  let match = /^# mapr-managed-begin ([A-Za-z0-9_-]+)$/.exec(text);
+  if (match) return { phase: "begin", name: match[1] };
+  match = /^# mapr-managed-end ([A-Za-z0-9_-]+)$/.exec(text);
+  if (match) return { phase: "end", name: match[1] };
+  return "malformed";
+}
+
+function validateMarkers(lines: readonly Line[]): void {
+  const stack: Marker[] = [];
+  for (const line of lines) {
+    const marker = markerOf(line);
+    if (!marker) continue;
+    if (marker === "malformed") throw new ConfigWriteError("ambiguous_managed_markers");
+    if (marker.phase === "begin") stack.push(marker);
+    else {
+      const open = stack.pop();
+      if (!open || open.name !== marker.name) throw new ConfigWriteError("ambiguous_managed_markers");
+    }
+  }
+  if (stack.length) throw new ConfigWriteError("ambiguous_managed_markers");
+}
+
 function headerOf(line: Line): { name: string; array: boolean } | null {
   const t = line.text.trim();
   const m = /^(\[\[?)([A-Za-z0-9_.-]+)(\]\]?)(?:\s*#.*)?$/.exec(t);
@@ -25,11 +54,15 @@ function headerOf(line: Line): { name: string; array: boolean } | null {
   if ((array && m[3] !== "]]") || (!array && m[3] !== "]")) throw new ConfigWriteError("invalid_toml");
   return { name: m[2], array };
 }
+
 function validate(text: string): Line[] {
+  if (text.length > 0 && !text.endsWith("\n") && !text.endsWith("\r")) throw new ConfigWriteError("toml_missing_final_newline");
   const lines = linesOf(text);
+  validateMarkers(lines);
   const tables = new Set<string>();
   let keys = new Set<string>();
   for (const line of lines) {
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text)) throw new ConfigWriteError("invalid_toml_control");
     if (!structural(line)) continue;
     const header = headerOf(line);
     if (header) {
@@ -47,7 +80,15 @@ function validate(text: string): Line[] {
   }
   return lines;
 }
+
+function validateFields(fields: readonly string[]): void {
+  for (const field of fields) {
+    if (/[\x00-\x1f\x7f]/.test(field)) throw new ConfigWriteError("toml_field_injection");
+  }
+}
+
 function eolOf(text: string): string { return text.includes("\r\n") ? "\r\n" : "\n"; }
+
 function findTable(lines: Line[], name: string, arrayEntryName: string | null): { start: number; end: number }[] {
   const found: { start: number; end: number }[] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -60,37 +101,66 @@ function findTable(lines: Line[], name: string, arrayEntryName: string | null): 
       body += lines[j].text + "\n";
     }
     if (arrayEntryName !== null && !new RegExp(`^name\\s*=\\s*"${arrayEntryName}"\\s*(?:#.*)?$`, "m").test(body)) continue;
+    while (end > i + 1 && !structural(lines[end - 1])) end -= 1;
     found.push({ start: i, end });
   }
   return found;
 }
-function checked(text: string): string { validate(text); return text; }
-function appendBlock(current: string, block: string, eol: string): string {
-  const sep = current && !current.endsWith("\n") && !current.endsWith("\r") ? eol : "";
-  const gap = current && (current.endsWith("\n\n") || current.endsWith("\r\n\r\n")) ? "" : current ? eol : "";
-  return current + sep + gap + block;
+
+function markedRanges(lines: readonly Line[], serverName: string): MarkedRange[] {
+  const out: MarkedRange[] = [];
+  let open: number | null = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const marker = markerOf(lines[index]);
+    if (!marker || marker === "malformed" || marker.name !== serverName) continue;
+    if (marker.phase === "begin") open = index;
+    else if (open !== null) {
+      out.push({ start: open, end: index });
+      open = null;
+    }
+  }
+  if (out.length > 1) throw new ConfigWriteError("duplicate_toml_table");
+  return out;
 }
+
+function serverBlock(style: "codex-table" | "zeroclaw-array", serverName: string, fields: readonly string[], eol: string): string {
+  const header = style === "codex-table" ? `[mcp_servers.${serverName}]` : "[[mcp.servers]]";
+  return [
+    `# mapr-managed-begin ${serverName}`,
+    header,
+    ...fields,
+    `# mapr-managed-end ${serverName}`,
+  ].join(eol) + eol;
+}
+
+function checked(text: string): string { validate(text); return text; }
 
 export function upsertTomlServer(current: string | null, style: "codex-table" | "zeroclaw-array", serverName: string, fields: readonly string[]): string {
   if (!/^[A-Za-z0-9_-]+$/.test(serverName)) throw new ConfigWriteError("invalid_server_name");
+  validateFields(fields);
   const eol = current ? eolOf(current) : "\n";
-  const header = style === "codex-table" ? `[mcp_servers.${serverName}]` : "[[mcp.servers]]";
-  const block = header + eol + fields.join(eol) + eol;
+  const block = serverBlock(style, serverName, fields, eol);
   if (!current || current.trim() === "") return checked(block);
   const lines = validate(current);
   const tableName = style === "codex-table" ? `mcp_servers.${serverName}` : "mcp.servers";
   const found = findTable(lines, tableName, style === "zeroclaw-array" ? serverName : null);
   if (found.length > 1) throw new ConfigWriteError("duplicate_toml_table");
   if (found.length) {
-    const range = found[0];
+    const marked = markedRanges(lines, serverName);
+    const range = marked.length ? { start: marked[0].start, end: marked[0].end + 1 } : found[0];
     return checked(current.slice(0, lines[range.start].start) + block + current.slice((range.end < lines.length ? lines[range.end].start : current.length)));
   }
-  return checked(appendBlock(current, block, eol));
+  return checked(current + block);
 }
 
 export function removeTomlServer(current: string | null, style: "codex-table" | "zeroclaw-array", serverName: string): string {
   if (!current) return "";
   const lines = validate(current);
+  const marked = markedRanges(lines, serverName);
+  if (marked.length) {
+    const range = marked[0];
+    return checked(current.slice(0, lines[range.start].start) + current.slice(lines[range.end].end));
+  }
   const tableName = style === "codex-table" ? `mcp_servers.${serverName}` : "mcp.servers";
   const found = findTable(lines, tableName, style === "zeroclaw-array" ? serverName : null);
   if (found.length > 1) throw new ConfigWriteError("duplicate_toml_table");

@@ -19,7 +19,7 @@ test("property: random bearer tokens never appear in integration API payloads", 
       await chmod(path.join(state, "mcp.json"), 0o600);
       const service = createAgentIntegrationService({ rootDir: root, homeDir: home, platform: "linux", detectDeps: noBinaries });
       const install = await service.install("openclaw", { seatId: "seat-p", method: "auto", confirm: true });
-      const remove = await service.remove("openclaw", { seatId: "seat-p" });
+      const remove = await service.remove("openclaw", { seatId: "seat-p", method: "auto", confirm: true });
       const payload = JSON.stringify({ install, remove, list: await service.list() });
       assert.equal(payload.includes(token), false);
       assert.equal(payload.includes(home), false);

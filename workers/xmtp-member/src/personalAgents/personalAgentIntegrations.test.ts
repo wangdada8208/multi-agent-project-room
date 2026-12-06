@@ -56,7 +56,7 @@ test("eight required products complete install/remove round-trip in temp HOME", 
     assert.match(text, new RegExp(f.conn.url.replace(/[/.]/g, "\\$&")), key);
     assert.match(text, new RegExp(f.conn.token), key);
     assert.equal((await stat(file)).mode & 0o777, 0o600, key);
-    const removed = await f.service.remove(key, { seatId: f.seatId });
+    const removed = await f.service.remove(key, { seatId: f.seatId, method: "auto", confirm: true });
     assert.equal(removed.configured, false, key);
     const after = await readFile(file, "utf8");
     assert.doesNotMatch(after, new RegExp(f.conn.token), key);
@@ -89,7 +89,7 @@ test("repeat install is idempotent and removal of one seat preserves another sea
   const mcpB = await startLocalMcp({ ...memberAccess("mcp"), stateDir: otherState, connected: () => true, room: async () => ({ id: "room", name: "Room", inbox }), send: async () => {}, audit: () => {} });
   t.after(() => mcpB.stop());
   await f.service.install(key, { seatId: "seat-b", method: "auto", confirm: true });
-  await f.service.remove(key, { seatId: "seat-a" });
+  await f.service.remove(key, { seatId: "seat-a", method: "auto", confirm: true });
   const text = await readFile(file, "utf8");
   assert.doesNotMatch(text, /parlor-seat-a/);
   assert.match(text, /parlor-seat-b/);
