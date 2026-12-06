@@ -151,6 +151,42 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
       return await runJoinCommand(positional[0] || "", flags, io, mode);
     }
 
+    if (command === "agent-mcp") {
+      const action = positional[0] || "status";
+      const root = flags.dir || process.env.MAPR_DIR || path.join(os.homedir(), ".mapr");
+      const homeDir = flags.home || os.homedir();
+      const [{ createAgentIntegrationService }, { defaultDetectDeps }] = await Promise.all([
+        import("./helper/agentIntegrations.ts"),
+        import("./helper/knownAgents.ts"),
+      ]);
+      const service = createAgentIntegrationService({
+        rootDir: path.resolve(root),
+        homeDir: path.resolve(homeDir),
+        platform: process.platform,
+        detectDeps: defaultDetectDeps(path.resolve(homeDir)),
+      });
+      if (action === "status") {
+        const rows = await service.list();
+        if (mode === "json") io.stdout(JSON.stringify({ integrations: rows }));
+        else io.stdout(rows.map((row) => `${row.key}\t${row.displayName}\t${row.detected ? "已发现" : "未发现"}\t${row.integrationState}`).join("\n"));
+        return 0;
+      }
+      if (action === "install" || action === "remove") {
+        const agent = flags.agent || "";
+        const seat = flags.seat || "";
+        if (!agent || !seat) {
+          io.stderr(`Usage: mapr agent-mcp ${action} --agent KEY --seat SEAT_ID`);
+          return 1;
+        }
+        const body = { seatId: seat, method: "auto", confirm: true };
+        const result = action === "install" ? await service.install(agent, body) : await service.remove(agent, body);
+        io.stdout(JSON.stringify(result));
+        return 0;
+      }
+      io.stderr("Usage: mapr agent-mcp status|install --agent KEY --seat SEAT_ID|remove --agent KEY --seat SEAT_ID");
+      return 1;
+    }
+
     if (command === "mcp-approve-send") {
       const root = flags.dir || process.env.MAPR_DIR || path.join(os.homedir(), ".mapr");
       const seat = flags.seat || "";

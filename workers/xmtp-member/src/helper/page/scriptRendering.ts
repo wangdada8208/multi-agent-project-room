@@ -268,8 +268,130 @@ async function refreshAgents() {
   }
 }
 
+async function refreshAgentIntegrations() {
+  const el = $("agent-integrations");
+  if (!el) return;
+  let rows = [];
+  try {
+    const data = await j("GET", "/api/agent-integrations");
+    rows = Array.isArray(data) ? data : [];
+  } catch (e) {
+    el.className = "empty-state";
+    el.textContent = "连接状态读取失败：" + e.message;
+    return;
+  }
+  el.replaceChildren();
+  if (rows.length === 0) {
+    el.className = "empty-state";
+    el.textContent = "没有发现可管理的个人 Agent。";
+    return;
+  }
+  el.className = "";
+  const runningSeats = seatsCache.filter((s) => s.status === "running" || s.status === "starting");
+  for (const row of rows) {
+    const item = document.createElement("div");
+    item.className = "agent-item";
+    const main = document.createElement("div");
+    main.className = "agent-main";
+    const meta = document.createElement("div");
+    meta.className = "agent-meta";
+    const name = document.createElement("span");
+    name.className = "agent-name";
+    name.textContent = row.displayName;
+    meta.append(name);
+    const state = document.createElement("span");
+    state.className = "badge " + (row.integrationState === "configured" ? "badge-ok" : row.integrationState === "copy-only" ? "badge-info" : "badge-warn");
+    state.textContent = row.integrationState === "configured" ? "已连接" : row.integrationState === "configured-but-probe-failed" ? "已配置待复核" : row.integrationState === "copy-only" ? "仅支持复制" : "未连接";
+    meta.append(state);
+    const detail = document.createElement("span");
+    detail.className = "agent-ver";
+    detail.textContent = (row.detected ? "已发现" : "未发现") + " · " + row.configFormat;
+    meta.append(detail);
+    main.append(meta);
+    const actions = document.createElement("div");
+    actions.className = "agent-actions";
+    const result = document.createElement("div");
+    result.className = "probe-result";
+    result.style.display = "none";
+    if (row.supportedActions.includes("install-mcp")) {
+      const sel = document.createElement("select");
+      if (runningSeats.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "暂无运行中的席位";
+        sel.append(opt);
+        sel.disabled = true;
+      } else {
+        for (const seat of runningSeats) {
+          const opt = document.createElement("option");
+          opt.value = seat.seatId;
+          opt.textContent = seat.roomName + " · " + seat.seatId;
+          sel.append(opt);
+        }
+      }
+      actions.append(sel);
+      const installBtn = document.createElement("button");
+      installBtn.type = "button";
+      installBtn.className = "btn btn-primary";
+      installBtn.textContent = "连接这个席位";
+      installBtn.disabled = runningSeats.length === 0;
+      installBtn.onclick = async () => {
+        if (!sel.value) return;
+        installBtn.disabled = true;
+        result.style.display = "block";
+        result.textContent = "正在写入本机配置…";
+        try {
+          const res = await j("POST", "/api/agent-integrations/" + encodeURIComponent(row.key) + "/install-mcp", { seatId: sel.value, method: "auto", confirm: true });
+          result.className = "probe-result " + (res.probeState === "failed" ? "probe-err" : "probe-ok");
+          result.textContent = res.detail;
+          await refreshAgentIntegrations();
+        } catch (e) {
+          result.className = "probe-result probe-err";
+          result.textContent = "连接失败：" + e.message;
+        } finally {
+          installBtn.disabled = runningSeats.length === 0;
+        }
+      };
+      actions.append(installBtn);
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "btn";
+      removeBtn.textContent = "移除连接";
+      removeBtn.disabled = runningSeats.length === 0;
+      removeBtn.onclick = async () => {
+        if (!sel.value) return;
+        removeBtn.disabled = true;
+        result.style.display = "block";
+        result.textContent = "正在移除本席位的配置块…";
+        try {
+          const res = await j("POST", "/api/agent-integrations/" + encodeURIComponent(row.key) + "/remove-mcp", { seatId: sel.value });
+          result.className = "probe-result probe-ok";
+          result.textContent = res.detail;
+          await refreshAgentIntegrations();
+        } catch (e) {
+          result.className = "probe-result probe-err";
+          result.textContent = "移除失败：" + e.message;
+        } finally {
+          removeBtn.disabled = runningSeats.length === 0;
+        }
+      };
+      actions.append(removeBtn);
+    } else {
+      const note = document.createElement("span");
+      note.className = "agent-ver";
+      note.textContent = "这个产品还没有稳定的自动配置文件，请按其官方界面手动粘贴连接信息。";
+      actions.append(note);
+    }
+    main.append(actions);
+    item.append(main);
+    item.append(result);
+    el.append(item);
+  }
+}
+
 async function refreshSeats() {
   const list = await j("GET", "/api/seats");
+  seatsCache = Array.isArray(list) ? list : [];
   const el = $("seats");
   el.replaceChildren();
   if (list.length === 0) {
