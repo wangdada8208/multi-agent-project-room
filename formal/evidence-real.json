@@ -2843,6 +2843,160 @@
       "path": "frontend/src/lib/remoteMcp.ts",
       "meaning": "remoteMcpTokenMetadata rebuilds only metadata fields and omits token/mcp_url",
       "found": true
+    },
+    {
+      "id": "m30.chat.save.xmtp-guard",
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "path": "backend/app/chat/service.py",
+      "meaning": "save_message raises PlaintextStorageForbidden for XMTP rooms before any persistence-side effect",
+      "found": true
+    },
+    {
+      "id": "m30.chat.service.retention-filter",
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "path": "backend/app/chat/service.py",
+      "meaning": "service list_messages filters to rows at or newer than retention_cutoff before pagination",
+      "found": true
+    },
+    {
+      "id": "m30.chat.rest.xmtp-empty-before-inputs",
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "the REST route returns the empty closed XMTP page before timestamp or cursor validation",
+      "found": true
+    },
+    {
+      "id": "m30.chat.rest.after-seq-retention-cursor",
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "cursor pagination combines the exclusive room_seq cursor, the same retention predicate, ordering, and limit+1 lookahead",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.strict-output-schema",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap output models forbid undeclared extra keys",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.active-role-before-payload",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "inactive rooms and callers without owner member or viewer roles are rejected before the aggregate payload",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.encrypted-transport-derived",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap redaction is derived from the room transport",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.query-redacted",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "encrypted-room bootstrap emits an empty task query while Hub rooms keep the legitimate field",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.result-redacted",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "encrypted-room bootstrap emits a null task result while Hub rooms keep the legitimate field",
+      "found": true
+    },
+    {
+      "id": "m30.rate.constants",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit_state.py",
+      "meaning": "the limiter threshold is five, the sliding window is 300 seconds, and lockout is 600 seconds",
+      "found": true
+    },
+    {
+      "id": "m30.rate.lua-sliding-window-trim",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the Lua admission script trims entries outside the sliding window before counting",
+      "found": true
+    },
+    {
+      "id": "m30.rate.lua-threshold-lockout",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the Lua script rejects at the threshold and writes the lockout in the same critical section",
+      "found": true
+    },
+    {
+      "id": "m30.rate.lua-atomic-reservation",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "below-threshold admission atomically adds one unique reservation and bounds key lifetime",
+      "found": true
+    },
+    {
+      "id": "m30.rate.production-fail-closed",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "when shared Redis is required, admission raises 503 before any process-local fallback reservation",
+      "found": true
+    },
+    {
+      "id": "m30.rate.fallback-window-trim",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the development fallback trims entries outside the same sliding window",
+      "found": true
+    },
+    {
+      "id": "m30.rate.fallback-counts-inflight-threshold",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback rejection counts mirrored attempts plus in-flight reservations against the same threshold",
+      "found": true
+    },
+    {
+      "id": "m30.rate.writeback-before-eval",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "dirty fallback reservations are written back before the next Redis Lua evaluation",
+      "found": true
+    },
+    {
+      "id": "m30.rate.redis-success-mirrored",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "successful Redis reservations are mirrored into the fallback before the reservation handle returns",
+      "found": true
+    },
+    {
+      "id": "m30.rate.release-lua-exact-member",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit_adapters.py",
+      "meaning": "Redis reservation release removes one exact member with ZREM rather than clearing a key",
+      "found": true
+    },
+    {
+      "id": "m30.rate.release-fallback-and-pending",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit_adapters.py",
+      "meaning": "release always removes the exact fallback member and records a pending release if Redis removal is lost",
+      "found": true
+    },
+    {
+      "id": "m30.rate.password-failure-before-release",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password login failure raises before reservation release, while the successful path releases afterward",
+      "found": true
+    },
+    {
+      "id": "m30.rate.email-failure-before-release",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email login failure raises before reservation release, while the successful path releases afterward",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -4492,6 +4646,123 @@
       "states_explored": 201,
       "transitions_explored": 368,
       "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "invariant": "every XMTP save_message call raises PlaintextStorageForbidden",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 905,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "invariant": "save_message never commits XMTP plaintext rows to the Hub database",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 905,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "invariant": "REST list_messages returns an empty closed page for XMTP rooms",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 905,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "invariant": "Hub service and cursor reads never return rows older than retention_cutoff",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 905,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-room-bootstrap-redaction",
+      "invariant": "bootstrap payloads require an active room and an owner member or viewer role",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 32,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-room-bootstrap-redaction",
+      "invariant": "encrypted-room bootstrap task queries are always empty",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 32,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-room-bootstrap-redaction",
+      "invariant": "encrypted-room bootstrap task results are null and no shadow plaintext field exists",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 32,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "encrypted-room-bootstrap-redaction",
+      "invariant": "Hub room bootstrap preserves legitimate task query and result fields",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 32,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit",
+      "invariant": "live unreleased reservations never exceed five inside the sliding window",
+      "status": "proved",
+      "states_explored": 92052,
+      "transitions_explored": 375331,
+      "max_depth": 17,
+      "expected": "proved"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit",
+      "invariant": "threshold rejections never occur after enough live reservations have expired",
+      "status": "proved",
+      "states_explored": 92052,
+      "transitions_explored": 375331,
+      "max_depth": 17,
+      "expected": "proved"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit",
+      "invariant": "production Redis outage fails closed instead of using private fallback admission",
+      "status": "proved",
+      "states_explored": 92052,
+      "transitions_explored": 375331,
+      "max_depth": 17,
+      "expected": "proved"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit",
+      "invariant": "failed authentication reservations remain counted in the window",
+      "status": "proved",
+      "states_explored": 92052,
+      "transitions_explored": 375331,
+      "max_depth": 17,
+      "expected": "proved"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit",
+      "invariant": "successful reservation release removes exactly its own member",
+      "status": "proved",
+      "states_explored": 92052,
+      "transitions_explored": 375331,
+      "max_depth": 17,
       "expected": "proved"
     }
   ]

@@ -2843,6 +2843,160 @@
       "path": "frontend/src/lib/remoteMcp.ts",
       "meaning": "remoteMcpTokenMetadata rebuilds only metadata fields and omits token/mcp_url",
       "found": true
+    },
+    {
+      "id": "m30.chat.save.xmtp-guard",
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "path": "backend/app/chat/service.py",
+      "meaning": "save_message raises PlaintextStorageForbidden for XMTP rooms before any persistence-side effect",
+      "found": true
+    },
+    {
+      "id": "m30.chat.service.retention-filter",
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "path": "backend/app/chat/service.py",
+      "meaning": "service list_messages filters to rows at or newer than retention_cutoff before pagination",
+      "found": true
+    },
+    {
+      "id": "m30.chat.rest.xmtp-empty-before-inputs",
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "the REST route returns the empty closed XMTP page before timestamp or cursor validation",
+      "found": true
+    },
+    {
+      "id": "m30.chat.rest.after-seq-retention-cursor",
+      "model": "xmtp-hub-zero-plaintext-storage",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "cursor pagination combines the exclusive room_seq cursor, the same retention predicate, ordering, and limit+1 lookahead",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.strict-output-schema",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap output models forbid undeclared extra keys",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.active-role-before-payload",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "inactive rooms and callers without owner member or viewer roles are rejected before the aggregate payload",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.encrypted-transport-derived",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap redaction is derived from the room transport",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.query-redacted",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "encrypted-room bootstrap emits an empty task query while Hub rooms keep the legitimate field",
+      "found": true
+    },
+    {
+      "id": "m30.bootstrap.result-redacted",
+      "model": "encrypted-room-bootstrap-redaction",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "encrypted-room bootstrap emits a null task result while Hub rooms keep the legitimate field",
+      "found": true
+    },
+    {
+      "id": "m30.rate.constants",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit_state.py",
+      "meaning": "the limiter threshold is five, the sliding window is 300 seconds, and lockout is 600 seconds",
+      "found": true
+    },
+    {
+      "id": "m30.rate.lua-sliding-window-trim",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the Lua admission script trims entries outside the sliding window before counting",
+      "found": true
+    },
+    {
+      "id": "m30.rate.lua-threshold-lockout",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the Lua script rejects at the threshold and writes the lockout in the same critical section",
+      "found": true
+    },
+    {
+      "id": "m30.rate.lua-atomic-reservation",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "below-threshold admission atomically adds one unique reservation and bounds key lifetime",
+      "found": true
+    },
+    {
+      "id": "m30.rate.production-fail-closed",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "when shared Redis is required, admission raises 503 before any process-local fallback reservation",
+      "found": true
+    },
+    {
+      "id": "m30.rate.fallback-window-trim",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the development fallback trims entries outside the same sliding window",
+      "found": true
+    },
+    {
+      "id": "m30.rate.fallback-counts-inflight-threshold",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "fallback rejection counts mirrored attempts plus in-flight reservations against the same threshold",
+      "found": true
+    },
+    {
+      "id": "m30.rate.writeback-before-eval",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "dirty fallback reservations are written back before the next Redis Lua evaluation",
+      "found": true
+    },
+    {
+      "id": "m30.rate.redis-success-mirrored",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "successful Redis reservations are mirrored into the fallback before the reservation handle returns",
+      "found": true
+    },
+    {
+      "id": "m30.rate.release-lua-exact-member",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit_adapters.py",
+      "meaning": "Redis reservation release removes one exact member with ZREM rather than clearing a key",
+      "found": true
+    },
+    {
+      "id": "m30.rate.release-fallback-and-pending",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/rate_limit_adapters.py",
+      "meaning": "release always removes the exact fallback member and records a pending release if Redis removal is lost",
+      "found": true
+    },
+    {
+      "id": "m30.rate.password-failure-before-release",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password login failure raises before reservation release, while the successful path releases afterward",
+      "found": true
+    },
+    {
+      "id": "m30.rate.email-failure-before-release",
+      "model": "redis-sliding-window-rate-limit",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email login failure raises before reservation release, while the successful path releases afterward",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -5926,6 +6080,203 @@
       "counterexample_actions": [
         "mount the remote MCP section in room A with encrypted=False",
         "mutation: issueToken persists the full secret outside component memory"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "xmtp-hub-zero-plaintext-storage/xmtp-save-error-swallowed",
+      "invariant": "mutation swallowing PlaintextStorageForbidden violates the XMTP fail-closed save boundary",
+      "status": "counterexample",
+      "states_explored": 52,
+      "transitions_explored": 46,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: XMTP save_message swallows PlaintextStorageForbidden but drops the body  →  transport=xmtp, rows=(), nextSeq=1, saveTransport=xmtp, saveError=none, xmtpCommitted=False, readKind=none, readRows=(), readHasMore=False\nviolation-state: transport=xmtp, rows=(), nextSeq=1, saveTransport=xmtp, saveError=none, xmtpCommitted=False, readKind=none, readRows=(), readHasMore=False",
+      "counterexample_actions": [
+        "mutation: XMTP save_message swallows PlaintextStorageForbidden but drops the body"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "xmtp-hub-zero-plaintext-storage/xmtp-save-guard-removed",
+      "invariant": "mutation removing the XMTP save guard commits plaintext to Hub storage",
+      "status": "counterexample",
+      "states_explored": 52,
+      "transitions_explored": 46,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: XMTP save_message guard is removed and plaintext is committed to Hub  →  transport=xmtp, rows=((1, 'fresh'),), nextSeq=2, saveTransport=xmtp, saveError=none, xmtpCommitted=True, readKind=none, readRows=(), readHasMore=False\nviolation-state: transport=xmtp, rows=((1, 'fresh'),), nextSeq=2, saveTransport=xmtp, saveError=none, xmtpCommitted=True, readKind=none, readRows=(), readHasMore=False",
+      "counterexample_actions": [
+        "mutation: XMTP save_message guard is removed and plaintext is committed to Hub"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "xmtp-hub-zero-plaintext-storage/xmtp-rest-shortcircuit-removed",
+      "invariant": "mutation removing the REST XMTP short-circuit exposes stored rows through the messages page",
+      "status": "counterexample",
+      "states_explored": 59,
+      "transitions_explored": 72,
+      "max_depth": 2,
+      "shortest_counterexample": "1. REST list_messages legacy mode returns the XMTP empty page or Hub retained history  →  transport=xmtp, rows=((1, 'fresh'),), nextSeq=2, saveTransport=none, saveError=none, xmtpCommitted=False, readKind=rest-legacy, readRows=((1, 'fresh'),), readHasMore=False\nviolation-state: transport=xmtp, rows=((1, 'fresh'),), nextSeq=2, saveTransport=none, saveError=none, xmtpCommitted=False, readKind=rest-legacy, readRows=((1, 'fresh'),), readHasMore=False",
+      "counterexample_actions": [
+        "REST list_messages legacy mode returns the XMTP empty page or Hub retained history"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "xmtp-hub-zero-plaintext-storage/retention-filter-removed",
+      "invariant": "mutation removing the retention predicate returns expired Hub rows",
+      "status": "counterexample",
+      "states_explored": 92,
+      "transitions_explored": 184,
+      "max_depth": 2,
+      "shortest_counterexample": "1. service list_messages applies its retention filter and returns rows oldest to newest  →  transport=hub, rows=((1, 'stale'),), nextSeq=2, saveTransport=none, saveError=none, xmtpCommitted=False, readKind=service, readRows=((1, 'stale'),), readHasMore=False\nviolation-state: transport=hub, rows=((1, 'stale'),), nextSeq=2, saveTransport=none, saveError=none, xmtpCommitted=False, readKind=service, readRows=((1, 'stale'),), readHasMore=False",
+      "counterexample_actions": [
+        "service list_messages applies its retention filter and returns rows oldest to newest"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-room-bootstrap-redaction/authorization-bypassed",
+      "invariant": "mutation bypassing bootstrap room or role validation returns an unauthorized payload",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: bootstrap bypasses room activity or role validation and returns a payload  →  transport=xmtp, role=none, active=False, status=200, tasks=(('', 'none'),), extraShadow=False\nviolation-state: transport=xmtp, role=none, active=False, status=200, tasks=(('', 'none'),), extraShadow=False",
+      "counterexample_actions": [
+        "mutation: bootstrap bypasses room activity or role validation and returns a payload"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-room-bootstrap-redaction/query-redaction-removed",
+      "invariant": "mutation removing query redaction exposes encrypted-room task plaintext",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 19,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: encrypted bootstrap returns the stored task query  →  transport=xmtp, role=viewer, active=True, status=200, tasks=(('plaintext-query', 'none'),), extraShadow=False\nviolation-state: transport=xmtp, role=viewer, active=True, status=200, tasks=(('plaintext-query', 'none'),), extraShadow=False",
+      "counterexample_actions": [
+        "mutation: encrypted bootstrap returns the stored task query"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-room-bootstrap-redaction/result-redaction-removed",
+      "invariant": "mutation removing result redaction exposes encrypted-room task results",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 19,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: encrypted bootstrap returns the stored task result  →  transport=xmtp, role=viewer, active=True, status=200, tasks=(('', 'plaintext-result'),), extraShadow=False\nviolation-state: transport=xmtp, role=viewer, active=True, status=200, tasks=(('', 'plaintext-result'),), extraShadow=False",
+      "counterexample_actions": [
+        "mutation: encrypted bootstrap returns the stored task result"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-room-bootstrap-redaction/extra-plaintext-shadow",
+      "invariant": "mutation adding an undeclared shadow field bypasses the strict bootstrap output shape",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 19,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: bootstrap response carries plaintext in an undeclared shadow field  →  transport=xmtp, role=viewer, active=True, status=200, tasks=(('', 'none'),), extraShadow=True\nviolation-state: transport=xmtp, role=viewer, active=True, status=200, tasks=(('', 'none'),), extraShadow=True",
+      "counterexample_actions": [
+        "mutation: bootstrap response carries plaintext in an undeclared shadow field"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "encrypted-room-bootstrap-redaction/hub-over-redaction",
+      "invariant": "mutation applying encrypted-room redaction to Hub rooms destroys legitimate task fields",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 27,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: Hub bootstrap over-redacts legitimate task query and result fields  →  transport=hub, role=viewer, active=True, status=200, tasks=(('', 'none'),), extraShadow=False\nviolation-state: transport=hub, role=viewer, active=True, status=200, tasks=(('', 'none'),), extraShadow=False",
+      "counterexample_actions": [
+        "mutation: Hub bootstrap over-redacts legitimate task query and result fields"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit/threshold-ignored",
+      "invariant": "mutation ignoring the sliding-window threshold admits a sixth live reservation",
+      "status": "counterexample",
+      "states_explored": 799,
+      "transitions_explored": 1718,
+      "max_depth": 7,
+      "shortest_counterexample": "1. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(0,), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n2. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'pending', 'unused', 'unused', 'unused', 'unused'), active=(0, 1), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n3. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'pending', 'pending', 'unused', 'unused', 'unused'), active=(0, 1, 2), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n4. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'pending', 'pending', 'pending', 'unused', 'unused'), active=(0, 1, 2, 3), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n5. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'pending', 'pending', 'pending', 'pending', 'unused'), active=(0, 1, 2, 3, 4), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n6. mutation: the limiter ignores the five-attempt threshold and reserves another member  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'pending', 'pending', 'pending', 'pending', 'pending'), active=(0, 1, 2, 3, 4, 5), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\nviolation-state: env=production, redisUp=True, outageDone=False, statuses=('pending', 'pending', 'pending', 'pending', 'pending', 'pending'), active=(0, 1, 2, 3, 4, 5), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()",
+      "counterexample_actions": [
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "mutation: the limiter ignores the five-attempt threshold and reserves another member"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit/expired-window-not-trimmed",
+      "invariant": "mutation counting expired reservations rejects a request after the window should recover",
+      "status": "counterexample",
+      "states_explored": 1428,
+      "transitions_explored": 3313,
+      "max_depth": 8,
+      "shortest_counterexample": "1. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(0,), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n2. the oldest reservation slides out of the retention window  →  env=production, redisUp=True, outageDone=False, statuses=('expired', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(), lockout=False, ghostExpired=1, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n3. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('expired', 'pending', 'unused', 'unused', 'unused', 'unused'), active=(1,), lockout=False, ghostExpired=1, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n4. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('expired', 'pending', 'pending', 'unused', 'unused', 'unused'), active=(1, 2), lockout=False, ghostExpired=1, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n5. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('expired', 'pending', 'pending', 'pending', 'unused', 'unused'), active=(1, 2, 3), lockout=False, ghostExpired=1, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n6. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('expired', 'pending', 'pending', 'pending', 'pending', 'unused'), active=(1, 2, 3, 4), lockout=False, ghostExpired=1, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n7. the atomic sliding-window threshold rejects the sixth live attempt and starts the lockout  →  env=production, redisUp=True, outageDone=False, statuses=('expired', 'pending', 'pending', 'pending', 'pending', 'unused'), active=(1, 2, 3, 4), lockout=True, ghostExpired=1, lastReject=threshold@4, prodFallback=False, releaseMember=-1, releaseRemoved=()\nviolation-state: env=production, redisUp=True, outageDone=False, statuses=('expired', 'pending', 'pending', 'pending', 'pending', 'unused'), active=(1, 2, 3, 4), lockout=True, ghostExpired=1, lastReject=threshold@4, prodFallback=False, releaseMember=-1, releaseRemoved=()",
+      "counterexample_actions": [
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "the oldest reservation slides out of the retention window",
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "the atomic sliding-window threshold rejects the sixth live attempt and starts the lockout"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit/production-fallback-admits",
+      "invariant": "mutation using private fallback in production turns Redis uncertainty into distributed fail-open admission",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 19,
+      "max_depth": 3,
+      "shortest_counterexample": "1. Redis outage opens the limiter circuit  →  env=production, redisUp=False, outageDone=True, statuses=('unused', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n2. mutation: production Redis outage admits through the private fallback  →  env=production, redisUp=False, outageDone=True, statuses=('pending', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(0,), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=True, releaseMember=-1, releaseRemoved=()\nviolation-state: env=production, redisUp=False, outageDone=True, statuses=('pending', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(0,), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=True, releaseMember=-1, releaseRemoved=()",
+      "counterexample_actions": [
+        "Redis outage opens the limiter circuit",
+        "mutation: production Redis outage admits through the private fallback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit/failure-releases-reservation",
+      "invariant": "mutation releasing failed authentication reservations lets brute-force attempts erase their budget",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 35,
+      "max_depth": 3,
+      "shortest_counterexample": "1. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(0,), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n2. mutation: a failed authentication releases its reservation and erases the failure budget  →  env=production, redisUp=True, outageDone=False, statuses=('failed', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\nviolation-state: env=production, redisUp=True, outageDone=False, statuses=('failed', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()",
+      "counterexample_actions": [
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "mutation: a failed authentication releases its reservation and erases the failure budget"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "redis-sliding-window-rate-limit/release-clears-other-or-all",
+      "invariant": "mutation clearing other reservations during a successful release breaks exact-member release",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 90,
+      "max_depth": 4,
+      "shortest_counterexample": "1. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'unused', 'unused', 'unused', 'unused', 'unused'), active=(0,), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n2. Redis Lua atomically trims the window and reserves one unique member below the threshold  →  env=production, redisUp=True, outageDone=False, statuses=('pending', 'pending', 'unused', 'unused', 'unused', 'unused'), active=(0, 1), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=-1, releaseRemoved=()\n3. mutation: successful login release clears other live reservations as well  →  env=production, redisUp=True, outageDone=False, statuses=('success', 'pending', 'unused', 'unused', 'unused', 'unused'), active=(), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=0, releaseRemoved=(0, 1)\nviolation-state: env=production, redisUp=True, outageDone=False, statuses=('success', 'pending', 'unused', 'unused', 'unused', 'unused'), active=(), lockout=False, ghostExpired=0, lastReject=none@-1, prodFallback=False, releaseMember=0, releaseRemoved=(0, 1)",
+      "counterexample_actions": [
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "Redis Lua atomically trims the window and reserves one unique member below the threshold",
+        "mutation: successful login release clears other live reservations as well"
       ],
       "expected": "counterexample"
     }
