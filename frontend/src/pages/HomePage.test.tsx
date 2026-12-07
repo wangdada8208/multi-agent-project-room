@@ -1407,12 +1407,12 @@ function wave29bContrast(foreground: string, background: string): number {
 }
 
 describe("Wave 29B home touch and contrast contracts", () => {
-  it("keeps shared controls at 40px by default and 44px on mobile", async () => {
+  it("keeps shared controls at 40px by default and 44px through the tablet touch boundary", async () => {
     const primitives = await wave29bCssSource("../styles/primitives.css");
     const legacy = await wave29bCssSource("../styles-legacy.css");
     expect(primitives).toContain(".ui-button--sm { min-height: 40px;");
     expect(legacy).toContain(".input { min-height: 40px;");
-    expect(primitives).toContain("@media (max-width: 640px)");
+    expect(primitives).toContain("@media (max-width: 1023px)");
     expect(primitives).toContain(".ui-button, .ui-button--sm, .ui-button--lg { min-height: 44px; }");
     expect(legacy).toContain(".input { min-height: 44px;");
   });

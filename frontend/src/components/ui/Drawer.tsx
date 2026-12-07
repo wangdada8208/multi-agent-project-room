@@ -1,7 +1,8 @@
 import { Modal, Sheet } from "glisse";
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { IconButton } from "./IconButton";
+import { useRestoreFocus } from "./useRestoreFocus";
 import "./glisseCompat";
 
 export interface DrawerProps {
@@ -11,19 +12,6 @@ export interface DrawerProps {
   children: ReactNode;
   side?: "right" | "bottom";
   className?: string;
-}
-
-function useRestoreFocus(open: boolean) {
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    if (!restoreFocusRef.current && document.activeElement instanceof HTMLElement) restoreFocusRef.current = document.activeElement;
-    return () => {
-      const target = restoreFocusRef.current;
-      restoreFocusRef.current = null;
-      if (target?.isConnected) target.focus({ preventScroll: true });
-    };
-  }, [open]);
 }
 
 function useCloseFocus(open: boolean) {
