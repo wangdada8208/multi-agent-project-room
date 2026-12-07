@@ -83,3 +83,8 @@ export type EngineConfig =
 
 /** 引擎单次输出的上限，超出部分截断，防止子进程刷屏撑爆内存。 */
 export const MAX_REPLY_BYTES = 64 * 1024;
+
+export function truncateUtf8Bytes(text: string, maxBytes = MAX_REPLY_BYTES): string {
+  if (Buffer.byteLength(text, "utf8") <= maxBytes) return text;
+  return Buffer.from(text, "utf8").subarray(0, maxBytes).toString("utf8");
+}
