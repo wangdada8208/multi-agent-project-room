@@ -59,6 +59,50 @@ test("incremental history sync passes the persisted cursor, resolves each sender
   assert.equal(lookups.length, 1, "sender identity stays in the bounded cache");
 });
 
+test("history sync strips attachment keys and ciphertext before inbox capture", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-history-attachment-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const inbox = await RoomInbox.open(path.join(dir, "inbox.json"));
+  const key = "history-attachment-key-sentinel";
+  const ciphertext = "history-attachment-ciphertext-sentinel";
+  const chunkSecret = "history-chunk-ciphertext-sentinel";
+  const inline = `MAPRA1|${JSON.stringify({
+    v: 1,
+    kind: "encrypted-attachment",
+    text: "@Codex 请处理附件",
+    attachment: { key, encryptedMetadata: { ciphertext } },
+  })}`;
+  const chunk = `MAPRA1C|${JSON.stringify({
+    v: 1,
+    kind: "encrypted-attachment-chunk",
+    attachmentId: "att-1",
+    index: 0,
+    ciphertext: chunkSecret,
+  })}`;
+  const nowNs = BigInt(Date.now()) * 1_000_000n;
+  const all = [msg("inline", nowNs, "inbox-peer", inline), msg("chunk", nowNs + 1n, "inbox-peer", chunk)];
+  const result = await syncRoomHistory({
+    conversation: {
+      async messages() {
+        return all;
+      },
+    },
+    selfInboxId: "self",
+    inbox,
+    sourceFor: source,
+    isEnvelope: () => false,
+    resolveSender: async () => "0xpeer",
+    pageLimit: 10,
+  });
+  assert.equal(result.captured, 1, "only the attachment's human text may be captured");
+  const batch = await inbox.read({ peek: true, limit: 10 });
+  const serialized = JSON.stringify(batch);
+  assert.equal(serialized.includes("@Codex 请处理附件"), true);
+  assert.equal(serialized.includes(key), false);
+  assert.equal(serialized.includes(ciphertext), false);
+  assert.equal(serialized.includes(chunkSecret), false);
+});
+
 test("BoundedIdentityCache is bounded, LRU, and does not cache failures", async () => {
   const cache = new BoundedIdentityCache(2);
   let calls = 0;

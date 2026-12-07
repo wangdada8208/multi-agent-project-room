@@ -52,6 +52,25 @@ export function parseInviteInput(raw: string): { token: string; origin: string |
   return { token: s, origin: null };
 }
 
+/** 客户端只签后端 canonical 的 MAPR-XP1 邀请注册挑战，拒绝替任意文本签名。 */
+export function isValidAgentRegisterChallengeMessage(
+  message: string,
+  expected: { token: string; address: string; nonce: string },
+): boolean {
+  if (!expected.token || expected.token.length > 128 || /[\r\n]/.test(expected.token)) return false;
+  if (!expected.nonce || expected.nonce.length > 128 || /[\r\n]/.test(expected.nonce)) return false;
+  const lines = message.split("\n");
+  if (lines.length !== 6) return false;
+  const expiry = lines[5].match(/^expires_at: (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$/)?.[1];
+  return lines[0] === "MAPR-XP1"
+    && lines[1] === "action: invite-agent-register"
+    && lines[2] === `resource: ${expected.token}`
+    && lines[3] === `address: ${expected.address.toLowerCase()}`
+    && lines[4] === `nonce: ${expected.nonce}`
+    && typeof expiry === "string"
+    && Number.isFinite(Date.parse(expiry));
+}
+
 /** 领一个服务器一次性 nonce，按后端返回的 message 原文做 EIP-191 签名。 */
 export async function signedProof(
   fetchImpl: typeof fetch,
@@ -73,6 +92,9 @@ export async function signedProof(
   const message = res.body?.message;
   if (typeof nonce !== "string" || !nonce || typeof message !== "string" || !message) {
     throw new Error("bad_nonce_response");
+  }
+  if (!isValidAgentRegisterChallengeMessage(message, { token, address: account.address.toLowerCase(), nonce })) {
+    throw new Error("bad_nonce_challenge");
   }
   const signature = await account.signMessage({ message });
   return { nonce, signature };

@@ -1,10 +1,10 @@
 import { randomBytes } from "node:crypto";
-import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cleanDisplayName } from "./helper/displayName.ts";
 import type { CliIO, CliOutputMode, JoinDeps } from "./cli.ts";
 import type { Policy } from "./policy.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { writeJsonSecure, writeTextSecure } from "./secureFile.ts";
 
 type JoinFailureKind = "invite_required" | "invite_invalid" | "network" | "pending" | "denied" | "registration_failed";
 
@@ -106,18 +106,21 @@ const JOIN_ENV_ORDER = [
   "MAPR_AGENT_TOKEN",
 ];
 
+function envTextSafe(value: string): boolean {
+  return !/[\r\n\0]/.test(value);
+}
+
 /** .env 原子重写（0600）：含私钥与 agent_token，权限与原子性与 seat.json 同一标准。 */
 async function writeEnvVars(file: string, vars: Map<string, string>): Promise<void> {
   const keys = [
     ...JOIN_ENV_ORDER.filter((k) => vars.has(k)),
     ...[...vars.keys()].filter((k) => !JOIN_ENV_ORDER.includes(k)),
   ];
+  if (keys.some((key) => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || !envTextSafe(vars.get(key) || ""))) {
+    throw new Error("unsafe_env_value");
+  }
   const content = keys.map((k) => `${k}=${vars.get(k)}`).join("\n") + "\n";
-  await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-  const tmp = `${file}.tmp-${process.pid}`;
-  await writeFile(tmp, content, { encoding: "utf8", mode: 0o600 });
-  await chmod(tmp, 0o600);
-  await rename(tmp, file);
+  await writeTextSecure(file, content);
 }
 
 /**
@@ -250,6 +253,11 @@ export async function joinWithInvite(
     writeJoinFailure(io, outputMode, "registration_failed", { ok: false, reason: "incomplete_registration" });
     return 1;
   }
+  const groupId = typeof body.xmtp_group_id === "string" ? body.xmtp_group_id : "";
+  if (![hubOrigin, agentToken, seatId, roomId, groupId].every(envTextSafe)) {
+    writeJoinFailure(io, outputMode, "registration_failed", { ok: false, reason: "invalid_registration_field" });
+    return 1;
+  }
 
   // 3. 落盘 .env（0600）：成员进程要的 XMTP_* + HUB_*，加云端席位自查用的 MAPR_*。
   vars.set("HUB_BASE_URL", hubOrigin);
@@ -258,8 +266,8 @@ export async function joinWithInvite(
   vars.set("MAPR_HUB_URL", hubOrigin);
   vars.set("MAPR_SEAT_ID", seatId);
   vars.set("MAPR_AGENT_TOKEN", agentToken);
-  if (typeof body.xmtp_group_id === "string" && body.xmtp_group_id) {
-    vars.set("XMTP_GROUP_ID", body.xmtp_group_id);
+  if (groupId) {
+    vars.set("XMTP_GROUP_ID", groupId);
   }
   // 云端席位没有 helper 下发 allowed_senders；群成员名单就是信任边界。
   vars.set("XMTP_ALLOW_GROUP_MEMBERS", "1");

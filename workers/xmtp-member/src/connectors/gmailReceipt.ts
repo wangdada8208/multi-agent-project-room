@@ -7,6 +7,32 @@ import type { Connector, EmailReceiptConstraints, EmailReceiptPayload } from "./
 const GMAIL_LIST_RESPONSE_MAX_BYTES = 1024 * 1024;
 const GMAIL_MESSAGE_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
 const GMAIL_ATTACHMENT_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
+const GMAIL_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
+
+function requiredAttachmentSize(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+    throw new Error("Receipt attachment size metadata is missing or invalid");
+  }
+  if (value > GMAIL_ATTACHMENT_MAX_BYTES) throw new Error("Receipt attachment is too large");
+  return value;
+}
+
+function optionalAttachmentSize(value: unknown): number | null {
+  return value === undefined ? null : requiredAttachmentSize(value);
+}
+
+function decodeAttachmentBase64Url(encoded: string): Buffer {
+  if (!/^[A-Za-z0-9_-]*={0,2}$/.test(encoded)) throw new Error("Receipt attachment encoding is invalid");
+  const unpadded = encoded.replace(/=+$/, "");
+  const paddingLength = encoded.length - unpadded.length;
+  const expectedPadding = (4 - (unpadded.length % 4)) % 4;
+  if (unpadded.length % 4 === 1 || (paddingLength > 0 && paddingLength !== expectedPadding)) {
+    throw new Error("Receipt attachment encoding is invalid");
+  }
+  const bytes = Buffer.from(encoded, "base64url");
+  if (bytes.toString("base64url") !== unpadded) throw new Error("Receipt attachment encoding is invalid");
+  return bytes;
+}
 
 export interface GmailReceiptConnectorOptions {
   credentialPath: string;
@@ -97,21 +123,27 @@ export class GmailReceiptConnector implements Connector {
       for (const part of parts) {
         if (part?.filename && part.filename.length > 0) {
           attachmentName = excerpt(part.filename, 200);
-          if (part.body?.size > 5 * 1024 * 1024) throw new Error("Receipt attachment is too large");
+          const declaredSize = requiredAttachmentSize(part.body?.size);
           let encoded = part.body?.data;
+          let responseSize: number | null = null;
           if (!encoded && part.body?.attachmentId) {
             const attachmentResponse = await this.fetchImpl(
               `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(msgId)}/attachments/${encodeURIComponent(part.body.attachmentId)}`,
               { headers: { Authorization: `Bearer ${token}` } },
             );
             if (!attachmentResponse.ok) throw new Error(`Gmail attachment request failed: ${attachmentResponse.status}`);
-            encoded = (await readJsonResponseBounded(attachmentResponse, GMAIL_ATTACHMENT_RESPONSE_MAX_BYTES) as any).data;
+            const attachmentBody = await readJsonResponseBounded(attachmentResponse, GMAIL_ATTACHMENT_RESPONSE_MAX_BYTES) as any;
+            encoded = attachmentBody?.data;
+            responseSize = optionalAttachmentSize(attachmentBody?.size);
           }
           if (typeof encoded !== "string" || encoded.length > 7 * 1024 * 1024) {
             throw new Error("Receipt attachment data is missing or too large");
           }
-          const bytes = Buffer.from(encoded, "base64url");
+          const bytes = decodeAttachmentBase64Url(encoded);
           if (bytes.length > 5 * 1024 * 1024) throw new Error("Receipt attachment is too large");
+          if (bytes.length !== declaredSize || (responseSize !== null && bytes.length !== responseSize)) {
+            throw new Error("Receipt attachment size mismatch");
+          }
           attachmentSha256 = createHash("sha256").update(bytes).digest("hex");
           break;
         }
