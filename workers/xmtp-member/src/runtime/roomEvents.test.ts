@@ -249,4 +249,3 @@ test("room event backlog stays bounded while one event is slow", async (t) => {
   await runtime.inbound();
   assert.ok(prompts.length <= 5, `bounded backlog must retain at most one active plus four pending events, processed ${prompts.length}`);
 });
-
