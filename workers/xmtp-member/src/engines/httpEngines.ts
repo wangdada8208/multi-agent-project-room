@@ -1,6 +1,8 @@
 import { createHmac } from "node:crypto";
+import { HubResponseTooLargeError, readJsonResponseBounded } from "../hubHttp.ts";
 import { completeWithFetch } from "../modelComplete.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
+import { truncateUtf8Bytes } from "./types.ts";
 
 type HttpConfig<K extends "openai-compatible" | "webhook" | "http-model"> = Extract<EngineConfig, { kind: K }>;
 
@@ -58,15 +60,16 @@ export function openAiCompatibleEngine(
       }
       let data: any;
       try {
-        data = await res.json();
-      } catch {
+        data = await readJsonResponseBounded(res);
+      } catch (err) {
+        if (err instanceof HubResponseTooLargeError) throw err;
         throw new Error(`openai-compatible response parse failed with status ${res.status}`);
       }
       const content = data?.choices?.[0]?.message?.content;
       if (typeof content !== "string") {
         throw new Error(`openai-compatible response missing choices[0].message.content with status ${res.status}`);
       }
-      return content;
+      return truncateUtf8Bytes(content);
     },
   };
 }
@@ -99,14 +102,15 @@ export function webhookEngine(
       }
       let data: any;
       try {
-        data = await res.json();
-      } catch {
+        data = await readJsonResponseBounded(res);
+      } catch (err) {
+        if (err instanceof HubResponseTooLargeError) throw err;
         throw new Error(`webhook response parse failed with status ${res.status}`);
       }
       if (!data || typeof data.text !== "string") {
         throw new Error(`webhook response missing text field with status ${res.status}`);
       }
-      return data.text;
+      return truncateUtf8Bytes(data.text);
     },
   };
 }

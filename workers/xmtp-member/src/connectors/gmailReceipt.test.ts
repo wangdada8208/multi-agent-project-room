@@ -6,6 +6,10 @@ import os from "node:os";
 import path from "node:path";
 import { GmailReceiptConnector } from "./gmailReceipt.ts";
 
+function jsonResponse(value: unknown): Response {
+  return new Response(JSON.stringify(value), { status: 200 });
+}
+
 test("GmailReceiptConnector rejects credentials if permissions are not 0600", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "gmail-insecure-"));
   const credFile = path.join(dir, "token.json");
@@ -40,37 +44,31 @@ test("GmailReceiptConnector searches message, extracts receipt, and sanitizes pe
   const mockFetch = async (url: any) => {
     const urlStr = String(url);
     if (urlStr.includes("/attachments/")) {
-      return { ok: true, json: async () => ({ data: Buffer.from("synthetic PDF content").toString("base64url") }) } as any;
+      return jsonResponse({ data: Buffer.from("synthetic PDF content").toString("base64url") });
     }
     if (urlStr.includes("/messages?")) {
-      return {
-        ok: true,
-        json: async () => ({ messages: [{ id: "msg-123" }] }),
-      } as any;
+      return jsonResponse({ messages: [{ id: "msg-123" }] });
     }
     if (urlStr.includes("/messages/msg-123")) {
-      return {
-        ok: true,
-        json: async () => ({
-          id: "msg-123",
-          internalDate: "1790851200000",
-          payload: {
-            headers: [{ name: "Subject", value: "客票 13812345678 buyer@private.com" }],
-            body: {
-              data: Buffer.from(mockRawBody).toString("base64url"),
-            },
-            parts: [
-              {
-                filename: "buyer@private.com.pdf",
-                body: {
-                  attachmentId: "att-1",
-                  size: 1024,
-                },
-              },
-            ],
+      return jsonResponse({
+        id: "msg-123",
+        internalDate: "1790851200000",
+        payload: {
+          headers: [{ name: "Subject", value: "客票 13812345678 buyer@private.com" }],
+          body: {
+            data: Buffer.from(mockRawBody).toString("base64url"),
           },
-        }),
-      } as any;
+          parts: [
+            {
+              filename: "buyer@private.com.pdf",
+              body: {
+                attachmentId: "att-1",
+                size: 1024,
+              },
+            },
+          ],
+        },
+      });
     }
     throw new Error(`Unexpected url: ${urlStr}`);
   };
@@ -99,4 +97,51 @@ test("GmailReceiptConnector searches message, extracts receipt, and sanitizes pe
 
   // 长度不超过 500
   assert.equal(payload.body_excerpt.length <= 500, true);
+});
+
+
+test("GmailReceiptConnector cancels an overlarge attachment response instead of draining it into memory", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "gmail-oversize-"));
+  const credFile = path.join(dir, "token.json");
+  await writeFile(credFile, JSON.stringify({ access_token: "mock-token" }));
+  await chmod(credFile, 0o600);
+
+  let pulled = 0;
+  let cancelled = false;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulled += 1;
+      if (pulled <= 9) controller.enqueue(new Uint8Array(1024 * 1024));
+      else controller.close();
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const mockFetch = async (url: any) => {
+    const urlStr = String(url);
+    if (urlStr.includes("/attachments/")) {
+      return new Response(stream, {
+        status: 200,
+        headers: { "content-length": String(9 * 1024 * 1024), "content-type": "application/json" },
+      });
+    }
+    if (urlStr.includes("/messages?")) return jsonResponse({ messages: [{ id: "msg-123" }] });
+    return jsonResponse({
+      id: "msg-123",
+      internalDate: "1790851200000",
+      payload: {
+        headers: [{ name: "Subject", value: "receipt" }],
+        parts: [{ filename: "receipt.pdf", body: { attachmentId: "att-1", size: 1024 } }],
+      },
+    });
+  };
+  const connector = new GmailReceiptConnector({ credentialPath: credFile, fetchImpl: mockFetch as typeof fetch });
+  await assert.rejects(connector.fetch("email.receipt", {
+    query: "from:12306",
+    date_from: "2026-10-01",
+    date_to: "2026-10-10",
+  }));
+  assert.equal(cancelled, true);
+  assert.ok(pulled <= 1, `oversize body was drained in ${pulled} pulls`);
 });

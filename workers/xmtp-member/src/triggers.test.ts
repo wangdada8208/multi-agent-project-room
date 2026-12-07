@@ -16,6 +16,7 @@ import {
   renderTriggerParams,
   TriggerEngine,
   TriggerStore,
+  triggerRequestId,
   validateAndCheckTrigger,
   validateTriggerConfig,
   type TriggerConfig,
@@ -79,20 +80,20 @@ async function setup(input?: {
     const account = auth === "Bearer tok-personal" ? "personal" : "work-mail";
     if (input?.fetchError) throw input.fetchError;
     const status = input?.fetchStatus ?? 200;
-    if (status !== 200) return { ok: false, status, json: async () => ({}) };
+    if (status !== 200) return new Response("{}", { status });
     if (u.includes("/history?")) {
       const h = input?.historyByAccount?.[account] ?? { history: [], historyId: "H-next" };
-      return { ok: true, status: 200, json: async () => h };
+      return new Response(JSON.stringify(h), { status: 200 });
     }
     if (/\/messages\/[^/?]+\?format=metadata/.test(u)) {
       const id = decodeURIComponent(u.match(/\/messages\/([^/?]+)/)![1]);
-      return { ok: true, status: 200, json: async () => ({ id, historyId: `hist-${id}` }) };
+      return new Response(JSON.stringify({ id, historyId: `hist-${id}` }), { status: 200 });
     }
     if (u.includes("/messages?")) {
       const m = input?.msgsByAccount?.[account] ?? { messages: [] };
-      return { ok: true, status: 200, json: async () => m };
+      return new Response(JSON.stringify(m), { status: 200 });
     }
-    return { ok: true, status: 200, json: async () => ({}) };
+    return new Response("{}", { status: 200 });
   }) as unknown as typeof fetch;
 
   const connectors =
@@ -251,7 +252,7 @@ test("messages.list poll enqueues an ask-tier trigger candidate that stays pendi
   assert.equal(summary.candidates, 2);
   assert.equal(summary.enqueued, 2);
   assert.equal(summary.autoApproved, 0);
-  const item = s.queue.get("trig-invoice-watch-m1")!;
+  const item = s.queue.get(triggerRequestId("invoice-watch", "m1"))!;
   assert.equal(item.status, "pending");
   assert.equal(item.source, "trigger");
   assert.equal(item.requester, SELF);
@@ -296,7 +297,7 @@ test("L6: first poll of a new trigger seeds a baseline — pre-existing mail nev
   await s.triggers.updateState("invoice-watch", { next_poll_at: undefined });
   const second = await s.engine.pollDue();
   assert.equal(second.enqueued, 1);
-  assert.equal(s.queue.get("trig-invoice-watch-new-1")?.status, "pending");
+  assert.equal(s.queue.get(triggerRequestId("invoice-watch", "new-1"))?.status, "pending");
   // 第三轮完全重复 → 0 候选
   await s.triggers.updateState("invoice-watch", { next_poll_at: undefined });
   const third = await s.engine.pollDue();
@@ -450,7 +451,7 @@ test("allow decision runs the full approve path once — no XMTP send, inbox + l
   assert.equal(summary.autoApproved, 1);
   assert.equal(s.executions.length, 1);
   assert.equal(s.executions[0].params.account, "work-mail");
-  const item = s.queue.get("trig-invoice-watch-m1")!;
+  const item = s.queue.get(triggerRequestId("invoice-watch", "m1"))!;
   assert.equal(item.status, "completed");
   assert.equal(item.result_receipt, "sent-1");
   assert.equal(s.inbox.length, 1);
@@ -531,11 +532,60 @@ test("hard-forbidden action never reaches the queue even if smuggled into the st
       s.ledger.push(e);
     },
     approve: async () => ({ ok: false, reason: "never" }),
-    fetchImpl: (async () => ({ ok: true, status: 200, json: async () => ({ messages: [{ id: "m1" }] }) })) as any,
+    fetchImpl: (async () => new Response(JSON.stringify({ messages: [{ id: "m1" }] }), { status: 200 })) as any,
     now: () => NOW,
   });
   const summary = await engine2.pollDue();
   assert.equal(summary.denied, 1);
   assert.equal(s.queue.list().length, 0);
   assert.ok(s.ledger.some((e) => e.kind === "request_denied" && /hard_cannot/.test(e.reason ?? "")));
+});
+
+
+test("queue-full candidate backlog does not advance the Gmail cursor or mark unseen events", async () => {
+  const s = await setup({
+    msgsByAccount: { "work-mail": { messages: [{ id: "m1" }, { id: "m2" }, { id: "m3" }] } },
+  });
+  for (let i = 0; i < 200; i += 1) {
+    await s.queue.add({
+      request_id: `filler-${i}`,
+      requester: `requester-${Math.floor(i / 50)}`,
+      conversation_id: "conv-fill",
+      scope: "calendar.free_busy",
+      purpose: "fill queue",
+      constraints: { date_from: "2026-11-01", date_to: "2026-11-02" },
+      created_at: NOW.toISOString(),
+    });
+  }
+  await s.triggers.add(BASE_CONFIG);
+  await s.triggers.updateState("invoice-watch", { last_poll_at: NOW.toISOString() });
+  const summary = await s.engine.pollDue();
+  assert.equal(summary.enqueued, 0);
+  const state = s.triggers.get("invoice-watch")!;
+  assert.equal(state.seen_ids.length, 0);
+  assert.equal(state.last_history_id, undefined, "cursor must stay behind the unprocessed backlog");
+});
+
+test("long Gmail event ids never collide through bounded hashed request ids", async () => {
+  const triggerId = "t".repeat(64);
+  const prefix = "m".repeat(100);
+  const first = `${prefix}a`;
+  const second = `${prefix}b`;
+  const s = await setup({
+    msgsByAccount: { "work-mail": { messages: [{ id: first }, { id: second }] } },
+  });
+  await s.triggers.add({ ...BASE_CONFIG, id: triggerId });
+  await s.triggers.updateState(triggerId, { last_poll_at: NOW.toISOString() });
+  const summary = await s.engine.pollDue();
+  assert.equal(summary.enqueued, 2);
+  assert.equal(s.queue.list().length, 2);
+  const ids = s.queue.list().map((item) => item.request_id);
+  assert.equal(new Set(ids).size, 2);
+  for (const id of ids) assert.ok(id.length <= 64, `request_id ${id} exceeds the canonical short-string bound`);
+});
+
+
+test("separator-shaped trigger and event ids never collide in queued request ids", () => {
+  assert.notEqual(triggerRequestId("a", "-b"), triggerRequestId("a-", "b"));
+  assert.notEqual(triggerRequestId("invoice", "watch-m1"), triggerRequestId("invoice-watch", "m1"));
 });

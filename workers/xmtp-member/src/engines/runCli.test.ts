@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -102,5 +103,74 @@ test("runCli passes only the supplied env to the child", async () => {
     assert.equal(seen.w, null);
     assert.equal(seen.h, null);
     assert.equal(seen.p, "string");
+  });
+});
+
+
+test("runCli abort kills the whole child process tree, not only the direct child", async () => {
+  if (process.platform === "win32") return;
+  await withSandbox(async (dir) => {
+    const marker = path.join(dir, "grandchild-survived");
+    const controller = new AbortController();
+    const childCode = `
+      const { spawn } = require("node:child_process");
+      spawn(process.execPath, ["-e", "setTimeout(()=>require('fs').writeFileSync(process.env.MARKER,'alive'),250)"], { stdio: "ignore" });
+      setTimeout(()=>{}, 60000);
+    `;
+    const promise = runCli(baseRun(dir, childCode, {
+      signal: controller.signal,
+      env: { PATH: process.env.PATH, MARKER: marker },
+    }));
+    setTimeout(() => controller.abort(), 75);
+    await assert.rejects(promise, (err: any) => err?.name === "AbortError");
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    assert.equal(existsSync(marker), false, "grandchild must not survive cancellation");
+  });
+});
+
+test("runCli hard-stops a stdout flood at the byte cap instead of letting the producer run to completion", async () => {
+  await withSandbox(async (dir) => {
+    const marker = path.join(dir, "stdout-flood-completed");
+    const childCode = `
+      let i = 0;
+      const write = () => {
+        process.stdout.write("x".repeat(65536));
+        i += 1;
+        if (i < 200) setImmediate(write);
+        else require("fs").writeFileSync(process.env.MARKER, "done");
+      };
+      write();
+    `;
+    const result = await runCli(baseRun(dir, childCode, {
+      env: { PATH: process.env.PATH, MARKER: marker },
+      maxOutputBytes: 1024,
+    }));
+    assert.equal(result.truncated, true);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(existsSync(marker), false, "flooding child must be terminated after the output cap");
+  });
+});
+
+test("runCli hard-stops a stderr flood and reports it as truncated", async () => {
+  await withSandbox(async (dir) => {
+    const marker = path.join(dir, "stderr-flood-completed");
+    const childCode = `
+      let i = 0;
+      const write = () => {
+        process.stderr.write("e".repeat(65536));
+        i += 1;
+        if (i < 200) setImmediate(write);
+        else require("fs").writeFileSync(process.env.MARKER, "done");
+      };
+      write();
+    `;
+    const result = await runCli(baseRun(dir, childCode, {
+      env: { PATH: process.env.PATH, MARKER: marker },
+      maxOutputBytes: 1024,
+    }));
+    assert.equal(result.truncated, true);
+    assert.ok(Buffer.byteLength(result.stderr) <= 1024);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(existsSync(marker), false, "stderr flooding child must be terminated after the output cap");
   });
 });

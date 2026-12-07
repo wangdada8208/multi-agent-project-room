@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { MAX_REPLY_BYTES } from "./types.ts";
 import {
   buildDarwinSeatbeltProfile,
   cliAgentEngine,
@@ -396,5 +397,34 @@ test("cli 失败诊断不保存可能含有房间明文的 stdout/stderr 内容"
     const parsed = JSON.parse(disk.trim());
     assert.equal(typeof parsed.detail?.stdoutTail, "undefined");
     assert.equal(typeof parsed.detail?.stderrTail, "undefined");
+  });
+});
+
+
+test("codexEngine refuses an oversized last-message file instead of reading it fully into memory", async () => {
+  await withTmp(async (tmp) => {
+    const engine = codexEngine(
+      {
+        kind: "codex",
+        binaryPath: process.execPath,
+        sandboxDir: tmp,
+        timeoutMs: 5_000,
+      },
+      {
+        platform: "linux",
+        findBwrapImpl: () => "/usr/bin/bwrap",
+        env: { HOME: tmp, PATH: "/usr/bin:/bin" },
+        runCliImpl: async (run) => {
+          const outIndex = run.argv.indexOf("-o");
+          assert.ok(outIndex > 0);
+          await writeFile(run.argv[outIndex + 1], "x".repeat(MAX_REPLY_BYTES + 1), "utf8");
+          return { code: 0, stdout: "", stderr: "", truncated: false };
+        },
+      }
+    );
+    await assert.rejects(
+      engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) }),
+      (err: unknown) => (err as { info?: { errorCode?: string } }).info?.errorCode === "cli_output_missing"
+    );
   });
 });

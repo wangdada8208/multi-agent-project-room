@@ -3,12 +3,23 @@ import test from "node:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { engineConfigFromEnv } from "./index.ts";
+import { engineConfigFromEnv, engineToComplete } from "./index.ts";
 import { bwrapWrap, childEnv, claudeArgv, codexArgv, geminiArgv, toolchainDirs } from "./cliEngines.ts";
 import { httpModelEngine, openAiCompatibleEngine, webhookEngine } from "./httpEngines.ts";
 import { createHmac } from "node:crypto";
 
 const SANDBOX = "/tmp/mapr-test-sandbox";
+
+
+test("engineToComplete propagates timeout cancellation into the engine signal", async () => {
+  const complete = engineToComplete({
+    kind: "webhook",
+    reply: ({ signal }) => new Promise<string>((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")), { once: true });
+    }),
+  }, 20);
+  await assert.rejects(complete("ping"), (err: any) => err?.name === "AbortError");
+});
 
 test("engineConfigFromEnv: no engine env returns null (listen only)", () => {
   assert.equal(engineConfigFromEnv({}), null);

@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto";
+import { readJsonResponseBounded } from "../hubHttp.ts";
 import { loadGoogleAccessToken } from "./googleCredential.ts";
 import { excerpt } from "./redact.ts";
 import type { Connector, EmailReceiptConstraints, EmailReceiptPayload } from "./types.ts";
+
+const GMAIL_LIST_RESPONSE_MAX_BYTES = 1024 * 1024;
+const GMAIL_MESSAGE_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
+const GMAIL_ATTACHMENT_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
 
 export interface GmailReceiptConnectorOptions {
   credentialPath: string;
@@ -49,7 +54,7 @@ export class GmailReceiptConnector implements Connector {
     if (!listRes.ok) {
       throw new Error(`Gmail list messages failed: ${listRes.status}`);
     }
-    const listData: any = await listRes.json();
+    const listData: any = await readJsonResponseBounded(listRes, GMAIL_LIST_RESPONSE_MAX_BYTES);
     const msgId = listData?.messages?.[0]?.id;
     if (!msgId) {
       throw new Error("No matching receipt email found");
@@ -64,7 +69,7 @@ export class GmailReceiptConnector implements Connector {
     if (!msgRes.ok) {
       throw new Error(`Gmail get message failed: ${msgRes.status}`);
     }
-    const msgData: any = await msgRes.json();
+    const msgData: any = await readJsonResponseBounded(msgRes, GMAIL_MESSAGE_RESPONSE_MAX_BYTES);
 
     const headers = msgData?.payload?.headers || [];
     const subjectHeader = headers.find(
@@ -100,7 +105,7 @@ export class GmailReceiptConnector implements Connector {
               { headers: { Authorization: `Bearer ${token}` } },
             );
             if (!attachmentResponse.ok) throw new Error(`Gmail attachment request failed: ${attachmentResponse.status}`);
-            encoded = (await attachmentResponse.json() as any).data;
+            encoded = (await readJsonResponseBounded(attachmentResponse, GMAIL_ATTACHMENT_RESPONSE_MAX_BYTES) as any).data;
           }
           if (typeof encoded !== "string" || encoded.length > 7 * 1024 * 1024) {
             throw new Error("Receipt attachment data is missing or too large");
