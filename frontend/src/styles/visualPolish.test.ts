@@ -139,7 +139,8 @@ describe("Wave 90B tablet touch boundary contracts", () => {
     const tablet = nextMedia === -1 ? rest : rest.slice(0, nextMedia);
 
     expect(tablet).toMatch(/\.wb-room-head__actions \.ui-glisse-button\.ui-button--secondary\s*\{[^}]*min-height:\s*44px/u);
-    expect(tablet).toMatch(/\.wb-composer :is\([^)]*\.composer-intent button[^)]*\.wb-send[^)]*\.wb-mention-trigger[^)]*\.composer-attachment-dock__trigger[^)]*\)\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/u);
-    expect(tablet).toMatch(/\.wb-stream-jump\s*\{[^}]*min-height:\s*44px/u);
+    expect(tablet).toMatch(/\.wb-paper-room \.wb-checklist-toggle\s*\{[^}]*min-height:\s*44px/u);
+    expect(tablet).toMatch(/\.wb-room \.wb-composer :is\([^)]*\.composer-intent button[^)]*\.wb-send[^)]*\.wb-mention-trigger[^)]*\.composer-attachment-dock__trigger[^)]*\)\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/u);
+    expect(tablet).toMatch(/\.wb-room \.wb-stream-jump\s*\{[^}]*min-height:\s*44px/u);
   });
 });
