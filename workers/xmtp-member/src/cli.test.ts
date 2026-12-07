@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import http, { type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
@@ -243,14 +243,28 @@ test("mapr bridge 转发参数并隐藏注册失败的 Hub 响应原文", async 
   const requests: (string | undefined)[] = [];
   const server = http.createServer((req, res) => {
     requests.push(req.url);
-    req.resume();
-    res.setHeader("Content-Type", "application/json");
-    if (req.url?.endsWith("/nonce")) {
-      res.end(JSON.stringify({ nonce: "test-once", message: "approve CLI test" }));
-    } else {
-      res.statusCode = 422;
-      res.end(JSON.stringify({ detail: "response-must-stay-private" }));
-    }
+    let body = "";
+    req.on("data", (chunk) => { body += chunk; });
+    req.on("end", () => {
+      res.setHeader("Content-Type", "application/json");
+      if (req.url?.endsWith("/nonce")) {
+        const proofRequest = JSON.parse(body || "{}");
+        res.end(JSON.stringify({
+          nonce: "test-once",
+          message: [
+            "MAPR-XP1",
+            `action: ${proofRequest.action}`,
+            `resource: ${proofRequest.resource}`,
+            `address: ${proofRequest.address}`,
+            "nonce: test-once",
+            "expires_at: 2099-01-01T00:00:00Z",
+          ].join("\n"),
+        }));
+      } else {
+        res.statusCode = 422;
+        res.end(JSON.stringify({ detail: "response-must-stay-private" }));
+      }
+    });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => { server.close(); });
@@ -477,11 +491,20 @@ function fakeInviteHub(state: FakeHubState) {
         res.end(JSON.stringify(payload));
       };
       if (req.method === "POST" && url.pathname === "/api/v1/invites/nonce") {
-        state.nonceCalls.push(JSON.parse(body || "{}"));
+        const proofRequest = JSON.parse(body || "{}");
+        state.nonceCalls.push(proofRequest);
+        const nonce = `nonce-${state.nonceCalls.length}`;
         json(201, {
-          nonce: `nonce-${state.nonceCalls.length}`,
-          message: "MAPR-XP1\naction: invite-agent-register\nresource: tok-join-1\naddress: 0x0\nnonce: x\nexpires_at: y",
-          expires_at: "2026-11-20T00:10:00+00:00",
+          nonce,
+          message: [
+            "MAPR-XP1",
+            `action: ${proofRequest.action}`,
+            `resource: ${proofRequest.resource}`,
+            `address: ${proofRequest.address}`,
+            `nonce: ${nonce}`,
+            "expires_at: 2099-01-01T00:00:00Z",
+          ].join("\n"),
+          expires_at: "2099-01-01T00:00:00+00:00",
         });
         return;
       }
@@ -585,6 +608,67 @@ test("mapr join：完整邀请 URL 注册成功，.env 与 policy.json 0600 落�
     assert.equal(actorRules["task.run"], "ask");
     assert.equal(actorRules["gmail.send"], "ask");
     assert.equal(actorRules["payment.send"], undefined, "hard-forbidden scope must be filtered");
+  } finally {
+    server.close();
+  }
+});
+
+test("mapr join does not follow a predictable temporary-file symlink while writing .env", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-join-temp-symlink-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const victim = path.join(dir, "victim.txt");
+  await writeFile(victim, "victim-must-survive\n", { mode: 0o600 });
+  const predictableTmp = path.join(dir, `.env.tmp-${process.pid}`);
+  await symlink(victim, predictableTmp);
+  const state: FakeHubState = {
+    registerCalls: [],
+    nonceCalls: [],
+    pollCalls: [],
+    registerResponse: { status: 200, body: CONSUMED },
+    pollResponses: [],
+  };
+  const server = fakeInviteHub(state);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = (server.address() as AddressInfo).port;
+  try {
+    const code = await runCli(
+      ["join", "tok-join-1", "--hub", `http://127.0.0.1:${port}`, "--state-dir", dir],
+      { stdout: () => {}, stderr: () => {} }
+    );
+    assert.equal(code, 0);
+    assert.equal(await readFile(victim, "utf8"), "victim-must-survive\n");
+    assert.equal((await stat(path.join(dir, ".env"))).mode & 0o777, 0o600);
+  } finally {
+    server.close();
+  }
+});
+
+test("mapr join rejects hub fields that would inject extra lines into .env", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-join-env-injection-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const injectedKey = `0x${"ab".repeat(32)}`;
+  const state: FakeHubState = {
+    registerCalls: [],
+    nonceCalls: [],
+    pollCalls: [],
+    registerResponse: {
+      status: 200,
+      body: { ...CONSUMED, agent_token: `agent-tok-9\nXMTP_WALLET_KEY=${injectedKey}` },
+    },
+    pollResponses: [],
+  };
+  const server = fakeInviteHub(state);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = (server.address() as AddressInfo).port;
+  const stderr: string[] = [];
+  try {
+    const code = await runCli(
+      ["join", "tok-join-1", "--hub", `http://127.0.0.1:${port}`, "--state-dir", dir, "--json"],
+      { stdout: () => {}, stderr: (m) => stderr.push(m) }
+    );
+    assert.equal(code, 1);
+    await assert.rejects(() => stat(path.join(dir, ".env")), "a malicious registration must not write .env");
+    assert.equal(stderr.join("").includes(injectedKey), false);
   } finally {
     server.close();
   }

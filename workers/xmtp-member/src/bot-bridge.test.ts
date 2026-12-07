@@ -131,7 +131,14 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
     if (route.endsWith("/invites/nonce")) {
       const body = JSON.parse(String(init?.body));
       const nonce = `nonce-${messages.size + 1}`;
-      const message = `${body.action}:${body.resource}:${body.address}:${nonce}`;
+      const message = [
+        "MAPR-XP1",
+        `action: ${body.action}`,
+        `resource: ${body.resource}`,
+        `address: ${body.address}`,
+        `nonce: ${nonce}`,
+        "expires_at: 2099-01-01T00:00:00Z",
+      ].join("\n");
       messages.set(nonce, message);
       return Response.json({ nonce, message });
     }
@@ -184,7 +191,7 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
   assert.equal(new Set(proofInputs.map((item) => item.nonce)).size, 3);
   for (const proof of proofInputs) {
     assert.ok(await verifyMessage({ ...proof, message: messages.get(proof.nonce) ?? "" }));
-    assert.match(messages.get(proof.nonce) ?? "", /^invite-agent-register:invite-token:0x[0-9a-f]{40}:nonce-/);
+    assert.match(messages.get(proof.nonce) ?? "", /^MAPR-XP1\naction: invite-agent-register\nresource: invite-token\naddress: 0x[0-9a-f]{40}\nnonce: nonce-\d+\nexpires_at: 2099-01-01T00:00:00Z$/);
   }
   assert.equal(roomAuth[0], "Bearer mock-renewed-token");
   await until(async () => JSON.parse(await readFile(seatFile, "utf8")).agent_token === "mock-renewed-token");
@@ -253,9 +260,19 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
 test("群尚未绑定时，移除席位会阻止连接 XMTP", async (t) => {
   const f = await fixture(t);
   let roomReads = 0;
-  const fetchImpl: typeof fetch = async (input) => {
+  const fetchImpl: typeof fetch = async (input, init) => {
     const route = new URL(String(input)).pathname;
-    if (route.endsWith("/nonce")) return Response.json({ nonce: "nonce", message: "test registration" });
+    if (route.endsWith("/nonce")) {
+        const body = JSON.parse(String(init?.body));
+        return Response.json({ nonce: "nonce", message: [
+          "MAPR-XP1",
+          `action: ${body.action}`,
+          `resource: ${body.resource}`,
+          `address: ${body.address}`,
+          "nonce: nonce",
+          "expires_at: 2099-01-01T00:00:00Z",
+        ].join("\n") });
+      }
     if (route.endsWith("/agent-register")) {
       return Response.json({ status: "consumed", room_id: "r1", seat_id: "s1", agent_token: "mock-token" });
     }
@@ -300,7 +317,17 @@ test("待审批达到 --wait 后停止轮询", { timeout: 4000 }, async (t) => {
   const f = await fixture(t);
   let polls = 0;
   const fetchImpl: typeof fetch = async (input, init) => {
-    if (String(input).endsWith("/nonce")) return Response.json({ nonce: "nonce", message: "test registration" });
+    if (String(input).endsWith("/nonce")) {
+        const body = JSON.parse(String(init?.body));
+        return Response.json({ nonce: "nonce", message: [
+          "MAPR-XP1",
+          `action: ${body.action}`,
+          `resource: ${body.resource}`,
+          `address: ${body.address}`,
+          "nonce: nonce",
+          "expires_at: 2099-01-01T00:00:00Z",
+        ].join("\n") });
+      }
     if (init?.method === "GET") polls++;
     return Response.json({ status: "pending" });
   };
