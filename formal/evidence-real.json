@@ -5195,6 +5195,307 @@
       "path": "workers/xmtp-member/src/runtime/process.ts",
       "meaning": "the shared member shutdown body is protected by the lease stopping guard",
       "found": true
+    },
+    {
+      "id": "m39.repo.timeout-and-byte-constants",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "Git lifetime, stdout, stderr, and list bounds are the anchored Wave 94B constants",
+      "found": true
+    },
+    {
+      "id": "m39.repo.config-exec-overrides",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "command-line Git config disables fsmonitor, pagers, external diff, and signature execution surfaces",
+      "found": true
+    },
+    {
+      "id": "m39.repo.env-isolation",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "Git runs noninteractively with pager forced off and system or global config isolated",
+      "found": true
+    },
+    {
+      "id": "m39.repo.fixed-argv-new-session",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "Git is fixed-argv rather than shell-interpolated and starts in a new process session",
+      "found": true
+    },
+    {
+      "id": "m39.repo.kill-process-group",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "process cleanup SIGKILLs the Git process group with a direct process fallback",
+      "found": true
+    },
+    {
+      "id": "m39.repo.timeout-kills-group",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "reaching the ten-second deadline immediately kills the process group",
+      "found": true
+    },
+    {
+      "id": "m39.repo.final-cleanup-kill",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "the finally path closes pipes and kills any still-running Git process before returning",
+      "found": true
+    },
+    {
+      "id": "m39.routes.raw-symlink-first",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "a symlinked room directory is rejected before canonical path resolution",
+      "found": true
+    },
+    {
+      "id": "m39.routes.canonical-direct",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "the resolved repository must be an exact direct child named by room_id and a real directory",
+      "found": true
+    },
+    {
+      "id": "m39.routes.git-metadata",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/routes.py",
+      "meaning": ".git metadata must be a real directory and never a symlink",
+      "found": true
+    },
+    {
+      "id": "m39.stream.stdout-cap-kill",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "stdout retention is capped at 64 KiB and overflow marks truncation then kills the process group",
+      "found": true
+    },
+    {
+      "id": "m39.stream.stderr-cap",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "stderr retention is capped at 8 KiB",
+      "found": true
+    },
+    {
+      "id": "m39.stream.timeout-runtime-error",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "a timed-out Git query raises instead of emitting partial output as success",
+      "found": true
+    },
+    {
+      "id": "m39.lines.drop-truncated-tail",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "byte-truncated text drops an unterminated tail line",
+      "found": true
+    },
+    {
+      "id": "m39.lines.cap",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "line-oriented file lists are capped at 1000 rows and marked truncated",
+      "found": true
+    },
+    {
+      "id": "m39.log.limit-clamp",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "log limits are clamped into the inclusive 1..50 range",
+      "found": true
+    },
+    {
+      "id": "m39.log.nul-format",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "log output uses NUL-separated fields and Git-side field width truncation",
+      "found": true
+    },
+    {
+      "id": "m39.log.terminator",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "only commits with all five fields and the empty NUL terminator are emitted",
+      "found": true
+    },
+    {
+      "id": "m39.log.field-bounds",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "author, email, and subject metadata are bounded at 256, 254, and 512 characters",
+      "found": true
+    },
+    {
+      "id": "m39.files.changes-cap",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "status changes pass through the common bounded-line parser",
+      "found": true
+    },
+    {
+      "id": "m39.files.diff-flags",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "diff files pass through the same cap and both file and patch truncation flags are exposed",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.scheme-host-filter",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "only HTTP and HTTPS URLs with a host survive public URL sanitization",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.ipv6-brackets",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "IPv6 hosts are bracketed before being combined with a port",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.invalid-port-failclosed",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "invalid or out-of-range ports fail closed to an empty public URL",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.strip-credentials-query-fragment",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "the reconstructed public URL contains only scheme host port and path, never userinfo query or fragment",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.health-uses-safe",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "health details emits the sanitized public URL rather than the configured raw value",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.db-health-safe",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/core/database.py",
+      "meaning": "public database health details use fixed non-diagnostic strings",
+      "found": true
+    },
+    {
+      "id": "m39.door.role-policy-active",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "the shared room role gate rejects missing roles, invalid roles, missing rooms, and inactive rooms",
+      "found": true
+    },
+    {
+      "id": "m39.door.status-role-before-service",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "git status checks room authorization before repository filesystem resolution",
+      "found": true
+    },
+    {
+      "id": "m39.door.branch-role-before-service",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "git branch checks room authorization before repository filesystem resolution",
+      "found": true
+    },
+    {
+      "id": "m39.door.log-role-before-service",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "git log checks room authorization before repository filesystem resolution",
+      "found": true
+    },
+    {
+      "id": "m39.door.diff-role-before-service",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "git diff checks room authorization before repository filesystem resolution",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.first-screen-budget-100k",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the merged first-screen gzip ratchet is exactly 100000 bytes",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.entry-budget-6k",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the module entry gzip ratchet is exactly 6000 bytes",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.direct-landing-wasm-refused",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "direct LandingPage chunks and direct first-screen WASM assets are hard failures",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.lazy-landing-exactly-one-pair",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the lazy landing route must exist as exactly one JavaScript chunk and one CSS chunk",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.entry-marker-and-budget-gates",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the entry chunk fails if it contains landing markers or exceeds its gzip budget",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.first-screen-total-gate",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the summed non-WASM first-screen gzip total is compared with the 100000-byte budget",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.restore-capture-layout-once",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/ui/useRestoreFocus.ts",
+      "meaning": "the opening trigger is captured in a layout effect only while no capture already exists",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.restore-cleanup-connected-preventscroll",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/ui/useRestoreFocus.ts",
+      "meaning": "close cleanup clears the capture before focusing only a connected target with preventScroll",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.drawer-uses-restore-focus",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/ui/Drawer.tsx",
+      "meaning": "Drawer uses the shared focus-restoration hook",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.drawer-close-autofocus",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/ui/Drawer.tsx",
+      "meaning": "opening a drawer moves focus to its close control after paint",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.ime-reset-enter-guard",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "IME composition Enter events cannot trigger the destructive reset confirmation",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -8635,6 +8936,231 @@
       "states_explored": 10047,
       "transitions_explored": 15045,
       "max_depth": 5003,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "traversal or non-direct room ids never construct GitService",
+      "status": "proved",
+      "states_explored": 83,
+      "transitions_explored": 63,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "symlinked room directories are refused at the first gate",
+      "status": "proved",
+      "states_explored": 83,
+      "transitions_explored": 63,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "symlinked or non-directory .git metadata never reaches GitService",
+      "status": "proved",
+      "states_explored": 83,
+      "transitions_explored": 63,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "GitService is constructed only for exact valid direct repositories",
+      "status": "proved",
+      "states_explored": 83,
+      "transitions_explored": 63,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "read-only Git queries use fixed argv and disable repository-controlled execution",
+      "status": "proved",
+      "states_explored": 83,
+      "transitions_explored": 63,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "Git environments are noninteractive and isolated from system and global config",
+      "status": "proved",
+      "states_explored": 83,
+      "transitions_explored": 63,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "timed-out Git never leaves a live process child or result",
+      "status": "proved",
+      "states_explored": 83,
+      "transitions_explored": 63,
+      "max_depth": 13,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "retained Git stdout never exceeds 64 KiB",
+      "status": "proved",
+      "states_explored": 378,
+      "transitions_explored": 577,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "retained Git stderr never exceeds 8 KiB",
+      "status": "proved",
+      "states_explored": 378,
+      "transitions_explored": 577,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "stdout overflow always marks truncation and kills the process group",
+      "status": "proved",
+      "states_explored": 378,
+      "transitions_explored": 577,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "byte-truncated output never emits an unterminated tail line",
+      "status": "proved",
+      "states_explored": 378,
+      "transitions_explored": 577,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "changes and diff file lists are capped at 1000 and mark truncation",
+      "status": "proved",
+      "states_explored": 378,
+      "transitions_explored": 577,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "git log limit is clamped to 1 through 50 and bounds results",
+      "status": "proved",
+      "states_explored": 378,
+      "transitions_explored": 577,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "git log emits only complete NUL-framed bounded commits",
+      "status": "proved",
+      "states_explored": 378,
+      "transitions_explored": 577,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "non-HTTP or HTTPS public URLs are always empty",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "public URLs never contain credentials query or fragment material",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "public URL hosts IPv6 and ports are exact or fail closed",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "health details never expose raw URL secrets or diagnostic material",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "repository filesystem and service never run before the role gate",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "inactive or unauthorized rooms never reveal repository metadata",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "first-screen gzip never exceeds 100 KB and the exact boundary passes",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "first-screen assets keep Landing lazy and never load WASM directly",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "entry chunks never exceed 6 KB or contain landing markers",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "drawer focus enters close and restores only the captured connected trigger",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "IME composition Enter never triggers destructive reset",
+      "status": "proved",
+      "states_explored": 284,
+      "transitions_explored": 171,
+      "max_depth": 4,
       "expected": "proved"
     }
   ]
