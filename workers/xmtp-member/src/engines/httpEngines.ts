@@ -1,29 +1,15 @@
 import { createHmac } from "node:crypto";
 import { HubResponseTooLargeError, readJsonResponseBounded } from "../hubHttp.ts";
 import { completeWithFetch } from "../modelComplete.ts";
+import { isAllowedHttpsOrLoopbackHttpUrl } from "./httpUrlPolicy.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
 import { truncateUtf8Bytes } from "./types.ts";
 
 type HttpConfig<K extends "openai-compatible" | "webhook" | "http-model"> = Extract<EngineConfig, { kind: K }>;
 
-const LOOPBACK_OPENAI_HTTP_RE = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i;
-
-/**
- * 校验 OpenAI 兼容接口的基础地址：
- * 公网地址强制要求 https://（防止 API Key 明文传输），同时放行本机回环 http://（Ollama、vLLM、Muse 本地网关等）。
- */
+/** 校验 OpenAI 兼容接口的基础地址。 */
 export function isAllowedOpenAiBaseUrl(rawUrl: string): boolean {
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return false;
-  try {
-    const parsed = new URL(trimmed);
-    if (!parsed.hostname || parsed.username || parsed.password) return false;
-    if (parsed.protocol === "https:") return /^https:\/\//i.test(trimmed);
-    if (parsed.protocol === "http:") return LOOPBACK_OPENAI_HTTP_RE.test(trimmed);
-    return false;
-  } catch {
-    return false;
-  }
+  return isAllowedHttpsOrLoopbackHttpUrl(rawUrl);
 }
 
 /**
@@ -44,6 +30,7 @@ export function openAiCompatibleEngine(
       }
       const url = `${base}/chat/completions`;
       const res = await fetchImpl(url, {
+        redirect: "error",
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -86,9 +73,13 @@ export function webhookEngine(
   return {
     kind: "webhook",
     async reply(req: ReplyRequest): Promise<string> {
+      if (!isAllowedHttpsOrLoopbackHttpUrl(config.url)) {
+        throw new Error("webhook url must be https or loopback http");
+      }
       const body = JSON.stringify({ prompt: req.prompt });
       const signature = createHmac("sha256", config.secret).update(body).digest("hex");
       const res = await fetchImpl(config.url, {
+        redirect: "error",
         method: "POST",
         headers: {
           "Content-Type": "application/json",

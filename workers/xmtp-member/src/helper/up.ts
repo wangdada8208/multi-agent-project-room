@@ -225,7 +225,7 @@ async function readJsonSecure(file: string): Promise<unknown | null> {
     return null;
   }
   if (!st.isFile()) return null;
-  if (st.mode & 0o077) throw new Error(`${file} has unsafe permissions (want 0600)`);
+  if (st.mode & 0o077) throw new Error("helper_config_unsafe_permissions");
   return JSON.parse(await readFile(file, "utf8"));
 }
 
@@ -296,7 +296,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       typeof c.hubOrigin !== "string" ||
       !/^https?:\/\//i.test(c.hubOrigin)
     ) {
-      throw new Error(`${configPath} is malformed`);
+      throw new Error("helper_config_malformed");
     }
     c.manualAgents = Array.isArray(c.manualAgents) ? c.manualAgents : [];
     config = c;

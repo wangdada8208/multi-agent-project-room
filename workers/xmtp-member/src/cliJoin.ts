@@ -132,7 +132,7 @@ async function writeEnvVars(file: string, vars: Map<string, string>): Promise<vo
  * 直到 consumed 或 --wait 到期。成功后落盘 .env（0600）与 .state/policy.json（0600）。
  * 任何输出/错误都不含私钥、签名、令牌或 Hub 响应正文。
  */
-export async function joinWithInvite(
+async function joinWithInvite(
   invite: string,
   flags: Record<string, string>,
   io: CliIO,
