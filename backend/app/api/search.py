@@ -1,7 +1,7 @@
 """Search API: full-text message search within a room."""
 from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select, or_
+from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import require_role
@@ -19,6 +19,7 @@ async def search_messages(
     room_id: str,
     q: str = Query(min_length=1, max_length=256),
     limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=1000000),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
@@ -40,16 +41,19 @@ async def search_messages(
     # Escape LIKE metacharacters so user input is matched literally.
     escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     pattern = f"%{escaped}%"
+    filters = [
+        Message.room_id == room.id,
+        or_(
+            Message.content.ilike(pattern, escape="\\"),
+            Message.sender_name.ilike(pattern, escape="\\"),
+        ),
+    ]
+    total = await db.scalar(select(func.count()).select_from(Message).where(*filters)) or 0
     stmt = (
         select(Message)
-        .where(
-            Message.room_id == room.id,
-            or_(
-                Message.content.ilike(pattern, escape="\\"),
-                Message.sender_name.ilike(pattern, escape="\\"),
-            ),
-        )
-        .order_by(Message.created_at.desc())
+        .where(*filters)
+        .order_by(Message.created_at.desc(), Message.id)
+        .offset(offset)
         .limit(limit)
     )
     result = await db.execute(stmt)
@@ -57,5 +61,7 @@ async def search_messages(
     return {
         "results": [m.to_dict() for m in messages],
         "query": q,
-        "total": len(messages),
+        "total": int(total),
+        "limit": limit,
+        "offset": offset,
     }
