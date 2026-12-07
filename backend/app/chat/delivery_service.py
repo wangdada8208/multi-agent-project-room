@@ -54,7 +54,7 @@ def _validate_loaded_task(task, agent_id, agent, identities, sources, rooms, use
     return agent, source
 
 
-async def validate_tasks_batch(db, tasks, agent_id):
+async def validate_tasks_batch(db, tasks, agent_id, lock_rooms=False):
     """Validate one page with set-based reads instead of per-task lookups."""
     tasks = [task for task in tasks if task is not None]
     if not tasks:
@@ -79,6 +79,10 @@ async def validate_tasks_batch(db, tasks, agent_id):
         sources = {row.id: row for row in rows}
     rooms = {}
     if room_ids:
+        if lock_rooms and db.get_bind().dialect.name == "postgresql":
+            await db.execute(
+                select(Room.id).where(Room.id.in_(room_ids)).order_by(Room.id).with_for_update()
+            )
         rows = (await db.execute(select(Room).where(Room.id.in_(room_ids)).execution_options(populate_existing=True))).scalars().all()
         rooms = {row.id: row for row in rows}
     user_ids = {source.sender_id for source in sources.values()}
@@ -106,10 +110,10 @@ async def validate_tasks_batch(db, tasks, agent_id):
     return validated
 
 
-async def validate_task(db, task, agent_id):
+async def validate_task(db, task, agent_id, lock_rooms=False):
     if task is None:
         raise DeliveryDenied()
-    validated = await validate_tasks_batch(db, [task], agent_id)
+    validated = await validate_tasks_batch(db, [task], agent_id, lock_rooms=lock_rooms)
     if task.id not in validated:
         raise DeliveryDenied()
     return validated[task.id]
@@ -180,7 +184,7 @@ async def authorize(db, agent_id, raw):
         if not agent or agent.user_type != "agent":
             raise DeliveryDenied()
     else:
-        await validate_task(db, task, agent_id)
+        await validate_task(db, task, agent_id, lock_rooms=True)
     return delivery, task
 
 async def control(db, agent_id, connection_id, raw):
@@ -340,6 +344,14 @@ async def resume(db, agent_id, cursor=""):
                     pass
         bind = db.get_bind()
         if bind.dialect.name == "postgresql":
+            unlocked_tasks = (await db.execute(
+                select(A2ATask).where(A2ATask.id.in_(task_ids))
+            )).scalars().all()
+            room_ids = sorted({task.room_id for task in unlocked_tasks if task.room_id})
+            if room_ids:
+                await db.execute(
+                    select(Room.id).where(Room.id.in_(room_ids)).order_by(Room.id).with_for_update()
+                )
             task_rows = (await db.execute(
                 select(A2ATask).where(A2ATask.id.in_(task_ids)).order_by(A2ATask.id)
                 .with_for_update().execution_options(populate_existing=True)
@@ -357,7 +369,7 @@ async def resume(db, agent_id, cursor=""):
         ).execution_options(populate_existing=True))).scalars().all()
         deliveries = {delivery.delivery_id: delivery for delivery in fresh_rows}
         page_tasks = [tasks[delivery.task_id] for delivery in page if delivery.task_id in tasks]
-        validated = await validate_tasks_batch(db, page_tasks, agent_id)
+        validated = await validate_tasks_batch(db, page_tasks, agent_id, lock_rooms=True)
         for original in page:
             delivery = deliveries.get(original.delivery_id)
             task = tasks.get(original.task_id)
@@ -444,7 +456,7 @@ async def finish(db, agent_id, connection_id, raw, content, message_kind):
 async def finish_legacy(db, agent_id, task_id, target_room, content, message_kind):
     """Unversioned existing tasks retain permissions, but result/body commit is atomic."""
     task = await db.get(A2ATask, task_id, populate_existing=True)
-    await validate_task(db, task, agent_id)
+    await validate_task(db, task, agent_id, lock_rooms=True)
     if task.room_id != target_room:
         raise DeliveryDenied()
     _, _, result = await TaskService.complete_task(db, task_id, [{"type": message_kind, "content": content}])

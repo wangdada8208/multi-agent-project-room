@@ -7,9 +7,12 @@ import hashlib
 import json
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.approval.models import Approval, ActionGrant
+from app.models.room import Room
 from app.models.room_permission import RoomPermission
+from app.models.user import User
 from app.a2a import task_manager as tm
 from app.ws.connection_manager import connection_manager
 
@@ -18,6 +21,14 @@ logger = logging.getLogger(__name__)
 
 class ApprovalDecisionConflict(ValueError):
     """A terminal approval was asked to move to the opposite terminal state."""
+
+
+class ApprovalTransportConflict(ValueError):
+    """The Hub decision path cannot carry plaintext for this room transport."""
+
+
+class ApprovalPermissionDenied(ValueError):
+    """The decider is not a current room member with decision authority."""
 
 
 def validate_approval_metadata(metadata: dict | None) -> None:
@@ -36,6 +47,21 @@ def validate_approval_metadata(metadata: dict | None) -> None:
     task_id = metadata.get("task_id")
     if task_id is not None and (not isinstance(task_id, str) or len(task_id) > 100):
         raise ValueError("approval metadata task_id must be a string of at most 100 characters")
+    try:
+        serialized = json.dumps(metadata, ensure_ascii=False)
+    except (TypeError, ValueError):
+        raise ValueError("approval metadata must be JSON-serializable") from None
+    if len(serialized.encode("utf-8")) > 4096:
+        raise ValueError("approval metadata payload too large")
+
+
+def approval_broadcast_dict(approval: Approval, transport: str | None) -> dict:
+    payload = approval.to_dict()
+    if transport == "xmtp":
+        payload["title"] = ""
+        payload["description"] = None
+        payload["metadata"] = None
+    return payload
 
 
 async def create_approval(
@@ -65,19 +91,21 @@ async def create_approval(
         approval_meta=metadata,
     )
     db.add(approval)
+    transport = await db.scalar(select(Room.transport).where(Room.id == room_id))
     await db.commit()
     logger.info("approval created id=%s room=%s requestor=%s", approval.id, room_id, requestor_id)
 
     # Broadcast approval_update event
-    approval_data = approval.to_dict()
+    approval_data = approval_broadcast_dict(approval, transport)
     await connection_manager.broadcast(
         room_id,
         {'type': 'approval_update', 'approval': approval_data},
     )
     # Broadcast system message for human readability
+    system_text = f'📋 审批请求 ({risk_level})' if transport == "xmtp" else f'📋 审批请求: {title} ({risk_level})'
     await connection_manager.broadcast(
         room_id,
-        {'type': 'system', 'content': f'📋 审批请求: {title} ({risk_level})'},
+        {'type': 'system', 'content': system_text},
     )
     if task_id:
         await tm.link_approval(str(task_id), approval.id)
@@ -105,23 +133,94 @@ async def list_approvals(
     return list(result.scalars().all())
 
 
+async def _load_decision_state(
+    db: AsyncSession,
+    approval_id: str,
+    decider_id: str,
+) -> tuple[Approval | None, Room | None, RoomPermission | None, User | None]:
+    """Load approval, room, permission and decider at the write serialization point."""
+    if db.get_bind().dialect.name != "postgresql":
+        approval = await db.get(Approval, approval_id, populate_existing=True)
+        if approval is None:
+            return None, None, None, None
+        room = await db.get(Room, approval.room_id, populate_existing=True)
+        decider = await db.get(User, decider_id, populate_existing=True)
+        permission = (await db.execute(
+            select(RoomPermission).where(
+                RoomPermission.room_id == approval.room_id,
+                RoomPermission.user_id == decider_id,
+            ).execution_options(populate_existing=True)
+        )).scalar_one_or_none()
+        return approval, room, permission, decider
+
+    # PostgreSQL applies each CTE in dependency order: first lock the room row,
+    # then lock and read the permission row.  Member removal and room close use
+    # the same room row lock, so a blocked read cannot consume a stale
+    # pre-removal permission after the removal commits.
+    room_cte = (
+        select(Room)
+        .join(Approval, Approval.room_id == Room.id)
+        .where(Approval.id == approval_id)
+        .with_for_update(of=Room)
+        .cte("locked_decision_room")
+    )
+    LockedRoom = aliased(Room, room_cte)
+    permission_cte = (
+        select(RoomPermission)
+        .select_from(RoomPermission)
+        .join(room_cte, RoomPermission.room_id == room_cte.c.id)
+        .where(RoomPermission.user_id == decider_id)
+        .with_for_update(of=RoomPermission)
+        .cte("locked_decision_permission")
+    )
+    LockedPermission = aliased(RoomPermission, permission_cte)
+    row = (await db.execute(
+        select(Approval, LockedRoom, LockedPermission, User)
+        .select_from(Approval)
+        .join(room_cte, room_cte.c.id == Approval.room_id)
+        .outerjoin(permission_cte, permission_cte.c.room_id == room_cte.c.id)
+        .outerjoin(User, User.id == decider_id)
+        .where(Approval.id == approval_id)
+        .execution_options(populate_existing=True)
+    )).first()
+    if row is None:
+        return None, None, None, None
+    return row
+
+
 async def decide_approval(
     db: AsyncSession,
-    approval: Approval,
+    approval: Approval | str,
     decider_id: str,
     decision: str,  # "approved" | "rejected"
     decider_permission: RoomPermission | None,
+    enforce_hub_transport: bool = False,
 ) -> Approval | None:
     """Approve or reject a pending approval exactly once."""
     if decision not in ("approved", "rejected"):
         raise ValueError("decision must be 'approved' or 'rejected'")
+
+    approval_id = approval.id if isinstance(approval, Approval) else str(approval)
+    approval, room, fresh_permission, decider = await _load_decision_state(
+        db, approval_id, decider_id
+    )
+    if approval is None:
+        return None
     if (
-        decider_permission is None
-        or decider_permission.room_id != approval.room_id
-        or decider_permission.user_id != decider_id
-        or decider_permission.role not in ("owner", "member")
+        decider_permission is not None
+        and (
+            decider_permission.room_id != approval.room_id
+            or decider_permission.user_id != decider_id
+            or decider_permission.role not in ("owner", "member")
+        )
     ):
-        raise ValueError("Decider has insufficient role to decide approval")
+        raise ApprovalPermissionDenied("Decider has insufficient role to decide approval")
+    if not (room and room.is_active
+            and decider and getattr(decider, "is_active", True) and decider.user_type == "human"
+            and fresh_permission and fresh_permission.role in ("owner", "member")):
+        raise ApprovalPermissionDenied("Decider has insufficient role to decide approval")
+    if enforce_hub_transport and room.transport == "xmtp":
+        raise ApprovalTransportConflict("body_not_on_hub")
 
     def terminal_or_conflict() -> Approval:
         if approval.status == decision:
@@ -150,17 +249,19 @@ async def decide_approval(
     await db.commit()
     logger.info("approval decided id=%s decision=%s decider=%s", approval.id, decision, decider_id)
 
-    approval_data = approval.to_dict()
     room_id_local = approval.room_id
+    transport = room.transport if room else None
+    approval_data = approval_broadcast_dict(approval, transport)
     await connection_manager.broadcast(
         room_id_local,
         {'type': 'approval_update', 'approval': approval_data},
     )
     emoji = '✅' if decision == 'approved' else '❌'
     status_text = '审批已批准' if decision == 'approved' else '审批已拒绝'
+    system_text = f'{emoji} {status_text}' if transport == "xmtp" else f'{emoji} {status_text}: {approval.title}'
     await connection_manager.broadcast(
         room_id_local,
-        {'type': 'system', 'content': f'{emoji} {status_text}: {approval.title}'},
+        {'type': 'system', 'content': system_text},
     )
     if decision == "approved":
         meta = approval.approval_meta or {}
