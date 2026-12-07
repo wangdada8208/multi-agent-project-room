@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 import http from "node:http";
-import type { AddressInfo } from "node:net";
+import net, { type AddressInfo } from "node:net";
 import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -1396,5 +1396,65 @@ test("SEC-P1-08 sentinel: crashing member stderr never appears in Helper HTTP se
       assert.equal(typeof seat.error.occurredAt, "string");
     });
     await supervisor.stopAll();
+  });
+});
+
+test("helper server：慢速请求头与空闲连接洪峰 fail-closed", { timeout: 8_000 }, async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    const deps = fakeDeps(store, sup.supervisor, fakeHub());
+    await withServer(deps, async (port) => {
+      const idle: net.Socket[] = [];
+      const openIdle = () => new Promise<net.Socket>((resolve, reject) => {
+        const socket = net.connect(port, "127.0.0.1");
+        socket.once("connect", () => {
+          socket.removeListener("error", reject);
+          socket.on("error", () => {});
+          resolve(socket);
+        });
+        socket.once("error", reject);
+      });
+      try {
+        for (let index = 0; index < 64; index += 1) idle.push(await openIdle());
+        const overflow = await new Promise<"response" | "closed" | "timeout">((resolve) => {
+          const probe = net.connect(port, "127.0.0.1");
+          let sawResponse = false;
+          let done = false;
+          const finish = (kind: "response" | "closed" | "timeout") => {
+            if (done) return;
+            done = true;
+            probe.destroy();
+            resolve(kind);
+          };
+          probe.on("data", (chunk) => { if (chunk.length) sawResponse = true; });
+          probe.once("error", () => {});
+          probe.once("close", () => finish(sawResponse ? "response" : "closed"));
+          probe.setTimeout(1_000, () => finish(sawResponse ? "response" : "timeout"));
+          probe.once("connect", () => {
+            probe.write(`GET /api/health HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nConnection: close\r\n\r\n`);
+          });
+        });
+        assert.equal(overflow, "closed", "the 65th idle connection must not receive HTTP service");
+      } finally {
+        for (const socket of idle) socket.destroy();
+      }
+
+      const slow = await new Promise<"closed" | "timeout">((resolve) => {
+        const socket = net.connect(port, "127.0.0.1");
+        let done = false;
+        const finish = (kind: "closed" | "timeout") => {
+          if (done) return;
+          done = true;
+          socket.destroy();
+          resolve(kind);
+        };
+        socket.once("connect", () => socket.write(`GET /api/health HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\n`));
+        socket.once("close", () => finish("closed"));
+        socket.once("error", () => {});
+        socket.setTimeout(3_500, () => finish("timeout"));
+      });
+      assert.equal(slow, "closed", "a half-written request head must be timed out and closed");
+    });
   });
 });
