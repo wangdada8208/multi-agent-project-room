@@ -58,6 +58,7 @@ import model38_helper_slowloris_trustframe_policy_and_orphan as m38  # noqa: E40
 import model39_git_repo_gateway_and_frontend_bounds as m39  # noqa: E402
 import model40_sse_lifecycle_close_budget_and_fencing as m40  # noqa: E402
 import model41_member_longrun_mcp_inbox_maintenance_and_events as m41  # noqa: E402
+import model42_auth_session_revocation_and_ws_delivery_bounds as m42  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -121,6 +122,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m39.run_checks(mutate=mutate))
     checks.extend(m40.run_checks(mutate=mutate))
     checks.extend(m41.run_checks(mutate=mutate))
+    checks.extend(m42.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

@@ -5930,6 +5930,468 @@
       "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
       "meaning": "inbound waits until both the active promise and accepted pending queue are drained",
       "found": true
+    },
+    {
+      "id": "m42.auth.password.pbkdf2-120k",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "password hashes use PBKDF2-HMAC-SHA256 with the anchored 120000-round cost",
+      "found": true
+    },
+    {
+      "id": "m42.auth.password.compare-digest",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "password equality is decided only through hmac.compare_digest",
+      "found": true
+    },
+    {
+      "id": "m42.auth.password.scheme-fail-closed",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "wrong or malformed password hash schemes fail closed",
+      "found": true
+    },
+    {
+      "id": "m42.auth.decode.signature-compare",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "token signatures are compared as HMAC-SHA256 digests before claims are trusted",
+      "found": true
+    },
+    {
+      "id": "m42.auth.decode.expiry-before-claims",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "expiry is rejected before subject type and session claims are accepted",
+      "found": true
+    },
+    {
+      "id": "m42.auth.session.sid-shape",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "production human sessions require a well-formed alphanumeric session id",
+      "found": true
+    },
+    {
+      "id": "m42.auth.session.revocation-checked",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "human token validation invokes the session revocation boundary",
+      "found": true
+    },
+    {
+      "id": "m42.auth.session.store-unavailable-fail-closed",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "when no authoritative revocation store can be read the token is treated as revoked",
+      "found": true
+    },
+    {
+      "id": "m42.auth.session.malformed-before-fail-closed",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "malformed revoke-before metadata fails closed",
+      "found": true
+    },
+    {
+      "id": "m42.auth.session.cutoff-comparison",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "non-keeper sessions at or before the revoke-before cutoff are rejected",
+      "found": true
+    },
+    {
+      "id": "m42.auth.rotation.lua-cutoff-monotone",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "the shared Lua revocation generation moves strictly forward when rotations overlap",
+      "found": true
+    },
+    {
+      "id": "m42.auth.rotation.lua-index-tombstones",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "the shared Lua path writes exact live session tombstones except for keep_sid",
+      "found": true
+    },
+    {
+      "id": "m42.auth.rotation.memory-cutoff-monotone",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "the memory fallback mirrors strictly increasing rotation cutoffs",
+      "found": true
+    },
+    {
+      "id": "m42.auth.rotation.memory-index-tombstones",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "the memory fallback revokes indexed non-keeper sessions only until their own expiry",
+      "found": true
+    },
+    {
+      "id": "m42.auth.token.session-registered",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "new human tokens receive a fresh sid and are indexed for later rotation revocation",
+      "found": true
+    },
+    {
+      "id": "m42.auth.ws-ticket.atomic-getdel",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "shared WebSocket ticket consumption is an atomic GETDEL",
+      "found": true
+    },
+    {
+      "id": "m42.auth.ws-ticket.session-revocation-validated",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "a ticket is valid only while its bound human session remains unrevoked",
+      "found": true
+    },
+    {
+      "id": "m42.auth.routes.current-password-verified",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password rotation first verifies the current password",
+      "found": true
+    },
+    {
+      "id": "m42.auth.rotation.double-revoke-around-commit",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password rotation revokes other sessions once before and once after the password hash commit",
+      "found": true
+    },
+    {
+      "id": "m42.auth.logout.exact-sid",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "logout revokes exactly the presented session id until that token expiry",
+      "found": true
+    },
+    {
+      "id": "m42.auth.ws-ticket.issue-bound-to-session",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "the WebSocket ticket endpoint passes the originating session issue and expiry times",
+      "found": true
+    },
+    {
+      "id": "m42.otp.six-digit-regex",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "OTP input is exactly six ASCII digits before digest evaluation",
+      "found": true
+    },
+    {
+      "id": "m42.otp.lua-correct-delete",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "the Redis Lua verifier atomically deletes a correct OTP before returning success",
+      "found": true
+    },
+    {
+      "id": "m42.otp.lua-fifth-mismatch-delete",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "the fifth OTP mismatch deletes the stored digest in the same atomic script",
+      "found": true
+    },
+    {
+      "id": "m42.otp.digest-purpose-email-bound",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "stored OTP digests are bound to purpose normalized email and code",
+      "found": true
+    },
+    {
+      "id": "m42.otp.fallback-correct-pop",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "the fallback verifier consumes a correct OTP after constant-time digest comparison",
+      "found": true
+    },
+    {
+      "id": "m42.otp.shared-required-fail-closed",
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "path": "backend/app/auth/email_otp.py",
+      "meaning": "production OTP verification fails closed when the shared store is unavailable",
+      "found": true
+    },
+    {
+      "id": "m42.ws.frame.max-65536",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the raw WebSocket action-frame ceiling is exactly 65536 bytes",
+      "found": true
+    },
+    {
+      "id": "m42.ws.frame.size-before-json",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the raw byte ceiling is enforced before json.loads allocates a parsed object",
+      "found": true
+    },
+    {
+      "id": "m42.ws.frame.invalid-fail-closed",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "invalid UTF-8 or JSON is rejected as invalid_frame",
+      "found": true
+    },
+    {
+      "id": "m42.ws.frame.parsed-size-backstop",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "legacy test doubles that bypass raw receive still hit a parsed-size backstop",
+      "found": true
+    },
+    {
+      "id": "m42.ws.admission.consume-ticket",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "invalid or already consumed tickets close before WebSocket accept",
+      "found": true
+    },
+    {
+      "id": "m42.ws.admission.production-ticket-required",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "production human bearer WebSockets are refused unless legacy bearer is explicitly enabled",
+      "found": true
+    },
+    {
+      "id": "m42.ws.live.ticket-revocation-recheck",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "ticket-mode live frames re-check exact session revocation",
+      "found": true
+    },
+    {
+      "id": "m42.ws.live.bearer-decode-recheck",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "bearer-mode live frames re-decode the token and re-check session revocation",
+      "found": true
+    },
+    {
+      "id": "m42.ws.live.every-action-recheck",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "every action frame passes live credential and account validation before dispatch",
+      "found": true
+    },
+    {
+      "id": "m42.ws.replay.messages-cursor-type-range",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "messages_resume cursors are exact integers inside the signed 64-bit boundary",
+      "found": true
+    },
+    {
+      "id": "m42.ws.replay.messages-room-authorization",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "messages_resume checks current room authorization and the room sequence upper bound",
+      "found": true
+    },
+    {
+      "id": "m42.ws.replay.events-after-seq-compatible",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "task_events after_seq rejects bools non-integers and negative or strengthened-overrange values",
+      "found": true
+    },
+    {
+      "id": "m42.ws.replay.events-limit",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "task_events replay limits are exact integers from one through one hundred",
+      "found": true
+    },
+    {
+      "id": "m42.ws.replay.events-room-permission",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "task_events replay is same-room and requires a current viewer member or owner role",
+      "found": true
+    },
+    {
+      "id": "m42.ws.control.agent-token-recheck",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "reliable delivery control frames re-decode the agent bearer token before mutation",
+      "found": true
+    },
+    {
+      "id": "m42.ws.manager.batch-default-deny",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "batch authorization starts fail-closed for every fanout target",
+      "found": true
+    },
+    {
+      "id": "m42.ws.manager.batch-absent-denies",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "a missing batch authorization result is denial rather than delivery",
+      "found": true
+    },
+    {
+      "id": "m42.ws.manager.per-socket-timeout",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "each fanout socket write has its own bounded timeout",
+      "found": true
+    },
+    {
+      "id": "m42.ws.manager.failed-send-disconnects",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "a denied slow or broken fanout client is disconnected and closed without affecting peers",
+      "found": true
+    },
+    {
+      "id": "m42.ws.manager.independent-gather",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "broadcast sends are independent concurrent per-socket tasks",
+      "found": true
+    },
+    {
+      "id": "m42.ws.manager.checked-send-before-write",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "send_checked repeats authorization immediately before the network write",
+      "found": true
+    },
+    {
+      "id": "m42.ws.sync.idle-reauthorize-close",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "even idle sockets are reauthorized before a scan and closed on denial",
+      "found": true
+    },
+    {
+      "id": "m42.ws.sync.inactive-close",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "inactive or expired room state closes the idle subscription before frames",
+      "found": true
+    },
+    {
+      "id": "m42.ws.sync.lease-rowcount-expiry",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "presence lease renewal is compare-and-set and a missed renewal is expiry",
+      "found": true
+    },
+    {
+      "id": "m42.ws.sync.frames-send-checked",
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "every synchronized frame still uses send_checked immediately before write",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.authorize-exact-binding",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "delivery control is bound to the exact agent task target room and integer attempt",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.ack-pending-cas",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "ACK transition is a pending-to-acked conditional update whose rowcount admits at most one winner",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.lease-owner-expiry-cas",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "lease renewal and progress require the same connection and an unexpired lease in the conditional write",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.cancel-ack-owner",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "only the connection that acquired execution can attest cancellation cleanup",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.cancel-ack-cas",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "cancel acknowledgement is itself a one-winner conditional update",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.finish-cas",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "finish requires acked state same connection unexpired lease and exact attempt in one conditional write",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.finish-completion-required",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "finish rolls back unless the task completion CAS returns completed",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.cancel-state-write",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "task cancellation marks deliveries canceled in the same committed cancellation path",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.expire-cas",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "lease expiration is a conditional acked-to-uncertain write",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.resume-length-type",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "task_resume cursors are strings bounded to 512 characters",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.resume-agent-keys",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "snapshot resume cursors have exactly the agent after upper keys and are agent-bound",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.resume-uuid-order",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "snapshot resume cursors require canonical UUIDs and non-inverted ordering",
+      "found": true
+    },
+    {
+      "id": "m42.delivery.resume-locked-validation",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "resume revalidates the page after task and room locking before replaying or expiring deliveries",
+      "found": true
+    },
+    {
+      "id": "m42.ws.finish-denial-rolls-back",
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a denied finish rolls back the result transaction before sending delivery_denied",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -9955,6 +10417,213 @@
       "states_explored": 4597,
       "transitions_explored": 8899,
       "max_depth": 134,
+      "expected": "proved"
+    },
+    {
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "invariant": "production token validation accepts exactly well-formed unexpired correctly signed session-valid tokens",
+      "status": "proved",
+      "states_explored": 100,
+      "transitions_explored": 92,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "invariant": "password rotation performs revoke-other-sessions before and after the password hash commit",
+      "status": "proved",
+      "states_explored": 100,
+      "transitions_explored": 92,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "invariant": "rotation cutoff strictly increases so a login issued in the rotation gap is revoked",
+      "status": "proved",
+      "states_explored": 100,
+      "transitions_explored": 92,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "invariant": "old sessions fail closed while the keeper session and post-rotation session survive",
+      "status": "proved",
+      "states_explored": 100,
+      "transitions_explored": 92,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "invariant": "logout revokes exactly the presented session and leaves sibling sessions usable",
+      "status": "proved",
+      "states_explored": 100,
+      "transitions_explored": 92,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "invariant": "a correct OTP has at most one atomic winner and never survives the fifth mismatch",
+      "status": "proved",
+      "states_explored": 100,
+      "transitions_explored": 92,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "invariant": "OTP shape purpose email expiry and attempt-count boundaries are exact",
+      "status": "proved",
+      "states_explored": 100,
+      "transitions_explored": 92,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "auth-session-revocation-and-password-rotation-boundary",
+      "invariant": "password verification accepts only the correct password at the compare_digest boundary",
+      "status": "proved",
+      "states_explored": 100,
+      "transitions_explored": 92,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "invariant": "frames over 65536 bytes are rejected before JSON parsing and never dispatched",
+      "status": "proved",
+      "states_explored": 151,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "invariant": "malformed UTF-8 JSON non-object and test-double oversize frames fail closed while exact boundary frames dispatch",
+      "status": "proved",
+      "states_explored": 151,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "invariant": "WebSocket admission enforces production ticket requirement invalid ticket rejection and single-use consumption",
+      "status": "proved",
+      "states_explored": 151,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "invariant": "every dispatched action frame was freshly validated at that action boundary",
+      "status": "proved",
+      "states_explored": 151,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "invariant": "expired bearer credentials revoked sessions and inactive accounts never dispatch later action frames",
+      "status": "proved",
+      "states_explored": 151,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "invariant": "permission revocation and room inactivation tear down exactly the affected subscriptions while a healthy member is preserved",
+      "status": "proved",
+      "states_explored": 151,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "invariant": "idle subscriptions reauthorize before frames and close fail-closed after revocation inactivity or lease expiry",
+      "status": "proved",
+      "states_explored": 151,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-frame-limit-auth-and-revocation-teardown",
+      "invariant": "a slow broadcast client is isolated inside its bounded write timeout while healthy delivery completes",
+      "status": "proved",
+      "states_explored": 151,
+      "transitions_explored": 169,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "invariant": "concurrent ACKs for one delivery have exactly one compare-and-set winner",
+      "status": "proved",
+      "states_explored": 88,
+      "transitions_explored": 49,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "invariant": "lease finish and cancel_ack ownership attempt expiry and state guards are exact",
+      "status": "proved",
+      "states_explored": 88,
+      "transitions_explored": 49,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "invariant": "overlapping cancel and finish have exactly one terminal winner",
+      "status": "proved",
+      "states_explored": 88,
+      "transitions_explored": 49,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "invariant": "a canceled task never publishes a late or duplicate finish result",
+      "status": "proved",
+      "states_explored": 88,
+      "transitions_explored": 49,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "invariant": "messages_resume rejects bool negative over-range cross-cursor inactive and unauthorized replay exactly",
+      "status": "proved",
+      "states_explored": 88,
+      "transitions_explored": 49,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "invariant": "task_events rejects wrong version bool negative over-limit cross-room inactive and unauthorized replay exactly",
+      "status": "proved",
+      "states_explored": 88,
+      "transitions_explored": 49,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
+      "invariant": "task_resume snapshot cursors enforce length syntax exact keys agent binding canonical UUID and order",
+      "status": "proved",
+      "states_explored": 88,
+      "transitions_explored": 49,
+      "max_depth": 3,
       "expected": "proved"
     }
   ]
