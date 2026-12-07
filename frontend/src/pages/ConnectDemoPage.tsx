@@ -5,6 +5,7 @@ import { AgentPromptSetupPicker } from "../components/AgentPromptSetupPicker";
 import { AgentGlassBackdrop } from "../components/agents/GlassBackdrop";
 import { ConnectButton } from "../components/ConnectButton";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import "../styles-legacy.css";
 import "./ConnectDemoPage.css";
 
 export function ConnectDemoPage() {

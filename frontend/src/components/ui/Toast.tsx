@@ -1,6 +1,14 @@
-import { X } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import "./Toast.css";
+
+function CloseIcon() {
+  return (
+    <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  );
+}
 
 interface ToastMessage {
   id: number;
@@ -45,7 +53,7 @@ export function ToastContainer() {
         <div key={item.id} className={`ui-toast ui-toast--${item.tone}`}>
           <span className="ui-toast__message" role={item.tone === "danger" ? "alert" : "status"}>{item.message}</span>
           <button type="button" className="ui-toast__close" aria-label="关闭通知" onClick={() => dismiss(item.id)}>
-            <X size={14} strokeWidth={1.9} />
+            <CloseIcon />
           </button>
         </div>
       ))}

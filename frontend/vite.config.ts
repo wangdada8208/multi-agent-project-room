@@ -2,6 +2,8 @@ import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+const reactRouterProduction = (file: string) => decodeURIComponent(new URL(`./node_modules/react-router/dist/production/${file}`, import.meta.url).pathname);
+
 const downloadsWithoutSpaFallback: Plugin = {
   name: "downloads-without-spa-fallback",
   configureServer: ({ middlewares }) => serveDownloadsAsFiles(middlewares),
@@ -36,7 +38,13 @@ function serveDownloadsAsFiles(middlewares: ViteDevServer["middlewares"]) {
   });
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  resolve: command === "build" ? {
+    alias: [
+      { find: "react-router/dom", replacement: reactRouterProduction("dom-export.mjs") },
+      { find: "react-router", replacement: reactRouterProduction("index.mjs") },
+    ],
+  } : {},
   plugins: [downloadsWithoutSpaFallback, externalGlisseStyles, react(), tailwindcss()],
   optimizeDeps: {
     exclude: ["@xmtp/wasm-bindings", "@xmtp/browser-sdk"],
@@ -101,4 +109,4 @@ export default defineConfig({
       "/.well-known": "http://127.0.0.1:8000",
     },
   },
-});
+}));
