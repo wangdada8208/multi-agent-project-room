@@ -5496,6 +5496,202 @@
       "path": "frontend/src/components/XmtpUnlock.tsx",
       "meaning": "IME composition Enter events cannot trigger the destructive reset confirmation",
       "found": true
+    },
+    {
+      "id": "m40.send.lease-expiry-fence",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "every fenced SSE frame checks lease expiry before the network write",
+      "found": true
+    },
+    {
+      "id": "m40.send.shared-timeout-fence",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the shared send fence raises SendTimeoutError when its move_on_after scope fires",
+      "found": true
+    },
+    {
+      "id": "m40.send.response-uses-fenced-send",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the SSE response and its ping task receive the fenced send callable",
+      "found": true
+    },
+    {
+      "id": "m40.heartbeat.renew-loss-cancels",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "a lost or expired lease renewal cancels the response task group",
+      "found": true
+    },
+    {
+      "id": "m40.heartbeat.renew-error-cancels",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "quota renewal storage errors and timeouts cancel the stream rather than resurrecting it",
+      "found": true
+    },
+    {
+      "id": "m40.route.ping-and-send-timeout",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "production SSE integration uses the heartbeat ping interval and five-second send timeout",
+      "found": true
+    },
+    {
+      "id": "m40.session.cancelscope-shielded-read",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "SSE database reads are shielded for cleanup but bounded by the read deadline",
+      "found": true
+    },
+    {
+      "id": "m40.session.direct-close-hard-budget",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "AsyncSession.close is awaited directly inside the one-second hard close budget",
+      "found": true
+    },
+    {
+      "id": "m40.session.aexit-shield-explained",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the implementation deliberately avoids SQLAlchemy's shielded session context-manager close",
+      "found": true
+    },
+    {
+      "id": "m40.response.generator-close-bounded",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "response cleanup closes a suspended generator inside a bounded shield",
+      "found": true
+    },
+    {
+      "id": "m40.response.close-finally-releases",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "release_slot is in the finally path even when generator close itself fails",
+      "found": true
+    },
+    {
+      "id": "m40.release.idempotent-flag",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the release closure is single-shot across generator and response finally paths",
+      "found": true
+    },
+    {
+      "id": "m40.release.local-count-decrement",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the first release decrements the local user stream count and removes a zero entry",
+      "found": true
+    },
+    {
+      "id": "m40.release.lease-release-bounded",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "durable lease release is bounded and storage failure falls back to expiry or sweep",
+      "found": true
+    },
+    {
+      "id": "m40.stream.generator-finally-release",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the stream generator finally invokes the same release closure",
+      "found": true
+    },
+    {
+      "id": "m40.access.decode-each-stream-access",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "every stream access check re-decodes the credential and joins the current room permission",
+      "found": true
+    },
+    {
+      "id": "m40.access.active-room-current-role",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "stream access requires an active room and a current owner member or viewer role",
+      "found": true
+    },
+    {
+      "id": "m40.access.disappeared-row-fallback",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "a disappeared joined permission row falls back to the authoritative task access check",
+      "found": true
+    },
+    {
+      "id": "m40.access.room-role-active-permission",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the shared room role gate rejects missing permissions and inactive rooms",
+      "found": true
+    },
+    {
+      "id": "m40.access.session-revocation-validated",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/core/security.py",
+      "meaning": "human session revocation is validated whenever the access token is decoded",
+      "found": true
+    },
+    {
+      "id": "m40.access.snapshot-access-first",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the initial SSE snapshot is gated by stream_access before serialization",
+      "found": true
+    },
+    {
+      "id": "m40.access.every-event-boundary-rechecks",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "every polling or event boundary re-checks access before reading task events",
+      "found": true
+    },
+    {
+      "id": "m40.access.error-then-return",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "access or storage failure emits the fixed subscription error and terminates the generator",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.snapshot-artifacts-cleared",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "XMTP or failed-task snapshots clear result artifacts before emission",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.artifacts-only-hub-completed",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "artifact frames are assembled only for completed tasks outside XMTP rooms",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.completed-snapshot-excluded",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the full completed-task snapshot branch is unavailable to XMTP rooms",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.progress-metadata-whitelist",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "task progress stream metadata copies only phase and percent",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.taskstore-result-only-artifacts",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "the SDK task mapping exposes protocol metadata and result artifacts, never the stored query field",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -9161,6 +9357,186 @@
       "states_explored": 284,
       "transitions_explored": 171,
       "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "expired data frames raise QuotaUnavailable before any network write",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "expired heartbeat ping frames raise QuotaUnavailable before any network write",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "slow data writes raise SendTimeoutError within the five-second fence",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "slow heartbeat ping writes raise SendTimeoutError within the five-second fence",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "no data or heartbeat ping write remains open past the send timeout",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "active fast data frames are delivered without a false timeout",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "active fast heartbeat ping frames are delivered without a false timeout",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "every opened SSE session reaches the close finally",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 210,
+      "max_depth": 35,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "a hung AsyncSession.close times out at the one-second hard budget",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 210,
+      "max_depth": 35,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "no session close remains blocked or checked out beyond the hard close budget",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 210,
+      "max_depth": 35,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "a database read timeout still closes the session and releases the pool checkout",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 210,
+      "max_depth": 35,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "rapid stream user slots never leak or go negative",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 210,
+      "max_depth": 35,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "every completed rapid stream attempts the outer lease and slot release",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 210,
+      "max_depth": 35,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "rapid connect and close cycles leave no lease and never starve the fifth legal request",
+      "status": "proved",
+      "states_explored": 198,
+      "transitions_explored": 210,
+      "max_depth": 35,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "unauthenticated nonmember or initially inactive-room principals never open or receive a protected stream",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 46,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "protected events created after permission room or session revocation never reach the stream",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 46,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "permission room or session access loss is enforced at the first fresh access recheck",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 46,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "access-loss terminal states emit the fixed error close the stream and release the lease",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 46,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "XMTP stream frames never emit query result artifact or event plaintext",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 46,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "XMTP event frames use status metadata only while Hub completed positive controls keep artifacts",
+      "status": "proved",
+      "states_explored": 60,
+      "transitions_explored": 46,
+      "max_depth": 6,
       "expected": "proved"
     }
   ]

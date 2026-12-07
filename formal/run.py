@@ -56,6 +56,7 @@ import model36_invite_share_lateral_locks_and_surface_bounds as m36  # noqa: E40
 import model37_search_bootstrap_and_agent_binding_bounds as m37  # noqa: E402
 import model38_helper_slowloris_trustframe_policy_and_orphan as m38  # noqa: E402
 import model39_git_repo_gateway_and_frontend_bounds as m39  # noqa: E402
+import model40_sse_lifecycle_close_budget_and_fencing as m40  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -117,6 +118,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m37.run_checks(mutate=mutate))
     checks.extend(m38.run_checks(mutate=mutate))
     checks.extend(m39.run_checks(mutate=mutate))
+    checks.extend(m40.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

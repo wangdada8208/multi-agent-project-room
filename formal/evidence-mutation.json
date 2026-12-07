@@ -5496,6 +5496,202 @@
       "path": "frontend/src/components/XmtpUnlock.tsx",
       "meaning": "IME composition Enter events cannot trigger the destructive reset confirmation",
       "found": true
+    },
+    {
+      "id": "m40.send.lease-expiry-fence",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "every fenced SSE frame checks lease expiry before the network write",
+      "found": true
+    },
+    {
+      "id": "m40.send.shared-timeout-fence",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the shared send fence raises SendTimeoutError when its move_on_after scope fires",
+      "found": true
+    },
+    {
+      "id": "m40.send.response-uses-fenced-send",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the SSE response and its ping task receive the fenced send callable",
+      "found": true
+    },
+    {
+      "id": "m40.heartbeat.renew-loss-cancels",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "a lost or expired lease renewal cancels the response task group",
+      "found": true
+    },
+    {
+      "id": "m40.heartbeat.renew-error-cancels",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "quota renewal storage errors and timeouts cancel the stream rather than resurrecting it",
+      "found": true
+    },
+    {
+      "id": "m40.route.ping-and-send-timeout",
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "production SSE integration uses the heartbeat ping interval and five-second send timeout",
+      "found": true
+    },
+    {
+      "id": "m40.session.cancelscope-shielded-read",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "SSE database reads are shielded for cleanup but bounded by the read deadline",
+      "found": true
+    },
+    {
+      "id": "m40.session.direct-close-hard-budget",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "AsyncSession.close is awaited directly inside the one-second hard close budget",
+      "found": true
+    },
+    {
+      "id": "m40.session.aexit-shield-explained",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the implementation deliberately avoids SQLAlchemy's shielded session context-manager close",
+      "found": true
+    },
+    {
+      "id": "m40.response.generator-close-bounded",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "response cleanup closes a suspended generator inside a bounded shield",
+      "found": true
+    },
+    {
+      "id": "m40.response.close-finally-releases",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "release_slot is in the finally path even when generator close itself fails",
+      "found": true
+    },
+    {
+      "id": "m40.release.idempotent-flag",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the release closure is single-shot across generator and response finally paths",
+      "found": true
+    },
+    {
+      "id": "m40.release.local-count-decrement",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the first release decrements the local user stream count and removes a zero entry",
+      "found": true
+    },
+    {
+      "id": "m40.release.lease-release-bounded",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "durable lease release is bounded and storage failure falls back to expiry or sweep",
+      "found": true
+    },
+    {
+      "id": "m40.stream.generator-finally-release",
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the stream generator finally invokes the same release closure",
+      "found": true
+    },
+    {
+      "id": "m40.access.decode-each-stream-access",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "every stream access check re-decodes the credential and joins the current room permission",
+      "found": true
+    },
+    {
+      "id": "m40.access.active-room-current-role",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "stream access requires an active room and a current owner member or viewer role",
+      "found": true
+    },
+    {
+      "id": "m40.access.disappeared-row-fallback",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "a disappeared joined permission row falls back to the authoritative task access check",
+      "found": true
+    },
+    {
+      "id": "m40.access.room-role-active-permission",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the shared room role gate rejects missing permissions and inactive rooms",
+      "found": true
+    },
+    {
+      "id": "m40.access.session-revocation-validated",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/core/security.py",
+      "meaning": "human session revocation is validated whenever the access token is decoded",
+      "found": true
+    },
+    {
+      "id": "m40.access.snapshot-access-first",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the initial SSE snapshot is gated by stream_access before serialization",
+      "found": true
+    },
+    {
+      "id": "m40.access.every-event-boundary-rechecks",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "every polling or event boundary re-checks access before reading task events",
+      "found": true
+    },
+    {
+      "id": "m40.access.error-then-return",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "access or storage failure emits the fixed subscription error and terminates the generator",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.snapshot-artifacts-cleared",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "XMTP or failed-task snapshots clear result artifacts before emission",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.artifacts-only-hub-completed",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "artifact frames are assembled only for completed tasks outside XMTP rooms",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.completed-snapshot-excluded",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the full completed-task snapshot branch is unavailable to XMTP rooms",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.progress-metadata-whitelist",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "task progress stream metadata copies only phase and percent",
+      "found": true
+    },
+    {
+      "id": "m40.xmtp.taskstore-result-only-artifacts",
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "path": "backend/app/a2a/task_store.py",
+      "meaning": "the SDK task mapping exposes protocol metadata and result artifacts, never the stored query field",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -31621,6 +31817,237 @@
       "shortest_counterexample": "1. handle the reset confirmation Enter key with the IME guard  →  ime=ime-composition-enter, key=Enter, composing=True, keyCode=13, reset=True\nviolation-state: ime=ime-composition-enter, key=Enter, composing=True, keyCode=13, reset=True",
       "counterexample_actions": [
         "handle the reset confirmation Enter key with the IME guard"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "mutation removing valid_until fencing writes an expired data frame",
+      "status": "counterexample",
+      "states_explored": 17,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: expired data frame starts because the valid_until check was removed  →  frame=data, downstream=fast, lease=expired, stage=sending, elapsed=0, writeStarted=True, delivered=False, error=-, cancel=False, open=True\nviolation-state: frame=data, downstream=fast, lease=expired, stage=sending, elapsed=0, writeStarted=True, delivered=False, error=-, cancel=False, open=True",
+      "counterexample_actions": [
+        "mutation: expired data frame starts because the valid_until check was removed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "mutation continuing after lease expiry writes an expired heartbeat ping frame",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 13,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: expired ping frame continues after the quota fence  →  frame=ping, downstream=fast, lease=expired, stage=sending, elapsed=0, writeStarted=True, delivered=False, error=-, cancel=False, open=True\nviolation-state: frame=ping, downstream=fast, lease=expired, stage=sending, elapsed=0, writeStarted=True, delivered=False, error=-, cancel=False, open=True",
+      "counterexample_actions": [
+        "mutation: expired ping frame continues after the quota fence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "mutation letting heartbeat ping bypass send_timeout leaves a slow ping open",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "shortest_counterexample": "1. lease fence admits the ping frame and the downstream write starts  →  frame=ping, downstream=slow, lease=active, stage=sending, elapsed=0, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n2. mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence  →  frame=ping, downstream=slow, lease=active, stage=sending, elapsed=1, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n3. mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence  →  frame=ping, downstream=slow, lease=active, stage=sending, elapsed=2, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n4. mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence  →  frame=ping, downstream=slow, lease=active, stage=sending, elapsed=3, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n5. mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence  →  frame=ping, downstream=slow, lease=active, stage=sending, elapsed=4, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n6. mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence  →  frame=ping, downstream=slow, lease=active, stage=sending, elapsed=5, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n7. mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence  →  frame=ping, downstream=slow, lease=active, stage=sending, elapsed=6, writeStarted=True, delivered=False, error=-, cancel=False, open=True\nviolation-state: frame=ping, downstream=slow, lease=active, stage=sending, elapsed=6, writeStarted=True, delivered=False, error=-, cancel=False, open=True",
+      "counterexample_actions": [
+        "lease fence admits the ping frame and the downstream write starts",
+        "mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence",
+        "mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence",
+        "mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence",
+        "mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence",
+        "mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence",
+        "mutation: heartbeat ping uses the raw send and remains blocked without a timeout fence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-fenced-send-and-heartbeat-timeout",
+      "invariant": "mutation swallowing cancel_scope.cancel_called leaves a blocked write open past the timeout",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "shortest_counterexample": "1. lease fence admits the data frame and the downstream write starts  →  frame=data, downstream=slow, lease=active, stage=sending, elapsed=0, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n2. one second passes while the slow data write is blocked  →  frame=data, downstream=slow, lease=active, stage=sending, elapsed=1, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n3. one second passes while the slow data write is blocked  →  frame=data, downstream=slow, lease=active, stage=sending, elapsed=2, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n4. one second passes while the slow data write is blocked  →  frame=data, downstream=slow, lease=active, stage=sending, elapsed=3, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n5. one second passes while the slow data write is blocked  →  frame=data, downstream=slow, lease=active, stage=sending, elapsed=4, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n6. one second passes while the slow data write is blocked  →  frame=data, downstream=slow, lease=active, stage=sending, elapsed=5, writeStarted=True, delivered=False, error=-, cancel=False, open=True\n7. mutation: cancel_scope.cancel_called is swallowed and the blocked write remains open  →  frame=data, downstream=slow, lease=active, stage=sending, elapsed=6, writeStarted=True, delivered=False, error=-, cancel=True, open=True\nviolation-state: frame=data, downstream=slow, lease=active, stage=sending, elapsed=6, writeStarted=True, delivered=False, error=-, cancel=True, open=True",
+      "counterexample_actions": [
+        "lease fence admits the data frame and the downstream write starts",
+        "one second passes while the slow data write is blocked",
+        "one second passes while the slow data write is blocked",
+        "one second passes while the slow data write is blocked",
+        "one second passes while the slow data write is blocked",
+        "one second passes while the slow data write is blocked",
+        "mutation: cancel_scope.cancel_called is swallowed and the blocked write remains open"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "mutation using an uncapped session close leaves the checkout blocked beyond one second",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "shortest_counterexample": "1. client disconnect leaves the bounded read and enters the session close finally  →  close=disconnect-hung-close, stage=closing, readElapsed=0, closeElapsed=0, closeStarted=True, closeTimeout=False, closeError=False, sessionOpen=True, checkedOut=True\n2. mutation: an uncapped SQLAlchemy session close remains blocked  →  close=disconnect-hung-close, stage=closing, readElapsed=0, closeElapsed=1, closeStarted=True, closeTimeout=False, closeError=False, sessionOpen=True, checkedOut=True\n3. mutation: an uncapped SQLAlchemy session close remains blocked  →  close=disconnect-hung-close, stage=closing, readElapsed=0, closeElapsed=2, closeStarted=True, closeTimeout=False, closeError=False, sessionOpen=True, checkedOut=True\nviolation-state: close=disconnect-hung-close, stage=closing, readElapsed=0, closeElapsed=2, closeStarted=True, closeTimeout=False, closeError=False, sessionOpen=True, checkedOut=True",
+      "counterexample_actions": [
+        "client disconnect leaves the bounded read and enters the session close finally",
+        "mutation: an uncapped SQLAlchemy session close remains blocked",
+        "mutation: an uncapped SQLAlchemy session close remains blocked"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "mutation letting a cleanup exception skip release leaves the outer release unattempted",
+      "status": "counterexample",
+      "states_explored": 38,
+      "transitions_explored": 30,
+      "max_depth": 5,
+      "shortest_counterexample": "1. admit the next rapid SSE stream and increment the user slot and lease count  →  quota=rapid-success, phase=open, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=0, denied=False\n2. the client disconnects or the generator ends, so bounded stream cleanup begins  →  quota=rapid-success, phase=closing, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=0, denied=False\n3. bounded session and generator cleanup finishes and control reaches release_slot  →  quota=rapid-success, phase=releasing, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=0, denied=False\n4. mutation: a cleanup exception skips the outer lease and slot release  →  quota=rapid-success, phase=lease-ambiguous, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=1, denied=False\nviolation-state: quota=rapid-success, phase=lease-ambiguous, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=1, denied=False",
+      "counterexample_actions": [
+        "admit the next rapid SSE stream and increment the user slot and lease count",
+        "the client disconnects or the generator ends, so bounded stream cleanup begins",
+        "bounded session and generator cleanup finishes and control reaches release_slot",
+        "mutation: a cleanup exception skips the outer lease and slot release"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "mutation skipping the disconnect user-slot decrement leaks a local stream slot",
+      "status": "counterexample",
+      "states_explored": 54,
+      "transitions_explored": 47,
+      "max_depth": 6,
+      "shortest_counterexample": "1. admit the next rapid SSE stream and increment the user slot and lease count  →  quota=rapid-success, phase=open, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=0, denied=False\n2. the client disconnects or the generator ends, so bounded stream cleanup begins  →  quota=rapid-success, phase=closing, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=0, denied=False\n3. bounded session and generator cleanup finishes and control reaches release_slot  →  quota=rapid-success, phase=releasing, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=0, denied=False\n4. mutation: disconnect cleanup skips the user-slot decrement but still attempts lease release  →  quota=rapid-success, phase=lease-release, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=True, releaseTotal=1, releaseCalls=1, missingReleases=0, denied=False\n5. bounded lease release commits and removes the lease row  →  quota=rapid-success, phase=complete-stream, started=1, completed=0, userSlots=1, leases=0, globalLeases=0, closeElapsed=0, releaseAttempted=True, releaseTotal=1, releaseCalls=1, missingReleases=0, denied=False\n6. the stream lifecycle completes with its lease resolved before the next sequential admission  →  quota=rapid-success, phase=idle, started=1, completed=1, userSlots=1, leases=0, globalLeases=0, closeElapsed=0, releaseAttempted=False, releaseTotal=1, releaseCalls=0, missingReleases=0, denied=False\nviolation-state: quota=rapid-success, phase=idle, started=1, completed=1, userSlots=1, leases=0, globalLeases=0, closeElapsed=0, releaseAttempted=False, releaseTotal=1, releaseCalls=0, missingReleases=0, denied=False",
+      "counterexample_actions": [
+        "admit the next rapid SSE stream and increment the user slot and lease count",
+        "the client disconnects or the generator ends, so bounded stream cleanup begins",
+        "bounded session and generator cleanup finishes and control reaches release_slot",
+        "mutation: disconnect cleanup skips the user-slot decrement but still attempts lease release",
+        "bounded lease release commits and removes the lease row",
+        "the stream lifecycle completes with its lease resolved before the next sequential admission"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-session-close-hard-budget-and-pool-release",
+      "invariant": "mutation making duplicate release non-idempotent drives the user slot negative",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 38,
+      "max_depth": 6,
+      "shortest_counterexample": "1. admit the next rapid SSE stream and increment the user slot and lease count  →  quota=rapid-success, phase=open, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=0, denied=False\n2. the client disconnects or the generator ends, so bounded stream cleanup begins  →  quota=rapid-success, phase=closing, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=0, denied=False\n3. bounded session and generator cleanup finishes and control reaches release_slot  →  quota=rapid-success, phase=releasing, started=1, completed=0, userSlots=1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=False, releaseTotal=0, releaseCalls=0, missingReleases=0, denied=False\n4. the first release_slot call decrements the user slot once and starts bounded lease release  →  quota=rapid-success, phase=lease-release, started=1, completed=0, userSlots=0, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=True, releaseTotal=1, releaseCalls=1, missingReleases=0, denied=False\n5. mutation: the generator/finally duplicate release decrements the user slot again  →  quota=rapid-success, phase=lease-release, started=1, completed=0, userSlots=-1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=True, releaseTotal=1, releaseCalls=2, missingReleases=0, denied=False\nviolation-state: quota=rapid-success, phase=lease-release, started=1, completed=0, userSlots=-1, leases=1, globalLeases=1, closeElapsed=0, releaseAttempted=True, releaseTotal=1, releaseCalls=2, missingReleases=0, denied=False",
+      "counterexample_actions": [
+        "admit the next rapid SSE stream and increment the user slot and lease count",
+        "the client disconnects or the generator ends, so bounded stream cleanup begins",
+        "bounded session and generator cleanup finishes and control reaches release_slot",
+        "the first release_slot call decrements the user slot once and starts bounded lease release",
+        "mutation: the generator/finally duplicate release decrements the user slot again"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "mutation removing the permission revocation recheck leaks a post-revocation event",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 52,
+      "max_depth": 6,
+      "shortest_counterexample": "1. the initial stream access check admits the subscription and emits only the pre-revocation snapshot  →  access=member-revoked-midstream, stage=open, revoked=False, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n2. the permission access revocation or room deactivation commits  →  access=member-revoked-midstream, stage=open, revoked=True, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n3. a protected task event becomes available after the access loss  →  access=member-revoked-midstream, stage=open, revoked=True, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n4. the next polling or event boundary reaches stream_access before reading events  →  access=member-revoked-midstream, stage=boundary, revoked=True, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n5. mutation: the post-revocation access recheck is skipped or ignores room inactivation  →  access=member-revoked-midstream, stage=event-check, revoked=True, checks=1, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n6. the pending protected event is serialized to the stream  →  access=member-revoked-midstream, stage=open, revoked=True, checks=1, events=2, postEvents=1, error=False, open=True, leaseReleased=False\nviolation-state: access=member-revoked-midstream, stage=open, revoked=True, checks=1, events=2, postEvents=1, error=False, open=True, leaseReleased=False",
+      "counterexample_actions": [
+        "the initial stream access check admits the subscription and emits only the pre-revocation snapshot",
+        "the permission access revocation or room deactivation commits",
+        "a protected task event becomes available after the access loss",
+        "the next polling or event boundary reaches stream_access before reading events",
+        "mutation: the post-revocation access recheck is skipped or ignores room inactivation",
+        "the pending protected event is serialized to the stream"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "mutation ignoring room inactivation leaks a post-inactivation event",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 48,
+      "max_depth": 6,
+      "shortest_counterexample": "1. the initial stream access check admits the subscription and emits only the pre-revocation snapshot  →  access=room-inactivated-midstream, stage=open, revoked=False, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n2. the room access revocation or room deactivation commits  →  access=room-inactivated-midstream, stage=open, revoked=True, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n3. a protected task event becomes available after the access loss  →  access=room-inactivated-midstream, stage=open, revoked=True, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n4. the next polling or event boundary reaches stream_access before reading events  →  access=room-inactivated-midstream, stage=boundary, revoked=True, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n5. mutation: the post-revocation access recheck is skipped or ignores room inactivation  →  access=room-inactivated-midstream, stage=event-check, revoked=True, checks=1, events=1, postEvents=0, error=False, open=True, leaseReleased=False\n6. the pending protected event is serialized to the stream  →  access=room-inactivated-midstream, stage=open, revoked=True, checks=1, events=2, postEvents=1, error=False, open=True, leaseReleased=False\nviolation-state: access=room-inactivated-midstream, stage=open, revoked=True, checks=1, events=2, postEvents=1, error=False, open=True, leaseReleased=False",
+      "counterexample_actions": [
+        "the initial stream access check admits the subscription and emits only the pre-revocation snapshot",
+        "the room access revocation or room deactivation commits",
+        "a protected task event becomes available after the access loss",
+        "the next polling or event boundary reaches stream_access before reading events",
+        "mutation: the post-revocation access recheck is skipped or ignores room inactivation",
+        "the pending protected event is serialized to the stream"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "mutation admitting an unauthenticated or initially inactive-room principal opens a protected stream",
+      "status": "counterexample",
+      "states_explored": 29,
+      "transitions_explored": 15,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: an unauthenticated or inactive-room subscription is admitted  →  access=missing-permission, stage=open, revoked=False, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False\nviolation-state: access=missing-permission, stage=open, revoked=False, checks=0, events=1, postEvents=0, error=False, open=True, leaseReleased=False",
+      "counterexample_actions": [
+        "mutation: an unauthenticated or inactive-room subscription is admitted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "mutation removing the XMTP artifact clear leaks result plaintext in the snapshot",
+      "status": "counterexample",
+      "states_explored": 35,
+      "transitions_explored": 21,
+      "max_depth": 2,
+      "shortest_counterexample": "1. assemble the initial task snapshot with artifacts cleared for XMTP or failed tasks  →  payload=xmtp-snapshot-completed, stage=emitted, fields=['task.id', 'task.status', 'task.artifacts', 'artifact.text'], query=False, result=True, artifact=True, eventText=False, metadataOnly=False\nviolation-state: payload=xmtp-snapshot-completed, stage=emitted, fields=['task.id', 'task.status', 'task.artifacts', 'artifact.text'], query=False, result=True, artifact=True, eventText=False, metadataOnly=False",
+      "counterexample_actions": [
+        "assemble the initial task snapshot with artifacts cleared for XMTP or failed tasks"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "mutation allowing the XMTP task_completed snapshot leaks artifact plaintext",
+      "status": "counterexample",
+      "states_explored": 35,
+      "transitions_explored": 21,
+      "max_depth": 2,
+      "shortest_counterexample": "1. assemble task_completed through a full snapshot only outside XMTP rooms  →  payload=xmtp-task-completed, stage=emitted, fields=['task.id', 'task.status', 'task.artifacts', 'artifact.text'], query=False, result=True, artifact=True, eventText=False, metadataOnly=False\nviolation-state: payload=xmtp-task-completed, stage=emitted, fields=['task.id', 'task.status', 'task.artifacts', 'artifact.text'], query=False, result=True, artifact=True, eventText=False, metadataOnly=False",
+      "counterexample_actions": [
+        "assemble task_completed through a full snapshot only outside XMTP rooms"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "mutation copying the stored task query into an XMTP stream snapshot leaks query plaintext",
+      "status": "counterexample",
+      "states_explored": 35,
+      "transitions_explored": 21,
+      "max_depth": 2,
+      "shortest_counterexample": "1. assemble the initial task snapshot with artifacts cleared for XMTP or failed tasks  →  payload=xmtp-snapshot-completed, stage=emitted, fields=['task.id', 'task.status', 'task.query'], query=True, result=False, artifact=False, eventText=False, metadataOnly=False\nviolation-state: payload=xmtp-snapshot-completed, stage=emitted, fields=['task.id', 'task.status', 'task.query'], query=True, result=False, artifact=False, eventText=False, metadataOnly=False",
+      "counterexample_actions": [
+        "assemble the initial task snapshot with artifacts cleared for XMTP or failed tasks"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "sse-access-revocation-and-xmtp-zero-plaintext",
+      "invariant": "mutation widening progress metadata leaks event plaintext",
+      "status": "counterexample",
+      "states_explored": 35,
+      "transitions_explored": 21,
+      "max_depth": 2,
+      "shortest_counterexample": "1. assemble task_progress metadata through the phase/percent whitelist  →  payload=xmtp-task-progress-secret, stage=emitted, fields=['task.id', 'task.status', 'statusUpdate.metadata.eventType', 'statusUpdate.metadata.eventSeq', 'statusUpdate.metadata.phase', 'statusUpdate.metadata.text'], query=False, result=False, artifact=False, eventText=True, metadataOnly=True\nviolation-state: payload=xmtp-task-progress-secret, stage=emitted, fields=['task.id', 'task.status', 'statusUpdate.metadata.eventType', 'statusUpdate.metadata.eventSeq', 'statusUpdate.metadata.phase', 'statusUpdate.metadata.text'], query=False, result=False, artifact=False, eventText=True, metadataOnly=True",
+      "counterexample_actions": [
+        "assemble task_progress metadata through the phase/percent whitelist"
       ],
       "expected": "counterexample"
     }
