@@ -213,6 +213,10 @@
 .wb-paper-room .wb-composer__hint { margin-inline-start: auto; white-space: nowrap; }
 .wb-paper-room .wb-composer-notice { margin: 0; }
 
+@media (max-width: 1023px) {
+  .wb-paper-room .wb-composer .wb-composer__input { min-height: 44px; }
+}
+
 @media (max-width: 1100px) {
   .wb-paper-room:has(.wb-checklist-pane[data-open="true"], .wb-inspector) .wb-room-head__title {
     flex-direction: column;
