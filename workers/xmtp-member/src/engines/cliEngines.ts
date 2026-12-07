@@ -32,6 +32,10 @@ export interface CliResult {
 
 const SIGKILL_AFTER_MS = 5_000;
 
+export function copyOutputChunkWithinCap(chunk: Buffer, room: number): Buffer {
+  return Buffer.from(chunk.subarray(0, room));
+}
+
 function abortError(): Error {
   return new DOMException("The operation was aborted", "AbortError");
 }
@@ -112,13 +116,13 @@ export async function runCli(run: CliRun): Promise<CliResult> {
     };
     child.stdout.on("data", (chunk: Buffer) => {
       const room = run.maxOutputBytes - outBytes;
-      if (room > 0) outChunks.push(chunk.subarray(0, room));
+      if (room > 0) outChunks.push(copyOutputChunkWithinCap(chunk, room));
       outBytes += chunk.length;
       if (outBytes > run.maxOutputBytes) capOutput();
     });
     child.stderr.on("data", (chunk: Buffer) => {
       const room = run.maxOutputBytes - errBytes;
-      if (room > 0) errChunks.push(chunk.subarray(0, room));
+      if (room > 0) errChunks.push(copyOutputChunkWithinCap(chunk, room));
       errBytes += chunk.length;
       if (errBytes > run.maxOutputBytes) capOutput();
     });
@@ -137,7 +141,10 @@ export async function runCli(run: CliRun): Promise<CliResult> {
     child.on("close", (code) => {
       if (settled) return;
       settled = true;
-      if (killTimer) clearTimeout(killTimer);
+      if (killTimer) {
+        killGroup("SIGKILL");
+        clearTimeout(killTimer);
+      }
       run.signal.removeEventListener("abort", onAbort);
       if (run.signal.aborted) {
         reject(abortError());
@@ -231,13 +238,28 @@ export function childEnv(kind: "claude-code" | "codex" | "gemini-cli", parent: N
   return out;
 }
 
+export async function readUtf8BoundedLoop(
+  readChunk: (buffer: Buffer, offset: number, length: number, position: number) => Promise<number>,
+  maxBytes: number
+): Promise<string> {
+  const buffer = Buffer.alloc(maxBytes + 1);
+  let offset = 0;
+  for (;;) {
+    const bytesRead = await readChunk(buffer, offset, buffer.length - offset, offset);
+    if (bytesRead === 0) break;
+    offset += bytesRead;
+    if (offset > maxBytes) throw new Error("cli_output_too_large");
+  }
+  return buffer.subarray(0, offset).toString("utf8");
+}
+
 async function readUtf8FileBounded(file: string, maxBytes: number): Promise<string> {
   const handle = await open(file, "r");
   try {
-    const buffer = Buffer.alloc(maxBytes + 1);
-    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
-    if (bytesRead > maxBytes) throw new Error("cli_output_too_large");
-    return buffer.subarray(0, bytesRead).toString("utf8");
+    return await readUtf8BoundedLoop(async (buffer, offset, length, position) => {
+      const { bytesRead } = await handle.read(buffer, offset, length, position);
+      return bytesRead;
+    }, maxBytes);
   } finally {
     await handle.close();
   }

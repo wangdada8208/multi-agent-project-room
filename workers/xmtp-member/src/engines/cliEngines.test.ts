@@ -12,6 +12,7 @@ import {
   escapeSbplString,
   geminiCliEngine,
   minimalEnv,
+  readUtf8BoundedLoop,
   type CliRun,
 } from "./cliEngines.ts";
 
@@ -400,6 +401,41 @@ test("cli 失败诊断不保存可能含有房间明文的 stdout/stderr 内容"
   });
 });
 
+
+test("readUtf8BoundedLoop continues across short reads until EOF", async () => {
+  const source = Buffer.from("short-read-utf8-中文-boundary", "utf8");
+  const readSizes = [1, 2, 3, 1, 4];
+  let position = 0;
+  let calls = 0;
+  const text = await readUtf8BoundedLoop(async (buffer, offset, length, readPosition) => {
+    assert.equal(readPosition, position);
+    assert.equal(offset, position);
+    const requested = readSizes[Math.min(calls, readSizes.length - 1)];
+    calls += 1;
+    const amount = Math.min(requested, length, source.length - position);
+    source.copy(buffer, offset, position, position + amount);
+    position += amount;
+    return amount;
+  }, 1024);
+  assert.equal(text, source.toString("utf8"));
+  assert.ok(calls > 2, `expected multiple short reads, got ${calls}`);
+});
+
+test("readUtf8BoundedLoop rejects oversize input without reading it to EOF", async () => {
+  const source = Buffer.alloc(20, 120);
+  let position = 0;
+  await assert.rejects(
+    readUtf8BoundedLoop(async (buffer, offset, length, readPosition) => {
+      const amount = Math.min(3, length, source.length - position);
+      source.copy(buffer, offset, position, position + amount);
+      position += amount;
+      return amount;
+    }, 8),
+    /cli_output_too_large/
+  );
+  assert.ok(position <= 9, `read past the bounded probe window: ${position}`);
+  assert.ok(position < source.length, "oversize input was read fully before rejection");
+});
 
 test("codexEngine refuses an oversized last-message file instead of reading it fully into memory", async () => {
   await withTmp(async (tmp) => {
