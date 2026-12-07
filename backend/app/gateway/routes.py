@@ -1,4 +1,6 @@
 """Gateway module: health check endpoint."""
+from urllib.parse import urlsplit, urlunsplit
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,6 +10,23 @@ from app.config import get_settings
 
 router = APIRouter(tags=["gateway"])
 settings = get_settings()
+
+
+def _safe_public_url(raw_url: str) -> str:
+    """Return public deployment metadata without credentials or query material."""
+    try:
+        parsed = urlsplit((raw_url or "").strip())
+        scheme = parsed.scheme.lower()
+        if scheme not in {"http", "https"} or not parsed.hostname:
+            return ""
+        host = parsed.hostname
+        if ":" in host and not host.startswith("["):
+            host = f"[{host}]"
+        port = parsed.port
+    except (TypeError, ValueError):
+        return ""
+    netloc = host if port is None else f"{host}:{port}"
+    return urlunsplit((scheme, netloc, parsed.path or "", "", ""))
 
 
 @router.get("/health")
@@ -51,6 +70,6 @@ async def health_details() -> dict:
         "service": "Parlor",
         "version": "1.0.0",
         "a2a_protocol_version": settings.a2a_protocol_version,
-        "a2a_public_url": settings.a2a_public_url,
+        "a2a_public_url": _safe_public_url(settings.a2a_public_url),
         "database": db_status,
     }
