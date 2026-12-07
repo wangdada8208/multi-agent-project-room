@@ -43,7 +43,7 @@
 .ui-button--danger:hover:not(:disabled) { background: var(--danger-border); }
 .ui-button:active:not(:disabled) { transform: scale(0.97); }
 .ui-button:disabled { opacity: 0.48; cursor: default; box-shadow: none; }
-.ui-button:focus-visible, .ui-switch input:focus-visible + span, .ui-segmented input:focus-visible + span {
+.ui-button:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
@@ -138,36 +138,12 @@
   font-size: var(--fs-caption);
 }
 .ui-switch { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; cursor: pointer; }
-.ui-switch input, .ui-segmented input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.ui-switch__track {
-  width: var(--s-8);
-  padding: var(--s-1);
-  border-radius: var(--r-full);
-  background: var(--bg-muted);
-  transition: background var(--dur-2) var(--ease-standard);
-}
-.ui-switch__track::before {
-  content: "";
-  display: block;
-  width: var(--s-3);
-  height: var(--s-3);
-  border-radius: var(--r-full);
-  background: var(--bg-raised);
-  box-shadow: var(--sh-1);
-  transition: transform var(--dur-2) var(--ease-standard);
-}
-.ui-switch input:checked + span { background: var(--accent); }
-.ui-switch input:checked + span::before { transform: translateX(var(--s-3)); background: var(--accent-fg); }
 .ui-segmented { display: inline-flex; gap: var(--s-1); padding: var(--s-1); border: 1px solid var(--border-1); border-radius: 10px; background: var(--bg-subtle); }
-.ui-segmented label span { display: flex; align-items: center; min-height: 40px; cursor: pointer; padding: var(--s-1) var(--s-2); border-radius: 8px; color: var(--text-2); }
-.ui-segmented input:checked + span { color: var(--text-1); background: var(--bg-surface); box-shadow: var(--sh-1); }
-.ui-switch input:disabled + span, .ui-segmented input:disabled + span { opacity: 0.55; cursor: default; }
 
 @media (max-width: 1023px) {
   .ui-button, .ui-button--sm, .ui-button--lg { min-height: 44px; }
   .ui-icon-button, .ui-icon-button.ui-button--sm { width: 44px; }
   .ui-switch { min-height: 44px; }
-  .ui-segmented label span { min-height: 44px; }
 }
 
 .ui-drawer, .ui-toast {
