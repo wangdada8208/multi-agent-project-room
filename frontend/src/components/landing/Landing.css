@@ -1510,10 +1510,16 @@
 }
 
 .lp-template-row__copy small {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
   color: var(--text-2);
   font-size: 12.5px;
   line-height: 18px;
-  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .lp-template-row__meta {
