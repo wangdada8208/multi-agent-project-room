@@ -1,4 +1,5 @@
 import http from "node:http";
+import type { Socket } from "node:net";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { hostnameFromHostHeader, isLoopbackHostname } from "../localGuard.ts";
 import { sanitizeAssistantDiscoveryReport, type AssistantDiscoveryReport } from "./discoverAssistants.ts";
@@ -209,6 +210,9 @@ function messageOf(err: unknown): string {
 }
 
 const MAX_BODY = 16 * 1024;
+const MAX_CONNECTIONS = 64;
+const HEADERS_TIMEOUT_MS = 2_000;
+const REQUEST_TIMEOUT_MS = 10_000;
 const DISCOVER_CACHE_TTL_MS = 3_000;
 
 function readBody(req: http.IncomingMessage): Promise<unknown> {
@@ -326,7 +330,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
     }
   };
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer({ headersTimeout: HEADERS_TIMEOUT_MS, requestTimeout: REQUEST_TIMEOUT_MS }, async (req, res) => {
     const securityHeader = (name: string): string[] => {
       const values: string[] = [];
       for (let index = 0; index < req.rawHeaders.length; index += 2) {
@@ -666,4 +670,46 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       sendErr(err);
     }
   });
+  server.maxConnections = MAX_CONNECTIONS;
+  type SocketState = {
+    phase: "idle" | "request";
+    headerTimer?: NodeJS.Timeout;
+    requestTimer?: NodeJS.Timeout;
+  };
+  const socketStates = new Map<Socket, SocketState>();
+  const clearTimer = (state: SocketState, key: "headerTimer" | "requestTimer") => {
+    const timer = state[key];
+    if (timer) clearTimeout(timer);
+    state[key] = undefined;
+  };
+  server.on("connection", (socket) => {
+    const state: SocketState = { phase: "idle" };
+    socketStates.set(socket, state);
+    socket.on("data", () => {
+      if (state.phase !== "idle" || state.headerTimer) return;
+      const timer = setTimeout(() => socket.destroy(), HEADERS_TIMEOUT_MS);
+      timer.unref();
+      state.headerTimer = timer;
+    });
+    socket.once("close", () => {
+      clearTimer(state, "headerTimer");
+      clearTimer(state, "requestTimer");
+      socketStates.delete(socket);
+    });
+  });
+  server.on("request", (req) => {
+    const state = socketStates.get(req.socket);
+    if (!state) return;
+    state.phase = "request";
+    clearTimer(state, "headerTimer");
+    const requestTimer = setTimeout(() => req.socket.destroy(), REQUEST_TIMEOUT_MS);
+    requestTimer.unref();
+    state.requestTimer = requestTimer;
+    req.once("end", () => {
+      clearTimer(state, "requestTimer");
+      state.phase = "idle";
+    });
+    req.once("close", () => clearTimer(state, "requestTimer"));
+  });
+  return server;
 }

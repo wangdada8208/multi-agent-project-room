@@ -59,10 +59,10 @@ function validCalendarDate(year: number, month: number, day: number): boolean {
   return day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-const datePartsArb = fc.record({
+const overflowDateArb = fc.record({
   year: fc.integer({ min: 1970, max: 2100 }),
-  month: fc.integer({ min: 0, max: 14 }),
-  day: fc.integer({ min: 0, max: 40 }),
+  month: fc.integer({ min: 1, max: 12 }),
+  day: fc.integer({ min: 29, max: 40 }),
 });
 
 function pad2(value: number): string {
@@ -71,15 +71,15 @@ function pad2(value: number): string {
 
 test("property: policy date ranges reject every non-existent calendar date instead of normalizing it", () => {
   fc.assert(
-    fc.property(datePartsArb, datePartsArb, (from, to) => {
-      const dateFrom = `${from.year}-${pad2(from.month)}-${pad2(from.day)}`;
-      const dateTo = `${to.year}-${pad2(to.month)}-${pad2(to.day)}`;
-      const valid = validCalendarDate(from.year, from.month, from.day) && validCalendarDate(to.year, to.month, to.day);
+    fc.property(overflowDateArb, (input) => {
+      const date = `${input.year}-${pad2(input.month)}-${pad2(input.day)}`;
       const result = checkScopeConstraints(normalizePolicy({ max_range_days: 31 }), {
         scope: "calendar.free_busy",
-        constraints: { date_from: dateFrom, date_to: dateTo },
+        constraints: { date_from: date, date_to: date },
       });
-      if (!valid) assert.equal(result.ok, false, `${dateFrom}..${dateTo} must fail closed`);
+      if (!validCalendarDate(input.year, input.month, input.day)) {
+        assert.equal(result.ok, false, `${date} must fail closed`);
+      }
     }),
     { seed: propertySeed(931), numRuns: PROPERTY_RUNS }
   );

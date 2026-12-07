@@ -54,10 +54,13 @@ setTimeout(() => process.kill(process.pid, "SIGKILL"), 100);
     }
     assert.equal(await fileExists(path.join(root, "shutdown-marker")), true, "parent death must invoke member shutdown");
     let alive = true;
-    try {
-      process.kill(childPid, 0);
-    } catch {
-      alive = false;
+    while (Date.now() < deadline && alive) {
+      try {
+        process.kill(childPid, 0);
+      } catch {
+        alive = false;
+      }
+      if (alive) await new Promise((resolve) => setTimeout(resolve, 25));
     }
     assert.equal(alive, false, "member child must not survive as an orphan");
   } finally {
