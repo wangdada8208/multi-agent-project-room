@@ -4,6 +4,7 @@ import { access, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { CLI_AGENT_SPECS } from "../engines/cliAgentSpecs.ts";
+import { probeChildEnv } from "./probeChildEnv.ts";
 import type { HelperConfig, KnownCliAgent, LocalAgent, LoginState } from "./types.ts";
 
 /**
@@ -183,7 +184,7 @@ function magpieAgentKey(name: string): string {
   return `magpie:${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
 }
 
-export const AGENT_PROBE_CONCURRENCY = 6;
+const AGENT_PROBE_CONCURRENCY = 6;
 
 async function mapWithConcurrency<T, R>(
   items: readonly T[],
@@ -362,7 +363,7 @@ function runAndCapture(
     let child;
     try {
       child = spawn(binaryPath, args, {
-        env: { ...process.env, PATH: searchPath },
+        env: probeChildEnv(searchPath, process.env, process.platform),
         stdio: ["ignore", "pipe", "ignore"],
         shell: false,
         detached: process.platform !== "win32",

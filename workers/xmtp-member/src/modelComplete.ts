@@ -1,4 +1,5 @@
 import { HubResponseTooLargeError, readJsonResponseBounded } from "./hubHttp.ts";
+import { isAllowedHttpsOrLoopbackHttpUrl } from "./engines/httpUrlPolicy.ts";
 import { truncateUtf8Bytes } from "./engines/types.ts";
 
 export interface CompleteWithFetchInput {
@@ -9,8 +10,12 @@ export interface CompleteWithFetchInput {
 }
 
 export async function completeWithFetch(input: CompleteWithFetchInput): Promise<string> {
+  if (!isAllowedHttpsOrLoopbackHttpUrl(input.url)) {
+    throw new Error("model url must be https or loopback http");
+  }
   const fetchFn = input.fetchImpl ?? fetch;
   const res = await fetchFn(input.url, {
+    redirect: "error",
     method: "POST",
     headers: {
       "Content-Type": "application/json",

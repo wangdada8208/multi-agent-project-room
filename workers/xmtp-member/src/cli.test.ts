@@ -674,6 +674,37 @@ test("mapr join rejects hub fields that would inject extra lines into .env", asy
   }
 });
 
+
+
+test("mapr join human failure never echoes private filesystem paths", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-join-private-path-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await mkdir(path.join(dir, ".env"));
+  const state: FakeHubState = {
+    registerCalls: [],
+    nonceCalls: [],
+    pollCalls: [],
+    registerResponse: { status: 200, body: CONSUMED },
+    pollResponses: [],
+  };
+  const server = fakeInviteHub(state);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = (server.address() as AddressInfo).port;
+  const stderr: string[] = [];
+  try {
+    const code = await runCli(
+      ["join", "tok-join-1", "--hub", `http://127.0.0.1:${port}`, "--state-dir", dir],
+      { stdout: () => {}, stderr: (m) => stderr.push(m) }
+    );
+    assert.equal(code, 1);
+    const out = stderr.join("\n");
+    assert.equal(out.includes(dir), false);
+    assert.doesNotMatch(out, /\.env\.tmp|rename|open /);
+  } finally {
+    server.close();
+  }
+});
+
 test("mapr join：pending 时用签名 GET 轮询直到 consumed", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-join-pending-"));
   const state: FakeHubState = {
@@ -899,4 +930,67 @@ test("install.ps1 缺 Node 指引包含 winget 一键命令和重新配对步骤
   assert.match(text, /装完后，关闭并重新打开 PowerShell，然后重新粘贴刚才那条 Parlor 配对命令即可继续/);
   assert.match(text, /Show-NodeSetupGuidance "检测不到 Node\.js。"/);
   assert.match(text, /Show-NodeSetupGuidance "Node\.js 版本太低/);
+});
+
+
+test("owner API commands reject a malformed port before any network call", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async () => {
+    calls += 1;
+    return Response.json({});
+  }) as typeof fetch;
+  try {
+    const stderr: string[] = [];
+    const code = await runCli(["consents", "--port", "9999@evil.example", "--json"], {
+      stdout: () => {},
+      stderr: (msg) => stderr.push(msg),
+    });
+    assert.equal(code, 1);
+    assert.equal(calls, 0);
+    assert.deepEqual(JSON.parse(stderr.join("")), { ok: false, reason: "invalid_owner_port" });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("owner API commands do not hang forever on a stuck local server", { timeout: 4_500 }, async (t) => {
+  const sockets = new Set<import("node:net").Socket>();
+  const server = http.createServer((_req, res) => {
+    setTimeout(() => res.socket?.destroy(), 3_000).unref();
+  });
+  server.on("connection", (socket) => {
+    sockets.add(socket);
+    socket.once("close", () => sockets.delete(socket));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(async () => {
+    for (const socket of sockets) socket.destroy();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
+  const port = String((server.address() as AddressInfo).port);
+  const started = Date.now();
+  const stderr: string[] = [];
+  const code = await runCli(["consents", "--port", port, "--json"], {
+    stdout: () => {},
+    stderr: (msg) => stderr.push(msg),
+  });
+  assert.equal(code, 1);
+  assert.ok(Date.now() - started < 2_500, "local owner API command must be time bounded");
+  assert.deepEqual(JSON.parse(stderr.join("")), { ok: false, reason: "owner_api_unavailable" });
+});
+
+test("CLI failures never echo private filesystem paths", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-private-cli-path-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(path.join(dir, ".env"), "XMTP_ENV=dev\n", { mode: 0o600 });
+  const stderr: string[] = [];
+  const code = await runCli(["identity", "create", "--dir", dir, "--json"], {
+    stdout: () => {},
+    stderr: (msg) => stderr.push(msg),
+  });
+  assert.equal(code, 1);
+  const out = stderr.join("");
+  assert.equal(out.includes(dir), false);
+  assert.deepEqual(JSON.parse(out), { ok: false, reason: "command_failed" });
 });

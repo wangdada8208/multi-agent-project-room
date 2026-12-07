@@ -254,8 +254,11 @@ export async function readUtf8BoundedLoop(
 }
 
 async function readUtf8FileBounded(file: string, maxBytes: number): Promise<string> {
-  const handle = await open(file, "r");
+  const noFollow = "O_NOFOLLOW" in constants ? constants.O_NOFOLLOW : 0;
+  const handle = await open(file, constants.O_RDONLY | noFollow);
   try {
+    const stat = await handle.stat();
+    if (!stat.isFile()) throw new Error("cli_output_not_regular_file");
     return await readUtf8BoundedLoop(async (buffer, offset, length, position) => {
       const { bytesRead } = await handle.read(buffer, offset, length, position);
       return bytesRead;
@@ -338,7 +341,7 @@ export function claudeCodeEngine(config: CliConfig<"claude-code">): ReplyEngine 
       if (result.code !== 0 || data?.is_error) {
         throw await cliFailure("claude-code", "cli_exited", result, process.env);
       }
-      if (resultText === null) {
+      if (result.truncated || resultText === null) {
         throw await cliFailure("claude-code", "cli_output_missing", result, process.env);
       }
       return resultText;
@@ -431,7 +434,7 @@ const ARG0_SCAN_FILES = 32;
  * 软链目标指向安装包 vendor 目录；白名单模式下目标目录可能在家目录遮挡之下，
  * 需要把解析后的目标目录补挂回去。扫描有上限，悬空软链跳过。
  */
-export function arg0HelperDirs(codexHome: string): string[] {
+function arg0HelperDirs(codexHome: string): string[] {
   const dirs = new Set<string>();
   const roots = [path.join(codexHome, "tmp", "arg0")];
   const agentsDir = path.join(codexHome, "agents");
@@ -527,7 +530,7 @@ export function bwrapWrap(inner: string[], spec: BwrapSpec): string[] {
 let bwrapPathCache: string | null | undefined;
 
 /** 在 PATH 里找可执行的 bwrap；找不到返回 null（调用方决定降级或标记有风险）。 */
-export function findBwrap(): string | null {
+function findBwrap(): string | null {
   if (bwrapPathCache !== undefined) return bwrapPathCache;
   if (process.platform !== "linux") {
     bwrapPathCache = null;
@@ -743,6 +746,10 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
           await rm(outFile, { force: true });
           throw await cliFailure("codex", "cli_exited", result, envSrc);
         }
+        if (result.truncated) {
+          await rm(outFile, { force: true });
+          throw await cliFailure("codex", "cli_output_missing", result, envSrc);
+        }
         let text: string;
         try {
           text = await readUtf8FileBounded(outFile, MAX_REPLY_BYTES);
@@ -791,6 +798,10 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
         await rm(outFile, { force: true });
         throw await cliFailure("codex", "cli_exited", result, envSrc);
       }
+      if (result.truncated) {
+        await rm(outFile, { force: true });
+        throw await cliFailure("codex", "cli_output_missing", result, envSrc);
+      }
       let text: string;
       try {
         text = await readUtf8FileBounded(outFile, MAX_REPLY_BYTES);
@@ -837,6 +848,9 @@ export function geminiCliEngine(
       });
       if (result.code !== 0) {
         throw await cliFailure("gemini-cli", "cli_exited", result, envSrc);
+      }
+      if (result.truncated) {
+        throw await cliFailure("gemini-cli", "cli_output_missing", result, envSrc);
       }
       return result.stdout.trimEnd();
     },
@@ -887,6 +901,7 @@ export function cliAgentEngine(
         throw await cliFailure(spec.key, "cli_exited", result, envSrc);
       }
       const text = result.stdout.trimEnd();
+      if (result.truncated) throw await cliFailure(spec.key, "cli_output_missing", result, envSrc);
       if (!text) throw await cliFailure(spec.key, "cli_empty_reply", result, envSrc);
       return text;
     },
