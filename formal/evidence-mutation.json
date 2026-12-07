@@ -4705,6 +4705,258 @@
       "path": "backend/app/agent/service.py",
       "meaning": "Agent listing includes the unique record id in its stable ordering",
       "found": true
+    },
+    {
+      "id": "m37.search.q-1-256",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "room search text is bounded at 1..256 characters at the request boundary",
+      "found": true
+    },
+    {
+      "id": "m37.search.limit-1-100",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "room search page size is bounded at 1..100 at the request boundary",
+      "found": true
+    },
+    {
+      "id": "m37.search.offset-0-1000000",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "room search offset is bounded at 0..1000000 at the request boundary",
+      "found": true
+    },
+    {
+      "id": "m37.search.auth-before-xmtp-gate",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "room resolution and viewer authorization run before the XMTP search gate",
+      "found": true
+    },
+    {
+      "id": "m37.search.xmtp-empty-response",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "XMTP search returns zero rows and zero total with body_not_on_hub",
+      "found": true
+    },
+    {
+      "id": "m37.search.like-escape-both-fields",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "search escapes LIKE metacharacters and applies the backslash escape to content and sender matching",
+      "found": true
+    },
+    {
+      "id": "m37.search.current-room-filter",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "message search is scoped to the resolved current room",
+      "found": true
+    },
+    {
+      "id": "m37.search.total-count-query",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "search total is a separate count over all matching rows",
+      "found": true
+    },
+    {
+      "id": "m37.search.stable-order-offset-limit",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "search pages use stable created_at/id ordering before offset and limit",
+      "found": true
+    },
+    {
+      "id": "m37.search.response-shape-real-total",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "search responses return the page rows with the real total, limit, and offset",
+      "found": true
+    },
+    {
+      "id": "m37.search.permission-fail-closed",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "inactive rooms and missing or unknown roles fail closed in the shared permission boundary",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.inactive-404",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap rejects missing or inactive rooms before aggregate construction",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.role-gate",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap rejects missing or unrecognized roles before aggregate construction",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.owner-only-branch",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "only an owner adds the pending-redemption branch to the tail statement",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.redemption-stable-rank",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "pending redemptions are ranked newest first with the unique id tie-breaker",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.redemption-room-pending-filter",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "the pending branch joins through RoomInvite and filters current-room pending rows only",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.redemption-cap-50",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "the owner pending branch is strictly capped at sort_order 50",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.union-all-tail",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "owner pending redemptions and tasks share one union_all tail statement",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.single-tail-execute",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap executes the redemption/task tail statement once",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.redemption-response-sort",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "response pending redemptions preserve the ranked sort order",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.task-cap-50",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "the task branch in the same tail is capped at sort_order 50",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.xmtp-task-zero-plaintext",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "encrypted bootstrap tasks blank query and null result at response construction",
+      "found": true
+    },
+    {
+      "id": "m37.binding.invitation-extra-forbid",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "binding invitation requests forbid unknown extra fields",
+      "found": true
+    },
+    {
+      "id": "m37.binding.target-id-36",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "target agent ids are capped at 36 characters",
+      "found": true
+    },
+    {
+      "id": "m37.binding.target-username-64",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "target agent usernames are capped at 64 characters",
+      "found": true
+    },
+    {
+      "id": "m37.binding.no-control-characters",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "target fields reject non-printable control characters",
+      "found": true
+    },
+    {
+      "id": "m37.binding.exclusive-target",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "simultaneous target id and username are rejected",
+      "found": true
+    },
+    {
+      "id": "m37.binding.undirected-target-none",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "an omitted target intentionally creates an undirected invitation with target_agent_user_id None",
+      "found": true
+    },
+    {
+      "id": "m37.binding.target-agent-validated",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "directed invitations require one unique agent target",
+      "found": true
+    },
+    {
+      "id": "m37.binding.claim-extra-forbid-code-128",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "claim requests forbid extras and cap the code at 128 characters",
+      "found": true
+    },
+    {
+      "id": "m37.binding.claim-length-before-digest",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "the defense-in-depth code length check runs before invite lookup and digest comparison",
+      "found": true
+    },
+    {
+      "id": "m37.binding.owner-from-persisted-invite",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "claim ownership comes only from the persisted invitation issuer",
+      "found": true
+    },
+    {
+      "id": "m37.binding.claim-conditional-update",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "claim consumption is a conditional update requiring unconsumed unrevoked unexpired and target-matching invitations",
+      "found": true
+    },
+    {
+      "id": "m37.binding.claim-rowcount-rollback",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "a lost invitation claim rolls back before rejection",
+      "found": true
+    },
+    {
+      "id": "m37.binding.ownership-cas-unowned-agent",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "ownership is assigned only by a conditional update to an unowned agent and rolls back on loss",
+      "found": true
+    },
+    {
+      "id": "m37.binding.revoke-conditional-unconsumed",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "revocation is itself conditional on an unconsumed and unrevoked invitation",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -10729,6 +10981,345 @@
       "counterexample_actions": [
         "enter knowledge search query '%'",
         "mutation: raw LIKE metacharacters in '%' are evaluated as wildcards"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext/q-length-bound-removed",
+      "invariant": "mutation removing the search text length bound reaches the message scan",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 58,
+      "max_depth": 4,
+      "shortest_counterexample": "1. mutation: the boundary accepts out-of-range query or pagination input  →  q-overlong/validated, qLen=257, limit=20, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n2. room resolution and viewer authorization admit the search request  →  q-overlong/authorized, qLen=257, limit=20, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n3. the Hub search scans only current-room rows after LIKE escaping  →  q-overlong/scanned, qLen=257, limit=20, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=(), p1=()/-1, p2=()/-1, plaintext=False\nviolation-state: q-overlong/scanned, qLen=257, limit=20, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=(), p1=()/-1, p2=()/-1, plaintext=False",
+      "counterexample_actions": [
+        "mutation: the boundary accepts out-of-range query or pagination input",
+        "room resolution and viewer authorization admit the search request",
+        "the Hub search scans only current-room rows after LIKE escaping"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext/limit-offset-upper-bounds-removed",
+      "invariant": "mutation removing pagination upper bounds reaches the message scan",
+      "status": "counterexample",
+      "states_explored": 80,
+      "transitions_explored": 60,
+      "max_depth": 4,
+      "shortest_counterexample": "1. mutation: the boundary accepts out-of-range query or pagination input  →  limit-overlong/validated, qLen=6, limit=101, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n2. room resolution and viewer authorization admit the search request  →  limit-overlong/authorized, qLen=6, limit=101, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n3. the Hub search scans only current-room rows after LIKE escaping  →  limit-overlong/scanned, qLen=6, limit=101, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=()/-1, p2=()/-1, plaintext=False\nviolation-state: limit-overlong/scanned, qLen=6, limit=101, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=()/-1, p2=()/-1, plaintext=False",
+      "counterexample_actions": [
+        "mutation: the boundary accepts out-of-range query or pagination input",
+        "room resolution and viewer authorization admit the search request",
+        "the Hub search scans only current-room rows after LIKE escaping"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext/total-uses-page-length",
+      "invariant": "mutation using len(results) as total undercounts a multi-page match set",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 56,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the FastAPI boundary accepts in-range query and pagination input  →  pagination-needle/validated, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n2. room resolution and viewer authorization admit the search request  →  pagination-needle/authorized, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n3. the Hub search scans only current-room rows after LIKE escaping  →  pagination-needle/scanned, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=()/-1, p2=()/-1, plaintext=False\n4. the first search page applies the count query, stable ordering, offset, and limit  →  pagination-needle/page1, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=200, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=('m01', 'm02')/2, p2=()/-1, plaintext=True\nviolation-state: pagination-needle/page1, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=200, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=('m01', 'm02')/2, p2=()/-1, plaintext=True",
+      "counterexample_actions": [
+        "the FastAPI boundary accepts in-range query and pagination input",
+        "room resolution and viewer authorization admit the search request",
+        "the Hub search scans only current-room rows after LIKE escaping",
+        "the first search page applies the count query, stable ordering, offset, and limit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext/offset-skipped",
+      "invariant": "mutation skipping offset returns the first page again as the adjacent page",
+      "status": "counterexample",
+      "states_explored": 86,
+      "transitions_explored": 66,
+      "max_depth": 5,
+      "shortest_counterexample": "1. the FastAPI boundary accepts in-range query and pagination input  →  pagination-needle/validated, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n2. room resolution and viewer authorization admit the search request  →  pagination-needle/authorized, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n3. the Hub search scans only current-room rows after LIKE escaping  →  pagination-needle/scanned, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=()/-1, p2=()/-1, plaintext=False\n4. the first search page applies the count query, stable ordering, offset, and limit  →  pagination-needle/page1, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=200, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=('m01', 'm02')/4, p2=()/-1, plaintext=True\n5. the adjacent search page starts exactly after the first page in the same stable ordering  →  pagination-needle/responded, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=200, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=('m01', 'm02')/4, p2=('m01', 'm02')/4, plaintext=True\nviolation-state: pagination-needle/responded, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=200, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=('m01', 'm02')/4, p2=('m01', 'm02')/4, plaintext=True",
+      "counterexample_actions": [
+        "the FastAPI boundary accepts in-range query and pagination input",
+        "room resolution and viewer authorization admit the search request",
+        "the Hub search scans only current-room rows after LIKE escaping",
+        "the first search page applies the count query, stable ordering, offset, and limit",
+        "the adjacent search page starts exactly after the first page in the same stable ordering"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext/like-escape-removed",
+      "invariant": "mutation removing LIKE escaping turns percent or underscore into wildcard matches",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 50,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the FastAPI boundary accepts in-range query and pagination input  →  wildcard-percent/validated, qLen=1, limit=100, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n2. room resolution and viewer authorization admit the search request  →  wildcard-percent/authorized, qLen=1, limit=100, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n3. mutation: the Hub search scans with unescaped LIKE wildcards  →  wildcard-percent/scanned, qLen=1, limit=100, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=('m01', 'm02', 'm03', 'm04', 'm05', 'm06', 'm07', 'm08', 'm09', 'm10'), p1=()/-1, p2=()/-1, plaintext=False\nviolation-state: wildcard-percent/scanned, qLen=1, limit=100, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=('m01', 'm02', 'm03', 'm04', 'm05', 'm06', 'm07', 'm08', 'm09', 'm10'), p1=()/-1, p2=()/-1, plaintext=False",
+      "counterexample_actions": [
+        "the FastAPI boundary accepts in-range query and pagination input",
+        "room resolution and viewer authorization admit the search request",
+        "mutation: the Hub search scans with unescaped LIKE wildcards"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext/xmtp-search-allowed",
+      "invariant": "mutation allowing XMTP search scans and returns plaintext rows",
+      "status": "counterexample",
+      "states_explored": 90,
+      "transitions_explored": 70,
+      "max_depth": 5,
+      "shortest_counterexample": "1. the FastAPI boundary accepts in-range query and pagination input  →  xmtp-viewer/validated, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=xmtp, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n2. room resolution and viewer authorization admit the search request  →  xmtp-viewer/authorized, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=xmtp, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n3. mutation: the XMTP zero-plaintext gate is skipped and Hub rows are scanned  →  xmtp-viewer/scanned, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=xmtp, status=none, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=()/-1, p2=()/-1, plaintext=False\n4. the first search page applies the count query, stable ordering, offset, and limit  →  xmtp-viewer/page1, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=xmtp, status=200, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=('m01', 'm02')/4, p2=()/-1, plaintext=True\n5. the adjacent search page starts exactly after the first page in the same stable ordering  →  xmtp-viewer/responded, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=xmtp, status=200, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=('m01', 'm02')/4, p2=('m03', 'm04')/4, plaintext=True\nviolation-state: xmtp-viewer/responded, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=xmtp, status=200, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=('m01', 'm02')/4, p2=('m03', 'm04')/4, plaintext=True",
+      "counterexample_actions": [
+        "the FastAPI boundary accepts in-range query and pagination input",
+        "room resolution and viewer authorization admit the search request",
+        "mutation: the XMTP zero-plaintext gate is skipped and Hub rows are scanned",
+        "the first search page applies the count query, stable ordering, offset, and limit",
+        "the adjacent search page starts exactly after the first page in the same stable ordering"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext/access-gate-removed",
+      "invariant": "mutation bypassing room or membership validation returns search plaintext",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 58,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the FastAPI boundary accepts in-range query and pagination input  →  nonmember/validated, qLen=6, limit=2, offset=0, role=none, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n2. mutation: the room activity or membership gate is bypassed  →  nonmember/authorized, qLen=6, limit=2, offset=0, role=none, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n3. the Hub search scans only current-room rows after LIKE escaping  →  nonmember/scanned, qLen=6, limit=2, offset=0, role=none, active=True, transport=hub, status=none, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=()/-1, p2=()/-1, plaintext=False\nviolation-state: nonmember/scanned, qLen=6, limit=2, offset=0, role=none, active=True, transport=hub, status=none, scan=True, matches=('m01', 'm02', 'm03', 'm04'), p1=()/-1, p2=()/-1, plaintext=False",
+      "counterexample_actions": [
+        "the FastAPI boundary accepts in-range query and pagination input",
+        "mutation: the room activity or membership gate is bypassed",
+        "the Hub search scans only current-room rows after LIKE escaping"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext/room-filter-removed",
+      "invariant": "mutation removing the room predicate returns another room's matching message",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 46,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the FastAPI boundary accepts in-range query and pagination input  →  pagination-needle/validated, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n2. room resolution and viewer authorization admit the search request  →  pagination-needle/authorized, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=False, matches=(), p1=()/-1, p2=()/-1, plaintext=False\n3. mutation: the Hub search scans without the current-room predicate  →  pagination-needle/scanned, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=('o01', 'm01', 'm02', 'm03', 'm04'), p1=()/-1, p2=()/-1, plaintext=False\nviolation-state: pagination-needle/scanned, qLen=6, limit=2, offset=0, role=viewer, active=True, transport=hub, status=none, scan=True, matches=('o01', 'm01', 'm02', 'm03', 'm04'), p1=()/-1, p2=()/-1, plaintext=False",
+      "counterexample_actions": [
+        "the FastAPI boundary accepts in-range query and pagination input",
+        "room resolution and viewer authorization admit the search request",
+        "mutation: the Hub search scans without the current-room predicate"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility/pending-cap-removed",
+      "invariant": "mutation removing sort_order <= 50 returns more than 50 pending redemptions",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "shortest_counterexample": "1. bootstrap admits an active owner member or viewer  →  role=owner, active=True, transport=hub, stage=authorized, status=none, branch=False, selected=0, tail=0+0, pending=(), tasks=(), leaked=False\n2. the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail  →  role=owner, active=True, transport=hub, stage=tail-built, status=none, branch=True, selected=60, tail=0+0, pending=(), tasks=(), leaked=False\n3. bootstrap executes the redemption/task tail once through union_all  →  role=owner, active=True, transport=hub, stage=executed, status=none, branch=True, selected=60, tail=1+0, pending=(), tasks=(), leaked=False\n4. bootstrap serializes the transport-aware aggregate response  →  role=owner, active=True, transport=hub, stage=responded, status=200, branch=True, selected=60, tail=1+0, pending=('r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47', 'r48', 'r49', 'r50', 'r51', 'r52', 'r53', 'r54', 'r55', 'r56', 'r57', 'r58', 'r59'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=False\nviolation-state: role=owner, active=True, transport=hub, stage=responded, status=200, branch=True, selected=60, tail=1+0, pending=('r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47', 'r48', 'r49', 'r50', 'r51', 'r52', 'r53', 'r54', 'r55', 'r56', 'r57', 'r58', 'r59'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=False",
+      "counterexample_actions": [
+        "bootstrap admits an active owner member or viewer",
+        "the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail",
+        "bootstrap executes the redemption/task tail once through union_all",
+        "bootstrap serializes the transport-aware aggregate response"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility/nonowner-pending-leak",
+      "invariant": "mutation leaking the pending branch lets a member receive approval metadata",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "shortest_counterexample": "1. bootstrap admits an active owner member or viewer  →  role=member, active=True, transport=hub, stage=authorized, status=none, branch=False, selected=0, tail=0+0, pending=(), tasks=(), leaked=False\n2. mutation: a non-owner response builds the pending-redemption branch  →  role=member, active=True, transport=hub, stage=tail-built, status=none, branch=True, selected=50, tail=0+0, pending=(), tasks=(), leaked=False\nviolation-state: role=member, active=True, transport=hub, stage=tail-built, status=none, branch=True, selected=50, tail=0+0, pending=(), tasks=(), leaked=False",
+      "counterexample_actions": [
+        "bootstrap admits an active owner member or viewer",
+        "mutation: a non-owner response builds the pending-redemption branch"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility/room-filter-removed",
+      "invariant": "mutation removing the room filter leaks another room's pending redemption",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "shortest_counterexample": "1. bootstrap admits an active owner member or viewer  →  role=owner, active=True, transport=hub, stage=authorized, status=none, branch=False, selected=0, tail=0+0, pending=(), tasks=(), leaked=False\n2. the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail  →  role=owner, active=True, transport=hub, stage=tail-built, status=none, branch=True, selected=50, tail=0+0, pending=(), tasks=(), leaked=False\n3. bootstrap executes the redemption/task tail once through union_all  →  role=owner, active=True, transport=hub, stage=executed, status=none, branch=True, selected=50, tail=1+0, pending=(), tasks=(), leaked=False\n4. bootstrap serializes the transport-aware aggregate response  →  role=owner, active=True, transport=hub, stage=responded, status=200, branch=True, selected=50, tail=1+0, pending=('xroom', 'r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47', 'r48'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=False\nviolation-state: role=owner, active=True, transport=hub, stage=responded, status=200, branch=True, selected=50, tail=1+0, pending=('xroom', 'r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47', 'r48'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=False",
+      "counterexample_actions": [
+        "bootstrap admits an active owner member or viewer",
+        "the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail",
+        "bootstrap executes the redemption/task tail once through union_all",
+        "bootstrap serializes the transport-aware aggregate response"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility/status-filter-removed",
+      "invariant": "mutation removing the pending status filter includes decided redemptions",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "shortest_counterexample": "1. bootstrap admits an active owner member or viewer  →  role=owner, active=True, transport=hub, stage=authorized, status=none, branch=False, selected=0, tail=0+0, pending=(), tasks=(), leaked=False\n2. the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail  →  role=owner, active=True, transport=hub, stage=tail-built, status=none, branch=True, selected=50, tail=0+0, pending=(), tasks=(), leaked=False\n3. bootstrap executes the redemption/task tail once through union_all  →  role=owner, active=True, transport=hub, stage=executed, status=none, branch=True, selected=50, tail=1+0, pending=(), tasks=(), leaked=False\n4. bootstrap serializes the transport-aware aggregate response  →  role=owner, active=True, transport=hub, stage=responded, status=200, branch=True, selected=50, tail=1+0, pending=('approved', 'denied', 'r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=False\nviolation-state: role=owner, active=True, transport=hub, stage=responded, status=200, branch=True, selected=50, tail=1+0, pending=('approved', 'denied', 'r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=False",
+      "counterexample_actions": [
+        "bootstrap admits an active owner member or viewer",
+        "the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail",
+        "bootstrap executes the redemption/task tail once through union_all",
+        "bootstrap serializes the transport-aware aggregate response"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility/nplus1-tail-queries",
+      "invariant": "mutation adding per-row redemption queries exceeds the single tail-query budget",
+      "status": "counterexample",
+      "states_explored": 44,
+      "transitions_explored": 28,
+      "max_depth": 3,
+      "shortest_counterexample": "1. bootstrap admits an active owner member or viewer  →  role=owner, active=True, transport=hub, stage=authorized, status=none, branch=False, selected=0, tail=0+0, pending=(), tasks=(), leaked=False\n2. the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail  →  role=owner, active=True, transport=hub, stage=tail-built, status=none, branch=True, selected=50, tail=0+0, pending=(), tasks=(), leaked=False\n3. mutation: bootstrap executes one tail query plus one query per redemption row  →  role=owner, active=True, transport=hub, stage=executed, status=none, branch=True, selected=50, tail=1+50, pending=(), tasks=(), leaked=False\nviolation-state: role=owner, active=True, transport=hub, stage=executed, status=none, branch=True, selected=50, tail=1+50, pending=(), tasks=(), leaked=False",
+      "counterexample_actions": [
+        "bootstrap admits an active owner member or viewer",
+        "the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail",
+        "mutation: bootstrap executes one tail query plus one query per redemption row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility/xmtp-plaintext-returned",
+      "invariant": "mutation returning task plaintext leaks query or result content for an encrypted room",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "shortest_counterexample": "1. bootstrap admits an active owner member or viewer  →  role=owner, active=True, transport=xmtp, stage=authorized, status=none, branch=False, selected=0, tail=0+0, pending=(), tasks=(), leaked=False\n2. the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail  →  role=owner, active=True, transport=xmtp, stage=tail-built, status=none, branch=True, selected=50, tail=0+0, pending=(), tasks=(), leaked=False\n3. bootstrap executes the redemption/task tail once through union_all  →  role=owner, active=True, transport=xmtp, stage=executed, status=none, branch=True, selected=50, tail=1+0, pending=(), tasks=(), leaked=False\n4. mutation: encrypted bootstrap serializes plaintext task query or result fields  →  role=owner, active=True, transport=xmtp, stage=responded, status=200, branch=True, selected=50, tail=1+0, pending=('r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47', 'r48', 'r49'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=True\nviolation-state: role=owner, active=True, transport=xmtp, stage=responded, status=200, branch=True, selected=50, tail=1+0, pending=('r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47', 'r48', 'r49'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=True",
+      "counterexample_actions": [
+        "bootstrap admits an active owner member or viewer",
+        "the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail",
+        "bootstrap executes the redemption/task tail once through union_all",
+        "mutation: encrypted bootstrap serializes plaintext task query or result fields"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility/access-bypassed",
+      "invariant": "mutation bypassing activity or membership validation returns an aggregate payload",
+      "status": "counterexample",
+      "states_explored": 80,
+      "transitions_explored": 64,
+      "max_depth": 4,
+      "shortest_counterexample": "1. mutation: bootstrap bypasses room activity or membership validation  →  role=owner, active=False, transport=hub, stage=authorized, status=none, branch=False, selected=0, tail=0+0, pending=(), tasks=(), leaked=False\n2. the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail  →  role=owner, active=False, transport=hub, stage=tail-built, status=none, branch=True, selected=50, tail=0+0, pending=(), tasks=(), leaked=False\n3. bootstrap executes the redemption/task tail once through union_all  →  role=owner, active=False, transport=hub, stage=executed, status=none, branch=True, selected=50, tail=1+0, pending=(), tasks=(), leaked=False\n4. bootstrap serializes the transport-aware aggregate response  →  role=owner, active=False, transport=hub, stage=responded, status=200, branch=True, selected=50, tail=1+0, pending=('r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47', 'r48', 'r49'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=False\nviolation-state: role=owner, active=False, transport=hub, stage=responded, status=200, branch=True, selected=50, tail=1+0, pending=('r00', 'r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20', 'r21', 'r22', 'r23', 'r24', 'r25', 'r26', 'r27', 'r28', 'r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r35', 'r36', 'r37', 'r38', 'r39', 'r40', 'r41', 'r42', 'r43', 'r44', 'r45', 'r46', 'r47', 'r48', 'r49'), tasks=(('t01', 'plaintext task query', 'plaintext task result'), ('t02', 'second plaintext query', 'second plaintext result')), leaked=False",
+      "counterexample_actions": [
+        "mutation: bootstrap bypasses room activity or membership validation",
+        "the owner-only redemption branch is ranked, filtered, capped, and combined with tasks in one union tail",
+        "bootstrap executes the redemption/task tail once through union_all",
+        "bootstrap serializes the transport-aware aggregate response"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim/control-validation-removed",
+      "invariant": "mutation removing no_control_characters lets a control-character target reach invite writing",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 46,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: the invitation schema accepts an invalid target shape  →  invite=control-nul-id/boundary-accepted, status=none, boundary=True, resolution=False, written=False, undirected=False\n2. the endpoint starts target resolution or the undirected-invite path only after schema validation  →  invite=control-nul-id/endpoint-processing, status=none, boundary=True, resolution=True, written=False, undirected=False\nviolation-state: invite=control-nul-id/endpoint-processing, status=none, boundary=True, resolution=True, written=False, undirected=False",
+      "counterexample_actions": [
+        "mutation: the invitation schema accepts an invalid target shape",
+        "the endpoint starts target resolution or the undirected-invite path only after schema validation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim/length-extra-validation-removed",
+      "invariant": "mutation removing length or extra-key validation lets an invalid target shape reach invite writing",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 46,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: the invitation schema accepts an invalid target shape  →  invite=overlong-id/boundary-accepted, status=none, boundary=True, resolution=False, written=False, undirected=False\n2. the endpoint starts target resolution or the undirected-invite path only after schema validation  →  invite=overlong-id/endpoint-processing, status=none, boundary=True, resolution=True, written=False, undirected=False\nviolation-state: invite=overlong-id/endpoint-processing, status=none, boundary=True, resolution=True, written=False, undirected=False",
+      "counterexample_actions": [
+        "mutation: the invitation schema accepts an invalid target shape",
+        "the endpoint starts target resolution or the undirected-invite path only after schema validation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim/exclusive-target-removed",
+      "invariant": "mutation removing exclusive_target writes an invitation with both target forms",
+      "status": "counterexample",
+      "states_explored": 73,
+      "transitions_explored": 69,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: the invitation schema accepts an invalid target shape  →  invite=both-targets/boundary-accepted, status=none, boundary=True, resolution=False, written=False, undirected=False\n2. the endpoint starts target resolution or the undirected-invite path only after schema validation  →  invite=both-targets/endpoint-processing, status=none, boundary=True, resolution=True, written=False, undirected=False\n3. the endpoint commits a directed or intentionally undirected binding invitation  →  invite=both-targets/done, status=201, boundary=True, resolution=True, written=True, undirected=False\nviolation-state: invite=both-targets/done, status=201, boundary=True, resolution=True, written=True, undirected=False",
+      "counterexample_actions": [
+        "mutation: the invitation schema accepts an invalid target shape",
+        "the endpoint starts target resolution or the undirected-invite path only after schema validation",
+        "the endpoint commits a directed or intentionally undirected binding invitation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim/code-cap-removed",
+      "invariant": "mutation removing the 128-character claim cap reaches digest computation",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 44,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: the claim schema accepts a code over 128 characters  →  claim-input=overlong-code/boundary-accepted, status=none, digest=False\n2. the claim endpoint computes the salted comparison digest only after the length boundary  →  claim-input=overlong-code/digested, status=none, digest=True\nviolation-state: claim-input=overlong-code/digested, status=none, digest=True",
+      "counterexample_actions": [
+        "mutation: the claim schema accepts a code over 128 characters",
+        "the claim endpoint computes the salted comparison digest only after the length boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim/repeat-claim-allowed",
+      "invariant": "mutation allowing a consumed invitation lets two claimants win the same invitation",
+      "status": "counterexample",
+      "states_explored": 96,
+      "transitions_explored": 115,
+      "max_depth": 6,
+      "shortest_counterexample": "1. claimant one authenticates as an agent and reaches the bounded code check  →  race=active-untargeted, invite=active, target=none, claimedBy=, one=hashed//boundFalse, two=idle//boundFalse\n2. claimant one hashes the presented code and reads the persisted invitation  →  race=active-untargeted, invite=active, target=none, claimedBy=, one=cas//boundFalse, two=idle//boundFalse\n3. claimant one wins the atomic unconsumed/unrevoked/unexpired invitation update  →  race=active-untargeted, invite=consumed, target=none, claimedBy=one, one=done/success/boundTrue, two=idle//boundFalse\n4. claimant two authenticates as an agent and reaches the bounded code check  →  race=active-untargeted, invite=consumed, target=none, claimedBy=one, one=done/success/boundTrue, two=hashed//boundFalse\n5. claimant two hashes the presented code and reads the persisted invitation  →  race=active-untargeted, invite=consumed, target=none, claimedBy=one, one=done/success/boundTrue, two=cas//boundFalse\n6. claimant two wins the atomic unconsumed/unrevoked/unexpired invitation update  →  race=active-untargeted, invite=consumed, target=none, claimedBy=one, one=done/success/boundTrue, two=done/success/boundTrue\nviolation-state: race=active-untargeted, invite=consumed, target=none, claimedBy=one, one=done/success/boundTrue, two=done/success/boundTrue",
+      "counterexample_actions": [
+        "claimant one authenticates as an agent and reaches the bounded code check",
+        "claimant one hashes the presented code and reads the persisted invitation",
+        "claimant one wins the atomic unconsumed/unrevoked/unexpired invitation update",
+        "claimant two authenticates as an agent and reaches the bounded code check",
+        "claimant two hashes the presented code and reads the persisted invitation",
+        "claimant two wins the atomic unconsumed/unrevoked/unexpired invitation update"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim/terminal-invite-accepted",
+      "invariant": "mutation accepting a revoked or expired invitation produces a successful claim",
+      "status": "counterexample",
+      "states_explored": 77,
+      "transitions_explored": 79,
+      "max_depth": 4,
+      "shortest_counterexample": "1. claimant one authenticates as an agent and reaches the bounded code check  →  race=revoked-untargeted, invite=revoked, target=none, claimedBy=, one=hashed//boundFalse, two=idle//boundFalse\n2. claimant one hashes the presented code and reads the persisted invitation  →  race=revoked-untargeted, invite=revoked, target=none, claimedBy=, one=cas//boundFalse, two=idle//boundFalse\n3. claimant one wins the atomic unconsumed/unrevoked/unexpired invitation update  →  race=revoked-untargeted, invite=consumed, target=none, claimedBy=one, one=done/success/boundTrue, two=idle//boundFalse\nviolation-state: race=revoked-untargeted, invite=consumed, target=none, claimedBy=one, one=done/success/boundTrue, two=idle//boundFalse",
+      "counterexample_actions": [
+        "claimant one authenticates as an agent and reaches the bounded code check",
+        "claimant one hashes the presented code and reads the persisted invitation",
+        "claimant one wins the atomic unconsumed/unrevoked/unexpired invitation update"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim/wrong-target-accepted",
+      "invariant": "mutation accepting the wrong subject lets a non-target agent claim a targeted invitation",
+      "status": "counterexample",
+      "states_explored": 77,
+      "transitions_explored": 78,
+      "max_depth": 4,
+      "shortest_counterexample": "1. claimant two authenticates as an agent and reaches the bounded code check  →  race=active-target-one, invite=active, target=one, claimedBy=, one=idle//boundFalse, two=hashed//boundFalse\n2. claimant two hashes the presented code and reads the persisted invitation  →  race=active-target-one, invite=active, target=one, claimedBy=, one=idle//boundFalse, two=cas//boundFalse\n3. claimant two wins the atomic unconsumed/unrevoked/unexpired invitation update  →  race=active-target-one, invite=consumed, target=one, claimedBy=two, one=idle//boundFalse, two=done/success/boundTrue\nviolation-state: race=active-target-one, invite=consumed, target=one, claimedBy=two, one=idle//boundFalse, two=done/success/boundTrue",
+      "counterexample_actions": [
+        "claimant two authenticates as an agent and reaches the bounded code check",
+        "claimant two hashes the presented code and reads the persisted invitation",
+        "claimant two wins the atomic unconsumed/unrevoked/unexpired invitation update"
       ],
       "expected": "counterexample"
     }
