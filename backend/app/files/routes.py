@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,6 +25,7 @@ from app.core.security import get_current_user
 from app.models.room import Room
 from app.models.user import User
 from .models import RoomFile
+from .multipart import MultipartUploadStream
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/rooms/{room_id}/files", tags=["files"])
@@ -71,25 +72,32 @@ async def list_files(
 @router.post("/upload")
 async def upload_file(
     room_id: str,
-    file: UploadFile = File(...),
+    request: Request,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
     await require_role(room_id, current_user, db, min_role="member")
     await _reject_encrypted_room(db, room_id)
-    if not file.filename:
+
+    upload_stream = MultipartUploadStream(request, max_file_bytes=MAX_FILE_SIZE)
+    network_chunks = upload_stream.chunks()
+    try:
+        first_chunk = await anext(network_chunks)
+    except StopAsyncIteration:
+        raise HTTPException(status_code=422, detail="No file provided") from None
+    if upload_stream.filename is None:
+        raise HTTPException(status_code=422, detail="No file provided")
+    if not upload_stream.filename:
         raise HTTPException(status_code=400, detail="No filename provided")
 
     async def upload_chunks():
-        while True:
-            chunk = await file.read(1024 * 1024)  # 1MB chunks
-            if not chunk:
-                break
+        yield first_chunk
+        async for chunk in network_chunks:
             yield chunk
 
     # Sanitize filename to prevent path traversal, then bound the persisted and
     # temporary filesystem names so validation fails before either write side.
-    clean_name = re.sub(r"[^a-zA-Z0-9._\-\u4e00-\u9fff]", "_", file.filename)
+    clean_name = re.sub(r"[^a-zA-Z0-9._\-\u4e00-\u9fff]", "_", upload_stream.filename)
     if (
         not clean_name
         or clean_name.startswith(".")

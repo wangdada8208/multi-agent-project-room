@@ -53,11 +53,11 @@ async def _seat_owner_user_id(db: AsyncSession, seat: AgentSeat) -> str | None:
 
 
 async def _can_manage_seat(db: AsyncSession, seat: AgentSeat, user: User) -> bool:
-    """Seat owner or room owner may pause/resume/report group state."""
-    if (await _seat_owner_user_id(db, seat)) == user.id:
-        return True
+    """Room-scoped seat owner or room owner may pause/resume/report group state."""
     perm = await _room_permission(db, seat.room_id, user.id)
-    return perm is not None and perm.role == "owner"
+    if perm is not None and perm.role == "owner":
+        return True
+    return perm is not None and perm.role == "member" and (await _seat_owner_user_id(db, seat)) == user.id
 
 
 async def mark_group_added(db: AsyncSession, user: User, room_id: str, seat_id: str) -> None:

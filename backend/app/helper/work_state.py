@@ -30,6 +30,9 @@ _KEY_PREFIX = "parlor:seat:work_state:"
 _MAX_FALLBACK_KEYS = 10000
 _REDIS_DISABLE_COOLOFF_SECONDS = 60.0
 _REDIS_TIMEOUT_SECONDS = 0.2
+# Ordering values cross JavaScript/TypeScript clients; keep them inside the
+# exactly representable positive integer range instead of accepting unbounded ints.
+MAX_ORDERING_INTEGER = 2**53 - 1
 _STATE_CLOSED = "closed"
 _STATE_OPEN = "open"
 _STATE_HALF_OPEN = "half-open"
@@ -78,9 +81,9 @@ class WorkStateOrdering:
     seq: int
 
     def __post_init__(self) -> None:
-        if type(self.epoch) is not int or self.epoch <= 0:
+        if type(self.epoch) is not int or self.epoch <= 0 or self.epoch > MAX_ORDERING_INTEGER:
             raise ValueError("invalid epoch")
-        if type(self.seq) is not int or self.seq <= 0:
+        if type(self.seq) is not int or self.seq <= 0 or self.seq > MAX_ORDERING_INTEGER:
             raise ValueError("invalid seq")
 
 
@@ -96,7 +99,7 @@ class WorkStateUpdate(BaseModel):
     @field_validator("epoch", "seq", mode="before")
     @classmethod
     def _positive_integer(cls, value: object) -> object:
-        if type(value) is not int or value <= 0:
+        if type(value) is not int or value <= 0 or value > MAX_ORDERING_INTEGER:
             raise ValueError("invalid ordering integer")
         return value
 
@@ -198,10 +201,6 @@ def _validate_work_state(work_state: str) -> WorkState:
 
 def _key(room_id: str, seat_id: str) -> str:
     return f"{_KEY_PREFIX}{room_id}:{seat_id}"
-
-
-def _room_prefix(room_id: str) -> str:
-    return f"{_KEY_PREFIX}{room_id}:"
 
 
 def _now_ns() -> int:
@@ -510,52 +509,6 @@ async def get_room_seat_work_states(room_id: str, seat_ids: list[str]) -> dict[s
         )
         for seat_id, key in zip(seat_ids, keys)
     }
-
-
-async def get_rooms_work_state_summary(room_ids: list[str]) -> dict[str, int]:
-    """Count non-idle states in the given rooms without reading any payload text."""
-    counts = {"working": 0, "blocked": 0, "needs_review": 0}
-    unique_room_ids = list(dict.fromkeys(room_ids))
-    if not unique_room_ids:
-        return counts
-
-    now_ns = _now_ns()
-    remote_by_key: dict[str, _StoredRecord] = {}
-    remote_authoritative = False
-    client = await _get_redis_async()
-    if client is not None:
-        try:
-            for room_id in unique_room_ids:
-                prefix = _room_prefix(room_id)
-                mirrored_keys = [key for key in list(_fallback.keys()) if key.startswith(prefix)]
-                await _sync_mirrored_keys(client, mirrored_keys, now_ns)
-                async for raw_key in client.scan_iter(match=f"{prefix}*", count=500):
-                    key = _decode_key(raw_key)
-                    if key is None:
-                        continue
-                    parsed = _parse_stored(await client.get(key))
-                    if parsed is not None:
-                        remote_by_key[key] = parsed
-            remote_authoritative = True
-        except Exception:
-            await _trip_breaker_async(client)
-            remote_by_key = {}
-
-    candidate_keys: set[str] = set(remote_by_key)
-    for room_id in unique_room_ids:
-        prefix = _room_prefix(room_id)
-        candidate_keys.update(key for key in list(_fallback.keys()) if key.startswith(prefix))
-
-    for key in candidate_keys:
-        selected = _select_record(
-            key,
-            remote_by_key.get(key),
-            now_ns,
-            remote_authoritative=remote_authoritative,
-        )
-        if selected.work_state in counts:
-            counts[selected.work_state] += 1
-    return counts
 
 
 async def flush_work_states_for_tests() -> None:
