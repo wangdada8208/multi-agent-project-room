@@ -41,6 +41,18 @@ async def test_nonmember_cannot_read_or_write_room_data(client, auth_headers, db
 
 
 @pytest.mark.asyncio
+async def test_nonmember_cannot_probe_room_existence_through_docs(client, auth_headers, db):
+    room = await _make_hub_room(client, auth_headers, db, 'Existence oracle room')
+    outsider = (await client.post('/api/v1/auth/register',
+                                  json={'username': 'oracle-outsider', 'display_name': 'Outsider', 'password': 'password123'})).json()
+    headers = {'Authorization': f"Bearer {outsider['access_token']}"}
+    existing = await client.get(f"/api/v1/rooms/{room['id']}/docs", headers=headers)
+    missing = await client.get('/api/v1/rooms/not-a-room/docs', headers=headers)
+    assert existing.status_code == 403
+    assert missing.status_code == existing.status_code
+
+
+@pytest.mark.asyncio
 async def test_viewer_can_read_but_cannot_write_or_impersonate_author(client, auth_headers, db):
     room = await _make_hub_room(client, auth_headers, db, 'Read-only room')
     viewer = (await client.post('/api/v1/auth/register',
