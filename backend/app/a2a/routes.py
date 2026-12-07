@@ -13,11 +13,24 @@ from app.models.user import User
 router = APIRouter(prefix="/api/v1", tags=["tasks"])
 
 
+def _metadata_only_task(task: dict) -> dict:
+    redacted = dict(task)
+    redacted["query"] = ""
+    redacted["result"] = None
+    return redacted
+
+
+def _metadata_only_event(event: dict) -> dict:
+    redacted = dict(event)
+    redacted["payload"] = None
+    return redacted
+
+
 async def _get_accessible_task(
     task_id: str,
     db: AsyncSession,
     current_user: User,
-) -> dict:
+) -> tuple[dict, object]:
     task = await tm.get_task(task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
@@ -34,7 +47,7 @@ async def _get_accessible_task(
         raise HTTPException(status_code=403, detail="No access to task room")
 
     await require_role(room.id, current_user, db, min_role="viewer")
-    return task
+    return task, room
 
 
 @router.get("/rooms/{room_id}/tasks")
@@ -52,6 +65,8 @@ async def list_room_tasks(
     await require_role(room.id, current_user, db, min_role="viewer")
 
     tasks = await tm.list_room_tasks(room_id=room.id, status=status, page=page, limit=limit)
+    if room.transport == "xmtp":
+        tasks = [_metadata_only_task(task) for task in tasks]
     return {"tasks": tasks}
 
 
@@ -61,7 +76,9 @@ async def get_task(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    task = await _get_accessible_task(task_id, db, current_user)
+    task, room = await _get_accessible_task(task_id, db, current_user)
+    if room.transport == "xmtp":
+        task = _metadata_only_task(task)
     return {"task": task}
 
 
@@ -73,6 +90,8 @@ async def get_task_events(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    await _get_accessible_task(task_id, db, current_user)
+    _, room = await _get_accessible_task(task_id, db, current_user)
     events = await tm.get_task_events(task_id, after_seq=after_seq, limit=limit)
+    if room.transport == "xmtp":
+        events = [_metadata_only_event(event) for event in events]
     return {"task_id": task_id, "events": events}

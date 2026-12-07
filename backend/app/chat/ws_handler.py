@@ -30,7 +30,7 @@ from app.config import get_settings
 from app.core.security import consume_ws_ticket, decode_access_token, is_session_revoked, revoked_session_ids
 from app.chat import service as chat_service
 from app.a2a import task_manager as tm
-from app.ws.connection_manager import connection_manager
+from app.ws.connection_manager import ConnectionLimitExceeded, connection_manager
 from app.models.room import Room
 from app.models.agent_card import AgentCardRecord
 from app.models.user import User
@@ -200,6 +200,8 @@ async def persist_incoming_message(
             room = await chat_service.get_or_create_room(
                 db, room_id, name=f"Room {room_id[:8]}"
             )
+        if not room.is_active:
+            raise RoomAccessDeniedError()
         if room.transport == "xmtp":
             return None
         if enforce_membership:
@@ -212,7 +214,7 @@ async def persist_incoming_message(
         if parent_id is not None:
             parent = await db.get(Message, parent_id)
             if parent is None or parent.room_id != room_id:
-                parent_id = None
+                raise RoomAccessDeniedError()
         return await chat_service.save_message(
             db=db,
             room_id=room_id,
@@ -224,6 +226,58 @@ async def persist_incoming_message(
             parent_id=parent_id,
             client_message_id=client_message_id,
         )
+
+
+async def cancel_task_for_authorized_room(room_id: str, actor_user_id: str, task_id: str) -> dict:
+    """Cancel after re-reading room, actor, permission and task in the write transaction.
+
+    The room row lock is the same serialization point used by room close and
+    member removal.  Authorization therefore cannot be validated in one
+    transaction while the terminal task write commits in a later one.
+    """
+    cancel_frames = []
+    async with async_session() as db:
+        if db.get_bind().dialect.name == "postgresql":
+            await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
+        room = await db.get(Room, room_id, populate_existing=True)
+        actor = await db.get(User, actor_user_id, populate_existing=True)
+        permission = (await db.execute(select(RoomPermission).where(
+            RoomPermission.room_id == room_id,
+            RoomPermission.user_id == actor_user_id,
+        ))).scalar_one_or_none()
+        task = await db.get(A2ATask, str(task_id), populate_existing=True)
+        source = await db.get(Message, task.source_message_id) if task and task.source_message_id else None
+        if not (room and room.is_active
+                and actor and getattr(actor, "is_active", True) and actor.user_type == "human"
+                and permission
+                and (permission.role == "owner" or (permission.role == "member" and source and source.sender_id == actor.id))
+                and task and task.room_id == room_id):
+            raise ds.DeliveryDenied()
+
+        db_task, _, res_code = await TaskService.cancel_task(db, task.id)
+        if db_task and db_task.status == "canceled":
+            cancel_frames = await ds.cancel_deliveries(db, task.id)
+        await db.commit()
+
+    for channel, frame in cancel_frames:
+        await connection_manager.broadcast(channel, frame)
+    if not db_task:
+        raise ds.DeliveryDenied()
+    if res_code in ("already_completed", "already_failed", "already_canceled"):
+        return {"id": task.id, "status": db_task.status, "info": "Already finalized"}
+
+    await tm._broadcast_task_update(db_task)
+    if db_task.room_id:
+        await connection_manager.broadcast(
+            db_task.room_id,
+            {
+                "type": "task_canceled",
+                "task_id": task.id,
+                "room_id": db_task.room_id,
+                "agent_id": db_task.target_agent or "",
+            },
+        )
+    return {"id": task.id, "status": "canceled"}
 
 
 async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(default=""), ticket: str = Query(default=""), message_cursor: str = "0") -> None:
@@ -510,7 +564,8 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                         events = await TaskService.get_task_events(db, task.id, after_seq, limit)
                         response = {"v": 1, "type": "task_events_result", "task_id": task.id,
                             "events": [{"event_seq": e.event_seq, "event_type": e.event_type,
-                                        "payload": e.payload, "created_at": ds.aware(e.created_at).isoformat()}
+                                        "payload": e.payload if room.transport != "xmtp" else None,
+                                        "created_at": ds.aware(e.created_at).isoformat()}
                                        for e in events],
                             "next_seq": events[-1].event_seq if events else after_seq}
                     await connection_manager.send_checked(websocket, response)
@@ -552,18 +607,9 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                 try:
                     if is_agent_channel:
                         raise ds.DeliveryDenied()
-                    async with async_session() as db:
-                        actor = await db.get(User, authenticated_user_id, populate_existing=True)
-                        permission = (await db.execute(select(RoomPermission).where(
-                            RoomPermission.room_id == room_id, RoomPermission.user_id == authenticated_user_id
-                        ))).scalar_one_or_none()
-                        task = await db.get(A2ATask, str(raw.get("task_id", "")))
-                        source = await db.get(Message, task.source_message_id) if task and task.source_message_id else None
-                        if not (actor and getattr(actor, "is_active", True) and actor.user_type == "human" and permission
-                                and (permission.role == "owner" or (permission.role == "member" and source and source.sender_id == actor.id))
-                                and task and task.room_id == room_id):
-                            raise ds.DeliveryDenied()
-                    result = await tm.cancel_task(task.id)
+                    result = await cancel_task_for_authorized_room(
+                        room_id, authenticated_user_id, str(raw.get("task_id", ""))
+                    )
                     await connection_manager.send_checked(websocket, {"v": 1, "type": "task_cancel_result", **result})
                 except ds.DeliveryDenied:
                     await connection_manager.send_checked(websocket, {"type": "error", "code": "delivery_denied"})
@@ -751,6 +797,12 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                         target_room, message, content
                     )
 
+    except ConnectionLimitExceeded:
+        connection_manager.disconnect(room_id, websocket)
+        try:
+            await websocket.close(code=4029, reason="connection limit exceeded")
+        except Exception:
+            pass
     except WebSocketDisconnect:
         participant = connection_manager.disconnect(room_id, websocket)
         logger.info("ws disconnected room=%s", room_id[:8])
