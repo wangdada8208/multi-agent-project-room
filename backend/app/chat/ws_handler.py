@@ -549,7 +549,7 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                 try:
                     after_seq, limit = raw.get("after_seq", 0), raw.get("limit", 100)
                     if (is_agent_channel or type(raw.get("v", 1)) is not int or raw.get("v", 1) != 1
-                            or type(after_seq) is not int or after_seq < 0
+                            or type(after_seq) is not int or not 0 <= after_seq <= 2**31 - 1
                             or type(limit) is not int or not 1 <= limit <= 100):
                         raise ds.DeliveryDenied()
                     async with async_session() as db:

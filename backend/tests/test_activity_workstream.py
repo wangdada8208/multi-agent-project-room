@@ -15,6 +15,7 @@ from sqlalchemy import event, select
 from app.a2a.models import A2ATask
 from app.activity.models import ActivityEvent
 from app.activity import workstream
+from app.activity.workstream_models import _contains_secret_like_text
 from app.core.security import create_access_token
 from app.core.text import normalize_visible_name
 from app.helper import work_state as work_state_store
@@ -435,11 +436,11 @@ def test_property_text_boundary_never_preserves_controls_or_oversize(raw):
     try:
         parsed = workstream.WorkstreamHeartbeatIn.model_validate(data)
     except ValidationError:
-        assert len(raw) > 120 or normalize_visible_name(raw) is None or workstream._contains_secret_like_text(normalize_visible_name(raw) or "")
+        assert len(raw) > 120 or normalize_visible_name(raw) is None or _contains_secret_like_text(normalize_visible_name(raw) or "")
         return
     assert len(parsed.current_action) <= 120
     assert re.search(r"[\x00-\x1f\x7f-\x9f]", parsed.current_action) is None
-    assert not workstream._contains_secret_like_text(parsed.current_action)
+    assert not _contains_secret_like_text(parsed.current_action)
 
 
 @given(st.text(min_size=1, max_size=40))

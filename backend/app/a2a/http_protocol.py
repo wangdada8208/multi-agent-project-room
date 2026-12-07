@@ -888,7 +888,7 @@ def guarded(endpoint, handler, operation, rpc=False):
             streaming = method in ('SendStreamingMessage','SubscribeToTask')
             if streaming:
                 after = int(request.headers.get('last-event-id') or request.query_params.get('after_seq', '0'))
-                if after < 0:
+                if not 0 <= after <= 2**31 - 1:
                     raise HTTPException(400, 'Invalid event cursor')
                 started = time.monotonic()
                 reservation = str(uuid.uuid4()) if method == 'SendStreamingMessage' else task_id
