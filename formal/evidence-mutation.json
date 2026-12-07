@@ -31604,7 +31604,7 @@
       "states_explored": 282,
       "transitions_explored": 169,
       "max_depth": 3,
-      "shortest_counterexample": "1. capture the opening trigger in layout effect and focus the close control after paint  →  drawer=normal-close, stage=opened, captured='trigger', closeFocused=True, restores=(), prevent=False\n2. run the open-effect cleanup when the drawer closes or unmounts  →  drawer=normal-close, stage=terminal, captured='trigger', closeFocused=True, restores=(), prevent=False\nviolation-state: drawer=normal-close, stage=terminal, captured='trigger', closeFocused=True, restores=(), prevent=False",
+      "shortest_counterexample": "1. capture the opening trigger in layout effect and focus the close control after paint  →  drawer=normal-close, stage=opened, captured='', closeFocused=True, restores=(), prevent=False\n2. run the open-effect cleanup when the drawer closes or unmounts  →  drawer=normal-close, stage=terminal, captured='', closeFocused=True, restores=(), prevent=False\nviolation-state: drawer=normal-close, stage=terminal, captured='', closeFocused=True, restores=(), prevent=False",
       "counterexample_actions": [
         "capture the opening trigger in layout effect and focus the close control after paint",
         "run the open-effect cleanup when the drawer closes or unmounts"

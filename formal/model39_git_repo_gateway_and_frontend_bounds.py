@@ -1381,12 +1381,14 @@ def _drawer_successors(state: GatewayState, mutation: GatewayMutation):
     if state.terminal:
         return []
     if state.stage == "start":
-        nxt = replace(state, stage="opened", captured_focus=_capture_for_scenario(state.scenario), close_focused=True)
+        captured = "" if mutation == "drawer-restore-focus-removed" else _capture_for_scenario(state.scenario)
+        nxt = replace(state, stage="opened", captured_focus=captured, close_focused=True)
         return [("capture the opening trigger in layout effect and focus the close control after paint", nxt)]
     if state.stage == "opened":
         return [("run the open-effect cleanup when the drawer closes or unmounts", _close_drawer(state, mutation))]
     if state.stage == "reopen":
-        nxt = replace(state, stage="opened-second", captured_focus=_capture_for_scenario(state.scenario, second=True), close_focused=True)
+        captured = "" if mutation == "drawer-restore-focus-removed" else _capture_for_scenario(state.scenario, second=True)
+        nxt = replace(state, stage="opened-second", captured_focus=captured, close_focused=True)
         return [("capture the new opening trigger after the stale reference was cleared", nxt)]
     if state.stage == "opened-second":
         return [("restore the most recent trigger when the reopened drawer closes", _close_drawer(state, mutation, second=True))]
