@@ -16,7 +16,8 @@ from starlette.websockets import WebSocketDisconnect
 from conftest import engine as test_engine
 
 import app.core.security as security
-from app.chat.ws_handler import handle_chat
+import app.chat.ws_handler as ws_handler
+from app.chat.ws_handler import FrameRateLimiter, handle_chat
 from app.core.security import create_access_token
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
@@ -299,6 +300,37 @@ async def test_wave82a_abnormal_frames_and_concurrent_departures_leave_no_orphan
         "participants": 0,
         "batch_authorization_checks": 0,
     }
+
+
+async def test_wave82a_frame_rate_limiter_has_exact_burst_and_refill_boundaries():
+    stamps = iter([0.0] * 242 + [0.1, 0.1])
+    limiter = FrameRateLimiter(10.0, 240, clock=lambda: next(stamps))
+
+    assert all(limiter.allow() for _ in range(240))
+    assert limiter.allow() is False
+    assert limiter.allow() is True
+    assert limiter.allow() is False
+
+
+async def test_wave82a_inbound_frame_rate_limit_closes_runaway_socket(db, monkeypatch):
+    class DenyAfterThirty:
+        def __init__(self) -> None:
+            self.count = 0
+
+        def allow(self) -> bool:
+            self.count += 1
+            return self.count <= 30
+
+    monkeypatch.setattr(ws_handler, "FrameRateLimiter", lambda rate, burst: DenyAfterThirty())
+    fixture = await _seed_member_room(db, "rate")
+    websocket = ScriptedWebSocket([{"type": "ping"} for _ in range(31)])
+
+    await handle_chat(websocket, fixture.room.id, token=fixture.token)
+
+    pongs = [frame for frame in websocket.sent_messages if frame.get("type") == "pong"]
+    assert len(pongs) == 30
+    assert websocket.closed_code == 4029
+    assert websocket not in connection_manager.online
 
 
 async def test_wave82a_cancelled_websocket_handler_cleans_connection_state(db):

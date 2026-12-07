@@ -415,6 +415,14 @@ def revoke_session(sid: str, expires_at: int | float) -> bool:
     return _memory_fallback_allowed()
 
 
+def ws_ticket_session_expired(payload: dict[str, Any], *, now: float | None = None) -> bool:
+    session_exp = _finite_number(payload.get("session_exp"))
+    if session_exp is None:
+        return True
+    stamp = time.time() if now is None else now
+    return session_exp <= stamp
+
+
 def issue_ws_ticket(
     user_id: str,
     user_type: str,
@@ -429,11 +437,9 @@ def issue_ws_ticket(
     ticket = secrets.token_urlsafe(32)
     now = time.time()
     issued_at = _finite_number(session_issued_at)
-    if issued_at is None:
-        issued_at = now
     session_exp = _finite_number(session_expires_at)
-    if session_exp is None:
-        session_exp = now + int(settings.auth_token_ttl_minutes) * 60
+    if issued_at is None or session_exp is None or session_exp <= now:
+        return None
     if not register_session(user_id, sid, issued_at, session_exp):
         return None
     payload = {
@@ -442,6 +448,7 @@ def issue_ws_ticket(
         "sid": sid,
         "iat": issued_at,
         "exp": int(now) + ttl,
+        "session_exp": session_exp,
     }
     encoded = json.dumps(payload, separators=(",", ":"))
     key = _ticket_key(ticket)
@@ -464,6 +471,8 @@ def _valid_ws_ticket_payload(payload: dict[str, Any]) -> dict[str, Any] | None:
     if not payload.get("sub") or payload.get("typ") != "human" or not payload.get("sid"):
         return None
     if int(payload.get("exp", 0)) <= int(time.time()):
+        return None
+    if ws_ticket_session_expired(payload):
         return None
     if session_claims_revoked(payload):
         return None

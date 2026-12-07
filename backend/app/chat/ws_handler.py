@@ -16,6 +16,7 @@ Cross-room @mention flow:
 import json
 import logging
 import re
+import time
 import uuid
 
 from app.chat import delivery_service as ds
@@ -27,7 +28,13 @@ from sqlalchemy import select, func
 
 from app.core.database import async_session
 from app.config import get_settings
-from app.core.security import consume_ws_ticket, decode_access_token, is_session_revoked, revoked_session_ids
+from app.core.security import (
+    consume_ws_ticket,
+    decode_access_token,
+    is_session_revoked,
+    revoked_session_ids,
+    ws_ticket_session_expired,
+)
 from app.chat import service as chat_service
 from app.a2a import task_manager as tm
 from app.ws.connection_manager import ConnectionLimitExceeded, connection_manager
@@ -42,6 +49,27 @@ logger = logging.getLogger(__name__)
 
 
 MAX_FRAME_BYTES = 65536
+MAX_FRAME_RATE_PER_SECOND = 10.0
+MAX_FRAME_BURST = 240
+
+
+class FrameRateLimiter:
+    def __init__(self, rate_per_second: float, burst: int, clock=time.monotonic) -> None:
+        self.rate_per_second = rate_per_second
+        self.burst = float(burst)
+        self.tokens = float(burst)
+        self.stamp = clock()
+        self.clock = clock
+
+    def allow(self) -> bool:
+        stamp = self.clock()
+        elapsed = max(0.0, stamp - self.stamp)
+        self.tokens = min(self.burst, self.tokens + elapsed * self.rate_per_second)
+        self.stamp = stamp
+        if self.tokens < 1.0:
+            return False
+        self.tokens -= 1.0
+        return True
 
 
 class RoomAccessDeniedError(Exception):
@@ -332,6 +360,8 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
 
     def live_claims(context, validate_revocation=True):
         if context["mode"] == "ticket":
+            if ws_ticket_session_expired(context["claims"]):
+                raise ValueError("session expired")
             sid = context.get("sid")
             if sid and is_session_revoked(str(sid)):
                 raise ValueError("session revoked")
@@ -503,11 +533,20 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                 "type": "presence_snapshot", "participants": connection_manager.presence_snapshot(room_id)})
         await connection_manager.broadcast(room_id, {"type": "system", "content": "A participant joined the room."})
 
+        frame_rate = FrameRateLimiter(MAX_FRAME_RATE_PER_SECOND, MAX_FRAME_BURST)
+
         while True:
+            frame_error = None
             try:
                 raw = await _receive_frame(websocket)
             except FrameRejected as error:
-                await connection_manager.send_checked(websocket, {"type": "error", "code": error.code})
+                raw = None
+                frame_error = error
+            if not frame_rate.allow():
+                await websocket.close(code=4029, reason="frame rate limit exceeded")
+                raise WebSocketDisconnect(code=4029)
+            if frame_error is not None:
+                await connection_manager.send_checked(websocket, {"type": "error", "code": frame_error.code})
                 continue
             if not isinstance(raw, dict):
                 await connection_manager.send_checked(websocket, {"type": "error", "code": "invalid_frame"})
