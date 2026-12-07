@@ -113,18 +113,71 @@ async def test_logout_rejects_sse_subscription_admission(client):
 async def test_ws_ticket_is_bound_single_use_and_revoked_with_session(db: AsyncSession):
     user, token = await _create_test_user(db, f"ticket_{uuid.uuid4().hex[:6]}")
     claims = decode_access_token(token)
-    ticket = issue_ws_ticket(user.id, user.user_type, claims["sid"])
+    ticket = issue_ws_ticket(user.id, user.user_type, claims["sid"], session_issued_at=claims["iat"], session_expires_at=claims["exp"])
     assert ticket
     first = consume_ws_ticket(ticket)
     assert first and first["sub"] == user.id and first["sid"] == claims["sid"]
     assert consume_ws_ticket(ticket) is None
 
-    second = issue_ws_ticket(user.id, user.user_type, claims["sid"])
+    second = issue_ws_ticket(user.id, user.user_type, claims["sid"], session_issued_at=claims["iat"], session_expires_at=claims["exp"])
     assert second
     assert revoke_session(claims["sid"], claims["exp"])
     assert consume_ws_ticket(second) is None
     with pytest.raises(Exception):
         decode_access_token(token)
+
+
+def test_ws_ticket_without_session_expiry_is_not_issued(monkeypatch):
+    security.reset_session_state_for_tests()
+    monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
+    monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
+    try:
+        assert issue_ws_ticket("user-missing-expiry", "human", "missingExpiry12345") is None
+    finally:
+        security.reset_session_state_for_tests()
+
+
+def test_ws_ticket_carries_session_expiry_and_cannot_outlive_it(monkeypatch):
+    security.reset_session_state_for_tests()
+    monkeypatch.setattr(security, "_get_redis_sync", lambda: None)
+    monkeypatch.setattr(security, "_memory_fallback_allowed", lambda: True)
+    now = 1_800_000_000.0
+    clock = {"now": now}
+    monkeypatch.setattr(security.time, "time", lambda: clock["now"])
+    try:
+        session_exp = now + 5.0
+        first = issue_ws_ticket(
+            "user-session-expiry",
+            "human",
+            "sessionExpiry123456",
+            session_issued_at=now,
+            session_expires_at=session_exp,
+        )
+        assert first is not None
+        payload = consume_ws_ticket(first)
+        assert payload is not None
+        assert payload["session_exp"] == session_exp
+        assert payload["exp"] > payload["session_exp"]
+
+        second = issue_ws_ticket(
+            "user-session-expiry",
+            "human",
+            "sessionExpiry123456",
+            session_issued_at=now,
+            session_expires_at=session_exp,
+        )
+        assert second is not None
+        clock["now"] = session_exp
+        assert consume_ws_ticket(second) is None
+        assert issue_ws_ticket(
+            "user-session-expiry",
+            "human",
+            "sessionExpiry123456",
+            session_issued_at=now,
+            session_expires_at=session_exp,
+        ) is None
+    finally:
+        security.reset_session_state_for_tests()
 
 
 @pytest.mark.asyncio
@@ -136,7 +189,7 @@ async def test_ws_endpoint_consumed_ticket_is_rejected(db: AsyncSession):
     db.add(RoomPermission(room_id=room.id, user_id=owner.id, role="owner"))
     await db.commit()
     claims = decode_access_token(token)
-    ticket = issue_ws_ticket(owner.id, owner.user_type, claims["sid"])
+    ticket = issue_ws_ticket(owner.id, owner.user_type, claims["sid"], session_issued_at=claims["iat"], session_expires_at=claims["exp"])
     assert ticket
 
     first = FakeWebSocket([])
@@ -159,7 +212,7 @@ async def test_live_ticket_websocket_rejects_frames_after_session_revocation(db:
     db.add(RoomPermission(room_id=room.id, user_id=owner.id, role="owner"))
     await db.commit()
     claims = decode_access_token(token)
-    ticket = issue_ws_ticket(owner.id, owner.user_type, claims["sid"])
+    ticket = issue_ws_ticket(owner.id, owner.user_type, claims["sid"], session_issued_at=claims["iat"], session_expires_at=claims["exp"])
     assert ticket
 
     class RevokingWebSocket(FakeWebSocket):
@@ -202,6 +255,85 @@ async def test_live_ticket_websocket_rejects_frames_after_revoke_other_sessions(
     await handle_chat(ws, room.id, ticket=ticket)
     assert ws.closed_code == 4003
     assert ws.closed_reason == "Authentication no longer valid"
+
+
+@pytest.mark.asyncio
+async def test_live_ticket_websocket_rejects_frames_after_natural_session_expiry(db: AsyncSession, monkeypatch):
+    owner, token = await _create_test_user(db, f"wsexp_{uuid.uuid4().hex[:6]}")
+    room = Room(name="natural session expiry room", transport="hub", created_by=owner.id)
+    db.add(room)
+    await db.flush()
+    db.add(RoomPermission(room_id=room.id, user_id=owner.id, role="owner"))
+    await db.commit()
+    claims = decode_access_token(token)
+    ticket = issue_ws_ticket(
+        owner.id,
+        owner.user_type,
+        claims["sid"],
+        session_issued_at=claims["iat"],
+        session_expires_at=claims["exp"],
+    )
+    assert ticket
+
+    class ExpiringWebSocket(FakeWebSocket):
+        async def receive_json(self):
+            monkeypatch.setattr(security.time, "time", lambda: float(claims["exp"]) + 1.0)
+            return await super().receive_json()
+
+    ws = ExpiringWebSocket([{"type": "ping"}])
+    await handle_chat(ws, room.id, ticket=ticket)
+    assert ws.closed_code == 4003
+    assert ws.closed_reason == "Authentication no longer valid"
+    assert not [m for m in ws.sent_messages if m.get("type") == "pong"]
+
+
+@pytest.mark.asyncio
+async def test_idle_ticket_websocket_is_closed_after_natural_session_expiry(db: AsyncSession, monkeypatch):
+    import asyncio
+
+    from conftest import test_session
+    from app.chat.room_synchronizer import RoomSynchronizer
+    from app.ws.connection_manager import connection_manager
+
+    owner, token = await _create_test_user(db, f"wsidle_{uuid.uuid4().hex[:6]}")
+    room = Room(name="idle natural session expiry room", transport="hub", created_by=owner.id)
+    db.add(room)
+    await db.flush()
+    db.add(RoomPermission(room_id=room.id, user_id=owner.id, role="owner"))
+    await db.commit()
+    claims = decode_access_token(token)
+    ticket = issue_ws_ticket(
+        owner.id,
+        owner.user_type,
+        claims["sid"],
+        session_issued_at=claims["iat"],
+        session_expires_at=claims["exp"],
+    )
+    assert ticket
+
+    waiting, release = asyncio.Event(), asyncio.Event()
+
+    class IdleWebSocket(FakeWebSocket):
+        async def receive_json(self):
+            waiting.set()
+            await release.wait()
+            raise WebSocketDisconnect(code=1000)
+
+    sync = RoomSynchronizer(test_session, connection_manager, ttl=2)
+    connection_manager.room_sync = sync
+    ws = IdleWebSocket()
+    handler = asyncio.create_task(handle_chat(ws, room.id, ticket=ticket))
+    try:
+        await asyncio.wait_for(waiting.wait(), 5)
+        monkeypatch.setattr(security.time, "time", lambda: float(claims["exp"]) + 1.0)
+        await sync.run_once()
+        assert ws.closed_code == 4003
+        assert ws not in connection_manager.online
+    finally:
+        release.set()
+        await asyncio.wait_for(handler, 5)
+        await sync.stop()
+        connection_manager.room_sync = None
 
 
 def test_agent_token_ttl_has_explicit_hard_cap(monkeypatch):
