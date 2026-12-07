@@ -31,6 +31,7 @@ _SIGNATURE_RE = re.compile(r"^0x[0-9a-fA-F]{130}$")
 
 MAX_BATCH = 100
 MAX_LIMIT = 200
+MAX_POSTGRES_INTEGER = 2**31 - 1
 
 
 def parse_iso_datetime(value: str, *, field: str = "created_at") -> datetime:
@@ -56,7 +57,7 @@ class SafeActivityEventIn(_Strict):
     app: Optional[str] = Field(default=None, max_length=32)
     status: Optional[str] = Field(default=None, max_length=24)
     subject_id: Optional[str] = Field(default=None, max_length=64)
-    stream_seq: Optional[int] = Field(default=None, ge=0)
+    stream_seq: Optional[int] = Field(default=None, ge=0, le=MAX_POSTGRES_INTEGER)
     created_at: datetime
 
 
@@ -74,9 +75,9 @@ class SignedCheckpointIn(_Strict):
     version: Literal[1]
     room_id: str = Field(min_length=1, max_length=36)
     stream_id: str = Field(min_length=1, max_length=64)
-    head_seq: int = Field(ge=0)
+    head_seq: int = Field(ge=0, le=MAX_POSTGRES_INTEGER)
     head_hash: str
-    entry_count: int = Field(ge=0)
+    entry_count: int = Field(ge=0, le=MAX_POSTGRES_INTEGER)
     created_at: str = Field(min_length=1, max_length=64)
     signer: str = Field(min_length=42, max_length=42)
     signature: str = Field(min_length=132, max_length=132)
