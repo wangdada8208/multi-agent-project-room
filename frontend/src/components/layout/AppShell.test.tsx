@@ -241,6 +241,30 @@ describe("AppShell approvals navigation", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("returns focus to the palette trigger after a room drawer opened from the palette is closed", async () => {
+    await renderShell();
+    const trigger = host.querySelector<HTMLButtonElement>(".app-rail__quick-jump");
+    if (!trigger) throw new Error("missing quick jump button");
+    trigger.focus();
+    await act(async () => trigger.click());
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="combobox"][aria-label="搜索房间或命令"]')).toBe(document.activeElement);
+    });
+
+    const createCommand = [...document.querySelectorAll<HTMLButtonElement>(".command-palette [role=option]")]
+      .find((button) => button.textContent?.includes("新建加密房间"));
+    if (!createCommand) throw new Error("missing create room command");
+    await act(async () => createCommand.click());
+    await vi.waitFor(() => expect(document.querySelector("dialog.wb-create-drawer")?.hasAttribute("open")).toBe(true));
+
+    const close = document.querySelector<HTMLButtonElement>("dialog.wb-create-drawer button[aria-label=\"关闭\"]");
+    if (!close) throw new Error("missing create room close button");
+    await act(async () => close.click());
+    await vi.waitFor(() => expect(document.querySelector("dialog.wb-create-drawer")?.hasAttribute("open")).not.toBe(true));
+
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("keeps rail and command palette room labels in the same four-state vocabulary", async () => {
     await renderShell();
     press("k", { ctrlKey: true });

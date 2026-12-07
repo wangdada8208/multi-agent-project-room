@@ -82,9 +82,17 @@ const headerNoteStyle: CSSProperties = {
 
 export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (open) closeButtonRef.current?.focus();
+    if (open) {
+      if (!restoreFocusRef.current && document.activeElement instanceof HTMLElement) restoreFocusRef.current = document.activeElement;
+      closeButtonRef.current?.focus();
+      return;
+    }
+    const target = restoreFocusRef.current;
+    restoreFocusRef.current = null;
+    if (target?.isConnected) target.focus({ preventScroll: true });
   }, [open]);
 
   return (

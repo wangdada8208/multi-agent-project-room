@@ -564,6 +564,51 @@ describe("ApprovalsPage", () => {
     expect(denyRedemption).not.toHaveBeenCalled();
   });
 
+  it("keeps J/K/A from changing or deciding another card while rejection is being confirmed", async () => {
+    rowsByRoom.set("room-a", [
+      redemption({ id: "kbd-guard-1", token: "invite-kbd-guard-1", redeemer_display_name: "林小满" }),
+      redemption({ id: "kbd-guard-2", token: "invite-kbd-guard-2", redeemer_display_name: "阿澄", redeemer_username: "acheng" }),
+    ]);
+    await renderApp();
+
+    await pressKey("r");
+    expect(document.activeElement).toBe(container.querySelector('[data-reject-confirm-for="kbd-guard-1"]'));
+
+    await pressKey("j");
+    expect(document.activeElement).toBe(container.querySelector('[data-reject-confirm-for="kbd-guard-1"]'));
+    expect(container.querySelector('[data-reject-confirm-for="kbd-guard-1"]')).not.toBeNull();
+
+    await pressKey("k");
+    expect(document.activeElement).toBe(container.querySelector('[data-reject-confirm-for="kbd-guard-1"]'));
+    expect(container.querySelector('[data-reject-confirm-for="kbd-guard-1"]')).not.toBeNull();
+
+    await pressKey("a");
+    expect(cardContaining("林小满").textContent).not.toContain("即将同意");
+    expect(cardContaining("阿澄").textContent).not.toContain("即将同意");
+    expect(approveRedemption).not.toHaveBeenCalled();
+    expect(denyRedemption).not.toHaveBeenCalled();
+  });
+
+  it("ignores approval shortcuts when an input-method key event only carries keyCode 229", async () => {
+    rowsByRoom.set("room-a", [redemption({
+      id: "kbd-ime",
+      token: "invite-kbd-ime",
+      redeemer_display_name: "林小满",
+    })]);
+    await renderApp();
+
+    const event = new KeyboardEvent("keydown", { key: "a", bubbles: true, cancelable: true });
+    Object.defineProperty(event, "keyCode", { value: 229 });
+    await act(async () => {
+      document.body.dispatchEvent(event);
+      await Promise.resolve();
+    });
+
+    expect(cardContaining("林小满").textContent).not.toContain("即将同意");
+    expect(approveRedemption).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it("cancels the keyboard rejection preview with Escape", async () => {
     rowsByRoom.set("room-a", [redemption({
       id: "kbd-reject-cancel",

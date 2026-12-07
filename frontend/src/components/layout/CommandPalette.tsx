@@ -534,6 +534,7 @@ export function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const closeContinuationRef = useRef<(() => void) | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [paletteTimers] = useState(createPaletteTimerRegistry);
   const [query, setQuery] = useState("");
@@ -610,16 +611,21 @@ export function CommandPalette({
     if (!dialog) return;
     const restoreFocus = () => {
       const target = returnFocusRef.current;
+      const continuation = closeContinuationRef.current;
       returnFocusRef.current = null;
+      closeContinuationRef.current = null;
       const active = document.activeElement;
       if (target?.isConnected && (active === document.body || dialog.contains(active))) target.focus({ preventScroll: true });
+      continuation?.();
     };
     dialog.addEventListener("close", restoreFocus);
     return () => dialog.removeEventListener("close", restoreFocus);
   }, []);
 
   useLayoutEffect(() => {
-    if (open) returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!open) return;
+    closeContinuationRef.current = null;
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   }, [open]);
 
   useEffect(() => {
@@ -788,10 +794,14 @@ export function CommandPalette({
     return { label: item.primaryLabel, tone: "intent" };
   }
 
+  function continueAfterClose(action: () => void) {
+    closeContinuationRef.current = action;
+  }
+
   function executeCommand(entry: Extract<PaletteEntry, { kind: "command" }>) {
     switch (entry.id) {
       case "create-room":
-        onCreateRoom();
+        continueAfterClose(onCreateRoom);
         return;
       case "agents":
         navigate("/agents");
@@ -820,7 +830,7 @@ export function CommandPalette({
         navigate("/home");
         return;
       case "shortcuts":
-        onShowShortcuts();
+        continueAfterClose(onShowShortcuts);
         return;
     }
   }

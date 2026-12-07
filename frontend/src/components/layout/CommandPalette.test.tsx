@@ -814,11 +814,17 @@ describe("CommandPalette", () => {
 
     const create = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("新建加密房间"));
     await act(async () => create?.click());
-    expect(onCreateRoom).toHaveBeenCalledTimes(1);
+    expect(onCreateRoom).not.toHaveBeenCalled();
+    renderPalette("/home", false);
+    await vi.waitFor(() => expect(onCreateRoom).toHaveBeenCalledTimes(1));
 
+    renderPalette();
     const shortcuts = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("查看快捷键"));
     await act(async () => shortcuts?.click());
-    expect(onShowShortcuts).toHaveBeenCalledTimes(1);
+    expect(onShowShortcuts).not.toHaveBeenCalled();
+    renderPalette("/home", false);
+    await vi.waitFor(() => expect(onShowShortcuts).toHaveBeenCalledTimes(1));
+    renderPalette();
 
     await type("不存在的操作");
     expect(host.textContent).toContain("没有找到匹配操作");

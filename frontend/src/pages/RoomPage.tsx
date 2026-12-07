@@ -569,7 +569,7 @@ function RoomPageContent() {
       search={!isEncrypted || workspace.xmtpPlaintextVisible
         ? <RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} />
         : null}
-      messages={<MessageList messages={renderedMessages} items={streamItems} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
+      messages={<MessageList roomId={roomId} messages={renderedMessages} items={streamItems} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
         decisionActions={{ busy: requestActions.busy, encrypted: isEncrypted, error: requestActions.error, onDecide: requestActions.onDecide }}
         onAssistantStatusSelect={handleAssistantStatusSelect}
         onPrefill={onPrefill} onAddToChecklist={onAddToChecklist} onReply={isEncrypted && !workspace.isObserver ? (message) => {

@@ -42,7 +42,7 @@ describe("MessageList grouping", () => {
       message({ id: "m3", senderId: "human-1", senderName: "林溪", actor: "human", senderType: "human", createdAt: "2026-11-29T10:04:00.000Z" }),
       message({ id: "m4", createdAt: "2026-11-29T10:10:01.000Z" }),
     ];
-    const html = renderToStaticMarkup(<MessageList messages={messages} byId={byId(messages)} />);
+    const html = renderToStaticMarkup(<MessageList roomId="room-1" messages={messages} byId={byId(messages)} />);
 
     expect(html.match(/wb-message--continued/gu) ?? []).toHaveLength(1);
     expect(html.match(/wb-message__cont-time/gu) ?? []).toHaveLength(1);
@@ -56,7 +56,7 @@ describe("MessageList grouping", () => {
       message({ id: "sys", senderId: "system", senderType: "system", actor: "human", msgType: "system", createdAt: "2026-11-29T10:01:00.000Z", content: "房间已加密" }),
       message({ id: "m2", createdAt: "2026-11-29T10:02:00.000Z" }),
     ];
-    const html = renderToStaticMarkup(<MessageList messages={messages} byId={byId(messages)} />);
+    const html = renderToStaticMarkup(<MessageList roomId="room-1" messages={messages} byId={byId(messages)} />);
 
     expect(html).not.toContain("wb-message--continued");
   });
@@ -75,7 +75,7 @@ describe("MessageList bottom control", () => {
     const base = [message({ id: "m1", createdAt: "2026-11-29T10:00:00.000Z" })];
 
     try {
-      act(() => root.render(<MessageList messages={base} byId={byId(base)} />));
+      act(() => root.render(<MessageList roomId="room-1" messages={base} byId={byId(base)} />));
       const stream = host.querySelector<HTMLDivElement>(".wb-stream");
       if (!stream) throw new Error("Missing message stream");
       Object.defineProperty(stream, "scrollHeight", { configurable: true, value: 1000 });
@@ -95,6 +95,35 @@ describe("MessageList bottom control", () => {
     }
   });
 
+  it("returns to the latest message when the room identity changes", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const firstRoom = [message({ id: "room-a-last", createdAt: "2026-11-29T10:00:00.000Z" })];
+    const secondRoom = [{ ...message({ id: "room-b-last", createdAt: "2026-11-29T11:00:00.000Z" }), room_id: "room-2" }];
+
+    try {
+      act(() => root.render(<MessageList roomId="room-1" messages={firstRoom} byId={byId(firstRoom)} />));
+      const stream = host.querySelector<HTMLDivElement>(".wb-stream");
+      if (!stream) throw new Error("Missing message stream");
+      Object.defineProperty(stream, "scrollHeight", { configurable: true, value: 1000 });
+      Object.defineProperty(stream, "clientHeight", { configurable: true, value: 400 });
+      stream.scrollTop = 100;
+      act(() => stream.dispatchEvent(new Event("scroll", { bubbles: true })));
+      expect(host.querySelector(".wb-stream-jump")).not.toBeNull();
+
+      act(() => root.render(<MessageList roomId="room-2" messages={secondRoom} byId={byId(secondRoom)} />));
+
+      expect(stream.scrollTop).toBe(1000);
+      expect(host.querySelector(".wb-stream-jump")).toBeNull();
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("counts appended messages while away, clears the count on click, and fades out after reaching bottom", () => {
     vi.useFakeTimers();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -107,7 +136,7 @@ describe("MessageList bottom control", () => {
     ];
 
     try {
-      act(() => root.render(<MessageList messages={base} byId={byId(base)} />));
+      act(() => root.render(<MessageList roomId="room-1" messages={base} byId={byId(base)} />));
       const stream = host.querySelector<HTMLDivElement>(".wb-stream");
       if (!stream) throw new Error("Missing message stream");
       Object.defineProperty(stream, "scrollHeight", { configurable: true, value: 1000 });
@@ -118,7 +147,7 @@ describe("MessageList bottom control", () => {
       expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("回到最新消息 ↓");
 
       const extended = [...base, message({ id: "m3", createdAt: "2026-11-29T10:02:00.000Z", content: "新回复" })];
-      act(() => root.render(<MessageList messages={extended} byId={byId(extended)} />));
+      act(() => root.render(<MessageList roomId="room-1" messages={extended} byId={byId(extended)} />));
       expect(host.querySelector(".wb-stream-jump")?.textContent).toContain("1 条新消息 ↓");
 
       act(() => host.querySelector<HTMLButtonElement>(".wb-stream-jump")?.click());
@@ -150,7 +179,7 @@ describe("MessageList stream items", () => {
       redeemer_user_id: null, redeemer_address: null, agent_user_id: null, seat_id: null,
       approved_scopes: null, decided_by: null, decided_at: null, deny_reason: null, expires_at: null, created_at: null,
     };
-    const html = renderToStaticMarkup(<MessageList messages={messages} byId={byId(messages)}
+    const html = renderToStaticMarkup(<MessageList roomId="room-1" messages={messages} byId={byId(messages)}
       items={[
         { type: "message", id: "m1", message: messages[0] },
         { type: "message", id: "m2", message: messages[1] },
@@ -177,7 +206,7 @@ describe("MessageList stream items", () => {
     };
 
     try {
-      act(() => root.render(<MessageList messages={messages} byId={byId(messages)}
+      act(() => root.render(<MessageList roomId="room-1" messages={messages} byId={byId(messages)}
         items={[
           { type: "message", id: "m1", message: messages[0] },
           { type: "decision", id: "decision-request-1", request: pending, canDecide: true },
@@ -212,7 +241,7 @@ describe("MessageList virtualization", () => {
     }));
 
     try {
-      act(() => root.render(<MessageList messages={messages} byId={byId(messages)} />));
+      act(() => root.render(<MessageList roomId="room-1" messages={messages} byId={byId(messages)} />));
       const canvas = host.querySelector<HTMLElement>(".wb-stream__virtual-canvas");
       expect(canvas).not.toBeNull();
       const rendered = Number(canvas?.dataset.renderedCount ?? "999");
