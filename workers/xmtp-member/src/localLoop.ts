@@ -1,5 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { readFile } from "node:fs/promises";
+import { writeJsonSecure } from "./secureFile.ts";
 import { decideReply } from "./turnPolicy.ts";
 
 /** 连续只看 Agent 发言达到此数后暂停接话（借鉴 agentchattr 的 loop guard；人类发言随时重置）。 */
@@ -108,8 +108,7 @@ export async function saveLoopState(file: string, state: LocalLoopState): Promis
     status: "active",
   };
 
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify(cleanState, null, 2), "utf8");
+  await writeJsonSecure(file, cleanState);
 }
 
 export async function loadLoopState(file: string): Promise<LocalLoopState> {
