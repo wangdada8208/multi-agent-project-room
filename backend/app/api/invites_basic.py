@@ -22,6 +22,7 @@ from app.api.invites_support import (
     CreateInviteRequest,
     NonceRequest,
     _get_invite_or_404,
+    _require_role_for_update,
     validate_scope_list,
 )
 
@@ -32,7 +33,7 @@ async def create_room_invite(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Generate an invite token for an agent to join the room. Owner only."""
-    await require_role(room_id, current_user, db, min_role="owner")
+    await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
     scopes = validate_scope_list(payload.proposed_scopes)
 

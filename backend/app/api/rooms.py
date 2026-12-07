@@ -21,6 +21,7 @@ from app.models.user import User
 from app.models.room_permission import RoomPermission
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
+from app.api.invites_support import _require_role_for_update
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["rooms"])
 
@@ -406,11 +407,7 @@ async def create_share_link(
 ) -> dict:
     """Generate a shareable read-only link for a room."""
 
-    await require_role(room_id, current_user, db, min_role="owner")
-
-    room = await db.get(Room, room_id)
-    if room is None:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+    room, _permission = await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
     # End-to-end encrypted rooms have no body on the Hub, so a read-only share
     # link is meaningless there. Refuse it outright instead of handing out a
@@ -496,7 +493,7 @@ async def revoke_share_token(
 ) -> dict:
     from app.models.room_share import RoomShareToken
 
-    await require_role(room_id, current_user, db, min_role="owner")
+    await _require_role_for_update(db, room_id, current_user, min_role="owner")
     stmt = select(RoomShareToken).where(
         RoomShareToken.room_id == room_id,
         RoomShareToken.token == token,
@@ -517,7 +514,7 @@ async def revoke_all_share_tokens(
 ) -> dict:
     from app.models.room_share import RoomShareToken
 
-    await require_role(room_id, current_user, db, min_role="owner")
+    await _require_role_for_update(db, room_id, current_user, min_role="owner")
     stmt = select(RoomShareToken).where(RoomShareToken.room_id == room_id)
     tokens = (await db.execute(stmt)).scalars().all()
     count = len(tokens)
