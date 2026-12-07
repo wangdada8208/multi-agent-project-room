@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { chmod, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
+import { chmod, lstat, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { writeJsonSecure, writeTextSecure } from "./secureFile.ts";
 import { boundedUtf8, trustFrame, type MessageSource } from "./trustFrame.ts";
@@ -248,7 +248,8 @@ function isEnoent(error: unknown): boolean {
 async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
   const keyFile = `${file}.key`;
   try {
-    const st = await stat(keyFile);
+    const st = await lstat(keyFile);
+    if (st.isSymbolicLink() || !st.isFile()) throw new Error("insecure_room_inbox_key_symlink");
     if (st.mode & 0o077) throw new Error("insecure_room_inbox_key");
     const encoded = (await readFile(keyFile, "utf8")).trim();
     let key: Buffer;
@@ -310,7 +311,8 @@ export class RoomInbox {
     let plaintextMigration = false;
     let snapshotPresent = false;
     try {
-      const st = await stat(file);
+      const st = await lstat(file);
+      if (st.isSymbolicLink() || !st.isFile()) throw new Error("insecure_room_inbox_symlink");
       if (st.mode & 0o077) throw new Error("insecure_room_inbox");
       const raw = JSON.parse(await readFile(file, "utf8")) as unknown;
       snapshotPresent = true;
@@ -331,6 +333,10 @@ export class RoomInbox {
     }
 
     await mkdir(inbox.segmentDir, { recursive: true, mode: 0o700 });
+    const segmentDirStat = await lstat(inbox.segmentDir);
+    if (segmentDirStat.isSymbolicLink() || !segmentDirStat.isDirectory()) {
+      throw new Error("insecure_room_inbox_segment_dir_symlink");
+    }
     await chmod(inbox.segmentDir, 0o700);
     const names = (await readdir(inbox.segmentDir, { withFileTypes: true }).catch(() => []))
       .filter((entry) => entry.isFile() && SEGMENT_RE.test(entry.name))
@@ -338,7 +344,8 @@ export class RoomInbox {
       .sort();
     for (const name of names) {
       const full = path.join(inbox.segmentDir, name);
-      const st = await stat(full);
+      const st = await lstat(full);
+      if (st.isSymbolicLink() || !st.isFile()) throw new Error("insecure_room_inbox_segment_symlink");
       if (st.mode & 0o077) throw new Error("insecure_room_inbox_segment");
       let raw: unknown;
       try {

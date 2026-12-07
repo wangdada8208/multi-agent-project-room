@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmod, copyFile, mkdir, readdir, readFile, rename, rm, stat } from "node:fs/promises";
+import { chmod, copyFile, lstat, mkdir, readdir, readFile, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -51,6 +51,8 @@ export function createSeatStore(rootDir: string): SeatStore {
   // mkdir 对已存在的目录不改权限，权限位必须显式 chmod 一次。
   const ensureDir = async (dir: string): Promise<void> => {
     await mkdir(dir, { recursive: true, mode: 0o700 });
+    const st = await lstat(dir);
+    if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`refusing to write seat directory ${dir}: symlink or non-directory`);
     await chmod(dir, 0o700);
   };
 
@@ -59,12 +61,16 @@ export function createSeatStore(rootDir: string): SeatStore {
     const file = fileOf(seatId);
     let st;
     try {
-      st = await stat(file);
+      st = await lstat(file);
     } catch {
       return null;
     }
+    if (st.isSymbolicLink()) throw new Error(`refusing to read seat record ${seatId}: symlink`);
     if (!st.isFile()) return null;
-    const dirSt = await stat(dirOf(seatId));
+    const dirSt = await lstat(dirOf(seatId));
+    if (dirSt.isSymbolicLink() || !dirSt.isDirectory()) {
+      throw new Error(`refusing to read seat directory ${seatId}: symlink or non-directory`);
+    }
     assertSecureMode(dirSt.mode & 0o777, `seat directory ${seatId}`);
     assertSecureMode(st.mode & 0o777, `seat record ${seatId}`);
     return JSON.parse(await readFile(file, "utf8")) as SeatRecord;

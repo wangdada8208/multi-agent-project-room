@@ -1,8 +1,6 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { DisclosurePayload } from "./envelope.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
 export interface ActionResultRecord {
   kind: "action_result";
@@ -19,10 +17,31 @@ export interface InboxEntry {
   payload: DisclosurePayload | ActionResultRecord;
 }
 
+function isInboxEntry(value: unknown): value is InboxEntry {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const entry = value as Record<string, unknown>;
+  return typeof entry.received_at === "string"
+    && typeof entry.from === "string"
+    && typeof entry.request_id === "string"
+    && typeof entry.grant_id === "string"
+    && Boolean(entry.payload)
+    && typeof entry.payload === "object"
+    && !Array.isArray(entry.payload);
+}
+
 export async function readInbox(file: string): Promise<InboxEntry[]> {
-  if (!existsSync(file)) return [];
-  const raw = JSON.parse(await readFile(file, "utf8"));
-  return Array.isArray(raw) ? raw : [];
+  const text = await readStateFileNoFollow(file, "Inbox");
+  if (text === null) return [];
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error("Inbox is corrupt; refusing to load");
+  }
+  if (!Array.isArray(raw) || raw.some((entry) => !isInboxEntry(entry))) {
+    throw new Error("Inbox is corrupt; refusing to load");
+  }
+  return raw;
 }
 
 const appendChains = new Map<string, Promise<void>>();

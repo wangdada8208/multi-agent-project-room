@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -223,6 +223,22 @@ test("createHelperRuntime：/api/discover 使用注入的发现边界并返回�
       assert.equal(body.assistants[1].version, "2.3.4");
       assert.equal(JSON.stringify(body).includes("/memory/bin"), false);
     });
+  });
+});
+
+
+test("helper config symlink fails closed before any pairing state is trusted", async () => {
+  await withTmp(async (rootDir) => {
+    await writePairedConfig(rootDir);
+    const outside = path.join(rootDir, "outside-helper.json");
+    await writeFile(outside, await readFile(path.join(rootDir, "helper.json"), "utf8"), { mode: 0o600 });
+    await chmod(outside, 0o600);
+    await rm(path.join(rootDir, "helper.json"));
+    await symlink(outside, path.join(rootDir, "helper.json"));
+    await assert.rejects(
+      createHelperRuntime({ hubOrigin: "https://hub.example", rootDir, detectDeps: EMPTY_DETECT }),
+      /symlink|unsafe/i
+    );
   });
 });
 

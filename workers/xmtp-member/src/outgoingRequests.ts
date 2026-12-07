@@ -1,7 +1,5 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { normalizeScope } from "./canonical.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * 出站请求登记：本机向别人 worker 发出的每个请求都落盘（0600 原子写）。
@@ -59,10 +57,11 @@ export class OutgoingRequests {
   }
 
   async load(): Promise<void> {
-    if (!existsSync(this.file)) return;
+    const text = await readStateFileNoFollow(this.file, "Outgoing request registry");
+    if (text === null) return;
     let raw: any;
     try {
-      raw = JSON.parse(await readFile(this.file, "utf8"));
+      raw = JSON.parse(text);
     } catch {
       throw new Error("Outgoing request registry is corrupt; refusing to load");
     }

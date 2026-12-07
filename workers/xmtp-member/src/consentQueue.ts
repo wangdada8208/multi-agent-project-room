@@ -1,7 +1,5 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import type { DateRange } from "./envelope.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * 可判别状态机——每个阶段互斥，非法状态不可到达：
@@ -149,10 +147,11 @@ export class ConsentQueue {
   }
 
   async load(): Promise<void> {
-    if (!existsSync(this.file)) return;
+    const text = await readStateFileNoFollow(this.file, "Consent queue");
+    if (text === null) return;
     let raw: any;
     try {
-      raw = JSON.parse(await readFile(this.file, "utf8"));
+      raw = JSON.parse(text);
     } catch {
       throw new Error("Consent queue is corrupt; refusing to load");
     }

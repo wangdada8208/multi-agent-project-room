@@ -268,6 +268,8 @@ async function joinWithInvite(
   vars.set("MAPR_AGENT_TOKEN", agentToken);
   if (groupId) {
     vars.set("XMTP_GROUP_ID", groupId);
+  } else {
+    vars.delete("XMTP_GROUP_ID");
   }
   // 云端席位没有 helper 下发 allowed_senders；群成员名单就是信任边界。
   vars.set("XMTP_ALLOW_GROUP_MEMBERS", "1");

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -212,4 +212,14 @@ test("append segments compact atomically, replay is idempotent, and retention is
   const first = await inbox.read({ cursor: 4, peek: true });
   assert.deepEqual(first.messages.map((item) => item.id), ["m-4", "m-5", "m-6", "m-7"]);
   await assert.rejects(inbox.read({ cursor: 0, peek: true }), /invalid_cursor/);
+});
+
+test("a symlinked inbox encryption key fails closed instead of being trusted", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-inbox-key-symlink-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "inbox.json");
+  const outside = path.join(dir, "outside-key");
+  await writeFile(outside, `${Buffer.alloc(32, 7).toString("base64")}\n`, { mode: 0o600 });
+  await symlink(outside, `${file}.key`);
+  await assert.rejects(RoomInbox.open(file), /symlink|insecure/i);
 });

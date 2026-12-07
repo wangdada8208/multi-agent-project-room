@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { ResultEnvelope, TaskEnvelope, VerdictEnvelope } from "./envelope.ts";
@@ -94,4 +94,17 @@ test("list returns immutable copies", async () => {
   const copy = store.list()[0];
   copy.status = "completed";
   assert.equal(store.get("t-101")?.status, "pending");
+});
+
+test("corrupt durable task state fails closed instead of clearing replay protection", async () => {
+  const { file, store } = await freshStore();
+  const original = "{truncated-task-state";
+  await writeFile(file, original, "utf8");
+  await assert.rejects(store.load(), /corrupt/i);
+  assert.equal(await readFile(file, "utf8"), original);
+
+  const objectStore = new TaskStore(file);
+  await writeFile(file, JSON.stringify({ not: "an-array" }), "utf8");
+  await assert.rejects(objectStore.load(), /corrupt/i);
+  assert.equal(await readFile(file, "utf8"), JSON.stringify({ not: "an-array" }));
 });
