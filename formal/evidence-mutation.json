@@ -7013,7 +7013,7 @@
       "id": "m44.knowledge.create-role-before-transport",
       "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
       "path": "backend/app/knowledge/routes.py",
-      "meaning": "create_doc requires member before the encrypted-room transport guard",
+      "meaning": "create_doc orders member authorization transport guard author validation and service write",
       "found": true
     },
     {
