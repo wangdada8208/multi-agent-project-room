@@ -31,7 +31,7 @@ function entry(key: string, displayName: string, family: string, description: st
 export const PERSONAL_AGENT_CATALOG: readonly PersonalAgentCatalogEntry[] = [
   entry("openclaw", "OpenClaw", "Claw", "这台电脑上的助手，可由桌面小助手自动写入连接配置。", "auto-configure", ["open-claw"]),
   entry("hermes-agent", "Hermes", "Claw", "这台电脑上的助手，可由桌面小助手自动写入连接配置。", "auto-configure", ["hermes"]),
-  entry("picoclaw", "PicoClaw", "Claw", "轻量这台电脑上的助手，可由桌面小助手自动写入连接配置。", "auto-configure"),
+  entry("picoclaw", "PicoClaw", "Claw", "这台电脑上的轻量助手，可由桌面小助手自动写入连接配置。", "auto-configure"),
   entry("zeroclaw", "ZeroClaw", "Claw", "这台电脑上的助手，可由桌面小助手自动写入连接配置。", "auto-configure"),
   entry("ironclaw", "IronClaw", "Claw", "本机助手；当前复制配置说明后手动完成。", "copy-config"),
   entry("nanoclaw", "NanoClaw", "Claw", "本机助手；当前复制配置说明后手动完成。", "copy-config"),
