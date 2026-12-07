@@ -386,6 +386,72 @@ function rawRequest(
   });
 }
 
+function rawExchange(port: number, requestText: string): Promise<{ status: number; response: string; closed: boolean }> {
+  return new Promise((resolve) => {
+    const socket = net.connect(port, "127.0.0.1");
+    let response = "";
+    let done = false;
+    const finish = (closed: boolean) => {
+      if (done) return;
+      done = true;
+      socket.destroy();
+      const status = Number(/^HTTP\/1\.1 (\d{3})/.exec(response)?.[1] ?? 0);
+      resolve({ status, response, closed });
+    };
+    socket.once("connect", () => socket.write(requestText));
+    socket.on("data", (chunk) => { response += chunk.toString("utf8"); });
+    socket.once("close", () => finish(true));
+    socket.once("error", () => {});
+    socket.setTimeout(1_000, () => finish(false));
+  });
+}
+
+test("helper server：请求入口统一拒绝超限 body 与无 body 方法的 body", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    const deps = fakeDeps(store, sup.supervisor, fakeHub());
+    await withServer(deps, async (port) => {
+      const head = (method: string, path: string, extra = "") =>
+        `${method} ${path} HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\n${extra}\r\n`;
+      const oversize = await rawExchange(port, head("POST", "/api/seats", `Content-Length: ${16 * 1024 + 1}\r\n`));
+      assert.equal(oversize.status, 413);
+      assert.match(oversize.response, /body_too_large/);
+      assert.equal(oversize.closed, true);
+
+      const hugeLength = await rawExchange(port, head("POST", "/api/seats", "Content-Length: 999999999999999999999999\r\n"));
+      assert.ok([400, 413].includes(hugeLength.status));
+      assert.equal(hugeLength.closed, true);
+
+      const getWithLength = await rawExchange(port, head("GET", "/api/health", "Content-Length: 1\r\n"));
+      assert.equal(getWithLength.status, 400);
+      assert.match(getWithLength.response, /body_not_allowed/);
+      assert.equal(getWithLength.closed, true);
+
+      const getChunked = await rawExchange(port, head("GET", "/api/health", "Transfer-Encoding: chunked\r\n"));
+      assert.equal(getChunked.status, 400);
+      assert.match(getChunked.response, /body_not_allowed/);
+      assert.equal(getChunked.closed, true);
+
+      const headWithLength = await rawExchange(port, head("HEAD", "/api/health", "Content-Length: 1\r\n"));
+      assert.equal(headWithLength.status, 400);
+      assert.equal(headWithLength.closed, true);
+
+      const headChunked = await rawExchange(port, head("HEAD", "/api/health", "Transfer-Encoding: chunked\r\n"));
+      assert.equal(headChunked.status, 400);
+      assert.equal(headChunked.closed, true);
+
+      const optionsWithLength = await rawExchange(port, head("OPTIONS", "/api/health", "Content-Length: 1\r\n"));
+      assert.equal(optionsWithLength.status, 400);
+      assert.equal(optionsWithLength.closed, true);
+
+      const normal = await rawExchange(port, head("GET", "/api/health", "Connection: close\r\n"));
+      assert.equal(normal.status, 200);
+      assert.equal(normal.closed, true);
+    });
+  });
+});
+
 test("helper server：hello、页面、Host 伪造拦截", async () => {
   await withTmp(async (root) => {
     const store = createSeatStore(root);

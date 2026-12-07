@@ -215,6 +215,13 @@ const HEADERS_TIMEOUT_MS = 2_000;
 const REQUEST_TIMEOUT_MS = 10_000;
 const DISCOVER_CACHE_TTL_MS = 3_000;
 
+function parseContentLength(value: string): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const digits = trimmed.replace(/^0+/, "") || "0";
+  return digits.length > String(MAX_BODY).length ? MAX_BODY + 1 : Number(digits);
+}
+
 function readBody(req: http.IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -366,6 +373,31 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
             : 500;
       send(status, { ok: false, reason: messageOf(err) });
     };
+    const rejectBodyAndClose = (status: number, reason: string): void => {
+      res.once("finish", () => req.socket.destroy());
+      res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
+      res.end(JSON.stringify({ ok: false, reason }));
+    };
+
+    const contentLengthHeaders = securityHeader("content-length");
+    const transferEncodingHeaders = securityHeader("transfer-encoding");
+    let declaredLength = 0;
+    for (const value of contentLengthHeaders.map(parseContentLength)) {
+      if (value === null) {
+        rejectBodyAndClose(400, "bad_content_length");
+        return;
+      }
+      declaredLength = Math.max(declaredLength, value);
+    }
+    const hasTransferEncoding = transferEncodingHeaders.some((value) => value.trim() !== "");
+    if (declaredLength > MAX_BODY) {
+      rejectBodyAndClose(413, "body_too_large");
+      return;
+    }
+    if (["GET", "HEAD", "OPTIONS"].includes(method) && (declaredLength > 0 || hasTransferEncoding)) {
+      rejectBodyAndClose(400, "body_not_allowed");
+      return;
+    }
 
     let requestClass = classify(method, url.pathname);
     if (method === "OPTIONS") {
