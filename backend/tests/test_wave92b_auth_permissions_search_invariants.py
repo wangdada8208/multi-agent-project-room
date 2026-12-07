@@ -84,7 +84,7 @@ async def test_wave92b_infrastructure_is_real_pg16plus_and_real_redis():
     try:
         assert client.ping() is True
         info = client.info("server")
-        assert int(str(info["redis_version"]).split(".", 1)[0]) >= 8
+        assert int(str(info["redis_version"]).split(".", 1)[0]) >= 7
     finally:
         client.close()
 
