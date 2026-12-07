@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { runCli } from "./cliEngines.ts";
+import { copyOutputChunkWithinCap, runCli } from "./cliEngines.ts";
 
 const NODE = process.execPath;
 
@@ -58,6 +58,15 @@ test("runCli truncates stdout beyond maxOutputBytes", async () => {
     assert.equal(result.truncated, true);
     assert.ok(Buffer.byteLength(result.stdout) <= 1024);
   });
+});
+
+test("copyOutputChunkWithinCap copies the retained slice without keeping the source backing buffer", () => {
+  const backing = Buffer.alloc(128 * 1024, 7);
+  const chunk = backing.subarray(128, 128 + 64 * 1024);
+  const retained = copyOutputChunkWithinCap(chunk, 32);
+  assert.equal(retained.length, 32);
+  assert.deepEqual(retained, chunk.subarray(0, 32));
+  assert.notEqual(retained.buffer, backing.buffer);
 });
 
 test("runCli abort kills the child and rejects with AbortError (S8)", async () => {
@@ -125,6 +134,28 @@ test("runCli abort kills the whole child process tree, not only the direct child
     await assert.rejects(promise, (err: any) => err?.name === "AbortError");
     await new Promise((resolve) => setTimeout(resolve, 450));
     assert.equal(existsSync(marker), false, "grandchild must not survive cancellation");
+  });
+});
+
+test("runCli close escalates SIGKILL to a grandchild that ignores SIGTERM", async () => {
+  if (process.platform === "win32") return;
+  await withSandbox(async (dir) => {
+    const marker = path.join(dir, "sigterm-proof-grandchild-survived");
+    const controller = new AbortController();
+    const childCode = `
+      const { spawn } = require("node:child_process");
+      spawn(process.execPath, ["-e", "process.on('SIGTERM',()=>{});setTimeout(()=>require('fs').writeFileSync(process.env.MARKER,'alive'),250)"], { stdio: "ignore" });
+      process.on("SIGTERM",()=>process.exit(0));
+      setTimeout(()=>{}, 60000);
+    `;
+    const promise = runCli(baseRun(dir, childCode, {
+      signal: controller.signal,
+      env: { PATH: process.env.PATH, MARKER: marker },
+    }));
+    setTimeout(() => controller.abort(), 75);
+    await assert.rejects(promise, (err: any) => err?.name === "AbortError");
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    assert.equal(existsSync(marker), false, "grandchild ignoring SIGTERM must receive SIGKILL when the direct child closes");
   });
 });
 

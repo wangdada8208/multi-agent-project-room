@@ -1504,7 +1504,7 @@
       "id": "m19.xmtp.abort-term-kill-reject",
       "model": "cancel-ack-termination-dependency",
       "path": "workers/xmtp-member/src/engines/cliEngines.ts",
-      "meaning": "xmtp CLI abort sends SIGTERM, escalates to SIGKILL, and rejects with AbortError instead of returning success",
+      "meaning": "xmtp CLI abort sends SIGTERM, escalates the process group to SIGKILL including at direct-child close, and rejects with AbortError instead of returning success",
       "found": true
     },
     {
@@ -3465,6 +3465,279 @@
       "model": "frontend-query-isolation-and-snippet-redaction-boundary",
       "path": "frontend/src/components/agents/LocalAgentSection.tsx",
       "meaning": "late snippet responses are dropped unless the component is still mounted at the same request version",
+      "found": true
+    },
+    {
+      "id": "m33.cli.spawn-shell-false",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "runCli spawns CLI children without a shell",
+      "found": true
+    },
+    {
+      "id": "m33.cli.spawn-detached-posix",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "POSIX CLI children become process-group leaders",
+      "found": true
+    },
+    {
+      "id": "m33.cli.killgroup-negative-pid",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "process-group termination uses the negative child pid",
+      "found": true
+    },
+    {
+      "id": "m33.cli.sigterm-and-sigkill-upgrade",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "termination first signals the child and group with SIGTERM and schedules group SIGKILL escalation",
+      "found": true
+    },
+    {
+      "id": "m33.cli.close-final-group-sigkill",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "a terminated direct-child close delivers a final group SIGKILL before clearing the upgrade timer",
+      "found": true
+    },
+    {
+      "id": "m33.cli.output-copy-independent",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "retained output slices are independent copies rather than shared backing-store views",
+      "found": true
+    },
+    {
+      "id": "m33.cli.stdout-copy-bounded",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "stdout retention uses the independent bounded copy helper",
+      "found": true
+    },
+    {
+      "id": "m33.cli.stderr-copy-bounded",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "stderr retention uses the independent bounded copy helper",
+      "found": true
+    },
+    {
+      "id": "m33.cli.cap-output-kills",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "crossing either output cap marks truncation and starts termination",
+      "found": true
+    },
+    {
+      "id": "m33.cli.stdout-cap-observed-before-kill",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the stdout byte counter invokes capOutput immediately after crossing the cap",
+      "found": true
+    },
+    {
+      "id": "m33.cli.stderr-cap-observed-before-kill",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the stderr byte counter invokes capOutput immediately after crossing the cap",
+      "found": true
+    },
+    {
+      "id": "m33.cli.file-loop-reads-until-eof-or-cap",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Codex file reading loops through short reads until EOF or rejects immediately beyond maxBytes",
+      "found": true
+    },
+    {
+      "id": "m33.cli.codex-output-both-paths-bounded",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "both Darwin and Linux Codex paths read the output file through the bounded reader",
+      "found": true
+    },
+    {
+      "id": "m33.cli.engine-timeout-composed-with-parent",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "engine calls compose the per-run timeout with any parent cancellation signal",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.requestid-sha256-nul",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "triggerRequestId hashes the NUL-separated trigger/event pair with SHA-256 before truncation",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.max-seen-500",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the trigger dedupe retention cap is exactly 500 entries",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.load-normalizes-seen",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "loading trigger state normalizes persisted seen_ids to the same retention cap",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.rate-limit-withholds-before-break",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the hourly rate-limit branch sets cursorWithheld and stops before processing later events",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.only-terminal-outcomes-mark-seen",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "only queued or definitively denied candidates are marked seen",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.queue-full-withholds-before-break",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the queue-full branch sets cursorWithheld and stops before marking the interrupted event seen",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.update-persists-seen-slice",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "every normal trigger-state update persists only the bounded newest seen_ids slice",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.cursor-advance-conditional",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "last_history_id is updated only when cursorWithheld is false",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.gmailget-uses-bounded-json",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "Gmail trigger responses are parsed through the bounded JSON reader",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.gmailget-has-timeout",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "Gmail trigger fetches carry a finite timeout signal",
+      "found": true
+    },
+    {
+      "id": "m33.http.hub-json-cap-1mib",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "the default shared JSON response cap is exactly 1 MiB",
+      "found": true
+    },
+    {
+      "id": "m33.http.declared-oversize-cancelled",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "a declared over-cap JSON response is cancelled before streaming and rejected",
+      "found": true
+    },
+    {
+      "id": "m33.http.stream-overflow-cancelled",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "a streaming cumulative overflow is cancelled and rejected before retention",
+      "found": true
+    },
+    {
+      "id": "m33.http.json-parse-after-bounded-text",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "JSON.parse receives only text produced by the bounded streaming reader",
+      "found": true
+    },
+    {
+      "id": "m33.http.openai-bounded-rethrow-truncate",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "OpenAI-compatible responses use bounded JSON, propagate size errors, and truncate reply text",
+      "found": true
+    },
+    {
+      "id": "m33.http.webhook-bounded-rethrow-truncate",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "webhook responses use bounded JSON, propagate size errors, and truncate reply text",
+      "found": true
+    },
+    {
+      "id": "m33.http.legacy-bounded-rethrow-truncate",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "legacy http-model responses use bounded JSON, propagate size errors, and truncate reply text",
+      "found": true
+    },
+    {
+      "id": "m33.http.max-reply-64kib",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "the engine reply cap is exactly 64 KiB",
+      "found": true
+    },
+    {
+      "id": "m33.http.truncate-backs-off-to-sequence-start",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "UTF-8 truncation backs off to the start of an incomplete trailing sequence instead of splitting it",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-endpoint-cap-constants",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "Gmail list, message, and attachment-response JSON caps are explicit per-endpoint constants",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-list-bounded",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "Gmail receipt list responses are parsed with the list cap",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-message-bounded",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "Gmail receipt message responses are parsed with the message cap",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-attachment-response-bounded",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "Gmail attachment attachmentId responses are parsed with the attachment-response cap",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-encoded-attachment-7mib",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "encoded Gmail attachment data beyond 7 MiB is hard-rejected",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-decoded-attachment-5mib",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "decoded Gmail attachment bytes beyond 5 MiB are hard-rejected before hashing",
       "found": true
     }
   ],
@@ -7389,6 +7662,300 @@
         "the first snippet click increments requestVersionRef and starts request 1",
         "a concurrent second click increments requestVersionRef and starts request 2",
         "mutation: request 1 returns with the requestVersionRef stale guard removed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap/shell-true",
+      "invariant": "mutation enabling shell:true violates the direct-argv process boundary",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 26,
+      "max_depth": 2,
+      "shortest_counterexample": "1. enter claude-code spawn configuration  →  mode=spawn, engine=claude-code, shell=False, detached=False, platform=linux\n2. mutation: spawn enables shell:true  →  mode=spawn, engine=claude-code, shell=True, detached=True, platform=linux\nviolation-state: mode=spawn, engine=claude-code, shell=True, detached=True, platform=linux",
+      "counterexample_actions": [
+        "enter claude-code spawn configuration",
+        "mutation: spawn enables shell:true"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap/detached-disabled",
+      "invariant": "mutation disabling detached prevents creation of an independent POSIX process group",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 26,
+      "max_depth": 2,
+      "shortest_counterexample": "1. enter claude-code spawn configuration  →  mode=spawn, engine=claude-code, shell=False, detached=False, platform=linux\n2. mutation: spawn disables the POSIX detached process group  →  mode=spawn, engine=claude-code, shell=False, detached=False, platform=linux\nviolation-state: mode=spawn, engine=claude-code, shell=False, detached=False, platform=linux",
+      "counterexample_actions": [
+        "enter claude-code spawn configuration",
+        "mutation: spawn disables the POSIX detached process group"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap/kill-group-skipped",
+      "invariant": "mutation skipping killGroup lets a terminated descendant remain alive without SIGKILL",
+      "status": "counterexample",
+      "states_explored": 71,
+      "transitions_explored": 88,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter CLI lifecycle scenario external-abort  →  mode=lifecycle, scenario=external-abort, out=(obs=0,ret=0,back=0), err=(obs=0,ret=0,back=0), term=-, TERM=(False,False), KILL=(False,False), timer=False, alive=(True,True), closed=False, outcome=running\n2. the external cancellation half of AbortSignal.any fires and runCli terminates the process tree  →  mode=lifecycle, scenario=external-abort, out=(obs=0,ret=0,back=0), err=(obs=0,ret=0,back=0), term=external-abort, TERM=(True,False), KILL=(False,False), timer=True, alive=(True,True), closed=False, outcome=running\n3. the direct child exits after SIGTERM while its descendant may keep running  →  mode=lifecycle, scenario=external-abort, out=(obs=0,ret=0,back=0), err=(obs=0,ret=0,back=0), term=external-abort, TERM=(True,False), KILL=(False,False), timer=True, alive=(False,True), closed=False, outcome=running\n4. mutation: the direct child closes after termination without any group SIGKILL  →  mode=lifecycle, scenario=external-abort, out=(obs=0,ret=0,back=0), err=(obs=0,ret=0,back=0), term=external-abort, TERM=(True,False), KILL=(False,False), timer=False, alive=(False,True), closed=True, outcome=aborted\nviolation-state: mode=lifecycle, scenario=external-abort, out=(obs=0,ret=0,back=0), err=(obs=0,ret=0,back=0), term=external-abort, TERM=(True,False), KILL=(False,False), timer=False, alive=(False,True), closed=True, outcome=aborted",
+      "counterexample_actions": [
+        "enter CLI lifecycle scenario external-abort",
+        "the external cancellation half of AbortSignal.any fires and runCli terminates the process tree",
+        "the direct child exits after SIGTERM while its descendant may keep running",
+        "mutation: the direct child closes after termination without any group SIGKILL"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap/overflow-marks-truncated-without-kill",
+      "invariant": "mutation marking over-cap output without killing the process tree skips termination",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 47,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter CLI lifecycle scenario stdout-overflow  →  mode=lifecycle, scenario=stdout-overflow, out=(obs=0,ret=0,back=0), err=(obs=0,ret=0,back=0), term=-, TERM=(False,False), KILL=(False,False), timer=False, alive=(True,True), closed=False, outcome=running\n2. stdout chunk of 4 bytes arrives; the retained slice is copied before storage  →  mode=lifecycle, scenario=stdout-overflow, out=(obs=4,ret=4,back=4), err=(obs=0,ret=0,back=0), term=-, TERM=(False,False), KILL=(False,False), timer=False, alive=(True,True), closed=False, outcome=running\n3. mutation: stdout overflow sets truncated but does not terminate the child  →  mode=lifecycle, scenario=stdout-overflow, out=(obs=10,ret=8,back=8), err=(obs=0,ret=0,back=0), term=stdout-cap, TERM=(False,False), KILL=(False,False), timer=False, alive=(True,True), closed=False, outcome=running\nviolation-state: mode=lifecycle, scenario=stdout-overflow, out=(obs=10,ret=8,back=8), err=(obs=0,ret=0,back=0), term=stdout-cap, TERM=(False,False), KILL=(False,False), timer=False, alive=(True,True), closed=False, outcome=running",
+      "counterexample_actions": [
+        "enter CLI lifecycle scenario stdout-overflow",
+        "stdout chunk of 4 bytes arrives; the retained slice is copied before storage",
+        "mutation: stdout overflow sets truncated but does not terminate the child"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap/output-copy-shares-large-chunk",
+      "invariant": "mutation retaining subarray slices keeps oversized chunk backing storage alive",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 47,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter CLI lifecycle scenario stdout-overflow  →  mode=lifecycle, scenario=stdout-overflow, out=(obs=0,ret=0,back=0), err=(obs=0,ret=0,back=0), term=-, TERM=(False,False), KILL=(False,False), timer=False, alive=(True,True), closed=False, outcome=running\n2. mutation: stdout retains a subarray view that keeps the whole network chunk backing store  →  mode=lifecycle, scenario=stdout-overflow, out=(obs=4,ret=4,back=4), err=(obs=0,ret=0,back=0), term=-, TERM=(False,False), KILL=(False,False), timer=False, alive=(True,True), closed=False, outcome=running\n3. mutation: stdout retains a subarray view that keeps the whole network chunk backing store  →  mode=lifecycle, scenario=stdout-overflow, out=(obs=10,ret=8,back=10), err=(obs=0,ret=0,back=0), term=stdout-cap, TERM=(True,True), KILL=(False,False), timer=True, alive=(True,True), closed=False, outcome=running\nviolation-state: mode=lifecycle, scenario=stdout-overflow, out=(obs=10,ret=8,back=10), err=(obs=0,ret=0,back=0), term=stdout-cap, TERM=(True,True), KILL=(False,False), timer=True, alive=(True,True), closed=False, outcome=running",
+      "counterexample_actions": [
+        "enter CLI lifecycle scenario stdout-overflow",
+        "mutation: stdout retains a subarray view that keeps the whole network chunk backing store",
+        "mutation: stdout retains a subarray view that keeps the whole network chunk backing store"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap/output-file-read-unbounded",
+      "invariant": "mutation reading the Codex output file without a bound fully retains oversized output",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 75,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter Codex output file of 12 bytes  →  mode=output-file, size=12, phase=idle, pos=0, retained=0, accepted=False, rejected=False\n2. open the Codex last-message file for bounded reading  →  mode=output-file, size=12, phase=reading, pos=0, retained=0, accepted=False, rejected=False\n3. mutation: readFile loads the complete Codex output file before any size decision  →  mode=output-file, size=12, phase=terminal, pos=12, retained=12, accepted=True, rejected=False\nviolation-state: mode=output-file, size=12, phase=terminal, pos=12, retained=12, accepted=True, rejected=False",
+      "counterexample_actions": [
+        "enter Codex output file of 12 bytes",
+        "open the Codex last-message file for bounded reading",
+        "mutation: readFile loads the complete Codex output file before any size decision"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision/full-advances-cursor",
+      "invariant": "mutation advancing last_history_id while the queue is full loses the withheld event",
+      "status": "counterexample",
+      "states_explored": 29,
+      "transitions_explored": 28,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter trigger cursor interruption queue-full  →  mode=cursor, scenario=queue-full, phase=idle, cursor=h0, seen=False, evals=0, withheld=False, seenAtWithhold=False, advanced=False\n2. the first Gmail poll lists one unseen event at history h0 with candidate cursor h1  →  mode=cursor, scenario=queue-full, phase=evaluate-first, cursor=h0, seen=False, evals=1, withheld=False, seenAtWithhold=False, advanced=False\n3. the approval queue returns full; the event is left unseen and processing stops  →  mode=cursor, scenario=queue-full, phase=updated, cursor=h0, seen=False, evals=1, withheld=True, seenAtWithhold=False, advanced=False\n4. the trigger state update persists the dedupe set and decides whether last_history_id may advance  →  mode=cursor, scenario=queue-full, phase=repoll, cursor=h1, seen=False, evals=1, withheld=True, seenAtWithhold=False, advanced=True\nviolation-state: mode=cursor, scenario=queue-full, phase=repoll, cursor=h1, seen=False, evals=1, withheld=True, seenAtWithhold=False, advanced=True",
+      "counterexample_actions": [
+        "enter trigger cursor interruption queue-full",
+        "the first Gmail poll lists one unseen event at history h0 with candidate cursor h1",
+        "the approval queue returns full; the event is left unseen and processing stops",
+        "the trigger state update persists the dedupe set and decides whether last_history_id may advance"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision/rate-limit-marks-seen",
+      "invariant": "mutation marking a rate-limited event seen prevents its required re-evaluation",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter trigger cursor interruption rate-limit  →  mode=cursor, scenario=rate-limit, phase=idle, cursor=h0, seen=False, evals=0, withheld=False, seenAtWithhold=False, advanced=False\n2. the first Gmail poll lists one unseen event at history h0 with candidate cursor h1  →  mode=cursor, scenario=rate-limit, phase=evaluate-first, cursor=h0, seen=False, evals=1, withheld=False, seenAtWithhold=False, advanced=False\n3. mutation: the rate-limited event is incorrectly marked seen  →  mode=cursor, scenario=rate-limit, phase=updated, cursor=h0, seen=True, evals=1, withheld=True, seenAtWithhold=True, advanced=False\nviolation-state: mode=cursor, scenario=rate-limit, phase=updated, cursor=h0, seen=True, evals=1, withheld=True, seenAtWithhold=True, advanced=False",
+      "counterexample_actions": [
+        "enter trigger cursor interruption rate-limit",
+        "the first Gmail poll lists one unseen event at history h0 with candidate cursor h1",
+        "mutation: the rate-limited event is incorrectly marked seen"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision/seen-slice-removed",
+      "invariant": "mutation removing seen_ids.slice(-MAX_SEEN_IDS) grows the dedupe state beyond 500 entries",
+      "status": "counterexample",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "shortest_counterexample": "1. enter a 540-event long-run seen_ids retention scenario  →  mode=seen, round=0, count=0, working=0, collecting=False\n2. long-run poll 1 accepts 180 distinct event keys into the working seen list  →  mode=seen, round=0, count=0, working=180, collecting=True\n3. mutation: the seen_ids slice is removed and the persisted list grows without the 500-entry cap  →  mode=seen, round=1, count=180, working=0, collecting=False\n4. long-run poll 2 accepts 180 distinct event keys into the working seen list  →  mode=seen, round=1, count=180, working=360, collecting=True\n5. mutation: the seen_ids slice is removed and the persisted list grows without the 500-entry cap  →  mode=seen, round=2, count=360, working=0, collecting=False\n6. long-run poll 3 accepts 180 distinct event keys into the working seen list  →  mode=seen, round=2, count=360, working=540, collecting=True\n7. mutation: the seen_ids slice is removed and the persisted list grows without the 500-entry cap  →  mode=seen, round=3, count=540, working=0, collecting=False\nviolation-state: mode=seen, round=3, count=540, working=0, collecting=False",
+      "counterexample_actions": [
+        "enter a 540-event long-run seen_ids retention scenario",
+        "long-run poll 1 accepts 180 distinct event keys into the working seen list",
+        "mutation: the seen_ids slice is removed and the persisted list grows without the 500-entry cap",
+        "long-run poll 2 accepts 180 distinct event keys into the working seen list",
+        "mutation: the seen_ids slice is removed and the persisted list grows without the 500-entry cap",
+        "long-run poll 3 accepts 180 distinct event keys into the working seen list",
+        "mutation: the seen_ids slice is removed and the persisted list grows without the 500-entry cap"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision/requestid-nul-separator-removed",
+      "invariant": "mutation removing the NUL separator makes concatenation-ambiguous events collide",
+      "status": "counterexample",
+      "states_explored": 25,
+      "transitions_explored": 24,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter adversarial trigger/event request-id corpus  →  mode=request, index=0, entries=()\n2. mutation: triggerRequestId removes the NUL separator before hashing  →  mode=request, index=1, entries=(('ab', 'c', 'abc', 'trig-ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61'),)\n3. mutation: triggerRequestId removes the NUL separator before hashing  →  mode=request, index=2, entries=(('ab', 'c', 'abc', 'trig-ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61'), ('a', 'bc', 'abc', 'trig-ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61'))\nviolation-state: mode=request, index=2, entries=(('ab', 'c', 'abc', 'trig-ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61'), ('a', 'bc', 'abc', 'trig-ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61'))",
+      "counterexample_actions": [
+        "enter adversarial trigger/event request-id corpus",
+        "mutation: triggerRequestId removes the NUL separator before hashing",
+        "mutation: triggerRequestId removes the NUL separator before hashing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision/requestid-prefix-truncated",
+      "invariant": "mutation using simple concatenation and prefix truncation makes long distinct events collide",
+      "status": "counterexample",
+      "states_explored": 35,
+      "transitions_explored": 34,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter adversarial trigger/event request-id corpus  →  mode=request, index=0, entries=()\n2. mutation: request ids are made by simple string concatenation and prefix truncation  →  mode=request, index=1, entries=(('ab', 'c', 'ab\\x00c', 'trig-ab:c'),)\n3. mutation: request ids are made by simple string concatenation and prefix truncation  →  mode=request, index=2, entries=(('ab', 'c', 'ab\\x00c', 'trig-ab:c'), ('a', 'bc', 'a\\x00bc', 'trig-a:bc'))\n4. mutation: request ids are made by simple string concatenation and prefix truncation  →  mode=request, index=3, entries=(('ab', 'c', 'ab\\x00c', 'trig-ab:c'), ('a', 'bc', 'a\\x00bc', 'trig-a:bc'), ('tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt', 'alpha-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\\x00alpha-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'trig-tttttttttttttttttttttttttttttttttttttttttttttttttttttttt'))\n5. mutation: request ids are made by simple string concatenation and prefix truncation  →  mode=request, index=4, entries=(('ab', 'c', 'ab\\x00c', 'trig-ab:c'), ('a', 'bc', 'a\\x00bc', 'trig-a:bc'), ('tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt', 'alpha-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\\x00alpha-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'trig-tttttttttttttttttttttttttttttttttttttttttttttttttttttttt'), ('tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt', 'alpha-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\\x00alpha-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'trig-tttttttttttttttttttttttttttttttttttttttttttttttttttttttt'))\nviolation-state: mode=request, index=4, entries=(('ab', 'c', 'ab\\x00c', 'trig-ab:c'), ('a', 'bc', 'a\\x00bc', 'trig-a:bc'), ('tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt', 'alpha-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\\x00alpha-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'trig-tttttttttttttttttttttttttttttttttttttttttttttttttttttttt'), ('tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt', 'alpha-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\\x00alpha-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'trig-tttttttttttttttttttttttttttttttttttttttttttttttttttttttt'))",
+      "counterexample_actions": [
+        "enter adversarial trigger/event request-id corpus",
+        "mutation: request ids are made by simple string concatenation and prefix truncation",
+        "mutation: request ids are made by simple string concatenation and prefix truncation",
+        "mutation: request ids are made by simple string concatenation and prefix truncation",
+        "mutation: request ids are made by simple string concatenation and prefix truncation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision/gmail-json-boundary-removed",
+      "invariant": "mutation bypassing readJsonResponseBounded parses over-cap Gmail JSON",
+      "status": "counterexample",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 7,
+      "shortest_counterexample": "1. enter Gmail trigger response shape declared-oversize  →  mode=gmail, shape=declared-oversize, phase=idle, streamed=0, retained=0, tooLarge=False, parsed=False, accepted=False, cancelled=False\n2. gmailGet receives response headers and invokes readJsonResponseBounded at the default cap  →  mode=gmail, shape=declared-oversize, phase=headers, streamed=0, retained=0, tooLarge=False, parsed=False, accepted=False, cancelled=False\n3. the response enters the streaming JSON reader  →  mode=gmail, shape=declared-oversize, phase=reading, streamed=0, retained=0, tooLarge=False, parsed=False, accepted=False, cancelled=False\n4. a Gmail response chunk is retained inside the JSON reader cap  →  mode=gmail, shape=declared-oversize, phase=reading, streamed=600000, retained=600000, tooLarge=False, parsed=False, accepted=False, cancelled=False\n5. mutation: gmailGet bypasses readJsonResponseBounded and retains an over-cap chunk  →  mode=gmail, shape=declared-oversize, phase=reading, streamed=1100000, retained=1100000, tooLarge=False, parsed=False, accepted=False, cancelled=False\n6. the bounded Gmail response reaches EOF and JSON.parse runs  →  mode=gmail, shape=declared-oversize, phase=terminal, streamed=1100000, retained=1100000, tooLarge=False, parsed=True, accepted=True, cancelled=False\nviolation-state: mode=gmail, shape=declared-oversize, phase=terminal, streamed=1100000, retained=1100000, tooLarge=False, parsed=True, accepted=True, cancelled=False",
+      "counterexample_actions": [
+        "enter Gmail trigger response shape declared-oversize",
+        "gmailGet receives response headers and invokes readJsonResponseBounded at the default cap",
+        "the response enters the streaming JSON reader",
+        "a Gmail response chunk is retained inside the JSON reader cap",
+        "mutation: gmailGet bypasses readJsonResponseBounded and retains an over-cap chunk",
+        "the bounded Gmail response reaches EOF and JSON.parse runs"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response/json-boundary-removed",
+      "invariant": "mutation removing readJsonResponseBounded retains and parses over-cap HTTP engine JSON",
+      "status": "counterexample",
+      "states_explored": 127,
+      "transitions_explored": 126,
+      "max_depth": 7,
+      "shortest_counterexample": "1. enter openai-compatible response shape declared-oversize-json  →  mode=engine, kind=openai-compatible, shape=declared-oversize-json, phase=idle, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n2. openai-compatible receives response headers  →  mode=engine, kind=openai-compatible, shape=declared-oversize-json, phase=headers, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n3. the response enters the streaming bounded JSON reader  →  mode=engine, kind=openai-compatible, shape=declared-oversize-json, phase=reading, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n4. a JSON response chunk is retained inside the streaming cap  →  mode=engine, kind=openai-compatible, shape=declared-oversize-json, phase=reading, json=(streamed=600000,retained=600000,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n5. mutation: the JSON boundary is removed and an over-cap chunk enters the parser buffer  →  mode=engine, kind=openai-compatible, shape=declared-oversize-json, phase=reading, json=(streamed=1100000,retained=1100000,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n6. the bounded JSON body reaches EOF and the expected text field is extracted  →  mode=engine, kind=openai-compatible, shape=declared-oversize-json, phase=extract, json=(streamed=1100000,retained=1100000,parsed=True), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n7. truncateUtf8Bytes returns the longest valid UTF-8 prefix within the 64 KiB engine cap  →  mode=engine, kind=openai-compatible, shape=declared-oversize-json, phase=terminal, json=(streamed=1100000,retained=1100000,parsed=True), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=100, inflated=False, success=True\nviolation-state: mode=engine, kind=openai-compatible, shape=declared-oversize-json, phase=terminal, json=(streamed=1100000,retained=1100000,parsed=True), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=100, inflated=False, success=True",
+      "counterexample_actions": [
+        "enter openai-compatible response shape declared-oversize-json",
+        "openai-compatible receives response headers",
+        "the response enters the streaming bounded JSON reader",
+        "a JSON response chunk is retained inside the streaming cap",
+        "mutation: the JSON boundary is removed and an over-cap chunk enters the parser buffer",
+        "the bounded JSON body reaches EOF and the expected text field is extracted",
+        "truncateUtf8Bytes returns the longest valid UTF-8 prefix within the 64 KiB engine cap"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response/too-large-error-swallowed",
+      "invariant": "mutation swallowing HubResponseTooLargeError converts the hard bound into an ordinary parse failure",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 97,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter openai-compatible response shape stream-oversize-json  →  mode=engine, kind=openai-compatible, shape=stream-oversize-json, phase=idle, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n2. openai-compatible receives response headers  →  mode=engine, kind=openai-compatible, shape=stream-oversize-json, phase=headers, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n3. the response enters the streaming bounded JSON reader  →  mode=engine, kind=openai-compatible, shape=stream-oversize-json, phase=reading, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n4. a JSON response chunk is retained inside the streaming cap  →  mode=engine, kind=openai-compatible, shape=stream-oversize-json, phase=reading, json=(streamed=600000,retained=600000,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n5. mutation: the engine catches HubResponseTooLargeError and turns it into an ordinary parse failure  →  mode=engine, kind=openai-compatible, shape=stream-oversize-json, phase=terminal, json=(streamed=1100000,retained=600000,parsed=False), tooLarge=(seen=True,raised=True,swallowed=True), replyBytes=0, inflated=False, success=False\nviolation-state: mode=engine, kind=openai-compatible, shape=stream-oversize-json, phase=terminal, json=(streamed=1100000,retained=600000,parsed=False), tooLarge=(seen=True,raised=True,swallowed=True), replyBytes=0, inflated=False, success=False",
+      "counterexample_actions": [
+        "enter openai-compatible response shape stream-oversize-json",
+        "openai-compatible receives response headers",
+        "the response enters the streaming bounded JSON reader",
+        "a JSON response chunk is retained inside the streaming cap",
+        "mutation: the engine catches HubResponseTooLargeError and turns it into an ordinary parse failure"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response/truncate-skipped",
+      "invariant": "mutation skipping truncateUtf8Bytes returns a reply above the 64 KiB engine cap",
+      "status": "counterexample",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter openai-compatible response shape ascii-oversize-reply  →  mode=engine, kind=openai-compatible, shape=ascii-oversize-reply, phase=idle, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n2. openai-compatible receives response headers  →  mode=engine, kind=openai-compatible, shape=ascii-oversize-reply, phase=headers, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n3. the response enters the streaming bounded JSON reader  →  mode=engine, kind=openai-compatible, shape=ascii-oversize-reply, phase=reading, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n4. a JSON response chunk is retained inside the streaming cap  →  mode=engine, kind=openai-compatible, shape=ascii-oversize-reply, phase=reading, json=(streamed=700000,retained=700000,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n5. the bounded JSON body reaches EOF and the expected text field is extracted  →  mode=engine, kind=openai-compatible, shape=ascii-oversize-reply, phase=extract, json=(streamed=700000,retained=700000,parsed=True), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n6. mutation: truncateUtf8Bytes is skipped  →  mode=engine, kind=openai-compatible, shape=ascii-oversize-reply, phase=terminal, json=(streamed=700000,retained=700000,parsed=True), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=71680, inflated=False, success=True\nviolation-state: mode=engine, kind=openai-compatible, shape=ascii-oversize-reply, phase=terminal, json=(streamed=700000,retained=700000,parsed=True), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=71680, inflated=False, success=True",
+      "counterexample_actions": [
+        "enter openai-compatible response shape ascii-oversize-reply",
+        "openai-compatible receives response headers",
+        "the response enters the streaming bounded JSON reader",
+        "a JSON response chunk is retained inside the streaming cap",
+        "the bounded JSON body reaches EOF and the expected text field is extracted",
+        "mutation: truncateUtf8Bytes is skipped"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response/truncate-splits-utf8",
+      "invariant": "mutation splitting UTF-8 at the byte cap introduces replacement-character expansion",
+      "status": "counterexample",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter openai-compatible response shape unicode-boundary-reply  →  mode=engine, kind=openai-compatible, shape=unicode-boundary-reply, phase=idle, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n2. openai-compatible receives response headers  →  mode=engine, kind=openai-compatible, shape=unicode-boundary-reply, phase=headers, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n3. the response enters the streaming bounded JSON reader  →  mode=engine, kind=openai-compatible, shape=unicode-boundary-reply, phase=reading, json=(streamed=0,retained=0,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n4. a JSON response chunk is retained inside the streaming cap  →  mode=engine, kind=openai-compatible, shape=unicode-boundary-reply, phase=reading, json=(streamed=700000,retained=700000,parsed=False), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n5. the bounded JSON body reaches EOF and the expected text field is extracted  →  mode=engine, kind=openai-compatible, shape=unicode-boundary-reply, phase=extract, json=(streamed=700000,retained=700000,parsed=True), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=0, inflated=False, success=False\n6. mutation: truncation splits a UTF-8 sequence and replacement-character expansion crosses the cap  →  mode=engine, kind=openai-compatible, shape=unicode-boundary-reply, phase=terminal, json=(streamed=700000,retained=700000,parsed=True), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=65537, inflated=True, success=True\nviolation-state: mode=engine, kind=openai-compatible, shape=unicode-boundary-reply, phase=terminal, json=(streamed=700000,retained=700000,parsed=True), tooLarge=(seen=False,raised=False,swallowed=False), replyBytes=65537, inflated=True, success=True",
+      "counterexample_actions": [
+        "enter openai-compatible response shape unicode-boundary-reply",
+        "openai-compatible receives response headers",
+        "the response enters the streaming bounded JSON reader",
+        "a JSON response chunk is retained inside the streaming cap",
+        "the bounded JSON body reaches EOF and the expected text field is extracted",
+        "mutation: truncation splits a UTF-8 sequence and replacement-character expansion crosses the cap"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response/gmail-json-boundary-removed",
+      "invariant": "mutation removing the Gmail JSON endpoint cap accepts an oversize response",
+      "status": "counterexample",
+      "states_explored": 77,
+      "transitions_explored": 76,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter Gmail receipt connector shape list-oversize  →  mode=connector, shape=list-oversize, stage=idle, retained=0/0, oversizeAccepted=False, encoded=0, decoded=0, rejected=False, accepted=False\n2. the Gmail receipt connector starts with messages.list  →  mode=connector, shape=list-oversize, stage=list, retained=0/0, oversizeAccepted=False, encoded=0, decoded=0, rejected=False, accepted=False\n3. mutation: the Gmail list JSON endpoint cap is removed  →  mode=connector, shape=list-oversize, stage=message, retained=1048577/1048576, oversizeAccepted=True, encoded=0, decoded=0, rejected=False, accepted=False\nviolation-state: mode=connector, shape=list-oversize, stage=message, retained=1048577/1048576, oversizeAccepted=True, encoded=0, decoded=0, rejected=False, accepted=False",
+      "counterexample_actions": [
+        "enter Gmail receipt connector shape list-oversize",
+        "the Gmail receipt connector starts with messages.list",
+        "mutation: the Gmail list JSON endpoint cap is removed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response/gmail-attachment-cap-skipped",
+      "invariant": "mutation skipping the 7 MiB encoded attachment cap accepts oversized attachment data",
+      "status": "counterexample",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter Gmail receipt connector shape attachment-encoded-oversize  →  mode=connector, shape=attachment-encoded-oversize, stage=idle, retained=0/0, oversizeAccepted=False, encoded=0, decoded=0, rejected=False, accepted=False\n2. the Gmail receipt connector starts with messages.list  →  mode=connector, shape=attachment-encoded-oversize, stage=list, retained=0/0, oversizeAccepted=False, encoded=0, decoded=0, rejected=False, accepted=False\n3. the Gmail list JSON response is parsed inside its endpoint cap  →  mode=connector, shape=attachment-encoded-oversize, stage=message, retained=100/1048576, oversizeAccepted=False, encoded=0, decoded=0, rejected=False, accepted=False\n4. the Gmail message JSON response is parsed inside its endpoint cap  →  mode=connector, shape=attachment-encoded-oversize, stage=attachment-response, retained=100/8388608, oversizeAccepted=False, encoded=0, decoded=0, rejected=False, accepted=False\n5. the Gmail attachment-response JSON response is parsed inside its endpoint cap  →  mode=connector, shape=attachment-encoded-oversize, stage=attachment-check, retained=100/8388608, oversizeAccepted=False, encoded=0, decoded=0, rejected=False, accepted=False\n6. mutation: the Gmail 7 MiB encoded attachment cap is skipped  →  mode=connector, shape=attachment-encoded-oversize, stage=terminal, retained=100/8388608, oversizeAccepted=False, encoded=7340033, decoded=768, rejected=False, accepted=True\nviolation-state: mode=connector, shape=attachment-encoded-oversize, stage=terminal, retained=100/8388608, oversizeAccepted=False, encoded=7340033, decoded=768, rejected=False, accepted=True",
+      "counterexample_actions": [
+        "enter Gmail receipt connector shape attachment-encoded-oversize",
+        "the Gmail receipt connector starts with messages.list",
+        "the Gmail list JSON response is parsed inside its endpoint cap",
+        "the Gmail message JSON response is parsed inside its endpoint cap",
+        "the Gmail attachment-response JSON response is parsed inside its endpoint cap",
+        "mutation: the Gmail 7 MiB encoded attachment cap is skipped"
       ],
       "expected": "counterexample"
     }

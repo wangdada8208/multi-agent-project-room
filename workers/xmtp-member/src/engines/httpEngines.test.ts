@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isAllowedOpenAiBaseUrl, openAiCompatibleEngine } from "./httpEngines.ts";
+import { truncateUtf8Bytes } from "./types.ts";
 
 test("isAllowedOpenAiBaseUrl allows https and loopback http while rejecting remote http", () => {
   for (const ok of [
@@ -116,4 +117,30 @@ test("httpModelEngine truncates legacy reply text at the engine output byte cap"
   const reply = await engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) });
   assert.ok(Buffer.byteLength(reply, "utf8") <= 64 * 1024);
   assert.ok(Buffer.byteLength(reply, "utf8") < Buffer.byteLength(oversized, "utf8"));
+});
+
+test("truncateUtf8Bytes backs off to a valid UTF-8 boundary at the 64 KiB cap", () => {
+  const maxBytes = 64 * 1024;
+  for (const prefixLength of [65532, 65533, 65534, 65535]) {
+    const input = `${"a".repeat(prefixLength)}😀xxxxx`;
+    const truncated = truncateUtf8Bytes(input, maxBytes);
+    assert.ok(Buffer.byteLength(truncated, "utf8") <= maxBytes, `prefix ${prefixLength} exceeds cap`);
+    assert.ok(!truncated.includes("�"), `prefix ${prefixLength} introduced a replacement character`);
+    if (prefixLength === 65532) {
+      assert.equal(Buffer.byteLength(truncated, "utf8"), maxBytes);
+      assert.ok(truncated.endsWith("😀"));
+    } else {
+      assert.equal(Buffer.byteLength(truncated, "utf8"), prefixLength);
+      assert.ok(!truncated.includes("😀"));
+    }
+  }
+});
+
+test("truncateUtf8Bytes does not split a three-byte UTF-8 character", () => {
+  const maxBytes = 64 * 1024;
+  const input = `${"a".repeat(maxBytes - 2)}中tail`;
+  const truncated = truncateUtf8Bytes(input, maxBytes);
+  assert.equal(Buffer.byteLength(truncated, "utf8"), maxBytes - 2);
+  assert.ok(!truncated.includes("中"));
+  assert.ok(!truncated.includes("�"));
 });

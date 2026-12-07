@@ -85,6 +85,22 @@ export type EngineConfig =
 export const MAX_REPLY_BYTES = 64 * 1024;
 
 export function truncateUtf8Bytes(text: string, maxBytes = MAX_REPLY_BYTES): string {
-  if (Buffer.byteLength(text, "utf8") <= maxBytes) return text;
-  return Buffer.from(text, "utf8").subarray(0, maxBytes).toString("utf8");
+  const bytes = Buffer.from(text, "utf8");
+  if (bytes.byteLength <= maxBytes) return text;
+  if (maxBytes <= 0) return "";
+
+  let end = maxBytes;
+  let sequenceStart = end - 1;
+  while (sequenceStart >= 0 && (bytes[sequenceStart] & 0xc0) === 0x80 && end - sequenceStart <= 3) {
+    sequenceStart -= 1;
+  }
+  if (sequenceStart >= 0) {
+    const lead = bytes[sequenceStart];
+    const sequenceLength =
+      lead < 0x80 ? 1 :
+        (lead & 0xe0) === 0xc0 ? 2 :
+          (lead & 0xf0) === 0xe0 ? 3 : 4;
+    if (sequenceStart + sequenceLength > maxBytes) end = sequenceStart;
+  }
+  return bytes.subarray(0, end).toString("utf8");
 }
