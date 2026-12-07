@@ -84,11 +84,13 @@ def _init_repo(repo: Path) -> None:
     _git(repo, "commit", "-qm", "fixture baseline")
 
 @pytest.mark.asyncio
-async def test_wave94b_infrastructure_is_real_pg17_and_real_redis():
+async def test_wave94b_infrastructure_is_real_pg16plus_and_real_redis():
     assert test_engine.dialect.name == "postgresql"
     async with test_engine.connect() as conn:
         version_num = await conn.scalar(text("SHOW server_version_num"))
-    assert int(version_num) // 10000 >= 17
+    # deploy.yml uses the production-like PostgreSQL 16 service while audit CI uses 17;
+    # both satisfy this invariant's real-PostgreSQL floor.
+    assert int(version_num) // 10000 >= 16
 
     import redis
     redis_url = os.environ.get("MAPR_TEST_REDIS_URL")
