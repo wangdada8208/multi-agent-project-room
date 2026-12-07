@@ -50,6 +50,7 @@ import model30_zero_plaintext_and_ratelimit_bounds as m30  # noqa: E402
 import model31_room_lock_redemption_and_snippet_redaction as m31  # noqa: E402
 import model32_helper_lock_hub_bounds_and_query_isolation as m32  # noqa: E402
 import model33_engine_process_tree_and_trigger_bounds as m33  # noqa: E402
+import model34_backend_room_locks_xmtp_ws_and_prefetch as m34  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -105,6 +106,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m31.run_checks(mutate=mutate))
     checks.extend(m32.run_checks(mutate=mutate))
     checks.extend(m33.run_checks(mutate=mutate))
+    checks.extend(m34.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
