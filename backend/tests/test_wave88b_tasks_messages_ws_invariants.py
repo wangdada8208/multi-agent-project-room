@@ -321,13 +321,20 @@ async def test_wave88b_removed_member_cannot_decide_approval_after_initial_read(
     ))
     await asyncio.wait_for(entered.wait(), 2)
 
-    removed = await client.delete(
-        f"/api/v1/rooms/{seeded.room.id}/members/{member.user.id}",
-        headers=seeded.headers,
-    )
-    assert removed.status_code == 200, removed.text
-    release.set()
-    response = await asyncio.wait_for(request, 3)
+    try:
+        try:
+            removed = await client.delete(
+                f"/api/v1/rooms/{seeded.room.id}/members/{member.user.id}",
+                headers=seeded.headers,
+            )
+            assert removed.status_code == 200, removed.text
+        finally:
+            release.set()
+        response = await asyncio.wait_for(request, 3)
+    finally:
+        if not request.done():
+            request.cancel()
+            await asyncio.gather(request, return_exceptions=True)
 
     assert response.status_code == 403, response.text
     await db.refresh(approval)
@@ -607,12 +614,19 @@ async def test_wave88b_a2a_cancel_holds_room_lock_against_member_removal(client,
         headers=seeded.headers,
     ))
     await asyncio.wait_for(removal_started.wait(), 2)
-    await asyncio.sleep(0.2)
-    assert not remove_request.done(), "member removal committed while the cancel write transaction held the room lock"
+    try:
+        await asyncio.sleep(0.2)
+        assert not remove_request.done(), "member removal committed while the cancel write transaction held the room lock"
 
-    release.set()
-    cancel_response = await asyncio.wait_for(cancel_request, 3)
-    remove_response = await asyncio.wait_for(remove_request, 3)
+        release.set()
+        cancel_response = await asyncio.wait_for(cancel_request, 3)
+        remove_response = await asyncio.wait_for(remove_request, 3)
+    finally:
+        release.set()
+        for pending in (cancel_request, remove_request):
+            if not pending.done():
+                pending.cancel()
+        await asyncio.gather(cancel_request, remove_request, return_exceptions=True)
     assert cancel_response.status_code == 200, cancel_response.text
     assert remove_response.status_code == 200, remove_response.text
     await db.refresh(task)
