@@ -243,7 +243,7 @@ export function RoomInspector({ level, tab, pending, peek, children, onTab, onCl
   onChecklist?: () => void;
 }) {
   const width = useViewportWidth();
-  useRestoreFocus(width >= 1024);
+  useRestoreFocus(width >= 1024 && level !== "status");
   if (level === "status") return null;
 
   const focusContent = <>

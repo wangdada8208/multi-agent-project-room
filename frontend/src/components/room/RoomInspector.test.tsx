@@ -386,7 +386,10 @@ it("restores focus when the inline inspector is unmounted", () => {
   const trigger = () => host.querySelector<HTMLButtonElement>('[data-testid="inspector-trigger"]')!;
 
   try {
-    act(() => root.render(<button type="button" data-testid="inspector-trigger">更多房间操作</button>));
+    act(() => root.render(<>
+      <button type="button" data-testid="inspector-trigger">更多房间操作</button>
+      <RoomInspector level="status" tab="members" pending={0} peek={emptyPeek} onTab={() => {}} onClose={() => {}}><p>成员内容</p></RoomInspector>
+    </>));
     trigger().focus();
     act(() => root.render(<>
       <button type="button" data-testid="inspector-trigger">更多房间操作</button>

@@ -1143,6 +1143,11 @@
   .wb-privacy__tech-toggle {
     min-height: 44px;
   }
+
+  .ui-glisse-button.ui-button.wb-encryption__badge,
+  .wb-encryption__badge {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 767px) {
