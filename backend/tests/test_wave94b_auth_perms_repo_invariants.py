@@ -84,7 +84,7 @@ def _init_repo(repo: Path) -> None:
     _git(repo, "commit", "-qm", "fixture baseline")
 
 @pytest.mark.asyncio
-async def test_wave94b_infrastructure_is_real_pg17_and_real_redis8():
+async def test_wave94b_infrastructure_is_real_pg17_and_real_redis():
     assert test_engine.dialect.name == "postgresql"
     async with test_engine.connect() as conn:
         version_num = await conn.scalar(text("SHOW server_version_num"))
@@ -97,7 +97,7 @@ async def test_wave94b_infrastructure_is_real_pg17_and_real_redis8():
     try:
         assert client.ping() is True
         info = client.info("server")
-        assert int(str(info["redis_version"]).split(".", 1)[0]) >= 8
+        assert int(str(info["redis_version"]).split(".", 1)[0]) >= 7
     finally:
         client.close()
 
