@@ -13,6 +13,15 @@ export interface Policy {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+function parseStrictUtcDate(value: unknown): number | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  date.setUTCFullYear(year);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return date.getTime();
+}
+
 export function defaultPolicy(): Policy {
   return { allow: {}, max_range_days: 14 };
 }
@@ -63,9 +72,9 @@ export function checkScopeConstraints(
     }
   }
 
-  const from = Date.parse(`${request.constraints.date_from}T00:00:00Z`);
-  const to = Date.parse(`${request.constraints.date_to}T00:00:00Z`);
-  if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return denied;
+  const from = parseStrictUtcDate(request.constraints.date_from);
+  const to = parseStrictUtcDate(request.constraints.date_to);
+  if (from === null || to === null || to < from) return denied;
   const days = (to - from) / DAY_MS + 1;
   if (days > policy.max_range_days) return denied;
   return { ok: true };

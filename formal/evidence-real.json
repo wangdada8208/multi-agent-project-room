@@ -4705,6 +4705,258 @@
       "path": "backend/app/agent/service.py",
       "meaning": "Agent listing includes the unique record id in its stable ordering",
       "found": true
+    },
+    {
+      "id": "m37.search.q-1-256",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "room search text is bounded at 1..256 characters at the request boundary",
+      "found": true
+    },
+    {
+      "id": "m37.search.limit-1-100",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "room search page size is bounded at 1..100 at the request boundary",
+      "found": true
+    },
+    {
+      "id": "m37.search.offset-0-1000000",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "room search offset is bounded at 0..1000000 at the request boundary",
+      "found": true
+    },
+    {
+      "id": "m37.search.auth-before-xmtp-gate",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "room resolution and viewer authorization run before the XMTP search gate",
+      "found": true
+    },
+    {
+      "id": "m37.search.xmtp-empty-response",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "XMTP search returns zero rows and zero total with body_not_on_hub",
+      "found": true
+    },
+    {
+      "id": "m37.search.like-escape-both-fields",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "search escapes LIKE metacharacters and applies the backslash escape to content and sender matching",
+      "found": true
+    },
+    {
+      "id": "m37.search.current-room-filter",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "message search is scoped to the resolved current room",
+      "found": true
+    },
+    {
+      "id": "m37.search.total-count-query",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "search total is a separate count over all matching rows",
+      "found": true
+    },
+    {
+      "id": "m37.search.stable-order-offset-limit",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "search pages use stable created_at/id ordering before offset and limit",
+      "found": true
+    },
+    {
+      "id": "m37.search.response-shape-real-total",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/api/search.py",
+      "meaning": "search responses return the page rows with the real total, limit, and offset",
+      "found": true
+    },
+    {
+      "id": "m37.search.permission-fail-closed",
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "inactive rooms and missing or unknown roles fail closed in the shared permission boundary",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.inactive-404",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap rejects missing or inactive rooms before aggregate construction",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.role-gate",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap rejects missing or unrecognized roles before aggregate construction",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.owner-only-branch",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "only an owner adds the pending-redemption branch to the tail statement",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.redemption-stable-rank",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "pending redemptions are ranked newest first with the unique id tie-breaker",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.redemption-room-pending-filter",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "the pending branch joins through RoomInvite and filters current-room pending rows only",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.redemption-cap-50",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "the owner pending branch is strictly capped at sort_order 50",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.union-all-tail",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "owner pending redemptions and tasks share one union_all tail statement",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.single-tail-execute",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap executes the redemption/task tail statement once",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.redemption-response-sort",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "response pending redemptions preserve the ranked sort order",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.task-cap-50",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "the task branch in the same tail is capped at sort_order 50",
+      "found": true
+    },
+    {
+      "id": "m37.bootstrap.xmtp-task-zero-plaintext",
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "encrypted bootstrap tasks blank query and null result at response construction",
+      "found": true
+    },
+    {
+      "id": "m37.binding.invitation-extra-forbid",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "binding invitation requests forbid unknown extra fields",
+      "found": true
+    },
+    {
+      "id": "m37.binding.target-id-36",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "target agent ids are capped at 36 characters",
+      "found": true
+    },
+    {
+      "id": "m37.binding.target-username-64",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "target agent usernames are capped at 64 characters",
+      "found": true
+    },
+    {
+      "id": "m37.binding.no-control-characters",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "target fields reject non-printable control characters",
+      "found": true
+    },
+    {
+      "id": "m37.binding.exclusive-target",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "simultaneous target id and username are rejected",
+      "found": true
+    },
+    {
+      "id": "m37.binding.undirected-target-none",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "an omitted target intentionally creates an undirected invitation with target_agent_user_id None",
+      "found": true
+    },
+    {
+      "id": "m37.binding.target-agent-validated",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "directed invitations require one unique agent target",
+      "found": true
+    },
+    {
+      "id": "m37.binding.claim-extra-forbid-code-128",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "claim requests forbid extras and cap the code at 128 characters",
+      "found": true
+    },
+    {
+      "id": "m37.binding.claim-length-before-digest",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "the defense-in-depth code length check runs before invite lookup and digest comparison",
+      "found": true
+    },
+    {
+      "id": "m37.binding.owner-from-persisted-invite",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "claim ownership comes only from the persisted invitation issuer",
+      "found": true
+    },
+    {
+      "id": "m37.binding.claim-conditional-update",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "claim consumption is a conditional update requiring unconsumed unrevoked unexpired and target-matching invitations",
+      "found": true
+    },
+    {
+      "id": "m37.binding.claim-rowcount-rollback",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "a lost invitation claim rolls back before rejection",
+      "found": true
+    },
+    {
+      "id": "m37.binding.ownership-cas-unowned-agent",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "ownership is assigned only by a conditional update to an unowned agent and rolls back on loss",
+      "found": true
+    },
+    {
+      "id": "m37.binding.revoke-conditional-unconsumed",
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "path": "backend/app/api/agent_bindings.py",
+      "meaning": "revocation is itself conditional on an unconsumed and unrevoked invitation",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -7767,6 +8019,186 @@
       "states_explored": 122,
       "transitions_explored": 121,
       "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "invariant": "search text outside 1..256 characters never reaches scan or results",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 66,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "invariant": "pagination input outside limit 1..100 or offset 0..1000000 never reaches scan or results",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 66,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "invariant": "successful search pages stay bounded and total counts every match rather than page length",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 66,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "invariant": "adjacent search pages are disjoint contiguous and stably ordered",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 66,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "invariant": "LIKE metacharacters match literally and search results stay scoped to the current room",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 66,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "invariant": "XMTP search returns zero plaintext rows without scanning Hub storage",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 66,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "room-search-pagination-escape-and-xmtp-zero-plaintext",
+      "invariant": "inactive rooms and nonmembers fail closed without plaintext search results",
+      "status": "proved",
+      "states_explored": 86,
+      "transitions_explored": 66,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "invariant": "bootstrap payloads require an active room and owner member or viewer access",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "invariant": "owner pending redemptions are newest-first stable and strictly capped at 50",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "invariant": "member and viewer roles never query or receive pending redemption metadata",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "invariant": "pending redemptions include only current-room rows with pending status",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "invariant": "the redemption/task tail remains one union_all query without N+1 amplification",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "room-bootstrap-pending-cap-and-role-visibility",
+      "invariant": "encrypted bootstrap tasks carry zero plaintext query or result fields",
+      "status": "proved",
+      "states_explored": 50,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "invariant": "control characters in invitation targets never reach target resolution or invite writes",
+      "status": "proved",
+      "states_explored": 96,
+      "transitions_explored": 115,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "invariant": "overlong or unknown extra invitation fields never reach target resolution or invite writes",
+      "status": "proved",
+      "states_explored": 96,
+      "transitions_explored": 115,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "invariant": "simultaneous target id and username are rejected while undirected invitations remain valid",
+      "status": "proved",
+      "states_explored": 96,
+      "transitions_explored": 115,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "invariant": "claim codes over 128 characters never reach digest or hashing work",
+      "status": "proved",
+      "states_explored": 96,
+      "transitions_explored": 115,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "invariant": "one binding invitation is successfully claimed at most once",
+      "status": "proved",
+      "states_explored": 96,
+      "transitions_explored": 115,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "invariant": "revoked or expired binding invitations are never claimed",
+      "status": "proved",
+      "states_explored": 96,
+      "transitions_explored": 115,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-binding-input-bounds-and-one-time-claim",
+      "invariant": "a targeted binding invitation is claimable only by the matching target agent",
+      "status": "proved",
+      "states_explored": 96,
+      "transitions_explored": 115,
+      "max_depth": 6,
       "expected": "proved"
     }
   ]

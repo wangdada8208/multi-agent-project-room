@@ -41,6 +41,22 @@ export function createMemberShutdown(deps: MemberShutdownDeps): () => Promise<vo
   };
 }
 
+/** 子进程与 helper 的 IPC 断开时，同一停机路径必须有界执行并退出，避免成员进程变孤儿。 */
+export function installParentDisconnectShutdown(stop: () => Promise<void>): void {
+  if (!process.connected) return;
+  let stopping = false;
+  process.once("disconnect", () => {
+    if (stopping) return;
+    stopping = true;
+    const forceExit = setTimeout(() => process.exit(0), 5_000);
+    forceExit.unref();
+    void Promise.resolve()
+      .then(stop)
+      .catch(() => {})
+      .finally(() => process.exit(0));
+  });
+}
+
 export interface ManagedSeatLeaseDeps {
   managedSeatId: string;
   seatHubOrigin: string;

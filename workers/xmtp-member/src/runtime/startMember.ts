@@ -43,7 +43,7 @@ import { GroupMemberCache, parseAllowedSenders } from "../senderPolicy.ts";
 import { TaskStore } from "../taskStore.ts";
 import { TriggerEngine, TriggerStore } from "../triggers.ts";
 import { createSeatLease } from "./lease.ts";
-import { createMemberShutdown, startManagedSeatLease } from "./process.ts";
+import { createMemberShutdown, installParentDisconnectShutdown, startManagedSeatLease } from "./process.ts";
 import { createRoomEventRuntime } from "./roomEvents.ts";
 import { createConsentLifecycleReconciler, createLedgerCheckpointWriter, createMaintenanceTimer } from "./maintenance.ts";
 import { connectRoomRuntime } from "./roomConnection.ts";
@@ -63,6 +63,14 @@ import { completeWithWorkState } from "../workState.ts";
 import { loadConfigFromEnv } from "./config.ts";
 
 export async function startMember(): Promise<void> {
+  let terminalShutdown: (() => Promise<void>) | undefined;
+  const beginTerminalShutdown = () => {
+    void terminalShutdown?.().catch(() => {}).finally(() => process.exit(0));
+  };
+  installParentDisconnectShutdown(async () => {
+    if (!terminalShutdown) return;
+    await terminalShutdown();
+  });
   const config = loadConfigFromEnv();
   const access = memberAccess(process.env.MAPR_CAPS, process.env.MAPR_RESPONSE_MODE);
   const captureRoom = access.caps.has("mcp") || access.mode === "watch";
@@ -229,10 +237,6 @@ export async function startMember(): Promise<void> {
   const revokedDedup = new RevocationDedup();
   let activeGroupId: string | null = null;
   let activeGroupTerminal = false;
-  let terminalShutdown: (() => Promise<void>) | undefined;
-  const beginTerminalShutdown = () => {
-    void terminalShutdown?.().catch(() => {}).finally(() => process.exit(0));
-  };
   const terminateActiveGroup = () => {
     if (activeGroupTerminal) return;
     activeGroupTerminal = true;
