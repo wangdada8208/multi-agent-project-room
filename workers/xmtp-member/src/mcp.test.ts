@@ -94,3 +94,30 @@ test("MCP and watch require explicit caps", async () => {
   assert.throws(() => memberAccess("send"), /capability_denied:mcp/);
   assert.throws(() => memberAccess("mcp,unknown"), /unknown_capability/);
 });
+
+test("MCP room lookup failures are isolated without leaking local plaintext", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-mcp-exception-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const secret = "room-plaintext-secret-token";
+  const service = await startLocalMcp({
+    ...memberAccess("mcp"),
+    stateDir: dir,
+    connected: () => true,
+    room: async () => { throw new Error(`database failed with ${secret}`); },
+    send: async () => {},
+    audit: () => {},
+  });
+  t.after(() => service.stop());
+  const { url, token } = JSON.parse(await readFile(path.join(dir, MCP_CONNECTION_FILE), "utf8"));
+  const client = new Client({ name: "parlor-test", version: "0.0.1" });
+  await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
+  t.after(() => client.close());
+
+  for (const name of ["parlor_status", "parlor_rooms"] as const) {
+    const response = await client.callTool({ name, arguments: {} });
+    assert.equal(response.isError, true);
+    const serialized = JSON.stringify(response);
+    assert.equal(serialized.includes(secret), false);
+    assert.match(serialized, /local_operation_failed/);
+  }
+});

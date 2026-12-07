@@ -157,28 +157,39 @@ export async function startLocalMcp(options: McpOptions) {
   const stopped = new AbortController();
   const makeTools = (signal: AbortSignal) => {
     const mcp = new McpServer({ name: "parlor", version: "0.1.0" });
+    const publicFailure = (error: unknown) => {
+      const publicReasons = ["invalid_cursor", "peek_cannot_ack", "wait_cancelled",
+        "send_rejected", "capability_denied:watch", "approval_required", "room_unavailable"];
+      const reason = error instanceof Error && publicReasons.includes(error.message) ?
+        error.message : "local_operation_failed";
+      options.audit(reason);
+      return result({ reason }, true);
+    };
     const withRoom = async (roomId: string | undefined, run: (room: Room) => Promise<unknown>) => {
       try {
         const room = await options.room();
         if (signal.aborted || !room || (roomId && room.id !== roomId)) return result({ reason: "room_unavailable" }, true);
         return result(await run(room));
       } catch (error) {
-        const publicReasons = ["invalid_cursor", "peek_cannot_ack", "wait_cancelled",
-          "send_rejected", "capability_denied:watch", "approval_required", "room_unavailable"];
-        const reason = error instanceof Error && publicReasons.includes(error.message) ?
-          error.message : "local_operation_failed";
-        options.audit(reason);
-        return result({ reason }, true);
+        return publicFailure(error);
       }
     };
     mcp.registerTool("parlor_status", { description: "Read this local Parlor seat status and capabilities" }, async () => {
-      const room = await options.room();
-      return result({ connected: options.connected(), caps: [...options.caps],
-        roomCount: room ? 1 : 0, mode: options.mode, cursor: room?.inbox.status ?? null });
+      try {
+        const room = await options.room();
+        return result({ connected: options.connected(), caps: [...options.caps],
+          roomCount: room ? 1 : 0, mode: options.mode, cursor: room?.inbox.status ?? null });
+      } catch (error) {
+        return publicFailure(error);
+      }
     });
     mcp.registerTool("parlor_rooms", { description: "List encryption groups available to this Parlor seat" }, async () => {
-      const room = await options.room();
-      return result(room ? [{ id: room.id, name: room.name, mode: options.mode, ...room.inbox.status }] : []);
+      try {
+        const room = await options.room();
+        return result(room ? [{ id: room.id, name: room.name, mode: options.mode, ...room.inbox.status }] : []);
+      } catch (error) {
+        return publicFailure(error);
+      }
     });
     mcp.registerTool("parlor_inbox", { description: "Read local trust-framed room messages", inputSchema: inboxArgs },
       (args) => withRoom(args.roomId, async (room) => {
@@ -266,7 +277,11 @@ export async function startLocalMcp(options: McpOptions) {
       if (!res.headersSent) res.writeHead(400).end();
       else res.end();
     } finally {
-      await mcp.close();
+      try {
+        await mcp.close();
+      } catch {
+        options.audit("mcp_close_failed");
+      }
       inFlight--;
     }
   });
