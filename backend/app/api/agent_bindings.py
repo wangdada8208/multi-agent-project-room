@@ -11,7 +11,7 @@ import time
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel, ConfigDict, SecretStr, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import SQLAlchemyError
@@ -28,8 +28,15 @@ _attempts: dict[tuple[str, str], deque] = defaultdict(deque)
 
 class InvitationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    target_agent_user_id: str | None = None
-    target_agent_username: str | None = None
+    target_agent_user_id: str | None = Field(default=None, max_length=36)
+    target_agent_username: str | None = Field(default=None, max_length=64)
+
+    @field_validator("target_agent_user_id", "target_agent_username")
+    @classmethod
+    def no_control_characters(cls, value: str | None) -> str | None:
+        if value is not None and any(not ch.isprintable() for ch in value):
+            raise ValueError("Control characters are not accepted")
+        return value
 
     @model_validator(mode="after")
     def exclusive_target(self):
@@ -40,7 +47,7 @@ class InvitationRequest(BaseModel):
 
 class ClaimRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    code: SecretStr
+    code: SecretStr = Field(max_length=128)
 
 
 def _digest(code: str, salt: str) -> str:
