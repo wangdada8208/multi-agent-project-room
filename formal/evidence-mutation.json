@@ -5195,6 +5195,307 @@
       "path": "workers/xmtp-member/src/runtime/process.ts",
       "meaning": "the shared member shutdown body is protected by the lease stopping guard",
       "found": true
+    },
+    {
+      "id": "m39.repo.timeout-and-byte-constants",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "Git lifetime, stdout, stderr, and list bounds are the anchored Wave 94B constants",
+      "found": true
+    },
+    {
+      "id": "m39.repo.config-exec-overrides",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "command-line Git config disables fsmonitor, pagers, external diff, and signature execution surfaces",
+      "found": true
+    },
+    {
+      "id": "m39.repo.env-isolation",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "Git runs noninteractively with pager forced off and system or global config isolated",
+      "found": true
+    },
+    {
+      "id": "m39.repo.fixed-argv-new-session",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "Git is fixed-argv rather than shell-interpolated and starts in a new process session",
+      "found": true
+    },
+    {
+      "id": "m39.repo.kill-process-group",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "process cleanup SIGKILLs the Git process group with a direct process fallback",
+      "found": true
+    },
+    {
+      "id": "m39.repo.timeout-kills-group",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "reaching the ten-second deadline immediately kills the process group",
+      "found": true
+    },
+    {
+      "id": "m39.repo.final-cleanup-kill",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/service.py",
+      "meaning": "the finally path closes pipes and kills any still-running Git process before returning",
+      "found": true
+    },
+    {
+      "id": "m39.routes.raw-symlink-first",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "a symlinked room directory is rejected before canonical path resolution",
+      "found": true
+    },
+    {
+      "id": "m39.routes.canonical-direct",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "the resolved repository must be an exact direct child named by room_id and a real directory",
+      "found": true
+    },
+    {
+      "id": "m39.routes.git-metadata",
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "path": "backend/app/repository/routes.py",
+      "meaning": ".git metadata must be a real directory and never a symlink",
+      "found": true
+    },
+    {
+      "id": "m39.stream.stdout-cap-kill",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "stdout retention is capped at 64 KiB and overflow marks truncation then kills the process group",
+      "found": true
+    },
+    {
+      "id": "m39.stream.stderr-cap",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "stderr retention is capped at 8 KiB",
+      "found": true
+    },
+    {
+      "id": "m39.stream.timeout-runtime-error",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "a timed-out Git query raises instead of emitting partial output as success",
+      "found": true
+    },
+    {
+      "id": "m39.lines.drop-truncated-tail",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "byte-truncated text drops an unterminated tail line",
+      "found": true
+    },
+    {
+      "id": "m39.lines.cap",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "line-oriented file lists are capped at 1000 rows and marked truncated",
+      "found": true
+    },
+    {
+      "id": "m39.log.limit-clamp",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "log limits are clamped into the inclusive 1..50 range",
+      "found": true
+    },
+    {
+      "id": "m39.log.nul-format",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "log output uses NUL-separated fields and Git-side field width truncation",
+      "found": true
+    },
+    {
+      "id": "m39.log.terminator",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "only commits with all five fields and the empty NUL terminator are emitted",
+      "found": true
+    },
+    {
+      "id": "m39.log.field-bounds",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "author, email, and subject metadata are bounded at 256, 254, and 512 characters",
+      "found": true
+    },
+    {
+      "id": "m39.files.changes-cap",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "status changes pass through the common bounded-line parser",
+      "found": true
+    },
+    {
+      "id": "m39.files.diff-flags",
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "path": "backend/app/repository/service.py",
+      "meaning": "diff files pass through the same cap and both file and patch truncation flags are exposed",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.scheme-host-filter",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "only HTTP and HTTPS URLs with a host survive public URL sanitization",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.ipv6-brackets",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "IPv6 hosts are bracketed before being combined with a port",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.invalid-port-failclosed",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "invalid or out-of-range ports fail closed to an empty public URL",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.strip-credentials-query-fragment",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "the reconstructed public URL contains only scheme host port and path, never userinfo query or fragment",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.health-uses-safe",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/gateway/routes.py",
+      "meaning": "health details emits the sanitized public URL rather than the configured raw value",
+      "found": true
+    },
+    {
+      "id": "m39.gateway.db-health-safe",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/core/database.py",
+      "meaning": "public database health details use fixed non-diagnostic strings",
+      "found": true
+    },
+    {
+      "id": "m39.door.role-policy-active",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "the shared room role gate rejects missing roles, invalid roles, missing rooms, and inactive rooms",
+      "found": true
+    },
+    {
+      "id": "m39.door.status-role-before-service",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "git status checks room authorization before repository filesystem resolution",
+      "found": true
+    },
+    {
+      "id": "m39.door.branch-role-before-service",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "git branch checks room authorization before repository filesystem resolution",
+      "found": true
+    },
+    {
+      "id": "m39.door.log-role-before-service",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "git log checks room authorization before repository filesystem resolution",
+      "found": true
+    },
+    {
+      "id": "m39.door.diff-role-before-service",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "backend/app/repository/routes.py",
+      "meaning": "git diff checks room authorization before repository filesystem resolution",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.first-screen-budget-100k",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the merged first-screen gzip ratchet is exactly 100000 bytes",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.entry-budget-6k",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the module entry gzip ratchet is exactly 6000 bytes",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.direct-landing-wasm-refused",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "direct LandingPage chunks and direct first-screen WASM assets are hard failures",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.lazy-landing-exactly-one-pair",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the lazy landing route must exist as exactly one JavaScript chunk and one CSS chunk",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.entry-marker-and-budget-gates",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the entry chunk fails if it contains landing markers or exceeds its gzip budget",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.first-screen-total-gate",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/scripts/check-first-screen-chunks.mjs",
+      "meaning": "the summed non-WASM first-screen gzip total is compared with the 100000-byte budget",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.restore-capture-layout-once",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/ui/useRestoreFocus.ts",
+      "meaning": "the opening trigger is captured in a layout effect only while no capture already exists",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.restore-cleanup-connected-preventscroll",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/ui/useRestoreFocus.ts",
+      "meaning": "close cleanup clears the capture before focusing only a connected target with preventScroll",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.drawer-uses-restore-focus",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/ui/Drawer.tsx",
+      "meaning": "Drawer uses the shared focus-restoration hook",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.drawer-close-autofocus",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/ui/Drawer.tsx",
+      "meaning": "opening a drawer moves focus to its close control after paint",
+      "found": true
+    },
+    {
+      "id": "m39.frontend.ime-reset-enter-guard",
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "path": "frontend/src/components/XmtpUnlock.tsx",
+      "meaning": "IME composition Enter events cannot trigger the destructive reset confirmation",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -30947,6 +31248,379 @@
         "enter parent-disconnect shutdown shape success",
         "the parent IPC disconnect listener starts the shared shutdown and arms the five-second force-exit timer",
         "mutation: the stopping guard is absent, so SIGTERM enters the shutdown body a second time"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "mutation removing raw_target.is_symlink lets a symlinked room pass the first boundary",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 26,
+      "max_depth": 2,
+      "shortest_counterexample": "1. pass the raw symlink boundary  →  path=symlink-room-outside, stage=canonical, rawGate=skipped, canonicalGate=pending, gitGate=pending, service=False, rejection=-\nviolation-state: path=symlink-room-outside, stage=canonical, rawGate=skipped, canonicalGate=pending, gitGate=pending, service=False, rejection=-",
+      "counterexample_actions": [
+        "pass the raw symlink boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "mutation removing canonical direct-child validation lets a traversal room construct GitService",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 48,
+      "max_depth": 3,
+      "shortest_counterexample": "1. pass the raw symlink boundary  →  path=nested-room-id, stage=canonical, rawGate=passed, canonicalGate=pending, gitGate=pending, service=False, rejection=-\n2. pass canonical direct-child validation  →  path=nested-room-id, stage=git-metadata, rawGate=passed, canonicalGate=skipped, gitGate=pending, service=False, rejection=-\n3. construct GitService only for the validated canonical repository  →  path=nested-room-id, stage=service, rawGate=passed, canonicalGate=skipped, gitGate=passed, service=True, rejection=-\nviolation-state: path=nested-room-id, stage=service, rawGate=passed, canonicalGate=skipped, gitGate=passed, service=True, rejection=-",
+      "counterexample_actions": [
+        "pass the raw symlink boundary",
+        "pass canonical direct-child validation",
+        "construct GitService only for the validated canonical repository"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "mutation removing the .git symlink check reaches GitService through symlinked metadata",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 42,
+      "max_depth": 3,
+      "shortest_counterexample": "1. pass the raw symlink boundary  →  path=git-symlink, stage=canonical, rawGate=passed, canonicalGate=pending, gitGate=pending, service=False, rejection=-\n2. pass canonical direct-child validation  →  path=git-symlink, stage=git-metadata, rawGate=passed, canonicalGate=passed, gitGate=pending, service=False, rejection=-\n3. construct GitService only for the validated canonical repository  →  path=git-symlink, stage=service, rawGate=passed, canonicalGate=passed, gitGate=skipped, service=True, rejection=-\nviolation-state: path=git-symlink, stage=service, rawGate=passed, canonicalGate=passed, gitGate=skipped, service=True, rejection=-",
+      "counterexample_actions": [
+        "pass the raw symlink boundary",
+        "pass canonical direct-child validation",
+        "construct GitService only for the validated canonical repository"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "mutation removing the .git directory requirement reaches GitService through file metadata",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 42,
+      "max_depth": 3,
+      "shortest_counterexample": "1. pass the raw symlink boundary  →  path=git-file, stage=canonical, rawGate=passed, canonicalGate=pending, gitGate=pending, service=False, rejection=-\n2. pass canonical direct-child validation  →  path=git-file, stage=git-metadata, rawGate=passed, canonicalGate=passed, gitGate=pending, service=False, rejection=-\n3. construct GitService only for the validated canonical repository  →  path=git-file, stage=service, rawGate=passed, canonicalGate=passed, gitGate=skipped, service=True, rejection=-\nviolation-state: path=git-file, stage=service, rawGate=passed, canonicalGate=passed, gitGate=skipped, service=True, rejection=-",
+      "counterexample_actions": [
+        "pass the raw symlink boundary",
+        "pass canonical direct-child validation",
+        "construct GitService only for the validated canonical repository"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "mutation removing core.fsmonitor=false re-enables a repository-controlled fsmonitor command",
+      "status": "counterexample",
+      "states_explored": 51,
+      "transitions_explored": 31,
+      "max_depth": 2,
+      "shortest_counterexample": "1. spawn fixed-argv Git with command-line config and a closed environment  →  exec=status, stage=terminal, argv=['git', '-c', 'color.ui=false', '-c', 'core.untrackedcache=false', '-c', 'core.pager=cat', '-c', 'pager.status=false', '-c', 'pager.diff=false', '-c', 'pager.log=false', '-c', 'diff.external=', '-c', 'log.showSignature=false', 'status', '--short', '--untracked-files=all', '--ignore-submodules=none'], env={'GIT_PAGER': 'cat', 'PAGER': 'cat', 'GIT_TERMINAL_PROMPT': '0', 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'}, shell=False, repoExec=True\nviolation-state: exec=status, stage=terminal, argv=['git', '-c', 'color.ui=false', '-c', 'core.untrackedcache=false', '-c', 'core.pager=cat', '-c', 'pager.status=false', '-c', 'pager.diff=false', '-c', 'pager.log=false', '-c', 'diff.external=', '-c', 'log.showSignature=false', 'status', '--short', '--untracked-files=all', '--ignore-submodules=none'], env={'GIT_PAGER': 'cat', 'PAGER': 'cat', 'GIT_TERMINAL_PROMPT': '0', 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'}, shell=False, repoExec=True",
+      "counterexample_actions": [
+        "spawn fixed-argv Git with command-line config and a closed environment"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "mutation removing diff.external= re-enables a repository-controlled external diff command",
+      "status": "counterexample",
+      "states_explored": 51,
+      "transitions_explored": 31,
+      "max_depth": 2,
+      "shortest_counterexample": "1. spawn fixed-argv Git with command-line config and a closed environment  →  exec=status, stage=terminal, argv=['git', '-c', 'core.fsmonitor=false', '-c', 'color.ui=false', '-c', 'core.untrackedcache=false', '-c', 'core.pager=cat', '-c', 'pager.status=false', '-c', 'pager.diff=false', '-c', 'pager.log=false', '-c', 'log.showSignature=false', 'status', '--short', '--untracked-files=all', '--ignore-submodules=none'], env={'GIT_PAGER': 'cat', 'PAGER': 'cat', 'GIT_TERMINAL_PROMPT': '0', 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'}, shell=False, repoExec=True\nviolation-state: exec=status, stage=terminal, argv=['git', '-c', 'core.fsmonitor=false', '-c', 'color.ui=false', '-c', 'core.untrackedcache=false', '-c', 'core.pager=cat', '-c', 'pager.status=false', '-c', 'pager.diff=false', '-c', 'pager.log=false', '-c', 'log.showSignature=false', 'status', '--short', '--untracked-files=all', '--ignore-submodules=none'], env={'GIT_PAGER': 'cat', 'PAGER': 'cat', 'GIT_TERMINAL_PROMPT': '0', 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'}, shell=False, repoExec=True",
+      "counterexample_actions": [
+        "spawn fixed-argv Git with command-line config and a closed environment"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "mutation enabling GIT_TERMINAL_PROMPT allows an interactive credential prompt",
+      "status": "counterexample",
+      "states_explored": 51,
+      "transitions_explored": 31,
+      "max_depth": 2,
+      "shortest_counterexample": "1. spawn fixed-argv Git with command-line config and a closed environment  →  exec=status, stage=terminal, argv=['git', '-c', 'core.fsmonitor=false', '-c', 'color.ui=false', '-c', 'core.untrackedcache=false', '-c', 'core.pager=cat', '-c', 'pager.status=false', '-c', 'pager.diff=false', '-c', 'pager.log=false', '-c', 'diff.external=', '-c', 'log.showSignature=false', 'status', '--short', '--untracked-files=all', '--ignore-submodules=none'], env={'GIT_PAGER': 'cat', 'PAGER': 'cat', 'GIT_TERMINAL_PROMPT': '1', 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'}, shell=False, repoExec=False\nviolation-state: exec=status, stage=terminal, argv=['git', '-c', 'core.fsmonitor=false', '-c', 'color.ui=false', '-c', 'core.untrackedcache=false', '-c', 'core.pager=cat', '-c', 'pager.status=false', '-c', 'pager.diff=false', '-c', 'pager.log=false', '-c', 'diff.external=', '-c', 'log.showSignature=false', 'status', '--short', '--untracked-files=all', '--ignore-submodules=none'], env={'GIT_PAGER': 'cat', 'PAGER': 'cat', 'GIT_TERMINAL_PROMPT': '1', 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null'}, shell=False, repoExec=False",
+      "counterexample_actions": [
+        "spawn fixed-argv Git with command-line config and a closed environment"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-sandbox-and-symlink-isolation",
+      "invariant": "mutation omitting process-group kill leaves a timed-out child alive",
+      "status": "counterexample",
+      "states_explored": 81,
+      "transitions_explored": 61,
+      "max_depth": 12,
+      "shortest_counterexample": "1. start the read-only Git process in its own session  →  process=timeout-with-spawned-child, stage=running, elapsedMs=0, alive=True, child=True, timeout=False, groupKill=False, result=False\n2. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=1000, alive=True, child=True, timeout=False, groupKill=False, result=False\n3. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=2000, alive=True, child=True, timeout=False, groupKill=False, result=False\n4. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=3000, alive=True, child=True, timeout=False, groupKill=False, result=False\n5. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=4000, alive=True, child=True, timeout=False, groupKill=False, result=False\n6. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=5000, alive=True, child=True, timeout=False, groupKill=False, result=False\n7. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=6000, alive=True, child=True, timeout=False, groupKill=False, result=False\n8. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=7000, alive=True, child=True, timeout=False, groupKill=False, result=False\n9. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=8000, alive=True, child=True, timeout=False, groupKill=False, result=False\n10. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=9000, alive=True, child=True, timeout=False, groupKill=False, result=False\n11. advance the monotonic deadline clock by one second  →  process=timeout-with-spawned-child, stage=running, elapsedMs=10000, alive=True, child=True, timeout=False, groupKill=False, result=False\n12. time out without killing the process group  →  process=timeout-with-spawned-child, stage=terminal, elapsedMs=10000, alive=True, child=True, timeout=True, groupKill=False, result=False\nviolation-state: process=timeout-with-spawned-child, stage=terminal, elapsedMs=10000, alive=True, child=True, timeout=True, groupKill=False, result=False",
+      "counterexample_actions": [
+        "start the read-only Git process in its own session",
+        "advance the monotonic deadline clock by one second",
+        "advance the monotonic deadline clock by one second",
+        "advance the monotonic deadline clock by one second",
+        "advance the monotonic deadline clock by one second",
+        "advance the monotonic deadline clock by one second",
+        "advance the monotonic deadline clock by one second",
+        "advance the monotonic deadline clock by one second",
+        "advance the monotonic deadline clock by one second",
+        "advance the monotonic deadline clock by one second",
+        "advance the monotonic deadline clock by one second",
+        "time out without killing the process group"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "mutation removing the 64 KiB stdout cap retains unbounded output",
+      "status": "counterexample",
+      "states_explored": 131,
+      "transitions_explored": 157,
+      "max_depth": 3,
+      "shortest_counterexample": "1. read a 1-byte stdout chunk  →  stream, events=1, stdout=1/1, stderr=0/0, truncated=False, kill=False, alive=True, terminal=False\n2. read a 65536-byte stdout chunk  →  stream, events=2, stdout=65537/65537, stderr=0/0, truncated=False, kill=False, alive=True, terminal=False\nviolation-state: stream, events=2, stdout=65537/65537, stderr=0/0, truncated=False, kill=False, alive=True, terminal=False",
+      "counterexample_actions": [
+        "read a 1-byte stdout chunk",
+        "read a 65536-byte stdout chunk"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "mutation removing the 8 KiB stderr cap retains unbounded diagnostics",
+      "status": "counterexample",
+      "states_explored": 96,
+      "transitions_explored": 107,
+      "max_depth": 2,
+      "shortest_counterexample": "1. read a 8193-byte stderr chunk  →  stream, events=1, stdout=0/0, stderr=8193/8193, truncated=False, kill=False, alive=True, terminal=False\nviolation-state: stream, events=1, stdout=0/0, stderr=8193/8193, truncated=False, kill=False, alive=True, terminal=False",
+      "counterexample_actions": [
+        "read a 8193-byte stderr chunk"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "mutation omitting the overflow kill leaves the producing Git process alive",
+      "status": "counterexample",
+      "states_explored": 131,
+      "transitions_explored": 157,
+      "max_depth": 3,
+      "shortest_counterexample": "1. read a 1-byte stdout chunk  →  stream, events=1, stdout=1/1, stderr=0/0, truncated=False, kill=False, alive=True, terminal=False\n2. read a 65536-byte stdout chunk  →  stream, events=2, stdout=65536/65537, stderr=0/0, truncated=True, kill=False, alive=True, terminal=True\nviolation-state: stream, events=2, stdout=65536/65537, stderr=0/0, truncated=True, kill=False, alive=True, terminal=True",
+      "counterexample_actions": [
+        "read a 1-byte stdout chunk",
+        "read a 65536-byte stdout chunk"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "mutation retaining a byte-truncated tail emits an incomplete line",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 117,
+      "max_depth": 2,
+      "shortest_counterexample": "1. parse only newline-complete lines and apply the row cap  →  lines=truncated-partial-tail, emitted=3/3, inputTruncated=True, linesTruncated=True\nviolation-state: lines=truncated-partial-tail, emitted=3/3, inputTruncated=True, linesTruncated=True",
+      "counterexample_actions": [
+        "parse only newline-complete lines and apply the row cap"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "mutation removing the 1000-row cap emits more than 1000 files",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 117,
+      "max_depth": 2,
+      "shortest_counterexample": "1. parse bounded changes entries  →  files=changes-overcap, operation=changes, emitted=1001/1001, truncated=False\nviolation-state: files=changes-overcap, operation=changes, emitted=1001/1001, truncated=False",
+      "counterexample_actions": [
+        "parse bounded changes entries"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "mutation removing the 1..50 log clamp accepts a 51-commit limit",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 117,
+      "max_depth": 2,
+      "shortest_counterexample": "1. parse NUL-framed commits with the bounded limit  →  log=many-limit-51, limit=51->51, commits=51, fieldLens(author,email,subject)=(6, 14, 7), incomplete=False\nviolation-state: log=many-limit-51, limit=51->51, commits=51, fieldLens(author,email,subject)=(6, 14, 7), incomplete=False",
+      "counterexample_actions": [
+        "parse NUL-framed commits with the bounded limit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "mutation retaining a commit without its NUL terminator emits incomplete metadata",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 117,
+      "max_depth": 2,
+      "shortest_counterexample": "1. parse NUL-framed commits with the bounded limit  →  log=missing-final-terminator, limit=10->10, commits=1, fieldLens(author,email,subject)=(6, 14, 7), incomplete=True\nviolation-state: log=missing-final-terminator, limit=10->10, commits=1, fieldLens(author,email,subject)=(6, 14, 7), incomplete=True",
+      "counterexample_actions": [
+        "parse NUL-framed commits with the bounded limit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "repository-git-streaming-bounds-and-log-framing",
+      "invariant": "mutation removing field caps emits overlong author email or subject metadata",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 117,
+      "max_depth": 2,
+      "shortest_counterexample": "1. parse NUL-framed commits with the bounded limit  →  log=overlong-fields, limit=10->10, commits=1, fieldLens(author,email,subject)=(257, 255, 513), incomplete=False\nviolation-state: log=overlong-fields, limit=10->10, commits=1, fieldLens(author,email,subject)=(257, 255, 513), incomplete=False",
+      "counterexample_actions": [
+        "parse NUL-framed commits with the bounded limit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation removing the HTTP scheme filter emits a postgresql URL",
+      "status": "counterexample",
+      "states_explored": 226,
+      "transitions_explored": 113,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize the configured public URL  →  url=postgresql-credentials, out='postgresql://db.example.test:5432/parlor', terminal=True\nviolation-state: url=postgresql-credentials, out='postgresql://db.example.test:5432/parlor', terminal=True",
+      "counterexample_actions": [
+        "sanitize the configured public URL"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation retaining userinfo query and fragment leaks the configured secret",
+      "status": "counterexample",
+      "states_explored": 226,
+      "transitions_explored": 113,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize the configured public URL  →  url=credentials-query-fragment, out='https://user:wave94b-url-secret@gateway.example.test:8443/a2a?token=wave94b-url-secret#fragment-secret', terminal=True\nviolation-state: url=credentials-query-fragment, out='https://user:wave94b-url-secret@gateway.example.test:8443/a2a?token=wave94b-url-secret#fragment-secret', terminal=True",
+      "counterexample_actions": [
+        "sanitize the configured public URL"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation removing IPv6 brackets emits an ambiguous hostport",
+      "status": "counterexample",
+      "states_explored": 226,
+      "transitions_explored": 113,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize the configured public URL  →  url=ipv6, out='https://2001:db8::1:8443/a2a', terminal=True\nviolation-state: url=ipv6, out='https://2001:db8::1:8443/a2a', terminal=True",
+      "counterexample_actions": [
+        "sanitize the configured public URL"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation putting the raw configured URL in health details leaks credentials",
+      "status": "counterexample",
+      "states_explored": 226,
+      "transitions_explored": 113,
+      "max_depth": 1,
+      "shortest_counterexample": "1. build health details from sanitized public metadata  →  health=health-credential-url, payload={'status': 'ok', 'service': 'Parlor', 'version': '1.0.0', 'a2a_protocol_version': 'v1', 'a2a_public_url': 'https://user:wave94b-url-secret@gateway.example.test:8443/a2a?token=wave94b-url-secret#fragment-secret', 'database_status': 'error', 'database_reason': 'Database unavailable'}\nviolation-state: health=health-credential-url, payload={'status': 'ok', 'service': 'Parlor', 'version': '1.0.0', 'a2a_protocol_version': 'v1', 'a2a_public_url': 'https://user:wave94b-url-secret@gateway.example.test:8443/a2a?token=wave94b-url-secret#fragment-secret', 'database_status': 'error', 'database_reason': 'Database unavailable'}",
+      "counterexample_actions": [
+        "build health details from sanitized public metadata"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation resolving the repository before require_role touches the filesystem unauthorized",
+      "status": "counterexample",
+      "states_explored": 226,
+      "transitions_explored": 113,
+      "max_depth": 1,
+      "shortest_counterexample": "1. touch the repository path before checking room membership  →  route=status, stage=service, auth=True, role=none, active=False, roleGate=False, fs=True, service=True, status=0\nviolation-state: route=status, stage=service, auth=True, role=none, active=False, roleGate=False, fs=True, service=True, status=0",
+      "counterexample_actions": [
+        "touch the repository path before checking room membership"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation bypassing require_role returns repository metadata to a nonmember",
+      "status": "counterexample",
+      "states_explored": 311,
+      "transitions_explored": 198,
+      "max_depth": 3,
+      "shortest_counterexample": "1. pass authentication into the room role gate  →  route=status, stage=role-check, auth=True, role=none, active=False, roleGate=False, fs=False, service=False, status=0\n2. enter repository resolution only after the role gate  →  route=status, stage=service, auth=True, role=none, active=False, roleGate=True, fs=True, service=True, status=0\n3. return bounded status repository metadata  →  route=status, stage=terminal, auth=True, role=none, active=False, roleGate=True, fs=True, service=True, status=200\nviolation-state: route=status, stage=terminal, auth=True, role=none, active=False, roleGate=True, fs=True, service=True, status=200",
+      "counterexample_actions": [
+        "pass authentication into the room role gate",
+        "enter repository resolution only after the role gate",
+        "return bounded status repository metadata"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation restoring the 102 KB budget accepts 100001 first-screen gzip bytes",
+      "status": "counterexample",
+      "states_explored": 266,
+      "transitions_explored": 153,
+      "max_depth": 2,
+      "shortest_counterexample": "1. evaluate direct first-screen chunks against gzip and lazy-shape budgets  →  budget=over-100k, passed=True, first=100001, entry=6000, failures=()\nviolation-state: budget=over-100k, passed=True, first=100001, entry=6000, failures=()",
+      "counterexample_actions": [
+        "evaluate direct first-screen chunks against gzip and lazy-shape budgets"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation removing lazy Landing and WASM shape checks accepts a direct WASM asset",
+      "status": "counterexample",
+      "states_explored": 266,
+      "transitions_explored": 153,
+      "max_depth": 2,
+      "shortest_counterexample": "1. evaluate direct first-screen chunks against gzip and lazy-shape budgets  →  budget=direct-wasm, passed=True, first=8100, entry=5000, failures=()\nviolation-state: budget=direct-wasm, passed=True, first=8100, entry=5000, failures=()",
+      "counterexample_actions": [
+        "evaluate direct first-screen chunks against gzip and lazy-shape budgets"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation removing entry budget and marker checks accepts an over-6 KB entry",
+      "status": "counterexample",
+      "states_explored": 266,
+      "transitions_explored": 153,
+      "max_depth": 2,
+      "shortest_counterexample": "1. evaluate direct first-screen chunks against gzip and lazy-shape budgets  →  budget=entry-over-6k, passed=True, first=9001, entry=6001, failures=()\nviolation-state: budget=entry-over-6k, passed=True, first=9001, entry=6001, failures=()",
+      "counterexample_actions": [
+        "evaluate direct first-screen chunks against gzip and lazy-shape budgets"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation removing useRestoreFocus never returns focus to the opening trigger",
+      "status": "counterexample",
+      "states_explored": 282,
+      "transitions_explored": 169,
+      "max_depth": 3,
+      "shortest_counterexample": "1. capture the opening trigger in layout effect and focus the close control after paint  →  drawer=normal-close, stage=opened, captured='', closeFocused=True, restores=(), prevent=False\n2. run the open-effect cleanup when the drawer closes or unmounts  →  drawer=normal-close, stage=terminal, captured='', closeFocused=True, restores=(), prevent=False\nviolation-state: drawer=normal-close, stage=terminal, captured='', closeFocused=True, restores=(), prevent=False",
+      "counterexample_actions": [
+        "capture the opening trigger in layout effect and focus the close control after paint",
+        "run the open-effect cleanup when the drawer closes or unmounts"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gateway-public-url-sanitization-and-first-screen-budget-gate",
+      "invariant": "mutation ignoring isComposing triggers destructive reset from an IME Enter",
+      "status": "counterexample",
+      "states_explored": 270,
+      "transitions_explored": 157,
+      "max_depth": 2,
+      "shortest_counterexample": "1. handle the reset confirmation Enter key with the IME guard  →  ime=ime-composition-enter, key=Enter, composing=True, keyCode=13, reset=True\nviolation-state: ime=ime-composition-enter, key=Enter, composing=True, keyCode=13, reset=True",
+      "counterexample_actions": [
+        "handle the reset confirmation Enter key with the IME guard"
       ],
       "expected": "counterexample"
     }
