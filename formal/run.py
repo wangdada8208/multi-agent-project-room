@@ -53,6 +53,7 @@ import model33_engine_process_tree_and_trigger_bounds as m33  # noqa: E402
 import model34_backend_room_locks_xmtp_ws_and_prefetch as m34  # noqa: E402
 import model35_member_invite_env_gmail_history_bounds as m35  # noqa: E402
 import model36_invite_share_lateral_locks_and_surface_bounds as m36  # noqa: E402
+import model37_search_bootstrap_and_agent_binding_bounds as m37  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -111,6 +112,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m34.run_checks(mutate=mutate))
     checks.extend(m35.run_checks(mutate=mutate))
     checks.extend(m36.run_checks(mutate=mutate))
+    checks.extend(m37.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
