@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ShortcutHelpModal } from "./ShortcutHelpModal";
@@ -74,6 +74,26 @@ describe("ShortcutHelpModal", () => {
       scrim?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("restores focus to the control that opened it", () => {
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      return <>
+        <button type="button" onClick={() => setOpen(true)}>打开快捷键</button>
+        <ShortcutHelpModal open={open} onClose={() => setOpen(false)} />
+      </>;
+    }
+    act(() => root.render(<Harness />));
+    const opener = host.querySelector<HTMLButtonElement>("button");
+    if (!opener) throw new Error("missing opener");
+    opener.focus();
+    act(() => opener.click());
+    expect(document.activeElement).toBe(host.querySelector('button[aria-label="关闭快捷键帮助"]'));
+
+    act(() => (document.activeElement as HTMLButtonElement).click());
+
+    expect(document.activeElement).toBe(opener);
   });
 
   it("renders nothing while closed", () => {
