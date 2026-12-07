@@ -6798,6 +6798,258 @@
       "path": "backend/app/approval/service.py",
       "meaning": "approval pagination uses a deterministic created_at then id descending order",
       "found": true
+    },
+    {
+      "id": "m44.security.finite-number-shape",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "session expiry parsing accepts only finite int or float values",
+      "found": true
+    },
+    {
+      "id": "m44.security.expiry-function",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "the ticket session-expiry predicate has the anchored fail-closed signature",
+      "found": true
+    },
+    {
+      "id": "m44.security.expiry-missing-failclosed",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "missing or malformed session_exp is expired",
+      "found": true
+    },
+    {
+      "id": "m44.security.expiry-equality-expired",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "session expiry is closed at exact equality with the current clock",
+      "found": true
+    },
+    {
+      "id": "m44.security.issue-parses-session-times",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket issuance parses both underlying session time bounds before use",
+      "found": true
+    },
+    {
+      "id": "m44.security.issue-rejects-missing-or-expired",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket issuance refuses missing malformed or naturally expired session times",
+      "found": true
+    },
+    {
+      "id": "m44.security.issue-registers-before-payload",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket issuance registers the underlying session before storing the ticket payload",
+      "found": true
+    },
+    {
+      "id": "m44.security.issue-payload-writes-session-exp",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "stored WS ticket payloads carry the exact underlying session expiry",
+      "found": true
+    },
+    {
+      "id": "m44.security.consume-check-order",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket consumption checks short expiry then natural session expiry then revocation",
+      "found": true
+    },
+    {
+      "id": "m44.security.consume-memory-validates-payload",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "the memory ticket consumption path validates the payload after atomic pop",
+      "found": true
+    },
+    {
+      "id": "m44.security.consume-shared-validates-payload",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/core/security.py",
+      "meaning": "the shared-store ticket consumption path validates the decoded payload",
+      "found": true
+    },
+    {
+      "id": "m44.rate.constants",
+      "model": "ws-per-connection-frame-rate-limiter",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the inbound frame limit is ten per second with a 240-frame burst",
+      "found": true
+    },
+    {
+      "id": "m44.rate.initial-full-burst",
+      "model": "ws-per-connection-frame-rate-limiter",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "each limiter starts with one full independent burst bucket",
+      "found": true
+    },
+    {
+      "id": "m44.rate.clock-regression-clamped",
+      "model": "ws-per-connection-frame-rate-limiter",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "clock regression never creates negative elapsed refill",
+      "found": true
+    },
+    {
+      "id": "m44.rate.refill-capped-at-burst",
+      "model": "ws-per-connection-frame-rate-limiter",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "token refill is clamped at the configured burst ceiling",
+      "found": true
+    },
+    {
+      "id": "m44.rate.floor-rejects",
+      "model": "ws-per-connection-frame-rate-limiter",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "fewer than one token rejects the frame",
+      "found": true
+    },
+    {
+      "id": "m44.rate.consume-after-check",
+      "model": "ws-per-connection-frame-rate-limiter",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "an allowed frame consumes exactly one token after the floor check",
+      "found": true
+    },
+    {
+      "id": "m44.rate.created-per-connection",
+      "model": "ws-per-connection-frame-rate-limiter",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the handler constructs the token bucket inside each accepted connection",
+      "found": true
+    },
+    {
+      "id": "m44.rate.rejected-frame-reaches-limiter",
+      "model": "ws-per-connection-frame-rate-limiter",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "even FrameRejected traffic reaches the per-frame rate check",
+      "found": true
+    },
+    {
+      "id": "m44.rate.close-before-error-echo",
+      "model": "ws-per-connection-frame-rate-limiter",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "an over-limit frame closes with 4029 before any FrameRejected error echo",
+      "found": true
+    },
+    {
+      "id": "m44.ticket.live-expiry-before-revocation",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "ticket live_claims checks natural session expiry before revocation",
+      "found": true
+    },
+    {
+      "id": "m44.ticket.batch-invokes-live-claims",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the shared outbound batch authorization path invokes the same live credential boundary",
+      "found": true
+    },
+    {
+      "id": "m44.ticket.authorize-outbound-uses-batch",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "idle authorization uses the same fail-closed batch authorization path",
+      "found": true
+    },
+    {
+      "id": "m44.ticket.authorization-check-registered",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the room synchronizer receives the websocket live-authorization closure and ticket credential context",
+      "found": true
+    },
+    {
+      "id": "m44.ticket.every-action-live-check",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "every action frame reruns the credential live check before dispatch",
+      "found": true
+    },
+    {
+      "id": "m44.sync.idle-authorization-before-scan",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "idle room synchronization closes sockets whose live authorization fails before scanning",
+      "found": true
+    },
+    {
+      "id": "m44.sync.authorization-fails-closed",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "the synchronizer authorization probe is bounded and fails closed",
+      "found": true
+    },
+    {
+      "id": "m44.sync.frames-use-send-checked",
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "room synchronization rechecks authorization at each outbound frame send",
+      "found": true
+    },
+    {
+      "id": "m44.knowledge.ensure-room-helper-absent",
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "the removed pre-authorization _ensure_room existence probe is absent from knowledge routes",
+      "found": true
+    },
+    {
+      "id": "m44.knowledge.reject-xmtp-guard",
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "encrypted XMTP rooms are rejected with body_not_on_hub",
+      "found": true
+    },
+    {
+      "id": "m44.knowledge.create-role-before-transport",
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "create_doc orders member authorization transport guard author validation and service write",
+      "found": true
+    },
+    {
+      "id": "m44.knowledge.create-author-before-service",
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "create_doc rejects a foreign author_id before the service write",
+      "found": true
+    },
+    {
+      "id": "m44.knowledge.create-service-author-current-user",
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "the service write always uses the authenticated user as author",
+      "found": true
+    },
+    {
+      "id": "m44.knowledge.list-role-before-transport",
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "list_docs authorizes before the transport guard and service read",
+      "found": true
+    },
+    {
+      "id": "m44.knowledge.search-role-before-transport",
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "search_docs authorizes before the transport guard and service read",
+      "found": true
+    },
+    {
+      "id": "m44.knowledge.get-role-before-transport",
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "get_doc authorizes before the transport guard and service read",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -11300,6 +11552,195 @@
       "states_explored": 365,
       "transitions_explored": 183,
       "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "invariant": "WS ticket issuance accepts exactly finite unexpired session time bounds",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 95,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "invariant": "every issued WS ticket payload carries the exact finite session_exp binding",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 95,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "invariant": "ws_ticket_session_expired is exact at future equality past missing and non-finite boundaries",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 95,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "invariant": "ticket consumption checks short expiry then natural session expiry then revocation exactly",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 95,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "invariant": "natural session expiry rejects consumption even when the short ticket expiry remains future",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 95,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "invariant": "missing or malformed session_exp payloads fail closed at consumption and live checks",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 95,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "invariant": "the next post-expiry action frame closes before dispatch while valid unexpired frames pass",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 95,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-ticket-session-expiry-end-to-end",
+      "invariant": "the next post-expiry idle scan closes before any room frame while valid scans pass",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 95,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-per-connection-frame-rate-limiter",
+      "invariant": "token bucket balance always remains within zero and the 240-frame burst",
+      "status": "proved",
+      "states_explored": 3096,
+      "transitions_explored": 3809,
+      "max_depth": 300,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-per-connection-frame-rate-limiter",
+      "invariant": "clock regression never refills and large intervals clamp exactly at burst",
+      "status": "proved",
+      "states_explored": 3096,
+      "transitions_explored": 3809,
+      "max_depth": 300,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-per-connection-frame-rate-limiter",
+      "invariant": "a zero-time burst accepts exactly 240 frames and rejects frame 241",
+      "status": "proved",
+      "states_explored": 3096,
+      "transitions_explored": 3809,
+      "max_depth": 300,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-per-connection-frame-rate-limiter",
+      "invariant": "clients at or below ten frames per second are never rejected",
+      "status": "proved",
+      "states_explored": 3096,
+      "transitions_explored": 3809,
+      "max_depth": 300,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-per-connection-frame-rate-limiter",
+      "invariant": "malformed and oversize rejected frames consume tokens so error echo stops at the burst",
+      "status": "proved",
+      "states_explored": 3096,
+      "transitions_explored": 3809,
+      "max_depth": 300,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-per-connection-frame-rate-limiter",
+      "invariant": "the over-limit frame closes with 4029 before error echo or dispatch and stops the loop",
+      "status": "proved",
+      "states_explored": 3096,
+      "transitions_explored": 3809,
+      "max_depth": 300,
+      "expected": "proved"
+    },
+    {
+      "model": "ws-per-connection-frame-rate-limiter",
+      "invariant": "frame limiter tokens and closure are independent per connection",
+      "status": "proved",
+      "states_explored": 3096,
+      "transitions_explored": 3809,
+      "max_depth": 300,
+      "expected": "proved"
+    },
+    {
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "invariant": "require_role is the first boundary and no pre-auth room existence probe exists",
+      "status": "proved",
+      "states_explored": 202,
+      "transitions_explored": 130,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "invariant": "outsiders and missing rooms receive one indistinguishable unauthorized failure",
+      "status": "proved",
+      "states_explored": 202,
+      "transitions_explored": 130,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "invariant": "create_doc admits exactly member and owner while viewer is denied before service",
+      "status": "proved",
+      "states_explored": 202,
+      "transitions_explored": 130,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "invariant": "member and owner cannot pass a foreign author_id into the document service",
+      "status": "proved",
+      "states_explored": 202,
+      "transitions_explored": 130,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "invariant": "xmtp encrypted rooms never reach knowledge service reads or writes",
+      "status": "proved",
+      "states_explored": 202,
+      "transitions_explored": 130,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "knowledge-role-before-room-lookup-and-xmtp-isolation",
+      "invariant": "successful knowledge operations use the exact require-role transport author service order",
+      "status": "proved",
+      "states_explored": 202,
+      "transitions_explored": 130,
+      "max_depth": 4,
       "expected": "proved"
     }
   ]
