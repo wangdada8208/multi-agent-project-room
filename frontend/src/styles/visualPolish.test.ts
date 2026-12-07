@@ -106,6 +106,7 @@ describe("Wave 88C touch and layout contracts", () => {
     expect(deleteBlock).toContain("height: 44px;");
     expect(deleteBlock).not.toContain("position: absolute");
     expect(deleteBlock).not.toContain("inset:");
+    expect(home).toContain(".wb-room-card-shell--keyboard-active .wb-room-card__delete { opacity: 1; }");
     expect(home).not.toMatch(/wb-room-card[^\n{]*\{[^}]*padding-inline-end:\s*44px/u);
     expect(home).not.toContain("wb-room-card__time { visibility: hidden; }");
   });
@@ -128,6 +129,16 @@ describe("Wave 88C touch and layout contracts", () => {
   });
 });
 
+describe("Wave 96B room action target contracts", () => {
+  it("keeps message copy and code controls at the desktop 40px floor before touch widening", async () => {
+    const stream = await cssSource("../components/room/MessageStream.css");
+    for (const selector of [".wb-message-copy", ".wb-code-copy", ".wb-code-toggle"]) {
+      const block = stream.match(new RegExp(`${selector.replace(".", "\\.")}\\s*\\{([^}]*)`, "u"))?.[1] ?? "";
+      expect(block).toContain("min-height: 40px;");
+    }
+  });
+});
+
 describe("Wave 90B tablet touch boundary contracts", () => {
   it("keeps room header, composer, attachment, and jump controls at 44px through the 768px tablet boundary", async () => {
     const workspace = await cssSource("../styles-workspace.css");
@@ -142,6 +153,9 @@ describe("Wave 90B tablet touch boundary contracts", () => {
     expect(tablet).toMatch(/\.wb-paper-room \.wb-checklist-toggle\s*\{[^}]*min-height:\s*44px/u);
     expect(tablet).toMatch(/\.wb-room \.wb-composer :is\([^)]*\.composer-intent button[^)]*\.wb-send[^)]*\.wb-mention-trigger[^)]*\.composer-attachment-dock__trigger[^)]*\)\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/u);
     expect(tablet).toMatch(/\.wb-room \.wb-stream-jump\s*\{[^}]*min-height:\s*44px/u);
+
+    const roomPaper = await cssSource("../components/room/RoomPaper.css");
+    expect(roomPaper).toMatch(/@media \(max-width: 1023px\)\s*\{\s*\.wb-paper-room \.wb-composer \.wb-composer__input\s*\{[^}]*min-height:\s*44px/u);
   });
 
   it("keeps Glisse dialog close and button controls at 44px through the tablet boundary", async () => {

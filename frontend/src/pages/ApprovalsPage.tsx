@@ -255,8 +255,8 @@ function ApprovalRow({
       <div className="approval-item__actions">
         {!entry && (
           <>
-            <Button variant="ghost" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} onClick={() => onDecide(item, "reject")}>拒绝</Button>
-            <Button variant="primary" className="approval-item__approve" aria-label={`同意${displayName}${actionWord}`} onClick={() => onDecide(item, "approve")}>同意</Button>
+            <Button variant="ghost" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} aria-keyshortcuts="r" onClick={() => onDecide(item, "reject")}>拒绝</Button>
+            <Button variant="primary" className="approval-item__approve" aria-label={`同意${displayName}${actionWord}`} aria-keyshortcuts="a" onClick={() => onDecide(item, "approve")}>同意</Button>
           </>
         )}
         {inlineUndo && entry && (
@@ -633,7 +633,7 @@ function ApprovalsPageContent() {
           <section className="approvals-batch" aria-label="批量处理">
             <div className="approvals-batch__copy">
               <strong>批量处理</strong>
-              <span>已选 {selectedItems.length} 条，共 {selectableItems.length} 条可选择</span>
+              <span aria-live="polite" aria-atomic="true">已选 {selectedItems.length} 条，共 {selectableItems.length} 条可选择</span>
             </div>
             <div className="approvals-batch__actions">
               <Button variant="ghost" size="sm" onClick={toggleSelectAll}>

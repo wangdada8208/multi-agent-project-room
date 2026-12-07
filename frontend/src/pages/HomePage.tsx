@@ -1021,6 +1021,7 @@ function HomePageContent() {
     if (shell && typeof shell.scrollIntoView === "function") {
       shell.scrollIntoView({ block: "nearest" });
     }
+    shell?.querySelector<HTMLAnchorElement>(".wb-room-card__row")?.focus({ preventScroll: true });
   }, [highlightedRoomId]);
 
   async function handleDeleteRoom(room: Room) {

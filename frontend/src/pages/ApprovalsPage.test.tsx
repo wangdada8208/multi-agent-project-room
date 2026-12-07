@@ -440,6 +440,7 @@ describe("ApprovalsPage", () => {
     await renderApp();
 
     expect(container.querySelector(".approvals-batch")).not.toBeNull();
+    expect(container.querySelector(".approvals-batch [aria-live=polite]")?.textContent).toContain("已选 0 条");
     expect(buttonByText("同意所选（0 条）").disabled).toBe(true);
     await act(async () => buttonByText("全选 2 条").click());
     expect(buttonByText("同意所选（2 条）").disabled).toBe(false);
@@ -509,6 +510,8 @@ describe("ApprovalsPage", () => {
     const card = cardContaining("林小满");
     expect(buttonIn(card, "同意").getAttribute("aria-label")).toBe("同意林小满加入");
     expect(buttonIn(card, "拒绝").getAttribute("aria-label")).toBe("拒绝林小满加入");
+    expect(buttonIn(card, "同意").getAttribute("aria-keyshortcuts")).toBe("a");
+    expect(buttonIn(card, "拒绝").getAttribute("aria-keyshortcuts")).toBe("r");
   });
 
   it("moves with J/K or arrows and approves the current card with A without leaving approvals", async () => {
