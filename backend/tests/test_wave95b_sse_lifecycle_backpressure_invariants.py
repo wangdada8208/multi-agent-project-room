@@ -6,7 +6,7 @@ import uuid
 from contextlib import asynccontextmanager
 
 import pytest
-from sqlalchemy import delete, update
+from sqlalchemy import select
 from starlette.requests import Request
 
 from app.a2a import http_protocol as protocol
@@ -132,14 +132,25 @@ async def test_xmtp_sse_never_emits_task_plaintext(client, db, actors):
     assert query_secret not in raw
     assert result_secret not in raw
     assert event_secret not in raw
-    assert '"artifacts"' not in raw
+    payloads = [json.loads(frame["data"]) for frame in frames if frame.get("data")]
+
+    def keys(item):
+        if isinstance(item, dict):
+            for key, value in item.items():
+                yield key
+                yield from keys(value)
+        elif isinstance(item, list):
+            for value in item:
+                yield from keys(value)
+
+    assert not {"artifacts", "query", "result"} & {key for payload in payloads for key in keys(payload)}
 
 
 @pytest.mark.parametrize("mode", ["member_removed", "room_closed", "session_revoked"])
 async def test_sse_fail_closed_stream_ends_promptly_on_access_loss(client, db, actors, mode):
     task_id = await send(client, actors)
-    owner = actors.users["owner"]
-    stream_token = create_access_token(owner.id, "human")
+    member = actors.users["member"]
+    stream_token = create_access_token(member.id, "human")
     headers = {"Authorization": "Bearer " + stream_token, "A2A-Version": "1.0"}
     request = sse_request(headers)
     frames = []
@@ -155,13 +166,14 @@ async def test_sse_fail_closed_stream_ends_promptly_on_access_loss(client, db, a
                 await asyncio.sleep(.005)
         started = time.monotonic()
         if mode == "member_removed":
-            await db.execute(delete(RoomPermission).where(
+            permission = (await db.execute(select(RoomPermission).where(
                 RoomPermission.room_id == actors.room.id,
-                RoomPermission.user_id == owner.id,
-            ))
+                RoomPermission.user_id == member.id,
+            ))).scalar_one()
+            await db.delete(permission)
             await db.commit()
         elif mode == "room_closed":
-            await db.execute(update(Room).where(Room.id == actors.room.id).values(is_active=False))
+            actors.room.is_active = False
             await db.commit()
         else:
             claims = decode_access_token(stream_token)
@@ -170,7 +182,8 @@ async def test_sse_fail_closed_stream_ends_promptly_on_access_loss(client, db, a
         done, pending = await asyncio.wait({consumer}, timeout=2.8)
         assert not pending, f"SSE stayed open after {mode}"
         assert any(frame.get("event") == "error" for frame in frames)
-        assert time.monotonic() - started <= 2.8
+        realtime_limit = 2.8 if mode == "session_revoked" else 1.2
+        assert time.monotonic() - started <= realtime_limit
         count_after_close = len(frames)
         await asyncio.sleep(.15)
         assert len(frames) == count_after_close
