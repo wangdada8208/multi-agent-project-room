@@ -419,6 +419,12 @@ test("helper server：请求入口统一拒绝超限 body 与无 body 方法的 
       assert.match(oversize.response, /body_too_large/);
       assert.equal(oversize.closed, true);
 
+      const exactCapBody = "x".repeat(16 * 1024);
+      const exactCap = await rawExchange(port, head("POST", "/api/seats", `Content-Length: ${16 * 1024}\r\nConnection: close\r\n`) + exactCapBody);
+      assert.equal(exactCap.status, 400);
+      assert.match(exactCap.response, /bad_json/);
+      assert.doesNotMatch(exactCap.response, /body_too_large/);
+
       const hugeLength = await rawExchange(port, head("POST", "/api/seats", "Content-Length: 999999999999999999999999\r\n"));
       assert.ok([400, 413].includes(hugeLength.status));
       assert.equal(hugeLength.closed, true);
