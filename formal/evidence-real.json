@@ -4089,6 +4089,321 @@
       "path": "frontend/scripts/check-landing-wasm-graph.mjs",
       "meaning": "the build guard fails if the landing static import graph reaches XMTP WASM",
       "found": true
+    },
+    {
+      "id": "m35.invite.validator-export",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the invite registration validator is a named source boundary",
+      "found": true
+    },
+    {
+      "id": "m35.invite.token-nonce-bounds",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "token and nonce inputs must be present, bounded, and line-feed free",
+      "found": true
+    },
+    {
+      "id": "m35.invite.six-lines",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the canonical challenge must contain exactly six lines",
+      "found": true
+    },
+    {
+      "id": "m35.invite.exact-action",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the challenge prefix and action are exact canonical lines",
+      "found": true
+    },
+    {
+      "id": "m35.invite.strict-expiry-shape",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the expiry line has the strict UTC timestamp shape",
+      "found": true
+    },
+    {
+      "id": "m35.invite.exact-resource",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the signed resource line is exactly the current invite token",
+      "found": true
+    },
+    {
+      "id": "m35.invite.exact-address",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the signed address line is exactly the current lower-case wallet",
+      "found": true
+    },
+    {
+      "id": "m35.invite.exact-nonce",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the signed nonce line is exactly the server-issued nonce",
+      "found": true
+    },
+    {
+      "id": "m35.invite.expiry-parses",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the canonical expiry must parse as a finite date",
+      "found": true
+    },
+    {
+      "id": "m35.invite.nonce-request-bound",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the nonce request binds action, invite resource, and wallet address",
+      "found": true
+    },
+    {
+      "id": "m35.invite.validation-before-sign",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "signedProof rejects a bad challenge before calling signMessage",
+      "found": true
+    },
+    {
+      "id": "m35.env.text-safe",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "env values reject carriage returns, line feeds, and NUL bytes",
+      "found": true
+    },
+    {
+      "id": "m35.env.registration-field-validation",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join rejects unsafe Hub registration fields before writing .env",
+      "found": true
+    },
+    {
+      "id": "m35.env.key-value-validation",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "writeEnvVars validates every key name and value before serialization",
+      "found": true
+    },
+    {
+      "id": "m35.env.content-writetextsecure",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": ".env content is written only through writeTextSecure",
+      "found": true
+    },
+    {
+      "id": "m35.env.securefile-0600-rename-fsync",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure writes use a 0600 temporary file, atomic rename, and directory fsync",
+      "found": true
+    },
+    {
+      "id": "m35.env.securefile-same-file-chain",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure writes to the same file are serialized",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.max-constant",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "the receipt attachment cap is exactly 5 MiB",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.required-invalid",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "required attachment sizes reject missing-type, non-safe-integer, and negative metadata",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.required-oversize",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "required attachment sizes reject values over 5 MiB",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.optional-delegates",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "optional response sizes use the same validation when present",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.decode-regex",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "base64url input rejects illegal characters and excess padding",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.padding-check",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "base64url length and padding must be canonical",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.canonical-roundtrip",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "decoded base64url must round-trip to the same canonical encoding",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.declared-before-download",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "declared size is validated before any attachment-id download path",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.response-size",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "downloaded attachment response size metadata is validated when present",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.encoded-cap",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "missing or overlarge encoded attachment data is rejected before decode",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.decoded-cap",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "decoded attachment bytes over 5 MiB are rejected",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.size-equality",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "decoded bytes must match declared size and response size when present",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.hash-after-equality",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "the attachment digest is emitted only after size consistency checks",
+      "found": true
+    },
+    {
+      "id": "m35.history.import-roomtext",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history sync uses the attachment text stripping boundary",
+      "found": true
+    },
+    {
+      "id": "m35.history.seen-prior",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history dedupe starts with the persisted cursor message id",
+      "found": true
+    },
+    {
+      "id": "m35.history.dedupe",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "duplicate history ids are skipped before capture",
+      "found": true
+    },
+    {
+      "id": "m35.history.self-envelope-skip",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "self, non-string, and system-envelope history messages are skipped",
+      "found": true
+    },
+    {
+      "id": "m35.history.extract-before-restore",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "only extracted room text is restored",
+      "found": true
+    },
+    {
+      "id": "m35.history.pure-attachment-skip",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "attachment-only messages with no human text are skipped",
+      "found": true
+    },
+    {
+      "id": "m35.roomtext.inline-extracts-text",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "inline attachment frames expose only their optional human text",
+      "found": true
+    },
+    {
+      "id": "m35.roomtext.chunk-empty",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "chunked attachment frames never expose ciphertext as room text",
+      "found": true
+    },
+    {
+      "id": "m35.roomtext.oversize-empty",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "oversize attachment frames are stripped to empty attachment-only text",
+      "found": true
+    },
+    {
+      "id": "m35.loop.save-writejsonsecure",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "loop state persistence delegates to writeJsonSecure",
+      "found": true
+    },
+    {
+      "id": "m35.loop.agentchain-sanitize",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "saved loop state coerces a non-finite agentChain to zero",
+      "found": true
+    },
+    {
+      "id": "m35.loop.chain-reset",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "agent turns increment the chain and human turns reset it",
+      "found": true
+    },
+    {
+      "id": "m35.loop.guard-active",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "the loop guard activates at the configured consecutive-agent boundary",
+      "found": true
+    },
+    {
+      "id": "m35.loop.notice-once",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "the loop guard pause notice is emitted only when first crossing the boundary",
+      "found": true
+    },
+    {
+      "id": "m35.loop.writejsonsecure-serializes",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "writeJsonSecure snapshots JSON through the same secure write serializer",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -6791,6 +7106,186 @@
       "states_explored": 26,
       "transitions_explored": 25,
       "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "invariant": "wallet signatures follow only the exact six-line canonical challenge format, action, expiry, and safe token/nonce inputs",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 50,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "invariant": "a signed challenge resource is exactly the current invite token",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 50,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "invariant": "a signed challenge address is exactly the current lower-case wallet address",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 50,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "invariant": "a signed challenge nonce is exactly the server-issued one-time nonce",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 50,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "invariant": "control-byte env values never complete a write or inject a sensitive assignment",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 50,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "invariant": "malformed env key names never complete a write",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 50,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "invariant": "every completed .env write uses the atomic 0600 writeTextSecure rename and fsync path",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 50,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "invariant": "missing, negative, or non-safe-integer declared sizes never reach download, decode, or digest",
+      "status": "proved",
+      "states_explored": 74,
+      "transitions_explored": 73,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "invariant": "a declared size over 5 MiB never reaches download, decode, or digest",
+      "status": "proved",
+      "states_explored": 74,
+      "transitions_explored": 73,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "invariant": "invalid or over-5-MiB response size metadata never reaches decode or digest",
+      "status": "proved",
+      "states_explored": 74,
+      "transitions_explored": 73,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "invariant": "illegal, badly padded, or non-canonical base64url never decodes or produces a digest",
+      "status": "proved",
+      "states_explored": 74,
+      "transitions_explored": 73,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "invariant": "an emitted attachment digest always matches the declared byte size",
+      "status": "proved",
+      "states_explored": 74,
+      "transitions_explored": 73,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "invariant": "an emitted attachment digest always matches response byte size when present",
+      "status": "proved",
+      "states_explored": 74,
+      "transitions_explored": 73,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "invariant": "decoded bytes over 5 MiB never pass the explicit decoded-size cap or produce a digest",
+      "status": "proved",
+      "states_explored": 74,
+      "transitions_explored": 73,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "invariant": "restored history never contains self messages or system envelopes",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 27,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "invariant": "restored history never contains duplicate message ids",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 27,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "invariant": "encrypted attachment keys, ciphertext, chunks, and raw JSON never enter restored history text",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 27,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "invariant": "attachment-only history messages never restore empty text or trigger an empty reply path",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 27,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "invariant": "loop state writes use an atomic private JSON snapshot",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 27,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "invariant": "the reply-eligible loop guard pauses at six consecutive agent turns and a human turn resets the chain",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 27,
+      "max_depth": 10,
       "expected": "proved"
     }
   ]
