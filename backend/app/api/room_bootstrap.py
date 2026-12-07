@@ -340,34 +340,53 @@ async def room_bootstrap(
 
     tail_statement = task_select
     if role == "owner":
-        redemption_select = tagged_select(_REDEMPTION_TASK_COLUMNS, "redemption", {
-            "sort_order": func.row_number().over(
+        ranked_redemptions = select(
+            RoomInviteRedemption.id.label("redemption_id"),
+            RoomInviteRedemption.token.label("redemption_token"),
+            RoomInviteRedemption.kind.label("redemption_kind"),
+            RoomInviteRedemption.status.label("redemption_status"),
+            RoomInviteRedemption.redeemer_user_id.label("redemption_redeemer_user_id"),
+            RoomInviteRedemption.redeemer_address.label("redemption_redeemer_address"),
+            RoomInviteRedemption.agent_user_id.label("redemption_agent_user_id"),
+            RoomInviteRedemption.seat_id.label("redemption_seat_id"),
+            RoomInviteRedemption.approved_scopes.label("redemption_approved_scopes"),
+            RoomInviteRedemption.decided_by.label("redemption_decided_by"),
+            RoomInviteRedemption.decided_at.label("redemption_decided_at"),
+            RoomInviteRedemption.deny_reason.label("redemption_deny_reason"),
+            RoomInviteRedemption.expires_at.label("redemption_expires_at"),
+            RoomInviteRedemption.created_at.label("redemption_created_at"),
+            User.display_name.label("redeemer_display_name"),
+            User.username.label("redeemer_username"),
+            func.row_number().over(
                 order_by=(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id),
-            ),
-            "redemption_id": RoomInviteRedemption.id,
-            "redemption_token": RoomInviteRedemption.token,
-            "redemption_kind": RoomInviteRedemption.kind,
-            "redemption_status": RoomInviteRedemption.status,
-            "redemption_redeemer_user_id": RoomInviteRedemption.redeemer_user_id,
-            "redemption_redeemer_address": RoomInviteRedemption.redeemer_address,
-            "redemption_agent_user_id": RoomInviteRedemption.agent_user_id,
-            "redemption_seat_id": RoomInviteRedemption.seat_id,
-            "redemption_approved_scopes": RoomInviteRedemption.approved_scopes,
-            "redemption_decided_by": RoomInviteRedemption.decided_by,
-            "redemption_decided_at": RoomInviteRedemption.decided_at,
-            "redemption_deny_reason": RoomInviteRedemption.deny_reason,
-            "redemption_expires_at": RoomInviteRedemption.expires_at,
-            "redemption_created_at": RoomInviteRedemption.created_at,
-            "redeemer_display_name": User.display_name,
-            "redeemer_username": User.username,
-        }).select_from(RoomInviteRedemption).join(
+            ).label("sort_order"),
+        ).select_from(RoomInviteRedemption).join(
             RoomInvite, RoomInviteRedemption.token == RoomInvite.token
         ).outerjoin(
             User, RoomInviteRedemption.redeemer_user_id == User.id
         ).where(
             RoomInvite.room_id == room.id,
             RoomInviteRedemption.status == "pending",
-        )
+        ).subquery("bootstrap_ranked_redemptions")
+        redemption_select = tagged_select(_REDEMPTION_TASK_COLUMNS, "redemption", {
+            "sort_order": ranked_redemptions.c.sort_order,
+            "redemption_id": ranked_redemptions.c.redemption_id,
+            "redemption_token": ranked_redemptions.c.redemption_token,
+            "redemption_kind": ranked_redemptions.c.redemption_kind,
+            "redemption_status": ranked_redemptions.c.redemption_status,
+            "redemption_redeemer_user_id": ranked_redemptions.c.redemption_redeemer_user_id,
+            "redemption_redeemer_address": ranked_redemptions.c.redemption_redeemer_address,
+            "redemption_agent_user_id": ranked_redemptions.c.redemption_agent_user_id,
+            "redemption_seat_id": ranked_redemptions.c.redemption_seat_id,
+            "redemption_approved_scopes": ranked_redemptions.c.redemption_approved_scopes,
+            "redemption_decided_by": ranked_redemptions.c.redemption_decided_by,
+            "redemption_decided_at": ranked_redemptions.c.redemption_decided_at,
+            "redemption_deny_reason": ranked_redemptions.c.redemption_deny_reason,
+            "redemption_expires_at": ranked_redemptions.c.redemption_expires_at,
+            "redemption_created_at": ranked_redemptions.c.redemption_created_at,
+            "redeemer_display_name": ranked_redemptions.c.redeemer_display_name,
+            "redeemer_username": ranked_redemptions.c.redeemer_username,
+        }).select_from(ranked_redemptions).where(ranked_redemptions.c.sort_order <= 50)
         tail_statement = union_all(redemption_select, task_select)
 
     tail_rows = (await db.execute(tail_statement)).mappings().all()
