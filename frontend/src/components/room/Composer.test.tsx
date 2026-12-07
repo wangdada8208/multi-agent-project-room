@@ -612,6 +612,11 @@ describe("Composer 2.0 pills intents and actions", () => {
     try {
       typeText(input, "/");
       const menuText = host.querySelector(".composer-command-menu")?.textContent ?? "";
+      expect(input.getAttribute("role")).toBeNull();
+      expect(input.getAttribute("aria-autocomplete")).toBe("list");
+      expect(input.getAttribute("aria-haspopup")).toBe("listbox");
+      expect(input.getAttribute("aria-controls")).toBe(host.querySelector(".composer-command-menu")?.id);
+      expect(input.getAttribute("aria-activedescendant")).toBe(host.querySelector('.composer-command-menu [aria-selected="true"]')?.id);
       expect(menuText).toContain("叫所有助手报进度");
       expect(menuText).toContain("打开核对清单");
       expect(menuText).toContain("传加密文件");
@@ -628,6 +633,8 @@ describe("Composer 2.0 pills intents and actions", () => {
       typeText(input, "/");
       act(() => key(input, "Escape"));
       expect(host.querySelector(".composer-command-menu")).toBeNull();
+      expect(input.getAttribute("aria-controls")).toBeNull();
+      expect(input.getAttribute("aria-activedescendant")).toBeNull();
 
       typeText(input, "/");
       for (let index = 0; index < 7; index += 1) act(() => key(input, "ArrowDown"));

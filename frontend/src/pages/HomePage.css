@@ -142,6 +142,7 @@
   opacity: 0;
 }
 .wb-room-card:is(:hover, :focus-within) .wb-room-card__delete { opacity: 1; }
+.wb-room-card-shell--keyboard-active .wb-room-card__delete { opacity: 1; }
 .wb-room-card__delete:hover { color: var(--danger); }
 .wb-room-card__confirm { padding: 10px; border-radius: var(--r-md); background: var(--paper-card); }
 .wb-rooms-page .wb-rooms-skeleton__grid { grid-template-columns: 1fr; gap: 8px; }
