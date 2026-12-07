@@ -212,7 +212,12 @@ async def register_agent(
     return _agent_to_dict(record)
 
 
-async def list_agents(db: AsyncSession) -> list[dict]:
+async def list_agents(
+    db: AsyncSession,
+    *,
+    limit: int | None = None,
+    offset: int = 0,
+) -> list[dict]:
     """List the newest visible card per case-insensitive agent name.
 
     The dedupe happens inside one ranked SQL statement instead of reading the
@@ -232,11 +237,15 @@ async def list_agents(db: AsyncSession) -> list[dict]:
             order_by=ordering,
         ).label("dedupe_rank"),
     ).subquery()
-    result = await db.execute(
+    stmt = (
         select(AgentCardRecord)
         .where(AgentCardRecord.id.in_(select(ranked.c.id).where(ranked.c.dedupe_rank == 1)))
         .order_by(*ordering)
+        .offset(offset)
     )
+    if limit is not None:
+        stmt = stmt.limit(limit)
+    result = await db.execute(stmt)
     return [_agent_to_dict(record) for record in result.scalars().all()]
 
 

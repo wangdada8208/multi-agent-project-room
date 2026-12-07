@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import and_, func, or_, select, update
+from sqlalchemy import and_, func, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.permissions.service import ensure_room_role, get_room_permission, require_role
@@ -67,6 +67,8 @@ from app.api.invites_support import (
     _pending_redemption_guard,
     _pending_redemption_is_due,
     _raise_invite_capacity_failure,
+    _require_role_for_update,
+    _locked_room_permission_source,
     _scopes_within,
     _touch_legacy_redeem_fields,
     scope_is_forbidden,
@@ -103,7 +105,7 @@ async def _consume_invite_use(
     if room_id is not None and db.get_bind().dialect.name == "postgresql":
         room_lock = (
             select(Room.id)
-            .where(Room.id == room_id)
+            .where(Room.id == room_id, Room.is_active.is_(True))
             .with_for_update()
             .cte("room_seat_lifecycle_lock")
         )
@@ -126,7 +128,7 @@ async def revoke_room_invite(
     the same transaction. A single-use invite that was already consumed keeps
     its audit record and returns 409.
     """
-    await require_role(room_id, current_user, db, min_role="owner")
+    await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
     invite = await db.get(RoomInvite, token)
     if invite is None or invite.room_id != room_id:
@@ -255,24 +257,45 @@ async def _load_pending_redemption_for_decision(
     redemption_id: str,
     current_user: User,
 ) -> tuple[RoomInviteRedemption, RoomInvite, datetime, User | None]:
-    row = (await db.execute(
-        select(Room, RoomPermission, RoomInviteRedemption, RoomInvite, User)
-        .select_from(RoomInviteRedemption)
-        .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
-        .join(Room, RoomInvite.room_id == Room.id)
-        .outerjoin(
-            RoomPermission,
-            and_(
-                RoomPermission.room_id == Room.id,
-                RoomPermission.user_id == current_user.id,
-            ),
+    if db.get_bind().dialect.name == "postgresql":
+        room_side, room_entity, permission_side, permission_entity = _locked_room_permission_source(
+            room_id, current_user
         )
-        .outerjoin(User, RoomInviteRedemption.redeemer_user_id == User.id)
-        .where(
-            RoomInviteRedemption.id == redemption_id,
-            RoomInvite.room_id == room_id,
+        stmt = (
+            select(room_entity, permission_entity, RoomInviteRedemption, RoomInvite, User)
+            .select_from(room_side)
+            .join(permission_side, true())
+            .join(RoomInvite, RoomInvite.room_id == room_entity.id)
+            .join(
+                RoomInviteRedemption,
+                and_(
+                    RoomInviteRedemption.token == RoomInvite.token,
+                    RoomInviteRedemption.id == redemption_id,
+                ),
+            )
+            .outerjoin(User, RoomInviteRedemption.redeemer_user_id == User.id)
+            .where(RoomInvite.room_id == room_id)
         )
-    )).first()
+    else:
+        stmt = (
+            select(Room, RoomPermission, RoomInviteRedemption, RoomInvite, User)
+            .select_from(RoomInviteRedemption)
+            .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
+            .join(Room, RoomInvite.room_id == Room.id)
+            .join(
+                RoomPermission,
+                and_(
+                    RoomPermission.room_id == Room.id,
+                    RoomPermission.user_id == current_user.id,
+                ),
+            )
+            .outerjoin(User, RoomInviteRedemption.redeemer_user_id == User.id)
+            .where(
+                RoomInviteRedemption.id == redemption_id,
+                RoomInvite.room_id == room_id,
+            )
+        )
+    row = (await db.execute(stmt)).first()
     if row is None:
         await require_role(room_id, current_user, db, min_role="owner")
         raise HTTPException(status_code=404, detail="加入申请不存在")
