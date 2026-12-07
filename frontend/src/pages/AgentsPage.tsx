@@ -166,7 +166,9 @@ function AgentsPageContent() {
         {cloud}
         {desktop}
         <details className="wb-remote-advanced">
-          <summary onFocus={(event) => { (event.currentTarget.parentElement as HTMLDetailsElement).open = true; }}>高级：更多云端助手接入方式</summary>
+          <summary onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) {
+            (event.currentTarget.parentElement as HTMLDetailsElement).open = true;
+          } }}>高级：更多云端助手接入方式</summary>
           <p>只在明确需要远程云端助手时展开。电脑端助手更私密，也更适合加密房间。</p>
           {remote}
         </details>
