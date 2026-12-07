@@ -8,6 +8,7 @@ import { useWorkspaceAttention } from "../../hooks/useWorkspaceAttention";
 import { setThemePreference, useThemePreference, type ThemePreference } from "../../lib/theme";
 import { useGlobalShortcuts } from "../../hooks/useGlobalShortcuts";
 import { useAuthStore } from "../../stores/authStore";
+import { prefetchAuthenticatedRoute, type PrefetchableRoute } from "../../lib/routePrefetch";
 import { useWorkspaceUiStore } from "../../stores/workspaceUiStore";
 import { CommandPalette } from "./CommandPalette";
 import { HOME_STATUS_LABELS, homeRoomStatusFrom, type HomePlainStatusKind } from "../home/plainStatus";
@@ -17,6 +18,7 @@ import { CreateRoomDrawer } from "../rooms/CreateRoomDrawer";
 import "../ui/glisseCompat";
 import { Avatar } from "../ui/Avatar";
 import { PaperIcon } from "../ui/PaperIcon";
+import "../../styles-legacy.css";
 import "./AppShell.css";
 import "../../styles-workspace.css";
 
@@ -63,6 +65,9 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
   const closeCreateRoom = useWorkspaceUiStore((state) => state.closeCreateRoom);
   const name = user?.display_name || user?.username || "我的账号";
   const usesCommandKey = /^(Mac|iPhone|iPad|iPod)/i.test(navigator.platform);
+  const prefetchRoute = (route: PrefetchableRoute) => () => {
+    void prefetchAuthenticatedRoute(route);
+  };
 
   useEffect(() => {
     if (paletteOpen || !paletteTrigger.current) return;
@@ -223,15 +228,15 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
             <kbd aria-hidden="true">{usesCommandKey ? "⌘K" : "Ctrl K"}</kbd>
           </button>
           <NavLink to="/home" title="首页"><PaperIcon name="home" /><span>首页</span></NavLink>
-          <NavLink to="/approvals" title="等你处理">
+          <NavLink to="/approvals" title="等你处理" onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>
             <PaperIcon name="inbox" /><span>等你处理</span>{count > 0 && <b className="app-nav-badge" aria-label={`${count} 件等你处理`}>{count}</b>}
           </NavLink>
-          <NavLink to="/agents" title="助手"><PaperIcon name="assistant" /><span>助手</span></NavLink>
+          <NavLink to="/agents" title="助手" onPointerEnter={prefetchRoute("agents")} onFocus={prefetchRoute("agents")}><PaperIcon name="assistant" /><span>助手</span></NavLink>
         </nav>
         <nav className="app-rail__rooms" aria-label="房间">
           <h2>房间 <Link to="/setup" aria-label="新建房间" title="新建房间"><PaperIcon name="plus" size={14} /></Link></h2>
           {roomsWithAttention.map(({ room, status }) => (
-            <NavLink key={room.id} to={`/rooms/${encodeURIComponent(room.id)}`} title={room.name}>
+            <NavLink key={room.id} to={`/rooms/${encodeURIComponent(room.id)}`} title={room.name} onPointerEnter={prefetchRoute("room")} onFocus={prefetchRoute("room")}>
               <strong>{room.name}</strong>
               <span className={`app-rail__status-pill app-rail__status-pill--${status}`}>
                 {HOME_STATUS_LABELS[status]}
@@ -275,14 +280,14 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       {!roomId && <nav className="app-mobile-tabs" aria-label="主导航">
         <Glass variant="regular" className="app-mobile-tabs__glass" aria-hidden="true" />
         <NavLink to="/home"><PaperIcon name="home" size={20} /><span>首页</span></NavLink>
-        <NavLink to="/approvals" aria-label={count > 0 ? `等你处理，${count} 件` : undefined}>
+        <NavLink to="/approvals" aria-label={count > 0 ? `等你处理，${count} 件` : undefined} onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>
           <span className="app-mobile-tabs__icon" aria-hidden="true">
             <PaperIcon name="inbox" size={20} />
             {count > 0 && <span className="app-nav-badge">{count > 99 ? "99+" : count}</span>}
           </span>
           <span>等你处理</span>
         </NavLink>
-        <NavLink to="/agents"><PaperIcon name="assistant" size={20} /><span>助手</span></NavLink>
+        <NavLink to="/agents" onPointerEnter={prefetchRoute("agents")} onFocus={prefetchRoute("agents")}><PaperIcon name="assistant" size={20} /><span>助手</span></NavLink>
         {account(true)}
       </nav>}
     </div>
