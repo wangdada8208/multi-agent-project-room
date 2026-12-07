@@ -110,3 +110,5 @@ export function SharedRoomPage() {
     </div>
   );
 }
+
+export default SharedRoomPage;

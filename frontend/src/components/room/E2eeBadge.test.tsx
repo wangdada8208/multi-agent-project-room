@@ -139,6 +139,20 @@ describe("EncryptionDetails", () => {
     unmount(root, host);
   });
 
+  it("does not close when Escape is only ending an IME composition", async () => {
+    const { host, root } = mount();
+    act(() => root.render(<E2eeBadge ready />));
+    await openPopover(host);
+
+    const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    Object.defineProperty(event, "isComposing", { value: true });
+    await act(async () => {
+      document.dispatchEvent(event);
+    });
+    expect(host.querySelector(".wb-encryption__popover")).not.toBeNull();
+    unmount(root, host);
+  });
+
   it("closes when pressing outside the card", async () => {
     const { host, root } = mount();
     act(() => root.render(<E2eeBadge ready />));

@@ -333,3 +333,5 @@ function OnboardingPageContent() {
 export function OnboardingPage() {
   return <AppQueryProvider><OnboardingPageContent /></AppQueryProvider>;
 }
+
+export default OnboardingPage;

@@ -228,3 +228,5 @@ function SetupPageContent() {
 export function SetupPage() {
   return <AppQueryProvider><SetupPageContent /></AppQueryProvider>;
 }
+
+export default SetupPage;

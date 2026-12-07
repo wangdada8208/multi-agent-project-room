@@ -163,7 +163,7 @@ export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & {
   useEffect(() => {
     if (!open) return undefined;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
       setOpen(false);
       rootRef.current?.querySelector<HTMLButtonElement>(".wb-encryption__badge")?.focus();

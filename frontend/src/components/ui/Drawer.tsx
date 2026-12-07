@@ -13,6 +13,19 @@ export interface DrawerProps {
   className?: string;
 }
 
+function useRestoreFocus(open: boolean) {
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    if (!restoreFocusRef.current && document.activeElement instanceof HTMLElement) restoreFocusRef.current = document.activeElement;
+    return () => {
+      const target = restoreFocusRef.current;
+      restoreFocusRef.current = null;
+      if (target?.isConnected) target.focus({ preventScroll: true });
+    };
+  }, [open]);
+}
+
 function useCloseFocus(open: boolean) {
   useEffect(() => {
     if (!open) return;
@@ -24,16 +37,7 @@ function useCloseFocus(open: boolean) {
 }
 
 export function Drawer({ open, onClose, title, children, side = "right", className = "" }: DrawerProps) {
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    if (open) {
-      if (!restoreFocusRef.current && document.activeElement instanceof HTMLElement) restoreFocusRef.current = document.activeElement;
-      return;
-    }
-    const target = restoreFocusRef.current;
-    restoreFocusRef.current = null;
-    if (target?.isConnected) target.focus({ preventScroll: true });
-  }, [open]);
+  useRestoreFocus(open);
   useCloseFocus(open);
   const headingId = useId();
   const close = <Modal.Close aria-label="关闭" data-parlor-close="" />;
