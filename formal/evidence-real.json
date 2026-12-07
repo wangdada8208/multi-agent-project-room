@@ -6392,6 +6392,412 @@
       "path": "backend/app/chat/ws_handler.py",
       "meaning": "a denied finish rolls back the result transaction before sending delivery_denied",
       "found": true
+    },
+    {
+      "id": "m43.url.loopback-regex",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpUrlPolicy.ts",
+      "meaning": "plaintext HTTP is textually restricted to exact loopback hosts",
+      "found": true
+    },
+    {
+      "id": "m43.url.credentials-rejected",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpUrlPolicy.ts",
+      "meaning": "URLs with userinfo credentials are rejected before use",
+      "found": true
+    },
+    {
+      "id": "m43.url.https-text-required",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpUrlPolicy.ts",
+      "meaning": "HTTPS acceptance also requires a canonical HTTPS text prefix",
+      "found": true
+    },
+    {
+      "id": "m43.url.http-loopback-only",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpUrlPolicy.ts",
+      "meaning": "plaintext HTTP acceptance delegates to the exact loopback regular expression",
+      "found": true
+    },
+    {
+      "id": "m43.http.openai-policy-before-redirect-error",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "the OpenAI-compatible engine validates its base URL and then disables redirect following",
+      "found": true
+    },
+    {
+      "id": "m43.http.webhook-policy-before-redirect-error",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "the webhook engine validates its URL and then disables redirect following",
+      "found": true
+    },
+    {
+      "id": "m43.http.legacy-delegates-model-complete",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "the legacy http-model path delegates to the same guarded model completion implementation",
+      "found": true
+    },
+    {
+      "id": "m43.http.model-complete-policy-before-redirect-error",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "legacy model completion validates its URL and disables redirect following",
+      "found": true
+    },
+    {
+      "id": "m43.codex.findbwrap-linux-only",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "production bubblewrap discovery returns null outside Linux",
+      "found": true
+    },
+    {
+      "id": "m43.codex.darwin-requires-sandbox-exec",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "macOS Codex construction requires the platform sandbox before any reply",
+      "found": true
+    },
+    {
+      "id": "m43.codex.non-darwin-requires-bwrap",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "non-macOS Codex construction fails closed when bubblewrap is absent",
+      "found": true
+    },
+    {
+      "id": "m43.codex.output-open-no-follow",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Codex output opens request O_NOFOLLOW whenever the platform exposes it",
+      "found": true
+    },
+    {
+      "id": "m43.codex.output-fstat-regular",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the opened Codex output handle must be a regular file",
+      "found": true
+    },
+    {
+      "id": "m43.codex.output-bounded-loop",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Codex output reads reject as soon as the byte cap is crossed",
+      "found": true
+    },
+    {
+      "id": "m43.codex.darwin-truncation-fails-before-output-read",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the macOS Codex path rejects truncated child output before reading the output file",
+      "found": true
+    },
+    {
+      "id": "m43.codex.linux-truncation-fails-before-output-read",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the Linux Codex path rejects truncated child output before reading the output file",
+      "found": true
+    },
+    {
+      "id": "m43.claude.truncated-or-missing-output-fails",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Claude rejects truncated or structurally missing output",
+      "found": true
+    },
+    {
+      "id": "m43.gemini.truncated-output-fails",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Gemini rejects truncated child output",
+      "found": true
+    },
+    {
+      "id": "m43.cli-agent.truncated-output-fails",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "generic CLI agents reject truncated child output",
+      "found": true
+    },
+    {
+      "id": "m43.probe.posix-whitelist",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/probeChildEnv.ts",
+      "meaning": "POSIX probe children use a fixed non-secret environment whitelist",
+      "found": true
+    },
+    {
+      "id": "m43.probe.windows-whitelist",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/probeChildEnv.ts",
+      "meaning": "Windows probe children use a fixed non-secret environment whitelist",
+      "found": true
+    },
+    {
+      "id": "m43.probe.path-is-search-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/probeChildEnv.ts",
+      "meaning": "probe child PATH is the caller-controlled search path rather than raw process state",
+      "found": true
+    },
+    {
+      "id": "m43.probe.only-whitelisted-host-keys",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/probeChildEnv.ts",
+      "meaning": "only keys selected from the platform whitelist are copied from the host environment",
+      "found": true
+    },
+    {
+      "id": "m43.knownagents.probe-uses-child-env",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "knownAgents probe execution passes the whitelist-derived child environment",
+      "found": true
+    },
+    {
+      "id": "m43.discover.probe-uses-child-env",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "discoverAssistants probe execution constructs the same whitelist-derived child environment",
+      "found": true
+    },
+    {
+      "id": "m43.discover.spawn-shell-disabled",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "discovery probes spawn with the filtered environment and shell disabled",
+      "found": true
+    },
+    {
+      "id": "m43.owner.port-digit-shape",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner API ports must be one to five decimal digits before numeric validation",
+      "found": true
+    },
+    {
+      "id": "m43.owner.port-range",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner API ports are confined to the TCP port range",
+      "found": true
+    },
+    {
+      "id": "m43.owner.invalid-port-fixed-error",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "invalid owner ports fail with a fixed structured error code",
+      "found": true
+    },
+    {
+      "id": "m43.owner.timeout-constant",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner-console API calls use a two-second timeout budget",
+      "found": true
+    },
+    {
+      "id": "m43.owner.loopback-url",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner-console requests are constructed only against exact IPv4 loopback",
+      "found": true
+    },
+    {
+      "id": "m43.owner.hubrequestinit-two-seconds",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner-console requests pass through the shared bounded no-redirect request initializer",
+      "found": true
+    },
+    {
+      "id": "m43.owner.bounded-json",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner-console JSON response bodies are read inside the shared byte cap",
+      "found": true
+    },
+    {
+      "id": "m43.owner.request-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the request command uses the centralized owner API boundary",
+      "found": true
+    },
+    {
+      "id": "m43.owner.consents-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the consents command uses the centralized owner API boundary",
+      "found": true
+    },
+    {
+      "id": "m43.owner.approve-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the approve command uses the centralized owner API boundary with an encoded id",
+      "found": true
+    },
+    {
+      "id": "m43.owner.deny-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the deny command uses the centralized owner API boundary with an encoded id",
+      "found": true
+    },
+    {
+      "id": "m43.owner.task-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the task command uses the centralized owner API boundary",
+      "found": true
+    },
+    {
+      "id": "m43.cli.safe-reason-regex",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "CLI errors are forwarded only when they match the closed snake_case reason grammar",
+      "found": true
+    },
+    {
+      "id": "m43.cli.unsafe-collapsed",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "nonconforming raw exception text collapses to command_failed",
+      "found": true
+    },
+    {
+      "id": "m43.cli.join-human-detail-gated",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "join human output includes raw detail only when the safe-reason gate accepted it",
+      "found": true
+    },
+    {
+      "id": "m43.up.unsafe-permissions-fixed-code",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "unsafe helper configuration permissions use a fixed path-free error code",
+      "found": true
+    },
+    {
+      "id": "m43.up.malformed-fixed-code",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "malformed helper configuration shapes use a fixed path-free error code",
+      "found": true
+    },
+    {
+      "id": "m43.rooms.naive-cursor-rejected",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "naive room cursor timestamps are rejected before SQL",
+      "found": true
+    },
+    {
+      "id": "m43.rooms.cursor-normalized-utc",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "aware room cursor timestamps are normalized to UTC before SQL",
+      "found": true
+    },
+    {
+      "id": "m43.rooms.room-id-shape-nul-bound",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room cursor ids are bounded strings and cannot contain NUL",
+      "found": true
+    },
+    {
+      "id": "m43.rooms.strict-composite-successor",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room pagination uses the strict composite successor predicate",
+      "found": true
+    },
+    {
+      "id": "m43.a2a.routes.after-seq-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "REST task event cursors are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.a2a.stream.after-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "streaming task event cursors are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.activity.max-postgres-int",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity schemas share the signed PostgreSQL integer maximum",
+      "found": true
+    },
+    {
+      "id": "m43.activity.stream-seq-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity stream sequence numbers are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.activity.head-seq-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint head sequence numbers are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.activity.entry-count-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint entry counts are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.search.window-count-over",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/search.py",
+      "meaning": "search pages use a window count in the primary query",
+      "found": true
+    },
+    {
+      "id": "m43.search.nonempty-row-total",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/search.py",
+      "meaning": "nonempty search pages take the exact total from the window count",
+      "found": true
+    },
+    {
+      "id": "m43.search.deep-empty-count-fallback",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/search.py",
+      "meaning": "deep empty search pages retain an exact COUNT fallback",
+      "found": true
+    },
+    {
+      "id": "m43.search.order-offset-limit",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/search.py",
+      "meaning": "search window rows use stable ordering before offset and limit",
+      "found": true
+    },
+    {
+      "id": "m43.approval.deterministic-order",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval pagination uses a deterministic created_at then id descending order",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -10624,6 +11030,276 @@
       "states_explored": 92,
       "transitions_explored": 51,
       "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "outbound URL policy accepts exactly credential-free HTTPS and exact loopback HTTP inputs",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "public cleartext credential-bearing non-HTTP and non-loopback URLs never reach fetch",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "all three HTTP engine paths run the URL policy before the first fetch",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "all three HTTP engine paths set redirect error before the first network request",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "a redirect target never receives API keys webhook signatures or room prompts",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "a malicious Codex output symlink never reads or returns the host target",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "a FIFO directory or other non-regular Codex output object is never accepted",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "Codex output failures close with cli_output_missing and remove the output path",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "Claude and Codex never publish truncated child output as a reply",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "Gemini and generic CLI agents never publish truncated child output as a reply",
+      "status": "proved",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "POSIX probe child environments contain only PATH and the exact whitelist with zero secrets",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "Windows probe child environments contain only PATH and the exact whitelist with zero secrets",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "knownAgents version and line probes reach spawn through probeChildEnv",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "discoverAssistants version probes reach spawn through probeChildEnv",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "owner API port normalization accepts exactly decimal ports 1 through 65535 and canonicalizes them",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "malformed injected and out-of-range owner ports never reach fetch",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "all five owner console API paths use loopback two-second timeout and redirect error",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "owner console JSON responses are bounded and oversize bodies are never accepted",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "JSON CLI errors use exact safe structured reasons and never echo private paths or secrets",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "join human output and up config failures use closed details without private paths or secrets",
+      "status": "proved",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "naive malformed NUL-carrying and over-long room cursor components are rejected before SQL",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "valid offset-bearing room cursors are normalized to UTC before SQL",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "valid room cursors compile to the strict created_at then room_id composite successor predicate",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "REST and streaming after_seq inputs accept exactly the signed INT4 range",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "activity stream_seq accepts exactly the signed INT4 range",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "checkpoint head_seq and entry_count accept exactly the signed INT4 range",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "negative and INT4-overrange inputs never reach PostgreSQL",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "window-count search pages and deep-page fallbacks equal independent slice and COUNT results",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "search uses one query for first or nonempty pages and COUNT fallback exactly for deep empty pages",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "approval pagination follows one canonical deterministic order with no duplicate or missing stable rows",
+      "status": "proved",
+      "states_explored": 365,
+      "transitions_explored": 183,
+      "max_depth": 2,
       "expected": "proved"
     }
   ]
