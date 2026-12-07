@@ -4,7 +4,32 @@ import { mkdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { CliIO, CliOutputMode } from "./cli.ts";
+import { HUB_RESPONSE_MAX_BYTES, hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
 import type { AssistantDiscoveryReport } from "./helper/discoverAssistants.ts";
+
+const OWNER_API_TIMEOUT_MS = 2_000;
+
+export function normalizeOwnerApiPort(port: string): string {
+  if (!/^\d{1,5}$/.test(port)) throw new Error("invalid_owner_port");
+  const value = Number(port);
+  if (!Number.isInteger(value) || value < 1 || value > 65535) throw new Error("invalid_owner_port");
+  return String(value);
+}
+
+async function ownerApiJson(port: string, pathname: string, init: RequestInit): Promise<{ res: Response; data: unknown }> {
+  const ownerPort = normalizeOwnerApiPort(port);
+  let res: Response;
+  try {
+    res = await fetch(`http://127.0.0.1:${ownerPort}${pathname}`, hubRequestInit(init, OWNER_API_TIMEOUT_MS));
+  } catch {
+    throw new Error("owner_api_unavailable");
+  }
+  try {
+    return { res, data: await readJsonResponseBounded(res, HUB_RESPONSE_MAX_BYTES) };
+  } catch {
+    throw new Error("owner_api_invalid_response");
+  }
+}
 
 export interface CliCommandInput {
   command: string;
@@ -77,7 +102,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
       const date_to = flags["to-date"] || "";
       const purpose = flags.purpose || "";
 
-      const res = await fetch(`http://127.0.0.1:${port}/api/requests`, {
+      const { res, data } = await ownerApiJson(port, "/api/requests", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -85,44 +110,40 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
         },
         body: JSON.stringify({ to, scope, date_from, date_to, purpose }),
       });
-      const data = await res.json();
       io.stdout(JSON.stringify(data));
       return res.ok ? 0 : 1;
     }
 
     if (command === "consents") {
-      const res = await fetch(`http://127.0.0.1:${port}/api/state`, {
+      const { res, data } = await ownerApiJson(port, "/api/state", {
         headers: {
           "X-MAPR-Owner": "1",
         },
       });
-      const data = (await res.json()) as any;
-      io.stdout(JSON.stringify(data.consents || []));
+      io.stdout(JSON.stringify((data as { consents?: unknown[] }).consents || []));
       return res.ok ? 0 : 1;
     }
 
     if (command === "approve") {
       const id = positional[0] || flags.id || "";
-      const res = await fetch(`http://127.0.0.1:${port}/api/consents/${encodeURIComponent(id)}/approve`, {
+      const { res, data } = await ownerApiJson(port, `/api/consents/${encodeURIComponent(id)}/approve`, {
         method: "POST",
         headers: {
           "X-MAPR-Owner": "1",
         },
       });
-      const data = await res.json();
       io.stdout(JSON.stringify(data));
       return res.ok ? 0 : 1;
     }
 
     if (command === "deny") {
       const id = positional[0] || flags.id || "";
-      const res = await fetch(`http://127.0.0.1:${port}/api/consents/${encodeURIComponent(id)}/deny`, {
+      const { res, data } = await ownerApiJson(port, `/api/consents/${encodeURIComponent(id)}/deny`, {
         method: "POST",
         headers: {
           "X-MAPR-Owner": "1",
         },
       });
-      const data = await res.json();
       io.stdout(JSON.stringify(data));
       return res.ok ? 0 : 1;
     }
@@ -133,7 +154,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
       const acceptanceRaw = flags.acceptance || "";
       const acceptance = acceptanceRaw.split(",").map((s) => s.trim()).filter(Boolean);
 
-      const res = await fetch(`http://127.0.0.1:${port}/api/tasks`, {
+      const { res, data } = await ownerApiJson(port, "/api/tasks", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -141,7 +162,6 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
         },
         body: JSON.stringify({ to, goal, acceptance }),
       });
-      const data = await res.json();
       io.stdout(JSON.stringify(data));
       return res.ok ? 0 : 1;
     }

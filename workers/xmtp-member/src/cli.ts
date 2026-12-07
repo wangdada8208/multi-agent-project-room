@@ -61,6 +61,13 @@ function splitJsonMode(args: string[], env: NodeJS.ProcessEnv = process.env): { 
   return { args: filtered, mode: jsonFlag || env.MAPR_JSON === "1" ? "json" : "human" };
 }
 
+const SAFE_CLI_REASON_RE = /^[a-z][a-z0-9_]*(?::\d+)?$/;
+
+function safeCliReason(err: unknown): string {
+  const raw = err instanceof Error ? err.message : "";
+  return SAFE_CLI_REASON_RE.test(raw) ? raw : "command_failed";
+}
+
 function writeUsageFailure(command: string, mode: CliOutputMode, io: CliIO): number {
   if (mode === "json") {
     io.stderr(JSON.stringify({ ok: false, reason: "unknown_command", command }));
@@ -146,12 +153,12 @@ export async function runCli(
       discoverAssistants: deps.discoverAssistants,
     });
   } catch (err: any) {
-    const reason = err?.message || "error";
+    const rawReason = err instanceof Error && err.message ? err.message : "error";
     if (command === "join" && mode === "human") {
       const { classifyJoinReason, joinFailureText } = await import("./cliJoin.ts");
-      io.stderr(joinFailureText(classifyJoinReason(reason), reason));
+      io.stderr(joinFailureText(classifyJoinReason(rawReason), safeCliReason(err) === "command_failed" ? "" : rawReason));
     } else {
-      io.stderr(JSON.stringify({ ok: false, reason }));
+      io.stderr(JSON.stringify({ ok: false, reason: safeCliReason(err) }));
     }
     return 1;
   }

@@ -144,3 +144,65 @@ test("truncateUtf8Bytes does not split a three-byte UTF-8 character", () => {
   assert.ok(!truncated.includes("中"));
   assert.ok(!truncated.includes("�"));
 });
+
+
+test("HTTP engines disable redirect following so a configured endpoint cannot forward room prompts elsewhere", async () => {
+  const { httpModelEngine, webhookEngine } = await import("./httpEngines.ts");
+  const engines = [
+    openAiCompatibleEngine(
+      { kind: "openai-compatible", baseUrl: "https://api.example/v1", apiKey: "k", model: "m", timeoutMs: 5_000 },
+      (async (_input: unknown, init?: RequestInit) => {
+        assert.equal(init?.redirect, "error");
+        return new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] }), { status: 200 });
+      }) as typeof fetch
+    ),
+    webhookEngine(
+      { kind: "webhook", url: "https://hook.example/ask", secret: "s", timeoutMs: 5_000 },
+      (async (_input: unknown, init?: RequestInit) => {
+        assert.equal(init?.redirect, "error");
+        return new Response(JSON.stringify({ text: "ok" }), { status: 200 });
+      }) as typeof fetch
+    ),
+    httpModelEngine(
+      { kind: "http-model", url: "https://model.example/complete", apiKey: "k", timeoutMs: 5_000 },
+      (async (_input: unknown, init?: RequestInit) => {
+        assert.equal(init?.redirect, "error");
+        return new Response(JSON.stringify({ text: "ok" }), { status: 200 });
+      }) as typeof fetch
+    ),
+  ];
+
+  for (const engine of engines) {
+    assert.equal(await engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) }), "ok");
+  }
+});
+
+
+test("webhookEngine and httpModelEngine reject remote plaintext-http URLs before any network call", async () => {
+  const { httpModelEngine, webhookEngine } = await import("./httpEngines.ts");
+  let calls = 0;
+  const countingFetch = (async () => {
+    calls += 1;
+    return new Response(JSON.stringify({ text: "must-not-send" }), { status: 200 });
+  }) as typeof fetch;
+  const webhook = webhookEngine(
+    { kind: "webhook", url: "http://hook.example/ask", secret: "s", timeoutMs: 5_000 },
+    countingFetch
+  );
+  const legacy = httpModelEngine(
+    { kind: "http-model", url: "http://model.example/complete", apiKey: "k", timeoutMs: 5_000 },
+    countingFetch
+  );
+  await assert.rejects(webhook.reply({ prompt: "room plaintext", signal: AbortSignal.timeout(100) }), /must be https or loopback http/);
+  await assert.rejects(legacy.reply({ prompt: "room plaintext", signal: AbortSignal.timeout(100) }), /must be https or loopback http/);
+  assert.equal(calls, 0);
+});
+
+test("webhookEngine accepts loopback http for local bridge endpoints", async () => {
+  const { webhookEngine } = await import("./httpEngines.ts");
+  const engine = webhookEngine(
+    { kind: "webhook", url: "http://127.0.0.1:9000/webhook", secret: "s", timeoutMs: 5_000 },
+    (async () => new Response(JSON.stringify({ text: "local-ok" }), { status: 200 })) as typeof fetch
+  );
+  assert.equal(await engine.reply({ prompt: "ping", signal: AbortSignal.timeout(100) }), "local-ok");
+});

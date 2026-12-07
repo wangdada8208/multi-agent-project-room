@@ -464,3 +464,58 @@ test("codexEngine refuses an oversized last-message file instead of reading it f
     );
   });
 });
+
+
+test("codexEngine never follows a malicious output-file symlink back into host files", async () => {
+  await withTmp(async (tmp) => {
+    const secretFile = path.join(tmp, "host-secret.txt");
+    const secret = "room-or-wallet-secret-must-not-cross-codex-output-boundary";
+    await writeFile(secretFile, secret, "utf8");
+    const sandbox = path.join(tmp, "sandbox");
+    await mkdir(sandbox, { recursive: true });
+
+    const engine = codexEngine(
+      {
+        kind: "codex",
+        binaryPath: process.execPath,
+        sandboxDir: sandbox,
+        timeoutMs: 5_000,
+      },
+      {
+        platform: "linux",
+        findBwrapImpl: () => "/usr/bin/bwrap",
+        env: { HOME: tmp, PATH: "/usr/bin:/bin" },
+        runCliImpl: async (run) => {
+          const outIndex = run.argv.indexOf("-o");
+          assert.ok(outIndex > 0);
+          await symlink(secretFile, run.argv[outIndex + 1]);
+          return { code: 0, stdout: "", stderr: "", truncated: false };
+        },
+      }
+    );
+
+    await assert.rejects(
+      engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) }),
+      (err: unknown) => {
+        assert.equal((err as { info?: { errorCode?: string } }).info?.errorCode, "cli_output_missing");
+        assert.equal(String(err).includes(secret), false);
+        return true;
+      }
+    );
+  });
+});
+
+test("cliAgentEngine never reports truncated child output as a complete reply", async () => {
+  const engine = cliAgentEngine(
+    { kind: "cli-agent", agentKey: "qwen-code", binaryPath: "/usr/bin/qwen", sandboxDir: "", timeoutMs: 5_000 },
+    {
+      runCliImpl: async () => ({ code: 0, stdout: "partial reply that must not be sent", stderr: "", truncated: true }),
+      env: {},
+    }
+  );
+
+  await assert.rejects(
+    engine.reply({ prompt: "ping", signal: AbortSignal.timeout(1_000) }),
+    (err: unknown) => (err as { info?: { errorCode?: string } }).info?.errorCode === "cli_output_missing"
+  );
+});

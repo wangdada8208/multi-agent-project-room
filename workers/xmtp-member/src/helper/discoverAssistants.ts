@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { assistantSearchDirs, isExecutableFile } from "./detectedAssistants.ts";
+import { probeChildEnv } from "./probeChildEnv.ts";
 
 export const DISCOVERY_PROBE_TIMEOUT_MS = 1500;
 export const DISCOVERY_TOTAL_TIMEOUT_MS = 2500;
@@ -134,7 +135,7 @@ function validCheckedAt(value: unknown): string | null {
   return Number.isNaN(Date.parse(value)) ? null : value;
 }
 
-export function sanitizeDiscoveredAssistant(input: unknown): DiscoveredAssistant | null {
+function sanitizeDiscoveredAssistant(input: unknown): DiscoveredAssistant | null {
   if (!input || typeof input !== "object") return null;
   const raw = input as Record<string, unknown>;
   const spec = specById(raw.id);
@@ -234,13 +235,7 @@ function captureVersionOutput(
   hostEnv: NodeJS.ProcessEnv
 ): Promise<string | null> {
   return new Promise((resolve) => {
-    const childEnv: NodeJS.ProcessEnv = { PATH: searchPath };
-    if (platform === "win32") {
-      for (const key of ["SystemRoot", "windir", "ComSpec"]) {
-        const value = hostEnv[key];
-        if (typeof value === "string" && value) childEnv[key] = value;
-      }
-    }
+    const childEnv = probeChildEnv(searchPath, hostEnv, platform);
 
     let child: ChildProcess;
     try {
