@@ -6392,6 +6392,412 @@
       "path": "backend/app/chat/ws_handler.py",
       "meaning": "a denied finish rolls back the result transaction before sending delivery_denied",
       "found": true
+    },
+    {
+      "id": "m43.url.loopback-regex",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpUrlPolicy.ts",
+      "meaning": "plaintext HTTP is textually restricted to exact loopback hosts",
+      "found": true
+    },
+    {
+      "id": "m43.url.credentials-rejected",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpUrlPolicy.ts",
+      "meaning": "URLs with userinfo credentials are rejected before use",
+      "found": true
+    },
+    {
+      "id": "m43.url.https-text-required",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpUrlPolicy.ts",
+      "meaning": "HTTPS acceptance also requires a canonical HTTPS text prefix",
+      "found": true
+    },
+    {
+      "id": "m43.url.http-loopback-only",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpUrlPolicy.ts",
+      "meaning": "plaintext HTTP acceptance delegates to the exact loopback regular expression",
+      "found": true
+    },
+    {
+      "id": "m43.http.openai-policy-before-redirect-error",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "the OpenAI-compatible engine validates its base URL and then disables redirect following",
+      "found": true
+    },
+    {
+      "id": "m43.http.webhook-policy-before-redirect-error",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "the webhook engine validates its URL and then disables redirect following",
+      "found": true
+    },
+    {
+      "id": "m43.http.legacy-delegates-model-complete",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "the legacy http-model path delegates to the same guarded model completion implementation",
+      "found": true
+    },
+    {
+      "id": "m43.http.model-complete-policy-before-redirect-error",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "legacy model completion validates its URL and disables redirect following",
+      "found": true
+    },
+    {
+      "id": "m43.codex.findbwrap-linux-only",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "production bubblewrap discovery returns null outside Linux",
+      "found": true
+    },
+    {
+      "id": "m43.codex.darwin-requires-sandbox-exec",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "macOS Codex construction requires the platform sandbox before any reply",
+      "found": true
+    },
+    {
+      "id": "m43.codex.non-darwin-requires-bwrap",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "non-macOS Codex construction fails closed when bubblewrap is absent",
+      "found": true
+    },
+    {
+      "id": "m43.codex.output-open-no-follow",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Codex output opens request O_NOFOLLOW whenever the platform exposes it",
+      "found": true
+    },
+    {
+      "id": "m43.codex.output-fstat-regular",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the opened Codex output handle must be a regular file",
+      "found": true
+    },
+    {
+      "id": "m43.codex.output-bounded-loop",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Codex output reads reject as soon as the byte cap is crossed",
+      "found": true
+    },
+    {
+      "id": "m43.codex.darwin-truncation-fails-before-output-read",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the macOS Codex path rejects truncated child output before reading the output file",
+      "found": true
+    },
+    {
+      "id": "m43.codex.linux-truncation-fails-before-output-read",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the Linux Codex path rejects truncated child output before reading the output file",
+      "found": true
+    },
+    {
+      "id": "m43.claude.truncated-or-missing-output-fails",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Claude rejects truncated or structurally missing output",
+      "found": true
+    },
+    {
+      "id": "m43.gemini.truncated-output-fails",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Gemini rejects truncated child output",
+      "found": true
+    },
+    {
+      "id": "m43.cli-agent.truncated-output-fails",
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "generic CLI agents reject truncated child output",
+      "found": true
+    },
+    {
+      "id": "m43.probe.posix-whitelist",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/probeChildEnv.ts",
+      "meaning": "POSIX probe children use a fixed non-secret environment whitelist",
+      "found": true
+    },
+    {
+      "id": "m43.probe.windows-whitelist",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/probeChildEnv.ts",
+      "meaning": "Windows probe children use a fixed non-secret environment whitelist",
+      "found": true
+    },
+    {
+      "id": "m43.probe.path-is-search-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/probeChildEnv.ts",
+      "meaning": "probe child PATH is the caller-controlled search path rather than raw process state",
+      "found": true
+    },
+    {
+      "id": "m43.probe.only-whitelisted-host-keys",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/probeChildEnv.ts",
+      "meaning": "only keys selected from the platform whitelist are copied from the host environment",
+      "found": true
+    },
+    {
+      "id": "m43.knownagents.probe-uses-child-env",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "knownAgents probe execution passes the whitelist-derived child environment",
+      "found": true
+    },
+    {
+      "id": "m43.discover.probe-uses-child-env",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "discoverAssistants probe execution constructs the same whitelist-derived child environment",
+      "found": true
+    },
+    {
+      "id": "m43.discover.spawn-shell-disabled",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "discovery probes spawn with the filtered environment and shell disabled",
+      "found": true
+    },
+    {
+      "id": "m43.owner.port-digit-shape",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner API ports must be one to five decimal digits before numeric validation",
+      "found": true
+    },
+    {
+      "id": "m43.owner.port-range",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner API ports are confined to the TCP port range",
+      "found": true
+    },
+    {
+      "id": "m43.owner.invalid-port-fixed-error",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "invalid owner ports fail with a fixed structured error code",
+      "found": true
+    },
+    {
+      "id": "m43.owner.timeout-constant",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner-console API calls use a two-second timeout budget",
+      "found": true
+    },
+    {
+      "id": "m43.owner.loopback-url",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner-console requests are constructed only against exact IPv4 loopback",
+      "found": true
+    },
+    {
+      "id": "m43.owner.hubrequestinit-two-seconds",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner-console requests pass through the shared bounded no-redirect request initializer",
+      "found": true
+    },
+    {
+      "id": "m43.owner.bounded-json",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "owner-console JSON response bodies are read inside the shared byte cap",
+      "found": true
+    },
+    {
+      "id": "m43.owner.request-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the request command uses the centralized owner API boundary",
+      "found": true
+    },
+    {
+      "id": "m43.owner.consents-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the consents command uses the centralized owner API boundary",
+      "found": true
+    },
+    {
+      "id": "m43.owner.approve-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the approve command uses the centralized owner API boundary with an encoded id",
+      "found": true
+    },
+    {
+      "id": "m43.owner.deny-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the deny command uses the centralized owner API boundary with an encoded id",
+      "found": true
+    },
+    {
+      "id": "m43.owner.task-path",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the task command uses the centralized owner API boundary",
+      "found": true
+    },
+    {
+      "id": "m43.cli.safe-reason-regex",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "CLI errors are forwarded only when they match the closed snake_case reason grammar",
+      "found": true
+    },
+    {
+      "id": "m43.cli.unsafe-collapsed",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "nonconforming raw exception text collapses to command_failed",
+      "found": true
+    },
+    {
+      "id": "m43.cli.join-human-detail-gated",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "join human output includes raw detail only when the safe-reason gate accepted it",
+      "found": true
+    },
+    {
+      "id": "m43.up.unsafe-permissions-fixed-code",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "unsafe helper configuration permissions use a fixed path-free error code",
+      "found": true
+    },
+    {
+      "id": "m43.up.malformed-fixed-code",
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "malformed helper configuration shapes use a fixed path-free error code",
+      "found": true
+    },
+    {
+      "id": "m43.rooms.naive-cursor-rejected",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "naive room cursor timestamps are rejected before SQL",
+      "found": true
+    },
+    {
+      "id": "m43.rooms.cursor-normalized-utc",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "aware room cursor timestamps are normalized to UTC before SQL",
+      "found": true
+    },
+    {
+      "id": "m43.rooms.room-id-shape-nul-bound",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room cursor ids are bounded strings and cannot contain NUL",
+      "found": true
+    },
+    {
+      "id": "m43.rooms.strict-composite-successor",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room pagination uses the strict composite successor predicate",
+      "found": true
+    },
+    {
+      "id": "m43.a2a.routes.after-seq-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "REST task event cursors are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.a2a.stream.after-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "streaming task event cursors are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.activity.max-postgres-int",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity schemas share the signed PostgreSQL integer maximum",
+      "found": true
+    },
+    {
+      "id": "m43.activity.stream-seq-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "activity stream sequence numbers are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.activity.head-seq-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint head sequence numbers are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.activity.entry-count-int4",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/activity/schemas.py",
+      "meaning": "checkpoint entry counts are bounded to signed PostgreSQL INT4",
+      "found": true
+    },
+    {
+      "id": "m43.search.window-count-over",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/search.py",
+      "meaning": "search pages use a window count in the primary query",
+      "found": true
+    },
+    {
+      "id": "m43.search.nonempty-row-total",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/search.py",
+      "meaning": "nonempty search pages take the exact total from the window count",
+      "found": true
+    },
+    {
+      "id": "m43.search.deep-empty-count-fallback",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/search.py",
+      "meaning": "deep empty search pages retain an exact COUNT fallback",
+      "found": true
+    },
+    {
+      "id": "m43.search.order-offset-limit",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/api/search.py",
+      "meaning": "search window rows use stable ordering before offset and limit",
+      "found": true
+    },
+    {
+      "id": "m43.approval.deterministic-order",
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval pagination uses a deterministic created_at then id descending order",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -33268,6 +33674,250 @@
       "shortest_counterexample": "1. mutation: validation is removed for resume-overlong  →  replay=resume-overlong, terminal=True, accepted=True\nviolation-state: replay=resume-overlong, terminal=True, accepted=True",
       "counterexample_actions": [
         "mutation: validation is removed for resume-overlong"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "mutation allowing public cleartext HTTP breaks the exact outbound URL boundary",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: allow public cleartext HTTP through the URL policy  →  url=public-cleartext-http, terminal=True, accepted=True\nviolation-state: url=public-cleartext-http, terminal=True, accepted=True",
+      "counterexample_actions": [
+        "mutation: allow public cleartext HTTP through the URL policy"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "mutation accepting userinfo credentials breaks the exact outbound URL boundary",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 38,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: accept a URL carrying userinfo credentials  →  url=credentialed-https, terminal=True, accepted=True\nviolation-state: url=credentialed-https, terminal=True, accepted=True",
+      "counterexample_actions": [
+        "mutation: accept a URL carrying userinfo credentials"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "mutation removing redirect error forwards a secret-bearing request to the redirect target",
+      "status": "counterexample",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "shortest_counterexample": "1. openai-compatible runs isAllowedHttpsOrLoopbackHttpUrl before fetch  →  http=openai-valid-https, stage=checked, policy=True/True, fetch=False, redirect_error=False, redirect_leak=False\n2. mutation: openai-compatible sends the first request while allowing redirect following  →  http=openai-valid-https, stage=fetch-sent, policy=True/True, fetch=True, redirect_error=False, redirect_leak=False\n3. mutation: the redirect is followed and the Authorization/signature/prompt leaves the allowed endpoint  →  http=openai-valid-https, stage=terminal, policy=True/True, fetch=True, redirect_error=False, redirect_leak=True\nviolation-state: http=openai-valid-https, stage=terminal, policy=True/True, fetch=True, redirect_error=False, redirect_leak=True",
+      "counterexample_actions": [
+        "openai-compatible runs isAllowedHttpsOrLoopbackHttpUrl before fetch",
+        "mutation: openai-compatible sends the first request while allowing redirect following",
+        "mutation: the redirect is followed and the Authorization/signature/prompt leaves the allowed endpoint"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "mutation removing O_NOFOLLOW reads the host target through a Codex output symlink",
+      "status": "counterexample",
+      "states_explored": 90,
+      "transitions_explored": 52,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: open the Codex output symlink without O_NOFOLLOW, following it to a host file  →  codex-output=symlink-secret, stage=opened, nofollow=False, host_read=False, accepted=False, failure=\n2. mutation: the followed symlink exposes the host target as Codex output  →  codex-output=symlink-secret, stage=terminal, nofollow=False, host_read=True, accepted=True, failure=\nviolation-state: codex-output=symlink-secret, stage=terminal, nofollow=False, host_read=True, accepted=True, failure=",
+      "counterexample_actions": [
+        "mutation: open the Codex output symlink without O_NOFOLLOW, following it to a host file",
+        "mutation: the followed symlink exposes the host target as Codex output"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "mutation removing the regular-file fstat check accepts a non-regular Codex output object",
+      "status": "counterexample",
+      "states_explored": 89,
+      "transitions_explored": 51,
+      "max_depth": 3,
+      "shortest_counterexample": "1. open the Codex output path with O_NOFOLLOW requested  →  codex-output=fifo, stage=opened, nofollow=True, host_read=False, accepted=False, failure=\n2. mutation: a non-regular output object is treated as readable reply bytes  →  codex-output=fifo, stage=terminal, nofollow=True, host_read=False, accepted=True, failure=\nviolation-state: codex-output=fifo, stage=terminal, nofollow=True, host_read=False, accepted=True, failure=",
+      "counterexample_actions": [
+        "open the Codex output path with O_NOFOLLOW requested",
+        "mutation: a non-regular output object is treated as readable reply bytes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-engine-http-url-symlink-and-truncation-bounds",
+      "invariant": "mutation accepting truncated output publishes a partial CLI answer",
+      "status": "counterexample",
+      "states_explored": 83,
+      "transitions_explored": 45,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: claude-code publishes a truncated child-output fragment as the model answer  →  cli=claude-code, truncated=True, emitted=True, failure=, terminal=True\nviolation-state: cli=claude-code, truncated=True, emitted=True, failure=, terminal=True",
+      "counterexample_actions": [
+        "mutation: claude-code publishes a truncated child-output fragment as the model answer"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "mutation passing process.env leaks wallet hub and unknown secret variables into a probe child",
+      "status": "counterexample",
+      "states_explored": 96,
+      "transitions_explored": 57,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: knownAgents-readVersion passes the whole process environment into a posix probe child  →  probe=knownAgents-readVersion/posix, helper=False, keys=AWS_SECRET_ACCESS_KEY,HOME,HUB_TOKEN,LANG,LC_ALL,LOGNAME,MAPR_HELPER_SECRET,OPENAI_API_KEY,PATH,TERM,TMPDIR,UNKNOWN_API_KEY,USER,XMTP_WALLET_KEY\n2. knownAgents-readVersion spawns the read-only probe without a shell  →  probe=knownAgents-readVersion/posix, helper=False, keys=AWS_SECRET_ACCESS_KEY,HOME,HUB_TOKEN,LANG,LC_ALL,LOGNAME,MAPR_HELPER_SECRET,OPENAI_API_KEY,PATH,TERM,TMPDIR,UNKNOWN_API_KEY,USER,XMTP_WALLET_KEY\nviolation-state: probe=knownAgents-readVersion/posix, helper=False, keys=AWS_SECRET_ACCESS_KEY,HOME,HUB_TOKEN,LANG,LC_ALL,LOGNAME,MAPR_HELPER_SECRET,OPENAI_API_KEY,PATH,TERM,TMPDIR,UNKNOWN_API_KEY,USER,XMTP_WALLET_KEY",
+      "counterexample_actions": [
+        "mutation: knownAgents-readVersion passes the whole process environment into a posix probe child",
+        "knownAgents-readVersion spawns the read-only probe without a shell"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "mutation accepting an invalid owner port reaches fetch before validation failure",
+      "status": "counterexample",
+      "states_explored": 114,
+      "transitions_explored": 75,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: an invalid owner port is accepted and used to build the loopback URL  →  owner=consents, port=''->'', stage=validated, fetch=False, timeout=None, max_bytes=None\n2. ownerApiJson fetches 127.0.0.1 through hubRequestInit with a two-second timeout and redirect:error  →  owner=consents, port=''->'', stage=fetched, fetch=True, timeout=2000, max_bytes=None\nviolation-state: owner=consents, port=''->'', stage=fetched, fetch=True, timeout=2000, max_bytes=None",
+      "counterexample_actions": [
+        "mutation: an invalid owner port is accepted and used to build the loopback URL",
+        "ownerApiJson fetches 127.0.0.1 through hubRequestInit with a two-second timeout and redirect:error"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "mutation removing the owner API timeout and redirect error weakens every owner-console request",
+      "status": "counterexample",
+      "states_explored": 96,
+      "transitions_explored": 57,
+      "max_depth": 2,
+      "shortest_counterexample": "1. normalizeOwnerApiPort accepts a decimal port in 1..65535 and canonicalizes it  →  owner=request, port='8787'->'8787', stage=validated, fetch=False, timeout=None, max_bytes=None\n2. mutation: ownerApiJson fetches without its two-second timeout and allows redirects  →  owner=request, port='8787'->'8787', stage=fetched, fetch=True, timeout=None, max_bytes=None\nviolation-state: owner=request, port='8787'->'8787', stage=fetched, fetch=True, timeout=None, max_bytes=None",
+      "counterexample_actions": [
+        "normalizeOwnerApiPort accepts a decimal port in 1..65535 and canonicalizes it",
+        "mutation: ownerApiJson fetches without its two-second timeout and allows redirects"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "mutation removing bounded JSON reading accepts an oversize owner-console response",
+      "status": "counterexample",
+      "states_explored": 106,
+      "transitions_explored": 67,
+      "max_depth": 3,
+      "shortest_counterexample": "1. normalizeOwnerApiPort accepts a decimal port in 1..65535 and canonicalizes it  →  owner=request, port='8787'->'8787', stage=validated, fetch=False, timeout=None, max_bytes=None\n2. ownerApiJson fetches 127.0.0.1 through hubRequestInit with a two-second timeout and redirect:error  →  owner=request, port='8787'->'8787', stage=fetched, fetch=True, timeout=2000, max_bytes=None\n3. readJsonResponseBounded parses the owner response inside the one-megabyte cap  →  owner=request, port='8787'->'8787', stage=terminal, fetch=True, timeout=2000, max_bytes=None\nviolation-state: owner=request, port='8787'->'8787', stage=terminal, fetch=True, timeout=2000, max_bytes=None",
+      "counterexample_actions": [
+        "normalizeOwnerApiPort accepts a decimal port in 1..65535 and canonicalizes it",
+        "ownerApiJson fetches 127.0.0.1 through hubRequestInit with a two-second timeout and redirect:error",
+        "readJsonResponseBounded parses the owner response inside the one-megabyte cap"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "mutation echoing raw CLI exceptions exposes private paths or secrets in JSON mode",
+      "status": "counterexample",
+      "states_explored": 96,
+      "transitions_explored": 57,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: JSON mode echoes the raw exception text  →  cli-error=private-path-error/json, reason=ENOENT: no such file or directory, open '/home/alice/.mapr/helper.json', unsafe=True\nviolation-state: cli-error=private-path-error/json, reason=ENOENT: no such file or directory, open '/home/alice/.mapr/helper.json', unsafe=True",
+      "counterexample_actions": [
+        "mutation: JSON mode echoes the raw exception text"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-cli-probe-env-owner-port-and-closed-errors",
+      "invariant": "mutation echoing raw join or up details exposes private host paths",
+      "status": "counterexample",
+      "states_explored": 96,
+      "transitions_explored": 57,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: join human mode echoes the raw exception detail  →  cli-error=private-path-error/join-human, reason=command_failed, unsafe=True\nviolation-state: cli-error=private-path-error/join-human, reason=command_failed, unsafe=True",
+      "counterexample_actions": [
+        "mutation: join human mode echoes the raw exception detail"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "mutation accepting a naive room cursor lets it reach SQL without UTC normalization",
+      "status": "counterexample",
+      "states_explored": 364,
+      "transitions_explored": 182,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: room_page_after accepts a naive cursor and sends it toward SQL without UTC normalization  →  room-cursor=naive-cursor, rejected=False, sql=True, normalized=2025-01-01T12:00:00/room-a\nviolation-state: room-cursor=naive-cursor, rejected=False, sql=True, normalized=2025-01-01T12:00:00/room-a",
+      "counterexample_actions": [
+        "mutation: room_page_after accepts a naive cursor and sends it toward SQL without UTC normalization"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "mutation removing the signed INT4 upper bound lets an overrange input reach PostgreSQL",
+      "status": "counterexample",
+      "states_explored": 364,
+      "transitions_explored": 182,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: a2a-rest-events-after-seq accepts an out-of-range integer into the database boundary  →  int=a2a-rest-events-after-seq:2147483648, accepted=True, rejected=False, postgres=True\nviolation-state: int=a2a-rest-events-after-seq:2147483648, accepted=True, rejected=False, postgres=True",
+      "counterexample_actions": [
+        "mutation: a2a-rest-events-after-seq accepts an out-of-range integer into the database boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "mutation removing the deep empty-page COUNT fallback reports zero instead of the exact total",
+      "status": "counterexample",
+      "states_explored": 364,
+      "transitions_explored": 182,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the deep empty page has no window row, so removing the COUNT fallback reports total as zero  →  search total_rows=1, offset=1, limit=1, results=(), total=0, queries=1\nviolation-state: search total_rows=1, offset=1, limit=1, results=(), total=0, queries=1",
+      "counterexample_actions": [
+        "mutation: the deep empty page has no window row, so removing the COUNT fallback reports total as zero"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "mutation removing the approval id tie-breaker duplicates and omits rows across tied pages",
+      "status": "counterexample",
+      "states_explored": 387,
+      "transitions_explored": 223,
+      "max_depth": 2,
+      "shortest_counterexample": "1. approval page 1 uses database tie order 3/2/1/4 and emits (3, 2)  →  approval page=1, emitted=(3, 2), done=False\n2. approval page 2 uses database tie order 3/1/2/4 and emits (2, 4)  →  approval page=2, emitted=(3, 2, 2, 4), done=True\nviolation-state: approval page=2, emitted=(3, 2, 2, 4), done=True",
+      "counterexample_actions": [
+        "approval page 1 uses database tie order 3/2/1/4 and emits (3, 2)",
+        "approval page 2 uses database tie order 3/1/2/4 and emits (2, 4)"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "mutation accepting a negative after_seq violates the exact REST and streaming cursor boundary",
+      "status": "counterexample",
+      "states_explored": 364,
+      "transitions_explored": 182,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: a2a-rest-events-after-seq accepts an out-of-range integer into the database boundary  →  int=a2a-rest-events-after-seq:-1, accepted=True, rejected=False, postgres=True\nviolation-state: int=a2a-rest-events-after-seq:-1, accepted=True, rejected=False, postgres=True",
+      "counterexample_actions": [
+        "mutation: a2a-rest-events-after-seq accepts an out-of-range integer into the database boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "backend-pg-int4-utc-cursor-search-window-and-approval-order",
+      "invariant": "mutation removing the stream_seq upper bound violates the exact activity INT4 boundary",
+      "status": "counterexample",
+      "states_explored": 364,
+      "transitions_explored": 182,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: activity-stream-seq accepts an out-of-range integer into the database boundary  →  int=activity-stream-seq:2147483648, accepted=True, rejected=False, postgres=True\nviolation-state: int=activity-stream-seq:2147483648, accepted=True, rejected=False, postgres=True",
+      "counterexample_actions": [
+        "mutation: activity-stream-seq accepts an out-of-range integer into the database boundary"
       ],
       "expected": "counterexample"
     }
