@@ -1041,6 +1041,7 @@ describe("Wave 44B home keyboard room navigation", () => {
     expect(document.body.dataset.testLocation).toBe("/home");
     await pressKey("j");
     expect(keyboardActiveRoomId()).toBe("room-1");
+    expect(document.activeElement).toBe(container.querySelector('[data-room-card-shell="room-1"] .wb-room-card__row'));
     expect(document.body.dataset.testLocation).toBe("/home");
     await pressKey("j");
     expect(keyboardActiveRoomId()).toBe("room-2");

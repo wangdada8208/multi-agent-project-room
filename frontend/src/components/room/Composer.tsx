@@ -726,7 +726,9 @@ export function Composer({
           ref={inputRef}
           className="wb-composer__input"
           aria-label="输入消息"
+          aria-autocomplete="list"
           aria-controls={controls}
+          aria-haspopup="listbox"
           aria-activedescendant={activeDescendant}
           aria-keyshortcuts="Alt+M"
           rows={1}
