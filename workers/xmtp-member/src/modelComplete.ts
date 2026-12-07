@@ -1,3 +1,6 @@
+import { HubResponseTooLargeError, readJsonResponseBounded } from "./hubHttp.ts";
+import { truncateUtf8Bytes } from "./engines/types.ts";
+
 export interface CompleteWithFetchInput {
   apiKey: string;
   url: string;
@@ -22,8 +25,9 @@ export async function completeWithFetch(input: CompleteWithFetchInput): Promise<
 
   let data: any;
   try {
-    data = await res.json();
-  } catch {
+    data = await readJsonResponseBounded(res);
+  } catch (err) {
+    if (err instanceof HubResponseTooLargeError) throw err;
     throw new Error(`Model response parse failed with status: ${res.status}`);
   }
 
@@ -31,5 +35,5 @@ export async function completeWithFetch(input: CompleteWithFetchInput): Promise<
     throw new Error(`Model response missing text field with status: ${res.status}`);
   }
 
-  return data.text;
+  return truncateUtf8Bytes(data.text);
 }

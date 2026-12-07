@@ -74,3 +74,46 @@ test("openAiCompatibleEngine rejects non-loopback http baseUrl", async () => {
     /must be https/
   );
 });
+
+
+test("openAiCompatibleEngine rejects an unbounded oversized JSON response body", async () => {
+  const hugeContent = "x".repeat(1024 * 1024 + 128);
+  const engine = openAiCompatibleEngine(
+    { kind: "openai-compatible", baseUrl: "https://api.example/v1", apiKey: "k", model: "m", timeoutMs: 5_000 },
+    (async () => new Response(JSON.stringify({ choices: [{ message: { content: hugeContent } }] }), { status: 200 })) as typeof fetch
+  );
+  await assert.rejects(engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) }));
+});
+
+test("openAiCompatibleEngine truncates reply text at the engine output byte cap", async () => {
+  const oversized = "x".repeat(70 * 1024);
+  const engine = openAiCompatibleEngine(
+    { kind: "openai-compatible", baseUrl: "https://api.example/v1", apiKey: "k", model: "m", timeoutMs: 5_000 },
+    (async () => new Response(JSON.stringify({ choices: [{ message: { content: oversized } }] }), { status: 200 })) as typeof fetch
+  );
+  const reply = await engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) });
+  assert.ok(Buffer.byteLength(reply, "utf8") <= 64 * 1024);
+  assert.ok(Buffer.byteLength(reply, "utf8") < Buffer.byteLength(oversized, "utf8"));
+});
+
+test("webhookEngine rejects an unbounded oversized JSON response body", async () => {
+  const { webhookEngine } = await import("./httpEngines.ts");
+  const hugeText = "x".repeat(1024 * 1024 + 128);
+  const engine = webhookEngine(
+    { kind: "webhook", url: "https://hook.example/ask", secret: "s", timeoutMs: 5_000 },
+    (async () => new Response(JSON.stringify({ text: hugeText }), { status: 200 })) as typeof fetch
+  );
+  await assert.rejects(engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) }));
+});
+
+test("httpModelEngine truncates legacy reply text at the engine output byte cap", async () => {
+  const { httpModelEngine } = await import("./httpEngines.ts");
+  const oversized = "x".repeat(70 * 1024);
+  const engine = httpModelEngine(
+    { kind: "http-model", url: "https://model.example/complete", apiKey: "k", timeoutMs: 5_000 },
+    (async () => new Response(JSON.stringify({ text: oversized }), { status: 200 })) as typeof fetch
+  );
+  const reply = await engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) });
+  assert.ok(Buffer.byteLength(reply, "utf8") <= 64 * 1024);
+  assert.ok(Buffer.byteLength(reply, "utf8") < Buffer.byteLength(oversized, "utf8"));
+});

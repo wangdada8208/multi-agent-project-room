@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { accessSync, closeSync, constants, existsSync, openSync, readdirSync, readSync, realpathSync } from "node:fs";
-import { mkdir, readFile, rm } from "node:fs/promises";
+import { mkdir, open, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { appendDiagnosticEvent, diagnosticLogPath } from "../diagnostics.ts";
@@ -73,6 +73,8 @@ export async function runCli(run: CliRun): Promise<CliResult> {
     const child = spawn(run.argv[0], run.argv.slice(1), {
       cwd: run.cwd,
       env: run.env,
+      shell: false,
+      detached: process.platform !== "win32",
       stdio: ["pipe", "pipe", "pipe"],
     });
 
@@ -84,9 +86,17 @@ export async function runCli(run: CliRun): Promise<CliResult> {
     let settled = false;
     let killTimer: ReturnType<typeof setTimeout> | undefined;
 
+    const killGroup = (signal: NodeJS.Signals) => {
+      if (process.platform === "win32" || child.pid === undefined) return;
+      try {
+        process.kill(-child.pid, signal);
+      } catch {
+      }
+    };
     const kill = () => {
       child.kill("SIGTERM");
-      killTimer = setTimeout(() => child.kill("SIGKILL"), SIGKILL_AFTER_MS);
+      killGroup("SIGTERM");
+      killTimer = setTimeout(() => { child.kill("SIGKILL"); killGroup("SIGKILL"); }, SIGKILL_AFTER_MS);
       killTimer.unref();
     };
     const onAbort = () => kill();
@@ -96,16 +106,21 @@ export async function runCli(run: CliRun): Promise<CliResult> {
       run.signal.addEventListener("abort", onAbort, { once: true });
     }
 
+    const capOutput = () => {
+      truncated = true;
+      if (!killTimer) kill();
+    };
     child.stdout.on("data", (chunk: Buffer) => {
       const room = run.maxOutputBytes - outBytes;
       if (room > 0) outChunks.push(chunk.subarray(0, room));
       outBytes += chunk.length;
-      if (outBytes > run.maxOutputBytes) truncated = true;
+      if (outBytes > run.maxOutputBytes) capOutput();
     });
     child.stderr.on("data", (chunk: Buffer) => {
       const room = run.maxOutputBytes - errBytes;
       if (room > 0) errChunks.push(chunk.subarray(0, room));
       errBytes += chunk.length;
+      if (errBytes > run.maxOutputBytes) capOutput();
     });
     child.stdin.on("error", () => {
       // 子进程提前退出会触发 EPIPE，结果以 close 事件为准。
@@ -214,6 +229,18 @@ export function childEnv(kind: "claude-code" | "codex" | "gemini-cli", parent: N
     if (value !== undefined) out[key] = value;
   }
   return out;
+}
+
+async function readUtf8FileBounded(file: string, maxBytes: number): Promise<string> {
+  const handle = await open(file, "r");
+  try {
+    const buffer = Buffer.alloc(maxBytes + 1);
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+    if (bytesRead > maxBytes) throw new Error("cli_output_too_large");
+    return buffer.subarray(0, bytesRead).toString("utf8");
+  } finally {
+    await handle.close();
+  }
 }
 
 /**
@@ -696,7 +723,7 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
         }
         let text: string;
         try {
-          text = await readFile(outFile, "utf8");
+          text = await readUtf8FileBounded(outFile, MAX_REPLY_BYTES);
         } catch {
           throw await cliFailure("codex", "cli_output_missing", result, envSrc);
         } finally {
@@ -744,7 +771,7 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
       }
       let text: string;
       try {
-        text = await readFile(outFile, "utf8");
+        text = await readUtf8FileBounded(outFile, MAX_REPLY_BYTES);
       } catch {
         throw await cliFailure("codex", "cli_output_missing", result, envSrc);
       } finally {

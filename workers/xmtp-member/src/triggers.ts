@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import {
@@ -9,6 +10,7 @@ import { MAX_PARAM_BYTES, normalizeScope, paramsShapeOk } from "./canonical.ts";
 import { validateActionParams } from "./connectors/actionSchemas.ts";
 import { consentTtl, type ConsentQueue } from "./consentQueue.ts";
 import { hashPayload } from "./grant.ts";
+import { readJsonResponseBounded } from "./hubHttp.ts";
 import type { InboxEntry } from "./inbox.ts";
 import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
 import type { Policy } from "./policy.ts";
@@ -25,6 +27,11 @@ import { writeJsonSecure } from "./secureFile.ts";
  */
 
 export const TRIGGER_ID_RE = /^[a-zA-Z0-9._-]{1,64}$/;
+
+export function triggerRequestId(triggerId: string, eventId: string): string {
+  const digest = createHash("sha256").update(`${triggerId}\0${eventId}`).digest("hex").slice(0, 56);
+  return `trig-${digest}`;
+}
 
 export interface TriggerConfig {
   id: string;
@@ -53,7 +60,7 @@ export interface TriggerState extends TriggerConfig {
   next_poll_at?: string;
 }
 
-const MAX_SEEN_IDS = 500;
+export const MAX_SEEN_IDS = 500;
 const MAX_PER_HOUR_LIMIT = 1000;
 const MIN_POLL_MS = 5_000;
 const MAX_POLL_MS = 3_600_000;
@@ -304,7 +311,7 @@ async function gmailGet(fetchImpl: typeof fetch, url: string, token: string): Pr
     if (res.status === 404) throw new HistoryStaleError("history cursor stale");
     throw new Error(`gmail_${res.status}`);
   }
-  return res.json();
+  return readJsonResponseBounded(res);
 }
 
 /** history.list 增量：startHistoryId 过期（404）由调用方回退到 messages.list。 */
@@ -538,14 +545,14 @@ export class TriggerEngine {
     }
 
     const seenIds = [...state.seen_ids];
-    let exhaustedBudget = false;
+    let cursorWithheld = false;
     for (const eventId of ids) {
       const dedupKey = `${state.account_id}:${eventId}`;
       if (seen.has(dedupKey)) continue;
       summary.candidates += 1;
       if (windowCount >= state.max_per_hour) {
         // 限频：不标已见——下个窗口重新评估这些事件。
-        exhaustedBudget = true;
+        cursorWithheld = true;
         summary.rateLimited += 1;
         break;
       }
@@ -558,6 +565,7 @@ export class TriggerEngine {
         windowCount += 1;
       } else if (outcome === "full") {
         // 审批队列满：保留未处理事件到下轮，不丢不重复。
+        cursorWithheld = true;
         break;
       }
     }
@@ -565,7 +573,7 @@ export class TriggerEngine {
     await this.deps.store.updateState(state.id, {
       seen_ids: seenIds.slice(-MAX_SEEN_IDS),
       // 限频截断时不推进 history 游标——剩余事件下一轮还会被列出。
-      ...(exhaustedBudget ? {} : { last_history_id: listed.historyId ?? state.last_history_id }),
+      ...(cursorWithheld ? {} : { last_history_id: listed.historyId ?? state.last_history_id }),
       window_start: new Date(windowStart).toISOString(),
       window_count: windowCount,
       consecutive_failures: 0,
@@ -591,7 +599,7 @@ export class TriggerEngine {
     });
     const ledgerBase = {
       now,
-      requestId: `trig-${state.id}-${eventId}`.slice(0, 160),
+      requestId: triggerRequestId(state.id, eventId),
       peer: this.deps.selfAddress,
       scope: state.action,
     };
