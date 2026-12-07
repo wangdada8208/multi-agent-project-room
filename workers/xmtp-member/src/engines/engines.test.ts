@@ -12,13 +12,18 @@ const SANDBOX = "/tmp/mapr-test-sandbox";
 
 
 test("engineToComplete propagates timeout cancellation into the engine signal", async () => {
-  const complete = engineToComplete({
-    kind: "webhook",
-    reply: ({ signal }) => new Promise<string>((_resolve, reject) => {
-      signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")), { once: true });
-    }),
-  }, 20);
-  await assert.rejects(complete("ping"), (err: any) => err?.name === "AbortError");
+  const keeper = setTimeout(() => {}, 100);
+  try {
+    const complete = engineToComplete({
+      kind: "webhook",
+      reply: ({ signal }) => new Promise<string>((_resolve, reject) => {
+        signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")), { once: true });
+      }),
+    }, 20);
+    await assert.rejects(complete("ping"), (err: any) => err?.name === "AbortError");
+  } finally {
+    clearTimeout(keeper);
+  }
 });
 
 test("engineConfigFromEnv: no engine env returns null (listen only)", () => {
