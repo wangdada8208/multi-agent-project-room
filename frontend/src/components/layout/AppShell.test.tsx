@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HOME_SUMMARY_QUERY_KEY } from "../../hooks/useWorkspaceAttention";
 import { fetchRooms, getHomeSummary, type HomeRoomSummary, type HomeSummaryResponse } from "../../lib/api";
 import { listRoomRedemptions } from "../../lib/localHelper";
+import { loadAgentsPage, loadApprovalsPage, loadRoomPage } from "../../lib/routeLoaders";
 import { setThemePreference } from "../../lib/theme";
 import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
@@ -46,6 +47,15 @@ vi.mock("../../lib/localHelper", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../lib/localHelper")>(),
   listRoomRedemptions: vi.fn(),
 }));
+
+vi.mock("../../lib/routeLoaders", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../lib/routeLoaders")>();
+  return {
+    loadApprovalsPage: vi.fn(() => actual.loadApprovalsPage()),
+    loadAgentsPage: vi.fn(() => actual.loadAgentsPage()),
+    loadRoomPage: vi.fn(() => actual.loadRoomPage()),
+  };
+});
 
 const room: Room = {
   id: "room-1",
@@ -192,6 +202,12 @@ describe("AppShell approvals navigation", () => {
     return host.querySelector('[data-testid="location"]')?.textContent ?? "";
   }
 
+  function pointerEnter(element: Element) {
+    act(() => {
+      element.dispatchEvent(new MouseEvent("pointerover", { bubbles: true, cancelable: true }));
+    });
+  }
+
   function buttonByText(scope: ParentNode, text: string): HTMLButtonElement {
     const button = [...scope.querySelectorAll<HTMLButtonElement>("button")]
       .find((candidate) => candidate.textContent?.includes(text));
@@ -267,6 +283,53 @@ describe("AppShell approvals navigation", () => {
     expect(host.querySelector(".app-rail__nav")?.getAttribute("aria-label")).toBe("主导航");
     expect(host.querySelector(".app-mobile-tabs")?.getAttribute("aria-label")).toBe("主导航");
     expect(host.querySelector(".app-account__menu")?.getAttribute("aria-label")).toBe("账号和外观");
+  });
+
+  it("warms high-frequency route chunks once only for signed-in members without new API requests", async () => {
+    await renderShell();
+    vi.mocked(loadApprovalsPage).mockClear();
+    vi.mocked(loadAgentsPage).mockClear();
+    vi.mocked(loadRoomPage).mockClear();
+    vi.mocked(fetchRooms).mockClear();
+    vi.mocked(getHomeSummary).mockClear();
+    vi.mocked(listRoomRedemptions).mockClear();
+
+    const approvals = host.querySelector<HTMLAnchorElement>('.app-rail__nav a[href="/approvals"]');
+    const agents = host.querySelector<HTMLAnchorElement>('.app-rail__nav a[href="/agents"]');
+    const roomLink = host.querySelector<HTMLAnchorElement>('.app-rail__rooms a[href="/rooms/room-1"]');
+    if (!approvals || !agents || !roomLink) throw new Error("missing navigation links");
+
+    pointerEnter(approvals);
+    pointerEnter(approvals);
+    act(() => agents.focus());
+    act(() => agents.focus());
+    pointerEnter(roomLink);
+    act(() => roomLink.focus());
+    await act(async () => {
+      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(vi.mocked(loadApprovalsPage)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(loadAgentsPage)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(loadRoomPage)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
+    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+  });
+
+  it("does not warm route chunks when the visitor is not signed in", async () => {
+    useAuthStore.setState({ user: null, token: null, isAuthenticated: false });
+    await renderShell();
+    vi.mocked(loadApprovalsPage).mockClear();
+
+    const approvals = host.querySelector<HTMLAnchorElement>('.app-rail__nav a[href="/approvals"]');
+    if (!approvals) throw new Error("missing approvals link");
+    pointerEnter(approvals);
+    act(() => approvals.focus());
+    await act(async () => { await Promise.resolve(); });
+
+    expect(vi.mocked(loadApprovalsPage)).not.toHaveBeenCalled();
   });
 
   it("links desktop and mobile approvals entries directly to /approvals", async () => {
