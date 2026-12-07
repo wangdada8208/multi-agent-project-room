@@ -4448,6 +4448,20 @@
       "found": true
     },
     {
+      "id": "m36.lifecycle.close-room-row-lock",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room close takes the room row lock before the lifecycle mutation",
+      "found": true
+    },
+    {
+      "id": "m36.lifecycle.close-owner-check-before-inactive",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room close checks owner authorization before committing the inactive state",
+      "found": true
+    },
+    {
       "id": "m36.lock.active-room-write-lock",
       "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
       "path": "backend/app/api/invites_support.py",
