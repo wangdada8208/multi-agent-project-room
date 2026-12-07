@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { ConsentQueue, MAX_PENDING_ITEMS, MAX_PENDING_PER_REQUESTER, MAX_QUEUE_ITEMS } from "./consentQueue.ts";
@@ -19,6 +19,18 @@ const item = {
   constraints: { date_from: "2026-10-05", date_to: "2026-10-09" },
   created_at: "2026-10-01T08:00:00.000Z",
 };
+
+
+test("a symlinked consent queue fails closed instead of trusting out-of-tree state", async () => {
+  const { file, queue } = await freshQueue();
+  assert.equal(await queue.add(item), "added");
+  const outside = path.join(path.dirname(file), "outside-consents.json");
+  await writeFile(outside, JSON.stringify([{ ...item, request_id: "req-outside" }]), { mode: 0o600 });
+  await chmod(outside, 0o600);
+  await rm(file);
+  await symlink(outside, file);
+  await assert.rejects(new ConsentQueue(file).load(), /symlink|unsafe/i);
+});
 
 test("add is idempotent per request_id and persists across reloads", async () => {
   const { file, queue } = await freshQueue();

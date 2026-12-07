@@ -44,6 +44,7 @@ export async function clearRevokedPairing(options: { envFile: string; stateDir: 
     if (!key || !value) return true;
     if (key === "MAPR_SEAT_ID" && value === seatId) return false;
     if ((key === "MAPR_AGENT_TOKEN" || key === "HUB_TOKEN") && value === token) return false;
+    if (key === "HUB_ROOM_ID" || key === "XMTP_GROUP_ID" || key === "XMTP_ALLOW_GROUP_MEMBERS") return false;
     const ownedHash = Object.getOwnPropertyDescriptor(owned, key)?.value;
     return !ownedKeys.includes(key) || ownedHash !== digest(value);
   }).map(({ line }) => line).join("");

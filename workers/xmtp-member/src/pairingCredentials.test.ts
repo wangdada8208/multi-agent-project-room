@@ -23,3 +23,23 @@ test("revocation removes this pairing's generated keys and leaves unrelated sett
   await clearRevokedPairing(pairing);
   assert.equal(await readFile(envFile, "utf8"), "# keep\nXMTP_WALLET_KEY=shared\nUSER_SETTING=keep-this\n");
 });
+
+test("revocation clears seat-scoped room and group metadata with the pairing credentials", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-pairing-state-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const envFile = path.join(dir, ".env");
+  const stateDir = path.join(dir, ".state");
+  await writeFile(
+    envFile,
+    "XMTP_WALLET_KEY=shared\nHUB_TOKEN=tok\nMAPR_AGENT_TOKEN=tok\nMAPR_SEAT_ID=seat-1\n" +
+      "HUB_ROOM_ID=room-old\nMAPR_HUB_URL=https://hub.example\nXMTP_GROUP_ID=group-old\n" +
+      "XMTP_ALLOW_GROUP_MEMBERS=1\nUSER_SETTING=keep\n",
+    { mode: 0o600 }
+  );
+  await clearRevokedPairing({ envFile, stateDir, seatId: "seat-1", token: "tok" });
+  const text = await readFile(envFile, "utf8");
+  assert.equal(text.includes("group-old"), false);
+  assert.equal(text.includes("room-old"), false);
+  assert.equal(text.includes("XMTP_ALLOW_GROUP_MEMBERS"), false);
+  assert.equal(text.includes("USER_SETTING=keep"), true);
+});
