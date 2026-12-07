@@ -8,9 +8,12 @@ import logging
 import uuid
 from typing import Any, Optional
 
+from sqlalchemy import select
+
 from app.config import get_settings
 from app.core.database import async_session
 from app.a2a.models import A2ATask
+from app.models.room import Room
 from app.a2a.task_service import TaskService
 from app.a2a.client import A2AClientPool
 from app.a2a.discovery import AgentDiscovery
@@ -261,10 +264,24 @@ async def expire_stale_tasks(timeout_seconds: int | None = None) -> dict:
     return {"count": len(expired), "task_ids": [task.id for task in expired]}
 
 
+def _metadata_only_task_dict(task: A2ATask) -> dict:
+    payload = task.to_dict()
+    payload["query"] = ""
+    payload["result"] = None
+    return payload
+
+
 async def _broadcast_task_update(task: A2ATask) -> None:
     if not task.room_id:
         return
+    transport = None
+    try:
+        async with async_session() as db:
+            transport = await db.scalar(select(Room.transport).where(Room.id == task.room_id))
+    except Exception:
+        logger.exception("task update transport lookup failed id=%s", task.id)
+    payload = task.to_dict() if transport == "hub" else _metadata_only_task_dict(task)
     await connection_manager.broadcast(
         task.room_id,
-        {"type": "task_update", "task": task.to_dict()},
+        {"type": "task_update", "task": payload},
     )

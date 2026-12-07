@@ -10,6 +10,13 @@ from fastapi import WebSocket
 
 
 _FANOUT_CACHE_LIMIT = 128
+MAX_CONNECTIONS_PER_ROOM = 512
+MAX_CONNECTIONS_PER_USER_PER_ROOM = 16
+
+
+class ConnectionLimitExceeded(RuntimeError):
+    """A room or per-user websocket connection bound was exceeded."""
+
 _MESSAGE_FIELD_TYPES = {
     "id": (str,),
     "room_id": (str,),
@@ -77,11 +84,44 @@ class ConnectionManager:
             str, Callable[[list[WebSocket]], Awaitable[dict[WebSocket, bool]]]
         ] = {}
         self._credential_contexts: dict[WebSocket, dict] = {}
+        self._connection_identities: dict[WebSocket, tuple[str, str]] = {}
         self._encoded_fanout_frames: OrderedDict[tuple, str] = OrderedDict()
 
-    async def connect(self, room_id: str, websocket: WebSocket) -> None:
+    def _user_connection_count(self, room_id: str, user_id: str, exclude=None) -> int:
+        count = 0
+        for existing in self._connections.get(room_id, set()):
+            if existing is exclude:
+                continue
+            identity = self._connection_identities.get(existing)
+            online = self.online.get(existing)
+            if (identity and identity[0] == room_id and identity[1] == user_id) or (
+                online and online[0] == room_id and online[1] == user_id
+            ):
+                count += 1
+        return count
+
+    async def _close_connection_limit(self, websocket: WebSocket) -> None:
+        try:
+            await asyncio.wait_for(
+                websocket.close(code=4029, reason="connection limit exceeded"),
+                timeout=1.0,
+            )
+        except Exception:
+            pass
+
+    async def connect(self, room_id: str, websocket: WebSocket, user_id: str | None = None) -> None:
         await websocket.accept()
+        over_room_cap = len(self._connections[room_id]) >= MAX_CONNECTIONS_PER_ROOM
+        over_user_cap = bool(
+            user_id is not None
+            and self._user_connection_count(room_id, user_id) >= MAX_CONNECTIONS_PER_USER_PER_ROOM
+        )
+        if over_room_cap or over_user_cap:
+            await self._close_connection_limit(websocket)
+            raise ConnectionLimitExceeded("websocket connection limit exceeded")
         self._connections[room_id].add(websocket)
+        if user_id is not None:
+            self._connection_identities[websocket] = (room_id, user_id)
 
     def set_authorization_check(
         self,
@@ -104,7 +144,10 @@ class ConnectionManager:
         self._batch_authorization_checks[room_id] = authorize
 
     def register(self, websocket, channel, user_id, connection_id):
+        if self._user_connection_count(channel, user_id, exclude=websocket) >= MAX_CONNECTIONS_PER_USER_PER_ROOM:
+            raise ConnectionLimitExceeded("websocket per-user connection limit exceeded")
         self.online[websocket] = (channel, user_id, connection_id)
+        self._connection_identities[websocket] = (channel, user_id)
         if self.on_change:
             self.on_change()
         if self.room_sync:
@@ -197,6 +240,7 @@ class ConnectionManager:
         self._connections[room_id].discard(websocket)
         self._authorization_checks.pop(websocket, None)
         self._credential_contexts.pop(websocket, None)
+        self._connection_identities.pop(websocket, None)
         participant = self._participants[room_id].pop(websocket, None)
         if not self._connections[room_id]:
             self._connections.pop(room_id, None)
@@ -291,6 +335,7 @@ class ConnectionManager:
         self._participants.clear()
         self._authorization_checks.clear()
         self._credential_contexts.clear()
+        self._connection_identities.clear()
         self._batch_authorization_checks.clear()
         self._encoded_fanout_frames.clear()
 

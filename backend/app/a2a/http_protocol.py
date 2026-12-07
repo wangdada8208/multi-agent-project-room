@@ -214,7 +214,19 @@ async def check_task(db, task_id, user, cancel=False):
     if not task:
         # Do not distinguish unknown IDs from inaccessible IDs.
         raise HTTPException(403, 'Access denied')
-    room, role = await room_role(db, task.room_id, user)
+    if cancel:
+        if db.get_bind().dialect.name == 'postgresql':
+            await db.execute(select(Room.id).where(Room.id == task.room_id).with_for_update())
+        room = await db.get(Room, task.room_id, populate_existing=True)
+        permission = (await db.execute(select(RoomPermission).where(
+            RoomPermission.room_id == task.room_id,
+            RoomPermission.user_id == user.id,
+        ).execution_options(populate_existing=True))).scalar_one_or_none()
+        if not room or not room.is_active or not permission or permission.role not in ('owner', 'member', 'viewer'):
+            raise HTTPException(403, 'Access denied')
+        role = permission.role
+    else:
+        room, role = await room_role(db, task.room_id, user)
     if user.user_type == 'agent':
         from app.chat.delivery_service import slug
         target_slug = slug(task.target_agent) if task.target_agent else ""

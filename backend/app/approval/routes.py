@@ -1,8 +1,10 @@
 """Approval REST API — create, list, approve, reject."""
 
+import json
+
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import and_, select
-from pydantic import BaseModel, Field
+from sqlalchemy import select
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 
@@ -12,7 +14,7 @@ from app.approval.models import Approval
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.approval import service as approval_service
-from app.approval.service import ApprovalDecisionConflict
+from app.approval.service import ApprovalDecisionConflict, ApprovalPermissionDenied, ApprovalTransportConflict
 from app.models.room import Room
 from app.models.user import User
 
@@ -24,12 +26,25 @@ router = APIRouter(prefix="/api/v1", tags=["approval"])
 
 class CreateApprovalRequest(BaseModel):
     title: str = Field(min_length=1, max_length=256)
-    description: str = ""
+    description: str = Field(default="", max_length=4096)
     risk_level: str = Field(default="low", pattern="^(low|medium|high)$")
-    task_id: Optional[str] = None
-    requested_action: Optional[str] = None
-    risk_summary: Optional[str] = None
+    task_id: Optional[str] = Field(default=None, max_length=100)
+    requested_action: Optional[str] = Field(default=None, max_length=256)
+    risk_summary: Optional[str] = Field(default=None, max_length=1024)
     metadata: Optional[dict] = None
+
+    @field_validator("metadata")
+    @classmethod
+    def metadata_is_bounded(cls, value: Optional[dict]) -> Optional[dict]:
+        if value is None:
+            return value
+        try:
+            serialized = json.dumps(value, ensure_ascii=False)
+        except (TypeError, ValueError):
+            raise ValueError("metadata must be JSON-serializable") from None
+        if len(serialized.encode("utf-8")) > 4096:
+            raise ValueError("metadata payload too large")
+        return value
 
 
 class DecideRequest(BaseModel):
@@ -37,6 +52,20 @@ class DecideRequest(BaseModel):
 
 
 # ── Routes ────────────────────────────────────────────
+
+
+async def _lock_room_for_write(db: AsyncSession, room_id: str) -> None:
+    if db.get_bind().dialect.name == "postgresql":
+        await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
+
+
+def _approval_response_dict(approval: Approval, room: Room) -> dict:
+    payload = approval.to_dict()
+    if room.transport == "xmtp":
+        payload["title"] = ""
+        payload["description"] = None
+        payload["metadata"] = None
+    return payload
 
 
 @router.post("/rooms/{room_id}/approvals")
@@ -50,6 +79,16 @@ async def create_approval(
     room, permission = await get_room_access(room_id, current_user, db)
     if room is None:
         raise HTTPException(status_code=404, detail="Room not found")
+    ensure_room_role(room, permission, min_role="member")
+
+    await _lock_room_for_write(db, room_id)
+    room = await db.get(Room, room_id, populate_existing=True)
+    permission = (await db.execute(
+        select(RoomPermission).where(
+            RoomPermission.room_id == room_id,
+            RoomPermission.user_id == current_user.id,
+        ).execution_options(populate_existing=True)
+    )).scalar_one_or_none()
     ensure_room_role(room, permission, min_role="member")
 
     if room.transport == "xmtp":
@@ -94,7 +133,7 @@ async def list_approvals(
     approvals = await approval_service.list_approvals(
         db=db, room_id=room_id, status=status, page=page, limit=limit
     )
-    return {"approvals": [a.to_dict() for a in approvals]}
+    return {"approvals": [_approval_response_dict(a, room) for a in approvals]}
 
 
 @router.post("/approvals/{approval_id}/approve")
@@ -105,32 +144,19 @@ async def approve_approval(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Approve or reject an approval request."""
-    row = (await db.execute(
-        select(Approval, Room, RoomPermission)
-        .join(Room, Approval.room_id == Room.id)
-        .outerjoin(
-            RoomPermission,
-            and_(
-                RoomPermission.room_id == Room.id,
-                RoomPermission.user_id == current_user.id,
-            ),
-        )
-        .where(Approval.id == approval_id)
-    )).first()
-    if row is None:
-        raise HTTPException(status_code=404, detail="Approval not found")
-    approval, room, permission = row
-    ensure_room_role(room, permission, min_role="member")
-    if room.transport == "xmtp":
-        raise HTTPException(status_code=409, detail="body_not_on_hub")
     try:
         result = await approval_service.decide_approval(
             db=db,
-            approval=approval,
+            approval=approval_id,
             decider_id=current_user.id,
             decision=payload.decision,
-            decider_permission=permission,
+            decider_permission=None,
+            enforce_hub_transport=True,
         )
+    except ApprovalPermissionDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ApprovalTransportConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ApprovalDecisionConflict as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
