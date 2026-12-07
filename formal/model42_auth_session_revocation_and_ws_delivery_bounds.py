@@ -1195,6 +1195,8 @@ REPLAY_FIXTURES = {
         _messages_fixture("messages-agent-channel", agent_channel=True),
         _task_events_fixture("events-valid-default"),
         _task_events_fixture("events-valid-limit-one", limit_value=1),
+        _task_events_fixture("events-valid-max-after", after_value=2**31 - 1),
+        _task_events_fixture("events-after-over-int31", after_value=2**31),
         _task_events_fixture("events-negative-after", after_value=-1),
         _task_events_fixture("events-bool-after", after_type="bool", after_value=0),
         _task_events_fixture("events-limit-zero", limit_value=0),
@@ -1231,7 +1233,7 @@ def _task_events_valid(fixture: TaskEventsFixture) -> bool:
     return (
         fixture.v_valid
         and fixture.after_type == "int"
-        and fixture.after_value >= 0
+        and 0 <= fixture.after_value <= 2**31 - 1
         and fixture.limit_type == "int"
         and 1 <= fixture.limit_value <= 100
         and fixture.same_room

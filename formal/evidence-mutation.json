@@ -33179,8 +33179,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "mutation removing the atomic ACK compare-and-set produces two winners",
       "status": "counterexample",
-      "states_explored": 84,
-      "transitions_explored": 45,
+      "states_explored": 88,
+      "transitions_explored": 47,
       "max_depth": 2,
       "shortest_counterexample": "1. conn-a wins the atomic pending-to-acked compare-and-set  →  ack delivery=acked, owner=conn-a, tried=True/False, successes=1, rejections=0, terminal=False\n2. mutation: conn-b also wins because the atomic ACK compare-and-set is removed  →  ack delivery=acked, owner=conn-b, tried=True/True, successes=2, rejections=0, terminal=False\nviolation-state: ack delivery=acked, owner=conn-b, tried=True/True, successes=2, rejections=0, terminal=False",
       "counterexample_actions": [
@@ -33193,8 +33193,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "mutation removing lease owner attempt expiry or state guards accepts an invalid control frame",
       "status": "counterexample",
-      "states_explored": 82,
-      "transitions_explored": 43,
+      "states_explored": 86,
+      "transitions_explored": 45,
       "max_depth": 2,
       "shortest_counterexample": "1. mutation: the lease guard is removed for renew-wrong-connection  →  control=renew-wrong-connection, terminal=True, accepted=True\nviolation-state: control=renew-wrong-connection, terminal=True, accepted=True",
       "counterexample_actions": [
@@ -33206,8 +33206,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "mutation allowing finish to overwrite cancellation produces two terminal winners",
       "status": "counterexample",
-      "states_explored": 88,
-      "transitions_explored": 49,
+      "states_explored": 92,
+      "transitions_explored": 51,
       "max_depth": 3,
       "shortest_counterexample": "1. cancel atomically wins the active task and marks the delivery canceled  →  cancelFinish task=canceled, delivery=canceled, finish=False/0, cancel=True/0, messages=0, terminal=False\n2. mutation: finish overwrites the already canceled terminal state and publishes a late result  →  cancelFinish task=completed, delivery=completed, finish=True/0, cancel=True/0, messages=1, terminal=False\n3. finish and cancel overlap resolution is complete  →  cancelFinish task=completed, delivery=completed, finish=True/0, cancel=True/0, messages=1, terminal=True\nviolation-state: cancelFinish task=completed, delivery=completed, finish=True/0, cancel=True/0, messages=1, terminal=True",
       "counterexample_actions": [
@@ -33221,8 +33221,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "mutation allowing finish after cancellation publishes a late result",
       "status": "counterexample",
-      "states_explored": 88,
-      "transitions_explored": 49,
+      "states_explored": 92,
+      "transitions_explored": 51,
       "max_depth": 3,
       "shortest_counterexample": "1. cancel atomically wins the active task and marks the delivery canceled  →  cancelFinish task=canceled, delivery=canceled, finish=False/0, cancel=True/0, messages=0, terminal=False\n2. mutation: finish overwrites the already canceled terminal state and publishes a late result  →  cancelFinish task=completed, delivery=completed, finish=True/0, cancel=True/0, messages=1, terminal=False\n3. finish and cancel overlap resolution is complete  →  cancelFinish task=completed, delivery=completed, finish=True/0, cancel=True/0, messages=1, terminal=True\nviolation-state: cancelFinish task=completed, delivery=completed, finish=True/0, cancel=True/0, messages=1, terminal=True",
       "counterexample_actions": [
@@ -33236,8 +33236,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "mutation removing messages_resume validation accepts a bool negative over-range or unauthorized replay",
       "status": "counterexample",
-      "states_explored": 84,
-      "transitions_explored": 45,
+      "states_explored": 88,
+      "transitions_explored": 47,
       "max_depth": 2,
       "shortest_counterexample": "1. mutation: validation is removed for messages-negative  →  replay=messages-negative, terminal=True, accepted=True\nviolation-state: replay=messages-negative, terminal=True, accepted=True",
       "counterexample_actions": [
@@ -33249,12 +33249,12 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "mutation removing task_events validation accepts a bool negative over-limit cross-room or unauthorized replay",
       "status": "counterexample",
-      "states_explored": 84,
-      "transitions_explored": 45,
+      "states_explored": 88,
+      "transitions_explored": 47,
       "max_depth": 2,
-      "shortest_counterexample": "1. mutation: validation is removed for events-negative-after  →  replay=events-negative-after, terminal=True, accepted=True\nviolation-state: replay=events-negative-after, terminal=True, accepted=True",
+      "shortest_counterexample": "1. mutation: validation is removed for events-after-over-int31  →  replay=events-after-over-int31, terminal=True, accepted=True\nviolation-state: replay=events-after-over-int31, terminal=True, accepted=True",
       "counterexample_actions": [
-        "mutation: validation is removed for events-negative-after"
+        "mutation: validation is removed for events-after-over-int31"
       ],
       "expected": "counterexample"
     },
@@ -33262,8 +33262,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "mutation removing task_resume cursor validation accepts a malformed foreign or unordered snapshot cursor",
       "status": "counterexample",
-      "states_explored": 84,
-      "transitions_explored": 45,
+      "states_explored": 88,
+      "transitions_explored": 47,
       "max_depth": 2,
       "shortest_counterexample": "1. mutation: validation is removed for resume-overlong  →  replay=resume-overlong, terminal=True, accepted=True\nviolation-state: replay=resume-overlong, terminal=True, accepted=True",
       "counterexample_actions": [

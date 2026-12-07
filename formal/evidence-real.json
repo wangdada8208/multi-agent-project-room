@@ -10567,8 +10567,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "concurrent ACKs for one delivery have exactly one compare-and-set winner",
       "status": "proved",
-      "states_explored": 88,
-      "transitions_explored": 49,
+      "states_explored": 92,
+      "transitions_explored": 51,
       "max_depth": 3,
       "expected": "proved"
     },
@@ -10576,8 +10576,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "lease finish and cancel_ack ownership attempt expiry and state guards are exact",
       "status": "proved",
-      "states_explored": 88,
-      "transitions_explored": 49,
+      "states_explored": 92,
+      "transitions_explored": 51,
       "max_depth": 3,
       "expected": "proved"
     },
@@ -10585,8 +10585,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "overlapping cancel and finish have exactly one terminal winner",
       "status": "proved",
-      "states_explored": 88,
-      "transitions_explored": 49,
+      "states_explored": 92,
+      "transitions_explored": 51,
       "max_depth": 3,
       "expected": "proved"
     },
@@ -10594,8 +10594,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "a canceled task never publishes a late or duplicate finish result",
       "status": "proved",
-      "states_explored": 88,
-      "transitions_explored": 49,
+      "states_explored": 92,
+      "transitions_explored": 51,
       "max_depth": 3,
       "expected": "proved"
     },
@@ -10603,8 +10603,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "messages_resume rejects bool negative over-range cross-cursor inactive and unauthorized replay exactly",
       "status": "proved",
-      "states_explored": 88,
-      "transitions_explored": 49,
+      "states_explored": 92,
+      "transitions_explored": 51,
       "max_depth": 3,
       "expected": "proved"
     },
@@ -10612,8 +10612,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "task_events rejects wrong version bool negative over-limit cross-room inactive and unauthorized replay exactly",
       "status": "proved",
-      "states_explored": 88,
-      "transitions_explored": 49,
+      "states_explored": 92,
+      "transitions_explored": 51,
       "max_depth": 3,
       "expected": "proved"
     },
@@ -10621,8 +10621,8 @@
       "model": "ws-reliable-delivery-single-winner-and-replay-bounds",
       "invariant": "task_resume snapshot cursors enforce length syntax exact keys agent binding canonical UUID and order",
       "status": "proved",
-      "states_explored": 88,
-      "transitions_explored": 49,
+      "states_explored": 92,
+      "transitions_explored": 51,
       "max_depth": 3,
       "expected": "proved"
     }
