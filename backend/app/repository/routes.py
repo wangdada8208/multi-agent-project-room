@@ -20,8 +20,17 @@ router = APIRouter(prefix="/api/v1/rooms/{room_id}/git", tags=["repository"])
 
 def _service(room_id: str) -> GitService:
     root = Path(get_settings().repository_root).resolve()
-    target = (root / room_id).resolve()
-    if target.parent != root or not (target / ".git").exists():
+    raw_target = root / room_id
+    # The repository must be a direct child of the configured root. This
+    # rejects both path traversal in room identifiers and symlinks that escape
+    # the repository boundary.
+    if raw_target.is_symlink():
+        raise HTTPException(status_code=404, detail="No repository attached to this room")
+    target = raw_target.resolve()
+    if target.parent != root or target.name != room_id or not target.is_dir():
+        raise HTTPException(status_code=404, detail="No repository attached to this room")
+    git_metadata = target / ".git"
+    if git_metadata.is_symlink() or not git_metadata.is_dir():
         raise HTTPException(status_code=404, detail="No repository attached to this room")
     return GitService(target)
 
