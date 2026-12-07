@@ -44,7 +44,7 @@ test("GmailReceiptConnector searches message, extracts receipt, and sanitizes pe
   const mockFetch = async (url: any) => {
     const urlStr = String(url);
     if (urlStr.includes("/attachments/")) {
-      return jsonResponse({ data: Buffer.from("synthetic PDF content").toString("base64url") });
+      return jsonResponse({ data: Buffer.from("synthetic PDF content").toString("base64url"), size: 21 });
     }
     if (urlStr.includes("/messages?")) {
       return jsonResponse({ messages: [{ id: "msg-123" }] });
@@ -63,7 +63,7 @@ test("GmailReceiptConnector searches message, extracts receipt, and sanitizes pe
               filename: "buyer@private.com.pdf",
               body: {
                 attachmentId: "att-1",
-                size: 1024,
+                size: 21,
               },
             },
           ],
@@ -144,4 +144,36 @@ test("GmailReceiptConnector cancels an overlarge attachment response instead of 
   }));
   assert.equal(cancelled, true);
   assert.ok(pulled <= 1, `oversize body was drained in ${pulled} pulls`);
+});
+
+test("GmailReceiptConnector rejects a truncated attachment whose decoded size differs from the declared size", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "gmail-truncated-attachment-"));
+  const credFile = path.join(dir, "token.json");
+  await writeFile(credFile, JSON.stringify({ access_token: "mock-token" }));
+  await chmod(credFile, 0o600);
+
+  const mockFetch = async (url: any) => {
+    const urlStr = String(url);
+    if (urlStr.includes("/attachments/")) {
+      return jsonResponse({ data: Buffer.from("ab").toString("base64url"), size: 4 });
+    }
+    if (urlStr.includes("/messages?")) return jsonResponse({ messages: [{ id: "msg-123" }] });
+    return jsonResponse({
+      id: "msg-123",
+      internalDate: "1790851200000",
+      payload: {
+        headers: [{ name: "Subject", value: "receipt" }],
+        parts: [{ filename: "receipt.pdf", body: { attachmentId: "att-1", size: 4 } }],
+      },
+    });
+  };
+  const connector = new GmailReceiptConnector({ credentialPath: credFile, fetchImpl: mockFetch as typeof fetch });
+  await assert.rejects(
+    connector.fetch("email.receipt", {
+      query: "from:12306",
+      date_from: "2026-10-01",
+      date_to: "2026-10-10",
+    }),
+    /attachment/i
+  );
 });

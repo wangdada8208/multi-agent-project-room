@@ -1,4 +1,5 @@
 import type { RoomInbox, RoomMessage } from "./roomInbox.ts";
+import { roomTextForProcessing } from "./roomText.ts";
 import type { MessageSource } from "./trustFrame.ts";
 
 export interface HistoryMessageLike {
@@ -71,10 +72,12 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
       if (seenIds.has(item.id)) continue;
       seenIds.add(item.id);
       if (item.senderInboxId === deps.selfInboxId || typeof item.content !== "string" || deps.isEnvelope(item.content)) continue;
+      const extracted = roomTextForProcessing(item.content);
+      if (extracted.hasAttachment && extracted.text.length === 0) continue;
       const sender = await deps.resolveSender(item.senderInboxId);
       restored.push({
         id: item.id,
-        text: item.content,
+        text: extracted.text,
         source: deps.sourceFor(sender, item),
         verifiedOwner: deps.verifiedOwner,
       });
