@@ -144,3 +144,10 @@ describe("Wave 90B tablet touch boundary contracts", () => {
     expect(tablet).toMatch(/\.wb-room \.wb-stream-jump\s*\{[^}]*min-height:\s*44px/u);
   });
 });
+
+describe("Wave 90B modal separation contracts", () => {
+  it("keeps shortcut-help content below its overlaying modal header", async () => {
+    const css = await cssSource("../components/layout/CommandPalette.css");
+    expect(css).toMatch(/\.shortcut-help\.lg-dialog \.lg-modal-card:has\(> \.lg-modal-bar\) \.lg-modal-body\s*\{[^}]*padding:\s*96px var\(--s-5\) var\(--s-5\)[^}]*scroll-padding-top:\s*96px/u);
+  });
+});
