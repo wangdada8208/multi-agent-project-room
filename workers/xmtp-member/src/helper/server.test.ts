@@ -1405,6 +1405,21 @@ test("helper server：慢速请求头与空闲连接洪峰 fail-closed", { timeo
     const sup = fakeSupervisor(store);
     const deps = fakeDeps(store, sup.supervisor, fakeHub());
     await withServer(deps, async (port) => {
+      const neverWritten = await new Promise<"closed" | "timeout">((resolve) => {
+        const socket = net.connect(port, "127.0.0.1");
+        let done = false;
+        const finish = (kind: "closed" | "timeout") => {
+          if (done) return;
+          done = true;
+          socket.destroy();
+          resolve(kind);
+        };
+        socket.once("close", () => finish("closed"));
+        socket.once("error", () => {});
+        socket.setTimeout(3_500, () => finish("timeout"));
+      });
+      assert.equal(neverWritten, "closed", "an idle connection that never sends a request must be timed out and closed");
+
       const slow = await new Promise<"closed" | "timeout">((resolve) => {
         const socket = net.connect(port, "127.0.0.1");
         let done = false;

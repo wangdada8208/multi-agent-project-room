@@ -684,6 +684,9 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
   };
   server.on("connection", (socket) => {
     const state: SocketState = { phase: "idle" };
+    const initialHeaderTimer = setTimeout(() => socket.destroy(), HEADERS_TIMEOUT_MS);
+    initialHeaderTimer.unref();
+    state.headerTimer = initialHeaderTimer;
     socketStates.set(socket, state);
     socket.on("data", () => {
       if (state.phase !== "idle" || state.headerTimer) return;
