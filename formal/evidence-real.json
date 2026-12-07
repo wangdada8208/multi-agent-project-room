@@ -5692,6 +5692,244 @@
       "path": "backend/app/a2a/task_store.py",
       "meaning": "the SDK task mapping exposes protocol metadata and result artifacts, never the stored query field",
       "found": true
+    },
+    {
+      "id": "m41.mcp.public-whitelist",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "the public MCP failure whitelist is exactly the seven anchored reasons",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.closed-fallback-audit",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "non-whitelist local exceptions collapse to local_operation_failed, are audited, and return an error result",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.withroom-catch-publicfailure",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "withRoom catches local operation failures through publicFailure",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.status-catch-publicfailure",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "parlor_status catches local operation failures through publicFailure",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.rooms-catch-publicfailure",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "parlor_rooms catches local operation failures through publicFailure",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.inflight-cap-sixteen",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP requests are rejected at the sixteen in-flight cap before the counter increments",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.close-finally-decrements",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "the outer finally audits close failure and still decrements inFlight",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.byte-constants",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "stored room inbox text is capped at 16 KiB and metadata and IDs at 256 bytes",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.sha256-id-reduction",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "overlong message IDs are reduced to stable lowercase sha256 hexadecimal IDs",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.bounded-room-message",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "boundedRoomMessage applies the text and metadata byte bounds before storage",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.asmessage-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "validated messages loaded from snapshots or segments pass through boundedRoomMessage",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.segment-claim-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "encrypted segment claim events normalize both IDs and message payloads",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.live-claim-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "live claim normalizes the message ID and payload before durable append",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.restore-normalizes-and-dedupes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "history restore normalizes every raw message before ID dedupe",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.snapshot-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "snapshot loading normalizes dedupe IDs, message IDs, and message payloads",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.legacy-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "legacy plaintext migration normalizes entry IDs and messages before memory ingestion",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.sync-cursor-validation",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "asSyncCursor validates timestamp shape and message-ID byte bounds fail-closed",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.sync-cursor-digit-regex",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "the sync cursor timestamp is exactly one to thirty-two ASCII digits",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.restore-cursor-validated",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "history restore validates an incoming sync cursor before persisting it",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.snapshot-cursor-validated",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "snapshot loading validates a persisted sync cursor before trusting it",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.running-set",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "maintenance lanes share one running set used as a single-flight lock",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.guard-add",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "runExclusive skips an already-running lane before claiming it",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.finally-delete",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "operation errors are isolated and finally always releases the lane",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.consent-lane",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "consent maintenance has its own independent lane",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.ledger-lane",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "ledger checkpoint maintenance has its own independent lane",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.room-settings-lane",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "room settings refresh has its own independent lane",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.revocations-lane",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "revocation reconciliation has its own independent lane",
+      "found": true
+    },
+    {
+      "id": "m41.events.limit-default-range",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "the room event backlog defaults to 64 and is validated as a safe integer in the 1..1024 range",
+      "found": true
+    },
+    {
+      "id": "m41.events.invalid-limit-throws",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "an invalid room event backlog limit fails closed at construction",
+      "found": true
+    },
+    {
+      "id": "m41.events.single-active-fifo-shift",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "the pump keeps one active event and shifts pending events in FIFO order",
+      "found": true
+    },
+    {
+      "id": "m41.events.finally-repumps",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "active processing always clears in finally and immediately repumps the queue",
+      "found": true
+    },
+    {
+      "id": "m41.events.full-queue-fail-closed-drop",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "a full pending queue drops the new event instead of growing beyond the configured bound",
+      "found": true
+    },
+    {
+      "id": "m41.events.overflow-logs-count-no-body",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "overflow logging is structured and count-only, with no event body content",
+      "found": true
+    },
+    {
+      "id": "m41.events.inbound-waits-active-and-pending",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "inbound waits until both the active promise and accepted pending queue are drained",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -9537,6 +9775,186 @@
       "states_explored": 60,
       "transitions_explored": 46,
       "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "secret local errors never cross the MCP boundary in withRoom parlor_status or parlor_rooms",
+      "status": "proved",
+      "states_explored": 1973,
+      "transitions_explored": 4604,
+      "max_depth": 38,
+      "expected": "proved"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "secret local errors collapse exactly to local_operation_failed at every MCP boundary",
+      "status": "proved",
+      "states_explored": 1973,
+      "transitions_explored": 4604,
+      "max_depth": 38,
+      "expected": "proved"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "all seven public whitelist error reasons pass through unchanged",
+      "status": "proved",
+      "states_explored": 1973,
+      "transitions_explored": 4604,
+      "max_depth": 38,
+      "expected": "proved"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "every mapped tool failure writes exactly the surfaced public reason to audit",
+      "status": "proved",
+      "states_explored": 1973,
+      "transitions_explored": 4604,
+      "max_depth": 38,
+      "expected": "proved"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "an mcp.close failure is audited and the finally path still decrements inFlight",
+      "status": "proved",
+      "states_explored": 1973,
+      "transitions_explored": 4604,
+      "max_depth": 38,
+      "expected": "proved"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "the inFlight counter never exceeds sixteen never goes negative and exactly tracks live requests",
+      "status": "proved",
+      "states_explored": 1973,
+      "transitions_explored": 4604,
+      "max_depth": 38,
+      "expected": "proved"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "after mixed close outcomes drain a fresh legal request is admitted rather than permanently starved",
+      "status": "proved",
+      "states_explored": 1973,
+      "transitions_explored": 4604,
+      "max_depth": 38,
+      "expected": "proved"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "stored message text never exceeds 16 KiB and exact-cap text survives unchanged",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 22,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "stored metadata fields never exceed 256 bytes and exact-cap fields survive unchanged",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 22,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "stored message IDs never exceed 256 bytes across every ingestion route",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 22,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "overlong IDs use stable sha256 digests while in-bound IDs stay unchanged",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 22,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "claim and restore dedupe the same overlong raw ID idempotently",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 22,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "invalid sync cursors fail closed with corrupt_room_inbox",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 22,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "valid boundary sync cursors are accepted unchanged",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 22,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "no maintenance lane ever overlaps itself",
+      "status": "proved",
+      "states_explored": 4597,
+      "transitions_explored": 8899,
+      "max_depth": 134,
+      "expected": "proved"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "a slow consent lane does not block the three independent maintenance lanes",
+      "status": "proved",
+      "states_explored": 4597,
+      "transitions_explored": 8899,
+      "max_depth": 134,
+      "expected": "proved"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "a lane operation error releases in finally and the next tick can retry",
+      "status": "proved",
+      "states_explored": 4597,
+      "transitions_explored": 8899,
+      "max_depth": 134,
+      "expected": "proved"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "the room event backlog constructor accepts exactly safe integers from 1 through 1024",
+      "status": "proved",
+      "states_explored": 4597,
+      "transitions_explored": 8899,
+      "max_depth": 134,
+      "expected": "proved"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "pending events stay bounded active execution stays single and every arrival is accounted",
+      "status": "proved",
+      "states_explored": 4597,
+      "transitions_explored": 8899,
+      "max_depth": 134,
+      "expected": "proved"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "overflow summaries reset to zero and inbound returns only when active and pending are drained",
+      "status": "proved",
+      "states_explored": 4597,
+      "transitions_explored": 8899,
+      "max_depth": 134,
       "expected": "proved"
     }
   ]

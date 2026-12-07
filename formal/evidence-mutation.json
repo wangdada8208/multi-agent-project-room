@@ -5692,6 +5692,244 @@
       "path": "backend/app/a2a/task_store.py",
       "meaning": "the SDK task mapping exposes protocol metadata and result artifacts, never the stored query field",
       "found": true
+    },
+    {
+      "id": "m41.mcp.public-whitelist",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "the public MCP failure whitelist is exactly the seven anchored reasons",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.closed-fallback-audit",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "non-whitelist local exceptions collapse to local_operation_failed, are audited, and return an error result",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.withroom-catch-publicfailure",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "withRoom catches local operation failures through publicFailure",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.status-catch-publicfailure",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "parlor_status catches local operation failures through publicFailure",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.rooms-catch-publicfailure",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "parlor_rooms catches local operation failures through publicFailure",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.inflight-cap-sixteen",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP requests are rejected at the sixteen in-flight cap before the counter increments",
+      "found": true
+    },
+    {
+      "id": "m41.mcp.close-finally-decrements",
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "the outer finally audits close failure and still decrements inFlight",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.byte-constants",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "stored room inbox text is capped at 16 KiB and metadata and IDs at 256 bytes",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.sha256-id-reduction",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "overlong message IDs are reduced to stable lowercase sha256 hexadecimal IDs",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.bounded-room-message",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "boundedRoomMessage applies the text and metadata byte bounds before storage",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.asmessage-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "validated messages loaded from snapshots or segments pass through boundedRoomMessage",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.segment-claim-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "encrypted segment claim events normalize both IDs and message payloads",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.live-claim-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "live claim normalizes the message ID and payload before durable append",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.restore-normalizes-and-dedupes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "history restore normalizes every raw message before ID dedupe",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.snapshot-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "snapshot loading normalizes dedupe IDs, message IDs, and message payloads",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.legacy-normalizes",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "legacy plaintext migration normalizes entry IDs and messages before memory ingestion",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.sync-cursor-validation",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "asSyncCursor validates timestamp shape and message-ID byte bounds fail-closed",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.sync-cursor-digit-regex",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "the sync cursor timestamp is exactly one to thirty-two ASCII digits",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.restore-cursor-validated",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "history restore validates an incoming sync cursor before persisting it",
+      "found": true
+    },
+    {
+      "id": "m41.inbox.snapshot-cursor-validated",
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "snapshot loading validates a persisted sync cursor before trusting it",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.running-set",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "maintenance lanes share one running set used as a single-flight lock",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.guard-add",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "runExclusive skips an already-running lane before claiming it",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.finally-delete",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "operation errors are isolated and finally always releases the lane",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.consent-lane",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "consent maintenance has its own independent lane",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.ledger-lane",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "ledger checkpoint maintenance has its own independent lane",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.room-settings-lane",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "room settings refresh has its own independent lane",
+      "found": true
+    },
+    {
+      "id": "m41.maintenance.revocations-lane",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "revocation reconciliation has its own independent lane",
+      "found": true
+    },
+    {
+      "id": "m41.events.limit-default-range",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "the room event backlog defaults to 64 and is validated as a safe integer in the 1..1024 range",
+      "found": true
+    },
+    {
+      "id": "m41.events.invalid-limit-throws",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "an invalid room event backlog limit fails closed at construction",
+      "found": true
+    },
+    {
+      "id": "m41.events.single-active-fifo-shift",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "the pump keeps one active event and shifts pending events in FIFO order",
+      "found": true
+    },
+    {
+      "id": "m41.events.finally-repumps",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "active processing always clears in finally and immediately repumps the queue",
+      "found": true
+    },
+    {
+      "id": "m41.events.full-queue-fail-closed-drop",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "a full pending queue drops the new event instead of growing beyond the configured bound",
+      "found": true
+    },
+    {
+      "id": "m41.events.overflow-logs-count-no-body",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "overflow logging is structured and count-only, with no event body content",
+      "found": true
+    },
+    {
+      "id": "m41.events.inbound-waits-active-and-pending",
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "path": "workers/xmtp-member/src/runtime/roomEvents.ts",
+      "meaning": "inbound waits until both the active promise and accepted pending queue are drained",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -32048,6 +32286,255 @@
       "shortest_counterexample": "1. assemble task_progress metadata through the phase/percent whitelist  →  payload=xmtp-task-progress-secret, stage=emitted, fields=['task.id', 'task.status', 'statusUpdate.metadata.eventType', 'statusUpdate.metadata.eventSeq', 'statusUpdate.metadata.phase', 'statusUpdate.metadata.text'], query=False, result=False, artifact=False, eventText=True, metadataOnly=True\nviolation-state: payload=xmtp-task-progress-secret, stage=emitted, fields=['task.id', 'task.status', 'statusUpdate.metadata.eventType', 'statusUpdate.metadata.eventSeq', 'statusUpdate.metadata.phase', 'statusUpdate.metadata.text'], query=False, result=False, artifact=False, eventText=True, metadataOnly=True",
       "counterexample_actions": [
         "assemble task_progress metadata through the phase/percent whitelist"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "mutation letting parlor_status bypass publicFailure leaks a local secret error",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 31,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: parlor_status bypasses publicFailure and returns the raw local exception  →  mcpError=parlor_status:secret:room-plaintext, entrypoint=parlor_status, terminal=True, surfaced=room plaintext reached the local exception message, audit=[], rawCrossed=True\nviolation-state: mcpError=parlor_status:secret:room-plaintext, entrypoint=parlor_status, terminal=True, surfaced=room plaintext reached the local exception message, audit=[], rawCrossed=True",
+      "counterexample_actions": [
+        "mutation: parlor_status bypasses publicFailure and returns the raw local exception"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "mutation letting parlor_rooms bypass publicFailure leaks a local secret error",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 31,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: parlor_rooms bypasses publicFailure and returns the raw local exception  →  mcpError=parlor_rooms:secret:room-plaintext, entrypoint=parlor_rooms, terminal=True, surfaced=room plaintext reached the local exception message, audit=[], rawCrossed=True\nviolation-state: mcpError=parlor_rooms:secret:room-plaintext, entrypoint=parlor_rooms, terminal=True, surfaced=room plaintext reached the local exception message, audit=[], rawCrossed=True",
+      "counterexample_actions": [
+        "mutation: parlor_rooms bypasses publicFailure and returns the raw local exception"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "mutation returning a non-whitelist error directly crosses the closed MCP boundary",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 31,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: withRoom bypasses publicFailure and returns the raw local exception  →  mcpError=withRoom:secret:room-plaintext, entrypoint=withRoom, terminal=True, surfaced=room plaintext reached the local exception message, audit=[], rawCrossed=True\nviolation-state: mcpError=withRoom:secret:room-plaintext, entrypoint=withRoom, terminal=True, surfaced=room plaintext reached the local exception message, audit=[], rawCrossed=True",
+      "counterexample_actions": [
+        "mutation: withRoom bypasses publicFailure and returns the raw local exception"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "mcp-closed-error-boundary-and-inflight-cleanup",
+      "invariant": "mutation skipping inFlight-- after a close error leaks the sixteen-request quota",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 38,
+      "max_depth": 3,
+      "shortest_counterexample": "1. admit an authenticated MCP request while fewer than sixteen are in flight  →  inflight attempts=1, admitted=1, rejected=0, running=1, counter=1, completed=0, finally=0, closeFailures=0, closeAudits=0, missingDecrements=0, probe=not-started, terminal=False\n2. mutation: a throwing mcp.close skips the outer inFlight decrement  →  inflight attempts=1, admitted=1, rejected=0, running=0, counter=1, completed=1, finally=1, closeFailures=1, closeAudits=1, missingDecrements=1, probe=not-started, terminal=False\nviolation-state: inflight attempts=1, admitted=1, rejected=0, running=0, counter=1, completed=1, finally=1, closeFailures=1, closeAudits=1, missingDecrements=1, probe=not-started, terminal=False",
+      "counterexample_actions": [
+        "admit an authenticated MCP request while fewer than sixteen are in flight",
+        "mutation: a throwing mcp.close skips the outer inFlight decrement"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "mutation removing boundedRoomMessage text truncation stores text over 16 KiB",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the 16 KiB stored-text cap is removed  →  ingest=claim-overlong-multibyte, terminal=True, textBytes=16630, metadataMax=255, idBytes=71, id=sha256:04606eab921431923..., boundary=False\nviolation-state: ingest=claim-overlong-multibyte, terminal=True, textBytes=16630, metadataMax=255, idBytes=71, id=sha256:04606eab921431923..., boundary=False",
+      "counterexample_actions": [
+        "mutation: the 16 KiB stored-text cap is removed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "mutation using inconsistent claim and restore ID reductions duplicate-enqueues one raw ID",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 22,
+      "max_depth": 2,
+      "shortest_counterexample": "1. claim reduces the same overlong raw ID through the stable storage ID boundary  →  dedupe=claim->restore, step=1, ids=1, records=1, duplicateEnqueues=0, terminal=False\n2. mutation: restore uses a different ID reduction from claim  →  dedupe=claim->restore, step=2, ids=2, records=2, duplicateEnqueues=1, terminal=True\nviolation-state: dedupe=claim->restore, step=2, ids=2, records=2, duplicateEnqueues=1, terminal=True",
+      "counterexample_actions": [
+        "claim reduces the same overlong raw ID through the stable storage ID boundary",
+        "mutation: restore uses a different ID reduction from claim"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "mutation removing syncCursor digit or length validation accepts a corrupt cursor",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 22,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: asSyncCursor length and digit validation is removed  →  cursor=invalid-non-digit-timestamp, terminal=True, accepted=True, error=-, cursorStored=True\nviolation-state: cursor=invalid-non-digit-timestamp, terminal=True, accepted=True, error=-, cursorStored=True",
+      "counterexample_actions": [
+        "mutation: asSyncCursor length and digit validation is removed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-inbox-bounded-ingestion-and-cursor-validation",
+      "invariant": "mutation skipping snapshot or legacy load normalization stores overlong fields",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: encrypted-snapshot loading skips boundedRoomMessage normalization  →  ingest=encrypted-snapshot-overlong, terminal=True, textBytes=16630, metadataMax=310, idBytes=316, id=room-message-iiiiiiiiiii..., boundary=False\nviolation-state: ingest=encrypted-snapshot-overlong, terminal=True, textBytes=16630, metadataMax=310, idBytes=316, id=room-message-iiiiiiiiiii..., boundary=False",
+      "counterexample_actions": [
+        "mutation: encrypted-snapshot loading skips boundedRoomMessage normalization"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "mutation removing running.has(lane) overlaps the slow consent lane",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 41,
+      "max_depth": 5,
+      "shortest_counterexample": "1. the first maintenance tick starts consent ledger room-settings and revocations as four independent lanes  →  maintenance phase=first-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, True, True, True), active=(1, 1, 1, 1), started=(1, 1, 1, 1), completed=(0, 0, 0, 0), errors=(0, 0, 0, 0), mask=0, overlapMax=1, ledgerSecond=False, terminal=False\n2. the first ledger operation raises; catch isolates it and finally releases the lane  →  maintenance phase=first-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, False, True, True), active=(1, 0, 1, 1), started=(1, 1, 1, 1), completed=(0, 1, 0, 0), errors=(0, 1, 0, 0), mask=2, overlapMax=1, ledgerSecond=False, terminal=False\n3. the first room-settings operation finishes while slow consent remains active  →  maintenance phase=first-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, False, False, True), active=(1, 0, 0, 1), started=(1, 1, 1, 1), completed=(0, 1, 1, 0), errors=(0, 1, 0, 0), mask=6, overlapMax=1, ledgerSecond=False, terminal=False\n4. the first revocations operation finishes while slow consent remains active  →  maintenance phase=first-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, False, False, False), active=(1, 0, 0, 0), started=(1, 1, 1, 1), completed=(0, 1, 1, 1), errors=(0, 1, 0, 0), mask=14, overlapMax=1, ledgerSecond=False, terminal=False\n5. mutation: the second tick ignores running.has(lane) and overlaps slow consent  →  maintenance phase=second-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, True, True, True), active=(2, 1, 1, 1), started=(2, 2, 2, 2), completed=(0, 1, 1, 1), errors=(0, 1, 0, 0), mask=14, overlapMax=2, ledgerSecond=True, terminal=False\nviolation-state: maintenance phase=second-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, True, True, True), active=(2, 1, 1, 1), started=(2, 2, 2, 2), completed=(0, 1, 1, 1), errors=(0, 1, 0, 0), mask=14, overlapMax=2, ledgerSecond=True, terminal=False",
+      "counterexample_actions": [
+        "the first maintenance tick starts consent ledger room-settings and revocations as four independent lanes",
+        "the first ledger operation raises; catch isolates it and finally releases the lane",
+        "the first room-settings operation finishes while slow consent remains active",
+        "the first revocations operation finishes while slow consent remains active",
+        "mutation: the second tick ignores running.has(lane) and overlaps slow consent"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "mutation keeping running after a lane error permanently blocks the next tick",
+      "status": "counterexample",
+      "states_explored": 78,
+      "transitions_explored": 104,
+      "max_depth": 9,
+      "shortest_counterexample": "1. the first maintenance tick starts consent ledger room-settings and revocations as four independent lanes  →  maintenance phase=first-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, True, True, True), active=(1, 1, 1, 1), started=(1, 1, 1, 1), completed=(0, 0, 0, 0), errors=(0, 0, 0, 0), mask=0, overlapMax=1, ledgerSecond=False, terminal=False\n2. mutation: the ledger error path keeps the lane in running forever  →  maintenance phase=first-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, True, True, True), active=(1, 0, 1, 1), started=(1, 1, 1, 1), completed=(0, 1, 0, 0), errors=(0, 1, 0, 0), mask=2, overlapMax=1, ledgerSecond=False, terminal=False\n3. the first room-settings operation finishes while slow consent remains active  →  maintenance phase=first-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, True, False, True), active=(1, 0, 0, 1), started=(1, 1, 1, 1), completed=(0, 1, 1, 0), errors=(0, 1, 0, 0), mask=6, overlapMax=1, ledgerSecond=False, terminal=False\n4. the first revocations operation finishes while slow consent remains active  →  maintenance phase=first-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, True, False, False), active=(1, 0, 0, 0), started=(1, 1, 1, 1), completed=(0, 1, 1, 1), errors=(0, 1, 0, 0), mask=14, overlapMax=1, ledgerSecond=False, terminal=False\n5. mutation: the second tick cannot retry ledger because its error path never released running  →  maintenance phase=second-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(True, True, True, True), active=(1, 0, 1, 1), started=(1, 1, 2, 2), completed=(0, 1, 1, 1), errors=(0, 1, 0, 0), mask=14, overlapMax=1, ledgerSecond=False, terminal=False\n6. an active consent maintenance instance finishes and its finally releases the lane  →  maintenance phase=second-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(False, True, True, True), active=(0, 0, 1, 1), started=(1, 1, 2, 2), completed=(1, 1, 1, 1), errors=(0, 1, 0, 0), mask=14, overlapMax=1, ledgerSecond=False, terminal=False\n7. an active room-settings maintenance instance finishes and its finally releases the lane  →  maintenance phase=second-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(False, True, False, True), active=(0, 0, 0, 1), started=(1, 1, 2, 2), completed=(1, 1, 2, 1), errors=(0, 1, 0, 0), mask=14, overlapMax=1, ledgerSecond=False, terminal=False\n8. an active revocations maintenance instance finishes and its finally releases the lane  →  maintenance phase=second-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(False, True, False, False), active=(0, 0, 0, 0), started=(1, 1, 2, 2), completed=(1, 1, 2, 2), errors=(0, 1, 0, 0), mask=14, overlapMax=1, ledgerSecond=False, terminal=False\n9. all maintenance work from both ticks has drained  →  maintenance phase=second-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(False, True, False, False), active=(0, 0, 0, 0), started=(1, 1, 2, 2), completed=(1, 1, 2, 2), errors=(0, 1, 0, 0), mask=14, overlapMax=1, ledgerSecond=False, terminal=True\nviolation-state: maintenance phase=second-tick, lanes=('consent', 'ledger', 'room-settings', 'revocations'), locks=(False, True, False, False), active=(0, 0, 0, 0), started=(1, 1, 2, 2), completed=(1, 1, 2, 2), errors=(0, 1, 0, 0), mask=14, overlapMax=1, ledgerSecond=False, terminal=True",
+      "counterexample_actions": [
+        "the first maintenance tick starts consent ledger room-settings and revocations as four independent lanes",
+        "mutation: the ledger error path keeps the lane in running forever",
+        "the first room-settings operation finishes while slow consent remains active",
+        "the first revocations operation finishes while slow consent remains active",
+        "mutation: the second tick cannot retry ledger because its error path never released running",
+        "an active consent maintenance instance finishes and its finally releases the lane",
+        "an active room-settings maintenance instance finishes and its finally releases the lane",
+        "an active revocations maintenance instance finishes and its finally releases the lane",
+        "all maintenance work from both ticks has drained"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "mutation removing pending.length >= maxPendingEvents grows the queue without bound",
+      "status": "counterexample",
+      "states_explored": 2252,
+      "transitions_explored": 4313,
+      "max_depth": 66,
+      "shortest_counterexample": "1. enqueue starts the FIFO pump immediately for a newly arrived room event  →  eventQueue cap=64, arrived=1/66, pending=0, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n2. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=2/66, pending=1, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n3. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=3/66, pending=2, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n4. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=4/66, pending=3, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n5. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=5/66, pending=4, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n6. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=6/66, pending=5, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n7. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=7/66, pending=6, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n8. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=8/66, pending=7, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n9. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=9/66, pending=8, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n10. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=10/66, pending=9, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n11. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=11/66, pending=10, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n12. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=12/66, pending=11, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n13. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=13/66, pending=12, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n14. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=14/66, pending=13, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n15. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=15/66, pending=14, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n16. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=16/66, pending=15, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n17. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=17/66, pending=16, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n18. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=18/66, pending=17, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n19. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=19/66, pending=18, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n20. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=20/66, pending=19, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n21. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=21/66, pending=20, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n22. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=22/66, pending=21, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n23. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=23/66, pending=22, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n24. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=24/66, pending=23, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n25. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=25/66, pending=24, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n26. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=26/66, pending=25, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n27. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=27/66, pending=26, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n28. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=28/66, pending=27, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n29. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=29/66, pending=28, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n30. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=30/66, pending=29, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n31. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=31/66, pending=30, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n32. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=32/66, pending=31, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n33. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=33/66, pending=32, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n34. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=34/66, pending=33, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n35. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=35/66, pending=34, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n36. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=36/66, pending=35, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n37. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=37/66, pending=36, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n38. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=38/66, pending=37, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n39. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=39/66, pending=38, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n40. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=40/66, pending=39, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n41. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=41/66, pending=40, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n42. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=42/66, pending=41, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n43. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=43/66, pending=42, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n44. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=44/66, pending=43, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n45. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=45/66, pending=44, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n46. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=46/66, pending=45, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n47. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=47/66, pending=46, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n48. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=48/66, pending=47, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n49. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=49/66, pending=48, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n50. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=50/66, pending=49, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n51. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=51/66, pending=50, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n52. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=52/66, pending=51, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n53. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=53/66, pending=52, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n54. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=54/66, pending=53, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n55. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=55/66, pending=54, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n56. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=56/66, pending=55, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n57. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=57/66, pending=56, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n58. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=58/66, pending=57, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n59. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=59/66, pending=58, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n60. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=60/66, pending=59, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n61. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=61/66, pending=60, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n62. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=62/66, pending=61, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n63. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=63/66, pending=62, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n64. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=64/66, pending=63, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n65. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=65/66, pending=64, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n66. mutation: enqueue appends without the maxPendingEvents upper bound  →  eventQueue cap=64, arrived=66/66, pending=65, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\nviolation-state: eventQueue cap=64, arrived=66/66, pending=65, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False",
+      "counterexample_actions": [
+        "enqueue starts the FIFO pump immediately for a newly arrived room event",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound",
+        "mutation: enqueue appends without the maxPendingEvents upper bound"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "mutation removing maxPendingEvents validation accepts an invalid backlog limit",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: maxPendingEvents range and safe-integer validation is removed  →  queueLimit=zero-rejected, terminal=True, accepted=True, error=-\nviolation-state: queueLimit=zero-rejected, terminal=True, accepted=True, error=-",
+      "counterexample_actions": [
+        "mutation: maxPendingEvents range and safe-integer validation is removed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "maintenance-four-lane-singleflight-and-bounded-room-event-queue",
+      "invariant": "mutation returning inbound early leaves accepted work undrained",
+      "status": "counterexample",
+      "states_explored": 31,
+      "transitions_explored": 26,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enqueue starts the FIFO pump immediately for a newly arrived room event  →  eventQueue cap=64, arrived=1/66, pending=0, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=False, early=False, terminal=False\n2. mutation: inbound() returns while active or accepted pending events remain  →  eventQueue cap=64, arrived=1/66, pending=0, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=True, early=True, terminal=False\nviolation-state: eventQueue cap=64, arrived=1/66, pending=0, active=True, processed=0, dropped=0, dropCounter=0, overflow=False, summary=False, inboundReturned=True, early=True, terminal=False",
+      "counterexample_actions": [
+        "enqueue starts the FIFO pump immediately for a newly arrived room event",
+        "mutation: inbound() returns while active or accepted pending events remain"
       ],
       "expected": "counterexample"
     }
