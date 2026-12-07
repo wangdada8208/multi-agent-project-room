@@ -44,6 +44,9 @@ def room_page_after(cursor: str | None):
             raise ValueError
         created_at, room_id = values
         created_at = datetime.fromisoformat(created_at)
+        if created_at.tzinfo is None or created_at.utcoffset() is None:
+            raise ValueError
+        created_at = created_at.astimezone(timezone.utc)
         if not isinstance(room_id, str) or not 1 <= len(room_id) <= 36 or "\0" in room_id:
             raise ValueError
     except (TypeError, ValueError):

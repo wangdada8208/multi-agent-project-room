@@ -48,16 +48,21 @@ async def search_messages(
             Message.sender_name.ilike(pattern, escape="\\"),
         ),
     ]
-    total = await db.scalar(select(func.count()).select_from(Message).where(*filters)) or 0
     stmt = (
-        select(Message)
+        select(Message, func.count().over().label("total_count"))
         .where(*filters)
         .order_by(Message.created_at.desc(), Message.id)
         .offset(offset)
         .limit(limit)
     )
-    result = await db.execute(stmt)
-    messages = result.scalars().all()
+    rows = (await db.execute(stmt)).all()
+    messages = [row[0] for row in rows]
+    if rows:
+        total = int(rows[0][1])
+    elif offset == 0:
+        total = 0
+    else:
+        total = await db.scalar(select(func.count()).select_from(Message).where(*filters)) or 0
     return {
         "results": [m.to_dict() for m in messages],
         "query": q,

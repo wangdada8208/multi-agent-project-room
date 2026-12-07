@@ -14,10 +14,10 @@ from app.activity.workstream import (
     StaleHeartbeatError,
     WorkstreamFeed,
     WorkstreamHeartbeatIn,
-    internal_work_state,
     list_room_workstreams,
     write_workstream_heartbeat,
 )
+from app.activity.workstream_projection import internal_work_state
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.helper import service

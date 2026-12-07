@@ -124,7 +124,7 @@ async def list_approvals(
     stmt = (
         select(Approval)
         .where(Approval.room_id == room_id)
-        .order_by(Approval.created_at.desc())
+        .order_by(Approval.created_at.desc(), Approval.id.desc())
     )
     if status:
         stmt = stmt.where(Approval.status == status)

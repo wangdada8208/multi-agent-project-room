@@ -22,9 +22,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.a2a.models import A2ATask
 from app.a2a.task_service import ACTIVE_STATUSES
 from app.activity.models import ActivityEvent
-from app.activity.workstream_codec import _StoredWire, _parse_stored, _record_from_wire, _serialize, _wire_from_record
+from app.activity.workstream_codec import _parse_stored, _serialize
 from app.activity.workstream_models import (
-    ArtifactKind,
     AssistantWorkstream,
     HeartbeatMerge,
     PhaseCode,
@@ -36,44 +35,19 @@ from app.activity.workstream_models import (
     WorkstreamTaskRef,
     _clean_short_text,
     _compare_candidate,
-    _contains_secret_like_text,
     _record_is_newer,
     _validate_identifier,
-    _API_KEY_RE,
-    _BEARER_RE,
-    _CAPABILITY_TOKEN_RE,
-    _HELPER_SECRET_RE,
-    _ID_RE,
-    _JWT_RE,
-    _PRIVATE_KEY_RE,
-    _looks_like_capability_token,
     _Strict,
 )
 from app.activity.workstream_projection import (
-    _WORK_STATE_PRIORITY,
     _datetime_ns,
-    _fallback_phase,
-    _iso_ns,
     build_workstream_view,
-    internal_work_state,
-    public_work_state,
     sort_workstreams,
 )
 from app.activity.workstream_storage import (
     WORKSTREAM_TTL_SECONDS,
-    _REDIS_DISABLE_COOLOFF_SECONDS,
-    _REDIS_TIMEOUT_SECONDS,
-    _STATE_CLOSED,
-    _STATE_HALF_OPEN,
-    _STATE_OPEN,
-    _MAX_FALLBACK_KEYS,
     _WRITE_IF_NEWER_LUA,
-    _BoundedMirror,
-    logger,
-    _breaker_allows_attempt,
     _fallback,
-    _set_redis_state,
-    _trip_breaker,
     _trip_breaker_async,
     open_redis_async,
     reset_redis_circuit,

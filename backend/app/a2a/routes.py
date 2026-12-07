@@ -85,7 +85,7 @@ async def get_task(
 @router.get("/tasks/{task_id}/events")
 async def get_task_events(
     task_id: str,
-    after_seq: int = Query(0, ge=0),
+    after_seq: int = Query(0, ge=0, le=2**31 - 1),
     limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
