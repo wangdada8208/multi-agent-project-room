@@ -1276,3 +1276,5 @@ function HomePageContent() {
 export function HomePage() {
   return <AppQueryProvider><HomePageContent /></AppQueryProvider>;
 }
+
+export default HomePage;

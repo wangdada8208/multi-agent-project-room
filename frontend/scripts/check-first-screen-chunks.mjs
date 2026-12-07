@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
 const ENTRY_GZIP_BUDGET_BYTES = 6_000;
-const FIRST_SCREEN_GZIP_BUDGET_BYTES = 102_000;
+const FIRST_SCREEN_GZIP_BUDGET_BYTES = 100_000;
 const LANDING_ENTRY_MARKERS = ["5 个窗口来回切", "lp-template-row", "lp-scenario-preview"];
 
 function toPosix(filePath) {

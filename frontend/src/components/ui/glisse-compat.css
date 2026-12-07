@@ -255,7 +255,7 @@
   border: 1px solid var(--ok-border);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1023px) {
   .ui-glisse-button.ui-button,
   .ui-glisse-button.ui-button--sm,
   .ui-glisse-button.ui-button--lg {

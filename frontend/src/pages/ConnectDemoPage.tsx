@@ -138,3 +138,5 @@ export function ConnectDemoPage() {
     </div>
   );
 }
+
+export default ConnectDemoPage;

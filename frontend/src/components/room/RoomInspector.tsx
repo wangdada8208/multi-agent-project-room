@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
 import { useViewportWidth } from "../../hooks/useViewportWidth";
+import { useRestoreFocus } from "../ui/useRestoreFocus";
 import {
   assistantActivitySummaryText,
   assistantWorkStateActionLabel,
@@ -242,6 +243,7 @@ export function RoomInspector({ level, tab, pending, peek, children, onTab, onCl
   onChecklist?: () => void;
 }) {
   const width = useViewportWidth();
+  useRestoreFocus(width >= 1024 && level !== "status");
   if (level === "status") return null;
 
   const focusContent = <>

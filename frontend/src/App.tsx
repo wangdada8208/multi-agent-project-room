@@ -5,36 +5,22 @@ import { useVisualViewport } from "./hooks/useVisualViewport";
 import { useAuthStore } from "./stores/authStore";
 import { loadAgentsPage, loadApprovalsPage, loadRoomPage } from "./lib/routeLoaders";
 
-const LandingPage = lazy(() =>
-  import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })),
-);
-const LoginPage = lazy(() =>
-  import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })),
-);
-const HomePage = lazy(() =>
-  import("./pages/HomePage").then((m) => ({ default: m.HomePage })),
-);
-const OnboardingPage = lazy(() =>
-  import("./pages/OnboardingPage").then((m) => ({ default: m.OnboardingPage })),
-);
+const LandingPage = lazy(() => import("./pages/LandingPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const HomePage = lazy(() => import("./pages/HomePage"));
+const OnboardingPage = lazy(() => import("./pages/OnboardingPage"));
 const AgentsPage = lazy(() =>
   loadAgentsPage().then((m) => ({ default: m.AgentsPage })),
 );
 const ApprovalsPage = lazy(() =>
   loadApprovalsPage().then((m) => ({ default: m.ApprovalsPage })),
 );
-const SetupPage = lazy(() =>
-  import("./pages/SetupPage").then((m) => ({ default: m.SetupPage })),
-);
+const SetupPage = lazy(() => import("./pages/SetupPage"));
 const RoomPage = lazy(() =>
   loadRoomPage().then((m) => ({ default: m.RoomPage })),
 );
-const SharedRoomPage = lazy(() =>
-  import("./pages/SharedRoomPage").then((m) => ({ default: m.SharedRoomPage })),
-);
-const ConnectDemoPage = lazy(() =>
-  import("./pages/ConnectDemoPage").then((m) => ({ default: m.ConnectDemoPage })),
-);
+const SharedRoomPage = lazy(() => import("./pages/SharedRoomPage"));
+const ConnectDemoPage = lazy(() => import("./pages/ConnectDemoPage"));
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);

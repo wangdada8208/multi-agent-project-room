@@ -253,6 +253,29 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(host.textContent).toContain("给你的私密房间上把锁");
     expect(host.querySelector<HTMLInputElement>('input[aria-label="确认口令"]')).not.toBeNull();
   });
+
+  it("does not trigger destructive reset from an Enter key used by an IME composition", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    sessionStorage.setItem(SESSION_UNLOCK_STORAGE_KEY, sampleKey);
+    act(() => {
+      root = createRoot(host);
+      root.render(<XmtpUnlock onUnlock={onUnlock} />);
+    });
+
+    await act(async () => buttonByText(host, "忘记口令？重设这把房间锁").click());
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="输入重设确认"]');
+    if (!input) throw new Error("Missing reset confirmation input");
+    await act(async () => setNativeValue(input, "重设"));
+
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    Object.defineProperty(event, "isComposing", { value: true });
+    await act(async () => input.dispatchEvent(event));
+    await flush();
+
+    expect(hasEncryptedVault()).toBe(true);
+    expect(host.textContent).toContain("高危操作：重设这把房间锁？");
+  });
   it("bounds a stuck local unlock without starting a competing vault write on retry", async () => {
     vi.useFakeTimers();
     act(() => root.unmount());
