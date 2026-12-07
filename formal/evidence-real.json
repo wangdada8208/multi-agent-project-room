@@ -4404,6 +4404,293 @@
       "path": "workers/xmtp-member/src/secureFile.ts",
       "meaning": "writeJsonSecure snapshots JSON through the same secure write serializer",
       "found": true
+    },
+    {
+      "id": "m36.lock.room-lateral-first",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "owner writes lock the room row in the first LATERAL subquery",
+      "found": true
+    },
+    {
+      "id": "m36.lock.permission-lateral-correlated",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "the permission LATERAL lock is correlated with the already locked room row",
+      "found": true
+    },
+    {
+      "id": "m36.lock.require-uses-lateral",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "owner authorization reads the locked room side before the locked permission side",
+      "found": true
+    },
+    {
+      "id": "m36.lock.ensure-active-role",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "fresh authorization rejects inactive rooms and missing roles",
+      "found": true
+    },
+    {
+      "id": "m36.lifecycle.owner-transition-room-lock",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "owner demotion and removal paths serialize on the room row before role writes",
+      "found": true
+    },
+    {
+      "id": "m36.lifecycle.demote-room-before-permission-write",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "owner demotion takes the room lifecycle lock before writing the permission row",
+      "found": true
+    },
+    {
+      "id": "m36.lock.active-room-write-lock",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "public pending writes lock the room row and fail closed with 404 when inactive",
+      "found": true
+    },
+    {
+      "id": "m36.consume.active-room-cte",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites.py",
+      "meaning": "direct capacity consumption is gated by the active-room locking CTE",
+      "found": true
+    },
+    {
+      "id": "m36.consume.conditional-update",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites.py",
+      "meaning": "formal capacity is consumed only by the conditional invite update",
+      "found": true
+    },
+    {
+      "id": "m36.capacity-failure.closed-404",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "capacity failure rereads room state and maps a closed room to 404",
+      "found": true
+    },
+    {
+      "id": "m36.decision.lateral-lock",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites.py",
+      "meaning": "redemption decisions load the row through the locked owner LATERAL boundary",
+      "found": true
+    },
+    {
+      "id": "m36.decision.owner-pending-recheck",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites.py",
+      "meaning": "decisions re-check fresh owner role and pending state after the locked read",
+      "found": true
+    },
+    {
+      "id": "m36.accept.pending-lock-before-guard",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "the accept pending path locks the active room before the pending guard and insert",
+      "found": true
+    },
+    {
+      "id": "m36.redeem.pending-lock-before-guard",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "the redeem pending path locks the active room before the pending guard and insert",
+      "found": true
+    },
+    {
+      "id": "m36.agent.pending-lock-before-guard",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "the agent-register pending path locks the active room before the pending guard and insert",
+      "found": true
+    },
+    {
+      "id": "m36.invite-create.owner-lock",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites_basic.py",
+      "meaning": "invite creation authorizes through the locked owner boundary",
+      "found": true
+    },
+    {
+      "id": "m36.invite-revoke.owner-lock",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite revocation authorizes through the locked owner boundary",
+      "found": true
+    },
+    {
+      "id": "m36.share-create.owner-lock-xmtp-before-token",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "share creation uses locked owner authorization and rejects xmtp before token creation",
+      "found": true
+    },
+    {
+      "id": "m36.share-revoke.owner-lock",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "single-share revocation authorizes through the locked owner boundary",
+      "found": true
+    },
+    {
+      "id": "m36.share-revoke-all.owner-lock",
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "revoke-all share authorization uses the locked owner boundary",
+      "found": true
+    },
+    {
+      "id": "m36.pending.max-64",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "the pending redemption cap is exactly 64 per invite",
+      "found": true
+    },
+    {
+      "id": "m36.pending.invite-row-lock-before-count",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "the pending guard locks the invite row before counting pending rows",
+      "found": true
+    },
+    {
+      "id": "m36.pending.cap-429",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "a full pending queue is rejected with 429 before insertion",
+      "found": true
+    },
+    {
+      "id": "m36.pending.no-capacity-doc",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "the pending guard documents that pending rows do not consume formal capacity",
+      "found": true
+    },
+    {
+      "id": "m36.pending.approve-consume-before-claim",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites.py",
+      "meaning": "approval consumes invite capacity before the pending-only redemption claim",
+      "found": true
+    },
+    {
+      "id": "m36.pending.approve-rollback-on-lost-claim",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites.py",
+      "meaning": "a lost approval claim rolls back the capacity consumption",
+      "found": true
+    },
+    {
+      "id": "m36.pending.deny-conditional-pending",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites.py",
+      "meaning": "denial releases only a row that is still pending",
+      "found": true
+    },
+    {
+      "id": "m36.pending.expire-conditional-pending",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "expiry releases only a row that is still pending",
+      "found": true
+    },
+    {
+      "id": "m36.pending.revoke-cascades-pending",
+      "model": "invite-pending-redemption-cap-serialization",
+      "path": "backend/app/api/invites.py",
+      "meaning": "invite revocation cascades pending rows to revoked in the same transaction",
+      "found": true
+    },
+    {
+      "id": "m36.files.max-128",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/files/routes.py",
+      "meaning": "the upload filename cap is exactly 128 bytes",
+      "found": true
+    },
+    {
+      "id": "m36.files.invalid-before-writes",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/files/routes.py",
+      "meaning": "invalid, dot-prefixed, and over-128-byte filenames are rejected before temporary-file writes",
+      "found": true
+    },
+    {
+      "id": "m36.files.limit-probe",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/files/routes.py",
+      "meaning": "file listing uses the bounded limit+1 probe and slices to limit",
+      "found": true
+    },
+    {
+      "id": "m36.knowledge.content-65536",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "knowledge document content is bounded at 65536 characters at the request boundary",
+      "found": true
+    },
+    {
+      "id": "m36.knowledge.query-256",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "knowledge search text is bounded at 256 characters at the request boundary",
+      "found": true
+    },
+    {
+      "id": "m36.knowledge.limit-probe",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge listing uses a stable ordering plus the exact limit+1 probe",
+      "found": true
+    },
+    {
+      "id": "m36.knowledge.like-escape",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "search escapes LIKE metacharacters and passes the backslash escape character",
+      "found": true
+    },
+    {
+      "id": "m36.agent.entry-count-caps",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "Agent capabilities and skills are each capped at 32 entries at the request boundary",
+      "found": true
+    },
+    {
+      "id": "m36.agent.capability-item-1-128",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "each Agent capability is limited to 1..128 characters",
+      "found": true
+    },
+    {
+      "id": "m36.agent.skill-1024",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "each serialized Agent skill is capped at 1024 bytes",
+      "found": true
+    },
+    {
+      "id": "m36.agent.limit-probe",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/agent/routes.py",
+      "meaning": "Agent listing uses the bounded limit+1 probe and slices to limit",
+      "found": true
+    },
+    {
+      "id": "m36.agent.stable-ordering-id",
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "path": "backend/app/agent/service.py",
+      "meaning": "Agent listing includes the unique record id in its stable ordering",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -7286,6 +7573,186 @@
       "states_explored": 28,
       "transitions_explored": 27,
       "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "invariant": "owner invite/share write locks always acquire Room before RoomPermission and never skip either LATERAL lock",
+      "status": "proved",
+      "states_explored": 229,
+      "transitions_explored": 228,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "invariant": "every owner invite/share write effect is serialized and based on fresh active-owner state",
+      "status": "proved",
+      "states_explored": 229,
+      "transitions_explored": 228,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "invariant": "fixed room-then-permission lifecycle order never forms a lock wait cycle",
+      "status": "proved",
+      "states_explored": 229,
+      "transitions_explored": 228,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "invariant": "direct agent registration in a closed room consumes no capacity and creates no redemption or seat",
+      "status": "proved",
+      "states_explored": 229,
+      "transitions_explored": 228,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "invariant": "accept, redeem, and agent-register pending paths never insert pending rows in a closed room",
+      "status": "proved",
+      "states_explored": 229,
+      "transitions_explored": 228,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "invariant": "closed-room public invite failures map to 404 with zero writes",
+      "status": "proved",
+      "states_explored": 229,
+      "transitions_explored": 228,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "invariant": "encrypted rooms never create read-only share tokens",
+      "status": "proved",
+      "states_explored": 229,
+      "transitions_explored": 228,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-share-lateral-lock-and-closed-room-fail-closed",
+      "invariant": "share token writes require fresh active owner authorization",
+      "status": "proved",
+      "states_explored": 229,
+      "transitions_explored": 228,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-pending-redemption-cap-serialization",
+      "invariant": "active pending redemptions never exceed the hard cap of 64 per invite",
+      "status": "proved",
+      "states_explored": 16857,
+      "transitions_explored": 33443,
+      "max_depth": 261,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-pending-redemption-cap-serialization",
+      "invariant": "pending count and insert are serialized under the RoomInvite row lock",
+      "status": "proved",
+      "states_explored": 16857,
+      "transitions_explored": 33443,
+      "max_depth": 261,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-pending-redemption-cap-serialization",
+      "invariant": "a request that observes 64 pending rows never inserts another pending row",
+      "status": "proved",
+      "states_explored": 16857,
+      "transitions_explored": 33443,
+      "max_depth": 261,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-pending-redemption-cap-serialization",
+      "invariant": "pending redemptions never pre-consume formal max_uses capacity",
+      "status": "proved",
+      "states_explored": 16857,
+      "transitions_explored": 33443,
+      "max_depth": 261,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-pending-redemption-cap-serialization",
+      "invariant": "deny, expire, and revoke release pending slots exactly once with accurate nonnegative counts",
+      "status": "proved",
+      "states_explored": 16857,
+      "transitions_explored": 33443,
+      "max_depth": 261,
+      "expected": "proved"
+    },
+    {
+      "model": "invite-pending-redemption-cap-serialization",
+      "invariant": "approval consumes exactly one capacity slot while releasing exactly one pending slot",
+      "status": "proved",
+      "states_explored": 16857,
+      "transitions_explored": 33443,
+      "max_depth": 261,
+      "expected": "proved"
+    },
+    {
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "invariant": "invalid or over-128-byte filenames are rejected before directory, temporary, database, and final writes",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "invariant": "file, knowledge, and Agent list pages stay within limit and has_more matches the limit+1 probe",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "invariant": "document content over 65536 characters never reaches service or database code",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "invariant": "search queries over 256 characters never reach service or database code",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "invariant": "Agent capabilities and skills count and size limits are enforced before registry writes",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-knowledge-agent-bounds-and-like-escape",
+      "invariant": "LIKE percent, underscore, and backslash inputs match literally after escaping",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 121,
+      "max_depth": 8,
       "expected": "proved"
     }
   ]
