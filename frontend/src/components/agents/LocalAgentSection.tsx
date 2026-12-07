@@ -227,7 +227,7 @@ export function LocalAgentSectionView({ room, hubOrigin, local }: {
       <SetupStep number={1} title="电脑在线" done={step1Done} current={currentStep === 1}
         status={hello ? "已检测到这台电脑的助手。" : local.isMobile ? "在电脑浏览器打开此页面后检查。" :
           !local.probe ? "正在检查这台电脑…" : "尚未连接。启动电脑助手后重新检查。"}>
-        {!hello && <div className="wb-actions">
+        {(!hello || !local.isMobile) && <div className="wb-actions">
           {local.isMobile ? <CopyButton text={window.location.href} label="复制页面链接到电脑" /> : <>
             <a className="ui-button ui-button--secondary" href={helperPackageUrl(window.location.origin)} download>下载电脑助手</a>
             <Button variant="secondary" loading={local.rescanning} data-command-rescan-assistants="" onClick={() => void local.handleManualRescan()}>重新检查</Button>

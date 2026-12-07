@@ -127,3 +127,27 @@ describe("Wave 88C touch and layout contracts", () => {
     expect(workspace).toMatch(/\.wb-rooms-page \.wb-onb-collapsible summary\s*\{[^}]*min-height:\s*44px/u);
   });
 });
+
+describe("Wave 90B tablet touch boundary contracts", () => {
+  it("keeps room header, composer, attachment, and jump controls at 44px through the 768px tablet boundary", async () => {
+    const workspace = await cssSource("../styles-workspace.css");
+    const mediaStart = "@media (min-width: 768px) and (max-width: 1023px)";
+    const start = workspace.indexOf(mediaStart);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const rest = workspace.slice(start);
+    const nextMedia = rest.indexOf("\n@media", mediaStart.length);
+    const tablet = nextMedia === -1 ? rest : rest.slice(0, nextMedia);
+
+    expect(tablet).toMatch(/\.wb-room-head__actions \.ui-glisse-button\.ui-button--secondary\s*\{[^}]*min-height:\s*44px/u);
+    expect(tablet).toMatch(/\.wb-paper-room \.wb-checklist-toggle\s*\{[^}]*min-height:\s*44px/u);
+    expect(tablet).toMatch(/\.wb-room \.wb-composer :is\([^)]*\.composer-intent button[^)]*\.wb-send[^)]*\.wb-mention-trigger[^)]*\.composer-attachment-dock__trigger[^)]*\)\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/u);
+    expect(tablet).toMatch(/\.wb-room \.wb-stream-jump\s*\{[^}]*min-height:\s*44px/u);
+  });
+});
+
+describe("Wave 90B modal separation contracts", () => {
+  it("keeps shortcut-help content below its overlaying modal header", async () => {
+    const css = await cssSource("../components/layout/CommandPalette.css");
+    expect(css).toMatch(/\.shortcut-help\.lg-dialog \.lg-modal-card:has\(> \.lg-modal-bar\) \.lg-modal-body\s*\{[^}]*padding:\s*96px var\(--s-5\) var\(--s-5\)[^}]*scroll-padding-top:\s*96px/u);
+  });
+});

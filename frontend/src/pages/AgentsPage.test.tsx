@@ -313,6 +313,7 @@ it("makes one-click pairing the primary action when the device is already runnin
   await renderAgents();
   await advanceTime(10);
   expect(computerSteps()[0].textContent).toContain("已检测到这台电脑");
+  expect(computerSteps()[0].querySelector("a[download]")?.textContent).toBe("下载电脑助手");
   expect(helperLink("完成配对")).toBe(`${HELPER_ORIGIN}/#pair=mpc_test.code`);
   expect(computerSteps()[1].querySelector("details")?.open).toBe(false);
   expect(computerSteps()[1].querySelector("a.ui-button--primary")).toBeTruthy();

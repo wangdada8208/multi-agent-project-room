@@ -79,7 +79,7 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions) {
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.isComposing) return;
+      if (event.isComposing || event.keyCode === 229) return;
       const key = event.key.toLowerCase();
       if ((event.metaKey || event.ctrlKey) && key === "k") {
         event.preventDefault();

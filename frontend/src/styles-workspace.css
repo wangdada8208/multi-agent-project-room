@@ -750,6 +750,35 @@
   }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wb-room-head__actions .ui-glisse-button.ui-icon-button {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .wb-room-head__actions .ui-glisse-button.ui-button--secondary {
+    min-height: 44px;
+  }
+
+  .wb-room-head .wb-encryption__badge {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .wb-paper-room .wb-checklist-toggle {
+    min-height: 44px;
+  }
+
+  .wb-room .wb-composer :is(.composer-intent button, .wb-send, .wb-mention-trigger, .composer-attachment-dock__trigger) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .wb-room .wb-stream-jump {
+    min-height: 44px;
+  }
+}
+
 /* Flush Onboarding Collapsible */
 .wb-rooms-page .wb-onb-collapsible {
   margin-bottom: 16px;
