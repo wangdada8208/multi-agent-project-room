@@ -21,9 +21,10 @@ from google.protobuf.json_format import MessageToDict, ParseDict, ParseError
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 from starlette.routing import Route
-from sse_starlette.sse import EventSourceResponse
+from sse_starlette.sse import EventSourceResponse, SendTimeoutError
 from sqlalchemy import false, func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
 from functools import wraps
 from a2a.auth.user import User as SDKUser
 from a2a.server.context import ServerCallContext
@@ -64,6 +65,7 @@ MAX_STREAMS = 64
 MAX_USER_STREAMS = 4
 BLOCKING_SECONDS = 60.0
 SSE_DB_SECONDS = 3.0
+SSE_DB_CLOSE_SECONDS = 1.0
 INTERRUPTED_STATUSES = ('input_required',)
 # ListTasks pages over the *permission-filtered* stream, so a raw SQL window can
 # never be emitted verbatim. Rows are scanned in bounded batches until the page
@@ -602,11 +604,25 @@ async def sse_session():
     # polling. asyncio.timeout supplies a single edge cancellation on timeout,
     # allowing SQLAlchemy's normal rollback/close to finish before it propagates.
     with anyio.CancelScope(shield=True):
-        async with sessions() as db:
-            # Session exit must be outside the read deadline: timing out during
-            # close could leave SQLAlchemy's shielded cleanup task unfinished.
-            async with asyncio.timeout(SSE_DB_SECONDS):
-                yield db
+        session = sessions()
+        if isinstance(session, AsyncSession):
+            try:
+                async with asyncio.timeout(SSE_DB_SECONDS):
+                    yield session
+            finally:
+                # AsyncSession.__aexit__ deliberately shields close from every
+                # cancellation, including a hard local deadline. Await close
+                # directly so timeout cancellation reaches SQLAlchemy's own
+                # invalidating pool cleanup instead of waiting forever.
+                async with asyncio.timeout(SSE_DB_CLOSE_SECONDS):
+                    await session.close()
+        else:
+            async with asyncio.timeout(SSE_DB_SECONDS + SSE_DB_CLOSE_SECONDS):
+                async with session as db:
+                    # Session exit must be outside the read deadline, but still inside
+                    # the hard close budget so a stuck connection cannot pin cleanup forever.
+                    async with asyncio.timeout(SSE_DB_SECONDS):
+                        yield db
 
 
 async def compensate_bind_failure(task_id: str) -> None:
@@ -752,7 +768,13 @@ class QuotaEventSourceResponse(EventSourceResponse):
         async def fenced_send(frame):
             if self.lease is not None and time.monotonic() >= self.valid_until:
                 raise QuotaUnavailable()
-            await send(frame)
+            if self.send_timeout is None:
+                await send(frame)
+                return
+            with anyio.move_on_after(self.send_timeout) as cancel_scope:
+                await send(frame)
+            if cancel_scope.cancel_called:
+                raise SendTimeoutError()
 
         async def heartbeat(group):
             while True:
