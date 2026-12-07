@@ -139,7 +139,7 @@ function OtpCodeInput({
   }
 
   function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing) return;
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     if (event.key === "Backspace" && !value[index] && index > 0) {
       event.preventDefault();
       updateAt(index - 1, "");
@@ -885,3 +885,5 @@ export function LoginPage() {
     </div>
   );
 }
+
+export default LoginPage;

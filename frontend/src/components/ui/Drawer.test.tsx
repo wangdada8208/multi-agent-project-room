@@ -48,4 +48,31 @@ describe("Drawer focus management", () => {
     expect(document.activeElement).toBe(trigger);
     act(() => root.unmount());
   });
+
+  it("restores focus when an open drawer is unmounted by its parent", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const onClose = vi.fn();
+
+    act(() => root.render(<>
+      <button type="button" data-testid="trigger">打开房间信息</button>
+      <Drawer open={false} onClose={onClose} title="房间信息"><p>内容</p></Drawer>
+    </>));
+    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="trigger"]')!;
+    trigger.focus();
+    act(() => root.render(<>
+      <button type="button" data-testid="trigger">打开房间信息</button>
+      <Drawer open onClose={onClose} title="房间信息"><p>内容</p></Drawer>
+    </>));
+    await waitPaint();
+
+    act(() => root.render(<>
+      <button type="button" data-testid="trigger">打开房间信息</button>
+    </>));
+
+    expect(document.activeElement).toBe(trigger);
+    act(() => root.unmount());
+  });
 });

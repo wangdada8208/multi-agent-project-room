@@ -669,7 +669,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
                   value={resetConfirmation}
                   onChange={(event) => setResetConfirmation(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
+                    if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
                     event.preventDefault();
                     handleReset();
                   }}

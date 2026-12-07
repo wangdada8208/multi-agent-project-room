@@ -163,7 +163,7 @@
 .ui-segmented input:checked + span { color: var(--text-1); background: var(--bg-surface); box-shadow: var(--sh-1); }
 .ui-switch input:disabled + span, .ui-segmented input:disabled + span { opacity: 0.55; cursor: default; }
 
-@media (max-width: 640px) {
+@media (max-width: 1023px) {
   .ui-button, .ui-button--sm, .ui-button--lg { min-height: 44px; }
   .ui-icon-button, .ui-icon-button.ui-button--sm { width: 44px; }
   .ui-switch { min-height: 44px; }

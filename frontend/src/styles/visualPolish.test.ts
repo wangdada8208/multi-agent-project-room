@@ -143,6 +143,19 @@ describe("Wave 90B tablet touch boundary contracts", () => {
     expect(tablet).toMatch(/\.wb-room \.wb-composer :is\([^)]*\.composer-intent button[^)]*\.wb-send[^)]*\.wb-mention-trigger[^)]*\.composer-attachment-dock__trigger[^)]*\)\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/u);
     expect(tablet).toMatch(/\.wb-room \.wb-stream-jump\s*\{[^}]*min-height:\s*44px/u);
   });
+
+  it("keeps Glisse dialog close and button controls at 44px through the tablet boundary", async () => {
+    const glisse = await cssSource("../components/ui/glisse-compat.css");
+    const mediaStart = "@media (max-width: 1023px)";
+    const start = glisse.indexOf(mediaStart);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const rest = glisse.slice(start);
+    const nextMedia = rest.indexOf("\n@media", mediaStart.length);
+    const tablet = nextMedia === -1 ? rest : rest.slice(0, nextMedia);
+
+    expect(tablet).toMatch(/\.ui-glisse-button\.ui-button[^\{]*\{[^}]*min-height:\s*44px/u);
+    expect(tablet).toMatch(/\.lg-sheet-close[^\{]*\{[^}]*width:\s*44px;[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/u);
+  });
 });
 
 describe("Wave 90B modal separation contracts", () => {

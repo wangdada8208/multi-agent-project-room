@@ -376,3 +376,33 @@ it("keeps Level 1 summaries and write actions locked behind the encrypted-room z
     vi.unstubAllGlobals();
   }
 });
+
+it("restores focus when the inline inspector is unmounted", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const trigger = () => host.querySelector<HTMLButtonElement>('[data-testid="inspector-trigger"]')!;
+
+  try {
+    act(() => root.render(<>
+      <button type="button" data-testid="inspector-trigger">更多房间操作</button>
+      <RoomInspector level="status" tab="members" pending={0} peek={emptyPeek} onTab={() => {}} onClose={() => {}}><p>成员内容</p></RoomInspector>
+    </>));
+    trigger().focus();
+    act(() => root.render(<>
+      <button type="button" data-testid="inspector-trigger">更多房间操作</button>
+      <RoomInspector level="peek" tab="members" pending={0} peek={emptyPeek} onTab={() => {}} onClose={() => {}}><p>成员内容</p></RoomInspector>
+    </>));
+    host.querySelector<HTMLButtonElement>('[aria-label="关闭现在概览"]')?.focus();
+    act(() => root.render(<button type="button" data-testid="inspector-trigger">更多房间操作</button>));
+
+    expect(document.activeElement).toBe(trigger());
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
