@@ -34,11 +34,17 @@ test("maintenance timer does not overlap a slow maintenance operation", async (t
   assert.equal(timer, fakeTimer);
   assert.ok(tick);
 
+  const flush = async () => {
+    for (let index = 0; index < 8; index += 1) await new Promise((resolve) => setImmediate(resolve));
+  };
+
   for (let index = 0; index < 5; index += 1) tick();
+  await flush();
   assert.equal(started, 1, "a slow operation must not accumulate overlapping invocations");
 
   release();
-  for (let index = 0; index < 8; index += 1) await new Promise((resolve) => setImmediate(resolve));
+  await flush();
   tick();
+  await flush();
   assert.equal(started, 2, "the next tick runs after the slow operation finishes");
 });

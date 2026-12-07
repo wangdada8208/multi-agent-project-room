@@ -1,6 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { chmod, copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, copyFile, mkdir, readdir, readFile, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -18,6 +17,7 @@ import type { WorkstreamHeartbeatReporter } from "./workstreamHeartbeatReporter.
 import { appendDiagnosticEvent } from "../diagnostics.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode, type StructuredErrorInfo } from "../structuredError.ts";
+import { writeJsonSecure } from "../secureFile.ts";
 
 export const SEAT_PORT_BASE = 8791;
 
@@ -110,10 +110,7 @@ export function createSeatStore(rootDir: string): SeatStore {
         await ensureDir(seatsDir);
         await ensureDir(dirOf(seat.seatId));
         // 先写临时文件再 rename：进程中途被杀不会留下半份 seat.json。
-        const tmp = `${file}.tmp-${process.pid}-${randomUUID()}`;
-        await writeFile(tmp, JSON.stringify(seat, null, 2), { encoding: "utf8", mode: 0o600 });
-        await chmod(tmp, 0o600);
-        await rename(tmp, file);
+        await writeJsonSecure(file, seat);
       });
     },
     async remove(seatId) {

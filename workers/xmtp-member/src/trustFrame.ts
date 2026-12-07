@@ -22,7 +22,7 @@ function utf8Prefix(value: string, maxBytes: number): { text: string; truncated:
   return { text: value, truncated: false };
 }
 
-function boundedUtf8(value: string, maxBytes: number): string {
+export function boundedUtf8(value: string, maxBytes: number): string {
   const exact = utf8Prefix(value, maxBytes);
   if (!exact.truncated) return exact.text;
   const shortened = utf8Prefix(value, Math.max(0, maxBytes - TRUNCATED_MARKER.length)).text;

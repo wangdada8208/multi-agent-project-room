@@ -98,13 +98,28 @@ export interface MaintenanceTimerDeps {
 
 /** 30 秒周期维护：审批对账、账本锚点、Hub 房间规则刷新与撤销补查。 */
 export function createMaintenanceTimer(deps: MaintenanceTimerDeps): NodeJS.Timeout {
+  const running = new Set<string>();
+  const runExclusive = (lane: string, operation: () => Promise<void>, onError: (error: unknown) => void): void => {
+    if (running.has(lane)) return;
+    running.add(lane);
+    void Promise.resolve()
+      .then(operation)
+      .catch(onError)
+      .finally(() => {
+        running.delete(lane);
+      });
+  };
   const timer = setInterval(() => {
-    if (deps.accessMode === "active" && !deps.seatUnavailable()) void deps.reconcileConsentLifecycle();
-    deps.writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error: checkpoint_failed"));
-    loadHubRoomSettings(deps.hubRoomSettingsPath)
-      .then((next) => deps.applyHubRoomSettings(next))
-      .catch(() => {});
-    if (deps.revocationReady()) deps.revocationReconciler.reconcile().catch(deps.reportRevocationError);
+    if (deps.accessMode === "active" && !deps.seatUnavailable()) {
+      runExclusive("consent", deps.reconcileConsentLifecycle, () => console.error("Consent reconciliation error: consent_reconcile_failed"));
+    }
+    runExclusive("ledger", deps.writeLedgerCheckpoint, () => console.error("Checkpoint error: checkpoint_failed"));
+    runExclusive(
+      "room-settings",
+      async () => deps.applyHubRoomSettings(await loadHubRoomSettings(deps.hubRoomSettingsPath)),
+      () => {}
+    );
+    if (deps.revocationReady()) runExclusive("revocations", () => deps.revocationReconciler.reconcile(), deps.reportRevocationError);
   }, 30_000);
   timer.unref();
   return timer;

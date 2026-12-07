@@ -70,6 +70,7 @@ export interface RoomEventRuntimeDeps<TContext extends RoomEventContext> {
   hubRoomSettings: () => HubRoomSettings | null;
   ownerNotesPath: string;
   emitWorkState: SeatWorkStateEmit;
+  maxPendingEvents?: number;
 }
 
 export interface RoomEventRuntime<TContext extends RoomEventContext> {
@@ -220,11 +221,58 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
     }
   };
 
-  let inbound = Promise.resolve();
-  const enqueue = (ctx: TContext, markdown = false) => {
-    inbound = inbound.then(() => processText(ctx, markdown)).catch(() => {
-      console.error("[member] inbound message processing failed");
-    });
+  const maxPendingEvents = deps.maxPendingEvents ?? 64;
+  if (!Number.isSafeInteger(maxPendingEvents) || maxPendingEvents < 1 || maxPendingEvents > 1024) {
+    throw new Error("invalid_room_event_backlog_limit");
+  }
+  const pending: { ctx: TContext; markdown: boolean }[] = [];
+  let active: Promise<void> | null = null;
+  let overflowDrops = 0;
+  let overflowOpen = false;
+
+  const pump = (): void => {
+    if (active) return;
+    const next = pending.shift();
+    if (!next) {
+      if (overflowDrops > 0) {
+        console.error(`[member] inbound event backlog overflow dropped ${overflowDrops} events`);
+        overflowDrops = 0;
+        overflowOpen = false;
+      }
+      return;
+    }
+    active = processText(next.ctx, next.markdown)
+      .catch(() => {
+        console.error("[member] inbound message processing failed");
+      })
+      .finally(() => {
+        active = null;
+        pump();
+      });
   };
-  return { enqueue, inbound: () => inbound };
+
+  const enqueue = (ctx: TContext, markdown = false) => {
+    if (pending.length >= maxPendingEvents) {
+      overflowDrops += 1;
+      if (!overflowOpen) {
+        overflowOpen = true;
+        console.error("[member] inbound event backlog full; dropping new room events");
+      }
+      return;
+    }
+    pending.push({ ctx, markdown });
+    pump();
+  };
+
+  const inbound = async (): Promise<void> => {
+    while (active || pending.length > 0) {
+      if (!active) {
+        pump();
+        await Promise.resolve();
+      } else {
+        await active;
+      }
+    }
+  };
+  return { enqueue, inbound };
 }
