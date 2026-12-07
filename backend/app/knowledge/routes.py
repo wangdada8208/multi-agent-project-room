@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/v1/rooms/{room_id}/docs", tags=["knowledge"])
 
 class CreateDocRequest(BaseModel):
     title: str = Field(min_length=1, max_length=256)
-    content: str = Field(min_length=1)
+    content: str = Field(min_length=1, max_length=65536)
     author_id: str | None = None
 
 
@@ -59,20 +59,27 @@ async def create_doc(
 @router.get("")
 async def list_docs(
     room_id: str,
+    limit: int = Query(default=100, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=1000000),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
     await _ensure_room(db, room_id)
     await require_role(room_id, current_user, db)
     await _reject_encrypted_room(db, room_id)
-    docs = await knowledge_service.list_docs(db, room_id)
-    return {"docs": [doc.to_dict(include_content=False) for doc in docs]}
+    docs, has_more = await knowledge_service.list_docs(db, room_id, limit=limit, offset=offset)
+    return {
+        "docs": [doc.to_dict(include_content=False) for doc in docs],
+        "limit": limit,
+        "offset": offset,
+        "has_more": has_more,
+    }
 
 
 @router.get("/search")
 async def search_docs(
     room_id: str,
-    q: str = Query(min_length=1),
+    q: str = Query(min_length=1, max_length=256),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:

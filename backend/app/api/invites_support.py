@@ -8,10 +8,11 @@ from typing import List, Literal, Optional
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import and_, func, select, update
+from sqlalchemy import and_, func, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
-from app.permissions.service import get_room_permission
+from app.permissions.service import PermissionDenied, ensure_room_role, get_room_permission
 from app.core.security import decode_access_token
 from app.core.timestamps import as_utc
 from app.models.room import Room
@@ -107,6 +108,68 @@ async def _get_invite_or_404(db: AsyncSession, token: str) -> RoomInvite:
         raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
     return invite
 
+async def _lock_active_room_for_invite_write(db: AsyncSession, room_id: str) -> Room:
+    """Serialize invite writes with room close/ownership changes, then re-check activity."""
+    stmt = select(Room).where(Room.id == room_id)
+    if db.get_bind().dialect.name == "postgresql":
+        stmt = stmt.with_for_update()
+    room = (await db.execute(stmt)).scalars().first()
+    if room is None or not room.is_active:
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+    return room
+
+def _locked_room_permission_source(room_id: str, user: User):
+    room_side = (
+        select(Room)
+        .where(Room.id == room_id)
+        .with_for_update()
+        .subquery()
+        .lateral("room_write_lock")
+    )
+    locked_room = aliased(Room, room_side)
+    permission_side = (
+        select(RoomPermission)
+        .where(
+            RoomPermission.room_id == locked_room.id,
+            RoomPermission.user_id == user.id,
+        )
+        .with_for_update()
+        .subquery()
+        .lateral("permission_write_lock")
+    )
+    locked_permission = aliased(RoomPermission, permission_side)
+    return room_side, locked_room, permission_side, locked_permission
+
+
+async def _require_role_for_update(
+    db: AsyncSession,
+    room_id: str,
+    user: User,
+    min_role: str = "viewer",
+) -> tuple[Room, RoomPermission]:
+    """Authorize a room write after locking room and role rows in lifecycle order."""
+    if db.get_bind().dialect.name == "postgresql":
+        room_side, room, permission_side, permission = _locked_room_permission_source(room_id, user)
+        stmt = select(room, permission).select_from(room_side).join(permission_side, true())
+    else:
+        stmt = (
+            select(Room, RoomPermission)
+            .select_from(Room)
+            .join(
+                RoomPermission,
+                and_(
+                    RoomPermission.room_id == Room.id,
+                    RoomPermission.user_id == user.id,
+                ),
+            )
+            .where(Room.id == room_id)
+        )
+    row = (await db.execute(stmt)).first()
+    if row is None:
+        raise PermissionDenied("No access to this room")
+    room, permission = row
+    return room, ensure_room_role(room, permission, min_role)
+
 def _invite_state(invite: RoomInvite, now: datetime) -> str:
     """'open' | 'revoked' | 'expired' | 'exhausted'."""
     if invite.revoked_at is not None:
@@ -162,6 +225,10 @@ async def _get_invite_room_redemption_or_404(
 
 async def _pending_redemption_guard(db: AsyncSession, token: str) -> None:
     """Bounded pending queue per invite (DoS guard); pending never consumes capacity."""
+    if db.get_bind().dialect.name == "postgresql":
+        await db.execute(
+            select(RoomInvite.token).where(RoomInvite.token == token).with_for_update()
+        )
     pending = await db.scalar(
         select(func.count()).select_from(RoomInviteRedemption).where(
             RoomInviteRedemption.token == token,
@@ -195,9 +262,17 @@ async def _expire_pending_redemption(
 async def _raise_invite_capacity_failure(
     db: AsyncSession, token: str, now: datetime, detail: str
 ) -> None:
-    fresh = await db.get(RoomInvite, token)
-    if fresh is None:
+    row = (await db.execute(
+        select(RoomInvite, Room)
+        .select_from(RoomInvite)
+        .outerjoin(Room, Room.id == RoomInvite.room_id)
+        .where(RoomInvite.token == token)
+    )).first()
+    if row is None:
         raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+    fresh, room = row
+    if room is None or not room.is_active:
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     if fresh.revoked_at is not None:
         raise HTTPException(status_code=410, detail="邀请链接已停用")
     if as_utc(now) >= as_utc(fresh.expires_at):

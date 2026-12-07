@@ -29,6 +29,7 @@ from app.api.invites_support import (
     _find_redemption,
     _get_invite_room_redemption_or_404,
     _invite_state,
+    _lock_active_room_for_invite_write,
     _pending_redemption_guard,
     _raise_invite_capacity_failure,
 )
@@ -120,6 +121,7 @@ async def _agent_register(
         raise HTTPException(status_code=410, detail="邀请链接已过期")
 
     if invite.requires_approval:
+        await _lock_active_room_for_invite_write(db, invite.room_id)
         await _pending_redemption_guard(db, token)
         redemption = RoomInviteRedemption(
             id=str(uuid.uuid4()),

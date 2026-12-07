@@ -38,13 +38,22 @@ async def create_doc(
     return doc
 
 
-async def list_docs(db: AsyncSession, room_id: str) -> list[KnowledgeDoc]:
+async def list_docs(
+    db: AsyncSession,
+    room_id: str,
+    *,
+    limit: int = 100,
+    offset: int = 0,
+) -> tuple[list[KnowledgeDoc], bool]:
     result = await db.execute(
         select(KnowledgeDoc)
         .where(KnowledgeDoc.room_id == room_id)
-        .order_by(KnowledgeDoc.updated_at.desc())
+        .order_by(KnowledgeDoc.updated_at.desc(), KnowledgeDoc.id)
+        .offset(offset)
+        .limit(limit + 1)
     )
-    return list(result.scalars().all())
+    docs = list(result.scalars().all())
+    return docs[:limit], len(docs) > limit
 
 
 async def get_doc(db: AsyncSession, room_id: str, doc_id: str) -> KnowledgeDoc | None:
@@ -58,13 +67,14 @@ async def get_doc(db: AsyncSession, room_id: str, doc_id: str) -> KnowledgeDoc |
 
 
 async def search_docs(db: AsyncSession, room_id: str, query: str) -> list[dict]:
+    escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     result = await db.execute(
         select(KnowledgeDoc)
         .where(
             KnowledgeDoc.room_id == room_id,
             or_(
-                KnowledgeDoc.title.ilike(f"%{query}%"),
-                KnowledgeDoc.content.ilike(f"%{query}%"),
+                KnowledgeDoc.title.ilike(f"%{escaped}%", escape="\\"),
+                KnowledgeDoc.content.ilike(f"%{escaped}%", escape="\\"),
             ),
         )
         .order_by(KnowledgeDoc.updated_at.desc())
