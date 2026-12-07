@@ -1,8 +1,8 @@
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { chmod, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { writeJsonSecure, writeTextSecure } from "./secureFile.ts";
-import { trustFrame, type MessageSource } from "./trustFrame.ts";
+import { boundedUtf8, trustFrame, type MessageSource } from "./trustFrame.ts";
 
 export interface RoomMessage {
   id: string;
@@ -56,6 +56,29 @@ const SEGMENT_RE = /^\d{16}\.json$/;
 const SNAPSHOT_AAD = "parlor-room-inbox-snapshot-v3";
 const SEGMENT_EVENT_AAD = "parlor-room-inbox-segment-event-v3";
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MAX_STORED_TEXT_BYTES = 16 * 1024;
+const MAX_STORED_FIELD_BYTES = 256;
+const MAX_STORED_ID_BYTES = 256;
+
+function boundedMessageId(value: string): string {
+  if (Buffer.byteLength(value, "utf8") <= MAX_STORED_ID_BYTES) return value;
+  return `sha256:${createHash("sha256").update(value, "utf8").digest("hex")}`;
+}
+
+function boundedRoomMessage(message: RoomMessage): RoomMessage {
+  return {
+    id: boundedMessageId(message.id),
+    text: boundedUtf8(message.text, MAX_STORED_TEXT_BYTES),
+    source: {
+      sender: boundedUtf8(message.source.sender, MAX_STORED_FIELD_BYTES),
+      role: message.source.role,
+      roomId: boundedUtf8(message.source.roomId, MAX_STORED_FIELD_BYTES),
+      sentAt: boundedUtf8(message.source.sentAt, MAX_STORED_FIELD_BYTES),
+      ...(message.source.seat === undefined ? {} : { seat: boundedUtf8(message.source.seat, MAX_STORED_FIELD_BYTES) }),
+    },
+    ...(message.verifiedOwner === undefined ? {} : { verifiedOwner: boundedUtf8(message.verifiedOwner, MAX_STORED_FIELD_BYTES) }),
+  };
+}
 
 type EncryptedPayload = {
   alg: "aes-256-gcm";
@@ -123,7 +146,7 @@ function asMessage(value: unknown): RoomMessage {
   ) {
     throw new Error("corrupt_room_inbox");
   }
-  return {
+  return boundedRoomMessage({
     id: value.id,
     text: value.text,
     source: {
@@ -134,12 +157,13 @@ function asMessage(value: unknown): RoomMessage {
       ...(source.seat === undefined ? {} : { seat: source.seat }),
     },
     ...(value.verifiedOwner === undefined ? {} : { verifiedOwner: value.verifiedOwner }),
-  };
+  });
 }
 
 function asSyncCursor(value: unknown): RoomInboxSyncCursor | undefined {
   if (value === undefined) return undefined;
-  if (!isRecord(value) || typeof value.sentAtNs !== "string" || !/^\d+$/.test(value.sentAtNs) || typeof value.messageId !== "string" || !value.messageId) {
+  if (!isRecord(value) || typeof value.sentAtNs !== "string" || !/^\d{1,32}$/.test(value.sentAtNs) ||
+      typeof value.messageId !== "string" || !value.messageId || Buffer.byteLength(value.messageId, "utf8") > MAX_STORED_ID_BYTES) {
     throw new Error("corrupt_room_inbox");
   }
   return { sentAtNs: value.sentAtNs, messageId: value.messageId };
@@ -151,7 +175,7 @@ function asInboxEvent(value: unknown): InboxEvent {
     if (typeof value.id !== "string") throw new Error("corrupt_room_inbox");
     return {
       kind: "claim",
-      id: value.id,
+      id: boundedMessageId(value.id),
       ...(value.message === undefined ? {} : { message: asMessage(value.message) }),
     };
   }
@@ -358,11 +382,11 @@ export class RoomInbox {
     if (!Array.isArray(raw.ids) || !Array.isArray(raw.messages)) throw new Error("corrupt_room_inbox");
     this.ids = new Map(raw.ids.map(([id, record]) => {
       if (typeof id !== "string" || !isRecord(record) || typeof record.handled !== "boolean") throw new Error("corrupt_room_inbox");
-      return [id, { handled: record.handled, ...(typeof record.messageSeq === "number" ? { messageSeq: record.messageSeq } : {}) }];
+      return [boundedMessageId(id), { handled: record.handled, ...(typeof record.messageSeq === "number" ? { messageSeq: record.messageSeq } : {}) }];
     }));
     this.messages = raw.messages.map((item) => {
       if (!isRecord(item) || typeof item.id !== "string") throw new Error("corrupt_room_inbox");
-      return { seq: asNumber(item.seq), id: item.id, message: asMessage(item.message) };
+      return { seq: asNumber(item.seq), id: boundedMessageId(item.id), message: asMessage(item.message) };
     });
     this.lastSync = asSyncCursor(raw.lastSync);
   }
@@ -373,14 +397,15 @@ export class RoomInbox {
     this.delivered = asNumber(raw.delivered);
     for (const entry of raw.entries) {
       if (!isRecord(entry) || typeof entry.id !== "string" || typeof entry.handled !== "boolean") throw new Error("corrupt_room_inbox");
+      const id = boundedMessageId(entry.id);
       const record: IdRecord = { handled: entry.handled };
       if (entry.message !== undefined) {
         const seq = this.nextCursor++;
         const message = asMessage(entry.message);
-        this.messages.push({ seq, id: entry.id, message });
+        this.messages.push({ seq, id, message });
         record.messageSeq = seq;
       }
-      this.ids.set(entry.id, record);
+      this.ids.set(id, record);
     }
     this.baseCursor = this.messages[0]?.seq ?? this.nextCursor;
     this.trimRetention();
@@ -518,10 +543,12 @@ export class RoomInbox {
   // 语义与旧版一致：claim 成功后崩溃不重放自动动作，避免不可撤销动作执行两次。
   claim(id: string, message?: RoomMessage): Promise<boolean> {
     return this.serial(async () => {
-      const existing = this.ids.get(id);
+      const boundedId = boundedMessageId(id);
+      const boundedMessage = message ? boundedRoomMessage(message) : undefined;
+      const existing = this.ids.get(boundedId);
       if (existing?.handled) return false;
-      const willAddMessage = existing?.messageSeq === undefined && Boolean(message);
-      await this.appendEvents([{ kind: "claim", id, ...(willAddMessage ? { message } : {}) }]);
+      const willAddMessage = existing?.messageSeq === undefined && Boolean(boundedMessage);
+      await this.appendEvents([{ kind: "claim", id: boundedId, ...(willAddMessage ? { message: boundedMessage } : {}) }]);
       return true;
     });
   }
@@ -531,16 +558,18 @@ export class RoomInbox {
     return this.serial(async () => {
       const fresh: RoomMessage[] = [];
       const seen = new Set<string>();
-      for (const message of messages) {
+      for (const rawMessage of messages) {
+        const message = boundedRoomMessage(rawMessage);
         if (this.ids.has(message.id) || seen.has(message.id)) continue;
         seen.add(message.id);
         fresh.push(message);
       }
       const events: InboxEvent[] = [];
       if (fresh.length) events.push({ kind: "restore", messages: fresh });
-      const cursorChanged = options.syncCursor &&
-        (!this.lastSync || this.lastSync.sentAtNs !== options.syncCursor.sentAtNs || this.lastSync.messageId !== options.syncCursor.messageId);
-      if (options.syncCursor && cursorChanged) events.push({ kind: "sync", cursor: options.syncCursor });
+      const syncCursor = asSyncCursor(options.syncCursor);
+      const cursorChanged = syncCursor &&
+        (!this.lastSync || this.lastSync.sentAtNs !== syncCursor.sentAtNs || this.lastSync.messageId !== syncCursor.messageId);
+      if (syncCursor && cursorChanged) events.push({ kind: "sync", cursor: syncCursor });
       await this.appendEvents(events);
     });
   }

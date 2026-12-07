@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { access, chmod, constants as fsConstants, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { access, chmod, constants as fsConstants, mkdir, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -511,8 +511,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     await mkdir(agentsDir, { recursive: true, mode: 0o700 });
     await chmod(agentsDir, 0o700);
     const secretFile = secretFileFor(rootDir, key);
-    await writeFile(secretFile, JSON.stringify(secretBody), { encoding: "utf8", mode: 0o600 });
-    await chmod(secretFile, 0o600);
+    await writeJsonSecure(secretFile, secretBody);
     return {
       key,
       kind,

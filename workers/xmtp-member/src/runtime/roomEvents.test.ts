@@ -174,3 +174,78 @@ test("terminal bound group drops later events before member lookup or model exec
   assert.equal(memberReads, 0);
   assert.equal(prompts.length, 0);
 });
+
+test("room event backlog stays bounded while one event is slow", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "room-events-backlog-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const inbox = await RoomInbox.open(path.join(dir, "inbox.json"));
+  const prompts: string[] = [];
+  const loop = createLocalLoop({ participants: [], selfName: "Codex" });
+  const operation = new AsyncLocalStorage<AbortSignal>();
+  let releaseFirst!: () => void;
+  const firstSender = new Promise<void>((resolve) => { releaseFirst = resolve; });
+  const flush = async () => {
+    for (let index = 0; index < 8; index += 1) await new Promise((resolve) => setImmediate(resolve));
+  };
+  const deps = {
+    selfAddress: B,
+    access: { mode: "active" as const, caps: new Set<"send">(["send"]) },
+    captureRoom: true,
+    roomSeat: true,
+    activeGroupId: () => "group-1",
+    allowedSenders: [],
+    dmHandoffEnabled: false,
+    dmHandoffSenders: [],
+    allowGroupMembers: true,
+    groupMembers: new GroupMemberCache(),
+    revokedStore: { has: () => false, remove: async () => {} } as never,
+    writeLedger: async () => {},
+    config: { selfName: "Codex", hubRoomId: "room-1" },
+    seatPeerAddresses: new Set<string>(),
+    seatPeerNames: () => [],
+    roomInbox: () => inbox,
+    loopState: () => loop,
+    setLoopState: (next: LocalLoopState) => Object.assign(loop, next),
+    statePath: path.join(dir, "loop.json"),
+    seatUnavailable: () => false,
+    seatSignal: () => new AbortController().signal,
+    operation,
+    operationSignal: () => new AbortController().signal,
+    messageSource: (sender: string, roomId: string, sentAt: Date) => ({ sender, role: "unknown" as const, roomId, sentAt: sentAt.toISOString() }),
+    envelopeDeps: {
+      selfAddress: B,
+      policy: normalizePolicy({}),
+      queue: new ConsentQueue(path.join(dir, "consents.json")),
+      send: async () => {},
+      appendLedger: async () => {},
+      storeDisclosure: async () => true,
+      now: () => new Date(),
+    },
+    complete: async (prompt: string) => { prompts.push(prompt); return "已处理"; },
+    hubRoomSettings: () => null,
+    ownerNotesPath: path.join(dir, "notes.jsonl"),
+    emitWorkState: () => {},
+    maxPendingEvents: 4,
+  };
+  const runtime = createRoomEventRuntime<RoomEventContext>(deps);
+  const event = (id: string, waitForSender = false): RoomEventContext => ({
+    conversation: {
+      id: "group-1", isActive: true,
+      members: async () => [{ accountIdentifiers: [{ identifier: A }] }],
+      sendText: async () => {},
+    },
+    isGroup: () => true,
+    getSenderAddress: async () => {
+      if (waitForSender) await firstSender;
+      return A;
+    },
+    message: { id, content: "@Codex 请回答", sentAt: new Date("2026-12-05T00:00:00Z") },
+  });
+
+  runtime.enqueue(event("slow-first", true));
+  await flush();
+  for (let index = 0; index < 8; index += 1) runtime.enqueue(event(`queued-${index}`));
+  releaseFirst();
+  await runtime.inbound();
+  assert.ok(prompts.length <= 5, `bounded backlog must retain at most one active plus four pending events, processed ${prompts.length}`);
+});
