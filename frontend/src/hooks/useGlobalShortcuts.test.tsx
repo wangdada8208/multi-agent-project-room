@@ -203,6 +203,17 @@ describe("useGlobalShortcuts", () => {
     expect(actions.showShortcutHelp).not.toHaveBeenCalled();
   });
 
+  it("ignores input-method key events whose only composing signal is keyCode 229", () => {
+    const event = new KeyboardEvent("keydown", { key: "j", bubbles: true, cancelable: true });
+    Object.defineProperty(event, "keyCode", { value: 229 });
+    act(() => {
+      document.body.dispatchEvent(event);
+    });
+
+    expect(actions.goNextRoom).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it("does not navigate while a modal layer is open", () => {
     const modal = document.createElement("section");
     modal.setAttribute("role", "dialog");

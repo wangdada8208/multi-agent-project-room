@@ -507,9 +507,13 @@ function ApprovalsPageContent() {
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.isComposing || isEditableShortcutTarget(event.target) || hasOpenModalLayer()) return;
+      if (event.isComposing || event.keyCode === 229 || isEditableShortcutTarget(event.target) || hasOpenModalLayer()) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key.toLowerCase();
+      if (triage.mode === "confirm-reject" && (key === "j" || key === "k" || key === "arrowdown" || key === "arrowup" || key === "a")) {
+        swallow(event);
+        return;
+      }
       if (key === "j" || key === "arrowdown") {
         swallow(event);
         moveTriage(1);

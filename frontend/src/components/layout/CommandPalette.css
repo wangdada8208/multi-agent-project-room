@@ -14,6 +14,10 @@
 .shortcut-help.lg-dialog .lg-modal-body {
   padding: 0;
 }
+.shortcut-help.lg-dialog .lg-modal-card:has(> .lg-modal-bar) .lg-modal-body {
+  padding: 96px var(--s-5) var(--s-5);
+  scroll-padding-top: 96px;
+}
 .command-palette.lg-dialog > .lg-dialog-card.lg-glass {
   --lg-surface: color-mix(in srgb, var(--bg-surface) 95%, transparent);
   --lg-modal-width: 560px;

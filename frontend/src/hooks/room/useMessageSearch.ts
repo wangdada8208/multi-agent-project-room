@@ -60,6 +60,9 @@ export function useMessageSearch({ roomId, transport, groupId, rawMessages, disp
   }
 
   useEffect(() => {
+    setQuery("");
+    setShowSearch(false);
+    setSender("");
     resetResults();
     return () => { sequence.current += 1; };
   }, [roomId, groupId, transport, resetResults]);

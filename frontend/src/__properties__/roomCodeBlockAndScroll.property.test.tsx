@@ -136,7 +136,7 @@ describe("room jump-to-latest scroll properties", () => {
         const root = createRoot(host);
         const messages = [message("m1")];
         try {
-          act(() => root.render(<MessageList messages={messages} byId={new Map(messages.map((item) => [item.id, item]))} />));
+          act(() => root.render(<MessageList roomId="room-1" messages={messages} byId={new Map(messages.map((item) => [item.id, item]))} />));
           const stream = host.querySelector<HTMLDivElement>(".wb-stream");
           if (!stream) throw new Error("Missing message stream");
           Object.defineProperty(stream, "scrollHeight", { configurable: true, value: 1000 });

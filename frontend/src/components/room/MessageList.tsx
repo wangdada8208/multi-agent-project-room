@@ -122,7 +122,8 @@ function StaticMessageList({ streamItems, notice, renderItem, decisionCount, jum
   </div>;
 }
 
-export function MessageList({ messages, byId, notice, items, decisionActions, onAssistantStatusSelect, ...actions }: Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued"> & {
+export function MessageList({ roomId, messages, byId, notice, items, decisionActions, onAssistantStatusSelect, ...actions }: Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued"> & {
+  roomId: string;
   messages: DisplayMessage[];
   byId: ReadonlyMap<string, DisplayMessage>;
   notice?: ReactNode;
@@ -135,6 +136,7 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
   const atBottom = useRef(true);
   const seenLastId = useRef<string | undefined>(undefined);
   const previousFirstId = useRef<string | undefined>(undefined);
+  const previousRoomId = useRef(roomId);
   const fadeTimer = useRef<number | undefined>(undefined);
   const highlightTimer = useRef<number | undefined>(undefined);
   const scrollFrame = useRef<number | undefined>(undefined);
@@ -192,6 +194,32 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
     </Fragment>;
   }, [byId, dateLabels, decisionActions, onAssistantStatusSelect, actions]);
 
+  const updateViewport = useCallback((el: HTMLDivElement) => {
+    setViewport((current) => {
+      const next = { top: el.scrollTop, height: el.clientHeight || current.height || 760 };
+      return Math.abs(current.top - next.top) < 1 && Math.abs(current.height - next.height) < 1 ? current : next;
+    });
+  }, []);
+
+  const resetRoomScrollState = useCallback(() => {
+    if (previousRoomId.current === roomId) return;
+    previousRoomId.current = roomId;
+    window.clearTimeout(fadeTimer.current);
+    window.clearTimeout(highlightTimer.current);
+    atBottom.current = true;
+    seenLastId.current = undefined;
+    previousFirstId.current = undefined;
+    measurements.current.clear();
+    setMeasurementVersion((version) => version + 1);
+    setHighlightedId(null);
+    setJump({ away: false, unread: 0, leaving: false });
+    const el = ref.current;
+    if (el) {
+      setInstantScrollTop(el, el.scrollHeight);
+      updateViewport(el);
+    }
+  }, [roomId, updateViewport]);
+
   const decisionCount = streamItems.reduce((count, item) => count + (item.type === "decision" ? 1 : 0), 0);
   const virtualized = streamItems.length > VIRTUALIZE_AFTER;
   const geometry = useMemo(() => measureGeometry(streamItems, measurements.current), [streamItems, measurementVersion]);
@@ -201,13 +229,6 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
     if (Math.abs(current - height) < 1) return;
     measurements.current.set(itemId, height);
     setMeasurementVersion((version) => version + 1);
-  }, []);
-
-  const updateViewport = useCallback((el: HTMLDivElement) => {
-    setViewport((current) => {
-      const next = { top: el.scrollTop, height: el.clientHeight || current.height || 760 };
-      return Math.abs(current.top - next.top) < 1 && Math.abs(current.height - next.height) < 1 ? current : next;
-    });
   }, []);
 
   useEffect(() => {
@@ -268,6 +289,8 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
       el.scrollTop = top;
     }
   }, []);
+
+  useLayoutEffect(resetRoomScrollState, [resetRoomScrollState]);
 
   useLayoutEffect(() => {
     const el = ref.current;
