@@ -24,6 +24,7 @@ from starlette.routing import Route
 from sse_starlette.sse import EventSourceResponse, SendTimeoutError
 from sqlalchemy import false, func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
 from functools import wraps
 from a2a.auth.user import User as SDKUser
 from a2a.server.context import ServerCallContext
@@ -603,12 +604,25 @@ async def sse_session():
     # polling. asyncio.timeout supplies a single edge cancellation on timeout,
     # allowing SQLAlchemy's normal rollback/close to finish before it propagates.
     with anyio.CancelScope(shield=True):
-        async with asyncio.timeout(SSE_DB_SECONDS + SSE_DB_CLOSE_SECONDS):
-            async with sessions() as db:
-                # Session exit must be outside the read deadline, but still inside
-                # the hard close budget so a stuck connection cannot pin cleanup forever.
+        session = sessions()
+        if isinstance(session, AsyncSession):
+            try:
                 async with asyncio.timeout(SSE_DB_SECONDS):
-                    yield db
+                    yield session
+            finally:
+                # AsyncSession.__aexit__ deliberately shields close from every
+                # cancellation, including a hard local deadline. Await close
+                # directly so timeout cancellation reaches SQLAlchemy's own
+                # invalidating pool cleanup instead of waiting forever.
+                async with asyncio.timeout(SSE_DB_CLOSE_SECONDS):
+                    await session.close()
+        else:
+            async with asyncio.timeout(SSE_DB_SECONDS + SSE_DB_CLOSE_SECONDS):
+                async with session as db:
+                    # Session exit must be outside the read deadline, but still inside
+                    # the hard close budget so a stuck connection cannot pin cleanup forever.
+                    async with asyncio.timeout(SSE_DB_SECONDS):
+                        yield db
 
 
 async def compensate_bind_failure(task_id: str) -> None:
