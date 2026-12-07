@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,6 +29,8 @@ from .models import RoomFile
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/rooms/{room_id}/files", tags=["files"])
 
+MAX_FILENAME_BYTES = 128
+
 
 async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:
     """Encrypted rooms keep file bytes off the Hub entirely."""
@@ -40,6 +42,8 @@ async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:
 @router.get("")
 async def list_files(
     room_id: str,
+    limit: int = Query(default=100, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=1000000),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
@@ -48,11 +52,20 @@ async def list_files(
     stmt = (
         select(RoomFile)
         .where(RoomFile.room_id == room_id)
-        .order_by(RoomFile.uploaded_at.desc())
+        .order_by(RoomFile.uploaded_at.desc(), RoomFile.id)
+        .offset(offset)
+        .limit(limit + 1)
     )
     result = await db.execute(stmt)
-    records = result.scalars().all()
-    return {"files": [r.to_dict() for r in records]}
+    records = list(result.scalars().all())
+    has_more = len(records) > limit
+    records = records[:limit]
+    return {
+        "files": [r.to_dict() for r in records],
+        "limit": limit,
+        "offset": offset,
+        "has_more": has_more,
+    }
 
 
 @router.post("/upload")
@@ -74,9 +87,14 @@ async def upload_file(
                 break
             yield chunk
 
-    # Sanitize filename to prevent path traversal
+    # Sanitize filename to prevent path traversal, then bound the persisted and
+    # temporary filesystem names so validation fails before either write side.
     clean_name = re.sub(r"[^a-zA-Z0-9._\-\u4e00-\u9fff]", "_", file.filename)
-    if not clean_name or clean_name.startswith("."):
+    if (
+        not clean_name
+        or clean_name.startswith(".")
+        or len(clean_name.encode("utf-8")) > MAX_FILENAME_BYTES
+    ):
         raise HTTPException(status_code=400, detail="Invalid filename")
 
     stored_name = new_stored_name(clean_name)

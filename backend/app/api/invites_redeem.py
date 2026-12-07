@@ -31,6 +31,7 @@ from app.api.invites_support import (
     _find_redemption,
     _get_invite_or_404,
     _get_invite_room_redemption_or_404,
+    _lock_active_room_for_invite_write,
     _optional_human_user,
     _pending_redemption_guard,
     _pending_redemption_is_due,
@@ -91,6 +92,7 @@ async def accept_room_invite(
             if existing_redemption.status == "expired":
                 raise HTTPException(status_code=410, detail="加入申请已过期")
             raise HTTPException(status_code=409, detail="加入申请已处理，请刷新后查看")
+        await _lock_active_room_for_invite_write(db, invite.room_id)
         await _pending_redemption_guard(db, token)
         redemption = RoomInviteRedemption(
             id=str(uuid.uuid4()),
@@ -274,6 +276,7 @@ async def redeem_room_invite(
             else:
                 await db.commit()
             return {"status": "pending", "redemption_id": human_prior.id}
+        await _lock_active_room_for_invite_write(db, invite.room_id)
         await _pending_redemption_guard(db, token)
         redemption = RoomInviteRedemption(
             id=str(uuid.uuid4()),
