@@ -3,16 +3,14 @@ import asyncio
 import json
 import time
 import uuid
-from contextlib import asynccontextmanager
-
 import pytest
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.a2a import http_protocol as protocol
 from app.a2a.models import A2ATask, TaskEvent
 from app.core.security import create_access_token, decode_access_token, revoke_session
-from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from conftest import engine as test_engine
 from test_a2a_protocol_v1_linux import actors, isolated_sse_lifecycle, send
@@ -50,7 +48,7 @@ async def test_slow_idle_ping_send_is_bounded_and_releases_stream(isolated_sse_l
     async def emit(frame):
         body = frame.get("body", b"")
         if frame.get("type") == "http.response.body" and body.startswith(b":"):
-            await asyncio.Future()  # a stalled kernel/client write: no disconnect event
+            await asyncio.Future()
 
     response = protocol.QuotaEventSourceResponse(
         events(), release_slot=lambda: released.append(True), ping=.01, send_timeout=.03
@@ -73,16 +71,14 @@ async def test_slow_idle_ping_send_is_bounded_and_releases_stream(isolated_sse_l
 async def test_sse_session_close_has_a_hard_bounded_cleanup_budget(monkeypatch):
     """A hung connection close cannot keep quota/pool cleanup blocked forever."""
     close_started = asyncio.Event()
+    session = AsyncSession()
 
-    @asynccontextmanager
-    async def hanging_session():
-        try:
-            yield object()
-        finally:
-            close_started.set()
-            await asyncio.Future()
+    async def hanging_close():
+        close_started.set()
+        await asyncio.Future()
 
-    monkeypatch.setattr(protocol, "sessions", hanging_session)
+    session.close = hanging_close
+    monkeypatch.setattr(protocol, "sessions", lambda: session)
     monkeypatch.setattr(protocol, "SSE_DB_SECONDS", .01)
     monkeypatch.setattr(protocol, "SSE_DB_CLOSE_SECONDS", .03)
 
@@ -99,10 +95,7 @@ async def test_sse_session_close_has_a_hard_bounded_cleanup_budget(monkeypatch):
     finally:
         if not task.done():
             task.cancel()
-            try:
-                await task
-            except BaseException:
-                pass
+            await asyncio.wait({task}, timeout=.05)
 
 
 async def test_xmtp_sse_never_emits_task_plaintext(client, db, actors):
