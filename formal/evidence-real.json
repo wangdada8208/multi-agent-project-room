@@ -3739,6 +3739,356 @@
       "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
       "meaning": "decoded Gmail attachment bytes beyond 5 MiB are hard-rejected before hashing",
       "found": true
+    },
+    {
+      "id": "m34.cancel.a2a-room-lock-and-fresh-read",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "A2A cancellation locks the room row and rereads room/permission before canceling",
+      "found": true
+    },
+    {
+      "id": "m34.cancel.a2a-initiator-role-check",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "A2A cancellation enforces owner or initiating-member authority",
+      "found": true
+    },
+    {
+      "id": "m34.cancel.ws-room-lock-fresh-task-room",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "WebSocket cancellation serializes on the room row and requires same-room task ownership",
+      "found": true
+    },
+    {
+      "id": "m34.task.cancel-active-cas",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task cancellation is conditional on an active status",
+      "found": true
+    },
+    {
+      "id": "m34.task.complete-active-cas",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task completion is conditional on an active status",
+      "found": true
+    },
+    {
+      "id": "m34.approval.create-room-lock",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval creation uses the PostgreSQL room row write lock",
+      "found": true
+    },
+    {
+      "id": "m34.approval.create-fresh-reread",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval creation rereads room and permission after the write lock",
+      "found": true
+    },
+    {
+      "id": "m34.approval.decision-ordered-cte-locks",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval decision locks the room row before the decider permission row",
+      "found": true
+    },
+    {
+      "id": "m34.approval.decision-pending-claim-rowcount",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval decision is a pending-only conditional update judged by rowcount",
+      "found": true
+    },
+    {
+      "id": "m34.approval.create-task-room-match",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval creation rejects task_id values owned by another room",
+      "found": true
+    },
+    {
+      "id": "m34.approval.route-description-4kib",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval description is bounded at the write schema",
+      "found": true
+    },
+    {
+      "id": "m34.approval.route-metadata-4kib",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval request metadata is rejected when serialized beyond 4 KiB",
+      "found": true
+    },
+    {
+      "id": "m34.approval.service-metadata-4kib",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval service revalidates the serialized 4 KiB metadata boundary",
+      "found": true
+    },
+    {
+      "id": "m34.delivery.room-lock-ordered",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "delivery polling locks involved room rows in ascending room order",
+      "found": true
+    },
+    {
+      "id": "m34.delivery.task-lock-after-room",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "delivery polling locks task rows after their room rows",
+      "found": true
+    },
+    {
+      "id": "m34.delivery.active-hub-member-validation",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "delivery validation requires an active Hub room and current member authorization",
+      "found": true
+    },
+    {
+      "id": "m34.approval.decision-permission-room-match",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval decision rejects a permission object owned by another room",
+      "found": true
+    },
+    {
+      "id": "m34.delivery.target-room-match",
+      "model": "backend-room-lock-approval-task-serialization",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "legacy delivery completion rejects a target room different from the task room",
+      "found": true
+    },
+    {
+      "id": "m34.xmtp.rest-messages-empty",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "XMTP REST message history returns no stored plaintext messages",
+      "found": true
+    },
+    {
+      "id": "m34.xmtp.save-message-forbidden",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/chat/service.py",
+      "meaning": "chat persistence rejects XMTP plaintext bodies",
+      "found": true
+    },
+    {
+      "id": "m34.xmtp.flush-hook-forbidden",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/chat/models.py",
+      "meaning": "the ORM flush boundary rejects XMTP plaintext message rows",
+      "found": true
+    },
+    {
+      "id": "m34.xmtp.rest-task-metadata-only",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP REST task reads blank query and result plaintext",
+      "found": true
+    },
+    {
+      "id": "m34.xmtp.rest-event-payload-none",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP REST task-event reads blank event payloads",
+      "found": true
+    },
+    {
+      "id": "m34.xmtp.ws-task-metadata-only",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "XMTP task broadcasts blank query and result plaintext",
+      "found": true
+    },
+    {
+      "id": "m34.xmtp.ws-task-hub-only-full-payload",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "full task payloads are broadcast only for Hub transport",
+      "found": true
+    },
+    {
+      "id": "m34.xmtp.approval-broadcast-metadata-only",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/approval/service.py",
+      "meaning": "XMTP approval broadcasts blank title, description, and metadata",
+      "found": true
+    },
+    {
+      "id": "m34.xmtp.ws-event-payload-none",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "XMTP WebSocket task-event replies blank event payloads",
+      "found": true
+    },
+    {
+      "id": "m34.ws.inactive-write-rejected",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the WebSocket write path rejects inactive rooms before persistence",
+      "found": true
+    },
+    {
+      "id": "m34.ws.foreign-parent-rejected",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the WebSocket write path rejects parent messages owned by another room",
+      "found": true
+    },
+    {
+      "id": "m34.ws.inactive-subscription-rejected",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "inactive rooms are rejected before WebSocket subscription registration",
+      "found": true
+    },
+    {
+      "id": "m34.ws.cap-constants",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "WebSocket connection caps are exactly 512 per room and 16 per user per room",
+      "found": true
+    },
+    {
+      "id": "m34.ws.room-cap-checked",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "the room-wide WebSocket cap is checked before registration",
+      "found": true
+    },
+    {
+      "id": "m34.ws.user-cap-checked",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "the per-user per-room WebSocket cap is checked before activation",
+      "found": true
+    },
+    {
+      "id": "m34.ws.overlimit-close-4029",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "over-limit WebSocket connections are closed with code 4029",
+      "found": true
+    },
+    {
+      "id": "m34.ws.disconnect-idempotent-cleanup",
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "path": "backend/app/ws/connection_manager.py",
+      "meaning": "WebSocket disconnect cleanup removes registration state idempotently",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.auth-gate",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/lib/routePrefetch.ts",
+      "meaning": "route prefetch returns null while the auth store is signed out",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.route-promise-map",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/lib/routePrefetch.ts",
+      "meaning": "route prefetch dedupe is keyed by concrete protected route",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.cache-hit-before-loader",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/lib/routePrefetch.ts",
+      "meaning": "an existing route promise is returned before any new loader invocation",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.prefetch-error-contained",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/lib/routePrefetch.ts",
+      "meaning": "prefetch stores a caught promise rather than an unhandled route-load rejection",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.shared-route-loaders",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/lib/routeLoaders.ts",
+      "meaning": "protected route prewarm and lazy navigation share the same dynamic-import loaders",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.approvals-hover-focus-prefetch",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/components/layout/AppShell.tsx",
+      "meaning": "the protected shell prefetches approvals on pointer enter and keyboard focus",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.agents-hover-focus-prefetch",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/components/layout/AppShell.tsx",
+      "meaning": "the protected shell prefetches agents on pointer enter and keyboard focus",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.room-hover-focus-prefetch",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/components/layout/AppShell.tsx",
+      "meaning": "the protected shell prefetches room routes on pointer enter and keyboard focus",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.public-root-landing-route",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/App.tsx",
+      "meaning": "the public root route is the standalone landing page outside RequireAuth",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.protected-routes-require-auth",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/App.tsx",
+      "meaning": "agents, approvals, and room routes remain behind RequireAuth",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.room-lazy-shares-loader",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/App.tsx",
+      "meaning": "lazy room navigation uses the same loader as route prefetch",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.landing-no-query-xmtp-shell",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/src/pages/LandingPage.tsx",
+      "meaning": "the landing module statically excludes query, XMTP, and the protected shell",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.vendor-query-manual-chunk",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/vite.config.ts",
+      "meaning": "Tanstack Query is isolated in the vendor-query chunk",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.xmtp-not-eager-chunk",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/vite.config.ts",
+      "meaning": "XMTP packages are not forced into an eager vendor chunk",
+      "found": true
+    },
+    {
+      "id": "m34.frontend.landing-wasm-static-guard",
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "path": "frontend/scripts/check-landing-wasm-graph.mjs",
+      "meaning": "the build guard fails if the landing static import graph reaches XMTP WASM",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -6225,6 +6575,222 @@
       "states_explored": 109,
       "transitions_explored": 108,
       "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-lock-approval-task-serialization",
+      "invariant": "cancel/create/decide/delivery writes stay inside the room-row serialization critical section",
+      "status": "proved",
+      "states_explored": 135,
+      "transitions_explored": 135,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-lock-approval-task-serialization",
+      "invariant": "a closed room never produces a new approval, delivery, decision, or cancellation write",
+      "status": "proved",
+      "states_explored": 135,
+      "transitions_explored": 135,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-lock-approval-task-serialization",
+      "invariant": "a removed member permission never produces a backend write after the serialized reread",
+      "status": "proved",
+      "states_explored": 135,
+      "transitions_explored": 135,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-lock-approval-task-serialization",
+      "invariant": "a terminal task identity is never overwritten by cancellation or completion",
+      "status": "proved",
+      "states_explored": 135,
+      "transitions_explored": 135,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-lock-approval-task-serialization",
+      "invariant": "a pending approval terminal claim succeeds at most once under concurrent decisions",
+      "status": "proved",
+      "states_explored": 135,
+      "transitions_explored": 135,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-lock-approval-task-serialization",
+      "invariant": "an approval terminal state is never overwritten by a later decision",
+      "status": "proved",
+      "states_explored": 135,
+      "transitions_explored": 135,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-lock-approval-task-serialization",
+      "invariant": "cross-room task, approval, and delivery references are never accepted",
+      "status": "proved",
+      "states_explored": 135,
+      "transitions_explored": 135,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-lock-approval-task-serialization",
+      "invariant": "cross-room attempts never modify target-room state",
+      "status": "proved",
+      "states_explored": 135,
+      "transitions_explored": 135,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "backend-room-lock-approval-task-serialization",
+      "invariant": "approval rows never exceed the 4 KiB free-text or serialized-metadata boundary",
+      "status": "proved",
+      "states_explored": 135,
+      "transitions_explored": 135,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "invariant": "XMTP REST responses never carry plaintext content, content_json, reply excerpts, or unredacted metadata",
+      "status": "proved",
+      "states_explored": 559,
+      "transitions_explored": 558,
+      "max_depth": 514,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "invariant": "XMTP WebSocket broadcasts never carry plaintext content, content_json, reply excerpts, or unredacted metadata",
+      "status": "proved",
+      "states_explored": 559,
+      "transitions_explored": 558,
+      "max_depth": 514,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "invariant": "a cross-room parent_id never persists a message in the connected room",
+      "status": "proved",
+      "states_explored": 559,
+      "transitions_explored": 558,
+      "max_depth": 514,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "invariant": "an inactive room never accepts a message write or WebSocket subscription",
+      "status": "proved",
+      "states_explored": 559,
+      "transitions_explored": 558,
+      "max_depth": 514,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "invariant": "active WebSocket connections never exceed 512 per room",
+      "status": "proved",
+      "states_explored": 559,
+      "transitions_explored": 558,
+      "max_depth": 514,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "invariant": "active WebSocket connections never exceed 16 per user per room",
+      "status": "proved",
+      "states_explored": 559,
+      "transitions_explored": 558,
+      "max_depth": 514,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "invariant": "an over-limit WebSocket never becomes active and is closed with 4029",
+      "status": "proved",
+      "states_explored": 559,
+      "transitions_explored": 558,
+      "max_depth": 514,
+      "expected": "proved"
+    },
+    {
+      "model": "xmtp-rest-ws-zero-plaintext-and-ws-caps",
+      "invariant": "normal, exceptional, and duplicated disconnect cleanup reclaims exactly once without negative counts",
+      "status": "proved",
+      "states_explored": 559,
+      "transitions_explored": 558,
+      "max_depth": 514,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "invariant": "signed-out pointer intent never invokes a protected route loader",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 25,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "invariant": "signed-out focus intent never invokes a protected route loader",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 25,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "invariant": "repeated same-route prefetch invokes its loader at most once",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 25,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "invariant": "distinct protected routes have independent prefetch cache entries",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 25,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "invariant": "the public landing route never mounts the protected shell or its prefetch surface",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 25,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "invariant": "the public landing static surface never loads the vendor-query chunk",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 25,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-auth-only-prefetch-and-public-surface",
+      "invariant": "the public landing static surface never loads the XMTP WASM module",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 25,
+      "max_depth": 4,
       "expected": "proved"
     }
   ]
