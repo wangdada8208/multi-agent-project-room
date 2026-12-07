@@ -1504,7 +1504,7 @@
       "id": "m19.xmtp.abort-term-kill-reject",
       "model": "cancel-ack-termination-dependency",
       "path": "workers/xmtp-member/src/engines/cliEngines.ts",
-      "meaning": "xmtp CLI abort sends SIGTERM, escalates to SIGKILL, and rejects with AbortError instead of returning success",
+      "meaning": "xmtp CLI abort sends SIGTERM, escalates the process group to SIGKILL including at direct-child close, and rejects with AbortError instead of returning success",
       "found": true
     },
     {
@@ -3465,6 +3465,279 @@
       "model": "frontend-query-isolation-and-snippet-redaction-boundary",
       "path": "frontend/src/components/agents/LocalAgentSection.tsx",
       "meaning": "late snippet responses are dropped unless the component is still mounted at the same request version",
+      "found": true
+    },
+    {
+      "id": "m33.cli.spawn-shell-false",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "runCli spawns CLI children without a shell",
+      "found": true
+    },
+    {
+      "id": "m33.cli.spawn-detached-posix",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "POSIX CLI children become process-group leaders",
+      "found": true
+    },
+    {
+      "id": "m33.cli.killgroup-negative-pid",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "process-group termination uses the negative child pid",
+      "found": true
+    },
+    {
+      "id": "m33.cli.sigterm-and-sigkill-upgrade",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "termination first signals the child and group with SIGTERM and schedules group SIGKILL escalation",
+      "found": true
+    },
+    {
+      "id": "m33.cli.close-final-group-sigkill",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "a terminated direct-child close delivers a final group SIGKILL before clearing the upgrade timer",
+      "found": true
+    },
+    {
+      "id": "m33.cli.output-copy-independent",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "retained output slices are independent copies rather than shared backing-store views",
+      "found": true
+    },
+    {
+      "id": "m33.cli.stdout-copy-bounded",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "stdout retention uses the independent bounded copy helper",
+      "found": true
+    },
+    {
+      "id": "m33.cli.stderr-copy-bounded",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "stderr retention uses the independent bounded copy helper",
+      "found": true
+    },
+    {
+      "id": "m33.cli.cap-output-kills",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "crossing either output cap marks truncation and starts termination",
+      "found": true
+    },
+    {
+      "id": "m33.cli.stdout-cap-observed-before-kill",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the stdout byte counter invokes capOutput immediately after crossing the cap",
+      "found": true
+    },
+    {
+      "id": "m33.cli.stderr-cap-observed-before-kill",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the stderr byte counter invokes capOutput immediately after crossing the cap",
+      "found": true
+    },
+    {
+      "id": "m33.cli.file-loop-reads-until-eof-or-cap",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "Codex file reading loops through short reads until EOF or rejects immediately beyond maxBytes",
+      "found": true
+    },
+    {
+      "id": "m33.cli.codex-output-both-paths-bounded",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "both Darwin and Linux Codex paths read the output file through the bounded reader",
+      "found": true
+    },
+    {
+      "id": "m33.cli.engine-timeout-composed-with-parent",
+      "model": "cli-engine-process-tree-and-output-cap",
+      "path": "workers/xmtp-member/src/engines/index.ts",
+      "meaning": "engine calls compose the per-run timeout with any parent cancellation signal",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.requestid-sha256-nul",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "triggerRequestId hashes the NUL-separated trigger/event pair with SHA-256 before truncation",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.max-seen-500",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the trigger dedupe retention cap is exactly 500 entries",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.load-normalizes-seen",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "loading trigger state normalizes persisted seen_ids to the same retention cap",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.rate-limit-withholds-before-break",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the hourly rate-limit branch sets cursorWithheld and stops before processing later events",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.only-terminal-outcomes-mark-seen",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "only queued or definitively denied candidates are marked seen",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.queue-full-withholds-before-break",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the queue-full branch sets cursorWithheld and stops before marking the interrupted event seen",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.update-persists-seen-slice",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "every normal trigger-state update persists only the bounded newest seen_ids slice",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.cursor-advance-conditional",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "last_history_id is updated only when cursorWithheld is false",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.gmailget-uses-bounded-json",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "Gmail trigger responses are parsed through the bounded JSON reader",
+      "found": true
+    },
+    {
+      "id": "m33.trigger.gmailget-has-timeout",
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "Gmail trigger fetches carry a finite timeout signal",
+      "found": true
+    },
+    {
+      "id": "m33.http.hub-json-cap-1mib",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "the default shared JSON response cap is exactly 1 MiB",
+      "found": true
+    },
+    {
+      "id": "m33.http.declared-oversize-cancelled",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "a declared over-cap JSON response is cancelled before streaming and rejected",
+      "found": true
+    },
+    {
+      "id": "m33.http.stream-overflow-cancelled",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "a streaming cumulative overflow is cancelled and rejected before retention",
+      "found": true
+    },
+    {
+      "id": "m33.http.json-parse-after-bounded-text",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "JSON.parse receives only text produced by the bounded streaming reader",
+      "found": true
+    },
+    {
+      "id": "m33.http.openai-bounded-rethrow-truncate",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "OpenAI-compatible responses use bounded JSON, propagate size errors, and truncate reply text",
+      "found": true
+    },
+    {
+      "id": "m33.http.webhook-bounded-rethrow-truncate",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "webhook responses use bounded JSON, propagate size errors, and truncate reply text",
+      "found": true
+    },
+    {
+      "id": "m33.http.legacy-bounded-rethrow-truncate",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "legacy http-model responses use bounded JSON, propagate size errors, and truncate reply text",
+      "found": true
+    },
+    {
+      "id": "m33.http.max-reply-64kib",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "the engine reply cap is exactly 64 KiB",
+      "found": true
+    },
+    {
+      "id": "m33.http.truncate-backs-off-to-sequence-start",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/engines/types.ts",
+      "meaning": "UTF-8 truncation backs off to the start of an incomplete trailing sequence instead of splitting it",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-endpoint-cap-constants",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "Gmail list, message, and attachment-response JSON caps are explicit per-endpoint constants",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-list-bounded",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "Gmail receipt list responses are parsed with the list cap",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-message-bounded",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "Gmail receipt message responses are parsed with the message cap",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-attachment-response-bounded",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "Gmail attachment attachmentId responses are parsed with the attachment-response cap",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-encoded-attachment-7mib",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "encoded Gmail attachment data beyond 7 MiB is hard-rejected",
+      "found": true
+    },
+    {
+      "id": "m33.http.gmail-decoded-attachment-5mib",
+      "model": "http-model-and-connector-bounded-response",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "decoded Gmail attachment bytes beyond 5 MiB are hard-rejected before hashing",
       "found": true
     }
   ],
@@ -5690,6 +5963,267 @@
       "status": "proved",
       "states_explored": 51,
       "transitions_explored": 54,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap",
+      "invariant": "every CLI engine child is spawned through argv with shell disabled",
+      "status": "proved",
+      "states_explored": 121,
+      "transitions_explored": 230,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap",
+      "invariant": "every non-Windows CLI engine child is detached into its own process group",
+      "status": "proved",
+      "states_explored": 121,
+      "transitions_explored": 230,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap",
+      "invariant": "external abort and engine timeout send SIGTERM to both the direct child and its process group",
+      "status": "proved",
+      "states_explored": 121,
+      "transitions_explored": 230,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap",
+      "invariant": "stdout or stderr overflow sends SIGTERM to both the direct child and its process group",
+      "status": "proved",
+      "states_explored": 121,
+      "transitions_explored": 230,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap",
+      "invariant": "SIGKILL escalation remains armed until it fires or the direct child closes",
+      "status": "proved",
+      "states_explored": 121,
+      "transitions_explored": 230,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap",
+      "invariant": "closing a terminated direct child delivers the final fatal signal to its process group",
+      "status": "proved",
+      "states_explored": 121,
+      "transitions_explored": 230,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap",
+      "invariant": "a terminated close never leaves a live descendant that has not received SIGKILL",
+      "status": "proved",
+      "states_explored": 121,
+      "transitions_explored": 230,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap",
+      "invariant": "retained stdout and stderr bytes and backing storage never exceed the per-stream cap",
+      "status": "proved",
+      "states_explored": 121,
+      "transitions_explored": 230,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "cli-engine-process-tree-and-output-cap",
+      "invariant": "an oversized Codex output file is rejected before it is fully retained",
+      "status": "proved",
+      "states_explored": 121,
+      "transitions_explored": 230,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "invariant": "rate-limited or queue-full interrupted events are not marked seen while withheld",
+      "status": "proved",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "invariant": "rate-limited or queue-full interruption never advances last_history_id",
+      "status": "proved",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "invariant": "a withheld event is re-evaluated before the terminal state of the next poll",
+      "status": "proved",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "invariant": "persisted seen_ids never exceed MAX_SEEN_IDS in a long run",
+      "status": "proved",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "invariant": "trigger request hash input contains the NUL separator",
+      "status": "proved",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "invariant": "distinct trigger/event inputs never collide in the finite adversarial corpus",
+      "status": "proved",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "invariant": "trigger request ids have the trig- prefix and exactly 56 hexadecimal digest digits",
+      "status": "proved",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "invariant": "oversize Gmail trigger JSON is never parsed or accepted",
+      "status": "proved",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "trigger-cursor-retention-and-request-id-collision",
+      "invariant": "retained Gmail trigger JSON bytes never exceed the reader cap",
+      "status": "proved",
+      "states_explored": 37,
+      "transitions_explored": 36,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "OpenAI-compatible oversize JSON is never parsed or accepted",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "webhook oversize JSON is never parsed or accepted",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "legacy http-model oversize JSON is never parsed or accepted",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "HubResponseTooLargeError propagates out of HTTP engines instead of being swallowed",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "retained HTTP engine JSON bytes never exceed the 1 MiB streaming cap",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "successful HTTP engine replies never exceed the 64 KiB output cap",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "UTF-8 truncation never introduces replacement-character expansion",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "oversize Gmail connector JSON is never accepted",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "Gmail connector JSON retention never exceeds the active endpoint cap",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "successful Gmail receipt attachments never exceed the 7 MiB encoded cap",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "http-model-and-connector-bounded-response",
+      "invariant": "successful Gmail receipt attachments never exceed the 5 MiB decoded cap",
+      "status": "proved",
+      "states_explored": 109,
+      "transitions_explored": 108,
       "max_depth": 6,
       "expected": "proved"
     }
