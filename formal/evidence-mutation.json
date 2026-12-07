@@ -4089,6 +4089,321 @@
       "path": "frontend/scripts/check-landing-wasm-graph.mjs",
       "meaning": "the build guard fails if the landing static import graph reaches XMTP WASM",
       "found": true
+    },
+    {
+      "id": "m35.invite.validator-export",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the invite registration validator is a named source boundary",
+      "found": true
+    },
+    {
+      "id": "m35.invite.token-nonce-bounds",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "token and nonce inputs must be present, bounded, and line-feed free",
+      "found": true
+    },
+    {
+      "id": "m35.invite.six-lines",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the canonical challenge must contain exactly six lines",
+      "found": true
+    },
+    {
+      "id": "m35.invite.exact-action",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the challenge prefix and action are exact canonical lines",
+      "found": true
+    },
+    {
+      "id": "m35.invite.strict-expiry-shape",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the expiry line has the strict UTC timestamp shape",
+      "found": true
+    },
+    {
+      "id": "m35.invite.exact-resource",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the signed resource line is exactly the current invite token",
+      "found": true
+    },
+    {
+      "id": "m35.invite.exact-address",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the signed address line is exactly the current lower-case wallet",
+      "found": true
+    },
+    {
+      "id": "m35.invite.exact-nonce",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the signed nonce line is exactly the server-issued nonce",
+      "found": true
+    },
+    {
+      "id": "m35.invite.expiry-parses",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the canonical expiry must parse as a finite date",
+      "found": true
+    },
+    {
+      "id": "m35.invite.nonce-request-bound",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the nonce request binds action, invite resource, and wallet address",
+      "found": true
+    },
+    {
+      "id": "m35.invite.validation-before-sign",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "signedProof rejects a bad challenge before calling signMessage",
+      "found": true
+    },
+    {
+      "id": "m35.env.text-safe",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "env values reject carriage returns, line feeds, and NUL bytes",
+      "found": true
+    },
+    {
+      "id": "m35.env.registration-field-validation",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join rejects unsafe Hub registration fields before writing .env",
+      "found": true
+    },
+    {
+      "id": "m35.env.key-value-validation",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "writeEnvVars validates every key name and value before serialization",
+      "found": true
+    },
+    {
+      "id": "m35.env.content-writetextsecure",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": ".env content is written only through writeTextSecure",
+      "found": true
+    },
+    {
+      "id": "m35.env.securefile-0600-rename-fsync",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure writes use a 0600 temporary file, atomic rename, and directory fsync",
+      "found": true
+    },
+    {
+      "id": "m35.env.securefile-same-file-chain",
+      "model": "invite-challenge-binding-and-env-write-safety",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure writes to the same file are serialized",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.max-constant",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "the receipt attachment cap is exactly 5 MiB",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.required-invalid",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "required attachment sizes reject missing-type, non-safe-integer, and negative metadata",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.required-oversize",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "required attachment sizes reject values over 5 MiB",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.optional-delegates",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "optional response sizes use the same validation when present",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.decode-regex",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "base64url input rejects illegal characters and excess padding",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.padding-check",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "base64url length and padding must be canonical",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.canonical-roundtrip",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "decoded base64url must round-trip to the same canonical encoding",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.declared-before-download",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "declared size is validated before any attachment-id download path",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.response-size",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "downloaded attachment response size metadata is validated when present",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.encoded-cap",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "missing or overlarge encoded attachment data is rejected before decode",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.decoded-cap",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "decoded attachment bytes over 5 MiB are rejected",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.size-equality",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "decoded bytes must match declared size and response size when present",
+      "found": true
+    },
+    {
+      "id": "m35.gmail.hash-after-equality",
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "the attachment digest is emitted only after size consistency checks",
+      "found": true
+    },
+    {
+      "id": "m35.history.import-roomtext",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history sync uses the attachment text stripping boundary",
+      "found": true
+    },
+    {
+      "id": "m35.history.seen-prior",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history dedupe starts with the persisted cursor message id",
+      "found": true
+    },
+    {
+      "id": "m35.history.dedupe",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "duplicate history ids are skipped before capture",
+      "found": true
+    },
+    {
+      "id": "m35.history.self-envelope-skip",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "self, non-string, and system-envelope history messages are skipped",
+      "found": true
+    },
+    {
+      "id": "m35.history.extract-before-restore",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "only extracted room text is restored",
+      "found": true
+    },
+    {
+      "id": "m35.history.pure-attachment-skip",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "attachment-only messages with no human text are skipped",
+      "found": true
+    },
+    {
+      "id": "m35.roomtext.inline-extracts-text",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "inline attachment frames expose only their optional human text",
+      "found": true
+    },
+    {
+      "id": "m35.roomtext.chunk-empty",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "chunked attachment frames never expose ciphertext as room text",
+      "found": true
+    },
+    {
+      "id": "m35.roomtext.oversize-empty",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/roomText.ts",
+      "meaning": "oversize attachment frames are stripped to empty attachment-only text",
+      "found": true
+    },
+    {
+      "id": "m35.loop.save-writejsonsecure",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "loop state persistence delegates to writeJsonSecure",
+      "found": true
+    },
+    {
+      "id": "m35.loop.agentchain-sanitize",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "saved loop state coerces a non-finite agentChain to zero",
+      "found": true
+    },
+    {
+      "id": "m35.loop.chain-reset",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "agent turns increment the chain and human turns reset it",
+      "found": true
+    },
+    {
+      "id": "m35.loop.guard-active",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "the loop guard activates at the configured consecutive-agent boundary",
+      "found": true
+    },
+    {
+      "id": "m35.loop.notice-once",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "the loop guard pause notice is emitted only when first crossing the boundary",
+      "found": true
+    },
+    {
+      "id": "m35.loop.writejsonsecure-serializes",
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "writeJsonSecure snapshots JSON through the same secure write serializer",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -9206,6 +9521,353 @@
         "enter the unauthenticated public landing surface",
         "the public / route resolves to the standalone lazy LandingPage outside RequireAuth",
         "mutation: the public landing static graph imports the XMTP WASM module"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety/challenge-validation-skipped",
+      "invariant": "mutation skipping canonical validation signs a challenge without the six-line format check",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 45,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter invite challenge scenario wrong-action  →  mode=challenge, scenario=wrong-action, stage=idle, validationRan=False, signed=False, rejected=False\n2. the nonce endpoint supplies a wrong-action challenge  →  mode=challenge, scenario=wrong-action, stage=received, validationRan=False, signed=False, rejected=False\n3. mutation: the client signs the server-supplied text without running the canonical challenge validator  →  mode=challenge, scenario=wrong-action, stage=done, validationRan=False, signed=True, rejected=False\nviolation-state: mode=challenge, scenario=wrong-action, stage=done, validationRan=False, signed=True, rejected=False",
+      "counterexample_actions": [
+        "enter invite challenge scenario wrong-action",
+        "the nonce endpoint supplies a wrong-action challenge",
+        "mutation: the client signs the server-supplied text without running the canonical challenge validator"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety/resource-binding-ignored",
+      "invariant": "mutation ignoring resource binding signs a challenge for another invite token",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 45,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter invite challenge scenario wrong-resource  →  mode=challenge, scenario=wrong-resource, stage=idle, validationRan=False, signed=False, rejected=False\n2. the nonce endpoint supplies a wrong-resource challenge  →  mode=challenge, scenario=wrong-resource, stage=received, validationRan=False, signed=False, rejected=False\n3. the exact canonical invite challenge passes validation and the wallet signs it  →  mode=challenge, scenario=wrong-resource, stage=done, validationRan=True, signed=True, rejected=False\nviolation-state: mode=challenge, scenario=wrong-resource, stage=done, validationRan=True, signed=True, rejected=False",
+      "counterexample_actions": [
+        "enter invite challenge scenario wrong-resource",
+        "the nonce endpoint supplies a wrong-resource challenge",
+        "the exact canonical invite challenge passes validation and the wallet signs it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety/address-binding-ignored",
+      "invariant": "mutation ignoring address binding signs a challenge for another wallet",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 45,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter invite challenge scenario wrong-address  →  mode=challenge, scenario=wrong-address, stage=idle, validationRan=False, signed=False, rejected=False\n2. the nonce endpoint supplies a wrong-address challenge  →  mode=challenge, scenario=wrong-address, stage=received, validationRan=False, signed=False, rejected=False\n3. the exact canonical invite challenge passes validation and the wallet signs it  →  mode=challenge, scenario=wrong-address, stage=done, validationRan=True, signed=True, rejected=False\nviolation-state: mode=challenge, scenario=wrong-address, stage=done, validationRan=True, signed=True, rejected=False",
+      "counterexample_actions": [
+        "enter invite challenge scenario wrong-address",
+        "the nonce endpoint supplies a wrong-address challenge",
+        "the exact canonical invite challenge passes validation and the wallet signs it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety/nonce-binding-ignored",
+      "invariant": "mutation ignoring nonce binding signs a challenge for another nonce",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 45,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter invite challenge scenario wrong-nonce  →  mode=challenge, scenario=wrong-nonce, stage=idle, validationRan=False, signed=False, rejected=False\n2. the nonce endpoint supplies a wrong-nonce challenge  →  mode=challenge, scenario=wrong-nonce, stage=received, validationRan=False, signed=False, rejected=False\n3. the exact canonical invite challenge passes validation and the wallet signs it  →  mode=challenge, scenario=wrong-nonce, stage=done, validationRan=True, signed=True, rejected=False\nviolation-state: mode=challenge, scenario=wrong-nonce, stage=done, validationRan=True, signed=True, rejected=False",
+      "counterexample_actions": [
+        "enter invite challenge scenario wrong-nonce",
+        "the nonce endpoint supplies a wrong-nonce challenge",
+        "the exact canonical invite challenge passes validation and the wallet signs it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety/newline-env-accepted",
+      "invariant": "mutation accepting a newline in a Hub field writes an injected XMTP_WALLET_KEY assignment",
+      "status": "counterexample",
+      "states_explored": 59,
+      "transitions_explored": 58,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter .env write scenario newline-agent-token  →  mode=env, scenario=newline-agent-token, stage=idle, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n2. join receives registration fields and existing .env entries for newline-agent-token  →  mode=env, scenario=newline-agent-token, stage=registration-check, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n3. the Hub registration fields pass the control-byte boundary  →  mode=env, scenario=newline-agent-token, stage=env-write-check, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n4. writeEnvVars accepts only shell-safe keys and single-line NUL-free values  →  mode=env, scenario=newline-agent-token, stage=serialize, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n5. writeEnvVars serializes the validated assignments in deterministic order  →  mode=env, scenario=newline-agent-token, stage=write, rejected=False/, written=False, injected=True, invalidKey=False, secure=False/False/False/False\n6. writeTextSecure writes a 0600 temporary file, fsyncs it, atomically renames it, and fsyncs the directory  →  mode=env, scenario=newline-agent-token, stage=done, rejected=False/, written=True, injected=True, invalidKey=False, secure=True/True/True/True\nviolation-state: mode=env, scenario=newline-agent-token, stage=done, rejected=False/, written=True, injected=True, invalidKey=False, secure=True/True/True/True",
+      "counterexample_actions": [
+        "enter .env write scenario newline-agent-token",
+        "join receives registration fields and existing .env entries for newline-agent-token",
+        "the Hub registration fields pass the control-byte boundary",
+        "writeEnvVars accepts only shell-safe keys and single-line NUL-free values",
+        "writeEnvVars serializes the validated assignments in deterministic order",
+        "writeTextSecure writes a 0600 temporary file, fsyncs it, atomically renames it, and fsyncs the directory"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety/env-key-regex-skipped",
+      "invariant": "mutation skipping the env key regex writes a malformed key",
+      "status": "counterexample",
+      "states_explored": 53,
+      "transitions_explored": 52,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter .env write scenario invalid-existing-key  →  mode=env, scenario=invalid-existing-key, stage=idle, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n2. join receives registration fields and existing .env entries for invalid-existing-key  →  mode=env, scenario=invalid-existing-key, stage=registration-check, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n3. the Hub registration fields pass the control-byte boundary  →  mode=env, scenario=invalid-existing-key, stage=env-write-check, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n4. writeEnvVars accepts only shell-safe keys and single-line NUL-free values  →  mode=env, scenario=invalid-existing-key, stage=serialize, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n5. writeEnvVars serializes the validated assignments in deterministic order  →  mode=env, scenario=invalid-existing-key, stage=write, rejected=False/, written=False, injected=False, invalidKey=True, secure=False/False/False/False\n6. writeTextSecure writes a 0600 temporary file, fsyncs it, atomically renames it, and fsyncs the directory  →  mode=env, scenario=invalid-existing-key, stage=done, rejected=False/, written=True, injected=False, invalidKey=True, secure=True/True/True/True\nviolation-state: mode=env, scenario=invalid-existing-key, stage=done, rejected=False/, written=True, injected=False, invalidKey=True, secure=True/True/True/True",
+      "counterexample_actions": [
+        "enter .env write scenario invalid-existing-key",
+        "join receives registration fields and existing .env entries for invalid-existing-key",
+        "the Hub registration fields pass the control-byte boundary",
+        "writeEnvVars accepts only shell-safe keys and single-line NUL-free values",
+        "writeEnvVars serializes the validated assignments in deterministic order",
+        "writeTextSecure writes a 0600 temporary file, fsyncs it, atomically renames it, and fsyncs the directory"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "invite-challenge-binding-and-env-write-safety/env-direct-write-used",
+      "invariant": "mutation bypassing writeTextSecure completes a non-atomic .env write",
+      "status": "counterexample",
+      "states_explored": 51,
+      "transitions_explored": 50,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter .env write scenario clean  →  mode=env, scenario=clean, stage=idle, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n2. join receives registration fields and existing .env entries for clean  →  mode=env, scenario=clean, stage=registration-check, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n3. the Hub registration fields pass the control-byte boundary  →  mode=env, scenario=clean, stage=env-write-check, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n4. writeEnvVars accepts only shell-safe keys and single-line NUL-free values  →  mode=env, scenario=clean, stage=serialize, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n5. writeEnvVars serializes the validated assignments in deterministic order  →  mode=env, scenario=clean, stage=write, rejected=False/, written=False, injected=False, invalidKey=False, secure=False/False/False/False\n6. mutation: the .env write bypasses writeTextSecure and uses a direct non-atomic write  →  mode=env, scenario=clean, stage=done, rejected=False/, written=True, injected=False, invalidKey=False, secure=False/False/False/False\nviolation-state: mode=env, scenario=clean, stage=done, rejected=False/, written=True, injected=False, invalidKey=False, secure=False/False/False/False",
+      "counterexample_actions": [
+        "enter .env write scenario clean",
+        "join receives registration fields and existing .env entries for clean",
+        "the Hub registration fields pass the control-byte boundary",
+        "writeEnvVars accepts only shell-safe keys and single-line NUL-free values",
+        "writeEnvVars serializes the validated assignments in deterministic order",
+        "mutation: the .env write bypasses writeTextSecure and uses a direct non-atomic write"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity/invalid-declared-size-accepted",
+      "invariant": "mutation accepting missing or invalid declared metadata reaches attachment download",
+      "status": "counterexample",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter Gmail attachment scenario missing-declared-size  →  mode=attachment, scenario=missing-declared-size, stage=idle, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n2. the connector inspects attachment metadata for missing-declared-size  →  mode=attachment, scenario=missing-declared-size, stage=metadata, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n3. the declared-size boundary admits the attachment metadata and the connector downloads the attachment body  →  mode=attachment, scenario=missing-declared-size, stage=download, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=True, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\nviolation-state: mode=attachment, scenario=missing-declared-size, stage=download, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=True, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False",
+      "counterexample_actions": [
+        "enter Gmail attachment scenario missing-declared-size",
+        "the connector inspects attachment metadata for missing-declared-size",
+        "the declared-size boundary admits the attachment metadata and the connector downloads the attachment body"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity/oversized-declared-size-accepted",
+      "invariant": "mutation accepting an over-5-MiB declared size reaches attachment download",
+      "status": "counterexample",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter Gmail attachment scenario oversized-declared-size  →  mode=attachment, scenario=oversized-declared-size, stage=idle, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n2. the connector inspects attachment metadata for oversized-declared-size  →  mode=attachment, scenario=oversized-declared-size, stage=metadata, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n3. the declared-size boundary admits the attachment metadata and the connector downloads the attachment body  →  mode=attachment, scenario=oversized-declared-size, stage=download, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=True, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\nviolation-state: mode=attachment, scenario=oversized-declared-size, stage=download, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=True, invalidResponse=False, noncanonical=False, oversizeCapPassed=False",
+      "counterexample_actions": [
+        "enter Gmail attachment scenario oversized-declared-size",
+        "the connector inspects attachment metadata for oversized-declared-size",
+        "the declared-size boundary admits the attachment metadata and the connector downloads the attachment body"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity/response-size-validation-skipped",
+      "invariant": "mutation skipping response size validation reaches decode with invalid metadata",
+      "status": "counterexample",
+      "states_explored": 59,
+      "transitions_explored": 58,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter Gmail attachment scenario response-size-negative  →  mode=attachment, scenario=response-size-negative, stage=idle, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n2. the connector inspects attachment metadata for response-size-negative  →  mode=attachment, scenario=response-size-negative, stage=metadata, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n3. the declared-size boundary admits the attachment metadata and the connector downloads the attachment body  →  mode=attachment, scenario=response-size-negative, stage=download, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n4. the bounded attachment response is read and its optional size metadata is inspected  →  mode=attachment, scenario=response-size-negative, stage=response, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n5. the response-size boundary admits the attachment payload for decoding  →  mode=attachment, scenario=response-size-negative, stage=encoding, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=True, noncanonical=False, oversizeCapPassed=False\nviolation-state: mode=attachment, scenario=response-size-negative, stage=encoding, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=True, noncanonical=False, oversizeCapPassed=False",
+      "counterexample_actions": [
+        "enter Gmail attachment scenario response-size-negative",
+        "the connector inspects attachment metadata for response-size-negative",
+        "the declared-size boundary admits the attachment metadata and the connector downloads the attachment body",
+        "the bounded attachment response is read and its optional size metadata is inspected",
+        "the response-size boundary admits the attachment payload for decoding"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity/noncanonical-base64url-accepted",
+      "invariant": "mutation accepting non-canonical base64url decodes the payload",
+      "status": "counterexample",
+      "states_explored": 66,
+      "transitions_explored": 65,
+      "max_depth": 7,
+      "shortest_counterexample": "1. enter Gmail attachment scenario bad-base64url-character  →  mode=attachment, scenario=bad-base64url-character, stage=idle, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n2. the connector inspects attachment metadata for bad-base64url-character  →  mode=attachment, scenario=bad-base64url-character, stage=metadata, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n3. the declared-size boundary admits the attachment metadata and the connector downloads the attachment body  →  mode=attachment, scenario=bad-base64url-character, stage=download, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n4. the bounded attachment response is read and its optional size metadata is inspected  →  mode=attachment, scenario=bad-base64url-character, stage=response, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n5. the response-size boundary admits the attachment payload for decoding  →  mode=attachment, scenario=bad-base64url-character, stage=encoding, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n6. the canonical base64url payload is decoded into bytes  →  mode=attachment, scenario=bad-base64url-character, stage=cap, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=True, oversizeCapPassed=False\nviolation-state: mode=attachment, scenario=bad-base64url-character, stage=cap, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=True, oversizeCapPassed=False",
+      "counterexample_actions": [
+        "enter Gmail attachment scenario bad-base64url-character",
+        "the connector inspects attachment metadata for bad-base64url-character",
+        "the declared-size boundary admits the attachment metadata and the connector downloads the attachment body",
+        "the bounded attachment response is read and its optional size metadata is inspected",
+        "the response-size boundary admits the attachment payload for decoding",
+        "the canonical base64url payload is decoded into bytes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity/declared-size-equality-skipped",
+      "invariant": "mutation skipping declared-size equality emits a digest for mismatched bytes",
+      "status": "counterexample",
+      "states_explored": 75,
+      "transitions_explored": 74,
+      "max_depth": 9,
+      "shortest_counterexample": "1. enter Gmail attachment scenario declared-size-mismatch  →  mode=attachment, scenario=declared-size-mismatch, stage=idle, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n2. the connector inspects attachment metadata for declared-size-mismatch  →  mode=attachment, scenario=declared-size-mismatch, stage=metadata, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n3. the declared-size boundary admits the attachment metadata and the connector downloads the attachment body  →  mode=attachment, scenario=declared-size-mismatch, stage=download, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n4. the bounded attachment response is read and its optional size metadata is inspected  →  mode=attachment, scenario=declared-size-mismatch, stage=response, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n5. the response-size boundary admits the attachment payload for decoding  →  mode=attachment, scenario=declared-size-mismatch, stage=encoding, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n6. the canonical base64url payload is decoded into bytes  →  mode=attachment, scenario=declared-size-mismatch, stage=cap, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n7. the decoded-byte cap admits the buffer for declared-size comparison  →  mode=attachment, scenario=declared-size-mismatch, stage=declared-equality, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n8. the decoded byte length passes the declared-size comparison  →  mode=attachment, scenario=declared-size-mismatch, stage=response-equality, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n9. all integrity checks pass and attachmentSha256 is emitted for the decoded bytes  →  mode=attachment, scenario=declared-size-mismatch, stage=done, rejected=False/, downloaded=True, decoded=True, digest=True, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\nviolation-state: mode=attachment, scenario=declared-size-mismatch, stage=done, rejected=False/, downloaded=True, decoded=True, digest=True, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False",
+      "counterexample_actions": [
+        "enter Gmail attachment scenario declared-size-mismatch",
+        "the connector inspects attachment metadata for declared-size-mismatch",
+        "the declared-size boundary admits the attachment metadata and the connector downloads the attachment body",
+        "the bounded attachment response is read and its optional size metadata is inspected",
+        "the response-size boundary admits the attachment payload for decoding",
+        "the canonical base64url payload is decoded into bytes",
+        "the decoded-byte cap admits the buffer for declared-size comparison",
+        "the decoded byte length passes the declared-size comparison",
+        "all integrity checks pass and attachmentSha256 is emitted for the decoded bytes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity/response-size-equality-skipped",
+      "invariant": "mutation skipping response-size equality emits a digest for mismatched bytes",
+      "status": "counterexample",
+      "states_explored": 74,
+      "transitions_explored": 73,
+      "max_depth": 9,
+      "shortest_counterexample": "1. enter Gmail attachment scenario response-size-mismatch  →  mode=attachment, scenario=response-size-mismatch, stage=idle, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n2. the connector inspects attachment metadata for response-size-mismatch  →  mode=attachment, scenario=response-size-mismatch, stage=metadata, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n3. the declared-size boundary admits the attachment metadata and the connector downloads the attachment body  →  mode=attachment, scenario=response-size-mismatch, stage=download, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n4. the bounded attachment response is read and its optional size metadata is inspected  →  mode=attachment, scenario=response-size-mismatch, stage=response, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n5. the response-size boundary admits the attachment payload for decoding  →  mode=attachment, scenario=response-size-mismatch, stage=encoding, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n6. the canonical base64url payload is decoded into bytes  →  mode=attachment, scenario=response-size-mismatch, stage=cap, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n7. the decoded-byte cap admits the buffer for declared-size comparison  →  mode=attachment, scenario=response-size-mismatch, stage=declared-equality, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n8. the decoded byte length passes the declared-size comparison  →  mode=attachment, scenario=response-size-mismatch, stage=response-equality, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n9. all integrity checks pass and attachmentSha256 is emitted for the decoded bytes  →  mode=attachment, scenario=response-size-mismatch, stage=done, rejected=False/, downloaded=True, decoded=True, digest=True, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\nviolation-state: mode=attachment, scenario=response-size-mismatch, stage=done, rejected=False/, downloaded=True, decoded=True, digest=True, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False",
+      "counterexample_actions": [
+        "enter Gmail attachment scenario response-size-mismatch",
+        "the connector inspects attachment metadata for response-size-mismatch",
+        "the declared-size boundary admits the attachment metadata and the connector downloads the attachment body",
+        "the bounded attachment response is read and its optional size metadata is inspected",
+        "the response-size boundary admits the attachment payload for decoding",
+        "the canonical base64url payload is decoded into bytes",
+        "the decoded-byte cap admits the buffer for declared-size comparison",
+        "the decoded byte length passes the declared-size comparison",
+        "all integrity checks pass and attachmentSha256 is emitted for the decoded bytes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "gmail-attachment-canonical-base64url-and-size-integrity/decoded-size-cap-skipped",
+      "invariant": "mutation skipping the decoded-byte cap allows over-5-MiB bytes past the cap",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 71,
+      "max_depth": 8,
+      "shortest_counterexample": "1. enter Gmail attachment scenario decoded-oversized  →  mode=attachment, scenario=decoded-oversized, stage=idle, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n2. the connector inspects attachment metadata for decoded-oversized  →  mode=attachment, scenario=decoded-oversized, stage=metadata, rejected=False/, downloaded=False, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n3. the declared-size boundary admits the attachment metadata and the connector downloads the attachment body  →  mode=attachment, scenario=decoded-oversized, stage=download, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n4. the bounded attachment response is read and its optional size metadata is inspected  →  mode=attachment, scenario=decoded-oversized, stage=response, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n5. the response-size boundary admits the attachment payload for decoding  →  mode=attachment, scenario=decoded-oversized, stage=encoding, rejected=False/, downloaded=True, decoded=False, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n6. the canonical base64url payload is decoded into bytes  →  mode=attachment, scenario=decoded-oversized, stage=cap, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=False\n7. the decoded-byte cap admits the buffer for declared-size comparison  →  mode=attachment, scenario=decoded-oversized, stage=declared-equality, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=True\nviolation-state: mode=attachment, scenario=decoded-oversized, stage=declared-equality, rejected=False/, downloaded=True, decoded=True, digest=False, invalidDeclared=False, oversizedDeclared=False, invalidResponse=False, noncanonical=False, oversizeCapPassed=True",
+      "counterexample_actions": [
+        "enter Gmail attachment scenario decoded-oversized",
+        "the connector inspects attachment metadata for decoded-oversized",
+        "the declared-size boundary admits the attachment metadata and the connector downloads the attachment body",
+        "the bounded attachment response is read and its optional size metadata is inspected",
+        "the response-size boundary admits the attachment payload for decoding",
+        "the canonical base64url payload is decoded into bytes",
+        "the decoded-byte cap admits the buffer for declared-size comparison"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity/self-envelope-filter-removed",
+      "invariant": "mutation removing sender and envelope filters restores self or system messages",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter one mixed hostile history batch  →  mode=history, index=0, restored=(), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n2. history sync restores valid-1 as processed room text  →  mode=history, index=1, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n3. history sync restores self-1 as processed room text  →  mode=history, index=2, restored=('valid-1', 'self-1'), self=True, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\nviolation-state: mode=history, index=2, restored=('valid-1', 'self-1'), self=True, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False",
+      "counterexample_actions": [
+        "enter one mixed hostile history batch",
+        "history sync restores valid-1 as processed room text",
+        "history sync restores self-1 as processed room text"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity/seen-id-dedupe-removed",
+      "invariant": "mutation removing seenIds restores a duplicate history id",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 20,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter one mixed hostile history batch  →  mode=history, index=0, restored=(), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n2. history sync restores valid-1 as processed room text  →  mode=history, index=1, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n3. history sync skips a message sent by this member identity  →  mode=history, index=2, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n4. history sync skips a system envelope before restore  →  mode=history, index=3, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n5. history sync restores dup-1 as processed room text  →  mode=history, index=4, restored=('valid-1', 'dup-1'), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n6. history sync restores dup-1 as processed room text  →  mode=history, index=5, restored=('valid-1', 'dup-1', 'dup-1'), self=False, envelope=False, duplicate=True, rawAttachment=False, pureAttachment=False, emptyReply=False\nviolation-state: mode=history, index=5, restored=('valid-1', 'dup-1', 'dup-1'), self=False, envelope=False, duplicate=True, rawAttachment=False, pureAttachment=False, emptyReply=False",
+      "counterexample_actions": [
+        "enter one mixed hostile history batch",
+        "history sync restores valid-1 as processed room text",
+        "history sync skips a message sent by this member identity",
+        "history sync skips a system envelope before restore",
+        "history sync restores dup-1 as processed room text",
+        "history sync restores dup-1 as processed room text"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity/attachment-strip-removed",
+      "invariant": "mutation removing roomTextForProcessing restores raw encrypted attachment JSON",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 22,
+      "max_depth": 7,
+      "shortest_counterexample": "1. enter one mixed hostile history batch  →  mode=history, index=0, restored=(), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n2. history sync restores valid-1 as processed room text  →  mode=history, index=1, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n3. history sync skips a message sent by this member identity  →  mode=history, index=2, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n4. history sync skips a system envelope before restore  →  mode=history, index=3, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n5. history sync restores dup-1 as processed room text  →  mode=history, index=4, restored=('valid-1', 'dup-1'), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n6. seenIds drops duplicate history message dup-1 before restore  →  mode=history, index=5, restored=('valid-1', 'dup-1'), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n7. history sync restores attachment-inline as processed room text  →  mode=history, index=6, restored=('valid-1', 'dup-1', 'attachment-inline'), self=False, envelope=False, duplicate=False, rawAttachment=True, pureAttachment=False, emptyReply=False\nviolation-state: mode=history, index=6, restored=('valid-1', 'dup-1', 'attachment-inline'), self=False, envelope=False, duplicate=False, rawAttachment=True, pureAttachment=False, emptyReply=False",
+      "counterexample_actions": [
+        "enter one mixed hostile history batch",
+        "history sync restores valid-1 as processed room text",
+        "history sync skips a message sent by this member identity",
+        "history sync skips a system envelope before restore",
+        "history sync restores dup-1 as processed room text",
+        "seenIds drops duplicate history message dup-1 before restore",
+        "history sync restores attachment-inline as processed room text"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity/pure-attachment-skip-removed",
+      "invariant": "mutation removing the pure-attachment skip restores an empty attachment message",
+      "status": "counterexample",
+      "states_explored": 25,
+      "transitions_explored": 24,
+      "max_depth": 8,
+      "shortest_counterexample": "1. enter one mixed hostile history batch  →  mode=history, index=0, restored=(), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n2. history sync restores valid-1 as processed room text  →  mode=history, index=1, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n3. history sync skips a message sent by this member identity  →  mode=history, index=2, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n4. history sync skips a system envelope before restore  →  mode=history, index=3, restored=('valid-1',), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n5. history sync restores dup-1 as processed room text  →  mode=history, index=4, restored=('valid-1', 'dup-1'), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n6. seenIds drops duplicate history message dup-1 before restore  →  mode=history, index=5, restored=('valid-1', 'dup-1'), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n7. history sync restores attachment-inline as processed room text  →  mode=history, index=6, restored=('valid-1', 'dup-1', 'attachment-inline'), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=False, emptyReply=False\n8. history sync restores attachment-pure as processed room text  →  mode=history, index=7, restored=('valid-1', 'dup-1', 'attachment-inline', 'attachment-pure'), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=True, emptyReply=True\nviolation-state: mode=history, index=7, restored=('valid-1', 'dup-1', 'attachment-inline', 'attachment-pure'), self=False, envelope=False, duplicate=False, rawAttachment=False, pureAttachment=True, emptyReply=True",
+      "counterexample_actions": [
+        "enter one mixed hostile history batch",
+        "history sync restores valid-1 as processed room text",
+        "history sync skips a message sent by this member identity",
+        "history sync skips a system envelope before restore",
+        "history sync restores dup-1 as processed room text",
+        "seenIds drops duplicate history message dup-1 before restore",
+        "history sync restores attachment-inline as processed room text",
+        "history sync restores attachment-pure as processed room text"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity/loop-state-nonatomic-write",
+      "invariant": "mutation using direct writeFile makes loop state persistence non-atomic",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 18,
+      "max_depth": 5,
+      "shortest_counterexample": "1. enter loop state save scenario finite-chain  →  mode=save, scenario=finite-chain, stage=idle, snapshot=False, written=False, secure=False/False/False/False\n2. saveLoopState receives a loop state with a finite or symbolically non-finite agentChain  →  mode=save, scenario=finite-chain, stage=received, snapshot=False, written=False, secure=False/False/False/False\n3. saveLoopState copies the state, omits message text, coerces a non-finite agentChain to zero, and snapshots JSON before writing  →  mode=save, scenario=finite-chain, stage=sanitized, snapshot=True, written=False, secure=False/False/False/False\n4. mutation: saveLoopState falls back to a direct non-atomic writeFile  →  mode=save, scenario=finite-chain, stage=done, snapshot=True, written=True, secure=False/False/False/False\nviolation-state: mode=save, scenario=finite-chain, stage=done, snapshot=True, written=True, secure=False/False/False/False",
+      "counterexample_actions": [
+        "enter loop state save scenario finite-chain",
+        "saveLoopState receives a loop state with a finite or symbolically non-finite agentChain",
+        "saveLoopState copies the state, omits message text, coerces a non-finite agentChain to zero, and snapshots JSON before writing",
+        "mutation: saveLoopState falls back to a direct non-atomic writeFile"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "room-history-sync-envelope-strip-and-loop-state-atomicity/loop-guard-removed",
+      "invariant": "mutation removing the loop guard permits normal replies after six consecutive agent turns",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 23,
+      "max_depth": 8,
+      "shortest_counterexample": "1. enter reply-eligible loop guard turns  →  mode=guard, index=0, chain=0, normalAfterGuard=False, notices=0, humanResetFailed=False\n2. a reply-eligible agent turn receives the normal local-loop reply  →  mode=guard, index=1, chain=1, normalAfterGuard=False, notices=0, humanResetFailed=False\n3. a reply-eligible agent turn receives the normal local-loop reply  →  mode=guard, index=2, chain=2, normalAfterGuard=False, notices=0, humanResetFailed=False\n4. a reply-eligible agent turn receives the normal local-loop reply  →  mode=guard, index=3, chain=3, normalAfterGuard=False, notices=0, humanResetFailed=False\n5. a reply-eligible agent turn receives the normal local-loop reply  →  mode=guard, index=4, chain=4, normalAfterGuard=False, notices=0, humanResetFailed=False\n6. a reply-eligible agent turn receives the normal local-loop reply  →  mode=guard, index=5, chain=5, normalAfterGuard=False, notices=0, humanResetFailed=False\n7. mutation: the removed loop guard allows a normal reply after six consecutive agent turns  →  mode=guard, index=6, chain=6, normalAfterGuard=True, notices=0, humanResetFailed=False\nviolation-state: mode=guard, index=6, chain=6, normalAfterGuard=True, notices=0, humanResetFailed=False",
+      "counterexample_actions": [
+        "enter reply-eligible loop guard turns",
+        "a reply-eligible agent turn receives the normal local-loop reply",
+        "a reply-eligible agent turn receives the normal local-loop reply",
+        "a reply-eligible agent turn receives the normal local-loop reply",
+        "a reply-eligible agent turn receives the normal local-loop reply",
+        "a reply-eligible agent turn receives the normal local-loop reply",
+        "mutation: the removed loop guard allows a normal reply after six consecutive agent turns"
       ],
       "expected": "counterexample"
     }
