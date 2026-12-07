@@ -54,6 +54,9 @@ def _address(value: str) -> str:
 def _agent_key(value: str) -> str:
     if not _AGENT_KEY.match(value):
         raise ValueError("invalid agent_key")
+    # agent-<owner-prefix>- plus the key must fit users.username (64 chars).
+    if len(value) > 45:
+        raise ValueError("agent_key too long")
     return value
 
 
@@ -119,6 +122,14 @@ class PairRequest(_Strict):
     code: SecretStr
     device_name: str = Field(min_length=1, max_length=64)
     platform: Literal["darwin", "linux", "win32"]
+
+    @field_validator("device_name")
+    @classmethod
+    def _clean_device_name(cls, value: str) -> str:
+        cleaned = normalize_visible_name(value)
+        if cleaned is None:
+            raise ValueError("设备名不能为空白或不可见字符")
+        return cleaned
 
 
 class PairResponse(_Strict):
@@ -203,7 +214,7 @@ class HeartbeatAgent(_Strict):
 
 
 class HeartbeatSeat(_Strict):
-    seat_id: str
+    seat_id: str = Field(min_length=1, max_length=64)
     status: SeatStatus
 
 
