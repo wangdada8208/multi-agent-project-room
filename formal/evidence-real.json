@@ -4957,6 +4957,244 @@
       "path": "backend/app/api/agent_bindings.py",
       "meaning": "revocation is itself conditional on an unconsumed and unrevoked invitation",
       "found": true
+    },
+    {
+      "id": "m38.helper.constants",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "helper body, connection, header, and request bounds are the anchored Wave 93C constants",
+      "found": true
+    },
+    {
+      "id": "m38.helper.content-length-saturated-parse",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "entry Content-Length parsing is decimal-only and saturates huge values instead of overflowing around the cap",
+      "found": true
+    },
+    {
+      "id": "m38.helper.entry-reject-closes-socket",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "entry body rejections send a fail-closed status and then destroy the socket",
+      "found": true
+    },
+    {
+      "id": "m38.helper.entry-content-length-cap",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "any application-visible request whose declared Content-Length exceeds 16 KiB is rejected before routing",
+      "found": true
+    },
+    {
+      "id": "m38.helper.entry-bodyless-method-guard",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "GET, HEAD, and OPTIONS requests carrying a body signal are rejected before routing",
+      "found": true
+    },
+    {
+      "id": "m38.helper.create-server-timeouts",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the HTTP server itself is constructed with the two-second header and ten-second request timeouts",
+      "found": true
+    },
+    {
+      "id": "m38.helper.body-cap-destroys",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "crossing the cumulative 16 KiB request-body cap rejects with 413 and destroys the stream",
+      "found": true
+    },
+    {
+      "id": "m38.helper.max-connections",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the helper server applies the 64-connection cap",
+      "found": true
+    },
+    {
+      "id": "m38.helper.socket-state-clearTimer",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "per-socket timer cleanup both clears the timeout and erases the timer slot",
+      "found": true
+    },
+    {
+      "id": "m38.helper.initial-header-timer",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "every new helper connection starts an initial two-second header timer and enters socketStates",
+      "found": true
+    },
+    {
+      "id": "m38.helper.keepalive-header-timer",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the first data of a new keep-alive request starts a fresh two-second header timer while idle",
+      "found": true
+    },
+    {
+      "id": "m38.helper.close-cleanup",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "socket close clears both timer slots and deletes the socketStates entry",
+      "found": true
+    },
+    {
+      "id": "m38.helper.request-timer",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "the request event enters the request phase, clears the header timer, and starts the ten-second request timer",
+      "found": true
+    },
+    {
+      "id": "m38.helper.request-end-close-cleanup",
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "request end clears the request timer and returns to idle, and request close also clears it",
+      "found": true
+    },
+    {
+      "id": "m38.trust.constants",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "trustFrame text, metadata, and truncation-marker constants are anchored",
+      "found": true
+    },
+    {
+      "id": "m38.trust.utf8-codepoint-prefix",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "UTF-8 truncation iterates whole code points and returns before a multi-byte character would split",
+      "found": true
+    },
+    {
+      "id": "m38.trust.marker-space-reserved",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "truncated bounded strings reserve byte room for the truncation marker",
+      "found": true
+    },
+    {
+      "id": "m38.trust.owner-original-byte-length-first",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "owner identity checks the original sender byte length before exact owner equality and the human role",
+      "found": true
+    },
+    {
+      "id": "m38.trust.owner-label-and-external-trust",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "only the verified-owner path receives the owner label and trust value",
+      "found": true
+    },
+    {
+      "id": "m38.trust.metadata-fields-bounded",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "sender, seat, roomId, and sentAt are all bounded at 256 UTF-8 bytes",
+      "found": true
+    },
+    {
+      "id": "m38.trust.text-bounded",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "message text is bounded at 16 KiB before serialization",
+      "found": true
+    },
+    {
+      "id": "m38.trust.escape-scan-range",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "the payload replacement scans ASCII angle brackets and every non-ASCII code point",
+      "found": true
+    },
+    {
+      "id": "m38.trust.escape-dangerous-classes",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "format controls, default-ignorable characters, and line or paragraph separators are treated as dangerous",
+      "found": true
+    },
+    {
+      "id": "m38.trust.utf16-escape",
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "path": "workers/xmtp-member/src/trustFrame.ts",
+      "meaning": "dangerous characters are escaped as fixed-width UTF-16 Unicode escapes",
+      "found": true
+    },
+    {
+      "id": "m38.policy.strict-shape",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "date constraints must have the exact YYYY-MM-DD shape before calendar parsing",
+      "found": true
+    },
+    {
+      "id": "m38.policy.utc-roundtrip",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "strict dates must round-trip the exact UTC year, month, and day rather than rolling over",
+      "found": true
+    },
+    {
+      "id": "m38.policy.null-or-reversed-denied",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "invalid and reversed date ranges are denied in one fail-closed boundary",
+      "found": true
+    },
+    {
+      "id": "m38.policy.max-range-denied",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "inclusive date ranges longer than max_range_days are denied",
+      "found": true
+    },
+    {
+      "id": "m38.process.installed-before-config",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "startMember installs the parent-disconnect shutdown at startup before loading runtime configuration",
+      "found": true
+    },
+    {
+      "id": "m38.process.connected-guard-once",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "the disconnect shutdown is installed only for IPC-connected children and uses a once listener",
+      "found": true
+    },
+    {
+      "id": "m38.process.stopping-and-force-exit",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "the disconnect path is single-entry and arms the five-second forced exit",
+      "found": true
+    },
+    {
+      "id": "m38.process.force-exit-unref",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "the forced-exit timer does not itself keep the member process alive",
+      "found": true
+    },
+    {
+      "id": "m38.process.catch-finally-exit",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "shutdown success or failure still reaches the finally exit path",
+      "found": true
+    },
+    {
+      "id": "m38.process.shared-shutdown-stopping-guard",
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "the shared member shutdown body is protected by the lease stopping guard",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -8199,6 +8437,204 @@
       "states_explored": 96,
       "transitions_explored": 115,
       "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "invariant": "active helper connections never exceed the 64-slot cap",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 67,
+      "max_depth": 67,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "invariant": "initial incomplete request heads never remain open past two seconds",
+      "status": "proved",
+      "states_explored": 4001,
+      "transitions_explored": 4000,
+      "max_depth": 2000,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "invariant": "keep-alive incomplete request heads never remain open past two seconds",
+      "status": "proved",
+      "states_explored": 4002,
+      "transitions_explored": 4001,
+      "max_depth": 2001,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "invariant": "incomplete request bodies never remain open past ten seconds",
+      "status": "proved",
+      "states_explored": 110025,
+      "transitions_explored": 140011,
+      "max_depth": 10003,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "invariant": "declared over-cap requests are rejected with 413 before routing",
+      "status": "proved",
+      "states_explored": 110025,
+      "transitions_explored": 140011,
+      "max_depth": 10003,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "invariant": "GET HEAD and OPTIONS requests carrying body signals are rejected with 400 before routing",
+      "status": "proved",
+      "states_explored": 110025,
+      "transitions_explored": 140011,
+      "max_depth": 10003,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "invariant": "over-cap request bodies are rejected without retention or acceptance",
+      "status": "proved",
+      "states_explored": 110025,
+      "transitions_explored": 140011,
+      "max_depth": 10003,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "invariant": "closed sockets never leave header or request timers behind",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-server-connection-and-slowloris-bounds",
+      "invariant": "closed sockets never leave socketStates entries behind",
+      "status": "proved",
+      "states_explored": 9,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "invariant": "trust frame text never exceeds 16 KiB",
+      "status": "proved",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "invariant": "trust frame metadata fields never exceed 256 bytes",
+      "status": "proved",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "invariant": "trust frame truncation never splits a UTF-8 code point",
+      "status": "proved",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "invariant": "an overlong sender can never become owner through truncation",
+      "status": "proved",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "invariant": "a nonhuman sender can never become parlor-owner",
+      "status": "proved",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "invariant": "a mismatched or missing verified owner is always external",
+      "status": "proved",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "trust-frame-utf8-byte-bounds-and-owner-integrity",
+      "invariant": "payload escaping always preserves the outer trust wrapper boundaries",
+      "status": "proved",
+      "states_explored": 41,
+      "transitions_explored": 40,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "invariant": "malformed or nonexistent calendar dates are always rejected",
+      "status": "proved",
+      "states_explored": 10047,
+      "transitions_explored": 15045,
+      "max_depth": 5003,
+      "expected": "proved"
+    },
+    {
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "invariant": "reversed date ranges are always rejected",
+      "status": "proved",
+      "states_explored": 10047,
+      "transitions_explored": 15045,
+      "max_depth": 5003,
+      "expected": "proved"
+    },
+    {
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "invariant": "acceptance exactly matches valid ordered ranges within max_range_days",
+      "status": "proved",
+      "states_explored": 10047,
+      "transitions_explored": 15045,
+      "max_depth": 5003,
+      "expected": "proved"
+    },
+    {
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "invariant": "parent disconnect always starts shutdown instead of orphaning the member",
+      "status": "proved",
+      "states_explored": 10047,
+      "transitions_explored": 15045,
+      "max_depth": 5003,
+      "expected": "proved"
+    },
+    {
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "invariant": "parent disconnect shutdown always exits within five seconds",
+      "status": "proved",
+      "states_explored": 10047,
+      "transitions_explored": 15045,
+      "max_depth": 5003,
+      "expected": "proved"
+    },
+    {
+      "model": "policy-strict-calendar-date-and-parent-disconnect-shutdown",
+      "invariant": "the shared shutdown body is entered at most once",
+      "status": "proved",
+      "states_explored": 10047,
+      "transitions_explored": 15045,
+      "max_depth": 5003,
       "expected": "proved"
     }
   ]
