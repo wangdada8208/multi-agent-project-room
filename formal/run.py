@@ -60,6 +60,7 @@ import model40_sse_lifecycle_close_budget_and_fencing as m40  # noqa: E402
 import model41_member_longrun_mcp_inbox_maintenance_and_events as m41  # noqa: E402
 import model42_auth_session_revocation_and_ws_delivery_bounds as m42  # noqa: E402
 import model43_member_engine_cli_and_backend_cursor_bounds as m43  # noqa: E402
+import model44_ws_ticket_session_exp_rate_limit_and_knowledge_gate as m44  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -125,6 +126,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m41.run_checks(mutate=mutate))
     checks.extend(m42.run_checks(mutate=mutate))
     checks.extend(m43.run_checks(mutate=mutate))
+    checks.extend(m44.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
