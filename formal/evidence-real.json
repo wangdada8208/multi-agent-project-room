@@ -7050,6 +7050,328 @@
       "path": "backend/app/knowledge/routes.py",
       "meaning": "get_doc authorizes before the transport guard and service read",
       "found": true
+    },
+    {
+      "id": "m45.multipart.bound-constants",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "multipart part count non-file data and scan overhead use the exact bounded constants",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.scan-ceiling",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "the stream scan ceiling is max file bytes plus exactly one multipart overhead allowance",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.invalid-content-length",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "a non-integer Content-Length is rejected with 400 before parsing",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.declared-too-large",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "an over-limit declared Content-Length is rejected with 413 before parsing",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.media-and-boundary-required",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "non-multipart input or a missing boundary is rejected with 422 before body consumption",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.part-cap",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "the ninth multipart part fails closed with 400",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.missing-name",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "a multipart part without a name fails closed with 400",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.duplicate-file",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "a second file part fails closed with 400",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.metadata-cap",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "non-file multipart data over 64 KiB fails closed with 413",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.scan-before-parse-write",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "every network chunk is counted and rejected at the scan ceiling before parser writes",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.malformed-write-400",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "parser malformed-input errors fail closed with 400",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.sentinel-before-file-bytes",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "the zero-length filename-ready sentinel is yielded before pending file bytes",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.finalize-before-terminal-validation",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "the parser is finalized before terminal file presence and completeness validation",
+      "found": true
+    },
+    {
+      "id": "m45.multipart.incomplete-400",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/multipart.py",
+      "meaning": "unterminated or incomplete multipart streams fail closed with 400",
+      "found": true
+    },
+    {
+      "id": "m45.files.reject-xmtp-409",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/routes.py",
+      "meaning": "encrypted XMTP rooms are rejected with body_not_on_hub",
+      "found": true
+    },
+    {
+      "id": "m45.files.auth-transport-parser-order",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/routes.py",
+      "meaning": "upload authorization and the encrypted-room guard run before multipart parser construction",
+      "found": true
+    },
+    {
+      "id": "m45.files.first-chunk-before-filename-checks",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/routes.py",
+      "meaning": "the route waits for the first sentinel chunk before checking filename presence",
+      "found": true
+    },
+    {
+      "id": "m45.files.empty-filename-before-writer",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/routes.py",
+      "meaning": "an empty filename is rejected before the upload generator is handed to the writer",
+      "found": true
+    },
+    {
+      "id": "m45.files.clean-name-before-write",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/routes.py",
+      "meaning": "filename sanitization and length validation complete before temporary writes",
+      "found": true
+    },
+    {
+      "id": "m45.files.writer-max-file-size",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/routes.py",
+      "meaning": "the temporary writer receives the exact max file byte cap",
+      "found": true
+    },
+    {
+      "id": "m45.files.commit-before-finalize",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/routes.py",
+      "meaning": "the database commit succeeds before the temporary upload is atomically published",
+      "found": true
+    },
+    {
+      "id": "m45.files.rollback-removes-temp",
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "path": "backend/app/files/routes.py",
+      "meaning": "database commit failure rolls back and removes the temporary upload",
+      "found": true
+    },
+    {
+      "id": "m45.seats.helper-owner-resolution",
+      "model": "helper-room-scoped-seat-management-gate",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "helper seats resolve management ownership through the paired helper owner",
+      "found": true
+    },
+    {
+      "id": "m45.seats.cloud-owner-resolution",
+      "model": "helper-room-scoped-seat-management-gate",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "cloud seats resolve management ownership through the agent account owner",
+      "found": true
+    },
+    {
+      "id": "m45.seats.permission-lookup-first",
+      "model": "helper-room-scoped-seat-management-gate",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat management first loads permission in the seat room",
+      "found": true
+    },
+    {
+      "id": "m45.seats.room-owner-allow",
+      "model": "helper-room-scoped-seat-management-gate",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "a current owner of the seat room may manage the seat",
+      "found": true
+    },
+    {
+      "id": "m45.seats.member-own-only",
+      "model": "helper-room-scoped-seat-management-gate",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "a current member may manage only a seat owned by the same user in that room",
+      "found": true
+    },
+    {
+      "id": "m45.seats.path-room-pin-before-gate",
+      "model": "helper-room-scoped-seat-management-gate",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat management pins the seat to the URL room before authorization",
+      "found": true
+    },
+    {
+      "id": "m45.seats.mark-gate-before-write",
+      "model": "helper-room-scoped-seat-management-gate",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "mark_group_added checks the room-scoped gate before writing group state",
+      "found": true
+    },
+    {
+      "id": "m45.seats.pause-gate-before-write",
+      "model": "helper-room-scoped-seat-management-gate",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "set_seat_paused checks the room-scoped gate before writing pause state",
+      "found": true
+    },
+    {
+      "id": "m45.workstate.max-ordering-constant",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "ordering integers are capped at the exact JavaScript safe integer maximum",
+      "found": true
+    },
+    {
+      "id": "m45.workstate.ordering-epoch-bounds",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "WorkStateOrdering rejects bool noninteger nonpositive and over-max epoch values",
+      "found": true
+    },
+    {
+      "id": "m45.workstate.ordering-seq-bounds",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "WorkStateOrdering rejects bool noninteger nonpositive and over-max seq values",
+      "found": true
+    },
+    {
+      "id": "m45.workstate.update-field-bounds",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "WorkStateUpdate applies the same strict integer range at the input boundary",
+      "found": true
+    },
+    {
+      "id": "m45.workstate.epoch-seq-paired",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "epoch and seq are accepted only as a pair",
+      "found": true
+    },
+    {
+      "id": "m45.workstate.ordering-object-constructed",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "validated update fields are revalidated in the WorkStateOrdering value object",
+      "found": true
+    },
+    {
+      "id": "m45.schemas.agent-key-regex",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "agent keys admit only the bounded bare magpie and manual key shapes",
+      "found": true
+    },
+    {
+      "id": "m45.schemas.agent-key-45",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "agent_key is capped at 45 characters so generated usernames fit storage",
+      "found": true
+    },
+    {
+      "id": "m45.schemas.join-ticket-key-validator",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "join ticket agent_key values pass through the bounded validator",
+      "found": true
+    },
+    {
+      "id": "m45.schemas.seat-key-validator",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "seat creation agent_key values pass through the bounded validator",
+      "found": true
+    },
+    {
+      "id": "m45.schemas.device-name-normalized",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "PairRequest device_name is normalized and invisible-only names are rejected",
+      "found": true
+    },
+    {
+      "id": "m45.schemas.heartbeat-seat-id-bound",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "heartbeat seat IDs are bounded to one through sixty-four characters",
+      "found": true
+    },
+    {
+      "id": "m45.helper.username-prefix-12",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "generated agent usernames use a twelve-character owner prefix",
+      "found": true
+    },
+    {
+      "id": "m45.helper.username-storage-64",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/models/user.py",
+      "meaning": "users.username storage is exactly sixty-four characters",
+      "found": true
+    },
+    {
+      "id": "m45.text.invisible-becomes-space",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/core/text.py",
+      "meaning": "invisible non-joiner characters are converted to spaces before visibility validation",
+      "found": true
+    },
+    {
+      "id": "m45.text.visible-required",
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "path": "backend/app/core/text.py",
+      "meaning": "normalized names must retain at least one visible non-space character",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -11741,6 +12063,240 @@
       "states_explored": 202,
       "transitions_explored": 130,
       "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "invariant": "require_role and the encrypted-room rejection precede parser construction body consumption and disk writes",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 99,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "invariant": "upload admission is exactly an active Hub room member or owner",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 99,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "invariant": "constructor header rejections are exact and consume no request body",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 99,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "invariant": "declared and streamed scan bytes are capped at max file bytes plus multipart overhead",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 99,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "invariant": "multipart part count and non-file metadata byte bounds are exact",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 99,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "invariant": "malformed missing duplicate and incomplete multipart inputs never publish a file",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 99,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "invariant": "a successful upload contains exactly one file part",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 99,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "invariant": "the filename sentinel and filename validation precede every file byte write",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 99,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "files-post-auth-streaming-multipart-bounds",
+      "invariant": "successful streaming preserves exact file bytes and only complete uploads become visible",
+      "status": "proved",
+      "states_explored": 122,
+      "transitions_explored": 99,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-room-scoped-seat-management-gate",
+      "invariant": "seat-room permission lookup precedes seat-owner resolution",
+      "status": "proved",
+      "states_explored": 52,
+      "transitions_explored": 37,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-room-scoped-seat-management-gate",
+      "invariant": "removed or never-member seat owners never pass the room-scoped gate",
+      "status": "proved",
+      "states_explored": 52,
+      "transitions_explored": 37,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-room-scoped-seat-management-gate",
+      "invariant": "viewer seat owners never pass the room-scoped gate",
+      "status": "proved",
+      "states_explored": 52,
+      "transitions_explored": 37,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-room-scoped-seat-management-gate",
+      "invariant": "members manage exactly seats they own in the same room",
+      "status": "proved",
+      "states_explored": 52,
+      "transitions_explored": 37,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-room-scoped-seat-management-gate",
+      "invariant": "room owners manage seats only in that same room",
+      "status": "proved",
+      "states_explored": 52,
+      "transitions_explored": 37,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-room-scoped-seat-management-gate",
+      "invariant": "outsiders and power in unrelated rooms never manage the seat",
+      "status": "proved",
+      "states_explored": 52,
+      "transitions_explored": 37,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-room-scoped-seat-management-gate",
+      "invariant": "denied seat management never mutates pause or group lifecycle state",
+      "status": "proved",
+      "states_explored": 52,
+      "transitions_explored": 37,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-room-scoped-seat-management-gate",
+      "invariant": "authorized operations mutate exactly the requested active seat",
+      "status": "proved",
+      "states_explored": 52,
+      "transitions_explored": 37,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-room-scoped-seat-management-gate",
+      "invariant": "seat lifecycle mutation never precedes the room-scoped gate decision",
+      "status": "proved",
+      "states_explored": 52,
+      "transitions_explored": 37,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "invariant": "ordering integer type and positive bounded range are exact",
+      "status": "proved",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "invariant": "ordering boundaries accept one and max but reject zero negative overmax bool and noninteger values",
+      "status": "proved",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "invariant": "epoch and seq are accepted only as a pair",
+      "status": "proved",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "invariant": "the update schema and ordering value object agree for supplied pairs",
+      "status": "proved",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "invariant": "accepted agent keys never overflow username storage and the 45-character boundary is exact",
+      "status": "proved",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "invariant": "agent key syntax admits only the three bounded key shapes",
+      "status": "proved",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "invariant": "device names are visible single-line text or rejected",
+      "status": "proved",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "helper-work-state-ordering-and-schema-bounds",
+      "invariant": "heartbeat seat IDs are exactly one to sixty-four characters",
+      "status": "proved",
+      "states_explored": 78,
+      "transitions_explored": 39,
+      "max_depth": 1,
       "expected": "proved"
     }
   ]
