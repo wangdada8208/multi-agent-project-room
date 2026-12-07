@@ -1,8 +1,6 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import type { ConsentQueue } from "./consentQueue.ts";
 import type { Policy } from "./policy.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * member_revoked 是不可信输入：只能当「重新核实群成员」的提示。
@@ -59,10 +57,11 @@ export class RevocationStore {
   }
 
   async load(): Promise<void> {
-    if (!existsSync(this.file)) return;
+    const text = await readStateFileNoFollow(this.file, "Revocation store");
+    if (text === null) return;
     let raw: any;
     try {
-      raw = JSON.parse(await readFile(this.file, "utf8"));
+      raw = JSON.parse(text);
     } catch {
       throw new Error("Revocation store is corrupt; refusing to load");
     }
@@ -253,10 +252,12 @@ export class RevocationRetries {
   }
 
   async load(): Promise<void> {
-    if (!this.file || !existsSync(this.file)) return;
+    if (!this.file) return;
+    const text = await readStateFileNoFollow(this.file, "Pending revocation store");
+    if (text === null) return;
     let raw: unknown;
     try {
-      raw = JSON.parse(await readFile(this.file, "utf8"));
+      raw = JSON.parse(text);
     } catch {
       throw new Error("Pending revocation store is corrupt; refusing to load");
     }

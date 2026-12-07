@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { access, chmod, constants as fsConstants, mkdir, readFile, rm, stat } from "node:fs/promises";
+import { access, chmod, constants as fsConstants, lstat, mkdir, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -220,10 +220,11 @@ function secretFileFor(rootDir: string, agentKey: string): string {
 async function readJsonSecure(file: string): Promise<unknown | null> {
   let st;
   try {
-    st = await stat(file);
+    st = await lstat(file);
   } catch {
     return null;
   }
+  if (st.isSymbolicLink()) throw new Error("helper_config_symlink_unsafe");
   if (!st.isFile()) return null;
   if (st.mode & 0o077) throw new Error("helper_config_unsafe_permissions");
   return JSON.parse(await readFile(file, "utf8"));
