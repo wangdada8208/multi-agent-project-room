@@ -1,6 +1,4 @@
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import {
   isAccountId,
   readAccountCredentials,
@@ -15,7 +13,7 @@ import type { InboxEntry } from "./inbox.ts";
 import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
 import type { Policy } from "./policy.ts";
 import { decide, effectiveRules } from "./rulesEngine.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * Gmail 增量事件触发器（WP7）：
@@ -226,10 +224,11 @@ export class TriggerStore {
   }
 
   async load(): Promise<void> {
-    if (!existsSync(this.file)) return;
+    const text = await readStateFileNoFollow(this.file, "Triggers store");
+    if (text === null) return;
     let raw: any;
     try {
-      raw = JSON.parse(await readFile(this.file, "utf8"));
+      raw = JSON.parse(text);
     } catch {
       throw new Error("Triggers store is corrupt; refusing to load");
     }

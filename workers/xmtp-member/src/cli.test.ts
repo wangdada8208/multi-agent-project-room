@@ -676,6 +676,38 @@ test("mapr join rejects hub fields that would inject extra lines into .env", asy
 
 
 
+
+test("mapr join without a new group clears the prior seat group instead of inheriting it", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-join-stale-group-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(path.join(dir, ".env"), "XMTP_GROUP_ID=group-old\nUSER_SETTING=keep\n", { mode: 0o600 });
+  const withoutGroup = { ...CONSUMED } as Record<string, unknown>;
+  delete withoutGroup.xmtp_group_id;
+  const state: FakeHubState = {
+    registerCalls: [],
+    nonceCalls: [],
+    pollCalls: [],
+    registerResponse: { status: 200, body: withoutGroup },
+    pollResponses: [],
+  };
+  const server = fakeInviteHub(state);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = (server.address() as AddressInfo).port;
+  try {
+    const code = await runCli(
+      ["join", "tok-join-1", "--hub", `http://127.0.0.1:${port}`, "--state-dir", dir],
+      { stdout: () => {}, stderr: () => {} }
+    );
+    assert.equal(code, 0);
+    const envText = await readFile(path.join(dir, ".env"), "utf8");
+    assert.equal(envText.includes("group-old"), false);
+    assert.equal(envText.includes("XMTP_GROUP_ID="), false);
+    assert.equal(envText.includes("USER_SETTING=keep"), true);
+  } finally {
+    server.close();
+  }
+});
+
 test("mapr join human failure never echoes private filesystem paths", async (t) => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-join-private-path-"));
   t.after(() => rm(dir, { recursive: true, force: true }));

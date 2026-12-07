@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { constants } from "node:fs";
 import { chmod, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 
@@ -52,4 +53,49 @@ export async function writeTextSecure(file: string, text: string): Promise<void>
 export async function writeJsonSecure(file: string, value: unknown): Promise<void> {
   const serialized = JSON.stringify(value, null, 2) + "\n";
   await writeTextSerialized(file, serialized);
+}
+
+function errnoCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object" || !("code" in error)) return undefined;
+  const code = Reflect.get(error, "code");
+  return typeof code === "string" ? code : undefined;
+}
+
+
+/** Append one record without following a replaced symlink; permission repair uses fchmod on the opened inode. */
+export async function appendStateFileNoFollow(file: string, text: string): Promise<void> {
+  const handle = await open(file, constants.O_WRONLY | constants.O_CREAT | constants.O_APPEND | constants.O_NOFOLLOW, 0o600);
+  try {
+    const st = await handle.stat();
+    if (!st.isFile()) throw new Error("state file is not a regular file; refusing to append");
+    await handle.writeFile(text, "utf8");
+    await handle.sync();
+    await handle.chmod(0o600);
+  } finally {
+    await handle.close();
+  }
+}
+
+/**
+ * Read a local state file without trusting path-level symlinks.
+ * The file type is checked with fstat after opening, so a replaced directory entry
+ * cannot turn the read into a symlink or device read after validation.
+ */
+export async function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  let handle;
+  try {
+    handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+  } catch (error) {
+    const code = errnoCode(error);
+    if (code === "ENOENT") return null;
+    if (code === "ELOOP") throw new Error(`${label} is a symlink; refusing to load`);
+    throw error;
+  }
+  try {
+    const st = await handle.stat();
+    if (!st.isFile()) throw new Error(`${label} is not a regular file; refusing to load`);
+    return await handle.readFile("utf8");
+  } finally {
+    await handle.close();
+  }
 }

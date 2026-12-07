@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
-import { appendFile, chmod, mkdir, readFile, rename } from "node:fs/promises";
+import { chmod, mkdir, rename } from "node:fs/promises";
 import path from "node:path";
 import { canonicalStringify } from "./canonical.ts";
-import { writeTextSecure } from "./secureFile.ts";
+import { appendStateFileNoFollow, readStateFileNoFollow, writeTextSecure } from "./secureFile.ts";
 
 export type LedgerKind =
   | "sender_dropped"
@@ -162,8 +161,8 @@ function hasLedgerBaseKey(value: unknown): boolean {
 
 async function lastChainedEntry(file: string): Promise<{ seq: number; entry_hash: string; chainedEntries: number }> {
   const genesis = { seq: 0, entry_hash: LEDGER_GENESIS_PREV_HASH, chainedEntries: 0 };
-  if (!existsSync(file)) return genesis;
-  const content = await readFile(file, "utf8");
+  const content = await readStateFileNoFollow(file, "Ledger");
+  if (content === null) return genesis;
   let chainedEntries = 0;
   let latest: { seq: number; entry_hash: string } | null = null;
   for (const line of content.split("\n")) {
@@ -210,8 +209,7 @@ async function appendChained(file: string, entry: LedgerEntry, options: Resolved
   const dir = path.dirname(file);
   await mkdir(dir, { recursive: true, mode: 0o700 });
   await chmod(dir, 0o700);
-  await appendFile(file, JSON.stringify(chained) + "\n", { encoding: "utf8", mode: 0o600 });
-  await chmod(file, 0o600);
+  await appendStateFileNoFollow(file, JSON.stringify(chained) + "\n");
 }
 
 function chainedFields(entry: LedgerEntry): entry is LedgerEntry & { seq: number; prev_hash: string; entry_hash: string } {
@@ -257,8 +255,8 @@ export async function appendLedger(file: string, entry: LedgerEntry, options: Ap
 }
 
 export async function readLedger(file: string): Promise<LedgerEntry[]> {
-  if (!existsSync(file)) return [];
-  const content = await readFile(file, "utf8");
+  const content = await readStateFileNoFollow(file, "Ledger");
+  if (content === null) return [];
   const out: LedgerEntry[] = [];
   for (const line of content.split("\n")) {
     const trimmed = line.trim();
@@ -413,7 +411,8 @@ export async function verifyLedger(
   file: string,
   opts?: { anchoredCheckpoint?: LedgerAnchor; baseSigner?: string },
 ): Promise<LedgerVerifyResult> {
-  if (!existsSync(file)) {
+  const content = await readStateFileNoFollow(file, "Ledger");
+  if (content === null) {
     return {
       ok: true,
       total_lines: 0,
@@ -424,7 +423,6 @@ export async function verifyLedger(
       issues: [],
     };
   }
-  const content = await readFile(file, "utf8");
   const entries: LedgerEntry[] = [];
   const issues: LedgerIntegrityIssue[] = [];
   let total = 0;

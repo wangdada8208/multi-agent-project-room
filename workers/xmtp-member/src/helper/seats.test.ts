@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { EventEmitter, once } from "node:events";
 import os from "node:os";
 import path from "node:path";
@@ -72,6 +72,27 @@ test("SeatStore: 文件或目录权限不对时拒绝读取（S5）", async () =
     await chmod(file, 0o600);
     await chmod(path.join(root, "seats", "s-1"), 0o755);
     await assert.rejects(() => store.get("s-1"), /permissions too open/);
+  });
+});
+
+
+test("SeatStore: symlinked seat directories and seat.json files fail closed", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const outside = path.join(root, "outside");
+    await mkdir(outside, { recursive: true, mode: 0o700 });
+    await chmod(outside, 0o700);
+    const rec = seatRecord("s-1");
+    await writeFile(path.join(outside, "seat.json"), JSON.stringify(rec), { mode: 0o600 });
+    await chmod(path.join(outside, "seat.json"), 0o600);
+    await mkdir(path.join(root, "seats"), { recursive: true });
+    await symlink(outside, path.join(root, "seats", "s-1"));
+    await assert.rejects(() => store.get("s-1"), /symlink|insecure/i);
+
+    await rm(path.join(root, "seats", "s-1"), { force: true });
+    await mkdir(path.join(root, "seats", "s-1"), { recursive: true });
+    await symlink(path.join(outside, "seat.json"), path.join(root, "seats", "s-1", "seat.json"));
+    await assert.rejects(() => store.get("s-1"), /symlink|insecure/i);
   });
 });
 

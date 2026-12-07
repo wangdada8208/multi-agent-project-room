@@ -1,7 +1,5 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import type { ResultEnvelope, TaskEnvelope, VerdictEnvelope } from "./envelope.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
 export type TaskStatus = "pending" | "retrying" | "completed" | "escalated";
 
@@ -27,6 +25,20 @@ function copyRecord(rec: TaskRecord): TaskRecord {
 export const DEFAULT_MAX_TASK_RECORDS = 1_000;
 export const MAX_TASK_ROUND_HISTORY = 64;
 
+function isTaskRecord(value: unknown): value is TaskRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return typeof record.request_id === "string"
+    && Boolean(record.task)
+    && typeof record.task === "object"
+    && !Array.isArray(record.task)
+    && Array.isArray(record.results)
+    && Array.isArray(record.verdicts)
+    && ["pending", "retrying", "completed", "escalated"].includes(String(record.status))
+    && typeof record.created_at === "string"
+    && typeof record.updated_at === "string";
+}
+
 export class TaskStore {
   private items: TaskRecord[] = [];
   private readonly file: string;
@@ -39,25 +51,30 @@ export class TaskStore {
   }
 
   async load(): Promise<void> {
-    if (!existsSync(this.file)) return;
+    const text = await readStateFileNoFollow(this.file, "Task store");
+    if (text === null) return;
+    let raw: unknown;
     try {
-      const raw = JSON.parse(await readFile(this.file, "utf8"));
-      this.items = Array.isArray(raw) ? raw.slice(-this.maxTasks) : [];
-      let trimmed = raw.length > this.maxTasks;
-      for (const item of this.items) {
-        if (Array.isArray(item.results) && item.results.length > MAX_TASK_ROUND_HISTORY) {
-          item.results = item.results.slice(-MAX_TASK_ROUND_HISTORY);
-          trimmed = true;
-        }
-        if (Array.isArray(item.verdicts) && item.verdicts.length > MAX_TASK_ROUND_HISTORY) {
-          item.verdicts = item.verdicts.slice(-MAX_TASK_ROUND_HISTORY);
-          trimmed = true;
-        }
-      }
-      if (trimmed) await this.save();
+      raw = JSON.parse(text);
     } catch {
-      this.items = [];
+      throw new Error("Task store is corrupt; refusing to load");
     }
+    if (!Array.isArray(raw) || raw.some((item) => !isTaskRecord(item))) {
+      throw new Error("Task store is corrupt; refusing to load");
+    }
+    this.items = raw.slice(-this.maxTasks);
+    let trimmed = raw.length > this.maxTasks;
+    for (const item of this.items) {
+      if (item.results.length > MAX_TASK_ROUND_HISTORY) {
+        item.results = item.results.slice(-MAX_TASK_ROUND_HISTORY);
+        trimmed = true;
+      }
+      if (item.verdicts.length > MAX_TASK_ROUND_HISTORY) {
+        item.verdicts = item.verdicts.slice(-MAX_TASK_ROUND_HISTORY);
+        trimmed = true;
+      }
+    }
+    if (trimmed) await this.save();
   }
 
   list(): TaskRecord[] {

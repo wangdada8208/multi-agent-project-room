@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { appendFile, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { appendFile, chmod, mkdtemp, readFile, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { privateKeyToAccount } from "viem/accounts";
@@ -14,6 +14,20 @@ import {
   verifyLedgerEntries,
   type LedgerEntry,
 } from "./ledger.ts";
+
+
+test("a symlinked ledger fails closed for append, read, and verification", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "ledger-symlink-"));
+  const file = path.join(dir, "ledger.jsonl");
+  const outside = path.join(dir, "outside-ledger.jsonl");
+  await writeFile(outside, "", { mode: 0o600 });
+  await chmod(outside, 0o600);
+  await symlink(outside, file);
+  const entry = buildLedgerEntry({ now: new Date(), kind: "request_sent", requestId: "req-symlink" });
+  await assert.rejects(appendLedger(file, entry), /symlink/i);
+  await assert.rejects(readLedger(file), /symlink/i);
+  await assert.rejects(verifyLedger(file), /symlink/i);
+});
 
 test("ledger entry has only metadata fields", () => {
   const entry = buildLedgerEntry({

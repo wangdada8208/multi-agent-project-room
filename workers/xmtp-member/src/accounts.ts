@@ -1,7 +1,6 @@
-import { existsSync } from "node:fs";
 import { readFile, realpath, stat, unlink } from "node:fs/promises";
 import path from "node:path";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * 多外部账户登记（WP7）：.state/accounts.json 只保存账户元数据
@@ -110,10 +109,11 @@ export class AccountStore {
 
   /** 损坏的 accounts.json 一律 fail closed——静默丢账户比报错更危险。 */
   async load(): Promise<void> {
-    if (!existsSync(this.file)) return;
+    const text = await readStateFileNoFollow(this.file, "Accounts store");
+    if (text === null) return;
     let raw: any;
     try {
-      raw = JSON.parse(await readFile(this.file, "utf8"));
+      raw = JSON.parse(text);
     } catch {
       throw new Error("Accounts store is corrupt; refusing to load");
     }
