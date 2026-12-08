@@ -10349,17 +10349,31 @@
       "found": true
     },
     {
-      "id": "m53.jsonl.private-open-permissions",
+      "id": "m53.jsonl.private-dir-and-helper-append",
       "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
       "path": "workers/xmtp-member/src/boundedJsonl.ts",
-      "meaning": "JSONL appends harden the parent directory and file to private modes around the open",
+      "meaning": "JSONL appends harden the parent directory and delegate the record write to the no-follow state-file helper",
       "found": true
     },
     {
       "id": "m53.jsonl.write-fsync-finally-close",
       "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "the same no-follow append handle is fstat-validated written fsynced permission-repaired and finally-closed",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.scan-read-nofollow",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
       "path": "workers/xmtp-member/src/boundedJsonl.ts",
-      "meaning": "the same append handle writes and fsyncs before finally-close on every outcome",
+      "meaning": "stale JSONL scans use the no-follow state-file reader",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.compaction-read-nofollow",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "compaction rereads use the no-follow state-file reader",
       "found": true
     },
     {
@@ -44740,10 +44754,10 @@
       "states_explored": 42,
       "transitions_explored": 35,
       "max_depth": 5,
-      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[stale-dirty-invalid/prepared, lines=8, bytes=160, cache=0/0, open=False, closed=False]\n2. harden the parent directory and open the append handle with private mode  →  jsonl-append[stale-dirty-invalid/opened, lines=8, bytes=160, cache=0/0, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[stale-dirty-invalid/written, lines=8, bytes=160, cache=0/0, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[stale-dirty-invalid/closed, lines=1, bytes=20, cache=1/20, open=False, closed=True]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[stale-dirty-invalid/terminal, lines=1, bytes=20, cache=1/20, open=False, closed=True]\nviolation-state: jsonl-append[stale-dirty-invalid/terminal, lines=1, bytes=20, cache=1/20, open=False, closed=True]",
+      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[stale-dirty-invalid/prepared, lines=8, bytes=160, cache=0/0, open=False, closed=False]\n2. harden the parent directory and open one no-follow append handle  →  jsonl-append[stale-dirty-invalid/opened, lines=8, bytes=160, cache=0/0, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[stale-dirty-invalid/written, lines=8, bytes=160, cache=0/0, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[stale-dirty-invalid/closed, lines=1, bytes=20, cache=1/20, open=False, closed=True]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[stale-dirty-invalid/terminal, lines=1, bytes=20, cache=1/20, open=False, closed=True]\nviolation-state: jsonl-append[stale-dirty-invalid/terminal, lines=1, bytes=20, cache=1/20, open=False, closed=True]",
       "counterexample_actions": [
         "validate options, scan stale cache state, and sanitize dirty JSONL before appending",
-        "harden the parent directory and open the append handle with private mode",
+        "harden the parent directory and open one no-follow append handle",
         "write the JSON record and fsync the same append handle before close",
         "close the append handle in finally before considering compaction",
         "an in-limit append refreshes the cache and finishes without compaction"
@@ -44757,10 +44771,10 @@
       "states_explored": 42,
       "transitions_explored": 35,
       "max_depth": 5,
-      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[stale-dirty-invalid/prepared, lines=8, bytes=160, cache=8/160, open=False, closed=False]\n2. harden the parent directory and open the append handle with private mode  →  jsonl-append[stale-dirty-invalid/opened, lines=8, bytes=160, cache=8/160, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[stale-dirty-invalid/written, lines=8, bytes=160, cache=8/160, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[stale-dirty-invalid/closed, lines=9, bytes=180, cache=9/180, open=False, closed=True]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[stale-dirty-invalid/terminal, lines=9, bytes=180, cache=9/180, open=False, closed=True]\nviolation-state: jsonl-append[stale-dirty-invalid/terminal, lines=9, bytes=180, cache=9/180, open=False, closed=True]",
+      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[stale-dirty-invalid/prepared, lines=8, bytes=160, cache=8/160, open=False, closed=False]\n2. harden the parent directory and open one no-follow append handle  →  jsonl-append[stale-dirty-invalid/opened, lines=8, bytes=160, cache=8/160, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[stale-dirty-invalid/written, lines=8, bytes=160, cache=8/160, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[stale-dirty-invalid/closed, lines=9, bytes=180, cache=9/180, open=False, closed=True]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[stale-dirty-invalid/terminal, lines=9, bytes=180, cache=9/180, open=False, closed=True]\nviolation-state: jsonl-append[stale-dirty-invalid/terminal, lines=9, bytes=180, cache=9/180, open=False, closed=True]",
       "counterexample_actions": [
         "validate options, scan stale cache state, and sanitize dirty JSONL before appending",
-        "harden the parent directory and open the append handle with private mode",
+        "harden the parent directory and open one no-follow append handle",
         "write the JSON record and fsync the same append handle before close",
         "close the append handle in finally before considering compaction",
         "an in-limit append refreshes the cache and finishes without compaction"
@@ -44774,10 +44788,10 @@
       "states_explored": 42,
       "transitions_explored": 35,
       "max_depth": 5,
-      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[cache-hit-small/prepared, lines=10, bytes=200, cache=10/200, open=False, closed=False]\n2. harden the parent directory and open the append handle with private mode  →  jsonl-append[cache-hit-small/opened, lines=10, bytes=200, cache=10/200, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[cache-hit-small/written, lines=10, bytes=200, cache=10/200, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[cache-hit-small/closed, lines=11, bytes=220, cache=11/220, open=False, closed=True]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[cache-hit-small/terminal, lines=11, bytes=220, cache=11/220, open=False, closed=True]\nviolation-state: jsonl-append[cache-hit-small/terminal, lines=11, bytes=220, cache=11/220, open=False, closed=True]",
+      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[cache-hit-small/prepared, lines=10, bytes=200, cache=10/200, open=False, closed=False]\n2. harden the parent directory and open one no-follow append handle  →  jsonl-append[cache-hit-small/opened, lines=10, bytes=200, cache=10/200, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[cache-hit-small/written, lines=10, bytes=200, cache=10/200, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[cache-hit-small/closed, lines=11, bytes=220, cache=11/220, open=False, closed=True]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[cache-hit-small/terminal, lines=11, bytes=220, cache=11/220, open=False, closed=True]\nviolation-state: jsonl-append[cache-hit-small/terminal, lines=11, bytes=220, cache=11/220, open=False, closed=True]",
       "counterexample_actions": [
         "validate options, scan stale cache state, and sanitize dirty JSONL before appending",
-        "harden the parent directory and open the append handle with private mode",
+        "harden the parent directory and open one no-follow append handle",
         "write the JSON record and fsync the same append handle before close",
         "close the append handle in finally before considering compaction",
         "an in-limit append refreshes the cache and finishes without compaction"
@@ -44791,10 +44805,10 @@
       "states_explored": 42,
       "transitions_explored": 35,
       "max_depth": 5,
-      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[cache-hit-small/prepared, lines=10, bytes=200, cache=10/200, open=False, closed=False]\n2. harden the parent directory and open the append handle with private mode  →  jsonl-append[cache-hit-small/opened, lines=10, bytes=200, cache=10/200, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[cache-hit-small/written, lines=10, bytes=200, cache=10/200, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[cache-hit-small/closed, lines=11, bytes=220, cache=11/220, open=True, closed=False]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[cache-hit-small/terminal, lines=11, bytes=220, cache=11/220, open=True, closed=False]\nviolation-state: jsonl-append[cache-hit-small/terminal, lines=11, bytes=220, cache=11/220, open=True, closed=False]",
+      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[cache-hit-small/prepared, lines=10, bytes=200, cache=10/200, open=False, closed=False]\n2. harden the parent directory and open one no-follow append handle  →  jsonl-append[cache-hit-small/opened, lines=10, bytes=200, cache=10/200, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[cache-hit-small/written, lines=10, bytes=200, cache=10/200, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[cache-hit-small/closed, lines=11, bytes=220, cache=11/220, open=True, closed=False]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[cache-hit-small/terminal, lines=11, bytes=220, cache=11/220, open=True, closed=False]\nviolation-state: jsonl-append[cache-hit-small/terminal, lines=11, bytes=220, cache=11/220, open=True, closed=False]",
       "counterexample_actions": [
         "validate options, scan stale cache state, and sanitize dirty JSONL before appending",
-        "harden the parent directory and open the append handle with private mode",
+        "harden the parent directory and open one no-follow append handle",
         "write the JSON record and fsync the same append handle before close",
         "close the append handle in finally before considering compaction",
         "an in-limit append refreshes the cache and finishes without compaction"
@@ -44808,10 +44822,10 @@
       "states_explored": 42,
       "transitions_explored": 35,
       "max_depth": 5,
-      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[line-cap-compaction/prepared, lines=1000, bytes=20000, cache=1000/20000, open=False, closed=False]\n2. harden the parent directory and open the append handle with private mode  →  jsonl-append[line-cap-compaction/opened, lines=1000, bytes=20000, cache=1000/20000, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[line-cap-compaction/written, lines=1000, bytes=20000, cache=1000/20000, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[line-cap-compaction/closed, lines=1001, bytes=20020, cache=1001/20020, open=False, closed=True]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[line-cap-compaction/terminal, lines=1001, bytes=20020, cache=1001/20020, open=False, closed=True]\nviolation-state: jsonl-append[line-cap-compaction/terminal, lines=1001, bytes=20020, cache=1001/20020, open=False, closed=True]",
+      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[line-cap-compaction/prepared, lines=1000, bytes=20000, cache=1000/20000, open=False, closed=False]\n2. harden the parent directory and open one no-follow append handle  →  jsonl-append[line-cap-compaction/opened, lines=1000, bytes=20000, cache=1000/20000, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[line-cap-compaction/written, lines=1000, bytes=20000, cache=1000/20000, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[line-cap-compaction/closed, lines=1001, bytes=20020, cache=1001/20020, open=False, closed=True]\n5. an in-limit append refreshes the cache and finishes without compaction  →  jsonl-append[line-cap-compaction/terminal, lines=1001, bytes=20020, cache=1001/20020, open=False, closed=True]\nviolation-state: jsonl-append[line-cap-compaction/terminal, lines=1001, bytes=20020, cache=1001/20020, open=False, closed=True]",
       "counterexample_actions": [
         "validate options, scan stale cache state, and sanitize dirty JSONL before appending",
-        "harden the parent directory and open the append handle with private mode",
+        "harden the parent directory and open one no-follow append handle",
         "write the JSON record and fsync the same append handle before close",
         "close the append handle in finally before considering compaction",
         "an in-limit append refreshes the cache and finishes without compaction"
@@ -44825,10 +44839,10 @@
       "states_explored": 42,
       "transitions_explored": 35,
       "max_depth": 5,
-      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[line-cap-compaction/prepared, lines=1000, bytes=20000, cache=1000/20000, open=False, closed=False]\n2. harden the parent directory and open the append handle with private mode  →  jsonl-append[line-cap-compaction/opened, lines=1000, bytes=20000, cache=1000/20000, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[line-cap-compaction/written, lines=1000, bytes=20000, cache=1000/20000, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[line-cap-compaction/closed, lines=1001, bytes=20020, cache=1001/20020, open=False, closed=True]\n5. an over-limit append is compacted to the newest valid half-budget tail  →  jsonl-append[line-cap-compaction/terminal, lines=500, bytes=10000, cache=500/10000, open=False, closed=True]\nviolation-state: jsonl-append[line-cap-compaction/terminal, lines=500, bytes=10000, cache=500/10000, open=False, closed=True]",
+      "shortest_counterexample": "1. validate options, scan stale cache state, and sanitize dirty JSONL before appending  →  jsonl-append[line-cap-compaction/prepared, lines=1000, bytes=20000, cache=1000/20000, open=False, closed=False]\n2. harden the parent directory and open one no-follow append handle  →  jsonl-append[line-cap-compaction/opened, lines=1000, bytes=20000, cache=1000/20000, open=True, closed=False]\n3. write the JSON record and fsync the same append handle before close  →  jsonl-append[line-cap-compaction/written, lines=1000, bytes=20000, cache=1000/20000, open=True, closed=False]\n4. close the append handle in finally before considering compaction  →  jsonl-append[line-cap-compaction/closed, lines=1001, bytes=20020, cache=1001/20020, open=False, closed=True]\n5. an over-limit append is compacted to the newest valid half-budget tail  →  jsonl-append[line-cap-compaction/terminal, lines=500, bytes=10000, cache=500/10000, open=False, closed=True]\nviolation-state: jsonl-append[line-cap-compaction/terminal, lines=500, bytes=10000, cache=500/10000, open=False, closed=True]",
       "counterexample_actions": [
         "validate options, scan stale cache state, and sanitize dirty JSONL before appending",
-        "harden the parent directory and open the append handle with private mode",
+        "harden the parent directory and open one no-follow append handle",
         "write the JSON record and fsync the same append handle before close",
         "close the append handle in finally before considering compaction",
         "an over-limit append is compacted to the newest valid half-budget tail"

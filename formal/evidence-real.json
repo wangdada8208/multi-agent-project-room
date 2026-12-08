@@ -10349,17 +10349,31 @@
       "found": true
     },
     {
-      "id": "m53.jsonl.private-open-permissions",
+      "id": "m53.jsonl.private-dir-and-helper-append",
       "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
       "path": "workers/xmtp-member/src/boundedJsonl.ts",
-      "meaning": "JSONL appends harden the parent directory and file to private modes around the open",
+      "meaning": "JSONL appends harden the parent directory and delegate the record write to the no-follow state-file helper",
       "found": true
     },
     {
       "id": "m53.jsonl.write-fsync-finally-close",
       "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "the same no-follow append handle is fstat-validated written fsynced permission-repaired and finally-closed",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.scan-read-nofollow",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
       "path": "workers/xmtp-member/src/boundedJsonl.ts",
-      "meaning": "the same append handle writes and fsyncs before finally-close on every outcome",
+      "meaning": "stale JSONL scans use the no-follow state-file reader",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.compaction-read-nofollow",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "compaction rereads use the no-follow state-file reader",
       "found": true
     },
     {

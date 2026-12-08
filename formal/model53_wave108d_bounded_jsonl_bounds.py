@@ -10,9 +10,11 @@ Grounding in Wave 108D (PR #334) on origin/main:
   covers the security-relevant consequence: two appends to the same file cannot
   enter their scan/append/compaction critical section concurrently.
 - Each append validates positive bounds, scans and rewrites dirty JSONL when the
-  cached byte count is stale, hardens directory/file modes, writes through one
-  append handle, fsyncs it, closes it in ``finally``, and compacts over-limit
-  files to the newest valid tail within half the configured line/byte budgets.
+  cached byte count is stale, hardens the parent directory, and delegates the
+  record append to ``appendStateFileNoFollow``: one no-follow handle is fstat-
+  validated, written, fsynced, permission-repaired on that opened inode, and
+  closed in ``finally``.  Over-limit files are compacted to the newest valid
+  tail within half the configured line/byte budgets.
 
 Finite scope and honesty boundary: filesystem bytes are represented by line and
 byte counts, not complete Unicode/JSON content.  The production cache coherence
@@ -313,13 +315,12 @@ def append_steps(state: AppendState, mutation: AppendMutation) -> Iterable[tuple
         return
 
     if state.stage == "prepared":
-        yield "harden the parent directory and open the append handle with private mode", replace(
+        yield "harden the parent directory and open one no-follow append handle", replace(
             state,
             stage="opened",
             dir_hardened=True,
-            file_mode_hardened=True,
             handle_open=True,
-            events=state.events + ("mkdir-chmod-parent-0700", "open-append-handle-0600", "chmod-open-file-0600"),
+            events=state.events + ("mkdir-chmod-parent-0700", "open-append-handle-nofollow-0600", "fstat-regular-open-inode"),
         )
         return
 
@@ -350,8 +351,9 @@ def append_steps(state: AppendState, mutation: AppendMutation) -> Iterable[tuple
             stage="written",
             append_written=True,
             fsynced=fsync,
+            file_mode_hardened=fsync,
             outcome="success",
-            events=events + (("fsync-append-handle",) if fsync else ("mutation-fsync-omitted",)),
+            events=events + (("fsync-append-handle", "fchmod-open-file-0600") if fsync else ("mutation-fsync-omitted",)),
         )
         return
 
