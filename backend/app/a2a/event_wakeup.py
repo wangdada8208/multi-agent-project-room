@@ -131,11 +131,3 @@ async def task_wakeup_subscription(database_url, room_id):
             await bus.unsubscribe(room_id, subscription)
         except Exception:
             logger.warning("A2A SSE wakeup unsubscribe failed")
-
-
-def wakeup_listener_ready() -> bool:
-    try:
-        buses = _buses_for_current_loop()
-    except RuntimeError:
-        return False
-    return any(bus.listening for bus in buses.values())
