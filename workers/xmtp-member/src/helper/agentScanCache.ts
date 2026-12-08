@@ -1,6 +1,6 @@
 import type { LocalAgent } from "./types.ts";
 
-export const DEFAULT_AGENT_SCAN_TTL_MS = 5 * 60_000;
+const DEFAULT_AGENT_SCAN_TTL_MS = 5 * 60_000;
 
 export interface AgentScanEvent {
   generation: number;
@@ -36,6 +36,7 @@ interface InFlightScan {
 
 export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanCache {
   const ttlMs = options.ttlMs ?? DEFAULT_AGENT_SCAN_TTL_MS;
+  if (!Number.isFinite(ttlMs) || ttlMs < 0) throw new Error("invalid_agent_scan_ttl");
   const now = options.now ?? (() => performance.now());
   let generation = 0;
   let snapshot: Snapshot | null = null;
