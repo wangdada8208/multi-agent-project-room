@@ -21,6 +21,7 @@ import {
   discoverAssistants,
   type AssistantDiscoveryDeps,
 } from "./discoverAssistants.ts";
+import { syncSeatActivityToHub, type ActivitySyncProgress } from "./activitySync.ts";
 import { createAgentScanCache } from "./agentScanCache.ts";
 import { normalizeDisplayName } from "./displayName.ts";
 import { defaultDetectDeps, detectLocalAgents, type DetectDeps } from "./knownAgents.ts";
@@ -158,20 +159,6 @@ async function readRoomSettingsVersion(file: string): Promise<number> {
     // Missing or unreadable settings are fetched on the next heartbeat.
   }
   return -1;
-}
-
-import type { ActivitySyncProgress } from "./activitySync.ts";
-
-export type { ActivitySyncProgress };
-
-export async function syncSeatActivityToHub(
-  rootDir: string,
-  store: SeatStore,
-  client: HubClient,
-  progress: ActivitySyncProgress
-): Promise<void> {
-  const { syncSeatActivityToHub: implementation } = await import("./activitySync.ts");
-  return implementation(rootDir, store, client, progress);
 }
 
 /**
@@ -947,7 +934,10 @@ export async function runHelper(options: UpOptions): Promise<number> {
       ]);
       workStateReporter.stop();
       workstreamHeartbeatReporter.stop();
-      await new Promise<void>((r) => server.close(() => r()));
+      await new Promise<void>((r) => {
+        server.close(() => r());
+        server.closeAllConnections();
+      });
       resolve(code);
     };
     process.on("SIGINT", () => void finish(0));

@@ -786,16 +786,13 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     },
     forget: (seatId) => {
       cancelInFlightStart(seatId);
-      if (!states.get(seatId)?.child) {
-        states.delete(seatId);
-        return Promise.resolve();
-      }
       return serialized(seatId, async () => {
         const state = states.get(seatId);
-        if (!state) return;
-        if (state.child) await stopUnlocked(seatId);
-        clearTimers(state);
+        if (state?.child) await stopUnlocked(seatId);
+        if (state) clearTimers(state);
         states.delete(seatId);
+        startTickets.delete(seatId);
+        invalidatedStartTickets.delete(seatId);
       });
     },
     async views() {
