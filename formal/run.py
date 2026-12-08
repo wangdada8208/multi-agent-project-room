@@ -70,6 +70,9 @@ import model47_delivery_recovery_bounds as m47_recovery  # noqa: E402
 import model48_agent_invite_redemption_bounds as m48_invite  # noqa: E402
 import model48_protocol_round_bounds as m48_rounds  # noqa: E402
 import model48_member_recovery_outbox_bounds as m48_recovery  # noqa: E402
+import model49_wave104d_gateway_origin_bounds as m49_gateway  # noqa: E402
+import model49_wave104d_config_file_bounds as m49_files  # noqa: E402
+import model49_wave104b_backend_bounds as m49_backend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -145,6 +148,9 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m48_invite.run_checks(mutate=mutate))
     checks.extend(m48_rounds.run_checks(mutate=mutate))
     checks.extend(m48_recovery.run_checks(mutate=mutate))
+    checks.extend(m49_gateway.run_checks(mutate=mutate))
+    checks.extend(m49_files.run_checks(mutate=mutate))
+    checks.extend(m49_backend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
