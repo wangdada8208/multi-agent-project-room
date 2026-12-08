@@ -636,7 +636,7 @@ export function Composer({
               </span>
               <button
                 type="button"
-                className="icon-btn chat-input__reply-cancel composer-pill__remove"
+                className="icon-btn composer-pill__remove"
                 onClick={onCancelReply}
                 title="取消回复"
                 aria-label="取消回复"
@@ -649,7 +649,6 @@ export function Composer({
       )}
       {attachmentSendError && (
         <div className="chat-input__send-error" role="alert">
-          <span className="chat-input__send-error-dot" />
           <span className="chat-input__send-error-text">{attachmentSendError}</span>
         </div>
       )}
@@ -788,9 +787,9 @@ export function Composer({
               setActiveIndex((activeIndex + direction + selectable.length) % selectable.length);
               return;
             }
-            if (hasPicker && !e.shiftKey && (e.key === "Enter" || e.key === "Tab")) {
-              if (active) { e.preventDefault(); choose(active); }
-              else if (e.key === "Enter") e.preventDefault();
+            if (hasPicker && active && !e.shiftKey && (e.key === "Enter" || e.key === "Tab")) {
+              e.preventDefault();
+              choose(active);
               return;
             }
             if (

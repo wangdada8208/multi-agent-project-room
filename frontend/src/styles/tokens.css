@@ -19,7 +19,6 @@
   --bg-button-secondary: #f2f0ec;
   --bg-hover: rgba(58, 46, 30, 0.045);
   --bg-pressed: rgba(58, 46, 30, 0.07);
-  --bg-rail: #dcd8d1;
   --bg-inverse: #2b2824;
   --bg-overlay: rgba(35, 28, 20, 0.28);
   --bg-me: #f2f0ec;
@@ -31,9 +30,6 @@
   --chip-on-bg: #fffefc;
   --chip-on-shadow: 0 0 0 0.5px rgba(58, 46, 30, 0.075), 0 1px 0 #ffffff inset, 0 1px 1px rgba(58, 46, 30, 0.04), 0 2px 5px -1px rgba(58, 46, 30, 0.05), 0 10px 24px -12px rgba(58, 46, 30, 0.16);
   --search-edge: inset 0 0 0 0.5px rgba(58, 46, 30, 0.08);
-  --text-on-media: #ffffff;
-  --media-scrim: rgba(20, 16, 12, 0.62);
-  --media-scrim-soft: rgba(20, 16, 12, 0.18);
   --shimmer-highlight: rgba(255, 255, 255, 0.78);
   --code-bg: #f4f2ee;
   --code-border: rgba(58, 46, 30, 0.08);
@@ -158,14 +154,12 @@
 
   /* ---- 圆角 ---- */
   --r-xs: 4px; --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-xl: 16px; --r-2xl: 20px; --r-full: 999px;
-  --r-capsule: 14px;
 
   /* ---- 间距（4px 栅格） ---- */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
-  --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px;
+  --s-8: 32px; --s-10: 40px; --s-12: 48px;
 
   /* ---- 阴影（4 层：半透明描边 + 顶部白色内高光 + 贴身短影 + 向下散开的长影，暖棕色） ---- */
-  --sh-edge: 0 0 0 0.5px rgba(58, 46, 30, 0.12);
   --sh-sheet: 0 0 0 0.5px rgba(58, 46, 30, 0.09), 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 1px 2px rgba(58, 46, 30, 0.05), 0 12px 32px -18px rgba(58, 46, 30, 0.22);
   --sh-card: 0 0 0 0.5px rgba(58, 46, 30, 0.075), 0 1px 0 #ffffff inset, 0 1px 1px rgba(58, 46, 30, 0.04), 0 2px 5px -1px rgba(58, 46, 30, 0.05), 0 10px 24px -12px rgba(58, 46, 30, 0.16);
   --sh-lift: 0 0 0 0.5px rgba(58, 46, 30, 0.08), 0 1px 0 #ffffff inset, 0 1px 2px rgba(58, 46, 30, 0.05), 0 6px 14px -6px rgba(58, 46, 30, 0.08), 0 24px 48px -20px rgba(58, 46, 30, 0.24);
@@ -181,21 +175,19 @@
   --dur-2: 180ms;  /* 按压 / 开关 */
   --dur-3: 240ms;  /* 面板 / 弹层 */
   --dur-4: 360ms;  /* 抽屉 / 底部表单 */
-  --dur-5: 450ms;  /* 展开收起 */
   --ease-standard: cubic-bezier(0.22, 0.9, 0.24, 1);
   --ease-paper: cubic-bezier(0.22, 0.9, 0.24, 1);
-  --ease-spring-soft: cubic-bezier(0.32, 1.25, 0.45, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet */
   --dur-lock-exit: 160ms;
   --ease-lock-out: cubic-bezier(0.3, 0, 0.8, 0.4);
 
   /* ---- 布局 ---- */
-  --rail-w: 236px; --inspector-w: 340px; --header-h: 56px; --composer-max: 680px; --content-max: 1180px;
-  --home-w: 760px; --stream-w: 660px; --checklist-w: 342px; --sheet-gap: 8px;
+  --rail-w: 236px; --inspector-w: 340px; --header-h: 56px; --composer-max: 680px;
+  --sheet-gap: 8px;
   /* 断点（媒体查询无法读变量，此处为文档值）：sm 480 / md 768 / lg 1024 / xl 1280 / 2xl 1440 */
 
   /* ---- 层级 ---- */
-  --z-sticky: 10; --z-header: 20; --z-drawer: 40; --z-overlay: 50; --z-modal: 60; --z-popover: 70; --z-toast: 80;
+  --z-sticky: 10; --z-header: 20; --z-popover: 70; --z-toast: 80;
 
   /* ---- 安全区（生产：env()；原型手机框内模拟） ---- */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -207,11 +199,10 @@
   color-scheme: dark;
   --gray-300: #3a3a3c;
   --bg-window: #0c0c0d; --bg-canvas: #141415; --bg-surface: #1b1b1d; --bg-raised: #1b1b1d; --bg-subtle: #111112;
-  --bg-muted: #222224; --bg-button-secondary: #1f1f21; --bg-hover: rgba(255, 255, 255, 0.035); --bg-pressed: rgba(255, 255, 255, 0.06); --bg-rail: #0c0c0d;
+  --bg-muted: #222224; --bg-button-secondary: #1f1f21; --bg-hover: rgba(255, 255, 255, 0.035); --bg-pressed: rgba(255, 255, 255, 0.06);
   --bg-inverse: #edecea; --bg-overlay: rgba(0, 0, 0, 0.6); --bg-me: #1b1b1d;
   --paper-card: #1b1b1d; --bg-sheet-glow: none; --bg-thumb: #111112; --bg-search: rgba(255, 255, 255, 0.035); --bg-row-hover: rgba(255, 255, 255, 0.035);
   --chip-on-bg: rgba(255, 255, 255, 0.06); --chip-on-shadow: none; --search-edge: none;
-  --text-on-media: #ffffff; --media-scrim: rgba(9, 9, 11, 0.66); --media-scrim-soft: rgba(9, 9, 11, 0.2);
   --shimmer-highlight: rgba(255, 255, 255, 0.1);
   --code-bg: #0f0f10; --code-border: rgba(255, 255, 255, 0.08); --code-header-bg: #161617;
   --code-inline-bg: #1f1f21; --code-inline-border: rgba(255, 255, 255, 0.08);
@@ -246,7 +237,6 @@
   --actor-cloud: #a8a6a2; --actor-cloud-bg: #262628; --actor-cloud-border: rgba(255, 255, 255, 0.06);
   --actor-local: #a8a6a2; --actor-local-bg: #262628; --actor-local-border: rgba(255, 255, 255, 0.06);
   --presence-online: #34d399; --presence-paused: #6f6d6a; --presence-pending: #e9a15e;
-  --sh-edge: 0 0 0 0.5px rgba(255, 255, 255, 0.08);
   --sh-sheet: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
   --sh-card: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 6px 20px -10px rgba(0, 0, 0, 0.55);
   --sh-lift: 0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 48px -18px rgba(0, 0, 0, 0.75);
@@ -263,11 +253,10 @@
   color-scheme: dark;
   --gray-300: #3a3a3c;
   --bg-window: #0c0c0d; --bg-canvas: #141415; --bg-surface: #1b1b1d; --bg-raised: #1b1b1d; --bg-subtle: #111112;
-  --bg-muted: #222224; --bg-button-secondary: #1f1f21; --bg-hover: rgba(255, 255, 255, 0.035); --bg-pressed: rgba(255, 255, 255, 0.06); --bg-rail: #0c0c0d;
+  --bg-muted: #222224; --bg-button-secondary: #1f1f21; --bg-hover: rgba(255, 255, 255, 0.035); --bg-pressed: rgba(255, 255, 255, 0.06);
   --bg-inverse: #edecea; --bg-overlay: rgba(0, 0, 0, 0.6); --bg-me: #1b1b1d;
   --paper-card: #1b1b1d; --bg-sheet-glow: none; --bg-thumb: #111112; --bg-search: rgba(255, 255, 255, 0.035); --bg-row-hover: rgba(255, 255, 255, 0.035);
   --chip-on-bg: rgba(255, 255, 255, 0.06); --chip-on-shadow: none; --search-edge: none;
-  --text-on-media: #ffffff; --media-scrim: rgba(9, 9, 11, 0.66); --media-scrim-soft: rgba(9, 9, 11, 0.2);
   --shimmer-highlight: rgba(255, 255, 255, 0.1);
   --code-bg: #0f0f10; --code-border: rgba(255, 255, 255, 0.08); --code-header-bg: #161617;
   --code-inline-bg: #1f1f21; --code-inline-border: rgba(255, 255, 255, 0.08);
@@ -302,7 +291,6 @@
   --actor-cloud: #a8a6a2; --actor-cloud-bg: #262628; --actor-cloud-border: rgba(255, 255, 255, 0.06);
   --actor-local: #a8a6a2; --actor-local-bg: #262628; --actor-local-border: rgba(255, 255, 255, 0.06);
   --presence-online: #34d399; --presence-paused: #6f6d6a; --presence-pending: #e9a15e;
-  --sh-edge: 0 0 0 0.5px rgba(255, 255, 255, 0.08);
   --sh-sheet: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
   --sh-card: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 6px 20px -10px rgba(0, 0, 0, 0.55);
   --sh-lift: 0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 48px -18px rgba(0, 0, 0, 0.75);
@@ -325,7 +313,6 @@ body.parlor-room-locking .wb-assistant-strip {
   transition: opacity var(--dur-lock-exit) var(--ease-lock-out), filter var(--dur-lock-exit) var(--ease-lock-out), transform var(--dur-lock-exit) var(--ease-lock-out);
   pointer-events: none;
 }
-
 
 .unlock-local-mark,
 .unlock-draft-cue {
@@ -377,7 +364,6 @@ body.parlor-room-locking .wb-assistant-strip {
 .unlock-progress__done {
   color: var(--text-2);
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   body.parlor-room-locking .wb-stream,
