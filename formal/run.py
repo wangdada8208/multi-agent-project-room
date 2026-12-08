@@ -94,6 +94,10 @@ import model53_wave108d_pairing_env_nofollow_bounds as m53_pairing_env  # noqa: 
 import model53_wave108d_helper_shutdown_bounds as m53_shutdown  # noqa: E402
 import model53_wave105c_frontend_invite_approval_bounds as m53_frontend  # noqa: E402
 import model53_wave107b_backend_hardening_bounds as m53_backend107b  # noqa: E402
+import model54_wave109d_outgoing_trigger_persistence_bounds as m54_outgoing_triggers  # noqa: E402
+import model54_wave109d_revocation_inbox_jsonl_bounds as m54_revocation_inbox_jsonl  # noqa: E402
+import model54_wave109d_mcp_config_bounds as m54_mcp_config  # noqa: E402
+import model54_wave106c_member_confirmation_focus_bounds as m54_member_focus  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -193,6 +197,10 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m53_shutdown.run_checks(mutate=mutate))
     checks.extend(m53_frontend.run_checks(mutate=mutate))
     checks.extend(m53_backend107b.run_checks(mutate=mutate))
+    checks.extend(m54_outgoing_triggers.run_checks(mutate=mutate))
+    checks.extend(m54_revocation_inbox_jsonl.run_checks(mutate=mutate))
+    checks.extend(m54_mcp_config.run_checks(mutate=mutate))
+    checks.extend(m54_member_focus.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

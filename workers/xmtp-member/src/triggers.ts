@@ -4,7 +4,7 @@ import {
   readAccountCredentials,
   type AccountStore,
 } from "./accounts.ts";
-import { MAX_PARAM_BYTES, normalizeScope, paramsShapeOk } from "./canonical.ts";
+import { jsonUtf8Bytes, MAX_PARAM_BYTES, normalizeScope, paramsShapeOk } from "./canonical.ts";
 import { validateActionParams } from "./connectors/actionSchemas.ts";
 import { consentTtl, type ConsentQueue } from "./consentQueue.ts";
 import { hashPayload } from "./grant.ts";
@@ -70,7 +70,7 @@ const MAX_STORED_TIMESTAMP_CHARS = 64;
 const GMAIL_BASE = "https://gmail.googleapis.com/gmail/v1/users/me";
 const FETCH_TIMEOUT_MS = 15_000;
 
-export type TriggerValidation =
+type TriggerValidation =
   | { ok: true; config: TriggerConfig }
   | { ok: false; reason: string };
 
@@ -93,7 +93,8 @@ export function validateTriggerConfig(raw: any): TriggerValidation {
   if (!template || typeof template !== "object" || Array.isArray(template)) {
     return fail("invalid_template");
   }
-  if (JSON.stringify(template).length > MAX_PARAM_BYTES || !paramsShapeOk(template)) {
+  const templateBytes = jsonUtf8Bytes(template);
+  if (templateBytes === null || templateBytes > MAX_PARAM_BYTES || !paramsShapeOk(template)) {
     return fail("invalid_template");
   }
   const maxPerHour = raw.max_per_hour;
@@ -427,7 +428,7 @@ async function listNewFromMessages(
 
 // ── 引擎 ────────────────────────────────────────────────────────
 
-export interface TriggerEngineDeps {
+interface TriggerEngineDeps {
   store: TriggerStore;
   accounts: AccountStore;
   credDir: string;
@@ -445,7 +446,7 @@ export interface TriggerEngineDeps {
   tickMs?: number;
 }
 
-export interface PollSummary {
+interface PollSummary {
   polled: number;
   candidates: number;
   enqueued: number;

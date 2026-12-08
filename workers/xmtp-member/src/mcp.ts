@@ -78,11 +78,24 @@ async function pruneMcpApprovals(dir: string, maxFiles = MAX_MCP_APPROVAL_FILES)
   }
 }
 
+const approvalIssueChains = new Map<string, Promise<void>>();
+
 export async function authorizeMcpSend(dir: string, roomId: string, text: string): Promise<string> {
-  const approved = approvedSend.parse({ roomId, text, expiresAt: Date.now() + MCP_APPROVAL_TTL_MS });
   const id = globalThis.crypto.randomUUID();
-  await pruneMcpApprovals(dir, MAX_MCP_APPROVAL_FILES - 1);
-  await writeJsonSecure(approvalPath(dir, id), approved);
+  const key = path.resolve(dir);
+  const previous = approvalIssueChains.get(key) ?? Promise.resolve();
+  const run = previous.then(async () => {
+    const approved = approvedSend.parse({ roomId, text, expiresAt: Date.now() + MCP_APPROVAL_TTL_MS });
+    await pruneMcpApprovals(dir, MAX_MCP_APPROVAL_FILES - 1);
+    await writeJsonSecure(approvalPath(dir, id), approved);
+  });
+  const tail = run.catch(() => {});
+  approvalIssueChains.set(key, tail);
+  try {
+    await run;
+  } finally {
+    if (approvalIssueChains.get(key) === tail) approvalIssueChains.delete(key);
+  }
   return id;
 }
 
