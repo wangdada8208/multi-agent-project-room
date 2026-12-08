@@ -7883,6 +7883,412 @@
       "path": "workers/xmtp-member/src/cliJoin.ts",
       "meaning": "successful cloud-seat joins set the group-member trust boundary before the env write",
       "found": true
+    },
+    {
+      "id": "m47.dialogue.permission-before-room",
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue authorization queries the explicit permission row before touching the room row",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.role-matrix-403",
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "owner member and status-only viewer form the exact role matrix with fail-closed 403",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.active-hub-required",
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "inactive and non-hub rooms are rejected after permission validation",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.sweep-preserves-running",
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "retention sweeping never deletes a still-running dialogue",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.bounded-int-exact-type",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "boolean and non-integer numeric control inputs are rejected rather than coerced",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.encrypted-persistence-refused-null",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "encrypted-room persistence refusal returns no plaintext and carries a marker",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.failed-persistence-null",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "generic persistence failure returns no plaintext and carries a failure marker",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.send-input-bounded",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "manual send content and sender fields are bounded before mutation",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.sender-identity-bind",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "sender id and sender name are both bound to the authenticated username",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.expiry-turn-gates",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "expiry and max-turn gates close the dialogue before persistence",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.participant-target-gates",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "sender and target must both remain inside the participant set",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.persistence-before-turn-and-broadcast",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "persistence markers raise before turn increment and before broadcast",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.exact-agent-identity",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "zero or ambiguous agent identities end the loop before remote execution",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.pre-egress-role-checks",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "executor and creator room roles are checked before prompt egress",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.remote-wait-capped-by-expiry",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "remote execution is hard capped by the time remaining until expires_at",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.post-response-role-checks",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "expiry and room roles are rechecked after the remote response before persistence",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.auto-persistence-before-broadcast",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "automatic-loop persistence markers end before turn append and message broadcast",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.loop-finally-cleanup",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "every automatic-loop exit emits terminal notice drops the running slot and schedules cleanup",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.running-loop-cap",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "automatic dialogue starts are capped at five running loops",
+      "found": true
+    },
+    {
+      "id": "m47.url.port-valueerror-normalized",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "urlsplit port ValueError is uniformly wrapped as SSRFValidationError",
+      "found": true
+    },
+    {
+      "id": "m47.url.scheme-userinfo-rejected",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "only exact HTTP schemes are accepted and userinfo is forbidden",
+      "found": true
+    },
+    {
+      "id": "m47.url.disallowed-ip-categories",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "loopback private link-local multicast reserved and unspecified IP classes are disallowed",
+      "found": true
+    },
+    {
+      "id": "m47.url.mapped-and-obfuscated-ip",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "IPv6-mapped IPv4 forms are unwrapped before policy checks",
+      "found": true
+    },
+    {
+      "id": "m47.url.obfuscated-ipv4-parsed",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "inet_aton-obfuscated IPv4 forms are parsed before policy checks",
+      "found": true
+    },
+    {
+      "id": "m47.url.local-allowlist-exact-loopback",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "the local allowlist is disabled by default and requires exact loopback scheme host and port",
+      "found": true
+    },
+    {
+      "id": "m47.url.allowlist-never-metadata",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "cloud metadata can never be enabled through the local allowlist",
+      "found": true
+    },
+    {
+      "id": "m47.url.dns-all-records-fail-closed",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "every DNS record is checked and any disallowed record rejects the hostname",
+      "found": true
+    },
+    {
+      "id": "m47.url.first-verified-ip-pinned",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "accepted DNS names pin the first verified public IP",
+      "found": true
+    },
+    {
+      "id": "m47.egress.pinned-url-host-sni",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "socket URLs use pinned IPs while Host and TLS SNI preserve the original host",
+      "found": true
+    },
+    {
+      "id": "m47.egress.no-proxy-no-redirect",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "agent egress ignores environment proxies and redirect following",
+      "found": true
+    },
+    {
+      "id": "m47.egress.redirect-timeout-body-bounds",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "redirects and total timeouts fail closed inside the owned stream",
+      "found": true
+    },
+    {
+      "id": "m47.egress.response-byte-ceiling",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "materialized agent responses are read only under the one MiB byte ceiling",
+      "found": true
+    },
+    {
+      "id": "m47.egress.stream-requires-sse",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "streaming egress requires an event-stream content type",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-hard-limits",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "Google JWKS has exact 256 KiB and 64 key upper bounds",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-transport-boundary",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "JWKS fetch uses bounded direct HTTP and rejects transport and non-200 failures",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-real-response-byte-bound",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "real JWKS responses are bounded by declared and actual bytes",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-test-double-size-bound",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "non-httpx JWKS test doubles are bounded by serialized payload size",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-key-list-shape",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "JWKS keys must be a nonempty list within the key-count cap and contain valid kids",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-cache-url-ttl-cooldown",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "JWKS cache is URL/TTL scoped and unknown kids use one cooled forced refresh",
+      "found": true
+    },
+    {
+      "id": "m47.google.header-rs256-kid",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "only RS256 tokens with nonempty key IDs reach key selection",
+      "found": true
+    },
+    {
+      "id": "m47.google.decode-exact-boundaries",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "JWT decode is pinned to RS256 audience issuer leeway and required claims",
+      "found": true
+    },
+    {
+      "id": "m47.google.identity-claims-exact",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "verified identity requires bounded sub exact boolean email_verified and valid email",
+      "found": true
+    },
+    {
+      "id": "m47.google.picture-name-hygiene",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "only bounded HTTPS picture URLs are retained",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.limit-exact-int",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "sweeper batch limits reject bool non-int zero negative and over-50 values",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.candidate-query-bounded",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "sweeper candidates are acked expired active-task rows in bounded deterministic order",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.item-error-isolated",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "one sweeper item exception is isolated and the bounded batch continues",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.first-error-after-batch",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "the first sweeper item error is raised only after batch completion and metrics",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.commit-before-broadcast",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "lease notification happens only after durable commit and failure does not roll back fencing",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.expire-cas-single-winner",
+      "model": "delivery-sweeper-concurrent-single-winner",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "lease expiry uses a conditional update so concurrent sweepers have one durable winner",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.constructor-bounds",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "reconciler interval and batch constructor bounds are exact",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.scan-lock-live-prune-rotation",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "scans are serialized prune offline sockets and rotate at most sixteen live sockets",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.agent-scope-exact",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "agent reconciliation rows are scoped to the connected user states and lease owner",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.cancel-metadata-only",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "cancel compensation contains only control metadata and no task body",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.delivery-denied-skipped",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "rows whose current validation is denied are skipped rather than replayed",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.repair-recheck-exact",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "repair re-offer rechecks pending state exact attempt and lease expiry",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.repair-error-isolated",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "one repair exception is counted isolated and does not suppress later repairs",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.room-projection-metadata-only",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "room task updates project only id room status and event sequence metadata",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.retry-dedupe-cache-cap",
+      "model": "task-reconciler-retry-dedupe-and-cache-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "exact frames dedupe control retries wait two seconds and sent cache evicts FIFO at 4096",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -12988,6 +13394,528 @@
       "states_explored": 48,
       "transitions_explored": 30,
       "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "invariant": "permission denials never touch the room row",
+      "status": "proved",
+      "states_explored": 131,
+      "transitions_explored": 79,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "invariant": "a missing room without permission is never a 404 existence oracle",
+      "status": "proved",
+      "states_explored": 131,
+      "transitions_explored": 79,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "invariant": "XMTP or inactive rooms never enter hub dialogues",
+      "status": "proved",
+      "states_explored": 131,
+      "transitions_explored": 79,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "invariant": "viewers cannot mutate dialogue state",
+      "status": "proved",
+      "states_explored": 131,
+      "transitions_explored": 79,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "invariant": "successful access matches the exact role and room matrix",
+      "status": "proved",
+      "states_explored": 131,
+      "transitions_explored": 79,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "invariant": "invalid dialogue input never mutates persists or broadcasts",
+      "status": "proved",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "invariant": "sender impersonation never reaches persistence or broadcast",
+      "status": "proved",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "invariant": "expired dialogues close without sending",
+      "status": "proved",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "invariant": "turn-exhausted dialogues close without sending",
+      "status": "proved",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "invariant": "nonparticipants never send or receive dialogue frames",
+      "status": "proved",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "invariant": "persistence failure never broadcasts plaintext",
+      "status": "proved",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "invariant": "encrypted refusal never enters hub broadcast",
+      "status": "proved",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "invariant": "failed persistence never increments the dialogue turn",
+      "status": "proved",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "invariant": "accepted manual send has the exact success shape",
+      "status": "proved",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "invariant": "XMTP inactive or revoked dialogue never egresses a remote prompt",
+      "status": "proved",
+      "states_explored": 95,
+      "transitions_explored": 82,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "invariant": "exactly one agent identity is required before remote execution",
+      "status": "proved",
+      "states_explored": 95,
+      "transitions_explored": 82,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "invariant": "every persisted automatic turn passes pre and post response authorization",
+      "status": "proved",
+      "states_explored": 95,
+      "transitions_explored": 82,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "invariant": "remote execution never outlives expires_at",
+      "status": "proved",
+      "states_explored": 95,
+      "transitions_explored": 82,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "invariant": "automatic persistence failure never broadcasts message plaintext",
+      "status": "proved",
+      "states_explored": 95,
+      "transitions_explored": 82,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "invariant": "automatic loop rounds stay inside the configured cap",
+      "status": "proved",
+      "states_explored": 95,
+      "transitions_explored": 82,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "invariant": "automatic loop finally cleans up after every exit",
+      "status": "proved",
+      "states_explored": 95,
+      "transitions_explored": 82,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "invariant": "successful automatic loop has exact persistence broadcast and terminal shape",
+      "status": "proved",
+      "states_explored": 95,
+      "transitions_explored": 82,
+      "max_depth": 15,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "invariant": "malformed ports are uniform SSRF validation errors",
+      "status": "proved",
+      "states_explored": 107,
+      "transitions_explored": 80,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "invariant": "only exact HTTP URL shapes without userinfo are accepted",
+      "status": "proved",
+      "states_explored": 107,
+      "transitions_explored": 80,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "invariant": "disallowed direct obfuscated and mapped IPs are rejected",
+      "status": "proved",
+      "states_explored": 107,
+      "transitions_explored": 80,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "invariant": "local allowlist is exact loopback and never metadata or private",
+      "status": "proved",
+      "states_explored": 107,
+      "transitions_explored": 80,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "invariant": "DNS failures empty invalid and mixed records fail closed",
+      "status": "proved",
+      "states_explored": 107,
+      "transitions_explored": 80,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "invariant": "accepted DNS names check every record and pin the first public IP",
+      "status": "proved",
+      "states_explored": 107,
+      "transitions_explored": 80,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "invariant": "egress socket never reconnects to the original hostname",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "invariant": "pinned Host and SNI preserve the original host against caller override",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "invariant": "egress never uses environment proxies or redirect following",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "invariant": "redirect responses are never followed",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "invariant": "egress timeouts stay inside their hard bounds",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "invariant": "oversized or slow responses fail before caller bytes escape",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "invariant": "successful bounded responses are materialized or context owned",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "invariant": "streams require event-stream type and close with their context",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "configuration credential and malformed header fail before fetch or decode",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "only RS256 headers with nonempty kid reach key use",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "JWKS transport status and shape fail closed",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "JWKS documents never exceed 256 KiB before key acceptance",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "JWKS key lists are nonempty and never exceed 64 keys",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "cache is URL/TTL scoped and unknown kids fail after one cooled refresh",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "JWT decode uses exact RS256 audience issuer required claims and leeway",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "expired wrong-audience wrong-issuer and missing-claim tokens fail closed",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "identity claims require valid sub exact email_verified and valid email",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "invariant": "picture and display name are constrained before identity use",
+      "status": "proved",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "invariant": "sweep batch limit is exactly one to fifty int",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 32,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "invariant": "sweep candidates are bounded and eligible",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 32,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "invariant": "one bad sweep item does not block the rest",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 32,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "invariant": "first sweep item error is raised only after batch completion",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 32,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "invariant": "sweep notification follows commit and never rolls back fencing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 32,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "delivery-sweeper-concurrent-single-winner",
+      "invariant": "concurrent sweepers have exactly one durable winner",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 6,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "invariant": "reconciler rows stay inside socket scope and batch bounds",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 63,
+      "max_depth": 51,
+      "expected": "proved"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "invariant": "cancel and room compensation frames carry no task body",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 63,
+      "max_depth": 51,
+      "expected": "proved"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "invariant": "one bad repair does not block later repairs",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 63,
+      "max_depth": 51,
+      "expected": "proved"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "invariant": "repair requires pending same attempt and expired lease",
+      "status": "proved",
+      "states_explored": 68,
+      "transitions_explored": 63,
+      "max_depth": 51,
+      "expected": "proved"
+    },
+    {
+      "model": "task-reconciler-retry-dedupe-and-cache-boundary",
+      "invariant": "exact frames dedupe and control retries wait two seconds",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "task-reconciler-retry-dedupe-and-cache-boundary",
+      "invariant": "sent frame cache is bounded at 4096 with FIFO eviction",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
       "expected": "proved"
     }
   ]
