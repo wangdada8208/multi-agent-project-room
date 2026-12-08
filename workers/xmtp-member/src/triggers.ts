@@ -65,6 +65,8 @@ const MAX_POLL_MS = 3_600_000;
 const MAX_HISTORY_PAGES = 3;
 const MAX_BACKOFF_MS = 3_600_000;
 const HOUR_MS = 3_600_000;
+const MAX_STORED_TRIGGER_FIELD_CHARS = 256;
+const MAX_STORED_TIMESTAMP_CHARS = 64;
 const GMAIL_BASE = "https://gmail.googleapis.com/gmail/v1/users/me";
 const FETCH_TIMEOUT_MS = 15_000;
 
@@ -192,21 +194,34 @@ export function checkTriggerCreation(
   return { ok: true };
 }
 
+function boundedStoredText(value: unknown, maxChars = MAX_STORED_TRIGGER_FIELD_CHARS): string | undefined {
+  return typeof value === "string" && value.length <= maxChars ? value : undefined;
+}
+
+function boundedStoredTimestamp(value: unknown): string | undefined {
+  const text = boundedStoredText(value, MAX_STORED_TIMESTAMP_CHARS);
+  return text && !Number.isNaN(Date.parse(text)) ? text : undefined;
+}
+
+function boundedStoredCount(value: unknown, max: number): number {
+  return Number.isInteger(value) ? Math.min(Math.max(value as number, 0), max) : 0;
+}
+
 function normalizeState(raw: any): TriggerState | null {
   const v = validateTriggerConfig(raw);
   if (!v.ok) return null;
   const seen = Array.isArray(raw.seen_ids)
-    ? raw.seen_ids.filter((s: any) => typeof s === "string").slice(-MAX_SEEN_IDS)
+    ? raw.seen_ids.filter((s: any) => typeof s === "string" && s.length <= MAX_STORED_TRIGGER_FIELD_CHARS).slice(-MAX_SEEN_IDS)
     : [];
   return {
     ...v.config,
     seen_ids: seen,
-    last_history_id: typeof raw.last_history_id === "string" ? raw.last_history_id : undefined,
-    last_poll_at: typeof raw.last_poll_at === "string" ? raw.last_poll_at : undefined,
-    window_start: typeof raw.window_start === "string" ? raw.window_start : undefined,
-    window_count: Number.isInteger(raw.window_count) ? raw.window_count : 0,
-    consecutive_failures: Number.isInteger(raw.consecutive_failures) ? raw.consecutive_failures : 0,
-    next_poll_at: typeof raw.next_poll_at === "string" ? raw.next_poll_at : undefined,
+    last_history_id: boundedStoredText(raw.last_history_id),
+    last_poll_at: boundedStoredTimestamp(raw.last_poll_at),
+    window_start: boundedStoredTimestamp(raw.window_start),
+    window_count: boundedStoredCount(raw.window_count, MAX_PER_HOUR_LIMIT),
+    consecutive_failures: boundedStoredCount(raw.consecutive_failures, 1024),
+    next_poll_at: boundedStoredTimestamp(raw.next_poll_at),
   };
 }
 

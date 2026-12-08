@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { watch, type FSWatcher } from "node:fs";
-import { mkdir, open, opendir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { constants, watch, type FSWatcher } from "node:fs";
+import { chmod, lstat, mkdir, open, opendir, rename, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
@@ -11,8 +11,9 @@ import { Agent, AgentStreamingError, createSigner, createUser } from "@xmtp/agen
 import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from "viem/accounts";
 import { appendJsonLineBounded } from "./boundedJsonl.ts";
 import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
+import { xmtpDbDirectory } from "./helper/seats.ts";
 import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { writeJsonSecure, writeTextSecureExclusive } from "./secureFile.ts";
 import { OutboxRetryPolicy } from "./outboxRetry.ts";
 import { roomTextForProcessing } from "./roomText.ts";
 import { createStreamRestartSupervisor } from "./runtime/streamRestart.ts";
@@ -28,7 +29,12 @@ const WAKE_TIMEOUT_MS = 8000;
 export type OutboxTextRead = { status: "ok"; text: string } | { status: "too_large" };
 
 export async function readOutboxTextBounded(filePath: string, maxBytes: number): Promise<OutboxTextRead> {
-  const handle = await open(filePath, "r");
+  const handle = await open(filePath, constants.O_RDONLY | constants.O_NOFOLLOW);
+  const fileInfo = await handle.stat();
+  if (!fileInfo.isFile()) {
+    await handle.close();
+    throw new Error("unsafe_outbox_file");
+  }
   const bytes = Buffer.alloc(maxBytes + 1);
   let bytesRead = 0;
   try {
@@ -195,12 +201,30 @@ function jsonObject(value: unknown): Record<string, unknown> {
     : {};
 }
 
+async function ensurePrivateStateDir(dir: string): Promise<void> {
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  const info = await lstat(dir);
+  if (!info.isDirectory() || info.isSymbolicLink()) throw new BridgeError("本机桥接状态目录不安全");
+  await chmod(dir, 0o700);
+}
+
 async function readState(file: string): Promise<Record<string, unknown> | undefined> {
+  let handle;
   try {
-    return jsonObject(JSON.parse(await readFile(file, "utf8")));
+    handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") return;
     throw new BridgeError("无法读取本机桥接状态");
+  }
+  try {
+    const info = await handle.stat();
+    if (!info.isFile() || (info.mode & 0o077) !== 0) throw new BridgeError("本机桥接状态权限不安全");
+    return jsonObject(JSON.parse(await handle.readFile("utf8")));
+  } catch (error) {
+    if (error instanceof BridgeError) throw error;
+    throw new BridgeError("无法读取本机桥接状态");
+  } finally {
+    await handle.close();
   }
 }
 
@@ -214,7 +238,7 @@ async function loadOrCreateIdentity(stateDir: string): Promise<BridgeIdentity> {
   }
   const id = { walletKey: generatePrivateKey(), dbEncryptionKey: generatePrivateKey() };
   try {
-    await writeFile(file, JSON.stringify(id), { encoding: "utf8", mode: 0o600, flag: "wx" });
+    await writeTextSecureExclusive(file, JSON.stringify(id));
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "EEXIST") {
       return loadOrCreateIdentity(stateDir);
@@ -247,15 +271,16 @@ async function appendFile(file: string, line: string): Promise<void> {
 }
 
 export const MAX_SENT_MESSAGES_RETAINED = 256;
+export const MAX_REJECTED_OUTBOX_ARTIFACTS_RETAINED = 64;
 
-export async function pruneSentMessages(sentDir: string, maxFiles = MAX_SENT_MESSAGES_RETAINED): Promise<void> {
-  if (!Number.isInteger(maxFiles) || maxFiles <= 0) throw new Error("invalid_sent_retention_limit");
+async function pruneFilesBySuffix(dir: string, maxFiles: number, suffix: string, invalidError: string): Promise<void> {
+  if (!Number.isInteger(maxFiles) || maxFiles <= 0) throw new Error(invalidError);
   const retained: { name: string; mtimeMs: number }[] = [];
-  const first = await opendir(sentDir);
+  const first = await opendir(dir);
   try {
     for await (const entry of first) {
-      if (!entry.isFile() || !entry.name.endsWith(".txt")) continue;
-      const info = await stat(path.join(sentDir, entry.name));
+      if (!entry.isFile() || !entry.name.endsWith(suffix)) continue;
+      const info = await stat(path.join(dir, entry.name));
       retained.push({ name: entry.name, mtimeMs: info.mtimeMs });
       retained.sort((a, b) => a.mtimeMs - b.mtimeMs || a.name.localeCompare(b.name));
       if (retained.length > maxFiles) retained.shift();
@@ -267,18 +292,26 @@ export async function pruneSentMessages(sentDir: string, maxFiles = MAX_SENT_MES
   const cutoff = retained[0];
   const beforeCutoff = (candidate: { name: string; mtimeMs: number }) =>
     candidate.mtimeMs < cutoff.mtimeMs || (candidate.mtimeMs === cutoff.mtimeMs && candidate.name.localeCompare(cutoff.name) < 0);
-  const second = await opendir(sentDir);
+  const second = await opendir(dir);
   try {
     for await (const entry of second) {
-      if (!entry.isFile() || !entry.name.endsWith(".txt")) continue;
-      const info = await stat(path.join(sentDir, entry.name));
+      if (!entry.isFile() || !entry.name.endsWith(suffix)) continue;
+      const info = await stat(path.join(dir, entry.name));
       if (beforeCutoff({ name: entry.name, mtimeMs: info.mtimeMs })) {
-        await rm(path.join(sentDir, entry.name), { force: true });
+        await rm(path.join(dir, entry.name), { force: true });
       }
     }
   } finally {
     await second.close().catch(() => {});
   }
+}
+
+export async function pruneSentMessages(sentDir: string, maxFiles = MAX_SENT_MESSAGES_RETAINED): Promise<void> {
+  await pruneFilesBySuffix(sentDir, maxFiles, ".txt", "invalid_sent_retention_limit");
+}
+
+export async function pruneRejectedOutboxArtifacts(outboxDir: string): Promise<void> {
+  await pruneFilesBySuffix(outboxDir, MAX_REJECTED_OUTBOX_ARTIFACTS_RETAINED, ".rejected", "invalid_rejected_retention_limit");
 }
 
 async function registerInvite(
@@ -360,9 +393,10 @@ interface BridgeAgent {
 }
 
 async function createBridgeAgent(id: BridgeIdentity, args: BridgeArgs): Promise<BridgeAgent> {
+  const dbDir = await xmtpDbDirectory(path.join(args.stateDir, "xmtp"), args.env);
   const agent = await Agent.create(createSigner(createUser(id.walletKey)), {
     env: args.env,
-    dbPath: path.join(args.stateDir, "xmtp"),
+    dbPath: (inboxId) => path.join(dbDir, `xmtp-${inboxId}.db3`),
     dbEncryptionKey: id.dbEncryptionKey,
   });
   const streamErrorHandlers = new Set<() => void>();
@@ -454,7 +488,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
   try {
-    await mkdir(args.stateDir, { recursive: true, mode: 0o700 });
+    await ensurePrivateStateDir(args.stateDir);
     const seatFile = path.join(args.stateDir, "seat.json");
     const saved = await readState(seatFile);
     if (!saved && !args.invite && !args.group) throw new BridgeUsageError("需要 --invite、--group 或已保存的席位");
@@ -694,6 +728,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
           await outbox.close().catch(() => {});
         }
         await pruneSentMessages(sentDir).catch(() => {});
+        await pruneRejectedOutboxArtifacts(outboxDir).catch(() => {});
       } catch {
         failed = true;
         if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
