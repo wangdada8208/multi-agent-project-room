@@ -78,8 +78,6 @@ async def create_approval(
 ) -> dict:
     """Create a new approval request."""
     room, permission = await get_room_access(room_id, current_user, db)
-    if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
     ensure_room_role(room, permission, min_role="member")
 
     await _lock_room_for_write(db, room_id)
@@ -128,8 +126,6 @@ async def list_approvals(
 ) -> dict:
     """List approvals with optional status filter."""
     room, permission = await get_room_access(room_id, current_user, db)
-    if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
     ensure_room_role(room, permission)
     approvals = await approval_service.list_approvals(
         db=db, room_id=room_id, status=status, page=page, limit=limit

@@ -799,6 +799,10 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                 if client_key is not None and (not isinstance(client_key, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", client_key)):
                     await connection_manager.send_checked(websocket, {"type": "error", "code": "invalid_message_key"})
                     continue
+                parent_id = raw.get("parent_id")
+                if parent_id is not None and (not isinstance(parent_id, str) or not 1 <= len(parent_id) <= 128):
+                    await connection_manager.send_checked(websocket, {"type": "error", "code": "invalid_parent_id"})
+                    continue
                 try:
                     message = await persist_incoming_message(
                         room_id=target_room,
@@ -807,7 +811,7 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                         sender_name=authenticated_sender_name,
                         content=content,
                         msg_type=message_kind,
-                        parent_id=raw.get("parent_id"),
+                        parent_id=parent_id,
                         **({"client_message_id": client_key} if client_key is not None else {}),
                         enforce_membership=not is_agent_channel,
                     )

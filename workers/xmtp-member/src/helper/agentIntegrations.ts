@@ -4,7 +4,7 @@ import { detectOnePersonalAgent, detectPersonalAgents, type PersonalAgentDetectD
 import { PERSONAL_AGENT_SPEC_BY_KEY } from "../personalAgents/specs.ts";
 import type { AgentIntegrationView, AgentIntegrationWriteResult, ConfigFormat, PersonalAgentSpec } from "../personalAgents/types.ts";
 import { targetPathFor } from "../personalAgents/types.ts";
-import { readConfigTextIfSafe } from "../configWrite/atomic.ts";
+import { assertNoSymlinkWithin, readConfigTextIfSafe } from "../configWrite/atomic.ts";
 import { jsonHasManagedServer } from "../configWrite/jsonConfig.ts";
 import { yamlHasManagedServer } from "../configWrite/yamlConfig.ts";
 import { tomlHasManagedServer } from "../configWrite/tomlConfig.ts";
@@ -44,6 +44,7 @@ async function configured(spec: PersonalAgentSpec, homeDir: string, platform: No
   if (!target) return false;
   try {
     const file = path.resolve(homeDir, targetPathFor(target, platform));
+    await assertNoSymlinkWithin(homeDir, file);
     const text = await readConfigTextIfSafe(file);
     if (target.format === "json") return jsonHasManagedServer(text, target.serverPath);
     if (target.format === "yaml") return yamlHasManagedServer(text, target.rootKey);

@@ -9570,6 +9570,349 @@
       "path": "backend/app/knowledge/models.py",
       "meaning": "knowledge model defaults populate id and timestamps before commit",
       "found": true
+    },
+    {
+      "id": "m51.xmtp.env.whitelist",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "XMTP network names are a closed SDK whitelist",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.env.dev-fallback",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "environment input is normalized and unknown values fall back to dev",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.legacy.file-shape",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "legacy copy candidates are regular files with XMTP database names in sorted order",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.dir.lstat-before-chmod",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "database directories are lstat-validated as real directories before mode repair",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.open-nofollow",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "legacy database sources open without following symlinks",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.fstat-regular",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "the opened legacy source is validated as a regular file with fstat",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.target-exclusive-0600",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "staged database targets are exclusive owner-only files",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.chmod-fsync",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "staged database copies are chmodded 0600 and fsynced",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.cleanup.staging-regex",
+      "model": "wave106d-xmtp-copy-staging-owner-window-cleanup",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "copy cleanup only recognizes the pid plus UUID or numeric staging name shape",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.cleanup.symlink-unlink",
+      "model": "wave106d-xmtp-copy-staging-owner-window-cleanup",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "matching symlink staging artifacts are unlinked rather than traversed",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.cleanup.owner-window",
+      "model": "wave106d-xmtp-copy-staging-owner-window-cleanup",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "copy staging directories survive only while their process is alive inside the 60 second window",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.staging.uuid-private",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "copy staging uses process id plus random UUID in a private directory",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.complete-before-rename",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "every missing legacy file is copied before the rename loop starts",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.finally-removes-staging",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "copy staging is removed in finally on success and failure",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.db.base-private",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "the XMTP base directory is created privately and validated",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.db.production-legacy-root",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "production with legacy root databases is the exact root-directory exception",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.db.network-copy-return",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "network directories are private before legacy copy and return",
+      "found": true
+    },
+    {
+      "id": "m51.bot.outbox.open-nofollow",
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox files open without following symlinks",
+      "found": true
+    },
+    {
+      "id": "m51.bot.outbox.fstat-regular",
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the opened outbox object must fstat as a regular file",
+      "found": true
+    },
+    {
+      "id": "m51.bot.outbox.max-plus-one",
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox reads use maxBytes plus one only to distinguish exact input from oversize input",
+      "found": true
+    },
+    {
+      "id": "m51.bot.statedir.lstat-chmod",
+      "model": "wave106d-bot-bridge-private-state-directory-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge state directories are real directories before chmod and use",
+      "found": true
+    },
+    {
+      "id": "m51.bot.state.open-nofollow",
+      "model": "wave106d-bot-bridge-nofollow-private-state-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "identity and seat state files open without following symlinks",
+      "found": true
+    },
+    {
+      "id": "m51.bot.state.fstat-mode",
+      "model": "wave106d-bot-bridge-nofollow-private-state-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "opened state files must be regular and have no group or other permission bits",
+      "found": true
+    },
+    {
+      "id": "m51.bot.identity.exclusive-write",
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "first identity creation uses an exclusive secure write",
+      "found": true
+    },
+    {
+      "id": "m51.bot.identity.eexist-reread",
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "an identity creation race rereads the existing winner after EEXIST",
+      "found": true
+    },
+    {
+      "id": "m51.bot.identity.invalid-no-overwrite",
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "existing identity is reused only when both key shapes are valid and malformed identity is rejected",
+      "found": true
+    },
+    {
+      "id": "m51.bot.agent.xmtp-db-directory",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the bridge agent database path is inside the validated network directory",
+      "found": true
+    },
+    {
+      "id": "m51.bot.rejected.cap-64",
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "rejected outbox retention is capped at 64 artifacts",
+      "found": true
+    },
+    {
+      "id": "m51.bot.rejected.suffix-two-pass",
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "rejected pruning uses suffix-only two-pass cutoff deletion",
+      "found": true
+    },
+    {
+      "id": "m51.bot.rejected.prune-call",
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "every outbox flush prunes rejected artifacts after sent-message pruning",
+      "found": true
+    },
+    {
+      "id": "m51.bot.outbox.oversize-rejected-continue",
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "oversize outbound files are renamed to .rejected and the scan continues",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.cleanup.window-constant",
+      "model": "wave106d-ledger-compaction-owner-window-artifact-cleanup",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction temp files have a 60 second active window",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.cleanup.pid-time-regex",
+      "model": "wave106d-ledger-compaction-owner-window-artifact-cleanup",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger cleanup parses pid and timestamp only from the exact compaction temp suffix",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.cleanup.active-predicate",
+      "model": "wave106d-ledger-compaction-owner-window-artifact-cleanup",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger temp files survive only for a live process inside the active window",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.cleanup-before-chain",
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "compaction artifact cleanup runs before the chain head is read",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.compaction.verify-before-rewrite",
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction verifies the existing chain before any rewrite",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.compaction.complete-temp-rename",
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction writes a complete pid-timestamp temporary file before atomic rename",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.field-bounds",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "persisted trigger text and timestamp fields have explicit size bounds",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.count-clamps",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "persisted trigger counters are integers clamped into their valid range",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.seen-filter-slice",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "seen ids are length-filtered and only the newest 500 persist",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.corrupt-failclosed",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "any malformed trigger makes the whole store fail closed",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.overflow-rewrite",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "an oversized valid trigger store keeps the newest bounded items and rewrites them",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.baseline.no-history-enqueue",
+      "model": "wave106d-trigger-baseline-rate-cursor-dedup-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the first poll seeds seen ids and cursor state then returns without enqueueing history",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.rate.withhold-cursor",
+      "model": "wave106d-trigger-baseline-rate-cursor-dedup-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "rate limiting stops before marking later events seen and withholds the cursor",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.rate.conditional-cursor",
+      "model": "wave106d-trigger-baseline-rate-cursor-dedup-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the persisted history cursor advances only when no rate or queue cutoff withheld it",
+      "found": true
+    },
+    {
+      "id": "m51.rules.persisted.count-key-bounds",
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "rules persistence has explicit scope actor and entry count bounds",
+      "found": true
+    },
+    {
+      "id": "m51.rules.persisted.valid-shapes",
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "invalid rule decisions and overlong scopes or actors are dropped at the input boundary",
+      "found": true
+    },
+    {
+      "id": "m51.rules.hub.allow-downgrade",
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub allow is downgraded to ask while Hub cannot remains a tightening rule",
+      "found": true
+    },
+    {
+      "id": "m51.rules.hub.local-priority",
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "local house rules win and Hub suggestions cannot loosen the local floor",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -16222,6 +16565,240 @@
       "status": "proved",
       "states_explored": 38,
       "transitions_explored": 20,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "invariant": "effective xmtp env is closed to the sdk whitelist with dev fallback",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 51,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "invariant": "db directories stay inside base and production legacy root is the only root exception",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 51,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "invariant": "symlink or non directory db paths fail closed before chmod or copy",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 51,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "invariant": "successful db paths repair base and network modes before use or copy",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 51,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "invariant": "legacy copies are byte exact private and never overwrite sources or existing targets",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 26,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "invariant": "raced symlink or nonregular legacy sources fail before target bytes are written",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 26,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "invariant": "copy staging is uuid private complete before rename and always removed",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 26,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-xmtp-copy-staging-owner-window-cleanup",
+      "invariant": "copy cleanup removes dead or old artifacts but preserves live fresh and unrelated objects",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-bot-bridge-private-state-directory-boundary",
+      "invariant": "bridge state directory is real private and symlinks fail before chmod or use",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-bot-bridge-nofollow-private-state-read",
+      "invariant": "bridge state reads use nofollow fstat and private mode before parsing",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-bot-bridge-nofollow-private-state-read",
+      "invariant": "bridge state reads fail closed for symlink nonregular or overpermission objects",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary",
+      "invariant": "existing identity is reused or rejected never silently overwritten",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary",
+      "invariant": "identity creation is secure exclusive and racy creators converge to the durable winner",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read",
+      "invariant": "outbox reads require nofollow regular files and preserve the exact byte boundary",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary",
+      "invariant": "rejected outbox lifecycle retains at most 64 and exactly 64 when more exist",
+      "status": "proved",
+      "states_explored": 689,
+      "transitions_explored": 684,
+      "max_depth": 146,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary",
+      "invariant": "rejected retention preserves newest order and never deletes non rejected files",
+      "status": "proved",
+      "states_explored": 689,
+      "transitions_explored": 684,
+      "max_depth": 146,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-ledger-compaction-owner-window-artifact-cleanup",
+      "invariant": "compaction cleanup exactly preserves live fresh and unrelated but removes dead or old",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 7,
+      "max_depth": 7,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "invariant": "cleanup runs before head read compaction decision and append",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 6,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "invariant": "orphan partial compaction temp bytes never enter the chained ledger",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 6,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "invariant": "post append chain is sequential bounded and compaction is verified before rewrite",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 6,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "invariant": "dead or old orphans are removed while live fresh temp survives append",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 6,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "invariant": "valid persisted trigger state is clamped to seen text time and count bounds",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 5,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "invariant": "malformed triggers fail the whole store and overflow rewrites only the newest bounded valid items",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 5,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-trigger-baseline-rate-cursor-dedup-boundary",
+      "invariant": "first trigger poll seeds baseline without enqueueing history",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 3,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-trigger-baseline-rate-cursor-dedup-boundary",
+      "invariant": "rate limit withholds cursor and later windows reconsider each event exactly once",
+      "status": "proved",
+      "states_explored": 5,
+      "transitions_explored": 3,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary",
+      "invariant": "rules inputs are bounded and hub suggestions never widen local authority",
+      "status": "proved",
+      "states_explored": 3,
+      "transitions_explored": 2,
       "max_depth": 2,
       "expected": "proved"
     }

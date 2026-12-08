@@ -16,10 +16,6 @@ from app.core.text import normalize_visible_name
 from app.core.timestamps import as_utc
 from app.helper import work_state as work_state_store
 
-def public_work_state(state: work_state_store.WorkState) -> PublicWorkState:
-    return cast(PublicWorkState, "review" if state == "needs_review" else state)
-
-
 def internal_work_state(state: PublicWorkState) -> work_state_store.WorkState:
     return cast(work_state_store.WorkState, "needs_review" if state == "review" else state)
 
@@ -61,7 +57,7 @@ def build_workstream_view(
         collapsed = metadata.collapsed_heartbeats
         updated_ns = metadata.updated_at
     else:
-        state = public_work_state(base_state.work_state)
+        state = cast(PublicWorkState, "review" if base_state.work_state == "needs_review" else base_state.work_state)
         phase = _fallback_phase(state)
         current_action = None
         next_step = None
