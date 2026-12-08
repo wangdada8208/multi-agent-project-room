@@ -30,6 +30,7 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
     expect(input.value).toBe("@");
     expect([...host.querySelectorAll('.wb-mentions [role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "人类"]);
     expect(host.querySelector('[role="option"][disabled]')?.textContent).toContain("已暂停");
+    expect(host.querySelector(".wb-mentions-shell .composer-command-menu-shell__glass")).not.toBeNull();
     for (const jargon of ["Agent", "XMTP", "MCP", "Hub", "scope", "0x"]) {
       expect(host.textContent).not.toContain(jargon);
     }

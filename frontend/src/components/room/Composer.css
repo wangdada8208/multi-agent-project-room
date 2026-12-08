@@ -186,7 +186,7 @@
 .composer-command-menu {
   position: relative;
   z-index: 1;
-  max-height: min(360px, 52dvh);
+  max-height: min(360px, 52dvh, calc(100dvh - var(--kb, 0px) - 180px - var(--safe-bottom)));
   overflow: auto;
   overscroll-behavior: contain;
   padding: 6px;

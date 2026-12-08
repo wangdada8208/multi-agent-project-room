@@ -535,12 +535,12 @@ describe("Composer 2.0 pills intents and actions", () => {
     input.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init }));
   }
 
-  function renderComposer(send = vi.fn(() => true), options: { encrypted?: boolean; roomId?: string } = {}) {
+  function renderComposer(send = vi.fn(() => true), options: { encrypted?: boolean; roomId?: string; candidates?: ComponentProps<typeof Composer>["candidates"] } = {}) {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    act(() => root.render(<Composer disabled={false} onlineAgents={[]} candidates={[
+    act(() => root.render(<Composer disabled={false} onlineAgents={[]} candidates={options.candidates ?? [
       { id: "muse", name: "Muse", actor: "cloud", disabled: false },
       { id: "lin", name: "林溪", actor: "human", disabled: false },
     ]} onSend={send} encrypted={options.encrypted} roomId={options.roomId} />));
@@ -607,6 +607,42 @@ describe("Composer 2.0 pills intents and actions", () => {
     }
   });
 
+  it("does not trap Enter when every matching mention is paused", async () => {
+    const { host, root, input, send } = renderComposer(vi.fn(() => true), {
+      candidates: [{ id: "codex", name: "Codex", actor: "local", disabled: true }],
+    });
+    try {
+      typeText(input, "@Codex");
+      expect(host.querySelector('.wb-mentions [role="option"][disabled]')?.textContent).toContain("已暂停");
+      expect(input.getAttribute("aria-activedescendant")).toBeNull();
+
+      await act(async () => key(input, "Enter"));
+
+      expect(send).toHaveBeenCalledWith("@Codex", "human");
+      expect(input.value).toBe("");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("keeps focus in the input after Escape closes the mention picker", async () => {
+    const { host, root, input } = renderComposer();
+    try {
+      input.focus();
+      typeText(input, "@");
+      expect(host.querySelector(".wb-mentions")).not.toBeNull();
+
+      act(() => key(input, "Escape"));
+
+      expect(host.querySelector(".wb-mentions")).toBeNull();
+      expect(document.activeElement).toBe(input);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
   it("opens the plain-Chinese action menu on slash and supports arrows Enter and Escape", async () => {
     const { host, root, input, send } = renderComposer();
     try {
@@ -631,10 +667,12 @@ describe("Composer 2.0 pills intents and actions", () => {
       expect(host.querySelector(".composer-command-menu")).toBeNull();
 
       typeText(input, "/");
+      input.focus();
       act(() => key(input, "Escape"));
       expect(host.querySelector(".composer-command-menu")).toBeNull();
       expect(input.getAttribute("aria-controls")).toBeNull();
       expect(input.getAttribute("aria-activedescendant")).toBeNull();
+      expect(document.activeElement).toBe(input);
 
       typeText(input, "/");
       for (let index = 0; index < 7; index += 1) act(() => key(input, "ArrowDown"));
