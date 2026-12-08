@@ -67,6 +67,9 @@ import model47_dialogue_hub_boundaries as m47_dialogue  # noqa: E402
 import model47_url_policy_ssrf_bounds as m47_url  # noqa: E402
 import model47_google_gis_bounds as m47_google  # noqa: E402
 import model47_delivery_recovery_bounds as m47_recovery  # noqa: E402
+import model48_agent_invite_redemption_bounds as m48_invite  # noqa: E402
+import model48_protocol_round_bounds as m48_rounds  # noqa: E402
+import model48_member_recovery_outbox_bounds as m48_recovery  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -139,6 +142,9 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m47_url.run_checks(mutate=mutate))
     checks.extend(m47_google.run_checks(mutate=mutate))
     checks.extend(m47_recovery.run_checks(mutate=mutate))
+    checks.extend(m48_invite.run_checks(mutate=mutate))
+    checks.extend(m48_rounds.run_checks(mutate=mutate))
+    checks.extend(m48_recovery.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
