@@ -250,6 +250,16 @@
   color: var(--text-2);
 }
 
+.page-error .btn {
+  min-height: 40px;
+}
+
+@media (max-width: 1023px) {
+  .page-error .btn {
+    min-height: 44px;
+  }
+}
+
 /* ── Topbar (SharedRoomPage & ConnectDemoPage) ── */
 
 .topbar {

@@ -171,6 +171,10 @@ describe("Wave 90B tablet touch boundary contracts", () => {
     const tablet = rest.slice(0, rest.indexOf("\n@media", mediaStart.length));
     expect(tablet).toMatch(/\.approvals-filter-row \.lg-segmented,[\s\S]*?min-height:\s*44px/u);
     expect(tablet).toMatch(/\.approval-item__room-link[\s\S]*?min-height:\s*44px/u);
+
+    const legacy = await cssSource("../styles-legacy.css");
+    expect(legacy).toMatch(/\.page-error \.btn\s*\{[^}]*min-height:\s*40px/u);
+    expect(legacy).toMatch(/@media \(max-width: 1023px\)\s*\{\s*\.page-error \.btn\s*\{[^}]*min-height:\s*44px/u);
   });
 
   it("keeps Glisse dialog close and button controls at 44px through the tablet boundary", async () => {
