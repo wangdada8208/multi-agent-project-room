@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useId, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
@@ -23,18 +23,22 @@ export interface InlineDecisionCardProps {
   onDecide: (request: PendingRequest, allow: boolean) => void;
 }
 
-function consequenceText(request: PendingRequest, encrypted: boolean): string {
-  if (request.kind === "agent") {
-    return "同意后，这位云端助手会占用一个助手席位；你之后仍可在成员里暂停或移出。拒绝后，这位助手不会进入。";
-  }
-  if (encrypted) {
-    return `同意后，${request.displayName}可以进入这个房间；房主设备确认后，才能看到加密聊天。拒绝后，对方不会进入。`;
-  }
-  return `同意后，${request.displayName}可以进入这个房间一起协作。拒绝后，对方不会进入。`;
+function glanceText(request: PendingRequest, encrypted: boolean): string {
+  if (request.kind === "agent") return "同意后会占用一个助手席位；拒绝后不会进入。";
+  if (encrypted) return "同意后可以进房；加密内容要等你这边确认后才可见。拒绝后不会进入。";
+  return "同意后可以进房一起协作；拒绝后不会进入。";
+}
+
+function detailText(request: PendingRequest, encrypted: boolean): string {
+  if (request.kind === "agent") return "你之后仍可在成员里暂停或移出这位助手。";
+  if (encrypted) return `房主设备完成确认前，${request.displayName}看不到加密聊天。你之后仍可在成员里调整或移出。`;
+  return "你之后仍可在成员里调整角色或移出。";
 }
 
 export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncingName, error = "", onDecide }: InlineDecisionCardProps) {
   const syncing = decisionSyncingMatches(request, syncingName);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsId = useId();
 
   useEffect(() => {
     if (!syncing) clearApprovedDecisionKey(request);
@@ -66,8 +70,18 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
         ) : (
           <>
             <strong>{title}</strong>
-            <p>{consequenceText(request, encrypted)}</p>
+            <p>{glanceText(request, encrypted)}</p>
             <small>{applicantKind} · 通过邀请链接</small>
+            <button
+              type="button"
+              className="wb-decision-card__details-toggle"
+              aria-expanded={detailsOpen}
+              aria-controls={detailsId}
+              onClick={() => setDetailsOpen((open) => !open)}
+            >
+              {detailsOpen ? "收起后果" : "看清后果"}
+            </button>
+            {detailsOpen ? <p className="wb-decision-card__details" id={detailsId}>{detailText(request, encrypted)}</p> : null}
           </>
         )}
       </div>

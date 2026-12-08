@@ -4,6 +4,7 @@ import { useEffect, useId, type ReactNode } from "react";
 import { IconButton } from "./IconButton";
 import { useRestoreFocus } from "./useRestoreFocus";
 import "./glisseCompat";
+import "./Drawer.css";
 
 export interface DrawerProps {
   open: boolean;

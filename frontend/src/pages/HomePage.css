@@ -167,3 +167,25 @@
 @media (prefers-reduced-motion: reduce) {
   .wb-room-card__row { transition: none; }
 }
+
+.wb-paper-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--key-bg);
+  box-shadow: var(--key-shadow);
+  color: var(--accent-fg);
+  font-size: 13px;
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.wb-paper-primary:hover { background: var(--key-bg-hover); }
+@media (hover: none), (max-width: 767px) {
+  .wb-paper-primary { min-height: 44px; }
+}

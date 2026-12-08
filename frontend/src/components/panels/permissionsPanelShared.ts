@@ -69,7 +69,7 @@ export type MemberRemovalWiring = {
   settleRevocations: (rows: RoomRevocationView[]) => Promise<boolean>;
 };
 
-export type CreateMemberRemovalHandler = (wiring: MemberRemovalWiring) => (member: RoomMember) => Promise<void>;
+export type CreateMemberRemovalHandler = (wiring: MemberRemovalWiring) => (member: RoomMember) => Promise<boolean | undefined>;
 
 export async function apiFetchWithTimeout(input: string, init: RequestInit, timeoutMs: number): Promise<Response> {
   const controller = new AbortController();

@@ -5,6 +5,14 @@ import { decideReply } from "./turnPolicy.ts";
 /** 连续只看 Agent 发言达到此数后暂停接话（借鉴 agentchattr 的 loop guard；人类发言随时重置）。 */
 export const DEFAULT_GUARD_LIMIT = 6;
 
+export function parseLoopGuardLimit(raw: string | undefined): number | undefined {
+  if (raw === undefined || raw === "") return undefined;
+  if (!/^\d+$/.test(raw)) return undefined;
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < 0 || value > 1_000) return undefined;
+  return value;
+}
+
 export interface LoopGuardStatus {
   /** 连续助手发言达到上限后，自动接话暂停。 */
   loopGuardPaused: boolean;

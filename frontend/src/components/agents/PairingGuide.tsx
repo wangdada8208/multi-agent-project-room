@@ -54,7 +54,7 @@ function TroubleshootingCard({ onGenerate }: { onGenerate: () => void }) {
   );
 }
 
-export function PairingGuide({ mobile, running, secondary, pairing, error, hubOrigin, notice, action, highlighted, onGenerate }: {
+export function PairingGuide({ mobile, running, secondary, pairing, error, hubOrigin, notice, action, highlighted, demoInDetails = true, onGenerate }: {
   mobile: boolean;
   running?: boolean;
   secondary?: boolean;
@@ -64,6 +64,7 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
   notice?: string;
   action?: HelperHandoffAction;
   highlighted?: boolean;
+  demoInDetails?: boolean;
   onGenerate: () => void;
 }) {
   const [platform, setPlatform] = useState<"unix" | "windows">(() => /Windows/iu.test(navigator.userAgent) ? "windows" : "unix");
@@ -129,9 +130,9 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
       <p role="alert" className="wb-error">{error}</p><Button size="sm" variant="secondary" onClick={onGenerate}>重试生成配对命令</Button>
     </div> : <p className="wb-muted">正在生成专属一次性配对命令…</p>}
     {!mobile && <HelperLink className="wb-pairing__link" action={action ?? (pairing && !expired ? { pair: pairing.code } : "console")}>点此打开电脑助手 →<span hidden>点此直接打开本机控制台</span></HelperLink>}
-    <details className="wb-pairing__demo">
+    {demoInDetails ? <details className="wb-pairing__demo">
       <summary>看一遍配对演示</summary>
       <HelperIntroDemo />
-    </details>
+    </details> : null}
   </section>;
 }

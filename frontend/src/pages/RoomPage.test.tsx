@@ -539,7 +539,7 @@ describe("room security and state integration", () => {
 
     const card = container.querySelector(".wb-stream__inner .wb-decision-card");
     expect(card?.textContent).toContain("林溪 想加入房间");
-    expect(card?.textContent).toContain("同意后，林溪可以进入这个房间一起协作。拒绝后，对方不会进入。");
+    expect(card?.textContent).toContain("同意后可以进房一起协作；拒绝后不会进入。");
     expect(container.querySelector(".wb-pending")).toBeNull();
     expect(container.querySelector(".wb-inspector-status-pill")?.textContent).toContain("1 件等你处理");
 
