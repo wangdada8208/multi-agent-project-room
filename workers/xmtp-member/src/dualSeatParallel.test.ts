@@ -213,7 +213,9 @@ test("网络中断恢复：uncertain 动作只对账补发持久化回执，不�
   const requesterKey = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
   const owner = privateKeyToAccount(ownerKey).address.toLowerCase();
   const requester = privateKeyToAccount(requesterKey).address.toLowerCase();
-  const now = new Date("2026-11-19T12:00:00Z");
+  const startMs = Date.parse("2026-11-19T12:00:00Z");
+  let nowMs = startMs;
+  const now = new Date(startMs);
   const params = { to: ["owner@example.com"], subject: "对账", body: "网络中断恢复" };
   const executeCalls: unknown[] = [];
   const connector: Connector = {
@@ -261,7 +263,7 @@ test("网络中断恢复：uncertain 动作只对账补发持久化回执，不�
       sent.push(text);
     },
     appendLedger: async (_entry: LedgerEntry) => {},
-    now: () => now,
+    now: () => new Date(nowMs),
   };
 
   assert.equal(await persistCrashRecoveryReceipts(recovered, deps), 1);
@@ -272,7 +274,9 @@ test("网络中断恢复：uncertain 动作只对账补发持久化回执，不�
   assert.equal(afterRestart.get("dual-seat-action-1")?.resend_count, 1);
 
   networkDown = false;
-  assert.equal(await resendPendingReceipts(deps), 1, "网络恢复后补发同一份持久化回执");
+  assert.equal(await resendPendingReceipts(deps), 0, "网络刚恢复但仍处于首次退避窗口");
+  nowMs += 30_001;
+  assert.equal(await resendPendingReceipts(deps), 1, "退避窗口结束后补发同一份持久化回执");
   assert.equal(sent.length, 1);
   assert.equal(executeCalls.length, 0, "网络恢复对账不得重新执行 connector");
   assert.equal(afterRestart.get("dual-seat-action-1")?.status, "uncertain");

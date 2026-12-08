@@ -26,6 +26,6 @@ export async function removeMcpConfiguration(input: {
         ? removeYamlServer(current, target.rootKey, serverName)
         : removeTomlServer(current, target.style, serverName);
     return next === current ? { action: "noop" as const } : { action: "write" as const, text: next };
-  });
+  }, { purgeBackupsAfterSuccess: true });
   return { changed: edited.changed, targetId: input.target.id, configLabel: input.target.label };
 }

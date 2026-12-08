@@ -9,6 +9,21 @@ import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
 
 /** 回执重发上限——超过后保留 awaiting_receipt 由人工处理，不再每轮硬发。 */
 export const MAX_RECEIPT_RESENDS = 10;
+const RECEIPT_RESEND_BASE_BACKOFF_MS = 30_000;
+const RECEIPT_RESEND_MAX_BACKOFF_MS = 10 * 60_000;
+
+function receiptRetryDelayMs(resendCount: number): number {
+  const exponent = Math.max(0, Math.min(20, Math.floor(resendCount) - 1));
+  return Math.min(RECEIPT_RESEND_BASE_BACKOFF_MS * 2 ** exponent, RECEIPT_RESEND_MAX_BACKOFF_MS);
+}
+
+function receiptBackoffDue(item: PendingConsent, now: Date): boolean {
+  const count = item.resend_count ?? 0;
+  if (count <= 0) return true;
+  const lastAttemptMs = Date.parse(item.receipt_retry_at ?? item.decided_at ?? item.outbox_at ?? item.created_at);
+  if (!Number.isFinite(lastAttemptMs)) return true;
+  return lastAttemptMs + receiptRetryDelayMs(count) <= now.getTime();
+}
 
 export interface ConsentActionDeps {
   selfAddress: string;
@@ -277,11 +292,10 @@ async function refreshOutboxGrant(item: PendingConsent, deps: ConsentActionDeps)
     text = encodeEnvelope({ ...env, grant, signature, status, receipt, summary, result_signature: resultSignature });
   }
   const patch = { outbox: text, outbox_at: now.toISOString() };
-  if (item.status === "uncertain") {
-    await deps.queue.patchUncertainReceipt(item.request_id, patch);
-  } else {
-    await deps.queue.transition(item.request_id, "awaiting_receipt", now, patch);
-  }
+  const persisted = item.status === "uncertain"
+    ? await deps.queue.patchUncertainReceipt(item.request_id, patch, now)
+    : await deps.queue.transition(item.request_id, "awaiting_receipt", now, patch);
+  if (!persisted) throw new Error("receipt_outbox_not_persisted");
   return text;
 }
 
@@ -326,7 +340,7 @@ export async function resendReceipt(requestId: string, deps: ConsentActionDeps):
   } catch {
     const retry = { resend_count: (item.resend_count ?? 0) + 1 };
     if (item.status === "uncertain") {
-      await deps.queue.patchUncertainReceipt(requestId, retry);
+      await deps.queue.patchUncertainReceipt(requestId, retry, now);
     } else {
       await deps.queue.transition(requestId, "awaiting_receipt", now, retry);
     }
@@ -398,7 +412,7 @@ export async function persistCrashRecoveryReceipts(
       resend_count: 0,
       result_status: "uncertain",
       result_summary: summary,
-    });
+    }, now);
     if (patched) persisted += 1;
   }
   return persisted;
@@ -408,6 +422,7 @@ export async function persistCrashRecoveryReceipts(
 export async function resendPendingReceipts(deps: ConsentActionDeps): Promise<number> {
   let sent = 0;
   for (const item of deps.queue.pendingReceipts()) {
+    if (!receiptBackoffDue(item, deps.now())) continue;
     try {
       const res = await resendReceipt(item.request_id, deps);
       if (res.ok) sent += 1;
