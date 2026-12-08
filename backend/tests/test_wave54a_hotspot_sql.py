@@ -138,8 +138,8 @@ async def test_save_message_sql_count_excludes_retention_cleanup_tax():
     keyed = await _save_message_statements(sender, room, client_key="wave63a-sql-key")
 
     notify = 1 if test_engine.dialect.name == "postgresql" else 0
-    assert len(plain) == 5 + notify
-    assert len(keyed) == 7 + notify
+    assert len(plain) == 4 + notify
+    assert len(keyed) == 6 + notify
     for statements in (plain, keyed):
         assert not any(statement.lstrip().upper().startswith("DELETE FROM messages") for statement in statements)
         assert not any(statement.lstrip().upper().startswith("UPDATE a2a_tasks") for statement in statements)

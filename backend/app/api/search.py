@@ -47,6 +47,7 @@ async def search_messages(
             Message.content.ilike(pattern, escape="\\"),
             Message.sender_name.ilike(pattern, escape="\\"),
         ),
+        Message.created_at >= chat_service.retention_cutoff(),
     ]
     stmt = (
         select(Message, func.count().over().label("total_count"))
