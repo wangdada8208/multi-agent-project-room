@@ -40,7 +40,7 @@ class InviteRequest(BaseModel):
 
 
 class UpdateRoleRequest(BaseModel):
-    user_id: str = Field(min_length=1)
+    user_id: str = Field(min_length=1, max_length=36)
     role: str = Field(pattern="^(owner|member|viewer)$")
 
 
@@ -56,7 +56,7 @@ class RevocationConfirmRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     confirmed_absent: Literal[True]
-    generation: int = Field(ge=1)
+    generation: int = Field(ge=1, le=2**31 - 1)
     xmtp_group_id: str | None = Field(default=None, max_length=128)
     target_xmtp_address: str | None = Field(default=None, max_length=42)
 

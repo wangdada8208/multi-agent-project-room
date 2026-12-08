@@ -127,7 +127,7 @@ async def _grant_agent_seat(
         db, invite.created_by, address, display_name
     )
     await _ensure_member_permission(
-        db, invite.room_id, agent, invite.created_by, role="member", xmtp_address=address,
+        db, invite.room_id, agent, invite.created_by, role=invite.role, xmtp_address=address,
         expect_missing=agent_created,
     )
     seat = await _upsert_invite_seat(
