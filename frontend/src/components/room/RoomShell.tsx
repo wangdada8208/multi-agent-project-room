@@ -21,8 +21,16 @@ export function RoomShell({ roomId, pendingCount, header, checklist, search, mes
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (drawerOpen && !dialog.open) dialog.showModal();
-    else if (!drawerOpen && dialog.open) dialog.close();
+    let frame = 0;
+    if (drawerOpen) {
+      if (!dialog.open) dialog.showModal();
+      frame = window.requestAnimationFrame(() => {
+        dialog.querySelector<HTMLElement>('[aria-label="关闭清单"]')?.focus({ preventScroll: true });
+      });
+    } else if (dialog.open) {
+      dialog.close();
+    }
+    return () => window.cancelAnimationFrame(frame);
   }, [drawerOpen]);
 
   return <AppShell roomId={roomId} pending={pendingCount}>

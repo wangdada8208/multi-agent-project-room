@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
@@ -243,7 +243,31 @@ export function RoomInspector({ level, tab, pending, peek, children, onTab, onCl
   onChecklist?: () => void;
 }) {
   const width = useViewportWidth();
-  useRestoreFocus(width >= 1024 && level !== "status");
+  const desktop = width >= 1024;
+  const rootRef = useRef<HTMLElement | null>(null);
+  useRestoreFocus(desktop && level !== "status");
+
+  useEffect(() => {
+    if (!desktop || level === "status") return;
+    const frame = window.requestAnimationFrame(() => {
+      rootRef.current?.querySelector<HTMLButtonElement>(".wb-inspector__close")?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [desktop, level]);
+
+  useEffect(() => {
+    if (level === "status") return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement) || !active.closest(".wb-inspector, .wb-inspector-dialog")) return;
+      event.preventDefault();
+      onClose();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [level, onClose]);
+
   if (level === "status") return null;
 
   const focusContent = <>
@@ -259,12 +283,13 @@ export function RoomInspector({ level, tab, pending, peek, children, onTab, onCl
   const content = level === "peek" ? <PeekContent model={peek} onTab={onTab} onChecklist={onChecklist} /> : focusContent;
   const title = level === "peek" ? "现在" : "房间信息";
 
-  if (width >= 1024) {
-    return <aside className={`wb-inspector wb-inspector--${level}`} aria-label={title}>
-      {level === "peek" && <header className="wb-inspector-peek__head">
+  if (desktop) {
+    const closeLabel = level === "peek" ? "关闭现在概览" : "关闭房间信息";
+    return <aside ref={rootRef} className={`wb-inspector wb-inspector--${level}`} aria-label={title}>
+      <header className="wb-inspector-peek__head">
         <h2>{title}</h2>
-        <IconButton label="关闭现在概览" size="sm" onClick={onClose}><X size={15} /></IconButton>
-      </header>}
+        <IconButton className="wb-inspector__close" label={closeLabel} size="sm" onClick={onClose}><X size={15} /></IconButton>
+      </header>
       {content}
     </aside>;
   }

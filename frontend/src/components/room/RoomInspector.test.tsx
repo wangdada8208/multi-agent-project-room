@@ -377,6 +377,53 @@ it("keeps Level 1 summaries and write actions locked behind the encrypted-room z
   }
 });
 
+
+it("gives the desktop focus inspector a close control, initial focus, and Escape dismissal", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const onClose = vi.fn();
+
+  try {
+    act(() => root.render(<RoomInspector level="focus" tab="members" pending={0} peek={emptyPeek}
+      onTab={() => {}} onClose={onClose}><p>成员内容</p></RoomInspector>));
+    const close = host.querySelector<HTMLButtonElement>('[aria-label="关闭房间信息"]');
+    expect(close).not.toBeNull();
+    act(() => close?.focus());
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    });
+    expect(onClose).toHaveBeenCalledOnce();
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("moves focus into the desktop inspector when it opens", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={emptyPeek}
+      onTab={() => {}} onClose={() => {}}><p>成员内容</p></RoomInspector>));
+    await act(async () => new Promise((resolve) => window.requestAnimationFrame(() => resolve())));
+    expect(document.activeElement).toBe(host.querySelector('[aria-label="关闭现在概览"]'));
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
 it("restores focus when the inline inspector is unmounted", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const width = renderWidth(1440);
