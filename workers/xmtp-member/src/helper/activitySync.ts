@@ -1,8 +1,8 @@
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { activityEventId, buildSafeActivityEvent, isSignedLedgerCheckpoint, ledgerEntryStatus } from "../activity.ts";
 import type { HubSafeActivityEvent } from "../hubContracts.generated.ts";
 import { readLedger } from "../ledger.ts";
+import { readStateFileNoFollow } from "../secureFile.ts";
 import type { HubClient } from "./hubClient.ts";
 import { SEAT_ID_RE, type SeatStore } from "./seats.ts";
 
@@ -25,12 +25,16 @@ export async function syncSeatActivityToHub(
   progress: ActivitySyncProgress
 ): Promise<void> {
   const seats = await store.list();
+  const liveSeatIds = new Set(seats.map((rec) => rec.seatId));
+  for (const cursors of [progress.checkpointSeq, progress.activitySeq]) {
+    for (const seatId of cursors.keys()) if (!liveSeatIds.has(seatId)) cursors.delete(seatId);
+  }
   for (const rec of seats) {
     if (!rec.roomId || rec.roomId.length > 36 || !SEAT_ID_RE.test(rec.seatId)) continue;
     const stateDir = path.join(rootDir, "seats", rec.seatId, "state");
 
     try {
-      const rawCp = JSON.parse(await readFile(path.join(stateDir, "ledger-checkpoint.json"), "utf8"));
+      const rawCp = JSON.parse(await readStateFileNoFollow(path.join(stateDir, "ledger-checkpoint.json"), "ledger checkpoint", 64 * 1024) ?? "null");
       if (
         isSignedLedgerCheckpoint(rawCp) &&
         rawCp.room_id === rec.roomId &&

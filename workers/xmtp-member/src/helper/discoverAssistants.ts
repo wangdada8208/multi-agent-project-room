@@ -323,7 +323,7 @@ interface ProbeContext {
 
 async function probeAssistant(spec: AssistantDiscoverySpec, context: ProbeContext): Promise<DiscoveredAssistant> {
   const fallback = notInstalledAssistant(spec);
-  const startedAt = Date.now();
+  const startedAt = performance.now();
   const scanWork = findExecutable(
     spec,
     context.searchDirs,
@@ -334,7 +334,7 @@ async function probeAssistant(spec: AssistantDiscoverySpec, context: ProbeContex
   const executablePath = await timeoutFallback(scanWork, context.probeTimeoutMs, null);
   if (!executablePath) return fallback;
 
-  const elapsedMs = Date.now() - startedAt;
+  const elapsedMs = performance.now() - startedAt;
   const versionTimeoutMs = Math.max(1, context.probeTimeoutMs - elapsedMs);
   let rawVersion: string | null = null;
   try {
