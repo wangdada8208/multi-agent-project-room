@@ -57,11 +57,6 @@ export function normalizeAgentKey(value: string): string {
   return value.trim().toLowerCase().replace(/[\s_]+/gu, "-");
 }
 
-export function findPersonalAgentCatalogEntry(key: string): PersonalAgentCatalogEntry | undefined {
-  const normalized = normalizeAgentKey(key);
-  return PERSONAL_AGENT_CATALOG.find((item) => normalizeAgentKey(item.key) === normalized || item.aliases.some((alias) => normalizeAgentKey(alias) === normalized));
-}
-
 export interface PersonalAgentIntegrationLike {
   key: string;
   detected?: boolean;

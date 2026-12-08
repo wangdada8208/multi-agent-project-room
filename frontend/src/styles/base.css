@@ -23,7 +23,7 @@ input, textarea, [contenteditable] {
   caret-color: var(--jade);
 }
 
-time, kbd, .tabular-nums {
+time, kbd {
   font-variant-numeric: tabular-nums;
 }
 

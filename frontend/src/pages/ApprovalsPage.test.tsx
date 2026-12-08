@@ -459,6 +459,25 @@ describe("ApprovalsPage", () => {
     expect(container.textContent).toContain("当前没有待审批事项");
   });
 
+  it("moves focus to the next approval card after deciding one request", async () => {
+    rowsByRoom.set("room-a", [
+      redemption({ id: "focus-first", token: "invite-focus-first", redeemer_display_name: "第一位" }),
+      redemption({ id: "focus-second", token: "invite-focus-second", redeemer_display_name: "第二位" }),
+    ]);
+    await renderApp();
+
+    const firstCard = cardContaining("第一位");
+    const approve = buttonIn(firstCard, "同意");
+    approve.focus();
+    await act(async () => approve.click());
+    await flushQueries(3);
+
+    const secondCard = container.querySelector<HTMLElement>('[data-approval-item-id="focus-second"]');
+    expect(secondCard).not.toBeNull();
+    expect(document.activeElement).toBe(secondCard);
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
   it("hides batch controls for a single request", async () => {
     rowsByRoom.set("room-a", [redemption({ id: "single", token: "invite-single" })]);
     await renderApp();

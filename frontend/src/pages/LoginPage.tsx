@@ -112,10 +112,14 @@ function OtpCodeInput({
   value,
   onChange,
   disabled,
+  inputId,
+  error,
 }: {
   value: string[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
+  inputId: string;
+  error?: string;
 }) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
   const [composition, setComposition] = useState<{ index: number; text: string }>();
@@ -173,6 +177,7 @@ function OtpCodeInput({
           maxLength={OTP_LENGTH}
           aria-label={`验证码第 ${index + 1} 位`}
           value={composition?.index === index ? composition.text : digit}
+          {...errorProps(inputId, error)}
           disabled={disabled}
           onFocus={(e) => e.currentTarget.select()}
           onCompositionStart={(e) => setComposition({ index, text: e.currentTarget.value })}
@@ -473,7 +478,7 @@ export function LoginPage() {
     setFieldErrors({});
   }
 
-  function validateForm(): boolean {
+  function validateForm(): AuthField | null {
     const nextErrors: AuthFieldErrors = {};
     const trimmedEmail = email.trim();
     const trimmedIdentifier = identifier.trim();
@@ -500,7 +505,32 @@ export function LoginPage() {
     }
 
     setFieldErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    const order: AuthField[] = ["identifier", "email", "code", "password"];
+    return order.find((field) => Boolean(nextErrors[field])) ?? null;
+  }
+
+  function authFieldSelector(field: AuthField): string | null {
+    if (field === "identifier") {
+      if (mode === "register" && registerMethod === "username") return "#auth-username";
+      if (mode === "login" && loginMethod === "password") return "#auth-identifier";
+      return null;
+    }
+    if (field === "email") return mode === "register" ? "#auth-reg-email" : "#auth-email";
+    if (field === "code") return ".wb-otp-cell";
+    if (field === "password") {
+      if (mode === "register" && registerMethod === "username") return "#auth-user-password";
+      if (mode === "register") return "#auth-reg-password";
+      if (loginMethod === "password") return "#auth-password";
+    }
+    return null;
+  }
+
+  function focusInvalidField(field: AuthField) {
+    window.setTimeout(() => {
+      const selector = authFieldSelector(field);
+      const input = selector ? document.querySelector<HTMLElement>(selector) : null;
+      input?.focus();
+    }, 0);
   }
 
   function applyAuthError(err: unknown, fallback: string) {
@@ -555,7 +585,11 @@ export function LoginPage() {
     if (submitting) return;
     setError("");
     setNotice("");
-    if (!validateForm()) return;
+    const invalidField = validateForm();
+    if (invalidField) {
+      focusInvalidField(invalidField);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -591,7 +625,7 @@ export function LoginPage() {
       setSession(payload.user, payload.access_token);
       navigate(nextPath, { replace: true });
     } catch (err) {
-      applyAuthError(err, "认证失败，请重试");
+      applyAuthError(err, mode === "login" ? "登录没有成功，请检查信息后重试" : "注册没有成功，请检查信息后重试");
     } finally {
       setSubmitting(false);
     }
@@ -634,7 +668,7 @@ export function LoginPage() {
               : "获取验证码"}
         </button>
       </div>
-      <OtpCodeInput value={code} onChange={updateCode} disabled={submitting} />
+      <OtpCodeInput value={code} onChange={updateCode} disabled={submitting} inputId={inputId} error={fieldErrors.code} />
       <AuthFieldError inputId={inputId} message={fieldErrors.code} />
     </div>
   );
