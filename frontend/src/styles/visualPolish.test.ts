@@ -158,6 +158,25 @@ describe("Wave 90B tablet touch boundary contracts", () => {
     expect(roomPaper).toMatch(/@media \(max-width: 1023px\)\s*\{\s*\.wb-paper-room \.wb-composer \.wb-composer__input\s*\{[^}]*min-height:\s*44px/u);
   });
 
+  it("keeps auth and approval touch controls at 44px through the 768px tablet boundary", async () => {
+    const login = await cssSource("../pages/LoginPage.css");
+    expect(login).toContain("@media (max-width: 1023px), (pointer: coarse)");
+    expect(login).toMatch(/\.wb-auth-input,[\s\S]*?min-height:\s*44px/u);
+
+    const approvals = await cssSource("../pages/ApprovalsPage.css");
+    const mediaStart = "@media (min-width: 768px) and (max-width: 1023px)";
+    const start = approvals.indexOf(mediaStart);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const rest = approvals.slice(start);
+    const tablet = rest.slice(0, rest.indexOf("\n@media", mediaStart.length));
+    expect(tablet).toMatch(/\.approvals-filter-row \.lg-segmented,[\s\S]*?min-height:\s*44px/u);
+    expect(tablet).toMatch(/\.approval-item__room-link[\s\S]*?min-height:\s*44px/u);
+
+    const legacy = await cssSource("../styles-legacy.css");
+    expect(legacy).toMatch(/\.page-error \.btn\s*\{[^}]*min-height:\s*40px/u);
+    expect(legacy).toMatch(/@media \(max-width: 1023px\)\s*\{\s*\.page-error \.btn\s*\{[^}]*min-height:\s*44px/u);
+  });
+
   it("keeps Glisse dialog close and button controls at 44px through the tablet boundary", async () => {
     const glisse = await cssSource("../components/ui/glisse-compat.css");
     const mediaStart = "@media (max-width: 1023px)";

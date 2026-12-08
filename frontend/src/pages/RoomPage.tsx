@@ -358,7 +358,7 @@ function RoomPageContent() {
         void workspace.roomQuery.refetch();
         void workspace.permissionsQuery.refetch();
       }}>重新加载</button>
-      <Link to="/home">回到房间</Link>
+      <Link to="/home" className="btn btn-secondary">回到房间</Link>
     </div>
   </div>;
 

@@ -722,6 +722,14 @@ export async function acceptRoomInvite(
 }
 
 /** 将 acceptRoomInvite 抛出的状态码与后端错误文案转换为清晰的中文提示。 */
+const INVITE_TECHNICAL_DETAIL_RE = /\b(?:api|http|token|nonce|signature|scope|xmtp|wasm|redis|postgres|sqlalchemy|exception|traceback)\b|状态码|堆栈|签名挑战|权限域/iu;
+
+function plainChineseFallback(rawMessage: string, fallback: string): string {
+  const cleaned = rawMessage.trim();
+  if (cleaned && /[\u4e00-\u9fff]/u.test(cleaned) && !INVITE_TECHNICAL_DETAIL_RE.test(cleaned)) return cleaned;
+  return fallback;
+}
+
 export function formatInviteAcceptError(err: unknown): string {
   const status = (err as { status?: number } | null)?.status;
   const rawMessage = err instanceof Error ? err.message : "";
@@ -730,15 +738,27 @@ export function formatInviteAcceptError(err: unknown): string {
     return CONNECTION_ERROR_MESSAGE.server;
   }
   if (status === 409 || lower.includes("already redeemed")) {
-    return "该入群邀请链接已被使用，请向房主索取新的邀请链接。";
+    return "这个房间邀请链接已被使用。请向房主索要新的邀请链接。";
   }
   if (status === 410 || lower.includes("expired")) {
-    return "该入群邀请链接已过期，请向房主索取新的邀请链接。";
+    return "这个房间邀请链接已过期。请向房主索要新的邀请链接。";
   }
   if (status === 404 || lower.includes("not found")) {
-    return "入群邀请链接无效或不存在。";
+    return "这个房间邀请链接无效或不存在。请确认链接完整，或向房主索要新的链接。";
   }
-  return rawMessage.trim() || "接受房间入群邀请失败";
+  return plainChineseFallback(rawMessage, "接受房间邀请失败。请返回上一步重试；仍然失败就把链接发给房主检查。");
+}
+
+export function formatInviteRedeemError(err: unknown): string {
+  const status = (err as { status?: number } | null)?.status;
+  const rawMessage = err instanceof Error ? err.message : "";
+  if (isNativeConnectivityError(err)) {
+    return CONNECTION_ERROR_MESSAGE.server;
+  }
+  if (status === 409) return "这个邀请已经处理过。请刷新页面查看最新状态。";
+  if (status === 410) return "这个房间邀请链接已过期。请向房主索要新的邀请链接。";
+  if (status === 404) return "这个房间邀请链接无效或不存在。请向房主索要新的链接。";
+  return plainChineseFallback(rawMessage, "确认房间邀请时没有成功。请检查网络后重试。");
 }
 
 /** POST /api/v1/invites/nonce：领取一次性 EIP-191 挑战，服务端按 action+resource+address 重建待签名文本。 */
