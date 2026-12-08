@@ -1,4 +1,5 @@
-import { readFile, realpath, stat, unlink } from "node:fs/promises";
+import { constants } from "node:fs";
+import { open, realpath, unlink, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 
@@ -34,6 +35,8 @@ export const CRED_FILE_RE = /^[a-zA-Z0-9._-]{1,128}\.json$/;
 
 const LABEL_MAX = 64;
 const LABEL_CONTROL_CHARS = /[\x00-\x1F\x7F]/;
+const CREDENTIAL_FILE_MAX_BYTES = 64 * 1024;
+const CREDENTIAL_READ_CHUNK_BYTES = 8192;
 
 function normalizeEntry(raw: any): AccountEntry | null {
   if (!raw || typeof raw !== "object") return null;
@@ -67,18 +70,82 @@ export function resolveCredentialPath(credDir: string, credPath: string): string
   return resolved;
 }
 
+function errnoCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object" || !("code" in error)) return undefined;
+  const code = Reflect.get(error, "code");
+  return typeof code === "string" ? code : undefined;
+}
+
 /**
- * 加载凭据前的硬性校验：真实文件、0600、符号链接解析后仍落在凭据目录内。
- * 任何一项不满足都抛错——调用方按 auth_required/cred_unusable 收口。
+ * 用已打开 fd 做全部凭据文件校验：最终路径不是 symlink、必须是 regular file、
+ * 权限精确 0600、只有一个硬链接且尺寸有界。校验发生在 fstat 上，
+ * 后续读取固定在同一 inode 上，消除 stat→read 的替换竞态。
  */
-export async function verifyCredentialFile(credDir: string, credPath: string): Promise<string> {
+async function openCredentialFileNoFollow(file: string): Promise<FileHandle> {
+  let handle: FileHandle;
+  try {
+    handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+  } catch (error) {
+    const code = errnoCode(error);
+    if (code === "ELOOP") throw new Error("cred_symlink");
+    if (code === "ENOENT") throw new Error("cred_not_file");
+    throw error;
+  }
+  try {
+    const st = await handle.stat();
+    if (!st.isFile()) throw new Error("cred_not_file");
+    if ((st.mode & 0o777) !== 0o600) throw new Error("cred_insecure_mode");
+    if (st.nlink !== 1) throw new Error("cred_hardlink");
+    if (st.size > CREDENTIAL_FILE_MAX_BYTES) throw new Error("cred_too_large");
+    return handle;
+  } catch (error) {
+    await handle.close().catch(() => {});
+    throw error;
+  }
+}
+
+async function readOpenCredentialFile(handle: FileHandle): Promise<string> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for (;;) {
+    const remaining = CREDENTIAL_FILE_MAX_BYTES + 1 - total;
+    if (remaining <= 0) throw new Error("cred_too_large");
+    const buffer = Buffer.alloc(Math.min(CREDENTIAL_READ_CHUNK_BYTES, remaining));
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, total);
+    if (bytesRead === 0) break;
+    total += bytesRead;
+    if (total > CREDENTIAL_FILE_MAX_BYTES) throw new Error("cred_too_large");
+    chunks.push(buffer.subarray(0, bytesRead));
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/** 读取单个 0600 凭据文件；用于已经由账户路由解析出的绝对路径。 */
+export async function readCredentialFileNoFollow(file: string): Promise<string> {
+  const handle = await openCredentialFileNoFollow(file);
+  try {
+    return await readOpenCredentialFile(handle);
+  } finally {
+    await handle.close();
+  }
+}
+
+async function openVerifiedCredential(credDir: string, credPath: string): Promise<{ resolved: string; handle: FileHandle }> {
   const resolved = resolveCredentialPath(credDir, credPath);
   const rootReal = await realpath(path.resolve(credDir));
   const real = await realpath(resolved); // 文件不存在时此处先抛 ENOENT
   if (!real.startsWith(rootReal + path.sep)) throw new Error("cred_symlink_escapes_root");
-  const st = await stat(resolved);
-  if (!st.isFile()) throw new Error("cred_not_file");
-  if ((st.mode & 0o777) !== 0o600) throw new Error("cred_insecure_mode");
+  const handle = await openCredentialFileNoFollow(resolved);
+  return { resolved, handle };
+}
+
+/**
+ * 加载凭据前的硬性校验：真实文件、0600、非链接且仍落在凭据目录内。
+ * 任何一项不满足都抛错——调用方按 auth_required/cred_unusable 收口。
+ */
+export async function verifyCredentialFile(credDir: string, credPath: string): Promise<string> {
+  const { resolved, handle } = await openVerifiedCredential(credDir, credPath);
+  await handle.close();
   return resolved;
 }
 
@@ -87,8 +154,19 @@ export async function readAccountCredentials(
   credDir: string,
   credPath: string
 ): Promise<Record<string, unknown>> {
-  const file = await verifyCredentialFile(credDir, credPath);
-  const raw = JSON.parse(await readFile(file, "utf8"));
+  const { handle } = await openVerifiedCredential(credDir, credPath);
+  let text: string;
+  try {
+    text = await readOpenCredentialFile(handle);
+  } finally {
+    await handle.close();
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error("cred_malformed");
+  }
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("cred_malformed");
   return raw as Record<string, unknown>;
 }
@@ -100,11 +178,21 @@ export class AccountStore {
   private items: AccountEntry[] = [];
   private readonly file: string;
   private readonly maxAccounts: number;
+  private operations: Promise<void> = Promise.resolve();
 
   constructor(file: string, options: { maxAccounts?: number } = {}) {
     this.file = file;
     this.maxAccounts = options.maxAccounts ?? DEFAULT_MAX_ACCOUNTS;
     if (!Number.isInteger(this.maxAccounts) || this.maxAccounts <= 0) throw new Error("invalid_account_store_limit");
+  }
+
+  private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const run = this.operations.then(operation);
+    this.operations = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
   }
 
   /** 损坏的 accounts.json 一律 fail closed——静默丢账户比报错更危险。 */
@@ -128,8 +216,9 @@ export class AccountStore {
       if (seen.has(item.id)) throw new Error("Accounts store is corrupt; refusing to load");
       seen.add(item.id);
     }
-    this.items = items.slice(-this.maxAccounts);
-    if (items.length > this.maxAccounts) await writeJsonSecure(this.file, this.items);
+    const next = items.slice(-this.maxAccounts);
+    if (items.length > this.maxAccounts) await writeJsonSecure(this.file, next);
+    this.items = next;
   }
 
   list(): AccountEntry[] {
@@ -147,21 +236,37 @@ export class AccountStore {
   }
 
   async add(entry: AccountEntry): Promise<AccountAddResult> {
-    const normalized = normalizeEntry(entry);
-    if (!normalized) return "invalid";
-    if (this.items.some((i) => i.id === normalized.id)) return "duplicate";
-    if (this.items.length >= this.maxAccounts) return "full";
-    this.items.push(normalized);
-    await writeJsonSecure(this.file, this.items);
-    return "added";
+    return this.enqueue(async () => {
+      const normalized = normalizeEntry(entry);
+      if (!normalized) return "invalid";
+      if (this.items.some((i) => i.id === normalized.id)) return "duplicate";
+      if (this.items.length >= this.maxAccounts) return "full";
+      const previous = this.items.slice();
+      this.items.push(normalized);
+      try {
+        await writeJsonSecure(this.file, this.items);
+        return "added";
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
+    });
   }
 
   async remove(id: string): Promise<boolean> {
-    const idx = this.items.findIndex((i) => i.id === id);
-    if (idx === -1) return false;
-    this.items.splice(idx, 1);
-    await writeJsonSecure(this.file, this.items);
-    return true;
+    return this.enqueue(async () => {
+      const idx = this.items.findIndex((i) => i.id === id);
+      if (idx === -1) return false;
+      const previous = this.items.slice();
+      this.items.splice(idx, 1);
+      try {
+        await writeJsonSecure(this.file, this.items);
+        return true;
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
+    });
   }
 }
 

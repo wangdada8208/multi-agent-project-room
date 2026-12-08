@@ -3,11 +3,10 @@ import type { DateRange, EmailReceiptPayload, FreeBusyPayload } from "../envelop
 /**
  * 执行上下文：与 params 分离传递，不进 canonical params 哈希。
  * request_id 供连接器把「这次执行」标记进外部系统（如 X-MAPR-Request-Id），
- * 便于 uncertain 事后对账；account_id 是批准时绑定的账户路由键（WP7 多账户）。
+ * 便于 uncertain 事后对账。
  */
 export interface ExecuteContext {
   request_id?: string;
-  account_id?: string;
 }
 
 export interface Connector {

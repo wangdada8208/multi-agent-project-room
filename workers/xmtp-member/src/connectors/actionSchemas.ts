@@ -50,7 +50,7 @@ export function validateGmailSendParams(params: unknown): ParamCheck {
   const record = params as Record<string, unknown>;
   const ALLOWED = new Set(["to", "cc", "bcc", "subject", "body", "account"]);
   for (const key of Object.keys(record)) {
-    if (!ALLOWED.has(key)) return fail(`unknown_key:${key}`);
+    if (!ALLOWED.has(key)) return fail("unknown_key");
   }
 
   const to = checkEmailList(record.to, "to", 1);

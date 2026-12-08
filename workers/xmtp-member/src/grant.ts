@@ -11,6 +11,18 @@ export function hashPayload(payload: unknown): string {
   return createHash("sha256").update(canonicalStringify(payload)).digest("hex");
 }
 
+const MAX_DATE_UNIX_MS = 8.64e15;
+
+function grantExpiry(now: Date): string {
+  const start = now.getTime();
+  if (!Number.isFinite(start)) throw new Error("invalid_grant_clock");
+  const expiry = start + GRANT_TTL_MS;
+  if (!Number.isFinite(expiry) || expiry > MAX_DATE_UNIX_MS || expiry < -MAX_DATE_UNIX_MS) {
+    throw new Error("grant_expiry_overflow");
+  }
+  return new Date(expiry).toISOString();
+}
+
 export function buildGrant(input: {
   owner: string;
   audience: string;
@@ -31,7 +43,7 @@ export function buildGrant(input: {
       date_to: input.constraints.date_to,
     },
     payload_hash: hashPayload(input.payload),
-    expires_at: new Date(input.now.getTime() + GRANT_TTL_MS).toISOString(),
+    expires_at: grantExpiry(input.now),
     max_uses: 1,
   };
 }
@@ -135,18 +147,45 @@ function isEmptyRange(value: any): boolean {
   return !!value && typeof value === "object" && value.date_from === "" && value.date_to === "";
 }
 
+function isBoundedGrantText(value: unknown, max: number): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= max && !/[\x00-\x1F\x7F]/.test(value);
+}
+
+const GRANT_TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z$/;
+
+function isGrantTimestamp(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const match = GRANT_TIMESTAMP_RE.exec(value);
+  if (!match) return false;
+  const [year, month, day, hour, minute, second] = match.slice(1, 7).map(Number);
+  const millisecond = Number((match[7] ?? "0").padEnd(3, "0"));
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) return false;
+  const date = new Date(Date.UTC(year, month - 1, day, hour, minute, second, millisecond));
+  date.setUTCFullYear(year);
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day &&
+    date.getUTCHours() === hour &&
+    date.getUTCMinutes() === minute &&
+    date.getUTCSeconds() === second &&
+    date.getUTCMilliseconds() === millisecond
+  );
+}
+
 export function isGrant(value: any): value is Grant {
   return (
     !!value &&
     typeof value === "object" &&
-    typeof value.grant_id === "string" &&
+    isBoundedGrantText(value.grant_id, 64) &&
     isAddress(value.owner) &&
     isValidAudience(value.audience) &&
-    typeof value.request_id === "string" &&
-    typeof value.scope === "string" &&
+    isBoundedGrantText(value.request_id, 64) &&
+    isBoundedGrantText(value.scope, 64) &&
     (isDateRange(value.constraints) || isEmptyRange(value.constraints)) &&
     typeof value.payload_hash === "string" &&
-    typeof value.expires_at === "string" &&
+    /^[0-9a-f]{64}$/.test(value.payload_hash) &&
+    isGrantTimestamp(value.expires_at) &&
     value.max_uses === 1
   );
 }
@@ -180,9 +219,11 @@ export async function verifyGrant(input: {
   if (grant.audience !== input.expectedAudience.toLowerCase()) {
     return { ok: false, reason: "wrong_audience" };
   }
-  if (Date.parse(grant.expires_at) <= input.now.getTime()) return { ok: false, reason: "expired" };
-  const expectedHash = input.expectedPayloadHash ?? hashPayload(input.payload);
-  if (grant.payload_hash !== expectedHash) {
+  const nowMs = input.now.getTime();
+  if (!Number.isFinite(nowMs) || Date.parse(grant.expires_at) <= nowMs) return { ok: false, reason: "expired" };
+  const expectedHash = input.expectedPayloadHash
+    ?? (input.payload === undefined ? undefined : hashPayload(input.payload));
+  if (expectedHash === undefined || grant.payload_hash !== expectedHash) {
     return { ok: false, reason: "payload_mismatch" };
   }
   let valid = false;
