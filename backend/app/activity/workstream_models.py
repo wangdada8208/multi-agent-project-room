@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from app.core.text import normalize_visible_name
 from app.helper import work_state as work_state_store
@@ -68,6 +68,13 @@ def _validate_identifier(value: str, *, field_name: str) -> str:
     return value
 
 
+_ARTIFACT_LABELS = {
+    "checklist_item": "验收清单条目",
+    "encrypted_attachment": "加密附件",
+    "link_meta": "链接信息",
+}
+
+
 class WorkstreamArtifactRef(_Strict):
     """Metadata pointer to a reviewable artifact; never the artifact itself."""
 
@@ -82,10 +89,10 @@ class WorkstreamArtifactRef(_Strict):
 
     @field_validator("label")
     @classmethod
-    def _safe_label(cls, value: str) -> str:
-        cleaned = _clean_short_text(value, max_length=80, field_name="artifact label")
-        assert cleaned is not None
-        return cleaned
+    def _fixed_label(cls, value: str, info: ValidationInfo) -> str:
+        if value != _ARTIFACT_LABELS.get(info.data.get("kind")):
+            raise ValueError("artifact label must be fixed metadata")
+        return value
 
 class WorkstreamTaskRef(_Strict):
     id: str

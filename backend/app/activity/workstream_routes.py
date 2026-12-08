@@ -21,9 +21,9 @@ from app.activity.workstream_projection import internal_work_state
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.helper import service
+from app.permissions.service import require_role
 from app.helper import work_state as work_state_store
 from app.helper.models import HelperDevice
-from app.models.room import Room
 from app.models.user import User
 
 
@@ -89,12 +89,10 @@ async def _set_agent_seat_work_state(
     state: work_state_store.WorkState,
 ) -> None:
     """Cloud agent may report only for its own live seat in the path room."""
+    await require_role(room_id, agent, db, min_role="member")
     seat = await service._seat_in_room(db, room_id, seat_id)
     if seat.agent_user_id != agent.id:
         raise HTTPException(404, "Seat not found")
-    room = await db.get(Room, room_id)
-    if room is None or not room.is_active:
-        raise HTTPException(404, "Room not found")
     if seat.removed_at is not None:
         raise HTTPException(409, "Seat removed")
     if seat.paused_at is not None:

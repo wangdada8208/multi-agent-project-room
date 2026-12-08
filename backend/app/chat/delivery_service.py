@@ -14,6 +14,7 @@ from app.chat.models import Message
 from app.a2a.models import A2ATask
 from app.a2a.task_service import TaskService, ACTIVE_STATUSES, _append_event, notify_task
 from app.core.observability import metrics
+from app.core.timestamps import as_utc as aware
 
 LEASE_SECONDS = 60
 PAGE_SIZE = 50
@@ -26,9 +27,6 @@ def slug(value):
 
 def now():
     return datetime.now(timezone.utc)
-
-def aware(value):
-    return value.replace(tzinfo=timezone.utc) if value and value.tzinfo is None else value
 
 def _validate_loaded_task(task, agent_id, agent, identities, sources, rooms, users, permissions):
     source = sources.get(task.source_message_id) if task and task.source_message_id else None
@@ -118,8 +116,6 @@ async def validate_task(db, task, agent_id, lock_rooms=False):
         raise DeliveryDenied()
     return validated[task.id]
 
-
-_DEFAULT_VALIDATE_TASK = validate_task
 
 async def create_delivery(db, task, agent_id):
     await validate_task(db, task, agent_id)
@@ -215,8 +211,9 @@ async def control(db, agent_id, connection_id, raw):
     if kind == "task_ack" and delivery.state == "pending":
         if not delivery.delivered_at or aware(delivery.delivered_at) + timedelta(seconds=LEASE_SECONDS) <= stamp:
             raise DeliveryDenied()
+        lease_until = stamp + timedelta(seconds=LEASE_SECONDS)
         changed = await db.execute(update(Delivery).execution_options(synchronize_session=False).where(*base, Delivery.state == "pending").values(
-            state="acked", ack_at=stamp, lease_until=stamp + timedelta(seconds=LEASE_SECONDS),
+            state="acked", ack_at=stamp, lease_until=lease_until,
             lease_owner=connection_id, updated_at=stamp))
         if changed.rowcount != 1:
             raise DeliveryDenied()
@@ -227,18 +224,20 @@ async def control(db, agent_id, connection_id, raw):
         if not (delivery.state == "acked" and delivery.lease_owner == connection_id
                 and aware(delivery.lease_until) and aware(delivery.lease_until) > stamp):
             raise DeliveryDenied()
-        # Conditional write also serializes with cancellation and result transactions.
-        changed = await db.execute(update(Delivery).execution_options(synchronize_session=False).where(*base, Delivery.state == "acked",
-            Delivery.lease_owner == connection_id, Delivery.lease_until > stamp).values(
-            updated_at=stamp, lease_until=stamp + timedelta(seconds=LEASE_SECONDS)))
-        if changed.rowcount != 1:
-            raise DeliveryDenied()
-        metrics.increment("delivery.lease_renewed", kind=kind)
         if kind == "task_progress":
             phase = raw.get("phase")
             percent = raw.get("percent")
             if phase not in {"queued", "running", "waiting", "finishing"} or type(percent) is not int or not 0 <= percent <= 100:
                 raise DeliveryDenied()
+        # Conditional write also serializes with cancellation and result transactions.
+        lease_until = stamp + timedelta(seconds=LEASE_SECONDS)
+        changed = await db.execute(update(Delivery).execution_options(synchronize_session=False).where(*base, Delivery.state == "acked",
+            Delivery.lease_owner == connection_id, Delivery.lease_until > stamp).values(
+            updated_at=stamp, lease_until=lease_until))
+        if changed.rowcount != 1:
+            raise DeliveryDenied()
+        metrics.increment("delivery.lease_renewed", kind=kind)
+        if kind == "task_progress":
             # Cap audit frequency, independently of client behavior.
             from app.a2a.models import TaskEvent
             recent = (await db.execute(select(TaskEvent.created_at).where(
@@ -248,11 +247,16 @@ async def control(db, agent_id, connection_id, raw):
                 event = await _append_event(db, task.id, "task_progress", {"phase": phase, "percent": percent})
                 progress_event = {"task_id": task.id, "event_seq": event.event_seq,
                                   "phase": phase, "percent": percent}
-    await db.refresh(delivery)
+    attributes.set_committed_value(delivery, "lease_until", lease_until)
+    attributes.set_committed_value(delivery, "updated_at", stamp)
+    if kind == "task_ack":
+        attributes.set_committed_value(delivery, "state", "acked")
+        attributes.set_committed_value(delivery, "ack_at", stamp)
+        attributes.set_committed_value(delivery, "lease_owner", connection_id)
     await notify_task(db, task.id)
     response = {"v": 1, "type": kind + "_result", "accepted": True,
             "delivery_id": delivery.delivery_id, "task_id": task.id,
-            "attempt": delivery.attempt, "deadline": aware(delivery.lease_until).isoformat()}
+            "attempt": delivery.attempt, "deadline": lease_until.isoformat()}
     if progress_event:
         response["event_seq"] = progress_event["event_seq"]
         response["progress"] = progress_event
@@ -332,16 +336,6 @@ async def resume(db, agent_id, cursor=""):
     page = rows[:PAGE_SIZE]
     task_ids = sorted({delivery.task_id for delivery in page})
     if task_ids:
-        # Tests can wrap validate_task to inject cancellation between validation
-        # and mutation. Honor that fencing hook when present; the production path
-        # validates the whole page after lock acquisition and needs no duplicate.
-        if validate_task is not _DEFAULT_VALIDATE_TASK:
-            first_task = await db.get(A2ATask, page[0].task_id, populate_existing=True)
-            if first_task is not None:
-                try:
-                    await validate_task(db, first_task, agent_id)
-                except DeliveryDenied:
-                    pass
         bind = db.get_bind()
         if bind.dialect.name == "postgresql":
             unlocked_tasks = (await db.execute(
