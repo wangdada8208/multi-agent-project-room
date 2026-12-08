@@ -10956,6 +10956,405 @@
       "path": "backend/app/helper/service_pairing.py",
       "meaning": "the ten-code window cap rolls back before any new pairing-code insert",
       "found": true
+    },
+    {
+      "id": "m54.outgoing.closed-field-normalization",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "outgoing records enforce bounded ids, addresses, scopes, hashes, grants, and timestamps during normalization",
+      "found": true
+    },
+    {
+      "id": "m54.outgoing.duplicate-load-failclosed",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "duplicate persisted outgoing request ids fail closed",
+      "found": true
+    },
+    {
+      "id": "m54.outgoing.instance-write-queue",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "outgoing registry mutations use a per-instance serialized promise queue",
+      "found": true
+    },
+    {
+      "id": "m54.outgoing.register-write-rollback",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "failed outgoing registration writes restore the pre-write item array",
+      "found": true
+    },
+    {
+      "id": "m54.outgoing.response-write-rollback",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "failed response-marker writes restore the previous response fields",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.duplicate-load-failclosed",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "duplicate persisted trigger ids fail closed",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.overflow-newest-window-rewrite",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "over-limit persisted triggers keep only the newest bounded window and rewrite it",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.add-write-rollback",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failed trigger additions pop the uncommitted row",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.remove-write-rollback",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failed trigger removals restore the row at its original index",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.toggle-write-rollback",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failed trigger enablement writes restore the prior boolean",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.update-write-rollback",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failed trigger state updates restore the complete previous object",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.instance-write-queue",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger store mutations use a per-instance serialized promise queue",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.duplicate-load-failclosed",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "duplicate persisted revocation keys fail closed",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.remove-write-rollback",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "failed revocation removal writes restore the exact key",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.eviction-marks-overflow",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "exact-entry eviction marks conservative conversation overflow",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.conversation-scoped-key",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "revocation keys are scoped by conversation and lowercase address",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.has-includes-overflow",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "revocation membership remains fail-closed through overflow markers",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.cursor-ordering-failclosed",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox snapshots reject impossible cursor ordering",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.id-message-seq-safe",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox id-record sequence references use safe integer validation",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.message-seq-unique-window",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox message sequences are unique inside the retained cursor window",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.safe-nonnegative-integers",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox numeric fields reject unsafe, fractional, and negative values",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.v2-v3-closed-version",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox snapshots accept only the closed v2/v3 migration versions",
+      "found": true
+    },
+    {
+      "id": "m54.jsonl.lstat-before-cache-scan",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "bounded JSONL cache coherence probes path metadata with lstat",
+      "found": true
+    },
+    {
+      "id": "m54.jsonl.scan-nofollow-not-empty-on-error",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL scans use no-follow reads and only missing files become empty",
+      "found": true
+    },
+    {
+      "id": "m54.jsonl.append-nofollow-helper",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL records append through the no-follow state-file helper",
+      "found": true
+    },
+    {
+      "id": "m54.jsonl.compaction-nofollow-read",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL compaction rereads through the no-follow helper",
+      "found": true
+    },
+    {
+      "id": "m54.securefile.append-opened-inode-protocol",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state-file append opens no-follow, validates the opened inode, writes, fsyncs, chmods it, and closes in finally",
+      "found": true
+    },
+    {
+      "id": "m54.securefile.read-nofollow-eloop-failclosed",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state-file reads reject symlinks with ELOOP and validate the opened inode",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.roomid-128-control-boundary",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP room ids are bounded to 1-128 characters",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.near-future-expiry-window",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approvals must expire in the near-future five-minute window",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.prune-invalid-unlink",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP pruning deletes malformed, expired, and far-future approval files",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.prune-before-approval-write",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "new MCP approvals prune before writing within the file budget",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.consume-lstat-hardlink-claim",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP consumption validates file type/mode and uses a hardlink claim",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.consume-expiry-unlink",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP consumption rejects and removes implausible expiry files",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.exact-match-single-use",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval consumption requires exact room/text and unlinks successful approvals",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.approval-file-ceiling",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval files have a 64-file ceiling",
+      "found": true
+    },
+    {
+      "id": "m54.config.strict-decimal-port-syntax",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "owner console ports use strict decimal syntax without whitespace or suffixes",
+      "found": true
+    },
+    {
+      "id": "m54.config.port-range",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "owner console ports enforce the TCP 1-65535 range",
+      "found": true
+    },
+    {
+      "id": "m54.config.hub-roomid-shape",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "Hub room ids reject empty, overlong, and control-character values",
+      "found": true
+    },
+    {
+      "id": "m54.config.encode-roomid-url-segment",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "Hub binding encodes the room id as one URL path segment",
+      "found": true
+    },
+    {
+      "id": "m54.start-member.strict-port-normalizer",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "startMember uses the strict port normalizer rather than parseInt",
+      "found": true
+    },
+    {
+      "id": "m54.member.pending-role-state",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "role changes use an explicit pending confirmation state",
+      "found": true
+    },
+    {
+      "id": "m54.member.role-select-opens-confirmation",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "selecting a different role opens confirmation instead of writing immediately",
+      "found": true
+    },
+    {
+      "id": "m54.member.only-success-clears-role-confirmation",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "only a successful role write clears confirmation and restores focus",
+      "found": true
+    },
+    {
+      "id": "m54.member.role-confirm-invocation",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "the role write is invoked only by the explicit confirmation control",
+      "found": true
+    },
+    {
+      "id": "m54.member.direct-removal-pending",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "direct removals first create the inline pending-removal confirmation",
+      "found": true
+    },
+    {
+      "id": "m54.member.role-selection-clears-removal",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "starting a role confirmation clears any removal confirmation",
+      "found": true
+    },
+    {
+      "id": "m54.member.removal-click-clears-role",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "starting a removal confirmation clears any role confirmation",
+      "found": true
+    },
+    {
+      "id": "m54.member.missing-address-strict-first-stage",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "missing-address encrypted removal uses the strict first warning stage before deletion",
+      "found": true
+    },
+    {
+      "id": "m54.member.removal-failure-visible-retry",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "member removal failures expose retry state and a visible reason",
+      "found": true
+    },
+    {
+      "id": "m54.member.role-failure-feedback",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "role write failures surface a closed reason and return false",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.focus-frame-helper",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "attachment focus restoration uses a requestAnimationFrame trigger-focus helper",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.cancel-abort-reset-focus-order",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "attachment encryption cancellation invalidates generation, aborts, resets input, then restores focus",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.generation-guard-before-ready",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "stale or aborted attachment completion is guarded before onReady",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.error-dismiss-restores-focus",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "dismissing an attachment error returns to idle and restores focus",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.send-cancel-focus-before-cancel",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "send cancellation restores trigger focus before requesting cancellation",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.unmount-generation-abort",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "unmounting the attachment dock increments generation and aborts active encryption",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -45746,6 +46145,618 @@
       "counterexample_actions": [
         "the owner row is selected and locked before counting live pairing codes",
         "a below-cap issuance inserts and commits one new pairing code"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary/load-accepts-invalid-fields",
+      "invariant": "mutation accepting malformed outgoing fields reopens partial trust in corrupt state",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate and commit the persisted outgoing request registry  →  outgoing[load-long-id, step=0, items=1, writes=0, err=-]\nviolation-state: outgoing[load-long-id, step=0, items=1, writes=0, err=-]",
+      "counterexample_actions": [
+        "validate and commit the persisted outgoing request registry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary/load-accepts-duplicates",
+      "invariant": "mutation accepting duplicate outgoing IDs breaks request correlation uniqueness",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate and commit the persisted outgoing request registry  →  outgoing[load-duplicate, step=0, items=2, writes=0, err=-]\nviolation-state: outgoing[load-duplicate, step=0, items=2, writes=0, err=-]",
+      "counterexample_actions": [
+        "validate and commit the persisted outgoing request registry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary/register-rollback-missing",
+      "invariant": "mutation omitting register rollback creates memory-only outgoing requests",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 15,
+      "max_depth": 2,
+      "shortest_counterexample": "1. append the new outgoing request in memory before its durable write attempt  →  outgoing[register-write-error, step=1, items=2, writes=1, err=-]\n2. the failed registry write propagates and the pre-write memory snapshot is restored  →  outgoing[register-write-error, step=2, items=2, writes=1, err=write-failed]\nviolation-state: outgoing[register-write-error, step=2, items=2, writes=1, err=write-failed]",
+      "counterexample_actions": [
+        "append the new outgoing request in memory before its durable write attempt",
+        "the failed registry write propagates and the pre-write memory snapshot is restored"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary/respond-rollback-missing",
+      "invariant": "mutation omitting response rollback creates memory-only response pins",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 15,
+      "max_depth": 2,
+      "shortest_counterexample": "1. pin the first terminal response marker in memory before its durable write attempt  →  outgoing[respond-write-error, step=1, items=1, writes=1, err=-]\n2. the failed response-marker write restores the prior unresponded fields  →  outgoing[respond-write-error, step=2, items=1, writes=1, err=write-failed]\nviolation-state: outgoing[respond-write-error, step=2, items=1, writes=1, err=write-failed]",
+      "counterexample_actions": [
+        "pin the first terminal response marker in memory before its durable write attempt",
+        "the failed response-marker write restores the prior unresponded fields"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary/duplicate-overwrites",
+      "invariant": "mutation overwriting duplicate outgoing IDs rewrites request correlation state",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: a duplicate request ID overwrites the existing registry entry  →  outgoing[register-duplicate, step=0, items=1, writes=1, err=-]\nviolation-state: outgoing[register-duplicate, step=0, items=1, writes=1, err=-]",
+      "counterexample_actions": [
+        "mutation: a duplicate request ID overwrites the existing registry entry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary/queue-removed",
+      "invariant": "mutation removing the outgoing operation queue overlaps same-instance writes",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 15,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the first registry mutation enters the per-instance serialized operation queue  →  outgoing[queue-two-writers, step=1, items=1, writes=0, err=-]\n2. mutation: the second registry mutation enters while the first write is still active  →  outgoing[queue-two-writers, step=2, items=1, writes=0, err=-]\nviolation-state: outgoing[queue-two-writers, step=2, items=1, writes=0, err=-]",
+      "counterexample_actions": [
+        "the first registry mutation enters the per-instance serialized operation queue",
+        "mutation: the second registry mutation enters while the first write is still active"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary/load-accepts-invalid-or-duplicates",
+      "invariant": "mutation accepting malformed or duplicate triggers breaks fail-closed loading",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate and commit the persisted trigger registry  →  trigger-store[load-duplicate, step=0, items=2, writes=0, err=-]\nviolation-state: trigger-store[load-duplicate, step=0, items=2, writes=0, err=-]",
+      "counterexample_actions": [
+        "validate and commit the persisted trigger registry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary/overflow-unbounded",
+      "invariant": "mutation loading every overflowing trigger breaks the bounded persisted window",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. load at most the newest bounded trigger window and rewrite the trimmed durable state  →  trigger-store[load-overflow, step=0, items=130, writes=0, err=-]\nviolation-state: trigger-store[load-overflow, step=0, items=130, writes=0, err=-]",
+      "counterexample_actions": [
+        "load at most the newest bounded trigger window and rewrite the trimmed durable state"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary/rollback-missing",
+      "invariant": "mutation omitting trigger rollback creates memory-only mutations after failed writes",
+      "status": "counterexample",
+      "states_explored": 29,
+      "transitions_explored": 17,
+      "max_depth": 2,
+      "shortest_counterexample": "1. append the valid trigger in memory before its durable write attempt  →  trigger-store[add-write-error, step=1, items=3, writes=1, err=-]\n2. the failed trigger add write removes the uncommitted appended row  →  trigger-store[add-write-error, step=2, items=3, writes=1, err=write-failed]\nviolation-state: trigger-store[add-write-error, step=2, items=3, writes=1, err=write-failed]",
+      "counterexample_actions": [
+        "append the valid trigger in memory before its durable write attempt",
+        "the failed trigger add write removes the uncommitted appended row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary/invalid-add-accepted",
+      "invariant": "mutation accepting invalid trigger additions reaches durable state",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 16,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: a non-addable trigger row mutates memory and reaches the durable write  →  trigger-store[invalid-add, step=0, items=3, writes=1, err=-]\nviolation-state: trigger-store[invalid-add, step=0, items=3, writes=1, err=-]",
+      "counterexample_actions": [
+        "mutation: a non-addable trigger row mutates memory and reaches the durable write"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary/duplicate-add-overwrites",
+      "invariant": "mutation overwriting duplicate trigger IDs rewrites existing automation state",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 16,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: a non-addable trigger row mutates memory and reaches the durable write  →  trigger-store[duplicate-add, step=0, items=2, writes=1, err=-]\nviolation-state: trigger-store[duplicate-add, step=0, items=2, writes=1, err=-]",
+      "counterexample_actions": [
+        "mutation: a non-addable trigger row mutates memory and reaches the durable write"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary/queue-removed",
+      "invariant": "mutation removing the trigger operation queue overlaps same-store writes",
+      "status": "counterexample",
+      "states_explored": 29,
+      "transitions_explored": 17,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the first trigger mutation enters the per-store serialized operation queue  →  trigger-store[queue-two-writers, step=1, items=2, writes=0, err=-]\n2. mutation: the second trigger mutation enters while the first write is still active  →  trigger-store[queue-two-writers, step=2, items=2, writes=0, err=-]\nviolation-state: trigger-store[queue-two-writers, step=2, items=2, writes=0, err=-]",
+      "counterexample_actions": [
+        "the first trigger mutation enters the per-store serialized operation queue",
+        "mutation: the second trigger mutation enters while the first write is still active"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary/load-accepts-invalid-or-duplicates",
+      "invariant": "mutation accepting malformed or duplicate revocation rows breaks fail-closed loading",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate and commit the persisted revocation rows and overflow markers  →  revocation[load-duplicate, entries=2, overflow=(), err=-]\nviolation-state: revocation[load-duplicate, entries=2, overflow=(), err=-]",
+      "counterexample_actions": [
+        "validate and commit the persisted revocation rows and overflow markers"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary/remove-rollback-missing",
+      "invariant": "mutation omitting revocation removal rollback silently unrevokes a member",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "shortest_counterexample": "1. delete the exact conversation-scoped revocation key in memory before the durable write  →  revocation[remove-write-error, entries=0, overflow=(), err=-]\n2. the failed revocation removal write restores the exact key so unrevocation stays fail-closed  →  revocation[remove-write-error, entries=0, overflow=(), err=write-failed]\nviolation-state: revocation[remove-write-error, entries=0, overflow=(), err=write-failed]",
+      "counterexample_actions": [
+        "delete the exact conversation-scoped revocation key in memory before the durable write",
+        "the failed revocation removal write restores the exact key so unrevocation stays fail-closed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary/eviction-drops-silently",
+      "invariant": "mutation dropping evicted revocation rows silently reopens exact-member access",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "shortest_counterexample": "1. evict the oldest exact revocation row before inserting beyond the bounded exact-entry window  →  revocation[eviction-overflow, entries=2, overflow=(), err=-]\n2. persist exact rows plus the conservative overflow marker  →  revocation[eviction-overflow, entries=2, overflow=(), err=-]\nviolation-state: revocation[eviction-overflow, entries=2, overflow=(), err=-]",
+      "counterexample_actions": [
+        "evict the oldest exact revocation row before inserting beyond the bounded exact-entry window",
+        "persist exact rows plus the conservative overflow marker"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary/exact-entry-applies-globally",
+      "invariant": "mutation applying exact revocation rows globally over-revokes other conversations",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "shortest_counterexample": "1. answer revocation membership for the same address in a different conversation  →  revocation[scope-isolation, entries=1, overflow=(), err=-]\nviolation-state: revocation[scope-isolation, entries=1, overflow=(), err=-]",
+      "counterexample_actions": [
+        "answer revocation membership for the same address in a different conversation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary/ordering-unchecked",
+      "invariant": "mutation disabling cursor ordering accepts impossible inbox snapshots",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate and load the room inbox snapshot cursor, id, and message windows  →  inbox[ack-after-delivered, loaded=True, cursors=1/3/2/4]\nviolation-state: inbox[ack-after-delivered, loaded=True, cursors=1/3/2/4]",
+      "counterexample_actions": [
+        "validate and load the room inbox snapshot cursor, id, and message windows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary/duplicate-seq-accepted",
+      "invariant": "mutation accepting duplicate inbox sequence numbers replays cursor positions",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate and load the room inbox snapshot cursor, id, and message windows  →  inbox[duplicate-message-seq, loaded=True, cursors=1/1/3/4]\nviolation-state: inbox[duplicate-message-seq, loaded=True, cursors=1/1/3/4]",
+      "counterexample_actions": [
+        "validate and load the room inbox snapshot cursor, id, and message windows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary/unsafe-seq-accepted",
+      "invariant": "mutation accepting unsafe inbox sequence numbers breaks exact cursor arithmetic",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate and load the room inbox snapshot cursor, id, and message windows  →  inbox[fractional-seq, loaded=True, cursors=1/1/3/4]\nviolation-state: inbox[fractional-seq, loaded=True, cursors=1/1/3/4]",
+      "counterexample_actions": [
+        "validate and load the room inbox snapshot cursor, id, and message windows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary/idseq-unchecked",
+      "invariant": "mutation accepting unsafe id-record sequence references corrupts dedupe replay",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate and load the room inbox snapshot cursor, id, and message windows  →  inbox[negative-id-seq, loaded=True, cursors=1/1/3/4]\nviolation-state: inbox[negative-id-seq, loaded=True, cursors=1/1/3/4]",
+      "counterexample_actions": [
+        "validate and load the room inbox snapshot cursor, id, and message windows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary/follows-symlink",
+      "invariant": "mutation following symlinks appends attacker-controlled JSONL into the victim",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: path-based stat follows the symlink and the append modifies the victim file  →  jsonl-nofollow[target-symlink, step=0, lines=0, err=-]\nviolation-state: jsonl-nofollow[target-symlink, step=0, lines=0, err=-]",
+      "counterexample_actions": [
+        "mutation: path-based stat follows the symlink and the append modifies the victim file"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary/swallow-read-errors",
+      "invariant": "mutation swallowing JSONL read errors rewrites real state as empty",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: a permission failure is swallowed as an empty scan and the file is rewritten  →  jsonl-nofollow[scan-permission-error, step=0, lines=0, err=-]\nviolation-state: jsonl-nofollow[scan-permission-error, step=0, lines=0, err=-]",
+      "counterexample_actions": [
+        "mutation: a permission failure is swallowed as an empty scan and the file is rewritten"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary/append-protocol-skipped",
+      "invariant": "mutation skipping the no-follow append protocol reopens inode and handle hygiene gaps",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. append a fresh valid record through the no-follow opened-inode protocol  →  jsonl-nofollow[regular-fresh, step=0, lines=2, err=-]\nviolation-state: jsonl-nofollow[regular-fresh, step=0, lines=2, err=-]",
+      "counterexample_actions": [
+        "append a fresh valid record through the no-follow opened-inode protocol"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary/scan-skipped-on-mismatch",
+      "invariant": "mutation trusting a stale JSONL cache appends on top of unscanned dirty state",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. refresh the stale cache by scanning and sanitizing valid JSON lines before the no-follow append  →  jsonl-nofollow[regular-stale-dirty, step=0, lines=2, err=-]\nviolation-state: jsonl-nofollow[regular-stale-dirty, step=0, lines=2, err=-]",
+      "counterexample_actions": [
+        "refresh the stale cache by scanning and sanitizing valid JSON lines before the no-follow append"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary/roomid-bounds-removed",
+      "invariant": "mutation removing MCP room-id bounds creates approvals for ambiguous room identifiers",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the send shape, prune first, then write a five-minute approval file  →  mcp-approval[authorize-long-room, files=1, consumed=False, removed=False]\nviolation-state: mcp-approval[authorize-long-room, files=1, consumed=False, removed=False]",
+      "counterexample_actions": [
+        "validate the send shape, prune first, then write a five-minute approval file"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary/far-future-accepted",
+      "invariant": "mutation accepting far-future approvals retains reusable send capability beyond the owner approval window",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup  →  mcp-approval[consume-expired, files=1, consumed=False, removed=False]\nviolation-state: mcp-approval[consume-expired, files=1, consumed=False, removed=False]",
+      "counterexample_actions": [
+        "consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary/prune-keeps-invalid",
+      "invariant": "mutation keeping invalid MCP approvals defeats the bounded prune boundary",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. prune malformed, expired, and far-future approvals before retaining the bounded freshest window  →  mcp-approval[prune-mixed, files=5, consumed=False, removed=False]\nviolation-state: mcp-approval[prune-mixed, files=5, consumed=False, removed=False]",
+      "counterexample_actions": [
+        "prune malformed, expired, and far-future approvals before retaining the bounded freshest window"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary/claim-without-hardlink",
+      "invariant": "mutation consuming without the hardlink claim reopens approval time-of-check races",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup  →  mcp-approval[consume-valid, files=0, consumed=True, removed=True]\nviolation-state: mcp-approval[consume-valid, files=0, consumed=True, removed=True]",
+      "counterexample_actions": [
+        "consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary/mode-check-skipped",
+      "invariant": "mutation skipping approval file mode checks accepts world-readable or non-regular state",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup  →  mcp-approval[consume-world-readable, files=0, consumed=True, removed=True]\nviolation-state: mcp-approval[consume-world-readable, files=0, consumed=True, removed=True]",
+      "counterexample_actions": [
+        "consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary/mismatch-consumes",
+      "invariant": "mutation consuming mismatched room or text executes a different approved send",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup  →  mcp-approval[consume-wrong-room, files=0, consumed=True, removed=True]\nviolation-state: mcp-approval[consume-wrong-room, files=0, consumed=True, removed=True]",
+      "counterexample_actions": [
+        "consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary/successful-approval-reusable",
+      "invariant": "mutation leaving a consumed approval on disk makes owner approval reusable",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup  →  mcp-approval[consume-valid, files=1, consumed=True, removed=False]\nviolation-state: mcp-approval[consume-valid, files=1, consumed=True, removed=False]",
+      "counterexample_actions": [
+        "consume the approval through one atomic claim, strict file validation, exact matching, and single-use cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary/parseint-prefix-accepted",
+      "invariant": "mutation accepting parseInt prefixes weakens strict owner-console port validation",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. normalize the strict decimal owner console port without whitespace or prefix parsing  →  runtime-config[port-suffix, accepted=True, port=8787, url=-]\nviolation-state: runtime-config[port-suffix, accepted=True, port=8787, url=-]",
+      "counterexample_actions": [
+        "normalize the strict decimal owner console port without whitespace or prefix parsing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary/port-range-unchecked",
+      "invariant": "mutation removing the TCP port range accepts impossible owner-console listeners",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. normalize the strict decimal owner console port without whitespace or prefix parsing  →  runtime-config[port-zero, accepted=True, port=0, url=-]\nviolation-state: runtime-config[port-zero, accepted=True, port=0, url=-]",
+      "counterexample_actions": [
+        "normalize the strict decimal owner console port without whitespace or prefix parsing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary/room-validation-removed",
+      "invariant": "mutation removing Hub room-id validation reaches binding fetch with malformed identifiers",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. build the Hub binding URL with the room ID encoded as exactly one path segment  →  runtime-config[bind-empty, accepted=True, port=-, url=https://hub.example/api/v1/rooms//xmtp-binding]\nviolation-state: runtime-config[bind-empty, accepted=True, port=-, url=https://hub.example/api/v1/rooms//xmtp-binding]",
+      "counterexample_actions": [
+        "build the Hub binding URL with the room ID encoded as exactly one path segment"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary/unencoded-room-path",
+      "invariant": "mutation interpolating raw room ids breaks the single URL path segment boundary",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. build the Hub binding URL with the room ID encoded as exactly one path segment  →  runtime-config[bind-special, accepted=True, port=-, url=https://hub.example/api/v1/rooms/room/a?x=1&y=2/xmtp-binding]\nviolation-state: runtime-config[bind-special, accepted=True, port=-, url=https://hub.example/api/v1/rooms/room/a?x=1&y=2/xmtp-binding]",
+      "counterexample_actions": [
+        "build the Hub binding URL with the room ID encoded as exactly one path segment"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary/role-select-writes-immediately",
+      "invariant": "mutation writing a role on select bypasses explicit member confirmation",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. choose a different member role in the select control  →  member-confirm[role-select-only, step=1, role=False, removal=False, strict=False]\nviolation-state: member-confirm[role-select-only, step=1, role=False, removal=False, strict=False]",
+      "counterexample_actions": [
+        "choose a different member role in the select control"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary/role-failure-clears-pending",
+      "invariant": "mutation clearing a failed role confirmation loses the operator's destructive-action context",
+      "status": "counterexample",
+      "states_explored": 33,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "shortest_counterexample": "1. choose a different member role in the select control  →  member-confirm[role-failure, step=1, role=True, removal=False, strict=False]\n2. confirm the pending role change and issue the single role PUT while busy  →  member-confirm[role-failure, step=2, role=True, removal=False, strict=False]\n3. keep a failed role confirmation open, clear busy, and surface the closed failure reason  →  member-confirm[role-failure, step=3, role=False, removal=False, strict=False]\nviolation-state: member-confirm[role-failure, step=3, role=False, removal=False, strict=False]",
+      "counterexample_actions": [
+        "choose a different member role in the select control",
+        "confirm the pending role change and issue the single role PUT while busy",
+        "keep a failed role confirmation open, clear busy, and surface the closed failure reason"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary/removal-direct-immediate",
+      "invariant": "mutation deleting directly on the first remove click bypasses inline confirmation",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 13,
+      "max_depth": 2,
+      "shortest_counterexample": "1. open the direct-removal inline confirmation before any member DELETE  →  member-confirm[removal-direct-success, step=1, role=False, removal=False, strict=False]\nviolation-state: member-confirm[removal-direct-success, step=1, role=False, removal=False, strict=False]",
+      "counterexample_actions": [
+        "open the direct-removal inline confirmation before any member DELETE"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary/missing-address-direct-removal",
+      "invariant": "mutation downgrading missing-address encrypted removal skips the strict warning path",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 15,
+      "max_depth": 2,
+      "shortest_counterexample": "1. route an encrypted member without a usable XMTP address into the strict missing-address warning path  →  member-confirm[removal-missing-success, step=1, role=False, removal=False, strict=False]\nviolation-state: member-confirm[removal-missing-success, step=1, role=False, removal=False, strict=False]",
+      "counterexample_actions": [
+        "route an encrypted member without a usable XMTP address into the strict missing-address warning path"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary/failure-error-hidden",
+      "invariant": "mutation hiding removal failure copy leaves the operator without a reason",
+      "status": "counterexample",
+      "states_explored": 33,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "shortest_counterexample": "1. open the direct-removal inline confirmation before any member DELETE  →  member-confirm[removal-direct-failure, step=1, role=False, removal=True, strict=False]\n2. confirm the pending direct removal and issue the member DELETE  →  member-confirm[removal-direct-failure, step=2, role=False, removal=True, strict=False]\n3. finish the direct removal attempt with success copy or a visible retryable failure reason  →  member-confirm[removal-direct-failure, step=3, role=False, removal=False, strict=False]\nviolation-state: member-confirm[removal-direct-failure, step=3, role=False, removal=False, strict=False]",
+      "counterexample_actions": [
+        "open the direct-removal inline confirmation before any member DELETE",
+        "confirm the pending direct removal and issue the member DELETE",
+        "finish the direct removal attempt with success copy or a visible retryable failure reason"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary/confirmations-coexist",
+      "invariant": "mutation letting role and removal confirmations coexist confuses destructive-action targets",
+      "status": "counterexample",
+      "states_explored": 33,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "shortest_counterexample": "1. open a direct-removal confirmation for one member  →  member-confirm[cross-clear, step=1, role=False, removal=True, strict=False]\n2. selecting a role replaces the removal confirmation so two destructive confirmations cannot coexist  →  member-confirm[cross-clear, step=2, role=True, removal=True, strict=False]\nviolation-state: member-confirm[cross-clear, step=2, role=True, removal=True, strict=False]",
+      "counterexample_actions": [
+        "open a direct-removal confirmation for one member",
+        "selecting a role replaces the removal confirmation so two destructive confirmations cannot coexist"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary/focus-restore-omitted",
+      "invariant": "mutation omitting focus restoration strands keyboard operators after cancellation",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 18,
+      "max_depth": 2,
+      "shortest_counterexample": "1. choose a different member role in the select control  →  member-confirm[role-cancel, step=1, role=True, removal=False, strict=False]\n2. cancel the pending role change without a network write and restore focus to the role selector  →  member-confirm[role-cancel, step=2, role=False, removal=False, strict=False]\nviolation-state: member-confirm[role-cancel, step=2, role=False, removal=False, strict=False]",
+      "counterexample_actions": [
+        "choose a different member role in the select control",
+        "cancel the pending role change without a network write and restore focus to the role selector"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary/focus-restores-omitted",
+      "invariant": "mutation omitting attachment focus restoration strands keyboard operators",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "shortest_counterexample": "1. dismiss the attachment error to idle and restore focus to the attachment trigger  →  attachment-focus[error-dismiss, step=0, kind=idle, gen=0, active=False]\nviolation-state: attachment-focus[error-dismiss, step=0, kind=idle, gen=0, active=False]",
+      "counterexample_actions": [
+        "dismiss the attachment error to idle and restore focus to the attachment trigger"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary/stale-completion-applies",
+      "invariant": "mutation applying stale encryption completion publishes a cancelled attachment",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "shortest_counterexample": "1. cancel the live encryption before the stale completion arrives  →  attachment-focus[stale-completion, step=1, kind=idle, gen=1, active=False]\n2. drop the stale or aborted encryption completion behind the generation and abort guards  →  attachment-focus[stale-completion, step=2, kind=encrypting, gen=1, active=False]\nviolation-state: attachment-focus[stale-completion, step=2, kind=encrypting, gen=1, active=False]",
+      "counterexample_actions": [
+        "cancel the live encryption before the stale completion arrives",
+        "drop the stale or aborted encryption completion behind the generation and abort guards"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary/abort-or-generation-skipped",
+      "invariant": "mutation skipping generation or abort invalidation lets cancelled encryption continue",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. cancel encryption by invalidating the generation, aborting the controller, resetting input, and restoring trigger focus  →  attachment-focus[cancel-encryption, step=0, kind=idle, gen=0, active=True]\nviolation-state: attachment-focus[cancel-encryption, step=0, kind=idle, gen=0, active=True]",
+      "counterexample_actions": [
+        "cancel encryption by invalidating the generation, aborting the controller, resetting input, and restoring trigger focus"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary/cancel-send-before-focus",
+      "invariant": "mutation cancelling send before focus restoration reorders the accessibility recovery path",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "shortest_counterexample": "1. restore attachment trigger focus before requesting cancellation of the outbound chunked send  →  attachment-focus[send-cancel, step=0, kind=sending, gen=0, active=False]\nviolation-state: attachment-focus[send-cancel, step=0, kind=sending, gen=0, active=False]",
+      "counterexample_actions": [
+        "restore attachment trigger focus before requesting cancellation of the outbound chunked send"
       ],
       "expected": "counterexample"
     }

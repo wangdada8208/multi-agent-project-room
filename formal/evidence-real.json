@@ -10956,6 +10956,405 @@
       "path": "backend/app/helper/service_pairing.py",
       "meaning": "the ten-code window cap rolls back before any new pairing-code insert",
       "found": true
+    },
+    {
+      "id": "m54.outgoing.closed-field-normalization",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "outgoing records enforce bounded ids, addresses, scopes, hashes, grants, and timestamps during normalization",
+      "found": true
+    },
+    {
+      "id": "m54.outgoing.duplicate-load-failclosed",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "duplicate persisted outgoing request ids fail closed",
+      "found": true
+    },
+    {
+      "id": "m54.outgoing.instance-write-queue",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "outgoing registry mutations use a per-instance serialized promise queue",
+      "found": true
+    },
+    {
+      "id": "m54.outgoing.register-write-rollback",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "failed outgoing registration writes restore the pre-write item array",
+      "found": true
+    },
+    {
+      "id": "m54.outgoing.response-write-rollback",
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "failed response-marker writes restore the previous response fields",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.duplicate-load-failclosed",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "duplicate persisted trigger ids fail closed",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.overflow-newest-window-rewrite",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "over-limit persisted triggers keep only the newest bounded window and rewrite it",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.add-write-rollback",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failed trigger additions pop the uncommitted row",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.remove-write-rollback",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failed trigger removals restore the row at its original index",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.toggle-write-rollback",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failed trigger enablement writes restore the prior boolean",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.update-write-rollback",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "failed trigger state updates restore the complete previous object",
+      "found": true
+    },
+    {
+      "id": "m54.trigger.instance-write-queue",
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger store mutations use a per-instance serialized promise queue",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.duplicate-load-failclosed",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "duplicate persisted revocation keys fail closed",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.remove-write-rollback",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "failed revocation removal writes restore the exact key",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.eviction-marks-overflow",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "exact-entry eviction marks conservative conversation overflow",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.conversation-scoped-key",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "revocation keys are scoped by conversation and lowercase address",
+      "found": true
+    },
+    {
+      "id": "m54.revocation.has-includes-overflow",
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "revocation membership remains fail-closed through overflow markers",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.cursor-ordering-failclosed",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox snapshots reject impossible cursor ordering",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.id-message-seq-safe",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox id-record sequence references use safe integer validation",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.message-seq-unique-window",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox message sequences are unique inside the retained cursor window",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.safe-nonnegative-integers",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox numeric fields reject unsafe, fractional, and negative values",
+      "found": true
+    },
+    {
+      "id": "m54.inbox.v2-v3-closed-version",
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox snapshots accept only the closed v2/v3 migration versions",
+      "found": true
+    },
+    {
+      "id": "m54.jsonl.lstat-before-cache-scan",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "bounded JSONL cache coherence probes path metadata with lstat",
+      "found": true
+    },
+    {
+      "id": "m54.jsonl.scan-nofollow-not-empty-on-error",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL scans use no-follow reads and only missing files become empty",
+      "found": true
+    },
+    {
+      "id": "m54.jsonl.append-nofollow-helper",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL records append through the no-follow state-file helper",
+      "found": true
+    },
+    {
+      "id": "m54.jsonl.compaction-nofollow-read",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL compaction rereads through the no-follow helper",
+      "found": true
+    },
+    {
+      "id": "m54.securefile.append-opened-inode-protocol",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state-file append opens no-follow, validates the opened inode, writes, fsyncs, chmods it, and closes in finally",
+      "found": true
+    },
+    {
+      "id": "m54.securefile.read-nofollow-eloop-failclosed",
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state-file reads reject symlinks with ELOOP and validate the opened inode",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.roomid-128-control-boundary",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP room ids are bounded to 1-128 characters",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.near-future-expiry-window",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approvals must expire in the near-future five-minute window",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.prune-invalid-unlink",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP pruning deletes malformed, expired, and far-future approval files",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.prune-before-approval-write",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "new MCP approvals prune before writing within the file budget",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.consume-lstat-hardlink-claim",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP consumption validates file type/mode and uses a hardlink claim",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.consume-expiry-unlink",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP consumption rejects and removes implausible expiry files",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.exact-match-single-use",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval consumption requires exact room/text and unlinks successful approvals",
+      "found": true
+    },
+    {
+      "id": "m54.mcp.approval-file-ceiling",
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval files have a 64-file ceiling",
+      "found": true
+    },
+    {
+      "id": "m54.config.strict-decimal-port-syntax",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "owner console ports use strict decimal syntax without whitespace or suffixes",
+      "found": true
+    },
+    {
+      "id": "m54.config.port-range",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "owner console ports enforce the TCP 1-65535 range",
+      "found": true
+    },
+    {
+      "id": "m54.config.hub-roomid-shape",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "Hub room ids reject empty, overlong, and control-character values",
+      "found": true
+    },
+    {
+      "id": "m54.config.encode-roomid-url-segment",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/config.ts",
+      "meaning": "Hub binding encodes the room id as one URL path segment",
+      "found": true
+    },
+    {
+      "id": "m54.start-member.strict-port-normalizer",
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "startMember uses the strict port normalizer rather than parseInt",
+      "found": true
+    },
+    {
+      "id": "m54.member.pending-role-state",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "role changes use an explicit pending confirmation state",
+      "found": true
+    },
+    {
+      "id": "m54.member.role-select-opens-confirmation",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "selecting a different role opens confirmation instead of writing immediately",
+      "found": true
+    },
+    {
+      "id": "m54.member.only-success-clears-role-confirmation",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "only a successful role write clears confirmation and restores focus",
+      "found": true
+    },
+    {
+      "id": "m54.member.role-confirm-invocation",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "the role write is invoked only by the explicit confirmation control",
+      "found": true
+    },
+    {
+      "id": "m54.member.direct-removal-pending",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "direct removals first create the inline pending-removal confirmation",
+      "found": true
+    },
+    {
+      "id": "m54.member.role-selection-clears-removal",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "starting a role confirmation clears any removal confirmation",
+      "found": true
+    },
+    {
+      "id": "m54.member.removal-click-clears-role",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "starting a removal confirmation clears any role confirmation",
+      "found": true
+    },
+    {
+      "id": "m54.member.missing-address-strict-first-stage",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "missing-address encrypted removal uses the strict first warning stage before deletion",
+      "found": true
+    },
+    {
+      "id": "m54.member.removal-failure-visible-retry",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "member removal failures expose retry state and a visible reason",
+      "found": true
+    },
+    {
+      "id": "m54.member.role-failure-feedback",
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "path": "frontend/src/components/panels/usePermissionsMembership.ts",
+      "meaning": "role write failures surface a closed reason and return false",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.focus-frame-helper",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "attachment focus restoration uses a requestAnimationFrame trigger-focus helper",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.cancel-abort-reset-focus-order",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "attachment encryption cancellation invalidates generation, aborts, resets input, then restores focus",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.generation-guard-before-ready",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "stale or aborted attachment completion is guarded before onReady",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.error-dismiss-restores-focus",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "dismissing an attachment error returns to idle and restores focus",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.send-cancel-focus-before-cancel",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "send cancellation restores trigger focus before requesting cancellation",
+      "found": true
+    },
+    {
+      "id": "m54.attachment.unmount-generation-abort",
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "unmounting the attachment dock increments generation and aborts active encryption",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -19003,6 +19402,348 @@
       "status": "proved",
       "states_explored": 16,
       "transitions_explored": 10,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "invariant": "malformed outgoing rows fail closed without partial items",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "invariant": "duplicate persisted outgoing request ids fail closed",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "invariant": "failed outgoing writes restore the exact pre-write memory state",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "invariant": "outgoing registration normalizes bounds and duplicate ids never rewrite",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-outgoing-request-normalization-rollback-serialization-boundary",
+      "invariant": "same-instance outgoing write operations never overlap",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "invariant": "malformed or duplicate persisted triggers fail closed",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 19,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "invariant": "trigger load overflow is bounded to the newest window and rewritten",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 19,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "invariant": "failed trigger writes restore the exact previous record tuple",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 19,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "invariant": "nonaddable triggers never mutate memory or reach the durable write",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 19,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-trigger-store-failclosed-rollback-serialization-boundary",
+      "invariant": "same-instance trigger write operations never overlap",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 19,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "invariant": "malformed or duplicate revocation rows fail closed",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "invariant": "failed revocation removal restores the exact key before error propagation",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "invariant": "revocation eviction remains fail closed through overflow markers",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-revocation-load-duplicate-remove-rollback-overflow-boundary",
+      "invariant": "exact revocation rows do not cross conversation scope without overflow",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "invariant": "inbox cursor ordering is enforced for v2 and v3 snapshots",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "invariant": "inbox message sequences are unique inside the retained cursor window",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "invariant": "inbox numeric sequence fields are safe nonnegative integers",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-room-inbox-v2-v3-cursor-seq-safe-integer-boundary",
+      "invariant": "valid inbox snapshots load exactly and plaintext v2 is marked for compaction",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "invariant": "JSONL symlinks are never appended through or allowed to modify the victim",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "invariant": "JSONL read errors propagate instead of becoming empty files",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "invariant": "JSONL append uses nofollow fstat write fsync chmod and finally close",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-bounded-jsonl-lstat-nofollow-error-propagation-boundary",
+      "invariant": "stale JSONL cache scans before append and compaction keeps the newest tail",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "invariant": "MCP room ids are bounded before any approval file is created",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "invariant": "MCP approval expiry is near future in both prune and consume",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "invariant": "MCP prune removes invalid files and bounds the fresh plausible window",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "invariant": "MCP consume uses atomic claim strict file checks and single-use unlink",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-mcp-roomid-approval-expiry-prune-consume-boundary",
+      "invariant": "MCP consume requires exact room text and well-formed approval shape",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "invariant": "owner notes ports are strict decimal values inside the TCP port range",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "invariant": "Hub room ids are bounded before binding fetch",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109d-runtime-roomid-url-encoding-strict-port-boundary",
+      "invariant": "Hub binding encodes room id as one URL path segment and start pipeline reuses strict port",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "invariant": "member role PUT requires an explicit pending confirmation",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "invariant": "role failure preserves confirmation and reports reason while success closes with focus",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "invariant": "direct member removal DELETE requires confirmation and reports failure",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "invariant": "encrypted missing-address removal uses strict second confirmation without downgrade",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106c-member-role-removal-explicit-confirmation-feedback-boundary",
+      "invariant": "member confirmation states are mutually exclusive and cancel restores focus without network",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "invariant": "attachment cancel and unmount invalidate generation abort and restore focus in order",
+      "status": "proved",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "invariant": "stale or aborted attachment completions never publish or resurrect encryption",
+      "status": "proved",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106c-attachment-generation-abort-focus-restoration-boundary",
+      "invariant": "attachment error and send cancellation restore trigger focus before cancellation",
+      "status": "proved",
+      "states_explored": 11,
+      "transitions_explored": 6,
       "max_depth": 2,
       "expected": "proved"
     }
