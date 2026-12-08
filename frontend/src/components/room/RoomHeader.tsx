@@ -37,7 +37,7 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
         <IconButton className="wb-desktop" label={notifications ? "助手回复通知已开启" : "开启助手回复通知"} pressed={notifications} onClick={onNotify}>
           <PaperIcon name="bell" />
         </IconButton>
-        <Button className="wb-desktop" variant="secondary" size="sm" onClick={onInvite}><PaperIcon name="invite" size={15} />邀请</Button>
+        <Button className="wb-desktop" variant="secondary" size="sm" aria-label="邀请成员或助手" onClick={onInvite}><PaperIcon name="invite" size={15} />邀请</Button>
         <IconButton className="wb-mobile" label="邀请成员或助手" onClick={onInvite}><PaperIcon name="invite" size={19} /></IconButton>
         {checklist && <button type="button" className="wb-checklist-toggle" aria-expanded={checklist.open}
           aria-controls={checklist.id} onClick={checklist.onToggle}>

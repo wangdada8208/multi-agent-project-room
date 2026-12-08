@@ -130,6 +130,44 @@ describe("ComposerAttachmentDock", () => {
     expect(onReady).not.toHaveBeenCalled();
   });
 
+  it("returns focus to the attachment trigger after encryption is cancelled", async () => {
+    const triggerRef = { current: null as HTMLButtonElement | null };
+    const { input } = (() => {
+      act(() => root.render(<ComposerAttachmentDock onReady={vi.fn()} triggerRef={triggerRef} />));
+      const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!fileInput) throw new Error("Missing file input");
+      return { input: fileInput };
+    })();
+    const originalEncrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+    let release: () => void = () => {};
+    const hold = new Promise<void>((resolve) => { release = resolve; });
+    vi.spyOn(crypto.subtle, "encrypt").mockImplementation(async (algorithm, key, data) => {
+      await hold;
+      return originalEncrypt(algorithm, key, data);
+    });
+    chooseFile(input, textFile("notes.txt", "附件内容".repeat(2000)));
+    await flushUntil(() => host.textContent?.includes("正在本机加密附件") === true, "progress card");
+    const cancel = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "取消");
+    await act(async () => cancel?.click());
+    await act(async () => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve())));
+    expect(document.activeElement).toBe(triggerRef.current);
+    release();
+  });
+
+  it("returns focus to the attachment trigger when an error notice is dismissed", async () => {
+    const triggerRef = { current: null as HTMLButtonElement | null };
+    act(() => root.render(<ComposerAttachmentDock onReady={vi.fn()} triggerRef={triggerRef} />));
+    const input = host.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error("Missing file input");
+    const file = new File(["x"], "too-big.bin", { type: "application/octet-stream" });
+    Object.defineProperty(file, "size", { configurable: true, value: MAX_ENCRYPTED_ATTACHMENT_BYTES + 1 });
+    chooseFile(input, file);
+    const dismiss = host.querySelector<HTMLButtonElement>(".composer-attachment-dock__dismiss");
+    await act(async () => dismiss?.click());
+    await act(async () => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve())));
+    expect(document.activeElement).toBe(triggerRef.current);
+  });
+
   it.each([
     ["240 KiB - 1", MAX_INLINE_ATTACHMENT_SOURCE_BYTES - 1, undefined],
     ["240 KiB", MAX_INLINE_ATTACHMENT_SOURCE_BYTES, undefined],
