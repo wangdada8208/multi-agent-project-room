@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from sqlalchemy import func, select, update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.a2a.models import A2ATask, TaskEvent
@@ -103,16 +103,7 @@ async def _append_event(
             .values(event_seq=A2ATask.event_seq + 1)
             .returning(A2ATask.event_seq)
         )
-        res = await session.execute(stmt)
-        seq_val = res.scalar()
-        if seq_val is not None:
-            next_seq = seq_val
-        else:
-            # Fallback if parent task row is not found or not yet flushed
-            seq_stmt = select(func.coalesce(func.max(TaskEvent.event_seq), 0)).where(
-                TaskEvent.task_id == task_id
-            )
-            next_seq = ((await session.execute(seq_stmt)).scalar() or 0) + 1
+        next_seq = (await session.execute(stmt)).scalar_one()
 
     event = TaskEvent(
         id=str(uuid.uuid4()),

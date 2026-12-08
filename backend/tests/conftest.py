@@ -3,6 +3,7 @@
 Compatible with pytest-asyncio >= 0.23 and Python 3.13.
 """
 
+import asyncio
 import ipaddress
 import os
 import socket
@@ -215,9 +216,23 @@ a2a_discovery.async_session = test_session
 chat_ws_handler.async_session = test_session
 
 
+async def _cancel_orphaned_room_reconciliation_tasks() -> None:
+    """Never let a leaked per-test reaper consume rows in the shared database."""
+    current = asyncio.current_task()
+    leaked = [
+        task for task in asyncio.all_tasks()
+        if task is not current and not task.done() and task.get_name() == "room-reconciliation"
+    ]
+    for task in leaked:
+        task.cancel()
+    if leaked:
+        await asyncio.gather(*leaked, return_exceptions=True)
+
+
 @pytest_asyncio.fixture(autouse=True)
 async def setup_db():
     """Create tables before each test, drop after."""
+    await _cancel_orphaned_room_reconciliation_tasks()
     connection_manager.reset()
     _attempts.clear()
     _blocked_until.clear()
@@ -228,6 +243,7 @@ async def setup_db():
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(LEASE_METADATA.create_all)
     yield
+    await _cancel_orphaned_room_reconciliation_tasks()
     connection_manager.reset()
     _attempts.clear()
     _blocked_until.clear()
