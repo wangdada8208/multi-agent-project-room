@@ -1,7 +1,7 @@
 import path from "node:path";
 import { HelperHttpError } from "./helperHttpError.ts";
 import { detectOnePersonalAgent, detectPersonalAgents, type PersonalAgentDetectDeps } from "../personalAgents/detect.ts";
-import { PERSONAL_AGENT_SPECS, PERSONAL_AGENT_SPEC_BY_KEY } from "../personalAgents/specs.ts";
+import { PERSONAL_AGENT_SPEC_BY_KEY } from "../personalAgents/specs.ts";
 import type { AgentIntegrationView, AgentIntegrationWriteResult, ConfigFormat, PersonalAgentSpec } from "../personalAgents/types.ts";
 import { targetPathFor } from "../personalAgents/types.ts";
 import { readConfigTextIfSafe } from "../configWrite/atomic.ts";

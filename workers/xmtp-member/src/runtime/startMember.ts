@@ -16,7 +16,7 @@ import {
 } from "../envelope.ts";
 import { hashPayload } from "../grant.ts";
 import { isSelfRemovalUpdate } from "../groupUpdates.ts";
-import { handleEnvelope, type HandleEnvelopeDeps } from "../handleEnvelope.ts";
+import type { HandleEnvelopeDeps } from "../handleEnvelope.ts";
 import { appendInboxOnce, readInbox } from "../inbox.ts";
 import { appendLedger, buildLedgerEntry, readLedger, type LedgerEntry } from "../ledger.ts";
 import {
@@ -125,7 +125,7 @@ export async function startMember(): Promise<void> {
   const cloudSeatId = (process.env.MAPR_SEAT_ID || "").trim();
   const managedSeatId = localSeatId || cloudSeatId;
   const lease = createSeatLease(managedSeatId);
-  const { lifetime, operation, approvals, seatSignal, operationSignal, seatUnavailable, guardedFetch } = lease;
+  const { lifetime, operation, seatSignal, operationSignal, seatUnavailable, guardedFetch } = lease;
   const queue = new ConsentQueue(consentsPath);
   await queue.load();
   // 崩溃恢复对账：停在 executing 的条目结果不明 ⇒ uncertain，绝不自动重放。
@@ -652,6 +652,7 @@ export async function startMember(): Promise<void> {
     start: () => agent.start(),
     stop: () => agent.stop(),
     isStopped: () => lease.stopping(),
+    onStopFailure: () => console.error("XMTP stream stop failed; restart deferred"),
   });
   // 流错误必须由这里接管。若交给 SDK 默认错误处理器，它会在监督器之外自行重试。
   agent.errors.use((error, _ctx, next) => {
