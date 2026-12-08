@@ -1,6 +1,7 @@
 """Automatic agent-to-agent dialogue loop behind the legacy RPC surface."""
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import timedelta
 
@@ -14,7 +15,10 @@ from app.a2a.dialogue_common import (
     MAX_DIALOGUE_TOPIC_CHARS,
     MAX_RUNNING_LOOPS,
     RUNNING_LOOPS,
+    _bounded_int,
+    _bounded_participants,
     _bounded_text,
+    _aware_datetime,
     _dialogue_is_expired,
     _normalize_participants,
     _require_dialogue_capacity,
@@ -139,8 +143,25 @@ async def _run_dialogue_loop(dialogue_id: str, *, _reserved: bool = False):
                     "\n\n请回复你的观点。如果已达成共识，回复开头加 [CONSENSUS]。"
                 )
 
-                # Send to agent and get response
-                response_text = await _server_module()._send_to_agent(agent_name, context)
+                # A remote agent call must never outlive the dialogue deadline.
+                expires = _aware_datetime(dialogue.get("expires_at"))
+                if expires is None:
+                    # Legacy in-memory entries may predate the expiry field. Give
+                    # them the same outer bound as RPC-created dialogues.
+                    expires = _now() + timedelta(seconds=300)
+                    dialogue["expires_at"] = expires
+                remaining = (expires - _now()).total_seconds()
+                if remaining <= 0:
+                    dialogue.update(status="expired", reason="duration_expired", ended_at=_now())
+                    break
+                try:
+                    response_text = await asyncio.wait_for(
+                        _server_module()._send_to_agent(agent_name, context),
+                        timeout=max(0.001, remaining),
+                    )
+                except (asyncio.TimeoutError, TimeoutError):
+                    dialogue.update(status="expired", reason="duration_expired", ended_at=_now())
+                    break
 
                 if dialogue["status"] != "active":
                     break
@@ -218,10 +239,10 @@ async def rpc_dialogues_run(params: dict, user: User) -> dict:
     initiator = _bounded_text(params.get("initiator_agent", ""), MAX_DIALOGUE_AGENT_NAME_CHARS, "initiator_agent") or "hub"
     participants = [
         _bounded_text(p, MAX_DIALOGUE_AGENT_NAME_CHARS, "participant")
-        for p in params.get("participants", [])
+        for p in _bounded_participants(params.get("participants", []))
     ]
     topic = _bounded_text(params.get("topic", ""), MAX_DIALOGUE_TOPIC_CHARS, "topic") or "请讨论以下话题并达成共识"
-    max_turns = max(2, min(int(params.get("max_turns") or 6), 20))
+    max_turns = _bounded_int(params.get("max_turns"), 6, 2, 20, "max_turns")
 
     if not room_id:
         raise HTTPException(status_code=400, detail="room_id is required")
