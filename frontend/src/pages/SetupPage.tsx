@@ -150,7 +150,7 @@ function SetupPageContent() {
               }}>
                 <div className="wb-setup-explainer" id="wb-setup-passphrase-help">
                   <p>聊天只在成员设备上解开，平台看不到内容。</p>
-                  <p>口令只保存在这台设备。忘记口令无法找回，请记在安全的地方。</p>
+                  <p>口令不会发给服务器，只在这台设备使用。忘记口令无法找回，请记在安全的地方。</p>
                 </div>
                 <div className="wb-create-drawer__field">
                   <label className="wb-create-drawer__label" htmlFor="wb-setup-passphrase">
