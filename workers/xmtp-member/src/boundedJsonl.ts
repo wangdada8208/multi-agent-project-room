@@ -1,6 +1,6 @@
-import { chmod, mkdir, open, readFile, stat } from "node:fs/promises";
+import { chmod, mkdir, lstat } from "node:fs/promises";
 import path from "node:path";
-import { writeTextSecure } from "./secureFile.ts";
+import { appendStateFileNoFollow, readStateFileNoFollow, writeTextSecure } from "./secureFile.ts";
 
 export interface BoundedJsonlOptions {
   maxLines?: number;
@@ -68,19 +68,16 @@ function serializeJsonLines(lines: string[]): string {
 }
 
 async function scanFile(file: string): Promise<ScannedJsonlState> {
-  try {
-    const raw = await readFile(file, "utf8");
-    const lines = validJsonLines(raw);
-    const text = serializeJsonLines(lines);
-    return {
-      lines: lines.length,
-      bytes: Buffer.byteLength(text, "utf8"),
-      text,
-      dirty: text !== raw,
-    };
-  } catch {
-    return { lines: 0, bytes: 0, text: "", dirty: false };
-  }
+  const raw = await readStateFileNoFollow(file, "Bounded JSONL state");
+  if (raw === null) return { lines: 0, bytes: 0, text: "", dirty: false };
+  const lines = validJsonLines(raw);
+  const text = serializeJsonLines(lines);
+  return {
+    lines: lines.length,
+    bytes: Buffer.byteLength(text, "utf8"),
+    text,
+    dirty: text !== raw,
+  };
 }
 
 function fitTail(lines: string[], maxLines: number, maxBytes: number): string[] {
@@ -114,7 +111,7 @@ export async function appendJsonLineBounded(
     let state = cachedFileState(key);
     let diskBytes = 0;
     try {
-      diskBytes = (await stat(key)).size;
+      diskBytes = (await lstat(key)).size;
     } catch {
       diskBytes = 0;
     }
@@ -126,19 +123,12 @@ export async function appendJsonLineBounded(
     }
     await mkdir(path.dirname(key), { recursive: true, mode: 0o700 });
     await chmod(path.dirname(key), 0o700).catch(() => {});
-    const handle = await open(key, "a", 0o600);
-    try {
-      await chmod(key, 0o600).catch(() => {});
-      await handle.writeFile(record, "utf8");
-      await handle.sync();
-    } finally {
-      await handle.close();
-    }
+    await appendStateFileNoFollow(key, record);
     state.lines += 1;
     state.bytes += recordBytes;
 
     if (state.lines <= maxLines && state.bytes <= maxBytes) return;
-    const text = await readFile(key, "utf8");
+    const text = (await readStateFileNoFollow(key, "Bounded JSONL state")) ?? "";
     const lines = validJsonLines(text);
     const targetLines = Math.max(1, Math.floor(maxLines / 2));
     const targetBytes = Math.max(1, Math.floor(maxBytes / 2));

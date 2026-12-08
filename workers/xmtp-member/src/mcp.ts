@@ -12,8 +12,15 @@ import type { SeatWorkStateEmit } from "./workState.ts";
 
 export const MCP_CONNECTION_FILE = "mcp.json";
 const approvalId = z.uuid();
-const sendArgs = { roomId: z.string().min(1), text: z.string().min(1).max(4000) };
-const approvedSend = z.object({ ...sendArgs, expiresAt: z.number() });
+const MCP_ROOM_ID_MAX_CHARS = 128;
+const MCP_APPROVAL_TTL_MS = 5 * 60_000;
+const roomIdSchema = z.string().min(1).max(MCP_ROOM_ID_MAX_CHARS).regex(/^[^\x00-\x1F\x7F]+$/);
+const sendArgs = { roomId: roomIdSchema, text: z.string().min(1).max(4000) };
+const approvedSend = z.object({ ...sendArgs, expiresAt: z.number().int().positive().safe() });
+
+function plausibleApprovalExpiry(expiresAt: number, now = Date.now()): boolean {
+  return expiresAt > now && expiresAt <= now + MCP_APPROVAL_TTL_MS + 1_000;
+}
 const approvalPath = (dir: string, id: string) => path.join(dir, "mcp-approvals", id + ".json");
 export const MAX_MCP_APPROVAL_FILES = 64;
 
@@ -42,7 +49,7 @@ async function pruneMcpApprovals(dir: string, maxFiles = MAX_MCP_APPROVAL_FILES)
       if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
       const file = path.join(approvalDir, entry.name);
       const approval = await readApprovalFile(file);
-      if (!approval || approval.expiresAt <= now) {
+      if (!approval || !plausibleApprovalExpiry(approval.expiresAt, now)) {
         await unlink(file).catch(() => {});
         continue;
       }
@@ -72,7 +79,7 @@ async function pruneMcpApprovals(dir: string, maxFiles = MAX_MCP_APPROVAL_FILES)
 }
 
 export async function authorizeMcpSend(dir: string, roomId: string, text: string): Promise<string> {
-  const approved = approvedSend.parse({ roomId, text, expiresAt: Date.now() + 5 * 60_000 });
+  const approved = approvedSend.parse({ roomId, text, expiresAt: Date.now() + MCP_APPROVAL_TTL_MS });
   const id = globalThis.crypto.randomUUID();
   await pruneMcpApprovals(dir, MAX_MCP_APPROVAL_FILES - 1);
   await writeJsonSecure(approvalPath(dir, id), approved);
@@ -94,7 +101,7 @@ async function consumeApproval(dir: string, id: string, roomId: string, text: st
     claimed = true;
     const record = approvedSend.safeParse(JSON.parse(await readFile(claim, "utf8")));
     if (!record.success) return false;
-    if (record.data.expiresAt <= Date.now()) {
+    if (!plausibleApprovalExpiry(record.data.expiresAt)) {
       await unlink(file);
       return false;
     }
@@ -119,7 +126,7 @@ type McpOptions = MemberAccess & {
   onWorkState?: SeatWorkStateEmit;
 };
 
-const roomArgs = { roomId: z.string().optional() };
+const roomArgs = { roomId: roomIdSchema.optional() };
 const inboxArgs = {
   ...roomArgs,
   cursor: z.number().int().nonnegative().optional(),

@@ -280,6 +280,8 @@ async def update_room_settings(
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
 
     validate_room_settings_payload(payload.settings)
+    if room.settings_version >= 2**31 - 1:
+        raise HTTPException(status_code=409, detail="房间设置版本已达上限，无法继续修改")
     room.settings_json = payload.settings
     room.settings_version += 1
     await db.commit()
