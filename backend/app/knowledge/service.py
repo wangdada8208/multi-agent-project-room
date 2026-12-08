@@ -34,7 +34,6 @@ async def create_doc(
     )
     db.add(doc)
     await db.commit()
-    await db.refresh(doc)
     return doc
 
 

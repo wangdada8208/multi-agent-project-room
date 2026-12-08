@@ -99,7 +99,6 @@ async def _helper_room_access(
     db: AsyncSession, helper: HelperDevice, room_id: str
 ) -> None:
     """Helper may report only into rooms where its owner is owner/member."""
-    await _active_room(db, room_id)
     perm = (
         await db.execute(
             select(RoomPermission).where(
@@ -110,6 +109,7 @@ async def _helper_room_access(
     ).scalar_one_or_none()
     if perm is None or perm.role not in ("owner", "member"):
         raise HTTPException(403, "Helper owner is not a member of this room")
+    await _active_room(db, room_id)
 
 
 async def _helper_actor_ids(db: AsyncSession, helper: HelperDevice, room_id: str) -> set[str]:
@@ -143,7 +143,6 @@ async def _agent_room_access(
     db: AsyncSession, agent: User, room_id: str
 ) -> list[AgentSeat]:
     """Agent may report only where it has membership or a live seat."""
-    await _active_room(db, room_id)
     perm = (
         await db.execute(
             select(RoomPermission).where(
@@ -163,6 +162,7 @@ async def _agent_room_access(
     ).scalars().all()
     if perm is None and not seats:
         raise HTTPException(403, "Agent is not a member of this room")
+    await _active_room(db, room_id)
     if seats and all(s.paused_at is not None for s in seats):
         raise HTTPException(403, "Agent seat is paused")
     return seats

@@ -342,7 +342,7 @@ async def test_casefold_duplicate_agent_identity_is_fail_closed(db):
     # 为什么用空格变体 "DELIVERY BOT"：用户名只有注册路径禁止空格
     # (RegisterRequest 的 pattern 为 ^[\w.-]+$)，直连数据库的写入不受它约束。
     # 关键是两者的等价关系不同 —— comparison_identity 只折叠 `_ - . · ・`
-    # **保留空格**，而 canonical_slug 把 `\s+` 折成 `_`。因此
+    # **保留空格**，而投递/WS slug 把 `\s+` 折成 `_`。因此
     # comparison_identity("DELIVERY BOT") = "delivery bot"
     # != comparison_identity("delivery_bot") = "delivery-bot"（比较键不同，可以共存），
     # 但 slug 两者都是 "delivery_bot"（slug 歧义照旧成立）。

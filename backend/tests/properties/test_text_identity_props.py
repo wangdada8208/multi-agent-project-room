@@ -14,7 +14,6 @@ from pydantic import ValidationError
 
 from app.agent.identity import (
     canonical_identity,
-    canonical_slug,
     comparison_identity,
     expand_casefold_candidates,
 )
@@ -140,16 +139,6 @@ def test_comparison_identity_is_deterministic_casefolded_and_never_empty_for_tex
     if not value.strip():
         assert key == ""
     assert comparison_identity(key) == key
-
-
-@given(st.text(max_size=80))
-def test_canonical_slug_has_no_whitespace_and_matches_casefold_identity(value):
-    slug = canonical_slug(value)
-    assert not any(ch.isspace() for ch in slug)
-    assert slug == slug.strip()
-    if not value.strip():
-        assert slug == ""
-    assert canonical_slug(slug) == slug
 
 
 @given(
