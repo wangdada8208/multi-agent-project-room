@@ -23,6 +23,59 @@ import { writeJsonSecure } from "../secureFile.ts";
 
 export const SEAT_PORT_BASE = 8791;
 
+const XMTP_PRIVATE_KEY_RE = /^0x[0-9a-fA-F]{64}$/;
+const XMTP_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+
+function boundedPlainText(value: unknown, maxLength: number): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= maxLength && !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+function validIsoDate(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 64 && Number.isFinite(Date.parse(value));
+}
+
+function isSeatRecordShape(value: unknown): value is SeatRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Partial<SeatRecord>;
+  if (!SEAT_ID_RE.test(record.seatId || "")) return false;
+  if (!boundedPlainText(record.agentKey, 128) || !boundedPlainText(record.roomId, 128)) return false;
+  if (!boundedPlainText(record.roomName, 262_208) || !boundedPlainText(record.agentUsername, 256)) return false;
+  if (!XMTP_PRIVATE_KEY_RE.test(record.xmtpWalletKey || "") || !XMTP_PRIVATE_KEY_RE.test(record.xmtpDbEncryptionKey || "")) return false;
+  if (!XMTP_ADDRESS_RE.test(record.xmtpAddress || "")) return false;
+  if (record.xmtpGroupId !== null && !boundedPlainText(record.xmtpGroupId, 512)) return false;
+  if (!Array.isArray(record.allowedSenders) || record.allowedSenders.length > 1024) return false;
+  if (!record.allowedSenders.every((sender) => typeof sender === "string" && XMTP_ADDRESS_RE.test(sender))) return false;
+  if (record.ownerXmtpAddress !== undefined && !XMTP_ADDRESS_RE.test(record.ownerXmtpAddress)) return false;
+  if (record.responseMode !== undefined && record.responseMode !== "active" && record.responseMode !== "watch") return false;
+  if (!boundedPlainText(record.agentToken, 2048)) return false;
+  if (!Number.isInteger(record.consolePort) || (record.consolePort as number) < 1 || (record.consolePort as number) > 65_535) return false;
+  if (!validIsoDate(record.createdAt)) return false;
+  if (record.pausedAt !== undefined && record.pausedAt !== null && !validIsoDate(record.pausedAt)) return false;
+  if (record.pausedSource !== undefined && record.pausedSource !== null && record.pausedSource !== "hub" && record.pausedSource !== "local") return false;
+  return true;
+}
+
+function parseSeatRecord(text: string, expectedSeatId: string): SeatRecord {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error("seat_record_invalid");
+  }
+  if (!isSeatRecordShape(parsed) || parsed.seatId !== expectedSeatId) throw new Error("seat_record_invalid");
+  return parsed;
+}
+
+export function nextFreeConsolePort(usedPorts: Iterable<number>): number {
+  const used = new Set(usedPorts);
+  let port = SEAT_PORT_BASE;
+  while (used.has(port)) {
+    if (port === 65_535) throw new Error("seat_console_port_exhausted");
+    port += 1;
+  }
+  return port;
+}
+
 /** seatId 来自 Hub（uuid），这里再拦一次，保证它永远不可能拼出越界路径。 */
 export const SEAT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 
@@ -75,7 +128,7 @@ export function createSeatStore(rootDir: string): SeatStore {
     }
     assertSecureMode(dirSt.mode & 0o777, `seat directory ${seatId}`);
     assertSecureMode(st.mode & 0o777, `seat record ${seatId}`);
-    return JSON.parse(await readFile(file, "utf8")) as SeatRecord;
+    return parseSeatRecord(await readFile(file, "utf8"), seatId);
   };
 
   const listRecords = async (): Promise<SeatRecord[]> => {
@@ -113,6 +166,7 @@ export function createSeatStore(rootDir: string): SeatStore {
     get: readRecord,
     async save(seat) {
       if (!SEAT_ID_RE.test(seat.seatId)) throw new Error(`invalid seat id ${seat.seatId}`);
+      if (!isSeatRecordShape(seat)) throw new Error("seat_record_invalid");
       const file = fileOf(seat.seatId);
       await enqueueMutation(file, async () => {
         await ensureDir(seatsDir);
@@ -126,10 +180,7 @@ export function createSeatStore(rootDir: string): SeatStore {
       await enqueueMutation(fileOf(seatId), () => rm(dirOf(seatId), { recursive: true, force: true }));
     },
     async nextFreePort() {
-      const used = new Set((await listRecords()).map((s) => s.consolePort));
-      let port = SEAT_PORT_BASE;
-      while (used.has(port)) port += 1;
-      return port;
+      return nextFreeConsolePort((await listRecords()).map((s) => s.consolePort));
     },
   };
 }
@@ -272,7 +323,6 @@ const STDERR_TAIL = 400;
 /** 透传子进程日志时保留的滚动缓冲，供 lastError 使用。 */
 const PIPE_TAIL_BYTES = 4096;
 
-
 const EMPTY_GUARD: LoopGuardStatus = {
   loopGuardPaused: false,
   consecutiveAgentTurns: 0,
@@ -333,7 +383,6 @@ async function copyFileNoFollow(source: string, target: string): Promise<void> {
     await sourceHandle.close();
   }
 }
-
 
 const COPY_STAGING_ACTIVE_MS = 60_000;
 
