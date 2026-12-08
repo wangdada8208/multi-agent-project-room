@@ -90,12 +90,12 @@
 
 .ui-glisse-button.ui-button--danger[data-destructive] {
   color: var(--lg-destructive-fg);
-  background-color: var(--lg-button-fill);
+  background-color: var(--danger);
 }
 
 .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
   color: var(--lg-destructive-fg);
-  background-color: color-mix(in srgb, var(--lg-button-fill) 88%, var(--lg-destructive-shade));
+  background-color: color-mix(in srgb, var(--danger) 88%, var(--lg-destructive-shade));
 }
 
 .ui-glisse-button.ui-button:active:not(:disabled) {
