@@ -24,7 +24,7 @@ import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
  * 也不绕过审批队列直接执行。
  */
 
-export const TRIGGER_ID_RE = /^[a-zA-Z0-9._-]{1,64}$/;
+const TRIGGER_ID_RE = /^[a-zA-Z0-9._-]{1,64}$/;
 
 export function triggerRequestId(triggerId: string, eventId: string): string {
   const digest = createHash("sha256").update(`${triggerId}\0${eventId}`).digest("hex").slice(0, 56);
@@ -225,17 +225,27 @@ function normalizeState(raw: any): TriggerState | null {
   };
 }
 
-export const DEFAULT_MAX_TRIGGERS = 128;
+const DEFAULT_MAX_TRIGGERS = 128;
 
 export class TriggerStore {
   private items: TriggerState[] = [];
   private readonly file: string;
   private readonly maxTriggers: number;
+  private operations: Promise<void> = Promise.resolve();
 
   constructor(file: string, options: { maxTriggers?: number } = {}) {
     this.file = file;
     this.maxTriggers = options.maxTriggers ?? DEFAULT_MAX_TRIGGERS;
     if (!Number.isInteger(this.maxTriggers) || this.maxTriggers <= 0) throw new Error("invalid_trigger_store_limit");
+  }
+
+  private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const run = this.operations.then(operation);
+    this.operations = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
   }
 
   async load(): Promise<void> {
@@ -253,6 +263,7 @@ export class TriggerStore {
       return n ? [n] : [];
     });
     if (items.length !== raw.length) throw new Error("Triggers store is corrupt; refusing to load");
+    if (new Set(items.map((item) => item.id)).size !== items.length) throw new Error("Triggers store is corrupt; refusing to load");
     this.items = items.slice(-this.maxTriggers);
     if (items.length > this.maxTriggers) await writeJsonSecure(this.file, this.items);
   }
@@ -269,37 +280,68 @@ export class TriggerStore {
   }
 
   async add(config: TriggerConfig): Promise<"added" | "duplicate" | "invalid" | "full"> {
-    const v = validateTriggerConfig(config);
-    if (!v.ok) return "invalid";
-    if (this.items.some((t) => t.id === v.config.id)) return "duplicate";
-    if (this.items.length >= this.maxTriggers) return "full";
-    this.items.push({ ...v.config, seen_ids: [] });
-    await writeJsonSecure(this.file, this.items);
-    return "added";
+    return this.enqueue(async () => {
+      const v = validateTriggerConfig(config);
+      if (!v.ok) return "invalid";
+      if (this.items.some((t) => t.id === v.config.id)) return "duplicate";
+      if (this.items.length >= this.maxTriggers) return "full";
+      this.items.push({ ...v.config, seen_ids: [] });
+      try {
+        await writeJsonSecure(this.file, this.items);
+        return "added";
+      } catch (error) {
+        this.items.pop();
+        throw error;
+      }
+    });
   }
 
   async remove(id: string): Promise<boolean> {
-    const idx = this.items.findIndex((t) => t.id === id);
-    if (idx === -1) return false;
-    this.items.splice(idx, 1);
-    await writeJsonSecure(this.file, this.items);
-    return true;
+    return this.enqueue(async () => {
+      const idx = this.items.findIndex((t) => t.id === id);
+      if (idx === -1) return false;
+      const [removed] = this.items.splice(idx, 1);
+      try {
+        await writeJsonSecure(this.file, this.items);
+        return true;
+      } catch (error) {
+        this.items.splice(idx, 0, removed);
+        throw error;
+      }
+    });
   }
 
   async setEnabled(id: string, enabled: boolean): Promise<boolean> {
-    const found = this.items.find((t) => t.id === id);
-    if (!found) return false;
-    found.enabled = enabled;
-    await writeJsonSecure(this.file, this.items);
-    return true;
+    return this.enqueue(async () => {
+      const found = this.items.find((t) => t.id === id);
+      if (!found) return false;
+      const previous = found.enabled;
+      found.enabled = enabled;
+      try {
+        await writeJsonSecure(this.file, this.items);
+        return true;
+      } catch (error) {
+        found.enabled = previous;
+        throw error;
+      }
+    });
   }
 
   /** 游标/限频/退避字段的整体更新（引擎每轮结束后调用）。 */
   async updateState(id: string, patch: Partial<TriggerState>): Promise<void> {
-    const found = this.items.find((t) => t.id === id);
-    if (!found) return;
-    Object.assign(found, patch);
-    await writeJsonSecure(this.file, this.items);
+    await this.enqueue(async () => {
+      const idx = this.items.findIndex((t) => t.id === id);
+      if (idx === -1) return;
+      const previous = this.items[idx];
+      const updated = { ...previous, ...patch };
+      this.items[idx] = updated;
+      try {
+        await writeJsonSecure(this.file, this.items);
+      } catch (error) {
+        this.items[idx] = previous;
+        throw error;
+      }
+    });
   }
 
   anyEnabled(): boolean {
