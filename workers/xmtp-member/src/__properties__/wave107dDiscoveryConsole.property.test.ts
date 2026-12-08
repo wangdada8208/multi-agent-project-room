@@ -258,8 +258,7 @@ test("owner console times out idle connections instead of letting slow clients h
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     try {
       const port = (server.address() as AddressInfo).port;
-      const outcome = await new Promise<"closed" | "timeout">((resolve) => {
-        const socket = net.connect(port, "127.0.0.1");
+      const watchUntilClose = (socket: net.Socket) => new Promise<"closed" | "timeout">((resolve) => {
         let done = false;
         const finish = (kind: "closed" | "timeout") => {
           if (done) return;
@@ -271,7 +270,24 @@ test("owner console times out idle connections instead of letting slow clients h
         socket.once("error", () => {});
         socket.setTimeout(3_500, () => finish("timeout"));
       });
-      assert.equal(outcome, "closed");
+      const idleOutcome = await watchUntilClose(net.connect(port, "127.0.0.1"));
+      assert.equal(idleOutcome, "closed");
+
+      const keepAliveOutcome = await new Promise<"closed" | "timeout">((resolve) => {
+        const socket = net.connect(port, "127.0.0.1");
+        let responseHeaders = false;
+        let watcher: Promise<"closed" | "timeout"> | null = null;
+        socket.on("data", (chunk) => {
+          if (!responseHeaders && chunk.includes("\r\n\r\n")) {
+            responseHeaders = true;
+            watcher = watchUntilClose(socket);
+            void watcher.then(resolve);
+          }
+        });
+        socket.once("error", () => {});
+        socket.write(`GET /api/state HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nConnection: keep-alive\r\n\r\n`);
+      });
+      assert.equal(keepAliveOutcome, "closed");
     } finally {
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));

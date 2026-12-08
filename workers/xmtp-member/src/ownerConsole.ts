@@ -721,7 +721,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       socketStates.delete(socket);
     });
   });
-  server.on("request", (req) => {
+  server.on("request", (req, res) => {
     const state = socketStates.get(req.socket);
     if (!state) return;
     state.phase = "request";
@@ -729,11 +729,14 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
     const requestTimer = setTimeout(() => req.socket.destroy(), REQUEST_TIMEOUT_MS);
     requestTimer.unref();
     state.requestTimer = requestTimer;
-    req.once("end", () => {
+    res.once("finish", () => {
       clearTimer(state, "requestTimer");
       state.phase = "idle";
+      if (req.socket.destroyed) return;
+      const timer = setTimeout(() => req.socket.destroy(), HEADERS_TIMEOUT_MS);
+      timer.unref();
+      state.headerTimer = timer;
     });
-    req.once("close", () => clearTimer(state, "requestTimer"));
   });
   return server;
 }
