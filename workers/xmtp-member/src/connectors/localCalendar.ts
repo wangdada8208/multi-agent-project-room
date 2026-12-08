@@ -1,4 +1,5 @@
 import { freeBusy, loadCalendar } from "../calendar.ts";
+import { isDateRange } from "../envelope.ts";
 import type { Connector, DateRange } from "./types.ts";
 
 export class LocalCalendarConnector implements Connector {
@@ -14,6 +15,7 @@ export class LocalCalendarConnector implements Connector {
     if (scope !== "calendar.free_busy") {
       throw new Error(`Unsupported scope: ${scope}`);
     }
+    if (!isDateRange(constraints)) throw new Error("Invalid calendar date constraints");
     const events = await loadCalendar(this.file);
     return freeBusy(events, constraints as DateRange);
   }

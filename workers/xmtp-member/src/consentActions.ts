@@ -151,7 +151,6 @@ async function runApprovedAction(item: PendingConsent, deps: ConsentActionDeps):
   try {
     receipt = await connector.execute(item.scope, params, {
       request_id: item.request_id,
-      account_id: item.account_id,
     });
   } catch {
     // 执行抛错不等于失败——外部副作用可能已经生效。标 uncertain，不自动重试。
