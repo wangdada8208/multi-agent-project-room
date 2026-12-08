@@ -44,7 +44,6 @@ from app.api.invites_identity import (
     normalize_agent_display_name,
 )
 from app.api.invites_support import (
-    ADDRESS_RE,
     FORBIDDEN_SCOPES,
     FORBIDDEN_SCOPE_PREFIXES,
     MAX_PENDING_REDEMPTIONS_PER_TOKEN,

@@ -23,7 +23,6 @@ from app.auth.rate_limit import (
     _is_trusted_proxy,
     check_rate_limit,
     clear_attempts,
-    record_attempt,
 )
 from app.config import Settings
 from app.core.security import create_access_token, decode_access_token, get_current_user
@@ -191,7 +190,7 @@ def test_rate_limiter_account_isolation_and_ip_preservation():
 
     # Record 4 failed attempts against target "victim"
     for _ in range(4):
-        record_attempt(req, "login", identifier="victim")
+        check_rate_limit(req, "login", identifier="victim")
 
     ip_key = "login:ip:198.51.100.33"
     acc_victim_key = "login:acc:victim"
@@ -210,7 +209,7 @@ def test_rate_limiter_account_isolation_and_ip_preservation():
     assert len(_attempts[acc_victim_key]) == 4
 
     # One more failure from this IP should trigger rate limit lock (reaching 5)
-    record_attempt(req, "login", identifier="victim")
+    check_rate_limit(req, "login", identifier="victim")
     with pytest.raises(HTTPException) as exc:
         check_rate_limit(req, "login", identifier="other")
     assert exc.value.status_code == 429
