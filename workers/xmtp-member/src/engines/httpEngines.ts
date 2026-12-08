@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { HubResponseTooLargeError, readJsonResponseBounded } from "../hubHttp.ts";
+import { closeResponseBody, HubResponseTooLargeError, readJsonResponseBounded } from "../hubHttp.ts";
 import { completeWithFetch } from "../modelComplete.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "./httpUrlPolicy.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
@@ -43,6 +43,7 @@ export function openAiCompatibleEngine(
         signal: req.signal,
       });
       if (!res.ok) {
+        await closeResponseBody(res);
         throw new Error(`openai-compatible request failed with status ${res.status}`);
       }
       let data: any;
@@ -89,6 +90,7 @@ export function webhookEngine(
         signal: req.signal,
       });
       if (!res.ok) {
+        await closeResponseBody(res);
         throw new Error(`webhook request failed with status ${res.status}`);
       }
       let data: any;

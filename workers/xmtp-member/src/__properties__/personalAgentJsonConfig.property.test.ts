@@ -74,7 +74,6 @@ function buildDocument(input: {
     cursor = child;
   }
   cursor[input.serverPath[input.serverPath.length - 1]] = objectFrom(input.serverEntries);
-  const spacing = input.finalNewline ? 2 : 0;
   return { text: JSON.stringify(root, null, 2) + (input.finalNewline ? "\n" : ""), model: root };
 }
 

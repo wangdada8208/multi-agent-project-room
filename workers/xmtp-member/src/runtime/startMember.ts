@@ -695,7 +695,6 @@ export async function startMember(): Promise<void> {
     cloudSeatId,
     localSeatId,
     stateDir,
-    originalHubToken: config.hubToken || "",
     connected: roomRuntime.connected,
     accessMode: access.mode,
     reconcileConsentLifecycle,
