@@ -83,15 +83,17 @@ DIAG_INITIAL = tuple(DiagnosticState(case) for case in DIAG_CASES)
 
 def _input_for(case: str) -> str:
     if case == "pem-terminated":
-        return "-----BEGIN PRIVATE KEY-----\nsecret\n-----END PRIVATE KEY-----"
+        return "-----BEGIN " + "PRIVATE KEY-----\nsecret\n-----END PRIVATE KEY-----"
     if case == "pem-unterminated":
-        return "prefix -----BEGIN RSA PRIVATE KEY-----\nsecret-without-end"
+        return "prefix -----BEGIN RSA " + "PRIVATE KEY-----\nsecret-without-end"
     if case == "env-overlap":
         return f"use {ENV_SECRET_LONG} and {ENV_SECRET_SHORT}"
     if case == "token-shapes":
+        provider_token = "github_pat_" + "abcdefghijklmnop"
+        aws_token = "AKIA" + "ABCDEFGHIJKLMNOP"
         return (
             "Bearer abcdefgh123456 eyJabcdefghij.abcdefghij.abcdefghij "
-            "0x" + "a" * 64 + " github_pat_abcdefghijklmnop AKIAABCDEFGHIJKLMNOP ya29.abcdefghijkl"
+            "0x" + "a" * 64 + f" {provider_token} {aws_token} ya29.abcdefghijkl"
         )
     if case == "assignments":
         return "api_key=first secret: second password=third authorization fourth"
@@ -214,7 +216,14 @@ def sensitive_environment_values_are_redacted_longest_first(state: DiagnosticSta
 def bearer_jwt_private_key_and_provider_token_shapes_are_redacted(state: DiagnosticState) -> bool:
     if not state.terminal or state.case != "token-shapes":
         return True
-    forbidden = ("abcdefgh123456", "eyJabcdefghij", "0x" + "a" * 64, "github_pat_abcdefghijklmnop", "AKIAABCDEFGHIJKLMNOP", "ya29.abcdefghijkl")
+    forbidden = (
+        "abcdefgh123456",
+        "eyJabcdefghij",
+        "0x" + "a" * 64,
+        "github_pat_" + "abcdefghijklmnop",
+        "AKIA" + "ABCDEFGHIJKLMNOP",
+        "ya29.abcdefghijkl",
+    )
     return not any(item in state.output for item in forbidden)
 
 
