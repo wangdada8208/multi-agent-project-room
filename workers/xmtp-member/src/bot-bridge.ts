@@ -450,7 +450,6 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
   let timer: ReturnType<typeof setInterval> | undefined;
   let stdin: readline.Interface | undefined;
   let streamRestarts: { stop: () => void } | undefined;
-  let checkpoint = Promise.resolve();
 
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
@@ -496,12 +495,10 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
         fetchImpl,
         intervalMs: deps.seatPollMs,
         renewToken: true,
-        onToken: (token) => {
+        onToken: async (token) => {
           if (token === currentSeat.agent_token) return;
+          await writeJsonSecure(seatFile, { ...currentSeat, agent_token: token });
           currentSeat.agent_token = token;
-          checkpoint = writeJsonSecure(seatFile, currentSeat).catch(() => {
-            io.stderr("[bot-bridge] 无法保存续约后的席位凭证");
-          });
         },
         onPaused: (next) => {
           if (next) {
@@ -733,7 +730,6 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     process.off("SIGTERM", stop);
     streamRestarts?.stop();
     await agent?.stop().catch(() => io.stderr("[bot-bridge] 停止 XMTP 客户端失败"));
-    await checkpoint;
   }
 }
 

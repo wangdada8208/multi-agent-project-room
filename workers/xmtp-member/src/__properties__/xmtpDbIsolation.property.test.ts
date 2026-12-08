@@ -10,7 +10,7 @@ import {
   SEAT_ID_RE,
 } from "../helper/seats.ts";
 import type { SeatRecord } from "../helper/types.ts";
-import { PROPERTY_RUNS, propertySeed, unicodeText, withTmp } from "./propertyTestUtils.ts";
+import { propertySeed, unicodeText, withTmp } from "./propertyTestUtils.ts";
 
 const KNOWN_ENVS = new Set(["local", "dev", "production", "testnet-staging", "testnet-dev", "testnet", "mainnet"]);
 

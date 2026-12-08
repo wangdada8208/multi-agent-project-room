@@ -34,7 +34,6 @@ function specFor(key: string): PersonalAgentSpec {
 }
 function formatOf(spec: PersonalAgentSpec): ConfigFormat {
   if (spec.registration.mode === "copy-only") return "copy-only";
-  if (spec.registration.mode === "cli-first") return "cli";
   return spec.configTargets[0]?.format ?? "copy-only";
 }
 function actionsOf(spec: PersonalAgentSpec): AgentIntegrationView["supportedActions"] {
