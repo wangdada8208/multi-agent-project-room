@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { Avatar, type AvatarProps } from "../ui/Avatar";
 import { PaperIcon } from "../ui/PaperIcon";
@@ -32,6 +32,25 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const imeEnterRef = useRef(false);
+
+  const noteImeEnter = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Enter") return;
+    if (!event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
+      imeEnterRef.current = false;
+      return;
+    }
+    imeEnterRef.current = true;
+    window.setTimeout(() => {
+      imeEnterRef.current = false;
+    }, 0);
+  };
+
+  const ignoreImeEnterSubmit = () => {
+    const ignore = imeEnterRef.current;
+    imeEnterRef.current = false;
+    return ignore;
+  };
 
   useEffect(() => {
     setManualOpen(false);
@@ -132,9 +151,9 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
         )}
 
         {manualOpen && (
-          <form className="wb-checklist-card__editor" onSubmit={(event) => { event.preventDefault(); saveManual(); }}>
+          <form className="wb-checklist-card__editor" onSubmit={(event) => { event.preventDefault(); if (!ignoreImeEnterSubmit()) saveManual(); }}>
             <input ref={manualInputRef} value={manualTitle} maxLength={96} aria-label="新待办内容"
-              placeholder="要写哪件事？" onChange={(event) => setManualTitle(event.currentTarget.value)} />
+              placeholder="要写哪件事？" onChange={(event) => setManualTitle(event.currentTarget.value)} onKeyDown={noteImeEnter} />
             <button type="submit" className="wb-checklist-card__primary" disabled={!manualTitle.trim()}><Check size={14} />记下</button>
             <button type="button" className="wb-checklist-card__secondary" onClick={() => { setManualOpen(false); setManualTitle(""); }}>
               <X size={14} />取消
@@ -161,9 +180,9 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
               return <li key={item.id} className={`wb-checklist-item wb-checklist-item--${item.status}${highlightedId === item.id ? " wb-checklist-item--highlighted" : ""}`}
                   data-checklist-item-id={item.id} data-checklist-assignee={item.assigneeLabel}>
                 {editing ? (
-                  <form className="wb-checklist-card__editor wb-checklist-card__editor--row" onSubmit={(event) => { event.preventDefault(); saveEdit(item.id); }}>
+                  <form className="wb-checklist-card__editor wb-checklist-card__editor--row" onSubmit={(event) => { event.preventDefault(); if (!ignoreImeEnterSubmit()) saveEdit(item.id); }}>
                     <input ref={editInputRef} value={editingTitle} maxLength={96} aria-label="编辑待办内容"
-                      onChange={(event) => setEditingTitle(event.currentTarget.value)} />
+                      onChange={(event) => setEditingTitle(event.currentTarget.value)} onKeyDown={noteImeEnter} />
                     <button type="submit" className="wb-checklist-card__primary" disabled={!editingTitle.trim()}><Check size={14} />保存</button>
                     <button type="button" className="wb-checklist-card__secondary" onClick={() => setEditingId(null)}><X size={14} />取消</button>
                   </form>
