@@ -221,6 +221,7 @@ async function readState(file: string): Promise<Record<string, unknown> | undefi
   try {
     const info = await handle.stat();
     if (!info.isFile() || (info.mode & 0o077) !== 0) throw new BridgeError("本机桥接状态权限不安全");
+    if (info.size > 64 * 1024) throw new BridgeError("本机桥接状态过大");
     return jsonObject(JSON.parse(await handle.readFile("utf8")));
   } catch (error) {
     if (error instanceof BridgeError) throw error;
@@ -230,7 +231,7 @@ async function readState(file: string): Promise<Record<string, unknown> | undefi
   }
 }
 
-async function loadOrCreateIdentity(stateDir: string): Promise<BridgeIdentity> {
+export async function loadOrCreateIdentity(stateDir: string): Promise<BridgeIdentity> {
   const file = path.join(stateDir, "identity.json");
   const existing = await readState(file);
   if (existing) {

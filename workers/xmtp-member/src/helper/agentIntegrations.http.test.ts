@@ -31,7 +31,13 @@ async function request(port: number, options: { method?: string; path: string; o
     } }, (res) => {
       let data = ""; res.on("data", (c) => data += c); res.on("end", () => resolve({ status: res.statusCode ?? 0, body: data ? JSON.parse(data) : null, headers: res.headers }));
     });
-    req.on("error", reject); if (options.body) req.write(JSON.stringify(options.body)); req.end();
+    req.on("error", reject);
+    if (options.body) {
+      const payload = JSON.stringify(options.body);
+      req.setHeader("Content-Length", String(Buffer.byteLength(payload)));
+      req.write(payload);
+    }
+    req.end();
   });
 }
 async function withServer(fn: (port: number, calls: string[]) => Promise<void>) {
