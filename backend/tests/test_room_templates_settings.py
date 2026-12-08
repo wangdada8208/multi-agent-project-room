@@ -10,7 +10,7 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import select
 
-from app.api.invites import FORBIDDEN_SCOPE_PREFIXES, FORBIDDEN_SCOPES
+from app.api.invites_support import FORBIDDEN_SCOPE_PREFIXES, FORBIDDEN_SCOPES
 from app.api.templates import SYSTEM_TEMPLATES, seed_system_templates
 from app.core.security import create_access_token
 from app.models.room import Room

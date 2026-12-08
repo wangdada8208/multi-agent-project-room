@@ -178,15 +178,31 @@ class TaskReconciler:
                     rows = list((await db.execute(select(A2ATask).where(
                         A2ATask.room_id == channel, A2ATask.id > cursor, A2ATask.id <= self.bounds[ws]
                     ).order_by(A2ATask.id).limit(self.batch))).scalars())
+                    task_ids = [task.id for task in rows]
+                    progress_events = {}
+                    if task_ids:
+                        latest_progress = select(
+                            TaskEvent.task_id, TaskEvent.event_seq, TaskEvent.payload,
+                            func.row_number().over(
+                                partition_by=TaskEvent.task_id,
+                                order_by=TaskEvent.event_seq.desc(),
+                            ).label("progress_rank"),
+                        ).where(
+                            TaskEvent.task_id.in_(task_ids),
+                            TaskEvent.event_type == "task_progress",
+                        ).subquery()
+                        progress_rows = (await db.execute(select(
+                            latest_progress.c.task_id, latest_progress.c.event_seq, latest_progress.c.payload
+                        ).where(latest_progress.c.progress_rank == 1))).all()
+                        progress_events = {task_id: (event_seq, payload) for task_id, event_seq, payload in progress_rows}
                     for task in rows:
                         frames.append({"type": "task_update", "task": {"id": task.id,
                             "room_id": channel, "status": task.status, "event_seq": task.event_seq}})
-                        event = (await db.execute(select(TaskEvent).where(
-                            TaskEvent.task_id == task.id, TaskEvent.event_type == "task_progress"
-                        ).order_by(TaskEvent.event_seq.desc()).limit(1))).scalar_one_or_none()
+                        event = progress_events.get(task.id)
                         if event:
+                            event_seq, payload = event
                             frames.append({"v": 1, "type": "task_progress", "task_id": task.id,
-                                "event_seq": event.event_seq, **{k: event.payload[k] for k in ("phase", "percent") if k in (event.payload or {})}})
+                                "event_seq": event_seq, **{k: payload[k] for k in ("phase", "percent") if k in (payload or {})}})
                     last_id = rows[-1].id if rows else ""
             # UUID pagination is scoped to ONE pass, not a commit high-water mark.
             self.cursors[ws] = last_id if len(rows) == self.batch else ""

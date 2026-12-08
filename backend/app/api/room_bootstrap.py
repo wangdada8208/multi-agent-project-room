@@ -189,7 +189,7 @@ async def room_bootstrap(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> RoomBootstrapResponse:
-    room_row = (await db.execute(
+    room_rows = (await db.execute(
         select(Room, RoomPermission)
         .select_from(Room)
         .outerjoin(
@@ -204,8 +204,13 @@ async def room_bootstrap(
             and_(Room.name == room_id, Room.is_active == True),  # noqa: E712
         ))
         .order_by(case((Room.id == room_id, 0), else_=1))
-        .limit(1)
-    )).first()
+        .limit(2)
+    )).all()
+    room_row = None
+    if room_rows and room_rows[0][0].id == room_id:
+        room_row = room_rows[0]
+    elif len(room_rows) == 1:
+        room_row = room_rows[0]
     room, permission = room_row if room_row is not None else (None, None)
     if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")

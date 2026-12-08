@@ -13,11 +13,15 @@ from app.models.user import User
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["chat"])
 
+# ``limit`` is capped at 200 below. This page bound keeps
+# ``(page - 1) * limit`` inside signed BIGINT on PostgreSQL.
+_MAX_MESSAGE_PAGE = (2**63 - 1) // 200 + 1
+
 
 @router.get("/{room_id}/messages")
 async def list_messages(
     room_id: str,
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=_MAX_MESSAGE_PAGE),
     limit: int = Query(50, ge=1, le=200),
     after_seq: int | None = Query(None, ge=0, le=2**63 - 1),
     after: str | None = Query(None, max_length=64),

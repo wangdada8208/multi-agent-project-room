@@ -12,7 +12,7 @@ import pytest
 from fastapi import HTTPException
 from hypothesis import assume, given, settings, strategies as st
 
-from app.api.invites import scope_is_forbidden, validate_scope_list, _scopes_within
+from app.api.invites_support import scope_is_forbidden, validate_scope_list, _scopes_within
 from app.api.rooms import validate_room_settings_payload
 from app.api.templates import _validate_house_rules
 

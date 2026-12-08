@@ -136,7 +136,6 @@ async def save_message(
     )
     db.add(message)
     await db.commit()
-    await db.refresh(message)
     return message
 
 
@@ -170,9 +169,12 @@ async def resolve_room(db: AsyncSession, identifier: str) -> Room | None:
     room = await db.get(Room, identifier)
     if room:
         return room
-    stmt = select(Room).where(Room.name == identifier, Room.is_active == True)
+    stmt = select(Room).where(Room.name == identifier, Room.is_active == True).limit(2)
     result = await db.execute(stmt)
-    return result.scalars().first()
+    matches = result.scalars().all()
+    # Name lookup is a legacy convenience, never an arbiter between same-named
+    # rooms. Exact ids remain unambiguous; ambiguous names fail closed.
+    return matches[0] if len(matches) == 1 else None
 
 
 async def get_or_create_room(
@@ -196,5 +198,4 @@ async def get_or_create_room(
     )
     db.add(room)
     await db.commit()
-    await db.refresh(room)
     return room
