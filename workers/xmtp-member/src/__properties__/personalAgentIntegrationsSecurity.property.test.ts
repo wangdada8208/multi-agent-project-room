@@ -63,6 +63,7 @@ function deps(service: ReturnType<typeof createAgentIntegrationService>): Helper
 
 function request(port: number, options: { method?: string; path: string; origin?: string; capability?: string; body?: unknown }): Promise<WireResponse> {
   return new Promise((resolve, reject) => {
+    const payload = options.body === undefined ? undefined : JSON.stringify(options.body);
     const req = http.request({
       host: "127.0.0.1",
       port,
@@ -73,7 +74,7 @@ function request(port: number, options: { method?: string; path: string; origin?
         "X-MAPR-Owner": "1",
         ...(options.origin ? { Origin: options.origin } : {}),
         ...(options.capability ? { "X-MAPR-Capability": options.capability } : {}),
-        ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(payload !== undefined ? { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(payload)) } : {}),
       },
     }, (res) => {
       let rawBody = "";
@@ -82,7 +83,7 @@ function request(port: number, options: { method?: string; path: string; origin?
     });
     req.on("error", reject);
     req.setTimeout(2500, () => req.destroy(new Error("request timeout")));
-    if (options.body !== undefined) req.write(JSON.stringify(options.body));
+    if (payload !== undefined) req.write(payload);
     req.end();
   });
 }

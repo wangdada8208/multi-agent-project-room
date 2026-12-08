@@ -166,7 +166,7 @@ function rawRequest(port: number, options: {
       path: options.path,
       agent: false,
       headers: {
-        ...(payload !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(payload !== undefined ? { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(payload)) } : {}),
         ...(options.headers ?? {}),
       },
     }, (res) => {

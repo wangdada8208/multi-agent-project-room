@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { hostnameFromHostHeader, isLoopbackHostname } from "./localGuard.ts";
 import type { OwnerNote } from "./ownerNote.ts";
 
 export function ownerNotesBindAddress(): string {
@@ -10,9 +11,11 @@ export function allowOwnerNotesOrigin(origin: string | undefined | null): string
   if (!origin) return null;
   try {
     const url = new URL(origin);
-    const loopback = url.hostname === "127.0.0.1" || url.hostname === "localhost";
-    if ((url.protocol === "http:" || url.protocol === "https:") && loopback) {
-      return origin;
+    const hostname = url.hostname.replace(/^\[|\]$/g, "");
+    const canonical = url.protocol === "http:" || url.protocol === "https:";
+    if (canonical && isLoopbackHostname(hostname) && !url.username && !url.password &&
+        url.pathname === "/" && !url.search && !url.hash) {
+      return url.origin;
     }
   } catch {
     return null;
@@ -33,10 +36,8 @@ export interface HandleOwnerNotesResponse {
 }
 
 export async function handleOwnerNotes(input: HandleOwnerNotesInput): Promise<HandleOwnerNotesResponse> {
-  const rawHost = input.host ?? "";
-  const host = rawHost.split(":")[0].trim().toLowerCase();
-  const isLoopback = host === "127.0.0.1" || host === "localhost";
-  if (!isLoopback) {
+  const hostname = input.host ? hostnameFromHostHeader(input.host) : null;
+  if (!hostname || !isLoopbackHostname(hostname)) {
     return {
       status: 403,
       body: {

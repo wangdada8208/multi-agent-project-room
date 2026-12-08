@@ -360,7 +360,7 @@ test("mapr request calls local server with X-MAPR-Owner header and outputs JSON"
 });
 
 test("mapr consents calls local server and extracts consents array", async () => {
-  const server = http.createServer((req, res) => {
+  const server = http.createServer((_req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(
       JSON.stringify({

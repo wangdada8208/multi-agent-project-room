@@ -278,7 +278,7 @@ export async function startMember(): Promise<void> {
     return result;
   }
 
-  const reportRevocationError = (error: unknown) => {
+  const reportRevocationError = (_error: unknown) => {
     console.error("Revocation reconcile error: reconcile_failed");
   };
   const revocationReconciler = new RevocationReconciler({
@@ -377,7 +377,7 @@ export async function startMember(): Promise<void> {
   // M1：给崩溃恢复的 uncertain 条目补签真实回执——状态留终态，只补发不重放；
   // 发送交给 resendPendingReceipts（启动后 + 周期对账）。
   await persistCrashRecoveryReceipts(recovered, actionDeps)
-    .catch((err) => console.error("Recovery receipt error: recovery_receipt_failed"));
+    .catch(() => console.error("Recovery receipt error: recovery_receipt_failed"));
 
   // M5：把已验链头签成锚点落盘，/api/activity 拿它检出相对锚点的截断与改写。
   // 链校验不过或为空时不刷新——宁可留旧锚点让问题暴露，也不用可疑状态盖掉它。
@@ -392,7 +392,7 @@ export async function startMember(): Promise<void> {
     currentHubToken: () => currentHubToken,
     lifetimeSignal: lifetime.signal,
   });
-  await writeLedgerCheckpoint().catch((err) => console.error("Checkpoint error: checkpoint_failed"));
+  await writeLedgerCheckpoint().catch(() => console.error("Checkpoint error: checkpoint_failed"));
 
   // WP7：触发器引擎——与 approveConsent 完全同一条批准执行路径；start 是幂等的，
   // 只有存在启用中的触发器才会真正起巡检定时器。

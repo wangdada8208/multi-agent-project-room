@@ -423,18 +423,18 @@ test("readUtf8BoundedLoop continues across short reads until EOF", async () => {
 
 test("readUtf8BoundedLoop rejects oversize input without reading it to EOF", async () => {
   const source = Buffer.alloc(20, 120);
-  let position = 0;
+  let furthestPosition = 0;
   await assert.rejects(
     readUtf8BoundedLoop(async (buffer, offset, length, readPosition) => {
-      const amount = Math.min(3, length, source.length - position);
-      source.copy(buffer, offset, position, position + amount);
-      position += amount;
+      const amount = Math.min(3, length, source.length - readPosition);
+      source.copy(buffer, offset, readPosition, readPosition + amount);
+      furthestPosition = readPosition + amount;
       return amount;
     }, 8),
     /cli_output_too_large/
   );
-  assert.ok(position <= 9, `read past the bounded probe window: ${position}`);
-  assert.ok(position < source.length, "oversize input was read fully before rejection");
+  assert.ok(furthestPosition <= 9, `read past the bounded probe window: ${furthestPosition}`);
+  assert.ok(furthestPosition < source.length, "oversize input was read fully before rejection");
 });
 
 test("codexEngine refuses an oversized last-message file instead of reading it fully into memory", async () => {
