@@ -9913,6 +9913,391 @@
       "path": "workers/xmtp-member/src/rulesEngine.ts",
       "meaning": "local house rules win and Hub suggestions cannot loosen the local floor",
       "found": true
+    },
+    {
+      "id": "m52.magpie.constants",
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie row line model and generated-key constants are explicit finite bounds",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.row-line-cap",
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie parsing slices to 128 rows and rejects overlong lines",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.name-model-cap",
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie display names are rejected and overlong models dropped at their exact bounds",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.config-path-shape",
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie rows must end in a tilde or absolute config path",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.gateway-port-range",
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie gateway ports are valid only in the exact TCP range",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.gateway-url-shape",
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "accepted Magpie gateway text becomes only a loopback http /v1 URL",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.emission-gate",
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie gateway agents require a managed model and valid gateway",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.sanitize-key-gate",
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie emission sanitizes the model and rejects an invalid generated key",
+      "found": true
+    },
+    {
+      "id": "m52.config.parent-validation",
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "the immediate config parent is lstat-validated as a real non-symlink directory",
+      "found": true
+    },
+    {
+      "id": "m52.config.parent-before-target",
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "atomic config edit validates the parent before the target",
+      "found": true
+    },
+    {
+      "id": "m52.config.parent-after-create",
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "a missing config parent is revalidated after creation before writing",
+      "found": true
+    },
+    {
+      "id": "m52.config.closed-write-error",
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "atomic config write failures use the closed ConfigWriteError vocabulary",
+      "found": true
+    },
+    {
+      "id": "m52.config.root-rejection",
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "personal config targets outside the whitelisted home root are rejected",
+      "found": true
+    },
+    {
+      "id": "m52.config.ancestor-lstat",
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "every existing ancestor inside the home whitelist is lstat-checked for symlink or non-directory shapes",
+      "found": true
+    },
+    {
+      "id": "m52.integration.configured-assert-before-read",
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary",
+      "path": "workers/xmtp-member/src/helper/agentIntegrations.ts",
+      "meaning": "configured-state detection asserts the ancestor boundary before reading config",
+      "found": true
+    },
+    {
+      "id": "m52.integration.install-assert-before-edit",
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "MCP install asserts the whitelisted ancestor path before atomic editing",
+      "found": true
+    },
+    {
+      "id": "m52.integration.remove-assert-before-edit",
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary",
+      "path": "workers/xmtp-member/src/configWrite/remove.ts",
+      "meaning": "MCP removal asserts the whitelisted ancestor path before atomic editing",
+      "found": true
+    },
+    {
+      "id": "m52.localguard.owner-write",
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "owner-console writes require the exact owner header",
+      "found": true
+    },
+    {
+      "id": "m52.localguard.same-origin",
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "owner-console write origins must exactly match the local http host including port",
+      "found": true
+    },
+    {
+      "id": "m52.localguard.loopback-ip",
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "the local guard validates loopback hostnames numerically rather than trusting string prefixes",
+      "found": true
+    },
+    {
+      "id": "m52.owner.constants",
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "owner-console body connection and timeout constants are explicit finite bounds",
+      "found": true
+    },
+    {
+      "id": "m52.owner.raw-header-count",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "owner-console security header decisions inspect raw duplicate-preserving headers",
+      "found": true
+    },
+    {
+      "id": "m52.owner.ambiguous-security",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "duplicate or missing security headers receive one closed pre-route rejection",
+      "found": true
+    },
+    {
+      "id": "m52.owner.content-length-preflight",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "content-length duplicates malformed values and oversized declarations have closed distinct rejections",
+      "found": true
+    },
+    {
+      "id": "m52.owner.transfer-encoding",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "transfer-encoding requests are rejected and destroyed before routing",
+      "found": true
+    },
+    {
+      "id": "m52.owner.method-body",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "safe methods declaring bodies are rejected and destroyed before routing",
+      "found": true
+    },
+    {
+      "id": "m52.owner.localguard-before-routes",
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "the owner console evaluates the local guard before application routes",
+      "found": true
+    },
+    {
+      "id": "m52.owner.stream-body-cap",
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "streaming bodies stop at the 16 KiB ceiling and destroy the request",
+      "found": true
+    },
+    {
+      "id": "m52.owner.closed-errors",
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "owner-console body and internal failures map to closed error reasons",
+      "found": true
+    },
+    {
+      "id": "m52.owner.max-connections",
+      "model": "wave107d-owner-console-64-connection-admission-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "the owner console applies the 64-connection ceiling to the server",
+      "found": true
+    },
+    {
+      "id": "m52.owner.initial-header-timer",
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "new owner-console sockets receive a real 2 second idle destruction timer",
+      "found": true
+    },
+    {
+      "id": "m52.owner.request-timer",
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "in-flight owner-console requests receive a real 10 second destruction timer",
+      "found": true
+    },
+    {
+      "id": "m52.owner.finish-rearms-idle",
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "response finish clears the request timer and rearms the 2 second keep-alive timer",
+      "found": true
+    },
+    {
+      "id": "m52.owner.close-clears-timers",
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "socket close clears both timers and removes the tracked state",
+      "found": true
+    },
+    {
+      "id": "m52.secure.stat-before-link",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive link publication captures temporary dev and inode before linking",
+      "found": true
+    },
+    {
+      "id": "m52.secure.eexist-closed",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive publication normalizes EEXIST to command_failed",
+      "found": true
+    },
+    {
+      "id": "m52.secure.cleanup-retry-shape",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "temporary cleanup retries at most three times with widening 25ms-backed delays",
+      "found": true
+    },
+    {
+      "id": "m52.secure.dev-ino-rollback",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "rollback removes the destination only when both dev and inode still match the captured temporary object",
+      "found": true
+    },
+    {
+      "id": "m52.secure.outer-temp-cleanup",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "the outer secure write best-effort removes the temporary copy after publication failure",
+      "found": true
+    },
+    {
+      "id": "m52.secure.dir-fsync-after-publish",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "the directory fsync happens only after successful exclusive publication",
+      "found": true
+    },
+    {
+      "id": "m52.a2a.missing-permission-first",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "A2A missing rooms evaluate the viewer role before the not-found response",
+      "found": true
+    },
+    {
+      "id": "m52.a2a.existing-permission-before-tasks",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "A2A room-task listing evaluates the viewer role before reading tasks",
+      "found": true
+    },
+    {
+      "id": "m52.approval.create-access-before-role",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval creation routes through the shared access oracle before member authorization",
+      "found": true
+    },
+    {
+      "id": "m52.approval.list-access-before-role",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval listing routes through the shared access oracle before reading approvals",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.agent-permission-before-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/activity/workstream_routes.py",
+      "meaning": "cloud-agent workstream writes require room membership before seat lookup",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.agent-own-live-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/activity/workstream_routes.py",
+      "meaning": "cloud-agent workstream writes then require the agent own live unpaused seat",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.user-permission-before-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "human workstream writes require room membership before seat lookup",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.helper-owner-permission-before-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "helper workstream writes require an active owner with room membership before seat lookup",
+      "found": true
+    },
+    {
+      "id": "m52.artifact.closed-label-table",
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "artifact labels come from a closed kind-to-fixed-metadata table",
+      "found": true
+    },
+    {
+      "id": "m52.artifact.exact-kind-label",
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "artifact validation requires exact fixed metadata for the artifact kind",
+      "found": true
+    },
+    {
+      "id": "m52.ws.parent-before-persist",
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "websocket parent_id validation happens before message persistence",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.ack-conditional-lease",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "task acknowledgement uses a conditional pending-state lease write owned by the connection",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.owner-expiry-required",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "lease and progress control require the acked state matching owner and unexpired lease",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.progress-before-write",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "progress payload validation happens before the conditional lease-extending write",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.committed-values-no-readback",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "successful delivery control responses use the computed committed lease deadline without row readback",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -16800,6 +17185,519 @@
       "states_explored": 3,
       "transitions_explored": 2,
       "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "invariant": "Magpie parsing never emits more than 128 rows",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "invariant": "accepted Magpie rows respect exact line and display-name bounds",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "invariant": "accepted Magpie models are within 80 characters or dropped",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "invariant": "Magpie rows require a config path and live detection",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary",
+      "invariant": "valid loopback Magpie gateways become exact http v1 URLs",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary",
+      "invariant": "invalid Magpie gateway text never produces a URL",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary",
+      "invariant": "accepted Magpie gateway ports stay within 1 to 65535",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary",
+      "invariant": "Magpie agents require managed sanitized rows loopback gateways and valid keys",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary",
+      "invariant": "managed known CLI rows upgrade in place without duplicate gateway entries",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary",
+      "invariant": "config paths outside home or at root are rejected before access",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary",
+      "invariant": "symlink or nondirectory config ancestors are rejected before access",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary",
+      "invariant": "clean missing or direct config ancestors remain accepted",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "invariant": "hostile immediate parents stop before editor and target mutation",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 29,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "invariant": "absent config parents are created then revalidated before any write",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 29,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "invariant": "accepted config writes follow validation size and atomic order",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 29,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "invariant": "config write rejections use closed error vocabulary",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 29,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary",
+      "invariant": "symlinked personal agent config is never trusted as configured",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary",
+      "invariant": "integration writes assert the whitelisted ancestor path before atomic edit",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "invariant": "owner console requests never pass remote or malformed hosts",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "invariant": "owner console writes require the exact owner header",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "invariant": "owner console write origins are exactly same-origin or absent",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "invariant": "malformed owner console hosts and origins never reach routes",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "invariant": "duplicate security headers receive one closed rejection before routes",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "invariant": "content length preflight enforces closed syntax and the 16k ceiling",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "invariant": "transfer encoding and safe-method bodies are destroyed before routes",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "invariant": "accepted owner console requests have unambiguous bounded header shapes",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary",
+      "invariant": "owner console bodies enforce the exact 16k streaming ceiling",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary",
+      "invariant": "owner console body errors use closed reasons",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-64-connection-admission-boundary",
+      "invariant": "owner console never admits more than 64 active connections",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-64-connection-admission-boundary",
+      "invariant": "owner console connection cap admits below 64 and rejects at 64",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "invariant": "idle owner console sockets have only the 2s header timer",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "invariant": "active owner console requests have only the 10s request timer",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "invariant": "finished owner console responses return to a fresh 2s idle timer",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "invariant": "closed owner console sockets clear timers and are untracked",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "invariant": "owner console timeout expiry destroys and closes the socket",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "invariant": "successful exclusive writes publish once and leave no temporary copy",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "invariant": "existing destinations fail closed without overwrite or content change",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "invariant": "permanent cleanup failure never returns success or leaves a temporary secret copy",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "invariant": "rollback removes only the same dev inode object and never a replaced foreign destination",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "invariant": "cleanup retry shape is at most three attempts with 25 then 50ms backoff",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "invariant": "rollback identity is captured before publication and used as dev and inode",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "invariant": "outsiders cannot distinguish missing from foreign rooms",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "invariant": "room permission is evaluated before existence or data",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "invariant": "authorized existing rooms reach handlers and missing rooms are not-found after authz",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "invariant": "room no-access responses carry no room or task detail",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "invariant": "workstream seat existence is not an oracle before permission",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "invariant": "revoked or absent membership cannot write workstream state",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "invariant": "workstream writes require the actor-specific live seat relation",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "invariant": "workstream failure order never writes through lookup or lifecycle failures",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "invariant": "artifact labels are exact fixed metadata for their kind",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "invariant": "wrong empty or caller-supplied artifact labels are rejected",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary-parent",
+      "invariant": "websocket parent id accepts only absent null or bounded strings",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary-parent",
+      "invariant": "invalid websocket parent id is rejected before persistence",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "invariant": "delivery control denies stale state wrong owner or expired lease",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "invariant": "invalid progress is validated before any lease-extending write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "invariant": "accepted delivery control responses use the computed committed lease deadline",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "invariant": "valid delivery control extends the lease exactly through the conditional write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
       "expected": "proved"
     }
   ]
