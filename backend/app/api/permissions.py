@@ -192,7 +192,6 @@ async def invite_member(
     )
     db.add(perm)
     await db.commit()
-    await db.refresh(perm)
     return {"permission": RoomPermissionView.model_validate(perm).model_dump()}
 
 
@@ -226,7 +225,6 @@ async def update_role(
 
     perm.role = payload.role
     await db.commit()
-    await db.refresh(perm)
     return {"permission": RoomPermissionView.model_validate(perm).model_dump()}
 
 

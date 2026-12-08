@@ -26,7 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import and_, func, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import ensure_room_role, get_room_permission, require_role
+from app.permissions.service import ensure_room_role, require_role
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.core.timestamps import as_utc
@@ -36,41 +36,17 @@ from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 
-from app.api.invites_identity import (
-    _agent_username_for_address,
-    _get_or_create_xmtp_agent,
-    _grant_agent_seat,
-    _upsert_invite_seat,
-    normalize_agent_display_name,
-)
+from app.api.invites_identity import _grant_agent_seat
 from app.api.invites_support import (
-    FORBIDDEN_SCOPES,
-    FORBIDDEN_SCOPE_PREFIXES,
-    MAX_PENDING_REDEMPTIONS_PER_TOKEN,
-    PENDING_REDEMPTION_TTL,
-    _SCOPE_RE,
-    AgentRegisterRequest,
     ApproveRedemptionRequest,
-    CreateInviteRequest,
     DenyRedemptionRequest,
-    NonceRequest,
-    RedeemInviteRequest,
-    SignedProof,
     _ensure_member_permission,
     _expire_pending_redemption,
-    _find_redemption,
     _get_invite_or_404,
-    _get_invite_room_redemption_or_404,
-    _invite_state,
-    _optional_human_user,
-    _pending_redemption_guard,
     _pending_redemption_is_due,
-    _raise_invite_capacity_failure,
     _require_role_for_update,
     _locked_room_permission_source,
     _scopes_within,
-    _touch_legacy_redeem_fields,
-    scope_is_forbidden,
     validate_scope_list,
 )
 
@@ -446,19 +422,9 @@ async def deny_redemption(
     return {"redemption": redemption.to_dict()}
 
 
-from app.api.invites_agent import (
-    _agent_register,
-    _deliver_or_raise,
-    _redemption_public,
-    agent_register,
-    agent_register_status,
-)
+from app.api.invites_agent import agent_register, agent_register_status
 from app.api.invites_basic import create_room_invite, get_invite_info, issue_signature_nonce, list_room_invites
-from app.api.invites_redeem import (
-    _consumed_redeem_response,
-    accept_room_invite as _accept_room_invite_impl,
-    redeem_room_invite,
-)
+from app.api.invites_redeem import accept_room_invite as _accept_room_invite_impl, redeem_room_invite
 
 
 async def accept_room_invite_exact_expiry_guard(

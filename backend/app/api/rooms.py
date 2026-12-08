@@ -238,7 +238,7 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
 
 def validate_room_settings_payload(settings: dict) -> dict:
     """Validate safe metadata + hard-forbidden scope rules for settings_json."""
-    from app.api.invites import scope_is_forbidden, validate_scope_list
+    from app.api.invites_support import scope_is_forbidden, validate_scope_list
 
     try:
         serialized = json.dumps(settings, ensure_ascii=False)
@@ -342,7 +342,6 @@ async def create_room(
     )
     db.add(perm)
     await db.commit()
-    await db.refresh(room)
     return {"room": room.to_dict()}
 
 
