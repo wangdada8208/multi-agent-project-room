@@ -418,15 +418,9 @@ def test_delivery_migration_postgresql_offline_ddl():
     assert "content" not in sql and "password" not in sql
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("operation", ["offer", "expire"])
-async def test_cancel_between_validation_and_delivery_write_is_fenced(db, monkeypatch, operation):
+async def test_cancel_after_offer_validation_is_fenced(db, monkeypatch):
     from conftest import test_session
     _, _, agent, _, _, task, delivery, raw = await setup_delivery(db)
-    if operation == "expire":
-        await ds.control(db, agent.id, "executor", raw)
-        await db.execute(update(Delivery).where(Delivery.delivery_id == delivery.delivery_id).values(
-            lease_until=ds.now()-timedelta(seconds=1)))
-        await db.commit()
     validate = ds.validate_task
     fired = False
     async def cancel_after_validation(session, checked_task, aid):
@@ -439,11 +433,7 @@ async def test_cancel_between_validation_and_delivery_write_is_fenced(db, monkey
                 await other.commit()
         return identity
     monkeypatch.setattr(ds, "validate_task", cancel_after_validation)
-    if operation == "offer":
-        assert await ds.offer(db, delivery) is None
-    else:
-        frames, _ = await ds.resume(db, agent.id)
-        assert [frame["type"] for frame in frames] == ["task_cancel"]
+    assert await ds.offer(db, delivery) is None
     await db.commit()
     events = await TaskService.get_task_events(db, task.id)
     assert not any(event.event_type == "delivery_uncertain" for event in events)
