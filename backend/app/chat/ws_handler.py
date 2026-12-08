@@ -33,6 +33,7 @@ from app.core.security import (
     decode_access_token,
     is_session_revoked,
     revoked_session_ids,
+    session_claims_revoked,
     ws_ticket_session_expired,
 )
 from app.chat import service as chat_service
@@ -365,8 +366,12 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
             sid = context.get("sid")
             if sid and is_session_revoked(str(sid)):
                 raise ValueError("session revoked")
+            if session_claims_revoked(context["claims"]):
+                raise ValueError("session revoked")
             return context["claims"]
         claims = decode_access_token(context["token"], validate_session=False)
+        if session_claims_revoked(claims):
+            raise ValueError("session revoked")
         sid = claims.get("sid")
         if validate_revocation and sid and is_session_revoked(str(sid)):
             raise ValueError("session revoked")
