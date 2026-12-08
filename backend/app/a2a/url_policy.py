@@ -231,7 +231,10 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     if not host or len(host) > 253:
         raise SSRFValidationError("Invalid host in card URL")
 
-    port = parsed.port
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise SSRFValidationError("Invalid port in card URL") from exc
     if port is None:
         port = 443 if scheme == "https" else 80
     elif not (1 <= port <= 65535):

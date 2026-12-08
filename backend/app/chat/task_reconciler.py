@@ -197,6 +197,13 @@ class TaskReconciler:
                         frames.append(frame)
                 except ds.DeliveryDenied:
                     continue
+                except Exception:
+                    # A single bad row or transient DB failure must not suppress
+                    # the rest of this bounded scan; the pending row is retried
+                    # on the next pass because no durable attempt was written.
+                    metrics.increment("task_reconciler.repair_failures")
+                    logger.warning("Task repair failed for one delivery; continuing scan")
+                    continue
             for frame in frames:
                 key = (ws, frame.get("delivery_id") or frame.get("task_id") or frame.get("task", {}).get("id"), frame["type"])
                 previous = self.sent.get(key)

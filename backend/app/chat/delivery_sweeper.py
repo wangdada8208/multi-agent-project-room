@@ -33,16 +33,27 @@ class DeliverySweeper:
                 A2ATask.status.in_(ACTIVE_STATUSES),
             ).order_by(Delivery.lease_until, Delivery.task_id).limit(limit))).scalars().all()
         changed = 0
+        first_error = None
         for delivery_id in ids:
-            async with self.session_factory() as db:
-                frame = await expire_delivery(db, delivery_id, stamp)
-                channel = None
-                if frame:
-                    delivery = await db.get(Delivery, delivery_id)
-                    agent = await db.get(User, delivery.agent_user_id)
-                    if agent and agent.user_type == "agent":
-                        channel = "_agent_" + slug(agent.username)
-                await db.commit()
+            try:
+                async with self.session_factory() as db:
+                    frame = await expire_delivery(db, delivery_id, stamp)
+                    channel = None
+                    if frame:
+                        delivery = await db.get(Delivery, delivery_id)
+                        agent = await db.get(User, delivery.agent_user_id)
+                        if agent and agent.user_type == "agent":
+                            channel = "_agent_" + slug(agent.username)
+                    await db.commit()
+            except Exception as exc:
+                # One corrupt/expired row must not block fencing the rest of the
+                # bounded batch. Direct callers still receive the first failure
+                # after isolation; the background loop already treats it as a scan failure.
+                metrics.increment("delivery_sweeper.item_failures")
+                logger.warning("Lease fencing failed for one delivery; continuing batch")
+                if first_error is None:
+                    first_error = exc
+                continue
             if frame:
                 changed += 1
                 if channel:
@@ -52,6 +63,8 @@ class DeliverySweeper:
                     except Exception:
                         logger.warning("Lease notification unavailable")
         metrics.increment("delivery_sweeper.expired", value=changed)
+        if first_error is not None:
+            raise first_error
         return changed
 
     def start(self):
