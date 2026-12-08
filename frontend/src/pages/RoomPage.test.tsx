@@ -206,7 +206,10 @@ describe("room security and state integration", () => {
     roomStatusCode = status;
     await renderRoom();
     expect(container.querySelector(".page-error")?.textContent).toContain(message);
-    expect(container.querySelector('.page-error a[href="/home"]')).not.toBeNull();
+    const homeLink = container.querySelector<HTMLAnchorElement>('.page-error a[href="/home"]');
+    expect(homeLink).not.toBeNull();
+    expect(homeLink?.className).toContain("btn");
+    expect(homeLink?.className).toContain("btn-secondary");
     expect(calls("/api/v1/rooms/room")).toHaveLength(1);
   });
 

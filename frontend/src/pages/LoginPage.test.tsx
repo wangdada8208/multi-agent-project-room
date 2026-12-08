@@ -306,6 +306,26 @@ describe("LoginPage", () => {
     }
   });
 
+  it("links OTP validation errors to every code cell for assistive technology", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const email = host.querySelector<HTMLInputElement>("#auth-email");
+      if (!email) throw new Error("missing email input");
+      await act(async () => setInputValue(email, "wangda@example.com"));
+      await act(async () => host.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
+
+      expect(host.querySelector("#auth-code-error")?.textContent).toContain("请输入 6 位数字验证码");
+      for (const cell of host.querySelectorAll<HTMLInputElement>(".wb-otp-cell")) {
+        expect(cell.getAttribute("aria-invalid")).toBe("true");
+        expect(cell.getAttribute("aria-describedby")).toContain("auth-code-error");
+      }
+    } finally {
+      unmount();
+    }
+  });
+
   it("shows gentle inline Chinese errors when password login fields are empty", async () => {
     mockProviders(fetcher);
     const { host, unmount } = mountLogin("/login");
@@ -318,6 +338,7 @@ describe("LoginPage", () => {
       expect(host.textContent).toContain("请输入密码");
       expect(host.querySelector("#auth-identifier")?.getAttribute("aria-invalid")).toBe("true");
       expect(host.querySelector("#auth-password")?.getAttribute("aria-invalid")).toBe("true");
+      expect(document.activeElement).toBe(host.querySelector("#auth-identifier"));
     } finally {
       unmount();
     }
