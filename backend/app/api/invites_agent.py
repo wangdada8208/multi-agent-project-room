@@ -85,9 +85,13 @@ async def _deliver_or_raise(
         raise HTTPException(status_code=410, detail="邀请链接已停用")
     if status == "expired":
         raise HTTPException(status_code=410, detail="加入申请已过期")
-    # approved | consumed → the seat must still be live
+    if redemption.kind != "agent":
+        raise HTTPException(status_code=409, detail="Invite redemption is not an agent registration")
+    # approved | consumed → the agent identity and seat must still be live
     seat = await db.get(AgentSeat, redemption.seat_id) if redemption.seat_id else None
-    if seat is not None and seat.removed_at is not None:
+    if redemption.agent_user_id is None or seat is None:
+        raise HTTPException(status_code=409, detail="Agent registration unavailable")
+    if seat.removed_at is not None:
         raise HTTPException(status_code=409, detail="Registration revoked")
     if status == "approved":
         redemption.status = "consumed"

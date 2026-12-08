@@ -35,7 +35,6 @@ from app.auth.rate_limit import (
     _unique_member,
     check_rate_limit,
     clear_attempts,
-    record_attempt,
 )
 from app.config import get_settings
 
@@ -680,7 +679,7 @@ def test_sync_callers_do_not_leak_coroutines():
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
         check_rate_limit(request, "login", identifier="sync-caller")
-        record_attempt(request, "login", identifier="sync-caller")
+        check_rate_limit(request, "login", identifier="sync-caller")
         clear_attempts(request, "login", identifier="sync-caller")
 
 
