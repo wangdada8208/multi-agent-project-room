@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { chmod, mkdir, rename } from "node:fs/promises";
+import { chmod, mkdir, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { canonicalStringify } from "./canonical.ts";
 import { appendStateFileNoFollow, readStateFileNoFollow, writeTextSecure } from "./secureFile.ts";
@@ -187,7 +187,41 @@ async function lastChainedEntry(file: string): Promise<{ seq: number; entry_hash
   return latest ? { ...latest, chainedEntries } : genesis;
 }
 
+
+const COMPACTION_TEMP_ACTIVE_MS = 60_000;
+
+function processAlive(pid: number): boolean {
+  if (!Number.isSafeInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return Boolean(error && typeof error === "object" && "code" in error && error.code === "EPERM");
+  }
+}
+
+async function cleanupLedgerCompactionArtifacts(file: string, now = Date.now()): Promise<void> {
+  const dir = path.dirname(file);
+  const prefix = `${path.basename(file)}.compact-`;
+  let names: string[] = [];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return;
+  }
+  await Promise.all(names.map(async (name) => {
+    if (!name.startsWith(prefix)) return;
+    const match = /^(\d+)-(\d+)$/.exec(name.slice(prefix.length));
+    if (!match) return;
+    const pid = Number(match[1]);
+    const timestamp = Number(match[2]);
+    const active = processAlive(pid) && now - timestamp <= COMPACTION_TEMP_ACTIVE_MS;
+    if (!active) await rm(path.join(dir, name), { force: true }).catch(() => {});
+  }));
+}
+
 async function appendChained(file: string, entry: LedgerEntry, options: ResolvedAppendLedgerOptions): Promise<void> {
+  await cleanupLedgerCompactionArtifacts(file);
   let prev = await lastChainedEntry(file);
   if (prev.chainedEntries + 1 > options.maxEntries) {
     if (!options.baseSignerKey) throw new Error("ledger_base_signer_required");
