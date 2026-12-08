@@ -89,10 +89,10 @@ export function computeEntryHash(prevHash: string, entry: LedgerEntry): string {
 
 const appendChains = new Map<string, Promise<void>>();
 
-export const DEFAULT_LEDGER_MAX_CHAINED_ENTRIES = 4_096;
-export const DEFAULT_LEDGER_COMPACTION_KEEP = 2_048;
+const DEFAULT_LEDGER_MAX_CHAINED_ENTRIES = 4_096;
+const DEFAULT_LEDGER_COMPACTION_KEEP = 2_048;
 
-export interface AppendLedgerOptions {
+interface AppendLedgerOptions {
   maxEntries?: number;
   keepEntries?: number;
   baseSignerKey?: string;
@@ -157,6 +157,10 @@ function parseLedgerBase(value: unknown): LedgerBase | null {
 
 function hasLedgerBaseKey(value: unknown): boolean {
   return Boolean(value && typeof value === "object" && "ledger_base" in value);
+}
+
+function isLedgerObject(value: unknown): boolean {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
 async function lastChainedEntry(file: string): Promise<{ seq: number; entry_hash: string; chainedEntries: number }> {
@@ -297,7 +301,7 @@ export async function readLedger(file: string): Promise<LedgerEntry[]> {
     if (!trimmed) continue;
     try {
       const parsed = JSON.parse(trimmed);
-      if (!hasLedgerBaseKey(parsed)) out.push(parsed);
+      if (!hasLedgerBaseKey(parsed) && isLedgerObject(parsed)) out.push(parsed);
     } catch {
       // skip malformed line
     }
@@ -311,7 +315,7 @@ export interface LedgerAnchor {
   head_hash: string;
 }
 
-export type LedgerIntegrityCode =
+type LedgerIntegrityCode =
   | "malformed_line"
   | "chain_fields_incomplete"
   | "entry_hash_mismatch"
@@ -323,7 +327,7 @@ export type LedgerIntegrityCode =
   | "anchor_hash_mismatch"
   | "invalid_base";
 
-export interface LedgerIntegrityIssue {
+interface LedgerIntegrityIssue {
   code: LedgerIntegrityCode;
   /** 1-based 行号（数组校验时为 1-based 下标）。 */
   line: number;
@@ -351,7 +355,13 @@ interface SequenceVerifyOut {
 
 function verifySequence(
   entries: LedgerEntry[],
-  opts?: { anchoredCheckpoint?: LedgerAnchor; firstLine?: number; base?: LedgerBase },
+  opts?: {
+    anchoredCheckpoint?: LedgerAnchor;
+    firstLine?: number;
+    base?: LedgerBase;
+    entryLines?: number[];
+    lastLine?: number;
+  },
 ): SequenceVerifyOut {
   const issues: LedgerIntegrityIssue[] = [];
   const bySeq = new Map<number, string>();
@@ -362,7 +372,7 @@ function verifySequence(
   let prevHash = opts?.base?.entry_hash ?? LEDGER_GENESIS_PREV_HASH;
   if (opts?.base) bySeq.set(opts.base.seq, opts.base.entry_hash);
   entries.forEach((entry, i) => {
-    const line = (opts?.firstLine ?? 1) + i;
+    const line = opts?.entryLines?.[i] ?? (opts?.firstLine ?? 1) + i;
     const hasSeq = Number.isInteger(entry.seq);
     const hasPrev = typeof entry.prev_hash === "string";
     const hasHash = typeof entry.entry_hash === "string";
@@ -398,20 +408,21 @@ function verifySequence(
   });
   const head = chained > 0 ? { seq: prevSeq, entry_hash: prevHash } : null;
   const anchor = opts?.anchoredCheckpoint;
+  const anchorLine = opts?.lastLine ?? entries.length;
   if (anchor && anchor.head_seq > 0) {
     if (!head || head.seq < anchor.head_seq) {
       issues.push({
         code: "anchor_truncated",
-        line: entries.length,
+        line: anchorLine,
         detail: `ledger head seq ${head?.seq ?? 0} is behind anchored head_seq ${anchor.head_seq}`,
       });
     } else if (opts?.base && anchor.head_seq < opts.base.seq) {
     } else {
       const anchoredHash = bySeq.get(anchor.head_seq);
       if (anchoredHash === undefined) {
-        issues.push({ code: "anchor_missing", line: entries.length, detail: `no chained entry at anchored seq ${anchor.head_seq}` });
+        issues.push({ code: "anchor_missing", line: anchorLine, detail: `no chained entry at anchored seq ${anchor.head_seq}` });
       } else if (anchoredHash !== anchor.head_hash) {
-        issues.push({ code: "anchor_hash_mismatch", line: entries.length, detail: "entry at anchored seq does not match anchored head_hash" });
+        issues.push({ code: "anchor_hash_mismatch", line: anchorLine, detail: "entry at anchored seq does not match anchored head_hash" });
       }
     }
   }
@@ -458,31 +469,40 @@ export async function verifyLedger(
     };
   }
   const entries: LedgerEntry[] = [];
+  const entryLines: number[] = [];
   const issues: LedgerIntegrityIssue[] = [];
   let total = 0;
   let malformed = 0;
+  let lineNumber = 0;
+  let lastContentLine = 0;
   let base: LedgerBase | undefined;
-  let sawBase = false;
   for (const line of content.split("\n")) {
+    lineNumber += 1;
     const trimmed = line.trim();
     if (!trimmed) continue;
     total += 1;
+    lastContentLine = lineNumber;
     try {
       const parsed = JSON.parse(trimmed);
+      if (!isLedgerObject(parsed)) {
+        malformed += 1;
+        issues.push({ code: "malformed_line", line: lineNumber, detail: "line is not a ledger entry object" });
+        continue;
+      }
       if (hasLedgerBaseKey(parsed)) {
         const parsedBase = parseLedgerBase(parsed);
-        if (total === 1 && !sawBase && parsedBase) {
+        if (total === 1 && parsedBase) {
           base = parsedBase;
-          sawBase = true;
         } else {
-          issues.push({ code: "invalid_base", line: total, detail: "ledger base must be the first line and well formed" });
+          issues.push({ code: "invalid_base", line: lineNumber, detail: "ledger base must be the first line and well formed" });
         }
         continue;
       }
       entries.push(parsed);
+      entryLines.push(lineNumber);
     } catch {
       malformed += 1;
-      issues.push({ code: "malformed_line", line: total, detail: "line is not valid JSON" });
+      issues.push({ code: "malformed_line", line: lineNumber, detail: "line is not valid JSON" });
     }
   }
   if (base) {
@@ -491,9 +511,8 @@ export async function verifyLedger(
       issues.push({ code: "invalid_base", line: 1, detail: "ledger base signature is missing, invalid, or not signed by this seat" });
     }
   }
-  const out = verifySequence(entries, { ...opts, firstLine: base ? 2 : 1, base });
-  // verifySequence 的 line 基于解析后下标；损坏行会让行号偏移，逐条重算成本不值，
-  // 行号语义注释已写明是解析序号，损坏行本身单列。
+  const out = verifySequence(entries, { ...opts, firstLine: base ? 2 : 1, base, entryLines, lastLine: lastContentLine });
+  // verifyLedgerEntries 的 line 仍是数组下标；文件校验使用 entryLines 还原真实行号。
   issues.push(...out.issues);
   return {
     ok: issues.length === 0,
