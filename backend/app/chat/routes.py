@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.permissions.service import require_role
+from app.permissions.service import PermissionDenied, require_role
 from app.chat import service as chat_service
 from app.models.user import User
 
@@ -31,7 +31,7 @@ async def list_messages(
     """Get paginated messages for a room (newest last)."""
     room = await chat_service.resolve_room(db, room_id)
     if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise PermissionDenied("No access to this room")
 
     await require_role(room.id, current_user, db, min_role="viewer")
 
