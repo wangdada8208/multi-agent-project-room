@@ -44,7 +44,7 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs }: {
           ].filter(Boolean).join("，");
           return <button key={lane.seatId} type="button"
             className={`wb-assistant-workstream__lane wb-assistant-workstream__lane--${lane.workState}`}
-            data-state={lane.workState} data-importance={view.importance}
+            data-state={lane.workState} data-importance={view.importance} data-assistant-seat-id={lane.seatId}
             aria-label={ariaLabel}
             onClick={() => canAsk && onAskLane ? onAskLane(lane) : onOpenLane(lane)}>
             <span className="wb-assistant-workstream__topline">

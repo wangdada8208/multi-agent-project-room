@@ -339,6 +339,8 @@ describe("CommandPalette", () => {
       { full: ["qie", "huan", "dao", "shen", "se", "wai", "guan"], initials: "qhdsswg", label: "切换到深色外观" },
       { full: ["qu", "jie", "ru", "ye", "chong", "sao", "dian", "nao", "zhu", "shou"], initials: "qjrycsdnzs", label: "去接入页重扫电脑助手" },
       { full: ["cha", "kan", "kuai", "jie", "jian", "shuo", "ming"], initials: "ckkjjsm", label: "查看快捷键说明" },
+      { full: ["she", "zhi"], initials: "sz", label: "打开设置" },
+      { full: ["pei", "dui"], initials: "pd", label: "打开电脑配对指引" },
     ];
     await fc.assert(fc.asyncProperty(
       fc.constantFrom(...actions),
@@ -546,7 +548,7 @@ describe("CommandPalette", () => {
     expect(activeOption?.textContent).toContain("林小满想进入");
 
     await press("Enter");
-    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1?panel=members");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1?panel=members&focus=approval&redemption=join-1");
     await act(async () => {
       vi.advanceTimersByTime(180);
       await Promise.resolve();

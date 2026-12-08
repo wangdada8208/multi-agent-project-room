@@ -58,6 +58,7 @@ import {
   type TriageBatchAction,
 } from "../lib/domain/triageActions";
 import { summarizeHomeStatus, type HomeWorkStateSummaryInput } from "../lib/domain/homeStatus";
+import { buildRecentCompletionItems, buildWorkingAssistantItems } from "../lib/domain/homeTriage";
 import { homePlainStatusRank, homeRoomStatusFrom, type HomeRoomStatusVm } from "../components/home/plainStatus";
 import { pendingRequestsFrom, type PendingRequest } from "../lib/domain/pendingRequests";
 import {
@@ -408,6 +409,8 @@ function HomePageContent() {
   );
   const activeAttentionItems = attentionTriage.activeItems;
   const snoozedAttentionItems = attentionTriage.snoozedItems;
+  const workingAssistantItems = useMemo(() => buildWorkingAssistantItems(homeSummary), [homeSummary]);
+  const recentCompletionItems = useMemo(() => buildRecentCompletionItems(homeSummary), [homeSummary]);
   const attentionSelectableItems = useMemo(() => activeAttentionItems.filter((item) => {
     if (item.kind !== "approval") return true;
     const state = attentionDecisionStates.get(item.id);
@@ -1098,6 +1101,8 @@ function HomePageContent() {
           selectedIds={selectedAttentionIdSet}
           selectableIds={selectableAttentionIds}
           decisionBatchSizes={attentionDecisionBatchSizes}
+          workingItems={workingAssistantItems}
+          completedItems={recentCompletionItems}
           onHighlight={(itemId) => {
             setHighlightedRoomId(null);
             setHighlightedAttentionId(itemId);

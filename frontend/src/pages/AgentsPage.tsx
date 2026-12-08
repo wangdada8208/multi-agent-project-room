@@ -1,7 +1,7 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { Avatar } from "../components/ui/Avatar";
 import { CloudAgentSection } from "../components/agents/CloudAgentSection";
@@ -24,7 +24,7 @@ import "./AgentsPage.css";
 import "../styles-workspace.css";
 
 
-type FleetState = "working" | "blocked" | "needs_review" | "idle";
+type FleetState = "working" | "blocked" | "needs_review" | "paused" | "idle";
 
 interface FleetRow {
   key: string;
@@ -39,15 +39,44 @@ const fleetStateOrder: Record<FleetState, number> = {
   blocked: 0,
   needs_review: 1,
   working: 2,
-  idle: 3,
+  paused: 3,
+  idle: 4,
 };
 
 const fleetStateCopy: Record<FleetState, string> = {
   blocked: "卡住了等你",
   needs_review: "做完了等你验收",
   working: "正在干活",
+  paused: "已暂停",
   idle: "空闲",
 };
+
+const fleetActionCopy: Record<FleetState, string> = {
+  blocked: "去看看",
+  needs_review: "去验收",
+  working: "看进度",
+  paused: "进房间",
+  idle: "进房间",
+};
+
+function fleetHref(row: FleetRow): string {
+  const base = `/rooms/${encodeURIComponent(row.roomId)}`;
+  if (row.state === "needs_review") return `${base}?focus=review`;
+  if (row.state === "blocked" || row.state === "working") {
+    return `${base}?focus=assistant&seat=${encodeURIComponent(row.key)}`;
+  }
+  return base;
+}
+
+const AGENT_FLEET_RETURN_KEY = "parlor-agent-fleet-return-v1";
+
+function moveFleetFocus(current: HTMLElement, delta: number): void {
+  const links = [...document.querySelectorAll<HTMLElement>("[data-agent-fleet-link]")];
+  if (links.length === 0) return;
+  const index = links.indexOf(current);
+  const next = links[(Math.max(0, index) + delta + links.length) % links.length];
+  next.focus();
+}
 
 function fleetRowsFrom(summary: HomeSummaryResponse | null | undefined): FleetRow[] {
   if (!summary) return [];
@@ -62,7 +91,7 @@ function fleetRowsFrom(summary: HomeSummaryResponse | null | undefined): FleetRo
         roomId: room.id,
         roomName: room.name,
         name: seat.agent_display_name,
-        state: seat.paused_at ? "idle" as const : stateBySeat.get(seat.seat_id) ?? "idle" as const,
+        state: seat.paused_at ? "paused" as const : stateBySeat.get(seat.seat_id) ?? "idle" as const,
         cloud: seat.source === "invite" || seat.kind === "cloud-agent",
       }));
   }).sort((left, right) => fleetStateOrder[left.state] - fleetStateOrder[right.state] || left.name.localeCompare(right.name, "zh-CN"));
@@ -77,10 +106,26 @@ function AgentFleetOverview() {
     retry: false,
   });
   const rows = fleetRowsFrom(summaryQuery.data);
+  useEffect(() => {
+    let wanted: string | null = null;
+    try {
+      wanted = window.sessionStorage.getItem(AGENT_FLEET_RETURN_KEY);
+    } catch {
+      return;
+    }
+    if (!wanted) return;
+    const target = [...document.querySelectorAll<HTMLElement>("[data-agent-fleet-link]")]
+      .find((link) => link.dataset.agentFleetKey === wanted);
+    if (target) {
+      target.focus({ preventScroll: true });
+      try { window.sessionStorage.removeItem(AGENT_FLEET_RETURN_KEY); } catch { /* storage may be unavailable */ }
+    }
+  }, [rows.length]);
   const counts = rows.reduce((result, row) => ({ ...result, [row.state]: result[row.state] + 1 }), {
     working: 0,
     blocked: 0,
     needs_review: 0,
+    paused: 0,
     idle: 0,
   } as Record<FleetState, number>);
 
@@ -105,15 +150,40 @@ function AgentFleetOverview() {
     </div> : rows.length === 0 ? <div className="agent-fleet__empty">
       <strong>还没有接入助手。</strong>
       <p>从下面选择电脑端或云端助手，接入后会在这里看到进度。</p>
-    </div> : <ul className="agent-fleet__list">
-      {rows.map((row) => <li key={row.key} className={`agent-fleet-card agent-fleet-card--${row.state}`}>
-        <Avatar actor={row.cloud ? "cloud" : "local"} name={row.name} size="md" />
-        <div className="agent-fleet-card__copy">
-          <strong>{row.name}</strong>
-          <span>在「{row.roomName}」</span>
-        </div>
-        <span className="agent-fleet-card__state">{fleetStateCopy[row.state]}</span>
-        <a href={`/rooms/${encodeURIComponent(row.roomId)}`}>查看</a>
+    </div> : <ul className="agent-fleet__list" aria-label="跨房间助手列表" onKeyDown={(event) => {
+      if (!(event.target instanceof HTMLElement) || !event.target.matches("[data-agent-fleet-link]")) return;
+      const key = event.key.toLowerCase();
+      if (key === "arrowdown" || key === "arrowright" || key === "j") {
+        event.preventDefault();
+        moveFleetFocus(event.target, 1);
+      } else if (key === "arrowup" || key === "arrowleft" || key === "k") {
+        event.preventDefault();
+        moveFleetFocus(event.target, -1);
+      } else if (key === "home" || key === "end") {
+        event.preventDefault();
+        const links = [...document.querySelectorAll<HTMLElement>("[data-agent-fleet-link]")];
+        (key === "home" ? links[0] : links[links.length - 1])?.focus();
+      }
+    }}>
+      {rows.map((row) => <li key={row.key} className="agent-fleet-card-shell">
+        <Link
+          to={fleetHref(row)}
+          className={`agent-fleet-card agent-fleet-card--${row.state}`}
+          data-agent-fleet-link=""
+          data-agent-fleet-key={row.key}
+          aria-label={`${row.name}，${fleetStateCopy[row.state]}，在「${row.roomName}」，${fleetActionCopy[row.state]}`}
+          onClick={() => {
+            try { window.sessionStorage.setItem(AGENT_FLEET_RETURN_KEY, row.key); } catch { /* storage may be unavailable */ }
+          }}
+        >
+          <Avatar actor={row.cloud ? "cloud" : "local"} name={row.name} size="md" />
+          <span className="agent-fleet-card__copy">
+            <strong>{row.name}</strong>
+            <span>在「{row.roomName}」</span>
+          </span>
+          <span className="agent-fleet-card__state">{fleetStateCopy[row.state]}</span>
+          <span className="agent-fleet-card__action">{fleetActionCopy[row.state]}</span>
+        </Link>
       </li>)}
     </ul>}
   </section>;
