@@ -10298,6 +10298,517 @@
       "path": "backend/app/chat/delivery_service.py",
       "meaning": "successful delivery control responses use the computed committed lease deadline without row readback",
       "found": true
+    },
+    {
+      "id": "m53.jsonl.constant-256",
+      "model": "wave108d-bounded-jsonl-256-lru-cache-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "the tracked-file cache has an explicit 256-entry ceiling",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.cache-hit-refresh",
+      "model": "wave108d-bounded-jsonl-256-lru-cache-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "bounded JSONL cache hits refresh recency by delete-then-set",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.oldest-eviction",
+      "model": "wave108d-bounded-jsonl-256-lru-cache-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "overflow evicts the oldest entry until the 256-entry bound is restored",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.write-chain",
+      "model": "wave108d-bounded-jsonl-per-file-write-chain-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "each resolved JSONL path chains its next append after the previous append",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.write-chain-tail-delete",
+      "model": "wave108d-bounded-jsonl-per-file-write-chain-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "the write-chain map entry is deleted only when the current tail is still the final tail",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.stale-scan",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "a missing or byte-stale cached state is refreshed by scanning the real file",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.dirty-rewrite-before-append",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "dirty JSONL is securely rewritten to valid lines before the append proceeds",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.private-open-permissions",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "JSONL appends harden the parent directory and file to private modes around the open",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.write-fsync-finally-close",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "the same append handle writes and fsyncs before finally-close on every outcome",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.half-budget-tail-compaction",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "over-limit JSONL files are compacted through fitTail to half line and byte budgets",
+      "found": true
+    },
+    {
+      "id": "m53.jsonl.compaction-cache-refresh",
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "path": "workers/xmtp-member/src/boundedJsonl.ts",
+      "meaning": "the tracked cache is refreshed to the exact post-compaction valid line and byte counts",
+      "found": true
+    },
+    {
+      "id": "m53.seats.lifecycle-maps",
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat lifecycle serialization state and both start-ticket maps are explicit per-seat state",
+      "found": true
+    },
+    {
+      "id": "m53.seats.invalidation-watermark",
+      "model": "wave108d-seat-start-ticket-invalidation-generation-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "cancellation raises the invalidation watermark over every issued start ticket",
+      "found": true
+    },
+    {
+      "id": "m53.seats.cancel-generation-timers",
+      "model": "wave108d-seat-start-ticket-invalidation-generation-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "cancelInFlightStart advances generation, marks stopping, and clears timers before waiting",
+      "found": true
+    },
+    {
+      "id": "m53.seats.serialized-chain",
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "per-seat lifecycle operations are chained after the previous serialized operation",
+      "found": true
+    },
+    {
+      "id": "m53.seats.generation-before-spawn",
+      "model": "wave108d-seat-start-ticket-invalidation-generation-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "slow start preparation rechecks generation and stopping before spawning",
+      "found": true
+    },
+    {
+      "id": "m53.seats.generation-after-spawn",
+      "model": "wave108d-seat-start-ticket-invalidation-generation-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "a child completed after cancellation is killed instead of landing in state",
+      "found": true
+    },
+    {
+      "id": "m53.seats.start-ticket-watermark-check",
+      "model": "wave108d-seat-start-ticket-invalidation-generation-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "serialized start compares its monotonic ticket with the invalidation watermark",
+      "found": true
+    },
+    {
+      "id": "m53.seats.stop-cancels-before-waiting",
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat stop publishes cancellation before waiting for in-flight lifecycle work",
+      "found": true
+    },
+    {
+      "id": "m53.seats.forget-serialized",
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "forget cancels synchronously and performs destructive cleanup inside the per-seat chain",
+      "found": true
+    },
+    {
+      "id": "m53.seats.forget-child-before-delete",
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "forget stops a live child and clears timers before deleting lifecycle state",
+      "found": true
+    },
+    {
+      "id": "m53.seats.forget-delete-all-maps",
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "completed forget removes the state and both start-ticket maps together",
+      "found": true
+    },
+    {
+      "id": "m53.workstate.reporter-flag",
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "the work-state reporter has a module terminal-stop flag",
+      "found": true
+    },
+    {
+      "id": "m53.workstate.report-before-entry",
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "work-state report checks terminal stop before lane lookup or creation",
+      "found": true
+    },
+    {
+      "id": "m53.workstate.stopentry-cleanup",
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "work-state stopEntry marks stopped, resolves pending, cancels timers, aborts inflight, and wakes the pump",
+      "found": true
+    },
+    {
+      "id": "m53.workstate.retry-stopped-guard",
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "work-state retry callbacks discard stopped stale or superseded records",
+      "found": true
+    },
+    {
+      "id": "m53.workstate.refresh-stopped-guard",
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "work-state refresh callbacks re-check stopped and latest sequence before re-enqueueing",
+      "found": true
+    },
+    {
+      "id": "m53.workstate.forget-delete",
+      "model": "wave108d-work-reporters-forget-fresh-lane-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "work-state forget performs stopEntry cleanup before deleting the lane",
+      "found": true
+    },
+    {
+      "id": "m53.workstate.global-stop",
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "path": "workers/xmtp-member/src/helper/workStateReporter.ts",
+      "meaning": "work-state global stop sets the terminal flag and cleans every existing lane",
+      "found": true
+    },
+    {
+      "id": "m53.heartbeat.reporter-flag",
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "the heartbeat reporter has a module terminal-stop flag",
+      "found": true
+    },
+    {
+      "id": "m53.heartbeat.report-before-entry",
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "heartbeat report checks terminal stop before lane lookup or creation",
+      "found": true
+    },
+    {
+      "id": "m53.heartbeat.stopentry-cleanup",
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "heartbeat stopEntry marks stopped, resolves pending, cancels timers, aborts inflight, and wakes the pump",
+      "found": true
+    },
+    {
+      "id": "m53.heartbeat.forget-delete",
+      "model": "wave108d-work-reporters-forget-fresh-lane-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "heartbeat forget performs stopEntry cleanup before deleting the lane",
+      "found": true
+    },
+    {
+      "id": "m53.heartbeat.unsupported-cooldown-set",
+      "model": "wave108d-workstream-heartbeat-unsupported-cooldown-512-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "unsupported heartbeat responses start a per-room cooldown",
+      "found": true
+    },
+    {
+      "id": "m53.heartbeat.unsupported-512-cap",
+      "model": "wave108d-workstream-heartbeat-unsupported-cooldown-512-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "unsupported heartbeat rooms are insertion-order bounded at 512",
+      "found": true
+    },
+    {
+      "id": "m53.heartbeat.success-clears-unsupported",
+      "model": "wave108d-workstream-heartbeat-unsupported-cooldown-512-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "successful heartbeat posting clears the unsupported-room marker before resetting retries",
+      "found": true
+    },
+    {
+      "id": "m53.heartbeat.unsupported-enqueue-gate",
+      "model": "wave108d-workstream-heartbeat-unsupported-cooldown-512-boundary",
+      "path": "workers/xmtp-member/src/helper/workstreamHeartbeatReporter.ts",
+      "meaning": "heartbeat enqueue drops stopped lanes and rooms inside unsupported cooldown",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.open-nofollow",
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing env reads open once with O_RDONLY and O_NOFOLLOW",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.enoent-only-null",
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "only ENOENT becomes null while other open errors propagate",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.same-handle-stat-read",
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing env stat and content read use the same opened handle",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.private-regular-validation",
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing env validation requires a regular file with no group or other permission bits",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.finally-close",
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing env closes the opened handle in finally",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.compare-before-rename",
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "atomic env replacement compares the original bytes before rename",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.invalid-next-token",
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "token rotation rejects empty or control-character-bearing replacement tokens before reading the env file",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.owned-key-digest-filter",
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "revocation cleanup removes generated private keys only when their recorded digest matches",
+      "found": true
+    },
+    {
+      "id": "m53.up.shutdown-latch",
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "duplicate SIGINT or SIGTERM cannot start a second helper shutdown pass",
+      "found": true
+    },
+    {
+      "id": "m53.up.stopall-before-flush",
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper shutdown clears heartbeat and Hub work before awaiting seat stopAll",
+      "found": true
+    },
+    {
+      "id": "m53.up.flush-two-second-race",
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper reporter flush is raced with a two-second unreferenced timeout",
+      "found": true
+    },
+    {
+      "id": "m53.up.reporter-stop-before-server-close",
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "both reporters are terminally stopped before server close begins",
+      "found": true
+    },
+    {
+      "id": "m53.up.close-and-closeall",
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "server close and closeAllConnections are invoked together during shutdown",
+      "found": true
+    },
+    {
+      "id": "m53.up.signal-handlers",
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "both SIGINT and SIGTERM enter the same shutdown path",
+      "found": true
+    },
+    {
+      "id": "m53.invite.token-pinning",
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "every non-accept invite event is pinned to the currently accepted token",
+      "found": true
+    },
+    {
+      "id": "m53.invite.accept-outcome-gate",
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "invite acceptance success and failure are accepted only from accepting",
+      "found": true
+    },
+    {
+      "id": "m53.invite.redeem-entry-gate",
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "redemption can start only after acceptance, acceptance failure, or a retryable redemption failure",
+      "found": true
+    },
+    {
+      "id": "m53.invite.terminal-redeeming-gate",
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "pending approval and redeemed terminal outcomes require an active redeeming state",
+      "found": true
+    },
+    {
+      "id": "m53.invite.failure-redeeming-gate",
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "path": "frontend/src/lib/domain/inviteFlow.ts",
+      "meaning": "redemption failure is accepted only from redeeming and carries its retryable bit",
+      "found": true
+    },
+    {
+      "id": "m53.approval.undo-window-constant",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/lib/domain/pendingRequests.ts",
+      "meaning": "approval decisions expose an explicit five-second undo window",
+      "found": true
+    },
+    {
+      "id": "m53.approval.fresh-items-only",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "an item already in the decision queue cannot be scheduled twice",
+      "found": true
+    },
+    {
+      "id": "m53.approval.undo-entry-and-timer",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "queued decisions begin as undo entries and flush only through the bounded timer path",
+      "found": true
+    },
+    {
+      "id": "m53.approval.flush-once-guard",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "flush exits when a batch is already submitting and marks the batch before network work",
+      "found": true
+    },
+    {
+      "id": "m53.approval.flush-clears-timer-and-submits",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "flush clears the undo timer, marks entries submitting, and starts the batch submission",
+      "found": true
+    },
+    {
+      "id": "m53.approval.undo-before-submit-cleanup",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "undo is accepted only before submission and clears both timer and plan",
+      "found": true
+    },
+    {
+      "id": "m53.approval.failure-restores-error",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "failed decisions are removed from the queue and returned with a closed error message",
+      "found": true
+    },
+    {
+      "id": "m53.approval.success-exit-timer",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "successful approvals exit through a bounded success timer",
+      "found": true
+    },
+    {
+      "id": "m53.approval.beforeunload-warning",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "leaving the page with active undo timers triggers the browser beforeunload warning",
+      "found": true
+    },
+    {
+      "id": "m53.approval.unmount-flushes-pending",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/hooks/useApprovalCenter.ts",
+      "meaning": "component unmount clears undo timers and flushes unsubmitted batches instead of silently dropping them",
+      "found": true
+    },
+    {
+      "id": "m53.approval.reject-confirmation-state",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "rejection has an explicit confirmation mode separate from browsing",
+      "found": true
+    },
+    {
+      "id": "m53.approval.reject-first-opens-confirm",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "the first reject request opens confirmation rather than scheduling rejection",
+      "found": true
+    },
+    {
+      "id": "m53.approval.confirm-required-before-queue",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "only the confirm-reject state can queue a rejection",
+      "found": true
+    },
+    {
+      "id": "m53.approval.confirmation-swallows-actions",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "navigation and approve keys are swallowed while rejection confirmation is open",
+      "found": true
+    },
+    {
+      "id": "m53.approval.escape-cancels-reject",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "path": "frontend/src/pages/ApprovalsPage.tsx",
+      "meaning": "Escape cancels the rejection confirmation without queueing a decision",
+      "found": true
+    },
+    {
+      "id": "m53.login.next-local-only",
+      "model": "wave105c-frontend-login-local-next-redirect-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "post-login next accepts only a local non-login slash path and otherwise falls back to /home",
+      "found": true
+    },
+    {
+      "id": "m53.login.next-used-after-auth",
+      "model": "wave105c-frontend-login-local-next-redirect-boundary",
+      "path": "frontend/src/pages/LoginPage.tsx",
+      "meaning": "successful authentication navigates through the sanitized next path",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -17697,6 +18208,501 @@
       "status": "proved",
       "states_explored": 20,
       "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-256-lru-cache-boundary",
+      "invariant": "bounded JSONL cache never exceeds 256 tracked files",
+      "status": "proved",
+      "states_explored": 1292,
+      "transitions_explored": 1287,
+      "max_depth": 258,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-256-lru-cache-boundary",
+      "invariant": "bounded JSONL cache hit refreshes recency before eviction",
+      "status": "proved",
+      "states_explored": 1292,
+      "transitions_explored": 1287,
+      "max_depth": 258,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-256-lru-cache-boundary",
+      "invariant": "bounded JSONL overflow evicts oldest and retains newest",
+      "status": "proved",
+      "states_explored": 1292,
+      "transitions_explored": 1287,
+      "max_depth": 258,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-256-lru-cache-boundary",
+      "invariant": "remembering existing JSONL keys never duplicates or grows the cache",
+      "status": "proved",
+      "states_explored": 1292,
+      "transitions_explored": 1287,
+      "max_depth": 258,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-per-file-write-chain-boundary",
+      "invariant": "same-file JSONL append critical sections never overlap",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-per-file-write-chain-boundary",
+      "invariant": "chained second JSONL append starts only after first finishes",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-per-file-write-chain-boundary",
+      "invariant": "completed JSONL write chains do not leak the per-file tail entry",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "invariant": "JSONL append handle is closed on success and error paths",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 35,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "invariant": "successful JSONL append writes and fsyncs before close",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 35,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "invariant": "stale or dirty JSONL state is scanned and sanitized before append",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 35,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "invariant": "terminal JSONL files respect line byte and newest-tail compaction bounds",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 35,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-bounded-jsonl-append-scan-fsync-compaction-boundary",
+      "invariant": "JSONL cache mirrors the terminal valid line and byte counts",
+      "status": "proved",
+      "states_explored": 42,
+      "transitions_explored": 35,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "invariant": "seat forget publishes start invalidation before serialized cleanup",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 12,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "invariant": "seat forget serialized cleanup never overlaps another lifecycle operation",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 12,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "invariant": "seat forget stops a live child before deleting lifecycle state",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 12,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "invariant": "seat forget clears timers before deleting lifecycle state",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 12,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-seat-forget-serialized-atomic-cleanup-boundary",
+      "invariant": "completed seat forget removes state and both ticket maps together",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 12,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-seat-start-ticket-invalidation-generation-boundary",
+      "invariant": "pre-forget start ticket cannot land after invalidation",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 9,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-seat-start-ticket-invalidation-generation-boundary",
+      "invariant": "cancelled in-flight start generation prevents the child from landing",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 9,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-seat-start-ticket-invalidation-generation-boundary",
+      "invariant": "post-forget fresh start sees clean ticket and invalidation maps",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 9,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "invariant": "post-stop reports create no lane and append no POST",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 12,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "invariant": "post-stop retry and refresh callbacks never reenqueue a stopped lane",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 12,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "invariant": "stop resolves and drops pending reporter work",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 12,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "invariant": "stop cleans reporter timers and aborts in-flight posts",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 12,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-work-reporters-terminal-stop-lock-boundary",
+      "invariant": "reporter stop is terminal for workstate and heartbeat flavors",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 12,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-work-reporters-forget-fresh-lane-boundary",
+      "invariant": "reporter forget stops the lane before deleting it",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 6,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-work-reporters-forget-fresh-lane-boundary",
+      "invariant": "completed reporter forget deletes the old lane entry",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 6,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-work-reporters-forget-fresh-lane-boundary",
+      "invariant": "post-forget report starts a fresh sequence and old callbacks cannot resurrect",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 6,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-workstream-heartbeat-unsupported-cooldown-512-boundary",
+      "invariant": "unsupported heartbeat response suppresses reports until cooldown expiry",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 7,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-workstream-heartbeat-unsupported-cooldown-512-boundary",
+      "invariant": "successful heartbeat after expiry clears the unsupported marker",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 7,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-workstream-heartbeat-unsupported-cooldown-512-boundary",
+      "invariant": "unsupported-room cooldown map never exceeds 512 and evicts oldest",
+      "status": "proved",
+      "states_explored": 10,
+      "transitions_explored": 7,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "invariant": "pairing env content comes only from a validated private regular original inode",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "invariant": "initial pairing env symlink is never followed read or silently missing",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "invariant": "post-open pairing env path replacement cannot change the validated or read inode",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "invariant": "every opened pairing env handle is closed in success and error terminal states",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "invariant": "pairing env stat precedes read and both use the same open handle",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-pairing-env-single-handle-nofollow-toctou-boundary",
+      "invariant": "only ENOENT returns null for pairing env reads",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "invariant": "duplicate helper shutdown signals run only one cleanup pass",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 29,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "invariant": "helper shutdown clears Hub timers and completes stopAll before reporter flush",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 29,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "invariant": "slow helper reporter flush is bounded by the two-second shutdown race",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 29,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "invariant": "helper reporters are stopped before server close begins",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 29,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "invariant": "helper server close and closeAllConnections are invoked together before waiting",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 29,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108d-helper-shutdown-bounded-flush-closeallconnections-boundary",
+      "invariant": "helper shutdown resolves only after close callback with idle connections forcibly closed",
+      "status": "proved",
+      "states_explored": 33,
+      "transitions_explored": 29,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "invariant": "invite redemption never starts before acceptance or retryable failure",
+      "status": "proved",
+      "states_explored": 17,
+      "transitions_explored": 272,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "invariant": "invite terminal redemption outcomes require an active redeeming state",
+      "status": "proved",
+      "states_explored": 17,
+      "transitions_explored": 272,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "invariant": "invite events for a different token cannot move the state",
+      "status": "proved",
+      "states_explored": 17,
+      "transitions_explored": 272,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "invariant": "nonretryable invite redemption failure cannot reenter redeeming",
+      "status": "proved",
+      "states_explored": 17,
+      "transitions_explored": 272,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-invite-token-pinned-redemption-state-boundary",
+      "invariant": "invite states remain inside the closed kind machine",
+      "status": "proved",
+      "states_explored": 17,
+      "transitions_explored": 272,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "invariant": "rejection is never scheduled without explicit confirmation",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 19,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "invariant": "queued approval decisions do not submit before undo-window flush",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 19,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "invariant": "undo before flush cancels the decision without network submission",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 19,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "invariant": "flushed approval batch submits once and clears undo lifecycle state",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 19,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary",
+      "invariant": "failed approval decisions restore items with closed errors and successes exit bounded",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 19,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-login-local-next-redirect-boundary",
+      "invariant": "login next resolution accepts only local non-login paths",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105c-frontend-login-local-next-redirect-boundary",
+      "invariant": "login next resolution never leaves the origin or returns to login",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
       "max_depth": 1,
       "expected": "proved"
     }

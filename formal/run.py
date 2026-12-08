@@ -87,6 +87,12 @@ import model52_wave107d_owner_console_http_bounds as m52_owner_http  # noqa: E40
 import model52_wave107d_owner_console_socket_bounds as m52_owner_socket  # noqa: E402
 import model52_wave107d_secure_exclusive_link_bounds as m52_secure_link  # noqa: E402
 import model52_wave106b_backend_hardening_bounds as m52_backend106b  # noqa: E402
+import model53_wave108d_bounded_jsonl_bounds as m53_jsonl  # noqa: E402
+import model53_wave108d_seat_forget_bounds as m53_seat_forget  # noqa: E402
+import model53_wave108d_reporter_terminal_stop_bounds as m53_reporters  # noqa: E402
+import model53_wave108d_pairing_env_nofollow_bounds as m53_pairing_env  # noqa: E402
+import model53_wave108d_helper_shutdown_bounds as m53_shutdown  # noqa: E402
+import model53_wave105c_frontend_invite_approval_bounds as m53_frontend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -179,6 +185,12 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m52_owner_socket.run_checks(mutate=mutate))
     checks.extend(m52_secure_link.run_checks(mutate=mutate))
     checks.extend(m52_backend106b.run_checks(mutate=mutate))
+    checks.extend(m53_jsonl.run_checks(mutate=mutate))
+    checks.extend(m53_seat_forget.run_checks(mutate=mutate))
+    checks.extend(m53_reporters.run_checks(mutate=mutate))
+    checks.extend(m53_pairing_env.run_checks(mutate=mutate))
+    checks.extend(m53_shutdown.run_checks(mutate=mutate))
+    checks.extend(m53_frontend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
