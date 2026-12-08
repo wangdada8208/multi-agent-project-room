@@ -38,10 +38,19 @@ async function linkExclusive(tmp: string, file: string): Promise<void> {
   }
 }
 
-async function writeSnapshot(file: string, serialized: string, exclusive = false): Promise<void> {
+interface SecureWriteOptions {
+  tightenDirectory?: boolean;
+}
+
+async function writeSnapshot(file: string, serialized: string, exclusive = false, options: SecureWriteOptions = {}): Promise<void> {
   const dir = path.dirname(file);
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  await chmod(dir, 0o700);
+  if (options.tightenDirectory !== false) {
+    await chmod(dir, 0o700);
+  } else {
+    const st = await lstat(dir);
+    if (st.isSymbolicLink() || !st.isDirectory() || (st.mode & 0o022)) throw new Error("unsafe_write_directory");
+  }
   const tmp = path.join(dir, `.${path.basename(file)}.${randomUUID()}.tmp`);
   const handle = await open(tmp, "wx", 0o600);
   try {
@@ -65,10 +74,10 @@ async function writeSnapshot(file: string, serialized: string, exclusive = false
   }
 }
 
-async function writeTextSerialized(file: string, serialized: string, exclusive = false): Promise<void> {
+async function writeTextSerialized(file: string, text: string, exclusive = false, opts: SecureWriteOptions = {}): Promise<void> {
   const key = path.resolve(file);
   const previous = writeChains.get(key) ?? Promise.resolve();
-  const run = previous.then(() => writeSnapshot(file, serialized, exclusive));
+  const run = previous.then(() => writeSnapshot(file, text, exclusive, opts));
   const tail = run.catch(() => {});
   writeChains.set(key, tail);
   try {
@@ -79,8 +88,8 @@ async function writeTextSerialized(file: string, serialized: string, exclusive =
 }
 
 /** 0700/0600 + 原子 rename + file/dir fsync；同文件串行写。 */
-export async function writeTextSecure(file: string, text: string): Promise<void> {
-  await writeTextSerialized(file, text);
+export async function writeTextSecure(file: string, text: string, options: SecureWriteOptions = {}): Promise<void> {
+  await writeTextSerialized(file, text, false, options);
 }
 
 

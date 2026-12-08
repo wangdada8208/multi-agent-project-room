@@ -92,9 +92,15 @@ function parseArgs(args: string[]): { command: string; subCommand?: string; flag
   while (i < args.length) {
     const arg = args[i];
     if (arg.startsWith("--")) {
-      const key = arg.slice(2);
+      const raw = arg.slice(2);
+      const equals = raw.indexOf("=");
+      const key = equals >= 0 ? raw.slice(0, equals) : raw;
+      const inlineValue = equals >= 0 ? raw.slice(equals + 1) : undefined;
       const next = args[i + 1];
-      if (next && !next.startsWith("--")) {
+      if (inlineValue !== undefined) {
+        flags[key] = key === "cap" && flags.cap ? `${flags.cap},${inlineValue}` : inlineValue;
+        i += 1;
+      } else if (next && !next.startsWith("--")) {
         flags[key] = key === "cap" && flags.cap ? `${flags.cap},${next}` : next;
         i += 2;
       } else {
@@ -108,6 +114,29 @@ function parseArgs(args: string[]): { command: string; subCommand?: string; flag
   }
 
   return { command, subCommand, flags, positional };
+}
+
+const COMMAND_FLAG_ALLOWLIST: Record<string, ReadonlySet<string>> = {
+  up: new Set(["hub", "pair", "dir", "no-browser", "browser", "cap", "mode"]),
+  discover: new Set(),
+  detect: new Set(),
+  "agent-mcp": new Set(["dir", "home", "agent", "seat"]),
+  join: new Set(["hub", "name", "state-dir", "wait", "poll"]),
+  "mcp-approve-send": new Set(["dir", "seat", "room", "text"]),
+  "identity:create": new Set(["dir"]),
+  start: new Set(["env"]),
+  request: new Set(["port", "to", "scope", "from", "to-date", "purpose"]),
+  consents: new Set(["port"]),
+  approve: new Set(["port", "id"]),
+  deny: new Set(["port", "id"]),
+  task: new Set(["port", "to", "goal", "acceptance"]),
+};
+
+function assertKnownFlags(command: string, subCommand: string | undefined, flags: Record<string, string>): void {
+  const key = command === "identity" && subCommand ? `${command}:${subCommand}` : command;
+  const allowed = COMMAND_FLAG_ALLOWLIST[key];
+  if (!allowed) return;
+  if (Object.keys(flags).some((flag) => !allowed.has(flag))) throw new Error("unknown_flag");
 }
 
 export async function runCli(
@@ -131,6 +160,7 @@ export async function runCli(
 
   try {
     if (!command) return writeUsageFailure("", mode, io);
+    assertKnownFlags(command, subCommand, flags);
 
     if (command === "up") {
       // 本机助手是长驻进程：runHelper 直到收到 SIGINT/SIGTERM 才返回。

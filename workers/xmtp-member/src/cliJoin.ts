@@ -4,7 +4,7 @@ import path from "node:path";
 import { cleanDisplayName } from "./helper/displayName.ts";
 import type { CliIO, CliOutputMode, JoinDeps } from "./cli.ts";
 import type { Policy } from "./policy.ts";
-import { writeJsonSecure, writeTextSecure } from "./secureFile.ts";
+import { writeJsonSecure, writeTextSecure as writeTextSecureBase } from "./secureFile.ts";
 
 type JoinFailureKind = "invite_required" | "invite_invalid" | "network" | "pending" | "denied" | "registration_failed";
 
@@ -110,6 +110,10 @@ function envTextSafe(value: string): boolean {
   return !/[\r\n\0]/.test(value);
 }
 
+async function writeTextSecure(file: string, text: string): Promise<void> {
+  await writeTextSecureBase(file, text, { tightenDirectory: false });
+}
+
 /** .env 原子重写（0600）：含私钥与 agent_token，权限与原子性与 seat.json 同一标准。 */
 async function writeEnvVars(file: string, vars: Map<string, string>): Promise<void> {
   const keys = [
@@ -121,6 +125,30 @@ async function writeEnvVars(file: string, vars: Map<string, string>): Promise<vo
   }
   const content = keys.map((k) => `${k}=${vars.get(k)}`).join("\n") + "\n";
   await writeTextSecure(file, content);
+}
+
+function strictIntegerFlag(raw: string | undefined, fallback: number, min: number, max: number, reason: string): number {
+  if (raw === undefined) return fallback;
+  if (!/^\d+$/.test(raw)) throw new Error(reason);
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < min || value > max) throw new Error(reason);
+  return value;
+}
+
+function strictHubOrigin(raw: string): string {
+  let url: URL;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    throw new Error("invalid_hub_origin");
+  }
+  if (
+    (url.protocol !== "https:" && url.protocol !== "http:") ||
+    url.username || url.password || url.pathname !== "/" || url.search || url.hash
+  ) {
+    throw new Error("invalid_hub_origin");
+  }
+  return url.origin;
 }
 
 /**
@@ -158,15 +186,13 @@ async function joinWithInvite(
   ]);
 
   const { token, origin } = parseInviteInput(invite);
-  const hubOrigin = (
-    flags.hub || origin || process.env.MAPR_HUB_URL || process.env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN
-  )
-    .trim()
-    .replace(/\/+$/, "");
+  const hubOrigin = strictHubOrigin(
+    flags.hub !== undefined ? flags.hub : origin || process.env.MAPR_HUB_URL || process.env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN
+  );
   const dir = (flags["state-dir"] || ".").trim();
   const displayName = cleanDisplayName(flags.name) ?? undefined;
-  const waitSec = Math.max(0, Number(flags.wait ?? "600") || 0);
-  const pollMs = Math.max(50, Number(flags.poll ?? "5000") || 50);
+  const waitSec = strictIntegerFlag(flags.wait, 600, 0, 86_400, "invalid_join_wait");
+  const pollMs = strictIntegerFlag(flags.poll, 5_000, 50, 60_000, "invalid_join_poll");
 
   // 1. 本机 XMTP 身份：.env 已有 XMTP_WALLET_KEY 就复用，没有就生成；私钥绝不打印。
   const envFile = path.join(dir, ".env");
