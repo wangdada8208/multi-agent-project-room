@@ -1,6 +1,7 @@
 """Behavior and property tests for multi-assistant workstream metadata."""
 from __future__ import annotations
 
+import json
 import re
 import uuid
 from contextlib import contextmanager
@@ -50,6 +51,36 @@ class FakeRedis:
     async def set(self, key, value, ex=None):
         self.store[key] = value
         return True
+
+    @staticmethod
+    def _numstr_lt(left, right):
+        return left < right if len(left) == len(right) else len(left) < len(right)
+
+    async def eval(self, script, key_count, key, updated_at, serialized, ttl, epoch, seq, fingerprint):
+        current = self.store.get(key)
+        if current:
+            try:
+                remote = json.loads(current)
+            except json.JSONDecodeError:
+                remote = {}
+            remote_updated_at = str(remote.get("updated_at", ""))
+            remote_epoch = str(remote.get("epoch", "")) if "epoch" in remote else None
+            remote_seq = str(remote.get("seq", "")) if "seq" in remote else None
+            remote_fingerprint = remote.get("fingerprint")
+            candidate_epoch = str(epoch)
+            candidate_seq = str(seq)
+            if candidate_epoch and candidate_seq and remote_epoch and remote_seq:
+                if self._numstr_lt(candidate_epoch, remote_epoch):
+                    return 0
+                if candidate_epoch == remote_epoch:
+                    if self._numstr_lt(candidate_seq, remote_seq):
+                        return 0
+                    if candidate_seq == remote_seq:
+                        return 2 if remote_fingerprint == fingerprint else 0
+            elif remote_updated_at and self._numstr_lt(str(updated_at), remote_updated_at):
+                return 0
+        self.store[key] = serialized
+        return 1
 
     async def mget(self, keys):
         self.mget_calls += 1
