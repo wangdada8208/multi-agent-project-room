@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Check, KeyRound, Lock, MonitorSmartphone, ShieldCheck } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
+import { AgentGlassBackdrop } from "../components/agents/GlassBackdrop";
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { SignOutOtherBrowsersDialog } from "../components/layout/SignOutOtherBrowsersDialog";
 import { Avatar } from "../components/ui/Avatar";
@@ -95,6 +96,7 @@ function SettingsPageContent() {
         </header>
 
         <section className="settings-card settings-profile" aria-labelledby="settings-profile-title">
+          <AgentGlassBackdrop />
           <Avatar actor="me" name={name} size="lg" />
           <div>
             <h2 id="settings-profile-title">{name}</h2>
@@ -104,6 +106,7 @@ function SettingsPageContent() {
         </section>
 
         <section className="settings-card" aria-labelledby="settings-theme-title">
+          <AgentGlassBackdrop />
           <div className="settings-card__head">
             <div>
               <h2 id="settings-theme-title">外观</h2>
@@ -128,6 +131,7 @@ function SettingsPageContent() {
         </section>
 
         <section className="settings-card" aria-labelledby="settings-password-title">
+          <AgentGlassBackdrop />
           <div className="settings-card__head">
             <div>
               <h2 id="settings-password-title"><Lock size={17} aria-hidden="true" />登录密码</h2>
@@ -159,6 +163,7 @@ function SettingsPageContent() {
         </section>
 
         <section className="settings-card" aria-labelledby="settings-encryption-title">
+          <AgentGlassBackdrop />
           <div className="settings-card__head">
             <div>
               <h2 id="settings-encryption-title"><KeyRound size={17} aria-hidden="true" />加密恢复</h2>
@@ -200,6 +205,7 @@ function SettingsPageContent() {
         </section>
 
         <section className="settings-card" aria-labelledby="settings-sessions-title">
+          <AgentGlassBackdrop />
           <div className="settings-card__head">
             <div>
               <h2 id="settings-sessions-title"><MonitorSmartphone size={17} aria-hidden="true" />登录设备</h2>
@@ -221,9 +227,9 @@ function SettingsPageContent() {
         </section>
 
         <details className="settings-advanced">
-          <summary>开发者与高级说明</summary>
+          <summary>更多说明</summary>
           <div>
-            <p><ShieldCheck size={14} aria-hidden="true" />加密密钥不会上传到服务器；口令只用于在这台设备解开本地内容。</p>
+            <p><ShieldCheck size={14} aria-hidden="true" />房间锁只保存在这台设备上；口令只用于在这台设备解开本地内容。</p>
             <p>如果换浏览器或清除网站数据，需要在新设备上重新设置房间口令。</p>
           </div>
         </details>

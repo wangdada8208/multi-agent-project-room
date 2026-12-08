@@ -36,7 +36,6 @@ function createMemberRemovalHandler({
       setRemoveError("");
       return;
     }
-    setConfirmRemoveId(null);
 
     setRemovingId(member.user_id);
     setRemoveError("");
@@ -58,7 +57,7 @@ function createMemberRemovalHandler({
         const text = typeof data.detail === "string" ? data.detail : "移除成员失败";
         writeRevocationUi(member.user_id, { state: "retry", message: text });
         setRemoveError(text);
-        return;
+        return false;
       }
       const data = (await res.json().catch(() => ({}))) as { revocations?: RoomRevocationView[] };
       const created = (data.revocations ?? []).filter((row) => row.status === "revoking");
@@ -68,7 +67,8 @@ function createMemberRemovalHandler({
       if (created.length === 0) {
         writeRevocationUi(member.user_id, { state: "done", message: `已移出 ${name}` });
         setMessage(`已移出 ${name}`);
-        return;
+        setConfirmRemoveId(null);
+        return true;
       }
       const settled = await settleRevocations(created);
       if (settled) {
@@ -77,6 +77,8 @@ function createMemberRemovalHandler({
       } else {
         setRemoveError(`${name} 的房间权限已收回，但加密群核对还没完成。请在下方撤权状态里点「重新核对并移出」。`);
       }
+      setConfirmRemoveId(null);
+      return true;
     } catch (error) {
       const text =
         error instanceof DOMException && error.name === "AbortError"
@@ -84,6 +86,7 @@ function createMemberRemovalHandler({
           : "网络错误，移除失败";
       writeRevocationUi(member.user_id, { state: "retry", message: text });
       setRemoveError(text);
+      return false;
     } finally {
       setRemovingId(null);
     }
