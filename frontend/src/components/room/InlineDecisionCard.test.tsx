@@ -42,7 +42,7 @@ describe("InlineDecisionCard", () => {
     try {
       act(() => root.render(<InlineDecisionCard request={human} canDecide busy={false} encrypted error="" onDecide={onDecide} />));
       expect(host.textContent).toContain("林小满 想加入房间");
-      expect(host.textContent).toContain("同意后，林小满可以进入这个房间；房主设备确认后，才能看到加密聊天。拒绝后，对方不会进入。");
+      expect(host.textContent).toContain("同意后可以进房；加密内容要等你这边确认后才可见。拒绝后不会进入。");
       expect(host.textContent).not.toMatch(/XMTP|payload|token|hash|RPC|WebSocket/iu);
 
       const reject = [...host.querySelectorAll("button")].find((button) => button.textContent === "拒绝");
@@ -59,6 +59,31 @@ describe("InlineDecisionCard", () => {
     }
   });
 
+
+  it("uses progressive disclosure for consequences with keyboard-readable state", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(<InlineDecisionCard request={request()} canDecide busy={false} encrypted onDecide={() => {}} />));
+      const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "看清后果");
+      expect(toggle).toBeDefined();
+      expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+      expect(host.textContent).not.toContain("房主设备完成确认前");
+
+      act(() => toggle?.click());
+      const expanded = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "收起后果");
+      expect(expanded?.getAttribute("aria-expanded")).toBe("true");
+      const region = host.querySelector<HTMLElement>(`#${expanded?.getAttribute("aria-controls")}`);
+      expect(region?.textContent).toContain("房主设备完成确认前，林小满看不到加密聊天");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
   it("uses seat language for a cloud assistant request", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");
@@ -69,7 +94,7 @@ describe("InlineDecisionCard", () => {
       act(() => root.render(<InlineDecisionCard request={request({ kind: "agent", displayName: "Muse" })}
         canDecide busy={false} encrypted={false} onDecide={() => {}} />));
       expect(host.textContent).toContain("Muse 想使用助手席位");
-      expect(host.textContent).toContain("同意后，这位云端助手会占用一个助手席位；你之后仍可在成员里暂停或移出。拒绝后，这位助手不会进入。");
+      expect(host.textContent).toContain("同意后会占用一个助手席位；拒绝后不会进入。");
     } finally {
       act(() => root.unmount());
       host.remove();
@@ -85,7 +110,7 @@ describe("InlineDecisionCard", () => {
     try {
       act(() => root.render(<InlineDecisionCard request={request()} canDecide={false} busy={false} encrypted onDecide={() => {}} />));
       expect(host.textContent).toContain("正在等房主处理");
-      expect(host.querySelector("button")).toBeNull();
+      expect([...host.querySelectorAll("button")].some((button) => button.textContent === "同意" || button.textContent === "拒绝")).toBe(false);
 
       act(() => root.render(<InlineDecisionCard request={request()} canDecide busy={false} encrypted syncingName="林小满" onDecide={() => {}} />));
       expect(host.textContent).toContain("正在让对方进入加密房间…");

@@ -32,14 +32,33 @@
 
 .settings-card,
 .settings-advanced {
-  background: var(--bg-surface);
   border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
   box-shadow: var(--sh-card);
 }
 
 .settings-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 18px;
+  background: transparent;
+}
+
+.settings-card > .agent-glass-backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.settings-card > :not(.agent-glass-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+.settings-advanced {
+  background: var(--bg-surface);
 }
 
 .settings-card__head {
@@ -263,6 +282,13 @@
 
 .settings-advanced p + p {
   margin-top: 8px;
+}
+
+@media (max-width: 1023px) {
+  .settings-theme-choice,
+  .settings-advanced summary {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 767px) {
