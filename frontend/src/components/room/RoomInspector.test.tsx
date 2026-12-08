@@ -453,3 +453,30 @@ it("restores focus when the inline inspector is unmounted", () => {
     vi.unstubAllGlobals();
   }
 });
+
+
+it("moves inspector tabs with left and right arrow keys", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const onTab = vi.fn();
+
+  try {
+    act(() => root.render(<RoomInspector level="focus" tab="members" pending={0} peek={emptyPeek}
+      onTab={onTab} onClose={() => {}}><p>成员内容</p></RoomInspector>));
+    const members = host.querySelector<HTMLButtonElement>("#wb-inspector-tab-members");
+    expect(members?.getAttribute("role")).toBe("tab");
+    expect(members?.getAttribute("aria-selected")).toBe("true");
+    expect(host.querySelector("#wb-inspector-panel")?.getAttribute("aria-labelledby")).toBe("wb-inspector-tab-members");
+
+    act(() => members?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true })));
+    expect(onTab).toHaveBeenCalledWith("invite");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});

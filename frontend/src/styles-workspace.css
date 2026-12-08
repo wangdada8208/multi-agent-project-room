@@ -464,10 +464,19 @@
 }
 
 .wb-search .search-results > p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
   padding: 2px 8px 6px;
   color: var(--ws-ink-3);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+.wb-search .search-results__hint {
+  color: var(--ws-ink-2);
+  white-space: nowrap;
 }
 
 .wb-search .search-result {

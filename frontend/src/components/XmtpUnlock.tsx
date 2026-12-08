@@ -542,8 +542,8 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
       </h3>
       {!pending && (
         <div id="unlock-passphrase-help" className="unlock-desc">
-          <p>消息都在你自己的设备上加密。</p>
-          <p>忘记口令无法找回，请记在安全的地方。</p>
+          <p>聊天只在成员设备上解开，平台看不到内容。</p>
+          <p>口令只保存在这台设备。忘记口令无法找回，请记在安全的地方。</p>
           {migrating && <p>请先保存口令，再刷新或退出，以保留原来的房间身份。</p>}
         </div>
       )}

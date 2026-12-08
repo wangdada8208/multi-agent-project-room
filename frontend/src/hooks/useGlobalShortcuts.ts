@@ -87,6 +87,15 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions) {
         actionsRef.current.toggleCommandPalette();
         return;
       }
+      if ((event.metaKey || event.ctrlKey) && key === "f") {
+        const trigger = document.querySelector<HTMLButtonElement>("[data-room-search-trigger]");
+        if (trigger && !trigger.disabled) {
+          event.preventDefault();
+          clearGSequence();
+          actionsRef.current.focusRoomSearch();
+          return;
+        }
+      }
       if (event.key === "Escape") {
         clearGSequence();
         if (actionsRef.current.closeTopLayer()) {
