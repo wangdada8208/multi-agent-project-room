@@ -1,4 +1,5 @@
-import { readFile, stat } from "node:fs/promises";
+import { constants } from "node:fs";
+import { open } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import type { ConfigTarget, PersonalAgentSpec } from "../personalAgents/types.ts";
@@ -14,14 +15,18 @@ import { ConfigWriteError, type ConfigWriteOutcome, type McpConnection } from ".
 const connectionSchema = z.object({ url: z.string().url(), token: z.string().regex(/^[a-f0-9]{64}$/) });
 export async function readMcpConnection(stateDir: string, seatId: string): Promise<McpConnection> {
   const file = path.join(stateDir, "mcp.json");
+  let handle;
   try {
-    const st = await stat(file);
+    handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+    const st = await handle.stat();
     if (!st.isFile() || (st.mode & 0o077) || st.size > 4096) throw new Error("unsafe");
-    const parsed = connectionSchema.safeParse(JSON.parse(await readFile(file, "utf8")));
+    const parsed = connectionSchema.safeParse(JSON.parse(await handle.readFile("utf8")));
     if (!parsed.success || !/^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d+\/mcp$/.test(parsed.data.url)) throw new Error("bad");
     return { ...parsed.data, serverName: serverNameForSeat(seatId) };
   } catch {
     throw new ConfigWriteError("mcp_connection_unavailable");
+  } finally {
+    await handle?.close().catch(() => {});
   }
 }
 
