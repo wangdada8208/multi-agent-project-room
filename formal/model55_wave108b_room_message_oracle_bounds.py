@@ -8,9 +8,11 @@ Grounding in Wave 108B (PR #339) on origin/main:
   for that applicant, while an inactive room is a 404 only after permission is
   established.
 - ``backend/app/chat/routes.py`` resolves ``GET /rooms/{room}/messages`` through
-  the same no-access denial for missing rooms, then requires viewer permission
-  before inactive-room, XMTP-short-circuit, cursor-validation, or message-read
-  behavior can be reached.
+  the same no-access denial for missing rooms, then calls ``require_role``.
+  The current ``require_role``/``ensure_room_role`` implementation itself fails
+  closed for inactive rooms, so the later inactive-room 404 branch in
+  ``chat/routes.py`` is unreachable in the real control flow; this model follows
+  the real behavior rather than the apparent intent.
 - ``backend/app/main.py`` renders ``PermissionDenied`` as status 403 with the
   exception text as the response detail.
 
@@ -49,11 +51,13 @@ CASES = {
     "detail-active-foreign": ("detail", True, True, "none", False, "hub", False),
     "detail-inactive-foreign": ("detail", True, False, "none", False, "hub", False),
     "detail-inactive-member": ("detail", True, False, "member", False, "hub", False),
+    "detail-inactive-pending-applicant": ("detail", True, False, "none", True, "hub", False),
     "detail-pending-applicant": ("detail", True, True, "none", True, "hub", False),
     "detail-active-viewer": ("detail", True, True, "viewer", False, "hub", False),
     "detail-active-member": ("detail", True, True, "member", False, "hub", False),
     "messages-missing-outsider": ("messages", False, False, "none", False, "hub", False),
     "messages-active-foreign": ("messages", True, True, "none", False, "hub", True),
+    "messages-inactive-foreign": ("messages", True, False, "none", False, "hub", True),
     "messages-inactive-member": ("messages", True, False, "member", False, "hub", False),
     "messages-active-viewer-invalid-after": ("messages", True, True, "viewer", False, "hub", True),
     "messages-active-viewer-valid": ("messages", True, True, "viewer", False, "hub", False),
@@ -103,6 +107,34 @@ def _detail_steps(state: RouteState, mutation: Mutation, exists: bool, active: b
         return
 
     events = ["resolve-room", "load-permission"]
+    if not active:
+        if role == "none":
+            yield "deny an inactive foreign room with the generic 403 before any pending-application lookup", _finish(
+                state,
+                status=403,
+                detail=GENERIC_DETAIL_DENIAL,
+                permission_checked=True,
+                events=tuple(events + ["inactive-without-permission-generic-no-access"]),
+            )
+            return
+        if mutation == "inactive-treated-as-foreign":
+            yield "mutation: hide the authorized inactive-room state behind the outsider denial", _finish(
+                state,
+                status=403,
+                detail=GENERIC_DETAIL_DENIAL,
+                permission_checked=True,
+                events=tuple(events + ["mutation-inactive-foreign"]),
+            )
+            return
+        yield "only after permission is established, report the inactive room as closed", _finish(
+            state,
+            status=404,
+            detail="房间不存在或已关闭",
+            permission_checked=True,
+            events=tuple(events + ["permission-established", "inactive-room-404"]),
+        )
+        return
+
     if role == "none":
         if pending:
             if mutation == "pending-flattened":
@@ -129,25 +161,6 @@ def _detail_steps(state: RouteState, mutation: Mutation, exists: bool, active: b
             detail=GENERIC_DETAIL_DENIAL,
             permission_checked=True,
             events=tuple(events + ["generic-no-access"]),
-        )
-        return
-
-    if not active:
-        if mutation == "inactive-treated-as-foreign":
-            yield "mutation: hide the authorized inactive-room state behind the outsider denial", _finish(
-                state,
-                status=403,
-                detail=GENERIC_DETAIL_DENIAL,
-                permission_checked=True,
-                events=tuple(events + ["mutation-inactive-foreign"]),
-            )
-            return
-        yield "only after permission is established, report the inactive room as closed", _finish(
-            state,
-            status=404,
-            detail="房间不存在或已关闭",
-            permission_checked=True,
-            events=tuple(events + ["permission-established", "inactive-room-404"]),
         )
         return
 
@@ -210,16 +223,17 @@ def _messages_steps(state: RouteState, mutation: Mutation, exists: bool, active:
         )
         return
 
-    events.append("permission-established")
     if not active:
-        yield "only after viewer permission is established, report the inactive message history as missing", _finish(
+        yield "deny the inactive message-history room inside require_role before transport cursor or message-read behavior", _finish(
             state,
-            status=404,
-            detail="Room not found",
+            status=403,
+            detail=GENERIC_MESSAGES_DENIAL,
             permission_checked=True,
-            events=tuple(events + ["inactive-room-404"]),
+            events=tuple(events + ["require-role-inactive-denial"]),
         )
         return
+
+    events.append("permission-established")
     if transport == "xmtp":
         yield "return the XMTP empty history page only after viewer permission", _finish(
             state,
@@ -268,7 +282,7 @@ def room_detail_missing_and_foreign_are_response_indistinguishable(state: RouteS
 
 
 def message_history_missing_and_foreign_are_response_indistinguishable(state: RouteState) -> bool:
-    if not state.terminal or state.case not in {"messages-missing-outsider", "messages-active-foreign", "messages-xmtp-foreign-invalid-after"}:
+    if not state.terminal or state.case not in {"messages-missing-outsider", "messages-active-foreign", "messages-inactive-foreign", "messages-xmtp-foreign-invalid-after"}:
         return True
     return state.status == 403 and state.detail == GENERIC_MESSAGES_DENIAL and not state.messages_read
 
@@ -281,13 +295,28 @@ def denied_room_and_message_reads_never_touch_metadata_cursors_or_messages(state
     return not state.metadata_returned and not state.cursor_validated and not state.messages_read and not state.xmtp_short_circuit
 
 
-def inactive_room_404_is_available_only_after_permission(state: RouteState) -> bool:
+def inactive_detail_404_is_post_permission_and_inactive_messages_fail_closed(state: RouteState) -> bool:
     if not state.terminal:
         return True
-    if state.case in {"detail-inactive-member", "messages-inactive-member"}:
+    if state.case == "detail-inactive-member":
         return state.status == 404 and state.permission_checked and "permission-established" in state.events
-    if state.case == "detail-inactive-foreign":
-        return state.status == 403 and state.detail == GENERIC_DETAIL_DENIAL
+    if state.case == "messages-inactive-member":
+        return (
+            state.status == 403
+            and state.detail == GENERIC_MESSAGES_DENIAL
+            and state.permission_checked
+            and "require-role-inactive-denial" in state.events
+            and not state.xmtp_short_circuit
+            and not state.cursor_validated
+            and not state.messages_read
+        )
+    if state.case in {"detail-inactive-foreign", "detail-inactive-pending-applicant"}:
+        return (
+            state.status == 403
+            and state.detail == GENERIC_DETAIL_DENIAL
+            and not state.pending_structured
+            and not state.metadata_returned
+        )
     return True
 
 
@@ -325,7 +354,7 @@ SPECS = (
     ("room detail missing and foreign responses are indistinguishable", room_detail_missing_and_foreign_are_response_indistinguishable),
     ("message history missing and foreign responses are indistinguishable", message_history_missing_and_foreign_are_response_indistinguishable),
     ("denied room and message reads never touch metadata cursors or messages", denied_room_and_message_reads_never_touch_metadata_cursors_or_messages),
-    ("inactive room 404 is available only after permission", inactive_room_404_is_available_only_after_permission),
+    ("inactive detail 404 is post-permission while inactive messages fail closed", inactive_detail_404_is_post_permission_and_inactive_messages_fail_closed),
     ("pending join detail is structured without metadata or success", pending_join_detail_is_structured_without_metadata_or_success),
     ("XMTP pages and cursor validation are reached only after viewer authorization", xmtp_pages_and_cursor_validation_are_reached_only_after_viewer_authorization),
 )
@@ -340,7 +369,7 @@ def run_checks(*, mutate: bool = False):
         ("messages-missing-404", "mutation exposing missing message rooms as 404 reopens the history existence oracle", message_history_missing_and_foreign_are_response_indistinguishable),
         ("permission-after-cursor", "mutation validating cursors before permission gives foreign callers a distinct response", message_history_missing_and_foreign_are_response_indistinguishable),
         ("pending-flattened", "mutation flattening pending approval removes the explicit applicant feedback boundary", pending_join_detail_is_structured_without_metadata_or_success),
-        ("inactive-treated-as-foreign", "mutation treating authorized inactive rooms as foreign denials breaks the post-permission closed-room boundary", inactive_room_404_is_available_only_after_permission),
+        ("inactive-treated-as-foreign", "mutation treating authorized inactive rooms as foreign denials breaks the post-permission closed-room boundary", inactive_detail_404_is_post_permission_and_inactive_messages_fail_closed),
         ("xmtp-before-permission", "mutation returning XMTP empty pages before permission leaks endpoint behavior to outsiders", xmtp_pages_and_cursor_validation_are_reached_only_after_viewer_authorization),
     )
     return [(_check(invariant, predicate, mutation), fmt_route, "counterexample") for mutation, invariant, predicate in variants]

@@ -11406,6 +11406,13 @@
       "found": true
     },
     {
+      "id": "m55.messages.require-role-inactive-failclosed",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "the shared require_role boundary currently denies inactive rooms before the message route inactive branch",
+      "found": true
+    },
+    {
       "id": "m55.ws.raw-type-nul-before-strip",
       "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
       "path": "backend/app/chat/ws_handler.py",
@@ -47114,8 +47121,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary/detail-missing-404",
       "invariant": "mutation exposing missing room details as 404 reopens the room existence oracle",
       "status": "counterexample",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "shortest_counterexample": "1. mutation: expose whether the room row exists before applying the outsider denial  →  route[detail-missing-outsider, status=404, detail=room-exists-oracle, meta=False, read=False]\nviolation-state: route[detail-missing-outsider, status=404, detail=room-exists-oracle, meta=False, read=False]",
       "counterexample_actions": [
@@ -47127,8 +47134,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary/messages-missing-404",
       "invariant": "mutation exposing missing message rooms as 404 reopens the history existence oracle",
       "status": "counterexample",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "shortest_counterexample": "1. mutation: expose a missing message-history room as a 404 before the shared denial  →  route[messages-missing-outsider, status=404, detail=room-exists-oracle, meta=False, read=False]\nviolation-state: route[messages-missing-outsider, status=404, detail=room-exists-oracle, meta=False, read=False]",
       "counterexample_actions": [
@@ -47140,8 +47147,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary/permission-after-cursor",
       "invariant": "mutation validating cursors before permission gives foreign callers a distinct response",
       "status": "counterexample",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "shortest_counterexample": "1. mutation: validate the user-controlled cursor before checking viewer permission  →  route[messages-active-foreign, status=400, detail=Invalid after timestamp, meta=False, read=False]\nviolation-state: route[messages-active-foreign, status=400, detail=Invalid after timestamp, meta=False, read=False]",
       "counterexample_actions": [
@@ -47153,8 +47160,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary/pending-flattened",
       "invariant": "mutation flattening pending approval removes the explicit applicant feedback boundary",
       "status": "counterexample",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "shortest_counterexample": "1. mutation: flatten the applicant's structured pending-approval response into the foreign-room denial  →  route[detail-pending-applicant, status=403, detail=你还没有这个房间的访问权限, meta=False, read=False]\nviolation-state: route[detail-pending-applicant, status=403, detail=你还没有这个房间的访问权限, meta=False, read=False]",
       "counterexample_actions": [
@@ -47166,8 +47173,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary/inactive-treated-as-foreign",
       "invariant": "mutation treating authorized inactive rooms as foreign denials breaks the post-permission closed-room boundary",
       "status": "counterexample",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "shortest_counterexample": "1. mutation: hide the authorized inactive-room state behind the outsider denial  →  route[detail-inactive-member, status=403, detail=你还没有这个房间的访问权限, meta=False, read=False]\nviolation-state: route[detail-inactive-member, status=403, detail=你还没有这个房间的访问权限, meta=False, read=False]",
       "counterexample_actions": [
@@ -47179,8 +47186,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary/xmtp-before-permission",
       "invariant": "mutation returning XMTP empty pages before permission leaks endpoint behavior to outsiders",
       "status": "counterexample",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "shortest_counterexample": "1. mutation: return the XMTP empty page before checking viewer permission  →  route[messages-xmtp-foreign-invalid-after, status=200, detail=empty-xmtp-page, meta=False, read=False]\nviolation-state: route[messages-xmtp-foreign-invalid-after, status=200, detail=empty-xmtp-page, meta=False, read=False]",
       "counterexample_actions": [

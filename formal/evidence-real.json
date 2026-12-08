@@ -11406,6 +11406,13 @@
       "found": true
     },
     {
+      "id": "m55.messages.require-role-inactive-failclosed",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "the shared require_role boundary currently denies inactive rooms before the message route inactive branch",
+      "found": true
+    },
+    {
       "id": "m55.ws.raw-type-nul-before-strip",
       "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
       "path": "backend/app/chat/ws_handler.py",
@@ -20101,8 +20108,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
       "invariant": "room detail missing and foreign responses are indistinguishable",
       "status": "proved",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -20110,8 +20117,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
       "invariant": "message history missing and foreign responses are indistinguishable",
       "status": "proved",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -20119,17 +20126,17 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
       "invariant": "denied room and message reads never touch metadata cursors or messages",
       "status": "proved",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "expected": "proved"
     },
     {
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
-      "invariant": "inactive room 404 is available only after permission",
+      "invariant": "inactive detail 404 is post-permission while inactive messages fail closed",
       "status": "proved",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -20137,8 +20144,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
       "invariant": "pending join detail is structured without metadata or success",
       "status": "proved",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "expected": "proved"
     },
@@ -20146,8 +20153,8 @@
       "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
       "invariant": "XMTP pages and cursor validation are reached only after viewer authorization",
       "status": "proved",
-      "states_explored": 28,
-      "transitions_explored": 14,
+      "states_explored": 32,
+      "transitions_explored": 16,
       "max_depth": 1,
       "expected": "proved"
     },
