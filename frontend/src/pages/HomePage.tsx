@@ -6,7 +6,7 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { PaperIcon } from "../components/ui/PaperIcon";
 import { AppShell } from "../components/layout/AppShell";
-import { HomeAttention } from "../components/home/HomeAttention";
+import { HomeAttention, HomeTriagePulse } from "../components/home/HomeAttention";
 import { HomeRoomCard } from "../components/home/HomeRoomCard";
 import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
@@ -1092,6 +1092,12 @@ function HomePageContent() {
           </button>}
         </header>
 
+        <HomeTriagePulse
+          waitingCount={activeAttentionItems.length}
+          waitingTitle={activeAttentionItems[0]?.title ?? null}
+          workingItems={workingAssistantItems}
+          completedItems={recentCompletionItems}
+        />
         <HomeAttention
           items={activeAttentionItems}
           snoozedItems={snoozedAttentionItems}
@@ -1101,8 +1107,6 @@ function HomePageContent() {
           selectedIds={selectedAttentionIdSet}
           selectableIds={selectableAttentionIds}
           decisionBatchSizes={attentionDecisionBatchSizes}
-          workingItems={workingAssistantItems}
-          completedItems={recentCompletionItems}
           onHighlight={(itemId) => {
             setHighlightedRoomId(null);
             setHighlightedAttentionId(itemId);
