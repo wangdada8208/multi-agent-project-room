@@ -12734,6 +12734,538 @@
       "path": "workers/xmtp-member/src/envelope.ts",
       "meaning": "connector date ranges use strict real UTC calendar dates ordered from start to end",
       "found": true
+    },
+    {
+      "id": "m58.auth.row-lock-for-update",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "login and password rotation serialize on the user credential row",
+      "found": true
+    },
+    {
+      "id": "m58.auth.login-lock-before-verify",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "login password verification happens after acquiring the credential row lock",
+      "found": true
+    },
+    {
+      "id": "m58.auth.change-lock-verify-prerevoke",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password rotation verifies the current password under the row lock before pre-commit revocation",
+      "found": true
+    },
+    {
+      "id": "m58.auth.change-commit-postrevoke",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password rotation repeats revoke-other-sessions after the hash commit",
+      "found": true
+    },
+    {
+      "id": "m58.auth.token-index-failclosed",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "human access-token issuance fails closed when session indexing is unavailable",
+      "found": true
+    },
+    {
+      "id": "m58.session.finite-number-strict",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "session timestamps must be real finite int or float values",
+      "found": true
+    },
+    {
+      "id": "m58.session.register-index-failclosed",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "session registration succeeds only after shared indexing or an explicit development fallback",
+      "found": true
+    },
+    {
+      "id": "m58.session.store-unavailable-failclosed",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "session revocation validation fails closed when no authoritative store is available",
+      "found": true
+    },
+    {
+      "id": "m58.session.malformed-revoke-before-failclosed",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "malformed revoke-before records are revoked, only exact keep_sid is exempt, and finite iat is compared to cutoff",
+      "found": true
+    },
+    {
+      "id": "m58.session.lua-cutoff-monotone",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "concurrent revoke-before writes strictly increase the cutoff inside the Lua critical section",
+      "found": true
+    },
+    {
+      "id": "m58.session.lua-ttl-bounded",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "revoke-before retention is TTL bounded by farthest live session expiry",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.ttl-validator",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/config.py",
+      "meaning": "WebSocket ticket TTL configuration is constrained to one through sixty seconds",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.issue-registers-session-first",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket issuance registers the human session before creating the ticket payload",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.payload-expiry-fields",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket payloads carry ticket expiry and the originating session expiry",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.input-length-reject",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "empty or overlong ticket input is rejected before store lookup",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.redis-getdel-atomic",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Redis ticket consumption is an atomic GETDEL",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.memory-pop-before-validation",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "the development fallback also removes the ticket before validating it",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.human-finite-expiry-validation",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket validation requires a human shape and finite ticket timestamps",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.session-expiry-and-revocation-validation",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket validation fails closed for session expiry and revocation",
+      "found": true
+    },
+    {
+      "id": "m58.cli.json-mode-strip-exact-env",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "--json is removed from argv and machine mode requires the flag or exact MAPR_JSON=1",
+      "found": true
+    },
+    {
+      "id": "m58.cli.safe-reason-regex",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "only mechanical lowercase error codes survive CLI error serialization",
+      "found": true
+    },
+    {
+      "id": "m58.cli.cap-accumulates",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "repeated capability flags accumulate comma-separated values",
+      "found": true
+    },
+    {
+      "id": "m58.cli.boolean-long-flag-boundary",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "a valueless CLI flag becomes boolean true without consuming the next long flag",
+      "found": true
+    },
+    {
+      "id": "m58.cli.unknown-flag-before-dispatch",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "unknown flags throw before command dispatch",
+      "found": true
+    },
+    {
+      "id": "m58.cli.strict-integer-flags",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join wait and poll flags are decimal safe integers inside explicit bounds",
+      "found": true
+    },
+    {
+      "id": "m58.cli.strict-hub-origin",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "hub origins are bare HTTP(S) origins without credentials path query or fragment",
+      "found": true
+    },
+    {
+      "id": "m58.cli.invite-token-shape",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite tokens use only the bounded URL-safe alphabet",
+      "found": true
+    },
+    {
+      "id": "m58.cli.join-failure-status-no-body",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join registration failure reports status codes rather than echoing Hub response bodies",
+      "found": true
+    },
+    {
+      "id": "m58.cli.join-success-output-shape",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "successful join output contains only status identifiers and address",
+      "found": true
+    },
+    {
+      "id": "m58.config.join-env-order",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join environment serialization emits canonical keys before unknown keys",
+      "found": true
+    },
+    {
+      "id": "m58.config.unsafe-env-failclosed",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "unsafe environment keys and control-bearing values are rejected before writing",
+      "found": true
+    },
+    {
+      "id": "m58.config.secure-env-write",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "the environment file is written through the secure atomic writer",
+      "found": true
+    },
+    {
+      "id": "m58.config.stale-group-delete",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "a registration without a group removes stale XMTP_GROUP_ID state",
+      "found": true
+    },
+    {
+      "id": "m58.config.hard-forbidden-filter",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "hard-forbidden approved scopes are filtered before local policy suggestions",
+      "found": true
+    },
+    {
+      "id": "m58.config.local-decision-priority",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join policy suggestions fill missing scopes as ask without overwriting local decisions",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.per-path-chain",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "same-path secure writes are serialized through a promise chain",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.write-fsync-publish-dirsync",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure publication writes and fsyncs the temp file before rename and directory fsync",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.temp-mode-exclusive",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure temp files are exclusive 0600 snapshots and exclusive publication uses hard-link semantics",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.exclusive-eexist-failclosed",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive publication fails closed rather than replacing an existing destination",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.cleanup-same-inode",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive cleanup removes the destination only when it is still the same inode",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.seat-shape-keys-addresses",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "persisted seat records require exact XMTP private key and address shapes",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.seat-bounded-controlfree-text",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat record text fields are bounded and control-character free",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.seat-port-date-shape",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat console ports and dates are validated before use",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.parse-seat-expected-id",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "persisted seat JSON must match the expected seat id and complete shape",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.save-validates-seat-shape",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat saves validate the complete shape before durable replacement",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.console-port-exhaustion",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "console port allocation starts at the base and fails closed at exhaustion",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.loop-guard-strict-parse",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "loop guard overrides are decimal safe integers from zero through one thousand",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.startmember-uses-strict-loop-guard",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the member runtime uses the strict loop guard parser",
+      "found": true
+    },
+    {
+      "id": "m58.diag.env-secret-values-longest-first",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "sensitive environment values are collected and redacted longest first",
+      "found": true
+    },
+    {
+      "id": "m58.diag.pem-redaction",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "PEM private key blocks are redacted including unterminated tails",
+      "found": true
+    },
+    {
+      "id": "m58.diag.token-shape-redaction",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "bearer JWT and hexadecimal private-key token shapes are redacted",
+      "found": true
+    },
+    {
+      "id": "m58.diag.assignment-redaction",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "credential assignment values are redacted while field names remain",
+      "found": true
+    },
+    {
+      "id": "m58.diag.home-collapse",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "home directory paths collapse to tilde in diagnostic text",
+      "found": true
+    },
+    {
+      "id": "m58.diag.sensitive-key-object-redaction",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "sensitive object keys replace nested values with a fixed redaction marker",
+      "found": true
+    },
+    {
+      "id": "m58.diag.string-tail-cap",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic strings retain at most the trailing 1200 redacted characters",
+      "found": true
+    },
+    {
+      "id": "m58.diag.depth-breadth-cap",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic structures are bounded in depth array breadth and object breadth",
+      "found": true
+    },
+    {
+      "id": "m58.diag.redact-before-jsonl-append",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic events are redacted before the bounded JSONL append",
+      "found": true
+    },
+    {
+      "id": "m58.diag.explicit-path-only",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic logging uses only an explicitly configured path",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.plan-missing-address-confirm",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "only missing or invalid encrypted-room addresses require strict removal confirmation",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.strict-first-confirm-no-api",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "the first strict missing-address click opens confirmation and returns before the API",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.api-failure-preserves-error",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "API failure writes retry state and preserves the error without clearing confirmation",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.network-failure-preserves-error",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "timeout and network failure also preserve confirmation and error state",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.success-clears-confirm",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "successful member removal clears strict confirmation state",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.direct-clears-only-if-removed",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "direct inline confirmation closes only when the removal result is true",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.strict-warning-copy",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "strict confirmation discloses the missing-address encryption consequence",
+      "found": true
+    },
+    {
+      "id": "m58.decision.details-default-closed",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision consequence details default to closed",
+      "found": true
+    },
+    {
+      "id": "m58.decision.aria-mount-sync",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "aria-expanded toggles with the mounted consequence details",
+      "found": true
+    },
+    {
+      "id": "m58.decision.syncing-clears-key-effect",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "non-syncing decision cards clear remembered approval keys",
+      "found": true
+    },
+    {
+      "id": "m58.decision.approve-reject-key-order",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "approval remembers the synchronization key while rejection clears it before deciding",
+      "found": true
+    },
+    {
+      "id": "m58.decision.syncing-hides-actions",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "syncing decision cards hide decision actions",
+      "found": true
+    },
+    {
+      "id": "m58.decision.error-role-alert",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision errors remain exposed as alerts",
+      "found": true
+    },
+    {
+      "id": "m58.helper.paired-requires-running-probe",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "paired helper state is derived from a running probe",
+      "found": true
+    },
+    {
+      "id": "m58.helper.three-step-classes",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "helper step progression marks install before pairing and pairing only after running",
+      "found": true
+    },
+    {
+      "id": "m58.helper.final-link-only-paired",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "the room-selection step appears only after pairing",
+      "found": true
+    },
+    {
+      "id": "m58.helper.expired-copy-disabled",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/agents/PairingGuide.tsx",
+      "meaning": "expired pairing commands disable copying and foreground regeneration",
+      "found": true
+    },
+    {
+      "id": "m58.helper.mobile-no-local-probe",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/agents/PairingGuide.tsx",
+      "meaning": "mobile pairing does not probe the local helper or show local troubleshooting",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -23203,6 +23735,564 @@
       "states_explored": 26,
       "transitions_explored": 13,
       "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "invariant": "credential row critical sections never overlap",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 68,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "invariant": "password verification never runs outside the row lock",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 68,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "invariant": "no post rotation token was verified against a prerotation hash",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 68,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "invariant": "password rotation preserves verify prerevoke commit postrevoke success order",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 68,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "invariant": "rejected password logins never issue tokens",
+      "status": "proved",
+      "states_explored": 70,
+      "transitions_explored": 68,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "invariant": "session index write failure never issues a token",
+      "status": "proved",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "invariant": "malformed or nonfinite session timestamps fail closed",
+      "status": "proved",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "invariant": "repeated revoke before cutoffs strictly increase",
+      "status": "proved",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "invariant": "revoke before rejects old sessions but preserves only the exact keep sid",
+      "status": "proved",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "invariant": "revoke before retention ttl is positive finite and bounded",
+      "status": "proved",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "issued ticket payload is durable before capability return",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "issued ticket ttl is positive and within the sixty second ceiling",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "racing consumers can succeed at most once",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "malformed or nonfinite ticket payloads fail closed",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "expired ticket payloads fail closed",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "expired session payloads fail closed even when ticket expiry is live",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "tickets issued before revoke before fail closed",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "exact keep sid ticket survives revoke before once",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "production shared store outage never returns a ticket",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "invariant": "invalid ticket input never consumes or upgrades a stored payload",
+      "status": "proved",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "json flags are removed and machine mode requires flag or exact env one",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "unknown command flags are rejected before dispatch",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "repeated cap flags accumulate in order",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "boolean flags do not swallow the following long flag",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "unsafe error reasons collapse to command failed while safe codes survive",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "join wait and poll are strict decimal bounded safe integers",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "hub origins are bare http or https without credentials path query or fragment",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "invite tokens use only the bounded url safe alphabet",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "join output never echoes keys signatures tokens or response bodies",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "invariant": "machine mode usage errors are structured without human help or raw detail",
+      "status": "proved",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "invariant": "unsafe env keys or control values are rejected before write",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "invariant": "canonical join env keys precede unknown keys in stable order",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "invariant": "absent registration group removes stale xmtp group id",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "invariant": "hard forbidden scopes never enter join policy suggestions",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "invariant": "existing local policy decisions are never overwritten and missing scopes default to ask",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "invariant": "same path secure write critical sections never overlap",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 28,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "invariant": "secure publication preserves temp write file fsync publish dir fsync order",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 28,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "invariant": "exclusive secure write never replaces an existing destination",
+      "status": "proved",
+      "states_explored": 30,
+      "transitions_explored": 28,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "invariant": "malformed persisted seat records fail closed before use or save",
+      "status": "proved",
+      "states_explored": 54,
+      "transitions_explored": 36,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "invariant": "console ports start at base skip used and fail closed at exhaustion",
+      "status": "proved",
+      "states_explored": 54,
+      "transitions_explored": 36,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "invariant": "loop guard override is only decimal safe integer zero through one thousand",
+      "status": "proved",
+      "states_explored": 54,
+      "transitions_explored": 36,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "pem blocks are redacted even when unterminated",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "sensitive environment values are redacted longest first",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "bearer jwt private key and provider token shapes are redacted",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "credential assignment values are redacted without erasing field names",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "home paths collapse to tilde in diagnostic text",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "sensitive object keys never reveal nested values",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "diagnostic strings are tail capped at twelve hundred characters",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "diagnostic structures are breadth and depth bounded with truncation markers",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "jsonl diagnostics are redacted before the bounded append",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "invariant": "diagnostic log path is only the explicitly configured path",
+      "status": "proved",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "invariant": "strict missing address first click opens warning without api and clears stale error",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "invariant": "direct api failure keeps inline confirmation open with error visible",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "invariant": "strict api failure keeps warning confirmation open with error visible",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "invariant": "successful removal clears direct and strict confirmation state",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "invariant": "failed or timed out removal marks revocation retryable without dropping error",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "invariant": "decision details default closed with aria and mount consistent",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "invariant": "toggling decision details keeps open aria and mounted state consistent",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "invariant": "approval keys are retained only during syncing and rejections store none",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "invariant": "syncing decision cards hide actions and details while showing status",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "invariant": "helper progress is monotone and final room link requires pairing",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "invariant": "expired pairing disables copy and mobile hides local probing",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
       "expected": "proved"
     }
   ]
