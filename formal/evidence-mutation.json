@@ -9913,6 +9913,286 @@
       "path": "workers/xmtp-member/src/rulesEngine.ts",
       "meaning": "local house rules win and Hub suggestions cannot loosen the local floor",
       "found": true
+    },
+    {
+      "id": "m52.magpie.constants",
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie row line model and generated-key constants are explicit finite bounds",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.row-line-cap",
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie parsing slices to 128 rows and rejects overlong lines",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.name-model-cap",
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie display names are rejected and overlong models dropped at their exact bounds",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.config-path-shape",
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie rows must end in a tilde or absolute config path",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.gateway-port-range",
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie gateway ports are valid only in the exact TCP range",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.gateway-url-shape",
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "accepted Magpie gateway text becomes only a loopback http /v1 URL",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.emission-gate",
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie gateway agents require a managed model and valid gateway",
+      "found": true
+    },
+    {
+      "id": "m52.magpie.sanitize-key-gate",
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie emission sanitizes the model and rejects an invalid generated key",
+      "found": true
+    },
+    {
+      "id": "m52.config.parent-validation",
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "the immediate config parent is lstat-validated as a real non-symlink directory",
+      "found": true
+    },
+    {
+      "id": "m52.config.parent-before-target",
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "atomic config edit validates the parent before the target",
+      "found": true
+    },
+    {
+      "id": "m52.config.parent-after-create",
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "a missing config parent is revalidated after creation before writing",
+      "found": true
+    },
+    {
+      "id": "m52.config.closed-write-error",
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "atomic config write failures use the closed ConfigWriteError vocabulary",
+      "found": true
+    },
+    {
+      "id": "m52.config.root-rejection",
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "personal config targets outside the whitelisted home root are rejected",
+      "found": true
+    },
+    {
+      "id": "m52.config.ancestor-lstat",
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "every existing ancestor inside the home whitelist is lstat-checked for symlink or non-directory shapes",
+      "found": true
+    },
+    {
+      "id": "m52.integration.configured-assert-before-read",
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary",
+      "path": "workers/xmtp-member/src/helper/agentIntegrations.ts",
+      "meaning": "configured-state detection asserts the ancestor boundary before reading config",
+      "found": true
+    },
+    {
+      "id": "m52.integration.install-assert-before-edit",
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "MCP install asserts the whitelisted ancestor path before atomic editing",
+      "found": true
+    },
+    {
+      "id": "m52.integration.remove-assert-before-edit",
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary",
+      "path": "workers/xmtp-member/src/configWrite/remove.ts",
+      "meaning": "MCP removal asserts the whitelisted ancestor path before atomic editing",
+      "found": true
+    },
+    {
+      "id": "m52.localguard.owner-write",
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "owner-console writes require the exact owner header",
+      "found": true
+    },
+    {
+      "id": "m52.localguard.same-origin",
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "owner-console write origins must exactly match the local http host including port",
+      "found": true
+    },
+    {
+      "id": "m52.localguard.loopback-ip",
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "path": "workers/xmtp-member/src/localGuard.ts",
+      "meaning": "the local guard validates loopback hostnames numerically rather than trusting string prefixes",
+      "found": true
+    },
+    {
+      "id": "m52.owner.constants",
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "owner-console body connection and timeout constants are explicit finite bounds",
+      "found": true
+    },
+    {
+      "id": "m52.owner.raw-header-count",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "owner-console security header decisions inspect raw duplicate-preserving headers",
+      "found": true
+    },
+    {
+      "id": "m52.owner.ambiguous-security",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "duplicate or missing security headers receive one closed pre-route rejection",
+      "found": true
+    },
+    {
+      "id": "m52.owner.content-length-preflight",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "content-length duplicates malformed values and oversized declarations have closed distinct rejections",
+      "found": true
+    },
+    {
+      "id": "m52.owner.transfer-encoding",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "transfer-encoding requests are rejected and destroyed before routing",
+      "found": true
+    },
+    {
+      "id": "m52.owner.method-body",
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "safe methods declaring bodies are rejected and destroyed before routing",
+      "found": true
+    },
+    {
+      "id": "m52.owner.localguard-before-routes",
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "the owner console evaluates the local guard before application routes",
+      "found": true
+    },
+    {
+      "id": "m52.owner.stream-body-cap",
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "streaming bodies stop at the 16 KiB ceiling and destroy the request",
+      "found": true
+    },
+    {
+      "id": "m52.owner.closed-errors",
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "owner-console body and internal failures map to closed error reasons",
+      "found": true
+    },
+    {
+      "id": "m52.owner.max-connections",
+      "model": "wave107d-owner-console-64-connection-admission-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "the owner console applies the 64-connection ceiling to the server",
+      "found": true
+    },
+    {
+      "id": "m52.owner.initial-header-timer",
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "new owner-console sockets receive a real 2 second idle destruction timer",
+      "found": true
+    },
+    {
+      "id": "m52.owner.request-timer",
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "in-flight owner-console requests receive a real 10 second destruction timer",
+      "found": true
+    },
+    {
+      "id": "m52.owner.finish-rearms-idle",
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "response finish clears the request timer and rearms the 2 second keep-alive timer",
+      "found": true
+    },
+    {
+      "id": "m52.owner.close-clears-timers",
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "socket close clears both timers and removes the tracked state",
+      "found": true
+    },
+    {
+      "id": "m52.secure.stat-before-link",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive link publication captures temporary dev and inode before linking",
+      "found": true
+    },
+    {
+      "id": "m52.secure.eexist-closed",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive publication normalizes EEXIST to command_failed",
+      "found": true
+    },
+    {
+      "id": "m52.secure.cleanup-retry-shape",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "temporary cleanup retries at most three times with widening 25ms-backed delays",
+      "found": true
+    },
+    {
+      "id": "m52.secure.dev-ino-rollback",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "rollback removes the destination only when both dev and inode still match the captured temporary object",
+      "found": true
+    },
+    {
+      "id": "m52.secure.outer-temp-cleanup",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "the outer secure write best-effort removes the temporary copy after publication failure",
+      "found": true
+    },
+    {
+      "id": "m52.secure.dir-fsync-after-publish",
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "the directory fsync happens only after successful exclusive publication",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -42070,6 +42350,612 @@
       "counterexample_actions": [
         "normalize house and actor rules through count key-length decision and normalization boundaries",
         "normalize Hub suggestions, downgrade remote allow, merge them below local rules and the local cannot floor"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary/row-cap-removed",
+      "invariant": "mutation removing the Magpie row cap emits more than 128 rows",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. parse Magpie rows through the bounded line shape name and model contract  →  magpieparse[rows-129, rows=129, line=180, name=20, model=20]\nviolation-state: magpieparse[rows-129, rows=129, line=180, name=20, model=20]",
+      "counterexample_actions": [
+        "parse Magpie rows through the bounded line shape name and model contract"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary/line-cap-removed",
+      "invariant": "mutation accepting overlong Magpie lines breaks the input boundary",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. parse Magpie rows through the bounded line shape name and model contract  →  magpieparse[overlong-line, rows=1, line=1025, name=20, model=20]\nviolation-state: magpieparse[overlong-line, rows=1, line=1025, name=20, model=20]",
+      "counterexample_actions": [
+        "parse Magpie rows through the bounded line shape name and model contract"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary/name-cap-removed",
+      "invariant": "mutation accepting overlong Magpie names breaks the display-name boundary",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. parse Magpie rows through the bounded line shape name and model contract  →  magpieparse[overlong-name, rows=1, line=180, name=65, model=20]\nviolation-state: magpieparse[overlong-name, rows=1, line=180, name=65, model=20]",
+      "counterexample_actions": [
+        "parse Magpie rows through the bounded line shape name and model contract"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary/model-cap-removed",
+      "invariant": "mutation retaining overlong Magpie models breaks the model boundary",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. parse Magpie rows through the bounded line shape name and model contract  →  magpieparse[overlong-model-dropped, rows=1, line=180, name=20, model=81]\nviolation-state: magpieparse[overlong-model-dropped, rows=1, line=180, name=20, model=81]",
+      "counterexample_actions": [
+        "parse Magpie rows through the bounded line shape name and model contract"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-ls-output-bounded-parse-boundary/invalid-row-shape-accepted",
+      "invariant": "mutation accepting pathless or dead Magpie rows breaks row shape validation",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. parse Magpie rows through the bounded line shape name and model contract  →  magpieparse[not-detected, rows=1, line=180, name=20, model=0]\nviolation-state: magpieparse[not-detected, rows=1, line=180, name=20, model=0]",
+      "counterexample_actions": [
+        "parse Magpie rows through the bounded line shape name and model contract"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary/suffix-host-accepted",
+      "invariant": "mutation accepting loopback-suffix lookalikes creates a non-loopback gateway",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the configured Magpie gateway as exact loopback text before constructing a URL  →  gateway[localhost-evil, accepted=True, url=http://invalid:3425/v1, invalid=suffix-host]\nviolation-state: gateway[localhost-evil, accepted=True, url=http://invalid:3425/v1, invalid=suffix-host]",
+      "counterexample_actions": [
+        "validate the configured Magpie gateway as exact loopback text before constructing a URL"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary/bad-ipv4-accepted",
+      "invariant": "mutation accepting malformed 127 text creates a non-loopback gateway",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the configured Magpie gateway as exact loopback text before constructing a URL  →  gateway[ipv4-octet-256, accepted=True, url=http://invalid:3425/v1, invalid=bad-ipv4]\nviolation-state: gateway[ipv4-octet-256, accepted=True, url=http://invalid:3425/v1, invalid=bad-ipv4]",
+      "counterexample_actions": [
+        "validate the configured Magpie gateway as exact loopback text before constructing a URL"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-gateway-exact-loopback-url-boundary/scheme-or-bad-port-accepted",
+      "invariant": "mutation accepting schemes or bad ports breaks the exact gateway boundary",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the configured Magpie gateway as exact loopback text before constructing a URL  →  gateway[port-zero, accepted=True, url=http://invalid:0/v1, invalid=bad-port]\nviolation-state: gateway[port-zero, accepted=True, url=http://invalid:0/v1, invalid=bad-port]",
+      "counterexample_actions": [
+        "validate the configured Magpie gateway as exact loopback text before constructing a URL"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary/gateway-optional",
+      "invariant": "mutation emitting without a valid loopback gateway breaks the gateway requirement",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. emit a Magpie gateway agent only from a managed sanitized row with exact loopback configuration  →  magpieemit[other-managed-no-gateway, emitted=True, keylen=24, loopback=False, duplicate=False]\nviolation-state: magpieemit[other-managed-no-gateway, emitted=True, keylen=24, loopback=False, duplicate=False]",
+      "counterexample_actions": [
+        "emit a Magpie gateway agent only from a managed sanitized row with exact loopback configuration"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary/unmanaged-row-emitted",
+      "invariant": "mutation emitting unmanaged Magpie rows breaks managed-model gating",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. emit a Magpie gateway agent only from a managed sanitized row with exact loopback configuration  →  magpieemit[other-unmanaged, emitted=True, keylen=24, loopback=True, duplicate=False]\nviolation-state: magpieemit[other-unmanaged, emitted=True, keylen=24, loopback=True, duplicate=False]",
+      "counterexample_actions": [
+        "emit a Magpie gateway agent only from a managed sanitized row with exact loopback configuration"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary/key-cap-removed",
+      "invariant": "mutation removing the Magpie key cap emits an invalid key",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. emit a Magpie gateway agent only from a managed sanitized row with exact loopback configuration  →  magpieemit[other-key-too-long, emitted=True, keylen=53, loopback=True, duplicate=False]\nviolation-state: magpieemit[other-key-too-long, emitted=True, keylen=53, loopback=True, duplicate=False]",
+      "counterexample_actions": [
+        "emit a Magpie gateway agent only from a managed sanitized row with exact loopback configuration"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-magpie-managed-agent-emission-key-boundary/duplicate-known-entry",
+      "invariant": "mutation duplicating a managed known CLI breaks in-place upgrade",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. emit a Magpie gateway agent only from a managed sanitized row with exact loopback configuration  →  magpieemit[known-managed-detected, emitted=True, keylen=24, loopback=True, duplicate=True]\nviolation-state: magpieemit[known-managed-detected, emitted=True, keylen=24, loopback=True, duplicate=True]",
+      "counterexample_actions": [
+        "emit a Magpie gateway agent only from a managed sanitized row with exact loopback configuration"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary/outside-root-accepted",
+      "invariant": "mutation accepting outside-root config paths breaks the whitelist boundary",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. resolve the config path inside home and lstat every existing ancestor before trusting it  →  cfgpath[outside-sibling, accepted=True, reason=-, accessed=False]\nviolation-state: cfgpath[outside-sibling, accepted=True, reason=-, accessed=False]",
+      "counterexample_actions": [
+        "resolve the config path inside home and lstat every existing ancestor before trusting it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary/ancestor-symlink-followed",
+      "invariant": "mutation following a symlinked ancestor breaks the no-symlink boundary",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. resolve the config path inside home and lstat every existing ancestor before trusting it  →  cfgpath[symlink-parent, accepted=True, reason=-, accessed=False]\nviolation-state: cfgpath[symlink-parent, accepted=True, reason=-, accessed=False]",
+      "counterexample_actions": [
+        "resolve the config path inside home and lstat every existing ancestor before trusting it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-personal-config-whitelist-ancestor-symlink-boundary/nondirectory-parent-accepted",
+      "invariant": "mutation accepting a file as a parent breaks parent validation",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. resolve the config path inside home and lstat every existing ancestor before trusting it  →  cfgpath[file-parent, accepted=True, reason=-, accessed=False]\nviolation-state: cfgpath[file-parent, accepted=True, reason=-, accessed=False]",
+      "counterexample_actions": [
+        "resolve the config path inside home and lstat every existing ancestor before trusting it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary/parent-before-skipped",
+      "invariant": "mutation skipping the first parent lstat writes through a hostile parent",
+      "status": "counterexample",
+      "states_explored": 44,
+      "transitions_explored": 37,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter the atomic edit boundary  →  atomicparent[symlink-parent-existing/parent-before, ok=False, rejected=-, editor=False, write=False, mutated=False]\n2. the immediate parent passes the first lstat boundary  →  atomicparent[symlink-parent-existing/target, ok=False, rejected=-, editor=False, write=False, mutated=False]\n3. the config target is validated before the editor decides whether a write is needed  →  atomicparent[symlink-parent-existing/editor, ok=False, rejected=-, editor=False, write=False, mutated=False]\n4. the bounded replacement survives validation and reaches parent preparation  →  atomicparent[symlink-parent-existing/prepare-parent, ok=False, rejected=-, editor=True, write=False, mutated=False]\n5. an existing target needs no parent creation before replacement  →  atomicparent[symlink-parent-existing/write, ok=False, rejected=-, editor=True, write=False, mutated=False]\n6. the replacement is written through the same-directory temporary fsync rename and directory fsync  →  atomicparent[symlink-parent-existing/terminal, ok=True, rejected=-, editor=True, write=True, mutated=True]\nviolation-state: atomicparent[symlink-parent-existing/terminal, ok=True, rejected=-, editor=True, write=True, mutated=True]",
+      "counterexample_actions": [
+        "enter the atomic edit boundary",
+        "the immediate parent passes the first lstat boundary",
+        "the config target is validated before the editor decides whether a write is needed",
+        "the bounded replacement survives validation and reaches parent preparation",
+        "an existing target needs no parent creation before replacement",
+        "the replacement is written through the same-directory temporary fsync rename and directory fsync"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary/parent-after-skipped",
+      "invariant": "mutation skipping parent revalidation writes through a swapped parent",
+      "status": "counterexample",
+      "states_explored": 37,
+      "transitions_explored": 30,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter the atomic edit boundary  →  atomicparent[absent-parent-race-symlink/parent-before, ok=False, rejected=-, editor=False, write=False, mutated=False]\n2. the immediate parent passes the first lstat boundary  →  atomicparent[absent-parent-race-symlink/target, ok=False, rejected=-, editor=False, write=False, mutated=False]\n3. the config target is validated before the editor decides whether a write is needed  →  atomicparent[absent-parent-race-symlink/editor, ok=False, rejected=-, editor=False, write=False, mutated=False]\n4. the bounded replacement survives validation and reaches parent preparation  →  atomicparent[absent-parent-race-symlink/prepare-parent, ok=False, rejected=-, editor=True, write=False, mutated=False]\n5. the parent is revalidated after creation and before opening the temporary file  →  atomicparent[absent-parent-race-symlink/write, ok=False, rejected=-, editor=True, write=False, mutated=False]\n6. the replacement is written through the same-directory temporary fsync rename and directory fsync  →  atomicparent[absent-parent-race-symlink/terminal, ok=True, rejected=-, editor=True, write=True, mutated=True]\nviolation-state: atomicparent[absent-parent-race-symlink/terminal, ok=True, rejected=-, editor=True, write=True, mutated=True]",
+      "counterexample_actions": [
+        "enter the atomic edit boundary",
+        "the immediate parent passes the first lstat boundary",
+        "the config target is validated before the editor decides whether a write is needed",
+        "the bounded replacement survives validation and reaches parent preparation",
+        "the parent is revalidated after creation and before opening the temporary file",
+        "the replacement is written through the same-directory temporary fsync rename and directory fsync"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary/editor-before-validation",
+      "invariant": "mutation running the editor before validation breaks boundary ordering",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 29,
+      "max_depth": 6,
+      "shortest_counterexample": "1. mutation: the editor runs before parent and target validation  →  atomicparent[existing-valid-write/parent-before, ok=False, rejected=-, editor=True, write=False, mutated=False]\n2. the immediate parent passes the first lstat boundary  →  atomicparent[existing-valid-write/target, ok=False, rejected=-, editor=True, write=False, mutated=False]\n3. the config target is validated before the editor decides whether a write is needed  →  atomicparent[existing-valid-write/editor, ok=False, rejected=-, editor=True, write=False, mutated=False]\n4. the bounded replacement survives validation and reaches parent preparation  →  atomicparent[existing-valid-write/prepare-parent, ok=False, rejected=-, editor=True, write=False, mutated=False]\n5. an existing target needs no parent creation before replacement  →  atomicparent[existing-valid-write/write, ok=False, rejected=-, editor=True, write=False, mutated=False]\n6. the replacement is written through the same-directory temporary fsync rename and directory fsync  →  atomicparent[existing-valid-write/terminal, ok=True, rejected=-, editor=True, write=True, mutated=True]\nviolation-state: atomicparent[existing-valid-write/terminal, ok=True, rejected=-, editor=True, write=True, mutated=True]",
+      "counterexample_actions": [
+        "mutation: the editor runs before parent and target validation",
+        "the immediate parent passes the first lstat boundary",
+        "the config target is validated before the editor decides whether a write is needed",
+        "the bounded replacement survives validation and reaches parent preparation",
+        "an existing target needs no parent creation before replacement",
+        "the replacement is written through the same-directory temporary fsync rename and directory fsync"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-atomic-config-parent-revalidation-write-boundary/raw-os-error-exposed",
+      "invariant": "mutation exposing raw filesystem errors breaks the closed config error vocabulary",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 29,
+      "max_depth": 6,
+      "shortest_counterexample": "1. enter the atomic edit boundary  →  atomicparent[existing-valid-write/parent-before, ok=False, rejected=-, editor=False, write=False, mutated=False]\n2. the immediate parent passes the first lstat boundary  →  atomicparent[existing-valid-write/target, ok=False, rejected=-, editor=False, write=False, mutated=False]\n3. the config target is validated before the editor decides whether a write is needed  →  atomicparent[existing-valid-write/editor, ok=False, rejected=-, editor=False, write=False, mutated=False]\n4. the bounded replacement survives validation and reaches parent preparation  →  atomicparent[existing-valid-write/prepare-parent, ok=False, rejected=-, editor=True, write=False, mutated=False]\n5. an existing target needs no parent creation before replacement  →  atomicparent[existing-valid-write/write, ok=False, rejected=-, editor=True, write=False, mutated=False]\n6. mutation: a raw filesystem errno escapes instead of the closed config error vocabulary  →  atomicparent[existing-valid-write/terminal, ok=False, rejected=EINVAL, editor=True, write=True, mutated=False]\nviolation-state: atomicparent[existing-valid-write/terminal, ok=False, rejected=EINVAL, editor=True, write=True, mutated=False]",
+      "counterexample_actions": [
+        "enter the atomic edit boundary",
+        "the immediate parent passes the first lstat boundary",
+        "the config target is validated before the editor decides whether a write is needed",
+        "the bounded replacement survives validation and reaches parent preparation",
+        "an existing target needs no parent creation before replacement",
+        "mutation: a raw filesystem errno escapes instead of the closed config error vocabulary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary/configured-trusts-symlink",
+      "invariant": "mutation trusting a symlinked config path fabricates configured state",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. configured state reads only a whitelisted non-symlink config path and collapses unsafe reads to false  →  integration[list-symlink-parent, configured=True, read=True, write=False, rejected=-]\nviolation-state: integration[list-symlink-parent, configured=True, read=True, write=False, rejected=-]",
+      "counterexample_actions": [
+        "configured state reads only a whitelisted non-symlink config path and collapses unsafe reads to false"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-agent-integration-configured-failclosed-path-boundary/write-skips-ancestor-assert",
+      "invariant": "mutation skipping the ancestor assert reaches a symlinked config write",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. install or remove resolves the whitelisted target and asserts ancestors before atomic editing  →  integration[install-clean, configured=False, read=False, write=True, rejected=-]\nviolation-state: integration[install-clean, configured=False, read=False, write=True, rejected=-]",
+      "counterexample_actions": [
+        "install or remove resolves the whitelisted target and asserts ancestors before atomic editing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary/cross-port-origin-accepted",
+      "invariant": "mutation accepting another loopback port violates exact same-origin writes",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the loopback host owner-header and exact same-origin write boundary before routing  →  localguard[post-loopback-owner-cross-port, accepted=True, route=True, reason=-]\nviolation-state: localguard[post-loopback-owner-cross-port, accepted=True, route=True, reason=-]",
+      "counterexample_actions": [
+        "evaluate the loopback host owner-header and exact same-origin write boundary before routing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary/owner-header-not-required",
+      "invariant": "mutation dropping the owner-header requirement enables local writes",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the loopback host owner-header and exact same-origin write boundary before routing  →  localguard[post-loopback-no-owner, accepted=True, route=True, reason=-]\nviolation-state: localguard[post-loopback-no-owner, accepted=True, route=True, reason=-]",
+      "counterexample_actions": [
+        "evaluate the loopback host owner-header and exact same-origin write boundary before routing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary/nonloopback-host-accepted",
+      "invariant": "mutation accepting remote hosts violates the loopback boundary",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the loopback host owner-header and exact same-origin write boundary before routing  →  localguard[post-remote-owner, accepted=True, route=True, reason=-]\nviolation-state: localguard[post-remote-owner, accepted=True, route=True, reason=-]",
+      "counterexample_actions": [
+        "evaluate the loopback host owner-header and exact same-origin write boundary before routing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-exact-loopback-same-origin-write-boundary/malformed-input-accepted",
+      "invariant": "mutation accepting malformed hosts or origins reaches routes",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the loopback host owner-header and exact same-origin write boundary before routing  →  localguard[post-malformed-host-owner, accepted=True, route=True, reason=-]\nviolation-state: localguard[post-malformed-host-owner, accepted=True, route=True, reason=-]",
+      "counterexample_actions": [
+        "evaluate the loopback host owner-header and exact same-origin write boundary before routing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary/duplicate-security-coalesced",
+      "invariant": "mutation coalescing duplicate security headers reopens ambiguity",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the request passes preflight only with unambiguous headers valid length and no transfer encoding  →  header[duplicate-host, status=0, reason=-, accepted=True, destroyed=False, route=True]\nviolation-state: header[duplicate-host, status=0, reason=-, accepted=True, destroyed=False, route=True]",
+      "counterexample_actions": [
+        "the request passes preflight only with unambiguous headers valid length and no transfer encoding"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary/duplicate-content-length-accepted",
+      "invariant": "mutation accepting duplicate content lengths reopens smuggling",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the request passes preflight only with unambiguous headers valid length and no transfer encoding  →  header[duplicate-content-length, status=0, reason=-, accepted=True, destroyed=False, route=True]\nviolation-state: header[duplicate-content-length, status=0, reason=-, accepted=True, destroyed=False, route=True]",
+      "counterexample_actions": [
+        "the request passes preflight only with unambiguous headers valid length and no transfer encoding"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary/bad-or-oversize-content-length-accepted",
+      "invariant": "mutation accepting malformed or oversized content lengths breaks the 16k boundary",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the request passes preflight only with unambiguous headers valid length and no transfer encoding  →  header[bad-content-length, status=0, reason=-, accepted=True, destroyed=False, route=True]\nviolation-state: header[bad-content-length, status=0, reason=-, accepted=True, destroyed=False, route=True]",
+      "counterexample_actions": [
+        "the request passes preflight only with unambiguous headers valid length and no transfer encoding"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary/transfer-encoding-accepted",
+      "invariant": "mutation accepting transfer encoding reopens request smuggling",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the request passes preflight only with unambiguous headers valid length and no transfer encoding  →  header[transfer-encoding-chunked, status=0, reason=-, accepted=True, destroyed=False, route=True]\nviolation-state: header[transfer-encoding-chunked, status=0, reason=-, accepted=True, destroyed=False, route=True]",
+      "counterexample_actions": [
+        "the request passes preflight only with unambiguous headers valid length and no transfer encoding"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-header-antismuggling-preflight-boundary/method-body-accepted",
+      "invariant": "mutation accepting GET bodies reopens semantic smuggling",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the request passes preflight only with unambiguous headers valid length and no transfer encoding  →  header[get-with-declared-body, status=0, reason=-, accepted=True, destroyed=False, route=True]\nviolation-state: header[get-with-declared-body, status=0, reason=-, accepted=True, destroyed=False, route=True]",
+      "counterexample_actions": [
+        "the request passes preflight only with unambiguous headers valid length and no transfer encoding"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary/stream-cap-removed",
+      "invariant": "mutation removing the streaming cap buffers and parses oversized bodies",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. a bounded complete JSON body is buffered parsed and returned to the route  →  body[over-max-json, status=200, reason=-, bytes=16385, object=True, destroyed=False]\nviolation-state: body[over-max-json, status=200, reason=-, bytes=16385, object=True, destroyed=False]",
+      "counterexample_actions": [
+        "a bounded complete JSON body is buffered parsed and returned to the route"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-16k-body-closed-error-boundary/raw-json-error-leaked",
+      "invariant": "mutation leaking raw JSON errors breaks the closed error vocabulary",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. malformed JSON is mapped at the route boundary  →  body[small-invalid-json, status=500, reason=SyntaxError: unexpected token, bytes=128, object=False, destroyed=False]\nviolation-state: body[small-invalid-json, status=500, reason=SyntaxError: unexpected token, bytes=128, object=False, destroyed=False]",
+      "counterexample_actions": [
+        "malformed JSON is mapped at the route boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-64-connection-admission-boundary/connection-cap-removed",
+      "invariant": "mutation removing the owner-console connection cap admits beyond 64 sockets",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "shortest_counterexample": "1. admit a new owner-console socket only below the configured connection ceiling  →  connections[at-cap, admitted=True, active=65]\nviolation-state: connections[at-cap, admitted=True, active=65]",
+      "counterexample_actions": [
+        "admit a new owner-console socket only below the configured connection ceiling"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary/initial-idle-timeout-missing",
+      "invariant": "mutation omitting the initial idle timeout strands a silent socket",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. track the accepted socket and arm the initial unreferenced 2 second idle-header timer  →  socket[new-idle-timeout/idle, header=False:0, request=False:0, tracked=True, closed=False]\nviolation-state: socket[new-idle-timeout/idle, header=False:0, request=False:0, tracked=True, closed=False]",
+      "counterexample_actions": [
+        "track the accepted socket and arm the initial unreferenced 2 second idle-header timer"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary/request-timeout-missing",
+      "invariant": "mutation omitting the request timeout strands an in-flight request",
+      "status": "counterexample",
+      "states_explored": 15,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. track the accepted socket and arm the initial unreferenced 2 second idle-header timer  →  socket[request-finish-then-idle-timeout/idle, header=True:2000, request=False:0, tracked=True, closed=False]\n2. request start clears the idle timer and arms the 10 second request timer  →  socket[request-finish-then-idle-timeout/request, header=False:0, request=False:0, tracked=True, closed=False]\nviolation-state: socket[request-finish-then-idle-timeout/request, header=False:0, request=False:0, tracked=True, closed=False]",
+      "counterexample_actions": [
+        "track the accepted socket and arm the initial unreferenced 2 second idle-header timer",
+        "request start clears the idle timer and arms the 10 second request timer"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary/keepalive-not-rearmed",
+      "invariant": "mutation failing to rearm keep-alive idle timeout strands a completed connection",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 13,
+      "max_depth": 3,
+      "shortest_counterexample": "1. track the accepted socket and arm the initial unreferenced 2 second idle-header timer  →  socket[request-finish-then-idle-timeout/idle, header=True:2000, request=False:0, tracked=True, closed=False]\n2. request start clears the idle timer and arms the 10 second request timer  →  socket[request-finish-then-idle-timeout/request, header=False:0, request=True:10000, tracked=True, closed=False]\n3. response finish clears the request timer and returns the socket to a fresh 2 second idle timer  →  socket[request-finish-then-idle-timeout/idle, header=False:0, request=False:0, tracked=True, closed=False]\nviolation-state: socket[request-finish-then-idle-timeout/idle, header=False:0, request=False:0, tracked=True, closed=False]",
+      "counterexample_actions": [
+        "track the accepted socket and arm the initial unreferenced 2 second idle-header timer",
+        "request start clears the idle timer and arms the 10 second request timer",
+        "response finish clears the request timer and returns the socket to a fresh 2 second idle timer"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary/close-leaks-timers",
+      "invariant": "mutation leaving timers after close leaks socket lifecycle state",
+      "status": "counterexample",
+      "states_explored": 15,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. track the accepted socket and arm the initial unreferenced 2 second idle-header timer  →  socket[new-idle-timeout/idle, header=True:2000, request=False:0, tracked=True, closed=False]\n2. the 2 second idle timer destroys the socket and close cleanup runs  →  socket[new-idle-timeout/closed, header=True:2000, request=False:0, tracked=True, closed=True]\nviolation-state: socket[new-idle-timeout/closed, header=True:2000, request=False:0, tracked=True, closed=True]",
+      "counterexample_actions": [
+        "track the accepted socket and arm the initial unreferenced 2 second idle-header timer",
+        "the 2 second idle timer destroys the socket and close cleanup runs"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-owner-console-2s-10s-socket-timeout-lifecycle-boundary/wrong-timeout-values",
+      "invariant": "mutation changing the timeout constants breaks the exact 2s and 10s boundary",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. track the accepted socket and arm the initial unreferenced 2 second idle-header timer  →  socket[new-idle-timeout/idle, header=True:5000, request=False:0, tracked=True, closed=False]\nviolation-state: socket[new-idle-timeout/idle, header=True:5000, request=False:0, tracked=True, closed=False]",
+      "counterexample_actions": [
+        "track the accepted socket and arm the initial unreferenced 2 second idle-header timer"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary/cleanup-failure-returned-success",
+      "invariant": "mutation returning success after cleanup failure leaves a temporary secret copy",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "shortest_counterexample": "1. capture the temporary file dev and inode identity before attempting publication  →  securelink[absent-cleanup-fails-same, ok=False, failed=-, attempts=0, target=/, tmp=True, rollback=False, foreignrm=False]\n2. hardlink publication atomically exposes the fully written temporary inode at the destination  →  securelink[absent-cleanup-fails-same, ok=False, failed=-, attempts=0, target=dev-tmp/ino-tmp, tmp=True, rollback=False, foreignrm=False]\n3. mutation: permanent temporary cleanup failure is reported as a successful publication  →  securelink[absent-cleanup-fails-same, ok=True, failed=-, attempts=3, target=dev-tmp/ino-tmp, tmp=True, rollback=False, foreignrm=False]\nviolation-state: securelink[absent-cleanup-fails-same, ok=True, failed=-, attempts=3, target=dev-tmp/ino-tmp, tmp=True, rollback=False, foreignrm=False]",
+      "counterexample_actions": [
+        "capture the temporary file dev and inode identity before attempting publication",
+        "hardlink publication atomically exposes the fully written temporary inode at the destination",
+        "mutation: permanent temporary cleanup failure is reported as a successful publication"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary/rollback-without-ino-check",
+      "invariant": "mutation omitting the inode check deletes an inode-replaced foreign destination",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "shortest_counterexample": "1. capture the temporary file dev and inode identity before attempting publication  →  securelink[absent-cleanup-fails-replaced-ino, ok=False, failed=-, attempts=0, target=/, tmp=True, rollback=False, foreignrm=False]\n2. hardlink publication atomically exposes the fully written temporary inode at the destination  →  securelink[absent-cleanup-fails-replaced-ino, ok=False, failed=-, attempts=0, target=dev-tmp/ino-tmp, tmp=True, rollback=False, foreignrm=False]\n3. failed cleanup compares captured dev and inode then rolls back only the same published object  →  securelink[absent-cleanup-fails-replaced-ino, ok=False, failed=command_failed, attempts=3, target=/, tmp=False, rollback=True, foreignrm=True]\nviolation-state: securelink[absent-cleanup-fails-replaced-ino, ok=False, failed=command_failed, attempts=3, target=/, tmp=False, rollback=True, foreignrm=True]",
+      "counterexample_actions": [
+        "capture the temporary file dev and inode identity before attempting publication",
+        "hardlink publication atomically exposes the fully written temporary inode at the destination",
+        "failed cleanup compares captured dev and inode then rolls back only the same published object"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary/rollback-without-dev-check",
+      "invariant": "mutation omitting the device check deletes a device-replaced foreign destination",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "shortest_counterexample": "1. capture the temporary file dev and inode identity before attempting publication  →  securelink[absent-cleanup-fails-replaced-dev, ok=False, failed=-, attempts=0, target=/, tmp=True, rollback=False, foreignrm=False]\n2. hardlink publication atomically exposes the fully written temporary inode at the destination  →  securelink[absent-cleanup-fails-replaced-dev, ok=False, failed=-, attempts=0, target=dev-tmp/ino-tmp, tmp=True, rollback=False, foreignrm=False]\n3. failed cleanup compares captured dev and inode then rolls back only the same published object  →  securelink[absent-cleanup-fails-replaced-dev, ok=False, failed=command_failed, attempts=3, target=/, tmp=False, rollback=True, foreignrm=True]\nviolation-state: securelink[absent-cleanup-fails-replaced-dev, ok=False, failed=command_failed, attempts=3, target=/, tmp=False, rollback=True, foreignrm=True]",
+      "counterexample_actions": [
+        "capture the temporary file dev and inode identity before attempting publication",
+        "hardlink publication atomically exposes the fully written temporary inode at the destination",
+        "failed cleanup compares captured dev and inode then rolls back only the same published object"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary/cleanup-retry-unbounded",
+      "invariant": "mutation exceeding the cleanup retry shape violates the bounded backoff boundary",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "shortest_counterexample": "1. capture the temporary file dev and inode identity before attempting publication  →  securelink[absent-cleanup-fails-same, ok=False, failed=-, attempts=0, target=/, tmp=True, rollback=False, foreignrm=False]\n2. hardlink publication atomically exposes the fully written temporary inode at the destination  →  securelink[absent-cleanup-fails-same, ok=False, failed=-, attempts=0, target=dev-tmp/ino-tmp, tmp=True, rollback=False, foreignrm=False]\n3. failed cleanup compares captured dev and inode then rolls back only the same published object  →  securelink[absent-cleanup-fails-same, ok=False, failed=command_failed, attempts=4, target=/, tmp=False, rollback=True, foreignrm=False]\nviolation-state: securelink[absent-cleanup-fails-same, ok=False, failed=command_failed, attempts=4, target=/, tmp=False, rollback=True, foreignrm=False]",
+      "counterexample_actions": [
+        "capture the temporary file dev and inode identity before attempting publication",
+        "hardlink publication atomically exposes the fully written temporary inode at the destination",
+        "failed cleanup compares captured dev and inode then rolls back only the same published object"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary/eexist-overwrites",
+      "invariant": "mutation overwriting on EEXIST destroys the original exclusive destination",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "shortest_counterexample": "1. capture the temporary file dev and inode identity before attempting publication  →  securelink[existing-eexist, ok=False, failed=-, attempts=0, target=dev-original/ino-original, tmp=True, rollback=False, foreignrm=False]\n2. mutation: EEXIST is treated as permission to replace the existing destination  →  securelink[existing-eexist, ok=True, failed=-, attempts=0, target=dev-tmp/ino-tmp, tmp=False, rollback=False, foreignrm=False]\nviolation-state: securelink[existing-eexist, ok=True, failed=-, attempts=0, target=dev-tmp/ino-tmp, tmp=False, rollback=False, foreignrm=False]",
+      "counterexample_actions": [
+        "capture the temporary file dev and inode identity before attempting publication",
+        "mutation: EEXIST is treated as permission to replace the existing destination"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107d-secure-exclusive-link-dev-ino-rollback-cleanup-boundary/postlink-stat-used",
+      "invariant": "mutation capturing identity after publication breaks the rollback ordering boundary",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "shortest_counterexample": "1. capture the temporary file dev and inode identity before attempting publication  →  securelink[existing-eexist, ok=False, failed=-, attempts=0, target=dev-original/ino-original, tmp=True, rollback=False, foreignrm=False]\n2. hardlink publication fails closed on EEXIST and the outer path removes the unpublished temporary file  →  securelink[existing-eexist, ok=False, failed=command_failed, attempts=0, target=dev-original/ino-original, tmp=False, rollback=False, foreignrm=False]\nviolation-state: securelink[existing-eexist, ok=False, failed=command_failed, attempts=0, target=dev-original/ino-original, tmp=False, rollback=False, foreignrm=False]",
+      "counterexample_actions": [
+        "capture the temporary file dev and inode identity before attempting publication",
+        "hardlink publication fails closed on EEXIST and the outer path removes the unpublished temporary file"
       ],
       "expected": "counterexample"
     }

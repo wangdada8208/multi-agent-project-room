@@ -81,6 +81,11 @@ import model51_wave106d_xmtp_db_isolation as m51_xmtp_db  # noqa: E402
 import model51_wave106d_bot_bridge_bounds as m51_bot_bridge  # noqa: E402
 import model51_wave106d_ledger_compaction_recovery as m51_ledger  # noqa: E402
 import model51_wave106d_trigger_rules_bounds as m51_trigger_rules  # noqa: E402
+import model52_wave107d_magpie_discovery_bounds as m52_magpie  # noqa: E402
+import model52_wave107d_config_parent_bounds as m52_config_parent  # noqa: E402
+import model52_wave107d_owner_console_http_bounds as m52_owner_http  # noqa: E402
+import model52_wave107d_owner_console_socket_bounds as m52_owner_socket  # noqa: E402
+import model52_wave107d_secure_exclusive_link_bounds as m52_secure_link  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -167,6 +172,11 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m51_bot_bridge.run_checks(mutate=mutate))
     checks.extend(m51_ledger.run_checks(mutate=mutate))
     checks.extend(m51_trigger_rules.run_checks(mutate=mutate))
+    checks.extend(m52_magpie.run_checks(mutate=mutate))
+    checks.extend(m52_config_parent.run_checks(mutate=mutate))
+    checks.extend(m52_owner_http.run_checks(mutate=mutate))
+    checks.extend(m52_owner_socket.run_checks(mutate=mutate))
+    checks.extend(m52_secure_link.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
