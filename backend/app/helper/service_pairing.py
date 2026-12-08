@@ -48,9 +48,13 @@ async def issue_pairing_code(db: AsyncSession, owner: User, hub_origin: str) -> 
     """Human only. Rate limit 10 per 10 min. install_command embeds the code and hub_origin."""
     _limit_attempt(owner.id, "issue-pairing-code", 10, 600)
     now = _now()
-    # UPDATE obtains a DB write/row lock, serializing issuance counts across workers.
-    await db.execute(update(User).where(User.id == owner.id, User.user_type == "human")
-                     .values(owner_user_id=User.owner_user_id).execution_options(synchronize_session=False))
+    # PostgreSQL row locks serialize issuance counts across workers without
+    # writing a dead tuple into users on every pairing-code request.
+    lock_statement = select(User.id).where(User.id == owner.id, User.user_type == "human")
+    if db.get_bind().dialect.name == "postgresql":
+        lock_statement = lock_statement.with_for_update()
+    if (await db.execute(lock_statement)).scalar_one_or_none() is None:
+        raise HTTPException(403, "Helper owner unavailable")
     count = await db.scalar(select(func.count()).select_from(HelperCode).where(
         HelperCode.owner_user_id == owner.id,
         HelperCode.kind == "pair",

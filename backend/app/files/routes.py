@@ -125,7 +125,7 @@ async def upload_file(
         filename=clean_name,
         stored_name=stored_name,
         size=total_size,
-        uploaded_by=current_user.display_name or current_user.username,
+        uploaded_by=current_user.username,
     )
     db.add(record)
     try:

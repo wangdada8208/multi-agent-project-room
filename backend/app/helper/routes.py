@@ -158,6 +158,7 @@ async def seat_peers(room_id: str, db: AsyncSession = Depends(get_db), user: Use
 @_database_errors
 async def seat_group_added(room_id: str, seat_id: str, db: AsyncSession = Depends(get_db),
                            user: User = Depends(get_current_human)):
+    await service.require_seat_write_room(db, room_id, user)
     await service.mark_group_added(db, user, room_id, seat_id)
 
 
@@ -165,6 +166,7 @@ async def seat_group_added(room_id: str, seat_id: str, db: AsyncSession = Depend
 @_database_errors
 async def remove_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depends(get_db),
                            user: User = Depends(get_current_human)):
+    await service.require_seat_write_room(db, room_id, user)
     await service.remove_seat_by_human(db, user, room_id, seat_id)
 
 
@@ -173,6 +175,7 @@ async def remove_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depend
 async def pause_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depends(get_db),
                           user: User = Depends(get_current_human)):
     """暂停席位：只停本机进程，席位行与数据保留（绝不走 seats_to_stop 语义）。"""
+    await service.require_seat_write_room(db, room_id, user)
     await service.set_seat_paused(db, user, room_id, seat_id, True)
 
 
@@ -181,6 +184,7 @@ async def pause_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depends
 async def resume_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depends(get_db),
                            user: User = Depends(get_current_human)):
     """恢复被显式暂停的席位。"""
+    await service.require_seat_write_room(db, room_id, user)
     await service.set_seat_paused(db, user, room_id, seat_id, False)
 
 
