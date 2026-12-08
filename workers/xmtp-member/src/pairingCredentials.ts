@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { constants as fsConstants } from "node:fs";
 import { lstat, open, readFile, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 import { writeJsonSecure } from "./secureFile.ts";
@@ -23,13 +24,18 @@ function envValues(lines: EnvLine[]): Map<string, string> {
 }
 
 async function readSecureEnvFile(envFile: string): Promise<{ contents: string } | null> {
-  const info = await lstat(envFile).catch((error: NodeJS.ErrnoException) => {
+  const handle = await open(envFile, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") return null;
     throw error;
   });
-  if (!info) return null;
-  if (!info.isFile() || (info.mode & 0o077)) throw new Error("insecure_pairing_file");
-  return { contents: await readFile(envFile, "utf8") };
+  if (!handle) return null;
+  try {
+    const info = await handle.stat();
+    if (!info.isFile() || (info.mode & 0o077)) throw new Error("insecure_pairing_file");
+    return { contents: await handle.readFile("utf8") };
+  } finally {
+    await handle.close();
+  }
 }
 
 async function replaceEnvFileAtomic(envFile: string, original: string, contents: string): Promise<void> {
