@@ -295,6 +295,13 @@ async def list_seat_peers(db: AsyncSession, user: User, room_id: str) -> list[Se
             for seat, display_name in rows]
 
 
+async def require_seat_write_room(db: AsyncSession, room_id: str, user: User) -> None:
+    """Authorize the room boundary before revealing whether a seat exists."""
+    permission = await _room_permission(db, room_id, user.id)
+    if permission is None or permission.role not in ("owner", "member"):
+        raise PermissionDenied("No access to this room")
+
+
 async def remove_seat_by_human(db: AsyncSession, user: User, room_id: str, seat_id: str) -> None:
     """Seat owner or room owner. Deletes the agent's RoomPermission row and sets removed_at."""
     seat = await db.get(AgentSeat, seat_id)
