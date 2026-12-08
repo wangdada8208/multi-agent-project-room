@@ -9570,6 +9570,349 @@
       "path": "backend/app/knowledge/models.py",
       "meaning": "knowledge model defaults populate id and timestamps before commit",
       "found": true
+    },
+    {
+      "id": "m51.xmtp.env.whitelist",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "XMTP network names are a closed SDK whitelist",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.env.dev-fallback",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "environment input is normalized and unknown values fall back to dev",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.legacy.file-shape",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "legacy copy candidates are regular files with XMTP database names in sorted order",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.dir.lstat-before-chmod",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "database directories are lstat-validated as real directories before mode repair",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.open-nofollow",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "legacy database sources open without following symlinks",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.fstat-regular",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "the opened legacy source is validated as a regular file with fstat",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.target-exclusive-0600",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "staged database targets are exclusive owner-only files",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.chmod-fsync",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "staged database copies are chmodded 0600 and fsynced",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.cleanup.staging-regex",
+      "model": "wave106d-xmtp-copy-staging-owner-window-cleanup",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "copy cleanup only recognizes the pid plus UUID or numeric staging name shape",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.cleanup.symlink-unlink",
+      "model": "wave106d-xmtp-copy-staging-owner-window-cleanup",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "matching symlink staging artifacts are unlinked rather than traversed",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.cleanup.owner-window",
+      "model": "wave106d-xmtp-copy-staging-owner-window-cleanup",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "copy staging directories survive only while their process is alive inside the 60 second window",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.staging.uuid-private",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "copy staging uses process id plus random UUID in a private directory",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.complete-before-rename",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "every missing legacy file is copied before the rename loop starts",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.copy.finally-removes-staging",
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "copy staging is removed in finally on success and failure",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.db.base-private",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "the XMTP base directory is created privately and validated",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.db.production-legacy-root",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "production with legacy root databases is the exact root-directory exception",
+      "found": true
+    },
+    {
+      "id": "m51.xmtp.db.network-copy-return",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "network directories are private before legacy copy and return",
+      "found": true
+    },
+    {
+      "id": "m51.bot.outbox.open-nofollow",
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox files open without following symlinks",
+      "found": true
+    },
+    {
+      "id": "m51.bot.outbox.fstat-regular",
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the opened outbox object must fstat as a regular file",
+      "found": true
+    },
+    {
+      "id": "m51.bot.outbox.max-plus-one",
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox reads use maxBytes plus one only to distinguish exact input from oversize input",
+      "found": true
+    },
+    {
+      "id": "m51.bot.statedir.lstat-chmod",
+      "model": "wave106d-bot-bridge-private-state-directory-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge state directories are real directories before chmod and use",
+      "found": true
+    },
+    {
+      "id": "m51.bot.state.open-nofollow",
+      "model": "wave106d-bot-bridge-nofollow-private-state-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "identity and seat state files open without following symlinks",
+      "found": true
+    },
+    {
+      "id": "m51.bot.state.fstat-mode",
+      "model": "wave106d-bot-bridge-nofollow-private-state-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "opened state files must be regular and have no group or other permission bits",
+      "found": true
+    },
+    {
+      "id": "m51.bot.identity.exclusive-write",
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "first identity creation uses an exclusive secure write",
+      "found": true
+    },
+    {
+      "id": "m51.bot.identity.eexist-reread",
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "an identity creation race rereads the existing winner after EEXIST",
+      "found": true
+    },
+    {
+      "id": "m51.bot.identity.invalid-no-overwrite",
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "existing identity is reused only when both key shapes are valid and malformed identity is rejected",
+      "found": true
+    },
+    {
+      "id": "m51.bot.agent.xmtp-db-directory",
+      "model": "wave106d-xmtp-db-env-private-directory-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the bridge agent database path is inside the validated network directory",
+      "found": true
+    },
+    {
+      "id": "m51.bot.rejected.cap-64",
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "rejected outbox retention is capped at 64 artifacts",
+      "found": true
+    },
+    {
+      "id": "m51.bot.rejected.suffix-two-pass",
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "rejected pruning uses suffix-only two-pass cutoff deletion",
+      "found": true
+    },
+    {
+      "id": "m51.bot.rejected.prune-call",
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "every outbox flush prunes rejected artifacts after sent-message pruning",
+      "found": true
+    },
+    {
+      "id": "m51.bot.outbox.oversize-rejected-continue",
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "oversize outbound files are renamed to .rejected and the scan continues",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.cleanup.window-constant",
+      "model": "wave106d-ledger-compaction-owner-window-artifact-cleanup",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction temp files have a 60 second active window",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.cleanup.pid-time-regex",
+      "model": "wave106d-ledger-compaction-owner-window-artifact-cleanup",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger cleanup parses pid and timestamp only from the exact compaction temp suffix",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.cleanup.active-predicate",
+      "model": "wave106d-ledger-compaction-owner-window-artifact-cleanup",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger temp files survive only for a live process inside the active window",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.cleanup-before-chain",
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "compaction artifact cleanup runs before the chain head is read",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.compaction.verify-before-rewrite",
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction verifies the existing chain before any rewrite",
+      "found": true
+    },
+    {
+      "id": "m51.ledger.compaction.complete-temp-rename",
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction writes a complete pid-timestamp temporary file before atomic rename",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.field-bounds",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "persisted trigger text and timestamp fields have explicit size bounds",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.count-clamps",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "persisted trigger counters are integers clamped into their valid range",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.seen-filter-slice",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "seen ids are length-filtered and only the newest 500 persist",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.corrupt-failclosed",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "any malformed trigger makes the whole store fail closed",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.store.overflow-rewrite",
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "an oversized valid trigger store keeps the newest bounded items and rewrites them",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.baseline.no-history-enqueue",
+      "model": "wave106d-trigger-baseline-rate-cursor-dedup-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the first poll seeds seen ids and cursor state then returns without enqueueing history",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.rate.withhold-cursor",
+      "model": "wave106d-trigger-baseline-rate-cursor-dedup-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "rate limiting stops before marking later events seen and withholds the cursor",
+      "found": true
+    },
+    {
+      "id": "m51.trigger.rate.conditional-cursor",
+      "model": "wave106d-trigger-baseline-rate-cursor-dedup-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the persisted history cursor advances only when no rate or queue cutoff withheld it",
+      "found": true
+    },
+    {
+      "id": "m51.rules.persisted.count-key-bounds",
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "rules persistence has explicit scope actor and entry count bounds",
+      "found": true
+    },
+    {
+      "id": "m51.rules.persisted.valid-shapes",
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "invalid rule decisions and overlong scopes or actors are dropped at the input boundary",
+      "found": true
+    },
+    {
+      "id": "m51.rules.hub.allow-downgrade",
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub allow is downgraded to ask while Hub cannot remains a tightening rule",
+      "found": true
+    },
+    {
+      "id": "m51.rules.hub.local-priority",
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "local house rules win and Hub suggestions cannot loosen the local floor",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -41073,6 +41416,660 @@
       "counterexample_actions": [
         "mutation: sensitive object keys are serialized without redaction",
         "the bounded diagnostic JSONL append receives only the redacted projection"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-xmtp-db-env-private-directory-boundary/raw-env-path",
+      "invariant": "mutation using the raw environment as a path escapes the SDK whitelist",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 16,
+      "max_depth": 2,
+      "shortest_counterexample": "1. normalize the requested XMTP environment before any path is built  →  xmtpdb[padded-production/base, env=' PRODUCTION '-> PRODUCTION , root=False, chmod=False/False, err=-]\nviolation-state: xmtpdb[padded-production/base, env=' PRODUCTION '-> PRODUCTION , root=False, chmod=False/False, err=-]",
+      "counterexample_actions": [
+        "normalize the requested XMTP environment before any path is built"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-xmtp-db-env-private-directory-boundary/raw-env-path",
+      "invariant": "mutation using the raw environment as a path escapes the database base boundary",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 38,
+      "max_depth": 4,
+      "shortest_counterexample": "1. normalize the requested XMTP environment before any path is built  →  xmtpdb[padded-production/base, env=' PRODUCTION '-> PRODUCTION , root=False, chmod=False/False, err=-]\n2. the real base directory is validated and repaired to mode 0700  →  xmtpdb[padded-production/choose, env=' PRODUCTION '-> PRODUCTION , root=False, chmod=True/False, err=-]\n3. choose the exact production legacy root exception or the whitelisted network child  →  xmtpdb[padded-production/child, env=' PRODUCTION '-> PRODUCTION , root=False, chmod=True/False, err=-]\nviolation-state: xmtpdb[padded-production/child, env=' PRODUCTION '-> PRODUCTION , root=False, chmod=True/False, err=-]",
+      "counterexample_actions": [
+        "normalize the requested XMTP environment before any path is built",
+        "the real base directory is validated and repaired to mode 0700",
+        "choose the exact production legacy root exception or the whitelisted network child"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-xmtp-db-env-private-directory-boundary/symlink-check-missing",
+      "invariant": "mutation skipping lstat type rejection chmods or copies through an unsafe database path",
+      "status": "counterexample",
+      "states_explored": 44,
+      "transitions_explored": 32,
+      "max_depth": 3,
+      "shortest_counterexample": "1. normalize the requested XMTP environment before any path is built  →  xmtpdb[base-symlink/base, env='dev'->dev, root=False, chmod=False/False, err=-]\n2. mutation: a symlink or non-directory base is chmodded and used  →  xmtpdb[base-symlink/choose, env='dev'->dev, root=False, chmod=True/False, err=-]\nviolation-state: xmtpdb[base-symlink/choose, env='dev'->dev, root=False, chmod=True/False, err=-]",
+      "counterexample_actions": [
+        "normalize the requested XMTP environment before any path is built",
+        "mutation: a symlink or non-directory base is chmodded and used"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-xmtp-db-env-private-directory-boundary/chmod-missing",
+      "invariant": "mutation omitting chmod leaves a successful database directory outside mode 0700",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 46,
+      "max_depth": 5,
+      "shortest_counterexample": "1. normalize the requested XMTP environment before any path is built  →  xmtpdb[legacy-production-root/base, env='production'->production, root=False, chmod=False/False, err=-]\n2. the real base directory is validated and repaired to mode 0700  →  xmtpdb[legacy-production-root/choose, env='production'->production, root=False, chmod=False/False, err=-]\n3. choose the exact production legacy root exception or the whitelisted network child  →  xmtpdb[legacy-production-root/child, env='production'->production, root=True, chmod=False/False, err=-]\n4. the production legacy root is returned without creating a network child  →  xmtpdb[legacy-production-root/terminal, env='production'->production, root=True, chmod=False/False, err=-]\nviolation-state: xmtpdb[legacy-production-root/terminal, env='production'->production, root=True, chmod=False/False, err=-]",
+      "counterexample_actions": [
+        "normalize the requested XMTP environment before any path is built",
+        "the real base directory is validated and repaired to mode 0700",
+        "choose the exact production legacy root exception or the whitelisted network child",
+        "the production legacy root is returned without creating a network child"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary/overwrite-existing",
+      "invariant": "mutation copying over an existing target destroys the already isolated database",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 16,
+      "max_depth": 4,
+      "shortest_counterexample": "1. scan sorted legacy database names and copy only names missing from the target  →  legacycopy[two-regular-one-existing/stage, missing=2, copied=0, renamed=0, staging=False, unsafe=False, err=-]\n2. create a private staging directory named with the process id and a random UUID  →  legacycopy[two-regular-one-existing/copy, missing=2, copied=0, renamed=0, staging=True, unsafe=False, err=-]\n3. copy the opened regular source byte-exact into an exclusive 0600 staging file, chmod and fsync it  →  legacycopy[two-regular-one-existing/copy, missing=2, copied=1, renamed=0, staging=True, unsafe=False, err=-]\nviolation-state: legacycopy[two-regular-one-existing/copy, missing=2, copied=1, renamed=0, staging=True, unsafe=False, err=-]",
+      "counterexample_actions": [
+        "scan sorted legacy database names and copy only names missing from the target",
+        "create a private staging directory named with the process id and a random UUID",
+        "copy the opened regular source byte-exact into an exclusive 0600 staging file, chmod and fsync it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary/nofollow-copy-removed",
+      "invariant": "mutation removing O_NOFOLLOW or fstat copies a raced nonregular legacy source",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "shortest_counterexample": "1. scan sorted legacy database names and copy only names missing from the target  →  legacycopy[raced-symlink-source/stage, missing=1, copied=0, renamed=0, staging=False, unsafe=False, err=-]\n2. create a private staging directory named with the process id and a random UUID  →  legacycopy[raced-symlink-source/copy, missing=1, copied=0, renamed=0, staging=True, unsafe=False, err=-]\n3. mutation: the raced symlink or FIFO source is opened and copied  →  legacycopy[raced-symlink-source/copy, missing=1, copied=1, renamed=0, staging=True, unsafe=True, err=-]\nviolation-state: legacycopy[raced-symlink-source/copy, missing=1, copied=1, renamed=0, staging=True, unsafe=True, err=-]",
+      "counterexample_actions": [
+        "scan sorted legacy database names and copy only names missing from the target",
+        "create a private staging directory named with the process id and a random UUID",
+        "mutation: the raced symlink or FIFO source is opened and copied"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-xmtp-legacy-copy-nofollow-staging-boundary/staging-left-behind",
+      "invariant": "mutation leaving staging behind violates crash recovery cleanup",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "shortest_counterexample": "1. scan sorted legacy database names and copy only names missing from the target  →  legacycopy[raced-symlink-source/stage, missing=1, copied=0, renamed=0, staging=False, unsafe=False, err=-]\n2. create a private staging directory named with the process id and a random UUID  →  legacycopy[raced-symlink-source/copy, missing=1, copied=0, renamed=0, staging=True, unsafe=False, err=-]\n3. O_NOFOLLOW plus fstat rejects a raced symlink or non-regular source before target bytes are written  →  legacycopy[raced-symlink-source/cleanup, missing=1, copied=0, renamed=0, staging=True, unsafe=False, err=insecure_xmtp_db_file]\n4. mutation: finally does not remove the staging tree  →  legacycopy[raced-symlink-source/terminal, missing=1, copied=0, renamed=0, staging=True, unsafe=False, err=insecure_xmtp_db_file]\nviolation-state: legacycopy[raced-symlink-source/terminal, missing=1, copied=0, renamed=0, staging=True, unsafe=False, err=insecure_xmtp_db_file]",
+      "counterexample_actions": [
+        "scan sorted legacy database names and copy only names missing from the target",
+        "create a private staging directory named with the process id and a random UUID",
+        "O_NOFOLLOW plus fstat rejects a raced symlink or non-regular source before target bytes are written",
+        "mutation: finally does not remove the staging tree"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-xmtp-copy-staging-owner-window-cleanup/cleanup-deletes-live-fresh",
+      "invariant": "mutation deleting a live fresh staging directory races an active copier",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "shortest_counterexample": "1. remove stale dead-process or symlink copy artifact  →  copycleanup[remaining=7, removed=['dead-fresh']]\n2. remove stale dead-process or symlink copy artifact  →  copycleanup[remaining=6, removed=['dead-fresh', 'dead-stale']]\n3. remove stale dead-process or symlink copy artifact  →  copycleanup[remaining=5, removed=['dead-fresh', 'dead-stale', 'live-fresh']]\nviolation-state: copycleanup[remaining=5, removed=['dead-fresh', 'dead-stale', 'live-fresh']]",
+      "counterexample_actions": [
+        "remove stale dead-process or symlink copy artifact",
+        "remove stale dead-process or symlink copy artifact",
+        "remove stale dead-process or symlink copy artifact"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-xmtp-copy-staging-owner-window-cleanup/cleanup-keeps-dead-stale",
+      "invariant": "mutation preserving dead stale staging artifacts fails crash recovery",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 9,
+      "max_depth": 9,
+      "shortest_counterexample": "1. preserve live fresh malformed or non-directory artifact  →  copycleanup[remaining=7, removed=[]]\n2. preserve live fresh malformed or non-directory artifact  →  copycleanup[remaining=6, removed=[]]\n3. preserve live fresh malformed or non-directory artifact  →  copycleanup[remaining=5, removed=[]]\n4. preserve live fresh malformed or non-directory artifact  →  copycleanup[remaining=4, removed=[]]\n5. remove stale dead-process or symlink copy artifact  →  copycleanup[remaining=3, removed=['matching-symlink']]\n6. preserve live fresh malformed or non-directory artifact  →  copycleanup[remaining=2, removed=['matching-symlink']]\n7. preserve live fresh malformed or non-directory artifact  →  copycleanup[remaining=1, removed=['matching-symlink']]\n8. preserve live fresh malformed or non-directory artifact  →  copycleanup[remaining=0, removed=['matching-symlink']]\n9. cleanup finishes after classifying every directory entry independently  →  copycleanup[remaining=0, removed=['matching-symlink']]\nviolation-state: copycleanup[remaining=0, removed=['matching-symlink']]",
+      "counterexample_actions": [
+        "preserve live fresh malformed or non-directory artifact",
+        "preserve live fresh malformed or non-directory artifact",
+        "preserve live fresh malformed or non-directory artifact",
+        "preserve live fresh malformed or non-directory artifact",
+        "remove stale dead-process or symlink copy artifact",
+        "preserve live fresh malformed or non-directory artifact",
+        "preserve live fresh malformed or non-directory artifact",
+        "preserve live fresh malformed or non-directory artifact",
+        "cleanup finishes after classifying every directory entry independently"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-bot-bridge-private-state-directory-boundary/state-dir-symlink-followed",
+      "invariant": "mutation following a symlink bridge state directory chmods or uses an unsafe object",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mkdir the bridge state directory with mode 0700 before inspecting the resulting path  →  statedir[symlink/lstat, chmod=False, used=False, ok=False]\n2. mutation: the unsafe state directory is chmodded and used  →  statedir[symlink/terminal, chmod=True, used=True, ok=True]\nviolation-state: statedir[symlink/terminal, chmod=True, used=True, ok=True]",
+      "counterexample_actions": [
+        "mkdir the bridge state directory with mode 0700 before inspecting the resulting path",
+        "mutation: the unsafe state directory is chmodded and used"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-bot-bridge-nofollow-private-state-read/state-read-follows-symlink",
+      "invariant": "mutation following a state-file symlink exposes external bytes",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 14,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: open follows the symlink to external bytes  →  stateread[identity.json/symlink, out=fstat, fstat=False, mode=False, ext=False]\nviolation-state: stateread[identity.json/symlink, out=fstat, fstat=False, mode=False, ext=False]",
+      "counterexample_actions": [
+        "mutation: open follows the symlink to external bytes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-bot-bridge-nofollow-private-state-read/state-read-skips-fstat-mode",
+      "invariant": "mutation skipping fstat or mode validation accepts unsafe state objects",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "shortest_counterexample": "1. open the state object without following a final symlink  →  stateread[identity.json/regular-open, out=fstat, fstat=False, mode=False, ext=False]\n2. mutation: fstat regular-file and permission validation are skipped before parsing  →  stateread[identity.json/regular-open, out=object, fstat=False, mode=False, ext=False]\nviolation-state: stateread[identity.json/regular-open, out=object, fstat=False, mode=False, ext=False]",
+      "counterexample_actions": [
+        "open the state object without following a final symlink",
+        "mutation: fstat regular-file and permission validation are skipped before parsing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary/invalid-identity-overwritten",
+      "invariant": "mutation overwriting malformed identity hides corrupted durable keys",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: a malformed identity is overwritten instead of rejected  →  identity[existing-invalid/terminal, durable=replacement, memory=replacement, writes=1, overwrite=True]\nviolation-state: identity[existing-invalid/terminal, durable=replacement, memory=replacement, writes=1, overwrite=True]",
+      "counterexample_actions": [
+        "mutation: a malformed identity is overwritten instead of rejected"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-bot-identity-exclusive-create-race-boundary/identity-overwrite-existing",
+      "invariant": "mutation overwriting an existing winner breaks exclusive identity convergence",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "shortest_counterexample": "1. a missing identity generates fresh random key material only in memory  →  identity[missing-race/write, durable=-, memory=candidate, writes=0, overwrite=False]\n2. mutation: the losing creator overwrites the winner instead of treating EEXIST as a reread boundary  →  identity[missing-race/terminal, durable=candidate, memory=candidate, writes=2, overwrite=True]\nviolation-state: identity[missing-race/terminal, durable=candidate, memory=candidate, writes=2, overwrite=True]",
+      "counterexample_actions": [
+        "a missing identity generates fresh random key material only in memory",
+        "mutation: the losing creator overwrites the winner instead of treating EEXIST as a reread boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read/outbox-follows-symlink",
+      "invariant": "mutation following an outbox symlink can send external bytes",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: the outbox open follows a symlink to external bytes  →  outboxobj[symlink/exact, out=fstat, bytes=0, ext=False]\nviolation-state: outboxobj[symlink/exact, out=fstat, bytes=0, ext=False]",
+      "counterexample_actions": [
+        "mutation: the outbox open follows a symlink to external bytes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-bot-outbox-nofollow-regular-bounded-read/outbox-skips-fstat",
+      "invariant": "mutation skipping outbox fstat accepts nonregular objects",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "shortest_counterexample": "1. open the outbox object with O_NOFOLLOW  →  outboxobj[regular/under, out=fstat, bytes=0, ext=False]\n2. mutation: content is read without validating the opened object type  →  outboxobj[regular/under, out=ok, bytes=7, ext=False]\nviolation-state: outboxobj[regular/under, out=ok, bytes=7, ext=False]",
+      "counterexample_actions": [
+        "open the outbox object with O_NOFOLLOW",
+        "mutation: content is read without validating the opened object type"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary/retention-unbounded",
+      "invariant": "mutation removing the rejected lifecycle cap retains unbounded artifacts",
+      "status": "counterexample",
+      "states_explored": 679,
+      "transitions_explored": 674,
+      "max_depth": 136,
+      "shortest_counterexample": "1. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=1, removed=0]\n2. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=2, removed=0]\n3. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=3, removed=0]\n4. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=4, removed=0]\n5. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=5, removed=0]\n6. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=6, removed=0]\n7. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=7, removed=0]\n8. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=8, removed=0]\n9. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=9, removed=0]\n10. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=10, removed=0]\n11. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=11, removed=0]\n12. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=12, removed=0]\n13. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=13, removed=0]\n14. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=14, removed=0]\n15. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=15, removed=0]\n16. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=16, removed=0]\n17. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=17, removed=0]\n18. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=18, removed=0]\n19. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=19, removed=0]\n20. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=20, removed=0]\n21. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=21, removed=0]\n22. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=22, removed=0]\n23. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=23, removed=0]\n24. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=24, removed=0]\n25. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=25, removed=0]\n26. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=26, removed=0]\n27. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=27, removed=0]\n28. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=28, removed=0]\n29. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=29, removed=0]\n30. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=30, removed=0]\n31. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=31, removed=0]\n32. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=32, removed=0]\n33. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=33, removed=0]\n34. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=34, removed=0]\n35. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=35, removed=0]\n36. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=36, removed=0]\n37. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=37, removed=0]\n38. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=38, removed=0]\n39. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=39, removed=0]\n40. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=40, removed=0]\n41. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=41, removed=0]\n42. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=42, removed=0]\n43. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=43, removed=0]\n44. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=44, removed=0]\n45. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=45, removed=0]\n46. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=46, removed=0]\n47. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=47, removed=0]\n48. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=48, removed=0]\n49. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=49, removed=0]\n50. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=50, removed=0]\n51. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=51, removed=0]\n52. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=52, removed=0]\n53. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=53, removed=0]\n54. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=54, removed=0]\n55. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=55, removed=0]\n56. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=56, removed=0]\n57. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=57, removed=0]\n58. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=58, removed=0]\n59. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=59, removed=0]\n60. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=60, removed=0]\n61. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=61, removed=0]\n62. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=62, removed=0]\n63. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=63, removed=0]\n64. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=64, removed=0]\n65. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[65-artifacts/first, retained=65, removed=0]\n66. the first pass ignores files outside the exact .rejected suffix  →  rejected[65-artifacts/first, retained=65, removed=0]\n67. the first pass ignores files outside the exact .rejected suffix  →  rejected[65-artifacts/first, retained=65, removed=0]\n68. the oldest retained artifact becomes the strict deletion cutoff  →  rejected[65-artifacts/second, retained=65, removed=0]\n69. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n70. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n71. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n72. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n73. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n74. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n75. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n76. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n77. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n78. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n79. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n80. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n81. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n82. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n83. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n84. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n85. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n86. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n87. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n88. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n89. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n90. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n91. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n92. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n93. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n94. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n95. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n96. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n97. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n98. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n99. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n100. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n101. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n102. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n103. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n104. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n105. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n106. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n107. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n108. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n109. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n110. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n111. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n112. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n113. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n114. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n115. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n116. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n117. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n118. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n119. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n120. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n121. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n122. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n123. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n124. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n125. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n126. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n127. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n128. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n129. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n130. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n131. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n132. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n133. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n134. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n135. the second pass preserves retained rejected and non-rejected files  →  rejected[65-artifacts/second, retained=65, removed=0]\n136. rejected lifecycle pruning finishes after the second complete pass  →  rejected[65-artifacts/terminal, retained=65, removed=0]\nviolation-state: rejected[65-artifacts/terminal, retained=65, removed=0]",
+      "counterexample_actions": [
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass ignores files outside the exact .rejected suffix",
+        "the first pass ignores files outside the exact .rejected suffix",
+        "the oldest retained artifact becomes the strict deletion cutoff",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "rejected lifecycle pruning finishes after the second complete pass"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-bot-rejected-outbox-64-lifecycle-boundary/retention-deletes-ready",
+      "invariant": "mutation deleting ready outbound files crosses the suffix lifecycle boundary",
+      "status": "counterexample",
+      "states_explored": 655,
+      "transitions_explored": 650,
+      "max_depth": 130,
+      "shortest_counterexample": "1. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=1, removed=0]\n2. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=2, removed=0]\n3. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=3, removed=0]\n4. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=4, removed=0]\n5. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=5, removed=0]\n6. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=6, removed=0]\n7. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=7, removed=0]\n8. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=8, removed=0]\n9. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=9, removed=0]\n10. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=10, removed=0]\n11. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=11, removed=0]\n12. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=12, removed=0]\n13. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=13, removed=0]\n14. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=14, removed=0]\n15. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=15, removed=0]\n16. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=16, removed=0]\n17. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=17, removed=0]\n18. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=18, removed=0]\n19. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=19, removed=0]\n20. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=20, removed=0]\n21. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=21, removed=0]\n22. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=22, removed=0]\n23. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=23, removed=0]\n24. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=24, removed=0]\n25. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=25, removed=0]\n26. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=26, removed=0]\n27. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=27, removed=0]\n28. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=28, removed=0]\n29. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=29, removed=0]\n30. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=30, removed=0]\n31. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=31, removed=0]\n32. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=32, removed=0]\n33. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=33, removed=0]\n34. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=34, removed=0]\n35. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=35, removed=0]\n36. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=36, removed=0]\n37. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=37, removed=0]\n38. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=38, removed=0]\n39. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=39, removed=0]\n40. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=40, removed=0]\n41. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=41, removed=0]\n42. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=42, removed=0]\n43. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=43, removed=0]\n44. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=44, removed=0]\n45. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=45, removed=0]\n46. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=46, removed=0]\n47. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=47, removed=0]\n48. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=48, removed=0]\n49. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=49, removed=0]\n50. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=50, removed=0]\n51. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=51, removed=0]\n52. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=52, removed=0]\n53. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=53, removed=0]\n54. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=54, removed=0]\n55. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=55, removed=0]\n56. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=56, removed=0]\n57. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=57, removed=0]\n58. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=58, removed=0]\n59. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=59, removed=0]\n60. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=60, removed=0]\n61. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=61, removed=0]\n62. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=62, removed=0]\n63. the first pass keeps the newest rejected artifacts in mtime then name order  →  rejected[63-artifacts/first, retained=63, removed=0]\n64. the first pass ignores files outside the exact .rejected suffix  →  rejected[63-artifacts/first, retained=63, removed=0]\n65. the first pass ignores files outside the exact .rejected suffix  →  rejected[63-artifacts/first, retained=63, removed=0]\n66. fewer than the lifecycle limit requires no second-pass deletion  →  rejected[63-artifacts/second, retained=63, removed=0]\n67. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n68. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n69. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n70. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n71. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n72. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n73. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n74. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n75. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n76. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n77. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n78. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n79. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n80. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n81. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n82. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n83. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n84. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n85. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n86. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n87. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n88. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n89. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n90. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n91. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n92. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n93. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n94. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n95. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n96. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n97. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n98. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n99. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n100. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n101. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n102. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n103. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n104. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n105. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n106. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n107. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n108. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n109. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n110. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n111. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n112. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n113. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n114. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n115. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n116. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n117. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n118. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n119. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n120. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n121. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n122. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n123. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n124. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n125. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n126. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n127. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n128. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n129. the second pass preserves retained rejected and non-rejected files  →  rejected[63-artifacts/second, retained=63, removed=0]\n130. the second pass deletes only rejected artifacts strictly before the cutoff  →  rejected[63-artifacts/second, retained=63, removed=1]\nviolation-state: rejected[63-artifacts/second, retained=63, removed=1]",
+      "counterexample_actions": [
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass keeps the newest rejected artifacts in mtime then name order",
+        "the first pass ignores files outside the exact .rejected suffix",
+        "the first pass ignores files outside the exact .rejected suffix",
+        "fewer than the lifecycle limit requires no second-pass deletion",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass preserves retained rejected and non-rejected files",
+        "the second pass deletes only rejected artifacts strictly before the cutoff"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-ledger-compaction-owner-window-artifact-cleanup/cleanup-deletes-live-fresh",
+      "invariant": "mutation deleting a live fresh compaction temp races its active writer",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 3,
+      "max_depth": 3,
+      "shortest_counterexample": "1. remove dead-fresh by pid liveness and the 60 second window  →  ledgerclean[remaining=5, removed=['dead-fresh']]\n2. remove dead-stale by pid liveness and the 60 second window  →  ledgerclean[remaining=4, removed=['dead-fresh', 'dead-stale']]\n3. remove live-fresh by pid liveness and the 60 second window  →  ledgerclean[remaining=3, removed=['dead-fresh', 'dead-stale', 'live-fresh']]\nviolation-state: ledgerclean[remaining=3, removed=['dead-fresh', 'dead-stale', 'live-fresh']]",
+      "counterexample_actions": [
+        "remove dead-fresh by pid liveness and the 60 second window",
+        "remove dead-stale by pid liveness and the 60 second window",
+        "remove live-fresh by pid liveness and the 60 second window"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-ledger-compaction-owner-window-artifact-cleanup/cleanup-keeps-dead-stale",
+      "invariant": "mutation preserving dead or old compaction temps fails crash recovery",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 7,
+      "max_depth": 7,
+      "shortest_counterexample": "1. preserve dead-fresh by pid liveness and the 60 second window  →  ledgerclean[remaining=5, removed=[]]\n2. preserve dead-stale by pid liveness and the 60 second window  →  ledgerclean[remaining=4, removed=[]]\n3. preserve live-fresh by pid liveness and the 60 second window  →  ledgerclean[remaining=3, removed=[]]\n4. preserve live-stale by pid liveness and the 60 second window  →  ledgerclean[remaining=2, removed=[]]\n5. preserve bad-suffix by pid liveness and the 60 second window  →  ledgerclean[remaining=1, removed=[]]\n6. preserve unrelated by pid liveness and the 60 second window  →  ledgerclean[remaining=0, removed=[]]\n7. finish best-effort compaction artifact cleanup  →  ledgerclean[remaining=0, removed=[]]\nviolation-state: ledgerclean[remaining=0, removed=[]]",
+      "counterexample_actions": [
+        "preserve dead-fresh by pid liveness and the 60 second window",
+        "preserve dead-stale by pid liveness and the 60 second window",
+        "preserve live-fresh by pid liveness and the 60 second window",
+        "preserve live-stale by pid liveness and the 60 second window",
+        "preserve bad-suffix by pid liveness and the 60 second window",
+        "preserve unrelated by pid liveness and the 60 second window",
+        "finish best-effort compaction artifact cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order/cleanup-after-append",
+      "invariant": "mutation appending before cleanup breaks the crash-recovery ordering",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: append before orphan cleanup  →  ledgerappend[below-limit/cleanup, n=3, seq=3, compact=False, tempchain=False]\nviolation-state: ledgerappend[below-limit/cleanup, n=3, seq=3, compact=False, tempchain=False]",
+      "counterexample_actions": [
+        "mutation: append before orphan cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-ledger-cleanup-before-head-compaction-append-order/temp-content-in-chain",
+      "invariant": "mutation treating temp bytes as chain input corrupts the ledger",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 6,
+      "max_depth": 3,
+      "shortest_counterexample": "1. remove dead or old compaction orphans while preserving the live fresh temporary file  →  ledgerappend[below-limit/head, n=2, seq=2, compact=False, tempchain=False]\n2. read the last chained entry only after orphan cleanup  →  ledgerappend[below-limit/append, n=2, seq=2, compact=False, tempchain=False]\n3. append exactly one newly chained entry after cleanup and any verified compaction  →  ledgerappend[below-limit/terminal, n=3, seq=3, compact=False, tempchain=True]\nviolation-state: ledgerappend[below-limit/terminal, n=3, seq=3, compact=False, tempchain=True]",
+      "counterexample_actions": [
+        "remove dead or old compaction orphans while preserving the live fresh temporary file",
+        "read the last chained entry only after orphan cleanup",
+        "append exactly one newly chained entry after cleanup and any verified compaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store/seen-unbounded",
+      "invariant": "mutation removing persisted trigger bounds accepts hostile oversized state",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 5,
+      "max_depth": 2,
+      "shortest_counterexample": "1. normalize valid triggers through seen-id text timestamp and count bounds  →  trigstore[hostile-valid/store, seen=620/600, items=1, corrupt=False]\n2. a valid bounded store loads without rewriting  →  trigstore[hostile-valid/terminal, seen=620/600, items=1, corrupt=False]\nviolation-state: trigstore[hostile-valid/terminal, seen=620/600, items=1, corrupt=False]",
+      "counterexample_actions": [
+        "normalize valid triggers through seen-id text timestamp and count bounds",
+        "a valid bounded store loads without rewriting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-trigger-persisted-state-bounded-failclosed-store/corrupt-item-dropped",
+      "invariant": "mutation dropping malformed trigger items violates fail-closed store loading",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: a malformed trigger is silently dropped and the rest load  →  trigstore[invalid-entry/store, seen=0/0, items=1, corrupt=False]\nviolation-state: trigstore[invalid-entry/store, seen=0/0, items=1, corrupt=False]",
+      "counterexample_actions": [
+        "mutation: a malformed trigger is silently dropped and the rest load"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-trigger-baseline-rate-cursor-dedup-boundary/rate-limit-marks-seen-advances-cursor",
+      "invariant": "mutation marking a rate-limited event seen and advancing cursor loses pending work",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the rate-limited event is marked seen and the cursor advances  →  trigengine[rate-limit/second, seen=3, queued=2, cursor+=True, withheld=False]\nviolation-state: trigengine[rate-limit/second, seen=3, queued=2, cursor+=True, withheld=False]",
+      "counterexample_actions": [
+        "mutation: the rate-limited event is marked seen and the cursor advances"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary/rules-unbounded",
+      "invariant": "mutation removing rules input bounds accepts oversized authority data",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. normalize house and actor rules through count key-length decision and normalization boundaries  →  rules[merge, house=300, actors=150, huballow=False, widen=False]\nviolation-state: rules[merge, house=300, actors=150, huballow=False, widen=False]",
+      "counterexample_actions": [
+        "normalize house and actor rules through count key-length decision and normalization boundaries"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106d-rules-bounded-input-and-hub-no-widening-boundary/hub-allow-widens",
+      "invariant": "mutation treating Hub allow as authority widens local control",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. normalize house and actor rules through count key-length decision and normalization boundaries  →  rules[merge, house=256, actors=128, huballow=False, widen=False]\n2. normalize Hub suggestions, downgrade remote allow, merge them below local rules and the local cannot floor  →  rules[terminal, house=256, actors=128, huballow=True, widen=True]\nviolation-state: rules[terminal, house=256, actors=128, huballow=True, widen=True]",
+      "counterexample_actions": [
+        "normalize house and actor rules through count key-length decision and normalization boundaries",
+        "normalize Hub suggestions, downgrade remote allow, merge them below local rules and the local cannot floor"
       ],
       "expected": "counterexample"
     }
