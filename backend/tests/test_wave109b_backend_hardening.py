@@ -160,7 +160,7 @@ async def test_link_approval_rejects_out_of_contract_status_before_mutation(db, 
 def test_trusted_forwarded_client_bucket_key_is_bounded_and_stable(value):
     request = SimpleNamespace(
         client=SimpleNamespace(host="172.18.0.2"),
-        headers={"x-forwarded-for": value},
+        headers={"X-Forwarded-For": value},
     )
 
     first = _client_ip(request)
