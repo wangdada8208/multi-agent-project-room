@@ -11712,6 +11712,482 @@
       "path": "workers/xmtp-member/src/ledger.ts",
       "meaning": "ledger compaction cleanup removes only inactive matching temp artifacts",
       "found": true
+    },
+    {
+      "id": "m56.109b.generic-room-missing",
+      "model": "wave109b-task-detail-access-oracle",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "missing room gives the generic 403",
+      "found": true
+    },
+    {
+      "id": "m56.109b.generic-permission",
+      "model": "wave109b-task-detail-access-oracle",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "permission failure gives the same generic 403",
+      "found": true
+    },
+    {
+      "id": "m56.109b.generic-orphan",
+      "model": "wave109b-task-detail-access-oracle",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "missing or unresolvable task rooms collapse to the generic 403",
+      "found": true
+    },
+    {
+      "id": "m56.109b.xmtp-task-redaction",
+      "model": "wave109b-xmtp-task-event-redaction",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task query and result bodies are removed from metadata responses",
+      "found": true
+    },
+    {
+      "id": "m56.109b.xmtp-event-redaction",
+      "model": "wave109b-xmtp-task-event-redaction",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP event payloads are removed from metadata responses",
+      "found": true
+    },
+    {
+      "id": "m56.109b.approval-status-validation",
+      "model": "wave109b-approval-link-status-machine",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "approval link writes validate exact input_required or working status",
+      "found": true
+    },
+    {
+      "id": "m56.109b.dialogue-constant",
+      "model": "wave109b-dialogue-room-id-36",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue room id bound is 36 characters",
+      "found": true
+    },
+    {
+      "id": "m56.109b.dialogue-create-before-insert",
+      "model": "wave109b-dialogue-room-id-36",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "dialogue create bounds room_id before insertion",
+      "found": true
+    },
+    {
+      "id": "m56.109b.dialogue-run-before-lookup",
+      "model": "wave109b-dialogue-room-id-36",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "dialogue run bounds room_id before room authorization",
+      "found": true
+    },
+    {
+      "id": "m56.109b.canonical-ip",
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "valid IP keys are canonicalized",
+      "found": true
+    },
+    {
+      "id": "m56.109b.xff-hash",
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "invalid forwarded chains use a 32 hex character stable bucket",
+      "found": true
+    },
+    {
+      "id": "m56.109b.rightmost-untrusted",
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "proxy selection walks hops from right to left and chooses the first untrusted hop",
+      "found": true
+    },
+    {
+      "id": "m56.109b.postgres-for-update",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "PostgreSQL task rows use SELECT FOR UPDATE",
+      "found": true
+    },
+    {
+      "id": "m56.109b.sqlite-fence",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "non-PostgreSQL locking retains the legacy event sequence fencing write",
+      "found": true
+    },
+    {
+      "id": "m56.109b.expire-lock",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "expire_delivery locks the delivery task row",
+      "found": true
+    },
+    {
+      "id": "m56.109b.control-lock",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "control locks the task row before interruption decisions",
+      "found": true
+    },
+    {
+      "id": "m56.109b.finish-lock",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "finish locks the task row before final mutation",
+      "found": true
+    },
+    {
+      "id": "m56.111d.bridge-constants",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge constants are 15 seconds and 64 pending events",
+      "found": true
+    },
+    {
+      "id": "m56.111d.max-pending-validation",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "pending queue capacity must be an integer in the validated range",
+      "found": true
+    },
+    {
+      "id": "m56.111d.overflow-counted",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "inbound overflow is dropped and counted",
+      "found": true
+    },
+    {
+      "id": "m56.111d.fifo-shift",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the inbound pump consumes FIFO order",
+      "found": true
+    },
+    {
+      "id": "m56.111d.drop-report-reset",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "drop count is reported and reset on drain",
+      "found": true
+    },
+    {
+      "id": "m56.111d.utf8-byte-loop",
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "reply truncation walks UTF-8 character byte widths",
+      "found": true
+    },
+    {
+      "id": "m56.111d.detached-process-group",
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "POSIX child processes are detached for process groups",
+      "found": true
+    },
+    {
+      "id": "m56.111d.term-before-kill",
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "shutdown sends SIGTERM before SIGKILL",
+      "found": true
+    },
+    {
+      "id": "m56.111d.wake-key-filter",
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the configured wake key variable is filtered from child command environment",
+      "found": true
+    },
+    {
+      "id": "m56.111d.bounded-xmtp-call",
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "XMTP calls have bounded timeout errors",
+      "found": true
+    },
+    {
+      "id": "m56.111d.abort-cleanup",
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "settled XMTP calls clean timer and abort listener",
+      "found": true
+    },
+    {
+      "id": "m56.111d.sync-before-send",
+      "model": "wave111d-bridge-send-usable-group-before-bounded-send",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "sendText follows bounded syncGroup",
+      "found": true
+    },
+    {
+      "id": "m56.111d.retired-cursors",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "retired seat cursors are deleted before sync",
+      "found": true
+    },
+    {
+      "id": "m56.111d.checkpoint-64k",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "checkpoint reads use no-follow and 64 KiB cap",
+      "found": true
+    },
+    {
+      "id": "m56.111d.checkpoint-upload-before-cursor",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "checkpoint cursor advances only after upload",
+      "found": true
+    },
+    {
+      "id": "m56.111d.activity-upload-before-cursor",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "activity cursor advances only after upload",
+      "found": true
+    },
+    {
+      "id": "m56.111d.activity-slice-50",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "activity batches are capped at 50",
+      "found": true
+    },
+    {
+      "id": "m56.111d.activity-seq-hash",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "activity entries require integer seq and nonempty entry hash",
+      "found": true
+    },
+    {
+      "id": "m56.111d.activity-safe-metadata",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "activity uploads are constructed through the safe metadata event builder",
+      "found": true
+    },
+    {
+      "id": "m56.111d.checkpoint-shape",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "checkpoint shape must match room and bounded stream id",
+      "found": true
+    },
+    {
+      "id": "m56.111d.open-no-follow",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state files are opened with O_NOFOLLOW",
+      "found": true
+    },
+    {
+      "id": "m56.111d.fstat-file",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "opened state object is fstat validated",
+      "found": true
+    },
+    {
+      "id": "m56.111d.maxbytes",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "oversize state files fail closed",
+      "found": true
+    },
+    {
+      "id": "m56.111d.enoent-null",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "missing state files map to null",
+      "found": true
+    },
+    {
+      "id": "m56.111d.invalid-scan-ttl",
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "scan cache rejects invalid TTLs",
+      "found": true
+    },
+    {
+      "id": "m56.111d.scan-generation",
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "only current scan generations can write cache",
+      "found": true
+    },
+    {
+      "id": "m56.111d.scan-inflight",
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "same generation reads share in-flight scan",
+      "found": true
+    },
+    {
+      "id": "m56.111d.scan-performance-clock",
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "scan cache uses monotonic clock",
+      "found": true
+    },
+    {
+      "id": "m56.111d.discovery-remaining-budget",
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "discovery uses monotonic positive remaining budget",
+      "found": true
+    },
+    {
+      "id": "m56.111d.discovery-timeout-fallback",
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "invalid discovery probe timeout falls back to the default",
+      "found": true
+    },
+    {
+      "id": "m56.111d.discovery-total-budget",
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "unresolved discovery slots fail closed after the total wait bound",
+      "found": true
+    },
+    {
+      "id": "m56.111d.absolute-path-drop",
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "absolute-path-bearing discovery text is dropped",
+      "found": true
+    },
+    {
+      "id": "m56.111d.secret-redaction",
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "discovery text is redacted before display",
+      "found": true
+    },
+    {
+      "id": "m56.107c.assistant-href",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "assistant triage href components are encoded",
+      "found": true
+    },
+    {
+      "id": "m56.107c.working-owner-only",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "working lane excludes viewer rooms and nonworking seats",
+      "found": true
+    },
+    {
+      "id": "m56.107c.completion-allowlist",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion lane uses kind and status allowlists",
+      "found": true
+    },
+    {
+      "id": "m56.107c.completion-activity-href",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows link to the activity panel",
+      "found": true
+    },
+    {
+      "id": "m56.107c.homeattention-null",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "empty attention queue returns null",
+      "found": true
+    },
+    {
+      "id": "m56.107c.triagpulse-null",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "empty triage pulse returns null",
+      "found": true
+    },
+    {
+      "id": "m56.107c.pulse-before-attention",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "triage pulse is mounted outside and before attention",
+      "found": true
+    },
+    {
+      "id": "m56.107c.approval-href",
+      "model": "wave107c-attention-deep-link-href-shape-encoding",
+      "path": "frontend/src/lib/domain/attentionQueue.ts",
+      "meaning": "approval href includes members panel focus and redemption target",
+      "found": true
+    },
+    {
+      "id": "m56.107c.blocked-review-hrefs",
+      "model": "wave107c-attention-deep-link-href-shape-encoding",
+      "path": "frontend/src/lib/domain/attentionQueue.ts",
+      "meaning": "blocked and review href shapes are direct",
+      "found": true
+    },
+    {
+      "id": "m56.107c.roomloaded-guard",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "deep links wait for loaded room data",
+      "found": true
+    },
+    {
+      "id": "m56.107c.handled-key",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "deep-link handled key prevents duplicates",
+      "found": true
+    },
+    {
+      "id": "m56.107c.review-checklist",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "review focus opens checklist",
+      "found": true
+    },
+    {
+      "id": "m56.107c.exact-seat-row",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "assistant focus requires exact active seat row",
+      "found": true
+    },
+    {
+      "id": "m56.107c.assistant-route-state",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "assistant focus routes by row state",
+      "found": true
+    },
+    {
+      "id": "m56.107c.approval-existing",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "approval focus requires an existing redemption request",
+      "found": true
+    },
+    {
+      "id": "m56.107c.unknown-focus",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "only the three recognized focus intents have action branches",
+      "found": true
+    },
+    {
+      "id": "m56.107c.seat-target",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "assistant rows expose exact seat targets",
+      "found": true
+    },
+    {
+      "id": "m56.107c.decision-target",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "decision cards are selected by exact redemption key",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -47644,6 +48120,971 @@
       "shortest_counterexample": "1. mutation: delete active and foreign compaction artifacts  →  ledger[artifacts-cleanup, entries=0, active=(), err=-]\nviolation-state: ledger[artifacts-cleanup, entries=0, active=(), err=-]",
       "counterexample_actions": [
         "mutation: delete active and foreign compaction artifacts"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction/missing-task-404",
+      "invariant": "mutation exposing missing task rooms as 404 reopens the task existence oracle",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: expose a missing or orphan task room as a distinct 404  →  task[detail-missing-task, status=404, detail=task-room-existence-oracle, task=False, events=False]\nviolation-state: task[detail-missing-task, status=404, detail=task-room-existence-oracle, task=False, events=False]",
+      "counterexample_actions": [
+        "mutation: expose a missing or orphan task room as a distinct 404"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction/foreign-distinct-detail",
+      "invariant": "mutation giving foreign rooms a distinct detail reopens the room existence oracle",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. deny a foreign task room after permission failure without task or event data  →  task[detail-foreign-room, status=403, detail=room-exists-but-foreign, task=False, events=False]\nviolation-state: task[detail-foreign-room, status=403, detail=room-exists-but-foreign, task=False, events=False]",
+      "counterexample_actions": [
+        "deny a foreign task room after permission failure without task or event data"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction/events-before-access",
+      "invariant": "mutation reading events before access leaks event payloads",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: read task events before the viewer permission check  →  task[events-foreign-room, status=200, detail=task-events, task=False, events=True]\nviolation-state: task[events-foreign-room, status=200, detail=task-events, task=False, events=True]",
+      "counterexample_actions": [
+        "mutation: read task events before the viewer permission check"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction/xmtp-unredacted",
+      "invariant": "mutation returning unredacted XMTP task detail leaks query and result",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. return task detail with XMTP plaintext fields redacted  →  task[detail-viewer-xmtp, status=200, detail=task-detail, task=True, events=False]\nviolation-state: task[detail-viewer-xmtp, status=200, detail=task-detail, task=True, events=False]",
+      "counterexample_actions": [
+        "return task detail with XMTP plaintext fields redacted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-a2a-link-approval-exact-status-gate/accept-any-string",
+      "invariant": "mutation accepting arbitrary strings writes an invalid approval status",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write approval_id and the validated status in one conditional active-state UPDATE  →  approval[submitted-completed-string, final=completed, wrote=True, rejected=False]\nviolation-state: approval[submitted-completed-string, final=completed, wrote=True, rejected=False]",
+      "counterexample_actions": [
+        "write approval_id and the validated status in one conditional active-state UPDATE"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-a2a-link-approval-exact-status-gate/accept-nonstring",
+      "invariant": "mutation accepting nonstrings weakens the exact type gate",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write approval_id and the validated status in one conditional active-state UPDATE  →  approval[submitted-none, final=none, wrote=True, rejected=False]\nviolation-state: approval[submitted-none, final=none, wrote=True, rejected=False]",
+      "counterexample_actions": [
+        "write approval_id and the validated status in one conditional active-state UPDATE"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-a2a-link-approval-exact-status-gate/write-before-validation",
+      "invariant": "mutation writing before validation reverses the safety ordering",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: write the approval link before rejecting the invalid candidate status  →  approval[submitted-completed-string, final=completed, wrote=True, rejected=True]\nviolation-state: approval[submitted-completed-string, final=completed, wrote=True, rejected=True]",
+      "counterexample_actions": [
+        "mutation: write the approval link before rejecting the invalid candidate status"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-a2a-link-approval-exact-status-gate/terminal-filter-removed",
+      "invariant": "mutation removing the active-state filter resurrects terminal tasks",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write approval_id and the validated status in one conditional active-state UPDATE  →  approval[completed-input-required, final=input_required, wrote=True, rejected=False]\nviolation-state: approval[completed-input-required, final=input_required, wrote=True, rejected=False]",
+      "counterexample_actions": [
+        "write approval_id and the validated status in one conditional active-state UPDATE"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-dialogue-room-id-36-pre-sql-boundary/ceiling-128",
+      "invariant": "mutation restoring a 128 character ceiling admits overlong room ids",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only a bounded nonempty room id into the permission or insert path  →  dialogue[create-len37, len=37, sql=True, rejected=False]\nviolation-state: dialogue[create-len37, len=37, sql=True, rejected=False]",
+      "counterexample_actions": [
+        "accept only a bounded nonempty room id into the permission or insert path"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-dialogue-room-id-36-pre-sql-boundary/truncate-instead-of-reject",
+      "invariant": "mutation truncating room ids collides distinct rooms instead of rejecting input",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only a bounded nonempty room id into the permission or insert path  →  dialogue[create-len37, len=36, sql=True, rejected=False]\nviolation-state: dialogue[create-len37, len=36, sql=True, rejected=False]",
+      "counterexample_actions": [
+        "accept only a bounded nonempty room id into the permission or insert path"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-dialogue-room-id-36-pre-sql-boundary/sql-before-validation",
+      "invariant": "mutation touching SQL before validation reverses the boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: touch the room table before bounded_text rejects the room id  →  dialogue[create-len37, len=0, sql=True, rejected=True]\nviolation-state: dialogue[create-len37, len=0, sql=True, rejected=True]",
+      "counterexample_actions": [
+        "mutation: touch the room table before bounded_text rejects the room id"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key/leftmost-xff",
+      "invariant": "mutation trusting the leftmost forwarded hop allows client spoofing",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. canonicalize valid hops and hash malformed hops into a bounded stable xff bucket  →  proxy[trusted-rightmost-untrusted, key=198.51.100.7, kind=ip]\nviolation-state: proxy[trusted-rightmost-untrusted, key=198.51.100.7, kind=ip]",
+      "counterexample_actions": [
+        "canonicalize valid hops and hash malformed hops into a bounded stable xff bucket"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key/unbounded-malformed-key",
+      "invariant": "mutation using raw malformed forwarding text creates an unbounded bucket key",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: use the raw malformed forwarding hop as an unbounded bucket key  →  proxy[malformed-long-xff, key=not-an-ip-and-much-too-long, kind=raw]\nviolation-state: proxy[malformed-long-xff, key=not-an-ip-and-much-too-long, kind=raw]",
+      "counterexample_actions": [
+        "mutation: use the raw malformed forwarding hop as an unbounded bucket key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key/trust-all-direct-peers",
+      "invariant": "mutation trusting every direct peer allows XFF spoofing",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. canonicalize valid hops and hash malformed hops into a bounded stable xff bucket  →  proxy[direct-untrusted-xff, key=1.1.1.1, kind=ip]\nviolation-state: proxy[direct-untrusted-xff, key=1.1.1.1, kind=ip]",
+      "counterexample_actions": [
+        "canonicalize valid hops and hash malformed hops into a bounded stable xff bucket"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-delivery-postgres-row-lock-no-dead-update-boundary/postgres-dead-update",
+      "invariant": "mutation replacing PostgreSQL row lock with dead tuple self update reopens write amplification",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. perform the operation only after the parent task row lock or dialect fence  →  delivery[postgres-offer-exists, method=dead-update, work=True, denied=False]\nviolation-state: delivery[postgres-offer-exists, method=dead-update, work=True, denied=False]",
+      "counterexample_actions": [
+        "perform the operation only after the parent task row lock or dialect fence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-delivery-postgres-row-lock-no-dead-update-boundary/work-before-lock",
+      "invariant": "mutation performing delivery work before locking reverses the critical section",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: perform the protected delivery transition before parent task locking  →  delivery[postgres-offer-exists, method=-, work=True, denied=False]\nviolation-state: delivery[postgres-offer-exists, method=-, work=True, denied=False]",
+      "counterexample_actions": [
+        "mutation: perform the protected delivery transition before parent task locking"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-delivery-postgres-row-lock-no-dead-update-boundary/missing-row-continues",
+      "invariant": "mutation continuing after a missing parent row writes orphaned delivery work",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: continue protected delivery work after the parent task row disappears  →  delivery[postgres-offer-missing, method=select-for-update, work=True, denied=False]\nviolation-state: delivery[postgres-offer-missing, method=select-for-update, work=True, denied=False]",
+      "counterexample_actions": [
+        "mutation: continue protected delivery work after the parent task row disappears"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109b-delivery-postgres-row-lock-no-dead-update-boundary/sqlite-fence-removed",
+      "invariant": "mutation removing the SQLite fence leaves the dialect without serialization",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. perform the operation only after the parent task row lock or dialect fence  →  delivery[sqlite-offer-exists, method=none, work=True, denied=False]\nviolation-state: delivery[sqlite-offer-exists, method=none, work=True, denied=False]",
+      "counterexample_actions": [
+        "perform the operation only after the parent task row lock or dialect fence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting/unbounded-queue",
+      "invariant": "mutation admitting unbounded backlog breaks the resource ceiling",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 4,
+      "shortest_counterexample": "1. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=(), active=m1, processed=(), dropped=0]\n2. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=('m2',), active=m1, processed=(), dropped=0]\n3. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=('m2', 'm3'), active=m1, processed=(), dropped=0]\n4. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=('m2', 'm3', 'm4'), active=m1, processed=(), dropped=0]\nviolation-state: inbound[q=('m2', 'm3', 'm4'), active=m1, processed=(), dropped=0]",
+      "counterexample_actions": [
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting/lifo-pump",
+      "invariant": "mutation pumping LIFO reorders stale inbound work",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 27,
+      "max_depth": 6,
+      "shortest_counterexample": "1. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=(), active=m1, processed=(), dropped=0]\n2. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=('m2',), active=m1, processed=(), dropped=0]\n3. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=('m2', 'm3'), active=m1, processed=(), dropped=0]\n4. finish the single active inbound handler then immediately pump the next FIFO item or report drops  →  inbound[q=('m2',), active=m3, processed=('m1',), dropped=0]\n5. finish the single active inbound handler then immediately pump the next FIFO item or report drops  →  inbound[q=(), active=m2, processed=('m1', 'm3'), dropped=0]\nviolation-state: inbound[q=(), active=m2, processed=('m1', 'm3'), dropped=0]",
+      "counterexample_actions": [
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "finish the single active inbound handler then immediately pump the next FIFO item or report drops",
+        "finish the single active inbound handler then immediately pump the next FIFO item or report drops"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting/resolve-before-process",
+      "invariant": "mutation resolving callbacks before processing loses backpressure truth",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=(), active=m1, processed=(), dropped=0]\nviolation-state: inbound[q=(), active=m1, processed=(), dropped=0]",
+      "counterexample_actions": [
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting/drop-without-count",
+      "invariant": "mutation dropping overflow without counting hides loss",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 12,
+      "max_depth": 4,
+      "shortest_counterexample": "1. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=(), active=m1, processed=(), dropped=0]\n2. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=('m2',), active=m1, processed=(), dropped=0]\n3. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=('m2', 'm3'), active=m1, processed=(), dropped=0]\n4. drop an overflowing inbound callback immediately and count it for the next empty-pump report  →  inbound[q=('m2', 'm3'), active=m1, processed=(), dropped=1]\nviolation-state: inbound[q=('m2', 'm3'), active=m1, processed=(), dropped=1]",
+      "counterexample_actions": [
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "drop an overflowing inbound callback immediately and count it for the next empty-pump report"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting/drop-report-suppressed",
+      "invariant": "mutation suppressing the drain report leaves counted loss invisible",
+      "status": "counterexample",
+      "states_explored": 73,
+      "transitions_explored": 72,
+      "max_depth": 8,
+      "shortest_counterexample": "1. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=(), active=m1, processed=(), dropped=0]\n2. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=('m2',), active=m1, processed=(), dropped=0]\n3. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=('m2', 'm3'), active=m1, processed=(), dropped=0]\n4. drop an overflowing inbound callback immediately and count it for the next empty-pump report  →  inbound[q=('m2', 'm3'), active=m1, processed=(), dropped=1]\n5. finish the single active inbound handler then immediately pump the next FIFO item or report drops  →  inbound[q=('m3',), active=m2, processed=('m1',), dropped=1]\n6. finish the single active inbound handler then immediately pump the next FIFO item or report drops  →  inbound[q=(), active=m3, processed=('m1', 'm2'), dropped=1]\n7. finish the single active inbound handler then immediately pump the next FIFO item or report drops  →  inbound[q=(), active=None, processed=('m1', 'm2', 'm3'), dropped=1]\nviolation-state: inbound[q=(), active=None, processed=('m1', 'm2', 'm3'), dropped=1]",
+      "counterexample_actions": [
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle",
+        "drop an overflowing inbound callback immediately and count it for the next empty-pump report",
+        "finish the single active inbound handler then immediately pump the next FIFO item or report drops",
+        "finish the single active inbound handler then immediately pump the next FIFO item or report drops",
+        "finish the single active inbound handler then immediately pump the next FIFO item or report drops"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting/lose-accepted-event",
+      "invariant": "mutation losing accepted events breaks exactly once queue ownership",
+      "status": "counterexample",
+      "states_explored": 2,
+      "transitions_explored": 1,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept an inbound callback into the bounded FIFO backlog and start the pump when idle  →  inbound[q=(), active=None, processed=(), dropped=0]\nviolation-state: inbound[q=(), active=None, processed=(), dropped=0]",
+      "counterexample_actions": [
+        "accept an inbound callback into the bounded FIFO backlog and start the pump when idle"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary/utf16-slice",
+      "invariant": "mutation slicing by UTF-16 units can split multibyte output",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. close the child output path then decode trim and byte-cap the reply  →  execout[multibyte-boundary-success, bytes=10, reply=yes]\nviolation-state: execout[multibyte-boundary-success, bytes=10, reply=yes]",
+      "counterexample_actions": [
+        "close the child output path then decode trim and byte-cap the reply"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary/unbounded-output",
+      "invariant": "mutation returning unbounded child output breaks the byte cap",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. close the child output path then decode trim and byte-cap the reply  →  execout[over-cap-ascii-success, bytes=10, reply=yes]\nviolation-state: execout[over-cap-ascii-success, bytes=10, reply=yes]",
+      "counterexample_actions": [
+        "close the child output path then decode trim and byte-cap the reply"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary/whitespace-replied",
+      "invariant": "mutation accepting whitespace output sends an empty reply",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. close the child output path then decode trim and byte-cap the reply  →  execout[empty-success, bytes=4, reply=yes]\nviolation-state: execout[empty-success, bytes=4, reply=yes]",
+      "counterexample_actions": [
+        "close the child output path then decode trim and byte-cap the reply"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary/capture-unbounded",
+      "invariant": "mutation capturing unbounded stdout defeats chunk independent bounding",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. close the child output path then decode trim and byte-cap the reply  →  execout[over-cap-ascii-success, bytes=8, reply=yes]\nviolation-state: execout[over-cap-ascii-success, bytes=8, reply=yes]",
+      "counterexample_actions": [
+        "close the child output path then decode trim and byte-cap the reply"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary/child-only-signal",
+      "invariant": "mutation signaling only the shell leaves the process tree behind",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. terminate the child tree once with SIGTERM then bounded SIGKILL escalation  →  process[posix-timeout-wake-key, groupterm=False, kill=True, keyremoved=True]\nviolation-state: process[posix-timeout-wake-key, groupterm=False, kill=True, keyremoved=True]",
+      "counterexample_actions": [
+        "terminate the child tree once with SIGTERM then bounded SIGKILL escalation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary/sigkill-before-term",
+      "invariant": "mutation escalating to SIGKILL first removes graceful shutdown order",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. terminate the child tree once with SIGTERM then bounded SIGKILL escalation  →  process[posix-timeout-wake-key, groupterm=True, kill=True, keyremoved=True]\nviolation-state: process[posix-timeout-wake-key, groupterm=True, kill=True, keyremoved=True]",
+      "counterexample_actions": [
+        "terminate the child tree once with SIGTERM then bounded SIGKILL escalation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary/duplicate-termination",
+      "invariant": "mutation running duplicate termination passes breaks idempotence",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. terminate the child tree once with SIGTERM then bounded SIGKILL escalation  →  process[posix-timeout-wake-key, groupterm=True, kill=True, keyremoved=True]\nviolation-state: process[posix-timeout-wake-key, groupterm=True, kill=True, keyremoved=True]",
+      "counterexample_actions": [
+        "terminate the child tree once with SIGTERM then bounded SIGKILL escalation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary/wake-key-leaked",
+      "invariant": "mutation forwarding the wake key exposes the automation secret to the child",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. terminate the child tree once with SIGTERM then bounded SIGKILL escalation  →  process[posix-timeout-wake-key, groupterm=True, kill=True, keyremoved=False]\nviolation-state: process[posix-timeout-wake-key, groupterm=True, kill=True, keyremoved=False]",
+      "counterexample_actions": [
+        "terminate the child tree once with SIGTERM then bounded SIGKILL escalation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement/timeout-omitted",
+      "invariant": "mutation omitting the timeout lets hung XMTP calls pin the bridge",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. settle the bounded XMTP promise exactly once through success timeout or abort  →  xmtp[sync-fast, outcome=success, settles=1]\nviolation-state: xmtp[sync-fast, outcome=success, settles=1]",
+      "counterexample_actions": [
+        "settle the bounded XMTP promise exactly once through success timeout or abort"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement/abort-ignored",
+      "invariant": "mutation ignoring abort prevents interruption aware shutdown",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. settle the bounded XMTP promise exactly once through success timeout or abort  →  xmtp[send-abort-before, outcome=pending, settles=1]\nviolation-state: xmtp[send-abort-before, outcome=pending, settles=1]",
+      "counterexample_actions": [
+        "settle the bounded XMTP promise exactly once through success timeout or abort"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement/double-settlement",
+      "invariant": "mutation settling twice corrupts send outcome accounting",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. settle the bounded XMTP promise exactly once through success timeout or abort  →  xmtp[sync-fast, outcome=success, settles=2]\nviolation-state: xmtp[sync-fast, outcome=success, settles=2]",
+      "counterexample_actions": [
+        "settle the bounded XMTP promise exactly once through success timeout or abort"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement/listener-left",
+      "invariant": "mutation leaving the abort listener retains stale closure state",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. settle the bounded XMTP promise exactly once through success timeout or abort  →  xmtp[send-abort-before, outcome=aborted, settles=1]\nviolation-state: xmtp[send-abort-before, outcome=aborted, settles=1]",
+      "counterexample_actions": [
+        "settle the bounded XMTP promise exactly once through success timeout or abort"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-send-usable-group-before-bounded-send/send-before-sync",
+      "invariant": "mutation sending before group sync reverses the safety order",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: send text before synchronizing group usability  →  sendseq[group-usable, sync=False/False, send=True]\nviolation-state: sendseq[group-usable, sync=False/False, send=True]",
+      "counterexample_actions": [
+        "mutation: send text before synchronizing group usability"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-send-usable-group-before-bounded-send/send-unbounded",
+      "invariant": "mutation unbounding sendText lets a hung send pin the bridge",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "shortest_counterexample": "1. send only after usable group synchronization and bound the send call itself  →  sendseq[group-usable, sync=True/True, send=True]\nviolation-state: sendseq[group-usable, sync=True/True, send=True]",
+      "counterexample_actions": [
+        "send only after usable group synchronization and bound the send call itself"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-bridge-send-usable-group-before-bounded-send/send-despite-unusable",
+      "invariant": "mutation sending after an unusable group result violates fail closed behavior",
+      "status": "counterexample",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: send even though the synchronized group is unusable  →  sendseq[group-unusable, sync=True/False, send=True]\nviolation-state: sendseq[group-unusable, sync=True/False, send=True]",
+      "counterexample_actions": [
+        "mutation: send even though the synchronized group is unusable"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary/retired-cursors-retained",
+      "invariant": "mutation retaining retired seat cursors leaks stale lifecycle state",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish one activity sync round independently per seat  →  sync[retired-cursor-cleaned, cp=5, act=0/0]\nviolation-state: sync[retired-cursor-cleaned, cp=5, act=0/0]",
+      "counterexample_actions": [
+        "finish one activity sync round independently per seat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary/cursor-advances-before-upload",
+      "invariant": "mutation advancing cursors before upload loses activity after failure",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish one activity sync round independently per seat  →  sync[checkpoint-fresh-success, cp=10, act=0/0]\nviolation-state: sync[checkpoint-fresh-success, cp=10, act=0/0]",
+      "counterexample_actions": [
+        "finish one activity sync round independently per seat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary/activity-batch-unbounded",
+      "invariant": "mutation removing the 50 entry cap makes sync batches unbounded",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish one activity sync round independently per seat  →  sync[activity-55-success, cp=5, act=55/55]\nviolation-state: sync[activity-55-success, cp=5, act=55/55]",
+      "counterexample_actions": [
+        "finish one activity sync round independently per seat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary/params-included",
+      "invariant": "mutation including params or bodies violates safe activity metadata",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish one activity sync round independently per seat  →  sync[activity-55-success, cp=5, act=50/50]\nviolation-state: sync[activity-55-success, cp=5, act=50/50]",
+      "counterexample_actions": [
+        "finish one activity sync round independently per seat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary/invalid-checkpoint-reported",
+      "invariant": "mutation reporting invalid checkpoints corrupts the signed checkpoint stream",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish one activity sync round independently per seat  →  sync[checkpoint-invalid-shape, cp=10, act=0/0]\nviolation-state: sync[checkpoint-invalid-shape, cp=10, act=0/0]",
+      "counterexample_actions": [
+        "finish one activity sync round independently per seat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary/follows-symlink",
+      "invariant": "mutation following symlinks reopens checkpoint file substitution",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. read only a regular bounded checkpoint file after no-follow open and fstat  →  checkpoint[symlink, outcome=object, read=True, rejected=False]\nviolation-state: checkpoint[symlink, outcome=object, read=True, rejected=False]",
+      "counterexample_actions": [
+        "read only a regular bounded checkpoint file after no-follow open and fstat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary/skips-fstat",
+      "invariant": "mutation skipping fstat accepts nonregular checkpoint objects",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. read only a regular bounded checkpoint file after no-follow open and fstat  →  checkpoint[fifo, outcome=object, read=True, rejected=False]\nviolation-state: checkpoint[fifo, outcome=object, read=True, rejected=False]",
+      "counterexample_actions": [
+        "read only a regular bounded checkpoint file after no-follow open and fstat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary/unbounded-read",
+      "invariant": "mutation reading unbounded checkpoints defeats the 64 KiB cap",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. read only a regular bounded checkpoint file after no-follow open and fstat  →  checkpoint[regular-oversize, outcome=object, read=True, rejected=False]\nviolation-state: checkpoint[regular-oversize, outcome=object, read=True, rejected=False]",
+      "counterexample_actions": [
+        "read only a regular bounded checkpoint file after no-follow open and fstat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary/invalid-ttl-accepted",
+      "invariant": "mutation accepting invalid TTL corrupts cache aging",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: accept NaN infinite or negative TTL into the scan cache  →  scancache[ttl-negative, scans=0, snapshot=False, created=True]\nviolation-state: scancache[ttl-negative, scans=0, snapshot=False, created=True]",
+      "counterexample_actions": [
+        "mutation: accept NaN infinite or negative TTL into the scan cache"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary/stale-generation-overwrites",
+      "invariant": "mutation letting stale generations write cache resurrects invalidated scans",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the scan-cache lifecycle scenario  →  scancache[invalidate-during-flight, scans=1, snapshot=False, created=True]\nviolation-state: scancache[invalidate-during-flight, scans=1, snapshot=False, created=True]",
+      "counterexample_actions": [
+        "run the scan-cache lifecycle scenario"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary/duplicate-inflight-scan",
+      "invariant": "mutation duplicating same-generation scans multiplies local probe load",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the scan-cache lifecycle scenario  →  scancache[concurrent-read, scans=2, snapshot=False, created=True]\nviolation-state: scancache[concurrent-read, scans=2, snapshot=False, created=True]",
+      "counterexample_actions": [
+        "run the scan-cache lifecycle scenario"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary/stale-read-blocks",
+      "invariant": "mutation blocking stale reads removes the cache availability boundary",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the scan-cache lifecycle scenario  →  scancache[stale-cache, scans=1, snapshot=True, created=True]\nviolation-state: scancache[stale-cache, scans=1, snapshot=True, created=True]",
+      "counterexample_actions": [
+        "run the scan-cache lifecycle scenario"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary/wall-clock-rollback",
+      "invariant": "mutation using wall clock rollback corrupts remaining probe budget",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish one bounded assistant discovery probe  →  discovery[fast-probe, budget=1600/1500, outcome=ready]\nviolation-state: discovery[fast-probe, budget=1600/1500, outcome=ready]",
+      "counterexample_actions": [
+        "finish one bounded assistant discovery probe"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary/negative-remaining-budget",
+      "invariant": "mutation allowing nonpositive remaining budget breaks timeout semantics",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish one bounded assistant discovery probe  →  discovery[fast-probe, budget=0/1500, outcome=ready]\nviolation-state: discovery[fast-probe, budget=0/1500, outcome=ready]",
+      "counterexample_actions": [
+        "finish one bounded assistant discovery probe"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary/invalid-timeout-accepted",
+      "invariant": "mutation accepting invalid timeout config removes the positive fallback",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: accept a negative or nonfinite probe timeout  →  discovery[negative-probe-timeout-config, budget=0/-5, outcome=invalid-timeout-used]\nviolation-state: discovery[negative-probe-timeout-config, budget=0/-5, outcome=invalid-timeout-used]",
+      "counterexample_actions": [
+        "mutation: accept a negative or nonfinite probe timeout"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary/total-budget-unbounded",
+      "invariant": "mutation unbounding total discovery leaves unresolved slots pending",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish one bounded assistant discovery probe  →  discovery[total-timeout-unresolved, budget=700/1500, outcome=pending]\nviolation-state: discovery[total-timeout-unresolved, budget=700/1500, outcome=pending]",
+      "counterexample_actions": [
+        "finish one bounded assistant discovery probe"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction/absolute-path-preserved",
+      "invariant": "mutation preserving absolute paths leaks local filesystem layout",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize discovered text before local display or Hub heartbeat  →  sanitize[unix-path-middle, present=True, len=48]\nviolation-state: sanitize[unix-path-middle, present=True, len=48]",
+      "counterexample_actions": [
+        "sanitize discovered text before local display or Hub heartbeat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction/secret-unredacted",
+      "invariant": "mutation preserving secrets leaks credentials into discovery text",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize discovered text before local display or Hub heartbeat  →  sanitize[secret-token, present=True, len=70]\nviolation-state: sanitize[secret-token, present=True, len=70]",
+      "counterexample_actions": [
+        "sanitize discovered text before local display or Hub heartbeat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction/unbounded-text",
+      "invariant": "mutation removing the text bound admits overlong discovery output",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize discovered text before local display or Hub heartbeat  →  sanitize[control-text, present=True, len=90]\nviolation-state: sanitize[control-text, present=True, len=90]",
+      "counterexample_actions": [
+        "sanitize discovered text before local display or Hub heartbeat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation/viewer-rows-included",
+      "invariant": "mutation including viewer rows breaks home lane isolation",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. derive pulse lanes separately from the actionable attention queue  →  home[viewer-working, working=1, done=0, attention=False]\nviolation-state: home[viewer-working, working=1, done=0, attention=False]",
+      "counterexample_actions": [
+        "derive pulse lanes separately from the actionable attention queue"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation/blocked-in-working-lane",
+      "invariant": "mutation putting blocked rows in the working lane corrupts lane semantics",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. derive pulse lanes separately from the actionable attention queue  →  home[owner-blocked-not-working, working=1, done=0, attention=False]\nviolation-state: home[owner-blocked-not-working, working=1, done=0, attention=False]",
+      "counterexample_actions": [
+        "derive pulse lanes separately from the actionable attention queue"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation/href-unencoded",
+      "invariant": "mutation leaving href components unencoded corrupts deep links",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. derive pulse lanes separately from the actionable attention queue  →  home[owner-working, working=1, done=0, attention=False]\nviolation-state: home[owner-working, working=1, done=0, attention=False]",
+      "counterexample_actions": [
+        "derive pulse lanes separately from the actionable attention queue"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation/failed-completion-included",
+      "invariant": "mutation including failed completions corrupts completion lane semantics",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. derive pulse lanes separately from the actionable attention queue  →  home[completion-failed, working=0, done=1, attention=False]\nviolation-state: home[completion-failed, working=0, done=1, attention=False]",
+      "counterexample_actions": [
+        "derive pulse lanes separately from the actionable attention queue"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation/pulse-inside-attention",
+      "invariant": "mutation nesting pulse inside attention resurrects empty queue coupling",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. derive pulse lanes separately from the actionable attention queue  →  home[owner-working, working=1, done=0, attention=False]\nviolation-state: home[owner-working, working=1, done=0, attention=False]",
+      "counterexample_actions": [
+        "derive pulse lanes separately from the actionable attention queue"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation/empty-attention-rendered",
+      "invariant": "mutation rendering empty attention breaks quiet home isolation",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. derive pulse lanes separately from the actionable attention queue  →  home[empty-all, working=0, done=0, attention=True]\nviolation-state: home[empty-all, working=0, done=0, attention=True]",
+      "counterexample_actions": [
+        "derive pulse lanes separately from the actionable attention queue"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-attention-deep-link-href-shape-encoding/approval-focus-missing",
+      "invariant": "mutation dropping approval focus loses the decision target",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. construct the encoded attention deep link  →  href[approval-spaces, href=/rooms/room%201?panel=members]\nviolation-state: href[approval-spaces, href=/rooms/room%201?panel=members]",
+      "counterexample_actions": [
+        "construct the encoded attention deep link"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-attention-deep-link-href-shape-encoding/seat-unencoded",
+      "invariant": "mutation leaving seat unencoded corrupts assistant deep links",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. construct the encoded attention deep link  →  href[blocked-spaces, href=/rooms/room%201?focus=assistant&seat=seat 1]\nviolation-state: href[blocked-spaces, href=/rooms/room%201?focus=assistant&seat=seat 1]",
+      "counterexample_actions": [
+        "construct the encoded attention deep link"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-attention-deep-link-href-shape-encoding/review-wrong-target",
+      "invariant": "mutation routing review to the room root loses the review surface",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. construct the encoded attention deep link  →  href[review-plain, href=/rooms/room-1]\nviolation-state: href[review-plain, href=/rooms/room-1]",
+      "counterexample_actions": [
+        "construct the encoded attention deep link"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-attention-deep-link-href-shape-encoding/room-unencoded",
+      "invariant": "mutation leaving room id unencoded corrupts route boundaries",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. construct the encoded attention deep link  →  href[approval-spaces, href=/rooms/room 1?panel=members&focus=approval&redemption=redemption%201]\nviolation-state: href[approval-spaces, href=/rooms/room 1?panel=members&focus=approval&redemption=redemption%201]",
+      "counterexample_actions": [
+        "construct the encoded attention deep link"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary/handle-before-room-load",
+      "invariant": "mutation handling focus before room load acts on absent data",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. route a working assistant deep link to peek and exact-seat focus  →  roomlink[room-not-loaded, handled=True/1, checklist=False, peek=True]\nviolation-state: roomlink[room-not-loaded, handled=True/1, checklist=False, peek=True]",
+      "counterexample_actions": [
+        "route a working assistant deep link to peek and exact-seat focus"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary/missing-target-navigates",
+      "invariant": "mutation navigating missing targets creates misleading deep-link behavior",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: navigate assistant focus even when the seat target is absent  →  roomlink[assistant-missing, handled=True/1, checklist=False, peek=True]\nviolation-state: roomlink[assistant-missing, handled=True/1, checklist=False, peek=True]",
+      "counterexample_actions": [
+        "mutation: navigate assistant focus even when the seat target is absent"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary/review-opens-wrong-surface",
+      "invariant": "mutation opening peek for review loses the checklist target",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: route review focus to peek instead of the checklist  →  roomlink[review-loaded, handled=True/1, checklist=False, peek=True]\nviolation-state: roomlink[review-loaded, handled=True/1, checklist=False, peek=True]",
+      "counterexample_actions": [
+        "mutation: route review focus to peek instead of the checklist"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary/unknown-intent-handled",
+      "invariant": "mutation trusting unknown focus intents widens the route surface",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: handle an unknown focus intent as if it were trusted  →  roomlink[unknown-intent, handled=True/1, checklist=False, peek=True]\nviolation-state: roomlink[unknown-intent, handled=True/1, checklist=False, peek=True]",
+      "counterexample_actions": [
+        "mutation: handle an unknown focus intent as if it were trusted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary/repeat-handled-twice",
+      "invariant": "mutation handling the same key twice duplicates navigation side effects",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. route review focus to the room checklist once  →  roomlink[repeat-review, handled=True/2, checklist=True, peek=False]\nviolation-state: roomlink[repeat-review, handled=True/2, checklist=True, peek=False]",
+      "counterexample_actions": [
+        "route review focus to the room checklist once"
       ],
       "expected": "counterexample"
     }
