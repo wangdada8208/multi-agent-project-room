@@ -26,19 +26,41 @@ export interface GroupLike {
  * 覆盖「新成员刚进群就发消息」与「旧成员退群后继续发消息」两种情况。
  * members() 拉取失败时不缓存空结果，下一条消息会重试。
  */
-export const DEFAULT_MAX_GROUP_MEMBER_CACHE_GROUPS = 64;
+const DEFAULT_MAX_GROUP_MEMBER_CACHE_GROUPS = 64;
+
+function parseGroupMembers(list: unknown): Set<string> {
+  const members = new Set<string>();
+  if (!Array.isArray(list) || list.length === 0) return members;
+  for (const member of list) {
+    if (!member || typeof member !== "object" || !("accountIdentifiers" in member)
+      || !Array.isArray(member.accountIdentifiers) || member.accountIdentifiers.length === 0) {
+      return new Set<string>();
+    }
+    for (const identifier of member.accountIdentifiers) {
+      if (!identifier || typeof identifier !== "object" || !("identifier" in identifier)
+        || typeof identifier.identifier !== "string"
+        || !/^0x[0-9a-f]{40}$/.test(identifier.identifier.toLowerCase())) {
+        return new Set<string>();
+      }
+      members.add(identifier.identifier.toLowerCase());
+    }
+  }
+  return members;
+}
 
 export class GroupMemberCache {
   private readonly ttlMs: number;
   private readonly maxGroups: number;
   private readonly cache = new Map<string, { at: number; members: Set<string> }>();
   private readonly invalidations = new Map<string, number>();
+  private readonly refreshVersions = new Map<string, object>();
   private invalidationFloor = 0;
   private nextEpoch = 0;
 
   constructor(ttlMs = 60_000, maxGroups = DEFAULT_MAX_GROUP_MEMBER_CACHE_GROUPS) {
     this.ttlMs = ttlMs;
     this.maxGroups = maxGroups;
+    if (!Number.isFinite(this.ttlMs) || this.ttlMs < 0) throw new Error("invalid_group_member_cache_ttl");
     if (!Number.isInteger(this.maxGroups) || this.maxGroups <= 0) throw new Error("invalid_group_member_cache_limit");
   }
 
@@ -73,36 +95,35 @@ export class GroupMemberCache {
   }
 
   private async refresh(key: string, group: GroupLike): Promise<Set<string>> {
-    const gen = this.epoch(key);
-    const members = new Set<string>();
+    const version = {};
+    this.refreshVersions.set(key, version);
     try {
-      const list = await group.members?.();
-      if (!Array.isArray(list) || list.length === 0) return members;
-      for (const member of list) {
-        if (!member || typeof member !== "object" || !("accountIdentifiers" in member)
-          || !Array.isArray(member.accountIdentifiers) || member.accountIdentifiers.length === 0) {
-          return new Set<string>();
-        }
-        for (const identifier of member.accountIdentifiers) {
-          if (!identifier || typeof identifier !== "object" || !("identifier" in identifier)
-            || typeof identifier.identifier !== "string"
-            || !/^0x[0-9a-f]{40}$/.test(identifier.identifier.toLowerCase())) {
-            return new Set<string>();
-          }
-          members.add(identifier.identifier.toLowerCase());
-        }
-      }
+      return await this.refreshNow(key, group, version);
+    } finally {
+      if (this.refreshVersions.get(key) === version) this.refreshVersions.delete(key);
+    }
+  }
+
+  private async refreshNow(key: string, group: GroupLike, version: object): Promise<Set<string>> {
+    const gen = this.epoch(key);
+    if (this.cache.has(key)) this.cache.delete(key);
+    let members = new Set<string>();
+    try {
+      members = parseGroupMembers(await group.members?.());
     } catch {
       return members;
     }
     if (this.epoch(key) === gen) {
-      if (this.cache.has(key)) this.cache.delete(key);
-      this.cache.set(key, { at: Date.now(), members });
-      while (this.cache.size > this.maxGroups) {
-        this.cache.delete(this.cache.keys().next().value as string);
+      if (this.refreshVersions.get(key) === version && members.size > 0) {
+        if (this.cache.has(key)) this.cache.delete(key);
+        this.cache.set(key, { at: Date.now(), members });
+        while (this.cache.size > this.maxGroups) {
+          this.cache.delete(this.cache.keys().next().value as string);
+        }
       }
+      return members;
     }
-    return members;
+    return new Set<string>();
   }
 }
 
