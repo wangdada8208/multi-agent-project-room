@@ -20,7 +20,6 @@ export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = proc
   for (const secret of secretValues(env)) out = out.split(secret).join("[redacted-env]");
   out = out.replace(/Bearer\s+[A-Za-z0-9._~+/=-]{6,}/gi, "Bearer [redacted]");
   out = out.replace(/\b(?:sk|pk|api|key|token|secret)-[A-Za-z0-9_-]{6,}\b/gi, "[redacted-token]");
-  out = out.replace(/\bsk-[A-Za-z0-9_-]{6,}\b/gi, "[redacted-token]");
   out = out.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted-jwt]");
   out = out.replace(/\b0x[0-9a-fA-F]{64}\b/g, "0x[redacted-private-key]");
   out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{16,}\b/g, "[redacted-github-token]");
