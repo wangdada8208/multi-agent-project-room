@@ -188,10 +188,11 @@ async def test_tasks_authz_negative_and_positive(client: AsyncClient, db: AsyncS
     resp_missing_list = await client.get(f"/api/v1/rooms/{fake_room_id}/tasks", headers=headers_a)
     assert resp_missing_list.status_code == 403
 
-    # 4. Negative test: Non-existent task returns 404
+    # 4. Negative test: a missing task uses the same no-access response as a
+    # foreign task, so task detail cannot probe task existence.
     fake_task_id = str(uuid.uuid4())
-    resp_404_task = await client.get(f"/api/v1/tasks/{fake_task_id}", headers=headers_a)
-    assert resp_404_task.status_code == 404
+    resp_missing_task = await client.get(f"/api/v1/tasks/{fake_task_id}", headers=headers_a)
+    assert resp_missing_task.status_code == 403
 
     # 5. Negative test: Task without room_id is rejected by default (403)
     orphan_task = await tm.submit_task(
