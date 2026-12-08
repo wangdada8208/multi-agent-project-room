@@ -60,7 +60,6 @@ export interface PersonalAgentCliRegistration {
   argv: (ctx: { serverName: string; url: string }) => string[];
 }
 export type PersonalAgentRegistration =
-  | { mode: "cli-first"; argv: (ctx: { serverName: string; url: string }) => string[] }
   | { mode: "file-first" }
   | { mode: "copy-only" };
 

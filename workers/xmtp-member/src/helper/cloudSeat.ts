@@ -170,7 +170,7 @@ export function startCloudSeatPolling(
     intervalMs?: number;
     now?: () => number;
     onState?: (state: LeaseState) => void;
-    onToken?: (agentToken: string) => void;
+    onToken?: (agentToken: string) => void | Promise<void>;
     onPaused?: (paused: boolean) => void;
     onRemoved?: (confirmed: boolean) => void | Promise<void>;
   }
@@ -205,8 +205,8 @@ export function startCloudSeatPolling(
     });
     if (stopped) return;
     if (res.tokenRenewed) {
+      await options.onToken?.(res.agentToken);
       agentToken = res.agentToken;
-      options.onToken?.(agentToken);
     }
     if (res.state === "removed") {
       lease.suspend("revoked");
@@ -228,8 +228,8 @@ export function startCloudSeatPolling(
     checking ??= tick(renewToken).finally(() => { checking = undefined; });
     return checking;
   };
-  void checkNow(options.renewToken);
-  timer = setInterval(() => void checkNow(options.renewToken), options.intervalMs ?? SEAT_POLL_INTERVAL_MS);
+  void checkNow(options.renewToken).catch(() => {});
+  timer = setInterval(() => void checkNow(options.renewToken).catch(() => {}), options.intervalMs ?? SEAT_POLL_INTERVAL_MS);
   timer.unref();
   return {
     checkNow: () => checkNow(),

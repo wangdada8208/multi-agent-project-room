@@ -7,10 +7,92 @@ const ownershipFile = "pairing-keys.json";
 const ownedKeys = ["XMTP_WALLET_KEY", "XMTP_DB_ENCRYPTION_KEY"];
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 
+type EnvLine = { line: string; key?: string; value?: string };
+
+function parseEnvLines(contents: string): EnvLine[] {
+  return contents.split(/(?<=\n)/).map((line) => {
+    const assignment = /^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/.exec(line);
+    return { line, key: assignment?.[1], value: assignment?.[2] };
+  });
+}
+
+function envValues(lines: EnvLine[]): Map<string, string> {
+  const values = new Map<string, string>();
+  for (const { key, value } of lines) if (key && value !== undefined) values.set(key, value);
+  return values;
+}
+
+async function readSecureEnvFile(envFile: string): Promise<{ contents: string } | null> {
+  const info = await lstat(envFile).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (!info) return null;
+  if (!info.isFile() || (info.mode & 0o077)) throw new Error("insecure_pairing_file");
+  return { contents: await readFile(envFile, "utf8") };
+}
+
+async function replaceEnvFileAtomic(envFile: string, original: string, contents: string): Promise<void> {
+  const tmp = path.join(path.dirname(envFile), `.mapr-env-${randomUUID()}`);
+  const handle = await open(tmp, "wx", 0o600);
+  try {
+    try {
+      await handle.writeFile(contents);
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    if (await readFile(envFile, "utf8") !== original) throw new Error("pairing_changed");
+    await rename(tmp, envFile);
+    const dirHandle = await open(path.dirname(envFile), "r");
+    try {
+      await dirHandle.sync();
+    } finally {
+      await dirHandle.close();
+    }
+  } finally {
+    await unlink(tmp).catch(() => {});
+  }
+}
+
 export async function recordPairingKeys(stateDir: string, seatId: string, values: ReadonlyMap<string, string>,
   generated: readonly string[]) {
   const keys = Object.fromEntries(generated.map((key) => [key, digest(values.get(key) || "")]));
   await writeJsonSecure(path.join(stateDir, ownershipFile), { seatId, keys });
+}
+
+export type PairingTokenRotation = "rotated" | "already_rotated" | "not_applicable";
+
+/** Atomically rotate the durable copy of one seat's hub/agent token in the pairing env file. */
+export async function rotatePairingToken(options: {
+  envFile: string;
+  seatId: string;
+  previousToken: string;
+  nextToken: string;
+}): Promise<PairingTokenRotation> {
+  const { envFile, seatId, previousToken, nextToken } = options;
+  if (!seatId || !previousToken || !nextToken || /[\r\n\0]/.test(nextToken)) throw new Error("invalid_pairing_token_rotation");
+  const stored = await readSecureEnvFile(envFile);
+  if (!stored) return "not_applicable";
+  const lines = parseEnvLines(stored.contents);
+  const values = envValues(lines);
+  if (values.get("MAPR_SEAT_ID") !== seatId) return "not_applicable";
+
+  const tokenKeys = new Set(["MAPR_AGENT_TOKEN", "HUB_TOKEN"]);
+  const currentTokens = [...tokenKeys].map((key) => values.get(key)).filter((value): value is string => Boolean(value));
+  if (currentTokens.length > 0 && currentTokens.every((value) => value === nextToken)) return "already_rotated";
+  if (!currentTokens.includes(previousToken)) return "not_applicable";
+
+  let replaced = false;
+  const contents = lines.map(({ line, key, value }) => {
+    if (!key || !tokenKeys.has(key) || value !== previousToken) return line;
+    replaced = true;
+    const valueIndex = line.indexOf(value, line.indexOf("=") + 1);
+    return valueIndex >= 0 ? `${line.slice(0, valueIndex)}${nextToken}${line.slice(valueIndex + value.length)}` : line;
+  }).join("");
+  if (!replaced) return "not_applicable";
+  await replaceEnvFileAtomic(envFile, stored.contents, contents);
+  return "rotated";
 }
 
 export async function clearRevokedPairing(options: { envFile: string; stateDir: string; seatId: string; token: string }) {
@@ -24,18 +106,10 @@ export async function clearRevokedPairing(options: { envFile: string; stateDir: 
   const owned = recorded && typeof recorded === "object" && "seatId" in recorded && recorded.seatId === seatId &&
     "keys" in recorded && recorded.keys && typeof recorded.keys === "object" ? recorded.keys : {};
 
-  const info = await lstat(envFile).catch((error) => {
-    if (error.code === "ENOENT") return null;
-    throw error;
-  });
-  if (!info) return;
-  if (!info.isFile() || (info.mode & 0o077)) throw new Error("insecure_pairing_file");
-  const original = await readFile(envFile, "utf8");
-  const lines = original.split(/(?<=\n)/).map((line) => {
-    const assignment = /^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    return { line, key: assignment?.[1], value: assignment?.[2] };
-  });
-  const values = new Map(lines.map(({ key, value }) => [key, value]));
+  const stored = await readSecureEnvFile(envFile);
+  if (!stored) return;
+  const lines = parseEnvLines(stored.contents);
+  const values = envValues(lines);
   const valueOf = (key: string) => values.get(key);
   if (!seatId || !token || valueOf("MAPR_SEAT_ID") !== seatId ||
       (valueOf("MAPR_AGENT_TOKEN") !== token && valueOf("HUB_TOKEN") !== token)) return;
@@ -48,20 +122,7 @@ export async function clearRevokedPairing(options: { envFile: string; stateDir: 
     const ownedHash = Object.getOwnPropertyDescriptor(owned, key)?.value;
     return !ownedKeys.includes(key) || ownedHash !== digest(value);
   }).map(({ line }) => line).join("");
-  const tmp = path.join(path.dirname(envFile), `.mapr-revoked-${randomUUID()}`);
-  const handle = await open(tmp, "wx", 0o600);
-  try {
-    try {
-      await handle.writeFile(contents);
-      await handle.sync();
-    } finally {
-      await handle.close();
-    }
-    if (await readFile(envFile, "utf8") !== original) throw new Error("pairing_changed");
-    await rename(tmp, envFile);
-  } finally {
-    await unlink(tmp).catch(() => {});
-  }
+  await replaceEnvFileAtomic(envFile, stored.contents, contents);
   if (recorded && typeof recorded === "object" && "seatId" in recorded && recorded.seatId === seatId) {
     await unlink(ownership).catch(() => {});
   }

@@ -186,7 +186,7 @@ async function handleSetSeatResponseModeUnlocked(deps: HelperServerDeps, seatId:
     rec.responseMode = mode;
     await deps.store.save(rec);
     const current = (await deps.supervisor.views()).find((view) => view.seatId === seatId);
-    const shouldRestart = !rec.pausedAt && current && current.status !== "stopped" && current.status !== "revoked";
+    const shouldRestart = !rec.pausedAt && current && current.status !== "stopped";
     if (shouldRestart) {
       await deps.supervisor.stop(seatId);
       try {

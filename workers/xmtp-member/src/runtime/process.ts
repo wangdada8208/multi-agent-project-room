@@ -2,7 +2,7 @@ import path from "node:path";
 import type http from "node:http";
 import type { Agent } from "@xmtp/agent-sdk";
 import { startCloudSeatPolling, type CloudSeatPoller } from "../helper/cloudSeat.ts";
-import { clearRevokedPairing } from "../pairingCredentials.ts";
+import { clearRevokedPairing, rotatePairingToken } from "../pairingCredentials.ts";
 import type { TriggerEngine } from "../triggers.ts";
 import type { SeatWorkStateEmit } from "../workState.ts";
 import type { MemberAccess } from "../capabilities.ts";
@@ -64,7 +64,6 @@ export interface ManagedSeatLeaseDeps {
   cloudSeatId: string;
   localSeatId: string;
   stateDir: string;
-  originalHubToken: string;
   connected: () => boolean;
   accessMode: MemberAccess["mode"];
   reconcileConsentLifecycle: () => Promise<void>;
@@ -78,12 +77,24 @@ export interface ManagedSeatLeaseDeps {
 export function startManagedSeatLease(deps: ManagedSeatLeaseDeps): CloudSeatPoller | undefined {
   if (!deps.managedSeatId || !deps.seatHubOrigin || !deps.currentHubToken) return undefined;
   console.info("[member] authorization lease: stale_lease");
+  let activeToken = deps.currentHubToken;
+  const cloudOwnedPairing = Boolean(deps.cloudSeatId && !deps.localSeatId);
   const poller = startCloudSeatPolling({
     hubOrigin: deps.seatHubOrigin,
     seatId: deps.managedSeatId,
-    agentToken: deps.currentHubToken,
-    renewToken: true,
-    onToken: (nextToken) => {
+    agentToken: activeToken,
+    renewToken: cloudOwnedPairing,
+    onToken: async (nextToken) => {
+      if (cloudOwnedPairing) {
+        const rotation = await rotatePairingToken({
+          envFile: path.resolve(process.env.MAPR_PAIRING_ENV_FILE || ".env"),
+          seatId: deps.cloudSeatId,
+          previousToken: activeToken,
+          nextToken,
+        });
+        if (rotation === "not_applicable") throw new Error("pairing_token_rotation_not_durable");
+      }
+      activeToken = nextToken;
       deps.setCurrentHubToken(nextToken);
     },
     onState: (state) => {
@@ -105,7 +116,7 @@ export function startManagedSeatLease(deps: ManagedSeatLeaseDeps): CloudSeatPoll
           envFile: path.resolve(process.env.MAPR_PAIRING_ENV_FILE || ".env"),
           stateDir: deps.stateDir,
           seatId: deps.cloudSeatId,
-          token: deps.originalHubToken,
+          token: activeToken,
         }).catch(() => console.error("[member] could not clear revoked credentials from the local pairing file"));
       }
       process.exit(0);

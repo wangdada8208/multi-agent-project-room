@@ -3,7 +3,7 @@ import test from "node:test";
 import { chmod, mkdtemp, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { ConsentQueue, MAX_PENDING_ITEMS, MAX_PENDING_PER_REQUESTER, MAX_QUEUE_ITEMS } from "./consentQueue.ts";
+import { ConsentQueue, MAX_PENDING_PER_REQUESTER, MAX_QUEUE_ITEMS } from "./consentQueue.ts";
 
 async function freshQueue() {
   const dir = await mkdtemp(path.join(os.tmpdir(), "consents-"));

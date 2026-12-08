@@ -89,7 +89,7 @@ export interface HelperConfig {
   manualAgents: ManualAgent[];
 }
 
-export type SeatStatus = "starting" | "running" | "crashed" | "stopped" | "revoked";
+export type SeatStatus = "starting" | "running" | "crashed" | "stopped";
 export type SeatResponseMode = "active" | "watch";
 
 export interface SeatRecord {

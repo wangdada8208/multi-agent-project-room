@@ -7,7 +7,7 @@ import path from "node:path";
 import { appendDiagnosticEvent, diagnosticLogPath } from "../diagnostics.ts";
 import { buildExpandedPath } from "../helper/knownAgents.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode } from "../structuredError.ts";
-import { PROVIDER_ENV_KEYS, cliAgentSpec } from "./cliAgentSpecs.ts";
+import { cliAgentSpec } from "./cliAgentSpecs.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
 import { MAX_REPLY_BYTES } from "./types.ts";
 
@@ -74,6 +74,10 @@ async function cliFailure(
  */
 export async function runCli(run: CliRun): Promise<CliResult> {
   return new Promise((resolve, reject) => {
+    if (run.signal.aborted) {
+      reject(abortError());
+      return;
+    }
     const child = spawn(run.argv[0], run.argv.slice(1), {
       cwd: run.cwd,
       env: run.env,
@@ -866,9 +870,9 @@ export function cliAgentArgv(spec: { argvPrefix: readonly string[]; promptVia: "
   return argv;
 }
 
-function cliAgentEnv(spec: { envKeys?: readonly string[] }, parent: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+function cliAgentEnv(spec: { providerEnvKeys?: readonly string[]; envKeys?: readonly string[] }, parent: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = {};
-  for (const key of ["LANG", "TERM", ...PROVIDER_ENV_KEYS, ...(spec.envKeys ?? [])]) {
+  for (const key of ["LANG", "TERM", ...(spec.providerEnvKeys ?? []), ...(spec.envKeys ?? [])]) {
     const value = parent[key];
     if (value !== undefined) out[key] = value;
   }

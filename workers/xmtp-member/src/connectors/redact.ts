@@ -1,8 +1,10 @@
 const EMAIL_REGEX = /[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+/g;
 const PHONE_REGEX = /(?:\+?86[- ]?)?1[3-9]\d{1}[- ]?\d{4}[- ]?\d{4}/g;
 const PRIVATE_KEY_REGEX = /\b0x[a-fA-F0-9]{64}\b/g;
+const PEM_PRIVATE_KEY_REGEX = /-----BEGIN [A-Z0-9_ -]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9_ -]*PRIVATE KEY-----|$)/gi;
+const JWT_REGEX = /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g;
 const BEARER_TOKEN_REGEX = /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi;
-const API_TOKEN_REGEX = /\b(?:sk[_-][A-Za-z0-9_-]{8,}|(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,}|xox[baprs]-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,})/g;
+const API_TOKEN_REGEX = /\b(?:sk[_-][A-Za-z0-9_-]{8,}|(?:github_pat_[A-Za-z0-9_]{16,}|(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,})|(?:xox[a-z]|xapp)-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16}|ya29\.[A-Za-z0-9_-]{8,})/g;
 const SECRET_ASSIGNMENT_REGEX = /(["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s"',;&}]+)/gi;
 const URL_USERINFO_REGEX = /\b([a-z][a-z0-9+.-]{1,20}:\/\/)([^\s/@:]+):([^\s/@]+)@/gi;
 
@@ -10,7 +12,9 @@ export function redactSecrets(text: string): string {
   if (!text) return "";
   return text
     .replace(URL_USERINFO_REGEX, "$1[REDACTED_CREDENTIALS]@")
+    .replace(PEM_PRIVATE_KEY_REGEX, "[REDACTED_PRIVATE_KEY]")
     .replace(BEARER_TOKEN_REGEX, "[REDACTED]")
+    .replace(JWT_REGEX, "[REDACTED]")
     .replace(PRIVATE_KEY_REGEX, "[REDACTED]")
     .replace(API_TOKEN_REGEX, "[REDACTED]")
     .replace(SECRET_ASSIGNMENT_REGEX, "$1[REDACTED]");
