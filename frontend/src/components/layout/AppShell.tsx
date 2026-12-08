@@ -96,8 +96,12 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
       input.select();
       return;
     }
+    if (roomId && document.querySelector("[data-room-search-trigger]")) {
+      window.dispatchEvent(new CustomEvent("parlor:room-command", { detail: { type: "room.search" } }));
+      return;
+    }
     setPaletteOpen(true);
-  }, []);
+  }, [roomId]);
 
   const closeTopLayer = useCallback(() => {
     if (paletteOpen) {

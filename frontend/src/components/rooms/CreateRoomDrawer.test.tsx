@@ -151,7 +151,7 @@ describe("CreateRoomDrawer", () => {
       expect(host.textContent).toContain("审查者");
       expect(host.textContent).toContain("查看日程空闲");
       expect(host.textContent).toContain("不允许");
-      expect(host.textContent).toContain("创建后，聊天内容只有房间成员能看");
+      expect(host.textContent).toContain("平台看不到聊天内容；忘记口令无法找回");
 
       const nameInput = host.querySelector<HTMLInputElement>("#wb-create-room-name")!;
       expect(nameInput.value).toMatch(/^代码评审 · \d+月\d+日$/);

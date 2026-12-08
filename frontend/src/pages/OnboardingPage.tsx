@@ -4,7 +4,8 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { Glass } from "glisse";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Check, Infinity as InfinityIcon, LayoutGrid, Link2 } from "lucide-react";
+import { ArrowRight, Check, LayoutGrid, Link2 } from "lucide-react";
+import { ParlorMark } from "../components/BrandMark";
 import { Button } from "../components/ui/Button";
 import type { RoomPermissionMember } from "../hubContracts.generated";
 import { fetchRooms } from "../lib/api";
@@ -311,11 +312,11 @@ function OnboardingPageContent() {
   useDocumentTitle("开始使用 · Parlor");
   const progress = useOnboardingProgress();
   return (
-    <div className="wb-onb-shell">
+    <div className="wb-onb-shell" data-glisse-backdrop="">
       <header className="wb-onb-shell__top">
         <Link to="/home" className="wb-onb-shell__brand">
           <span className="wb-onb-shell__mark" aria-hidden="true">
-            <InfinityIcon size={16} strokeWidth={2} />
+            <ParlorMark size={16} strokeWidth={2} />
           </span>
           <span>Parlor</span>
         </Link>
