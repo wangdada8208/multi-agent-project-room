@@ -45,7 +45,8 @@ if existing_raw then
     end
   end
 end
-redis.call('SET', KEYS[1], cjson.encode({cutoff = cutoff, keep_sid = keep_sid}))
+local fallback_ttl = tonumber(ARGV[4]) or 0
+local max_exp = cutoff + fallback_ttl
 local index = redis.call('HGETALL', KEYS[2])
 local revoked = 0
 for i = 1, #index, 2 do
@@ -56,11 +57,15 @@ for i = 1, #index, 2 do
   end
   local iat = tonumber(meta['iat']) or 0
   local exp = tonumber(meta['exp']) or cutoff
+  if exp > max_exp then
+    max_exp = exp
+  end
   if sid ~= keep_sid and iat <= cutoff and exp > cutoff then
     redis.call('SET', revoked_prefix .. sid, '1', 'EX', math.max(1, math.floor(exp - cutoff)))
     revoked = revoked + 1
   end
 end
+redis.call('SET', KEYS[1], cjson.encode({cutoff = cutoff, keep_sid = keep_sid}), 'EX', math.max(1, math.floor(max_exp - cutoff)))
 return {cutoff, revoked}
 """
 
@@ -166,11 +171,13 @@ def _prune_memory(now: float | None = None) -> None:
             if expires_at <= stamp:
                 _memory_revoked.pop(key, None)
         for key, value in list(_memory_ws_tickets.items()):
-            if float(value.get("exp", 0)) <= stamp:
+            expires_at = _finite_number(value.get("exp"))
+            if expires_at is None or expires_at <= stamp:
                 _memory_ws_tickets.pop(key, None)
         for user_id, sessions in list(_memory_session_index.items()):
             for sid, metadata in list(sessions.items()):
-                if float(metadata.get("exp", 0)) <= stamp:
+                expires_at = _finite_number(metadata.get("exp"))
+                if expires_at is None or expires_at <= stamp:
                     sessions.pop(sid, None)
             if not sessions:
                 _memory_session_index.pop(user_id, None)
@@ -352,6 +359,7 @@ def revoke_other_sessions(user_id: str, keep_sid: str) -> bool:
                 str(cutoff),
                 keep_sid,
                 _REVOKED_PREFIX,
+                str(int(get_settings().auth_token_ttl_minutes) * 60 + 60),
             )
             if isinstance(result, (list, tuple)) and result:
                 cutoff = float(result[0])
@@ -468,7 +476,11 @@ def issue_ws_ticket(
 
 
 def _valid_ws_ticket_payload(payload: dict[str, Any]) -> dict[str, Any] | None:
+    if not isinstance(payload, dict):
+        return None
     if not payload.get("sub") or payload.get("typ") != "human" or not payload.get("sid"):
+        return None
+    if _finite_number(payload.get("exp")) is None or _finite_number(payload.get("iat")) is None:
         return None
     if int(payload.get("exp", 0)) <= int(time.time()):
         return None
@@ -507,6 +519,8 @@ def consume_ws_ticket(ticket: str) -> dict[str, Any] | None:
         payload = json.loads(raw)
     except (ValueError, UnicodeDecodeError):
         return None
+    if not isinstance(payload, dict):
+        return None
     return _valid_ws_ticket_payload(payload)
 
 
@@ -538,7 +552,8 @@ def create_access_token(subject: str, user_type: str = "human", *, session_id: s
     sig = hmac.new(settings.auth_secret_key.encode(), body.encode(), hashlib.sha256)
     token = f"{body}.{_b64(sig.digest())}"
     if user_type == "human":
-        register_session(subject, str(payload["sid"]), issued_at, float(payload["exp"]))
+        if not register_session(subject, str(payload["sid"]), issued_at, float(payload["exp"])):
+            raise HTTPException(status_code=503, detail="Session indexing unavailable")
     return token
 
 
