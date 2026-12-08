@@ -19,8 +19,32 @@ interface ScannedJsonlState extends RollingJsonlState {
 
 const DEFAULT_MAX_LINES = 1_000;
 const DEFAULT_MAX_BYTES = 1024 * 1024;
+export const MAX_BOUNDED_JSONL_TRACKED_FILES = 256;
 const fileStates = new Map<string, RollingJsonlState>();
 const writeChains = new Map<string, Promise<void>>();
+
+function cachedFileState(key: string): RollingJsonlState | undefined {
+  const state = fileStates.get(key);
+  if (state) {
+    fileStates.delete(key);
+    fileStates.set(key, state);
+  }
+  return state;
+}
+
+function rememberFileState(key: string, state: RollingJsonlState): void {
+  fileStates.delete(key);
+  fileStates.set(key, state);
+  while (fileStates.size > MAX_BOUNDED_JSONL_TRACKED_FILES) {
+    const oldest = fileStates.keys().next();
+    if (oldest.done) break;
+    fileStates.delete(oldest.value);
+  }
+}
+
+export function boundedJsonlCacheStats(): { trackedFiles: number; maxTrackedFiles: number } {
+  return { trackedFiles: fileStates.size, maxTrackedFiles: MAX_BOUNDED_JSONL_TRACKED_FILES };
+}
 
 function positiveInt(value: number, name: string): void {
   if (!Number.isInteger(value) || value <= 0) throw new Error(`invalid_bounded_jsonl_${name}`);
@@ -87,7 +111,7 @@ export async function appendJsonLineBounded(
   const key = path.resolve(filePath);
   const previous = writeChains.get(key) ?? Promise.resolve();
   const current = previous.then(async () => {
-    let state = fileStates.get(key);
+    let state = cachedFileState(key);
     let diskBytes = 0;
     try {
       diskBytes = (await stat(key)).size;
@@ -98,7 +122,7 @@ export async function appendJsonLineBounded(
       const scanned = await scanFile(key);
       if (scanned.dirty) await writeTextSecure(key, scanned.text);
       state = { lines: scanned.lines, bytes: scanned.bytes };
-      fileStates.set(key, state);
+      rememberFileState(key, state);
     }
     await mkdir(path.dirname(key), { recursive: true, mode: 0o700 });
     await chmod(path.dirname(key), 0o700).catch(() => {});
@@ -121,7 +145,7 @@ export async function appendJsonLineBounded(
     const kept = fitTail(lines, targetLines, targetBytes);
     const rewritten = kept.length > 0 ? `${kept.join("\n")}\n` : "";
     await writeTextSecure(key, rewritten);
-    fileStates.set(key, { lines: kept.length, bytes: Buffer.byteLength(rewritten, "utf8") });
+    rememberFileState(key, { lines: kept.length, bytes: Buffer.byteLength(rewritten, "utf8") });
   });
   const tail = current.catch(() => {});
   writeChains.set(key, tail);

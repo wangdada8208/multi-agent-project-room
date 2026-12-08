@@ -136,6 +136,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
   const scheduleTimer = options.scheduleTimer ?? defaultScheduleTimer;
   const epoch = Math.max(1, Math.floor(now()));
   const entries = new Map<string, Entry>();
+  let reporterStopped = false;
 
   const entryFor = (target: SeatWorkStateTarget): Entry => {
     const key = keyOf(target);
@@ -342,6 +343,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
   }
 
   function report(target: SeatWorkStateTarget, state: SeatWorkState): Promise<void> {
+    if (reporterStopped) return Promise.resolve();
     const entry = entryFor(target);
     return enqueue(target, entry, state, false);
   }
@@ -369,6 +371,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
       await Promise.all([...entries.values()].map((entry) => entry.pump ?? Promise.resolve()));
     },
     stop() {
+      reporterStopped = true;
       for (const entry of entries.values()) stopEntry(entry);
     },
   };
