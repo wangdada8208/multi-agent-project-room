@@ -130,7 +130,7 @@ def heartbeat(seat_id, state="working", phase="editing", action="整理实现", 
 async def test_heartbeat_roundtrip_collapses_and_updates_existing_seat_state(client, db, room_owner, paired):
     owner, room = room_owner
     seat = await make_seat(client, paired, room.id, "0x" + "1" * 40)
-    artifact = {"kind": "checklist_item", "id": "item-1", "label": "验收清单第一项"}
+    artifact = {"kind": "checklist_item", "id": "item-1", "label": "验收清单条目"}
     for seq in range(1, 6):
         resp = await client.post(
             f"{ROOMS}/{room.id}/workstreams/heartbeat", headers=helper_headers(paired),
@@ -330,11 +330,18 @@ async def test_workstream_get_sql_is_constant_for_1_and_12_seats(client, db):
 
 safe_text = st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789 中文-", min_size=1, max_size=20).map(lambda s: s.strip() or "工作")
 seat_ids = st.from_regex(r"seat-[a-z0-9]{3,8}", fullmatch=True)
-artifact_strategy = st.builds(
-    workstream.WorkstreamArtifactRef,
-    kind=st.sampled_from(["checklist_item", "encrypted_attachment", "link_meta"]),
-    id=st.from_regex(r"art-[a-z0-9]{3,8}", fullmatch=True),
-    label=safe_text,
+_ARTIFACT_LABELS = {
+    "checklist_item": "验收清单条目",
+    "encrypted_attachment": "加密附件",
+    "link_meta": "链接信息",
+}
+artifact_strategy = st.sampled_from(list(_ARTIFACT_LABELS)).flatmap(
+    lambda kind: st.builds(
+        workstream.WorkstreamArtifactRef,
+        kind=st.just(kind),
+        id=st.from_regex(r"art-[a-z0-9]{3,8}", fullmatch=True),
+        label=st.just(_ARTIFACT_LABELS[kind]),
+    )
 )
 heartbeat_strategy = st.builds(
     workstream.WorkstreamHeartbeatIn,

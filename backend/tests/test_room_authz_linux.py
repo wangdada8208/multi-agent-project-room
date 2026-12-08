@@ -180,10 +180,11 @@ async def test_tasks_authz_negative_and_positive(client: AsyncClient, db: AsyncS
     resp_b_get = await client.get(f"/api/v1/tasks/{task_id}", headers=headers_b)
     assert resp_b_get.status_code == 403, f"Expected 403 for non-member getting task, got {resp_b_get.status_code}"
 
-    # 3. Negative test: Non-existent room tasks list returns 404
+    # 3. Negative test: non-existent room tasks use the same no-access
+    # response as a foreign room, so task listing cannot probe room existence.
     fake_room_id = str(uuid.uuid4())
-    resp_404_list = await client.get(f"/api/v1/rooms/{fake_room_id}/tasks", headers=headers_a)
-    assert resp_404_list.status_code == 404
+    resp_missing_list = await client.get(f"/api/v1/rooms/{fake_room_id}/tasks", headers=headers_a)
+    assert resp_missing_list.status_code == 403
 
     # 4. Negative test: Non-existent task returns 404
     fake_task_id = str(uuid.uuid4())
