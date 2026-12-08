@@ -1,11 +1,12 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { CliIO, CliOutputMode } from "./cli.ts";
 import { HUB_RESPONSE_MAX_BYTES, hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
 import type { AssistantDiscoveryReport } from "./helper/discoverAssistants.ts";
+import { writeTextSecureExclusive } from "./secureFile.ts";
 
 const OWNER_API_TIMEOUT_MS = 2_000;
 
@@ -78,7 +79,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
       ].join("\n");
 
       await mkdir(dir, { recursive: true });
-      await writeFile(path.join(dir, ".env"), envContent, { encoding: "utf8", mode: 0o600, flag: "wx" });
+      await writeTextSecureExclusive(path.join(dir, ".env"), envContent);
 
       io.stdout(JSON.stringify({ address: account.address.toLowerCase() }));
       return 0;

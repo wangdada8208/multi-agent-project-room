@@ -44,7 +44,7 @@ test("symlink, hardlink, non-regular, oversize and bad UTF-8 fail without target
   assert.equal(await readFile(real, "utf8"), before);
 });
 
-test("atomic writer preserves mode and serializes concurrent writes", async (t) => {
+test("atomic writer forces 0600 and serializes concurrent writes", async (t) => {
   const dir = await tmp(t);
   const file = path.join(dir, "cfg.txt");
   await writeFile(file, "0\n", { mode: 0o640 });
