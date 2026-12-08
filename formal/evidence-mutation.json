@@ -8289,6 +8289,356 @@
       "path": "backend/app/chat/task_reconciler.py",
       "meaning": "exact frames dedupe control retries wait two seconds and sent cache evicts FIFO at 4096",
       "found": true
+    },
+    {
+      "id": "m48.identity.address-derived-username",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "the cloud-agent username is derived exactly from the verified XMTP address",
+      "found": true
+    },
+    {
+      "id": "m48.identity.non-agent-conflict-409",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "an existing non-agent username conflict raises 409 before any grant write",
+      "found": true
+    },
+    {
+      "id": "m48.identity.username-race-savepoint",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "the username race is contained by a nested savepoint rather than rolling back consumed capacity",
+      "found": true
+    },
+    {
+      "id": "m48.permission.closed-role-write",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "new permission rows are closed to member or viewer and never infer owner",
+      "found": true
+    },
+    {
+      "id": "m48.permission.existing-row-preserved",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "an existing permission row is returned before any new role row is constructed",
+      "found": true
+    },
+    {
+      "id": "m48.grant.invite-role-passed",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "cloud-agent grants pass invite.role unchanged into the permission boundary",
+      "found": true
+    },
+    {
+      "id": "m48.grant.redemption-links",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "successful grants link the redemption to the agent id seat id and copied approved scopes",
+      "found": true
+    },
+    {
+      "id": "m48.seat.active-revocation-blocks-revival",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "a removed seat with active revocation intent blocks revival with 409",
+      "found": true
+    },
+    {
+      "id": "m48.seat.create-exact-cloud-invite-fields",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "created invite seats carry the exact redemption key cloud-agent kind and invite source",
+      "found": true
+    },
+    {
+      "id": "m48.seat.revive-resets-live-fields",
+      "model": "agent-invite-role-seat-and-identity-boundary",
+      "path": "backend/app/api/invites_identity.py",
+      "meaning": "revived invite seats are rebound and reset to live pending state",
+      "found": true
+    },
+    {
+      "id": "m48.delivery.pending-expiry-cas-first",
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "due pending redemption expiry is attempted before every terminal kind or seat decision",
+      "found": true
+    },
+    {
+      "id": "m48.delivery.cas-loser-populate-existing",
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "an expiry compare-and-set loser refreshes the row before deciding the response",
+      "found": true
+    },
+    {
+      "id": "m48.delivery.pending-nonce-commit-only",
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "a still-pending redemption commits only the consumed nonce and returns pending",
+      "found": true
+    },
+    {
+      "id": "m48.delivery.terminal-before-kind",
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "denied revoked and expired mappings run before the agent-kind check",
+      "found": true
+    },
+    {
+      "id": "m48.delivery.agent-kind-required",
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "a non-agent redemption cannot cross into agent token delivery",
+      "found": true
+    },
+    {
+      "id": "m48.delivery.identity-and-seat-required",
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "agent token delivery requires both durable agent identity and seat",
+      "found": true
+    },
+    {
+      "id": "m48.delivery.removed-seat-failclosed",
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "a removed seat fails closed before token delivery",
+      "found": true
+    },
+    {
+      "id": "m48.delivery.consume-before-token-commit",
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary",
+      "path": "backend/app/api/invites_agent.py",
+      "meaning": "approved agent redemptions become consumed before the committing token response",
+      "found": true
+    },
+    {
+      "id": "m48.schema.update-user-id-1-36",
+      "model": "permission-schema-int32-and-id-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "UpdateRoleRequest user_id is bounded exactly at one through thirty-six characters",
+      "found": true
+    },
+    {
+      "id": "m48.schema.revocation-closed-literal-generation",
+      "model": "permission-schema-int32-and-id-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "revocation confirmation is a closed literal-true schema with signed int32 generation bounds",
+      "found": true
+    },
+    {
+      "id": "m48.revocation.confirmation-pins-target-generation",
+      "model": "permission-schema-int32-and-id-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "revocation confirmation is pinned to generation group id and target address",
+      "found": true
+    },
+    {
+      "id": "m48.canonical.max-task-rounds-64",
+      "model": "member-envelope-shared-round-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical.ts owns the shared protocol cap MAX_TASK_ROUNDS equal to 64",
+      "found": true
+    },
+    {
+      "id": "m48.envelope.imports-shared-round-cap",
+      "model": "member-envelope-shared-round-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "envelope decoding imports the shared task-round cap rather than defining a local one",
+      "found": true
+    },
+    {
+      "id": "m48.envelope.task-round-exact",
+      "model": "member-envelope-shared-round-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "task envelopes reject noninteger rounds and rounds outside one through MAX_TASK_ROUNDS",
+      "found": true
+    },
+    {
+      "id": "m48.envelope.result-round-exact",
+      "model": "member-envelope-shared-round-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "result envelopes use the same integer one-through-cap round boundary",
+      "found": true
+    },
+    {
+      "id": "m48.envelope.verdict-round-exact",
+      "model": "member-envelope-shared-round-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "verdict envelopes use the same integer one-through-cap round boundary",
+      "found": true
+    },
+    {
+      "id": "m48.envelope.verdict-challenge-shape",
+      "model": "member-envelope-shared-round-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "accepted verdicts require an empty challenge and rejected verdicts require a bounded non-empty challenge",
+      "found": true
+    },
+    {
+      "id": "m48.rules.imports-shared-round-cap",
+      "model": "member-hub-coordinator-round-cap-pipeline",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub settings normalization imports the shared task-round cap",
+      "found": true
+    },
+    {
+      "id": "m48.rules.default-rounds-exact",
+      "model": "member-hub-coordinator-round-cap-pipeline",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub defaultMaxRounds is admitted only as an integer inside the shared cap",
+      "found": true
+    },
+    {
+      "id": "m48.coordinator.imports-shared-round-cap",
+      "model": "member-hub-coordinator-round-cap-pipeline",
+      "path": "workers/xmtp-member/src/coordinator.ts",
+      "meaning": "the coordinator imports the shared task-round cap",
+      "found": true
+    },
+    {
+      "id": "m48.coordinator.cap-clamped-and-fallback",
+      "model": "member-hub-coordinator-round-cap-pipeline",
+      "path": "workers/xmtp-member/src/coordinator.ts",
+      "meaning": "nextStep clamps positive integer caps to MAX_TASK_ROUNDS and falls back to three for invalid input",
+      "found": true
+    },
+    {
+      "id": "m48.coordinator.retry-below-cap-only",
+      "model": "member-hub-coordinator-round-cap-pipeline",
+      "path": "workers/xmtp-member/src/coordinator.ts",
+      "meaning": "accepted verdicts are done and rejected verdicts retry only below the clamped cap",
+      "found": true
+    },
+    {
+      "id": "m48.consent.running-promise-singleflight",
+      "model": "consent-lifecycle-singleflight-and-failure-isolation",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "overlapping consent reconciliation callers receive the one running promise",
+      "found": true
+    },
+    {
+      "id": "m48.consent.finally-clears-running",
+      "model": "consent-lifecycle-singleflight-and-failure-isolation",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "the consent single-flight slot is cleared in finally",
+      "found": true
+    },
+    {
+      "id": "m48.consent.expiry-failure-isolated",
+      "model": "consent-lifecycle-singleflight-and-failure-isolation",
+      "path": "workers/xmtp-member/src/runtime/maintenance.ts",
+      "meaning": "consent expiry failure is caught before receipt resend still runs",
+      "found": true
+    },
+    {
+      "id": "m48.stream.delay-positive-capped-jittered",
+      "model": "stream-restart-delay-positive-capped-exponential",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "stream restart delay is positive capped exponential backoff with clamped jitter",
+      "found": true
+    },
+    {
+      "id": "m48.stream.stop-failure-observed",
+      "model": "stream-restart-stop-failure-serial-backoff",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "old stream stop failure is caught and explicitly observed",
+      "found": true
+    },
+    {
+      "id": "m48.stream.stop-failure-no-start",
+      "model": "stream-restart-stop-failure-serial-backoff",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "a failed stop queues another restart and returns before any start",
+      "found": true
+    },
+    {
+      "id": "m48.stream.start-failure-queued",
+      "model": "stream-restart-stop-failure-serial-backoff",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "a failed start is queued for another backed-off restart rather than leaving a dead stream",
+      "found": true
+    },
+    {
+      "id": "m48.stream.loop-serial-while-queued",
+      "model": "stream-restart-stop-failure-serial-backoff",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "queued restarts run in the supervisor serial loop",
+      "found": true
+    },
+    {
+      "id": "m48.stream.concurrent-errors-coalesce",
+      "model": "stream-restart-stop-failure-serial-backoff",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "concurrent stream errors coalesce into the current supervised restart promise",
+      "found": true
+    },
+    {
+      "id": "m48.stream.stop-cancels-backoff",
+      "model": "stream-restart-stop-failure-serial-backoff",
+      "path": "workers/xmtp-member/src/runtime/streamRestart.ts",
+      "meaning": "external shutdown marks stopped and cancels any pending restart sleep",
+      "found": true
+    },
+    {
+      "id": "m48.outbox.max-reply-64kib",
+      "model": "member-outbox-bounded-read-and-rejected-quarantine",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the outbox byte ceiling is exactly 64 KiB",
+      "found": true
+    },
+    {
+      "id": "m48.outbox.read-max-plus-one-and-close",
+      "model": "member-outbox-bounded-read-and-rejected-quarantine",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the bounded read reads at most maxBytes plus one and closes the handle in finally",
+      "found": true
+    },
+    {
+      "id": "m48.outbox.one-byte-over-too-large",
+      "model": "member-outbox-bounded-read-and-rejected-quarantine",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "exactly maxBytes is accepted intact while one extra byte is too_large",
+      "found": true
+    },
+    {
+      "id": "m48.outbox.scan-txt-files-only",
+      "model": "member-outbox-bounded-read-and-rejected-quarantine",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the outbox scan only processes regular files whose names end with .txt",
+      "found": true
+    },
+    {
+      "id": "m48.outbox.bounded-read-before-send",
+      "model": "member-outbox-bounded-read-and-rejected-quarantine",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox text is read through the bounded reader before any XMTP send",
+      "found": true
+    },
+    {
+      "id": "m48.outbox.rejected-suffix-and-continue",
+      "model": "member-outbox-bounded-read-and-rejected-quarantine",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "oversize files are renamed to a non-.txt .rejected artifact and the scan continues",
+      "found": true
+    },
+    {
+      "id": "m48.outbox.send-then-move-sent",
+      "model": "member-outbox-bounded-read-and-rejected-quarantine",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "a legal outbox file is moved to sent only after its exact bytes are sent",
+      "found": true
+    },
+    {
+      "id": "m48.outbox.send-failure-breaks-for-retry",
+      "model": "member-outbox-bounded-read-and-rejected-quarantine",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "a send failure leaves ordering conservative by breaking the scan for retry",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -37853,6 +38203,499 @@
         "an exact repeat inside two seconds is suppressed until durable ACK state changes",
         "after the two-second retry cadence a still-unacked control frame may repeat once",
         "mutation: the sent-frame cache grows without its FIFO bound"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-invite-role-seat-and-identity-boundary/identity-conflict-accepted",
+      "invariant": "mutation accepting a human username conflict crosses the identity boundary",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 54,
+      "max_depth": 4,
+      "shortest_counterexample": "1. mutation: a non-agent username conflict is accepted as the agent identity  →  grant[identity-conflict/member, stage=permission, out=:0, perm=none->none/none, seat=missing->missing, exact=False, linked=False]\n2. a missing permission row is created with exactly invite.role  →  grant[identity-conflict/member, stage=seat, out=:0, perm=none->member/create-member, seat=missing->missing, exact=False, linked=False]\n3. the invite seat is created or revived as a live pending cloud-agent seat bound to ext:redemption_id  →  grant[identity-conflict/member, stage=redemption, out=:0, perm=none->member/create-member, seat=missing->live, exact=True, linked=False]\n4. the redemption is linked to the agent id seat id and copied approved scopes in the same transaction  →  grant[identity-conflict/member, stage=terminal, out=success:200, perm=none->member/create-member, seat=missing->live, exact=True, linked=True]\nviolation-state: grant[identity-conflict/member, stage=terminal, out=success:200, perm=none->member/create-member, seat=missing->live, exact=True, linked=True]",
+      "counterexample_actions": [
+        "mutation: a non-agent username conflict is accepted as the agent identity",
+        "a missing permission row is created with exactly invite.role",
+        "the invite seat is created or revived as a live pending cloud-agent seat bound to ext:redemption_id",
+        "the redemption is linked to the agent id seat id and copied approved scopes in the same transaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-invite-role-seat-and-identity-boundary/hardcode-member",
+      "invariant": "mutation hardcoding member breaks exact invite-role inheritance",
+      "status": "counterexample",
+      "states_explored": 41,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "shortest_counterexample": "1. one agent account is created or reused for the exact XMTP address  →  grant[new-agent/viewer, stage=permission, out=:0, perm=none->none/none, seat=missing->missing, exact=False, linked=False]\n2. mutation: a missing permission row is hardcoded to member  →  grant[new-agent/viewer, stage=seat, out=:0, perm=none->member/create-member, seat=missing->missing, exact=False, linked=False]\nviolation-state: grant[new-agent/viewer, stage=seat, out=:0, perm=none->member/create-member, seat=missing->missing, exact=False, linked=False]",
+      "counterexample_actions": [
+        "one agent account is created or reused for the exact XMTP address",
+        "mutation: a missing permission row is hardcoded to member"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-invite-role-seat-and-identity-boundary/hardcode-member",
+      "invariant": "mutation hardcoding member escalates a viewer invite write",
+      "status": "counterexample",
+      "states_explored": 41,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "shortest_counterexample": "1. one agent account is created or reused for the exact XMTP address  →  grant[new-agent/viewer, stage=permission, out=:0, perm=none->none/none, seat=missing->missing, exact=False, linked=False]\n2. mutation: a missing permission row is hardcoded to member  →  grant[new-agent/viewer, stage=seat, out=:0, perm=none->member/create-member, seat=missing->missing, exact=False, linked=False]\nviolation-state: grant[new-agent/viewer, stage=seat, out=:0, perm=none->member/create-member, seat=missing->missing, exact=False, linked=False]",
+      "counterexample_actions": [
+        "one agent account is created or reused for the exact XMTP address",
+        "mutation: a missing permission row is hardcoded to member"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-invite-role-seat-and-identity-boundary/overwrite-existing-permission",
+      "invariant": "mutation overwriting an existing role violates permission preservation",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 48,
+      "max_depth": 4,
+      "shortest_counterexample": "1. one agent account is created or reused for the exact XMTP address  →  grant[existing-viewer-permission/member, stage=permission, out=:0, perm=viewer->none/none, seat=live->missing, exact=False, linked=False]\n2. mutation: an existing permission row is overwritten with the invite role  →  grant[existing-viewer-permission/member, stage=seat, out=:0, perm=viewer->member/overwrite-member, seat=live->missing, exact=False, linked=False]\n3. the invite seat is created or revived as a live pending cloud-agent seat bound to ext:redemption_id  →  grant[existing-viewer-permission/member, stage=redemption, out=:0, perm=viewer->member/overwrite-member, seat=live->live, exact=True, linked=False]\n4. the redemption is linked to the agent id seat id and copied approved scopes in the same transaction  →  grant[existing-viewer-permission/member, stage=terminal, out=success:200, perm=viewer->member/overwrite-member, seat=live->live, exact=True, linked=True]\nviolation-state: grant[existing-viewer-permission/member, stage=terminal, out=success:200, perm=viewer->member/overwrite-member, seat=live->live, exact=True, linked=True]",
+      "counterexample_actions": [
+        "one agent account is created or reused for the exact XMTP address",
+        "mutation: an existing permission row is overwritten with the invite role",
+        "the invite seat is created or revived as a live pending cloud-agent seat bound to ext:redemption_id",
+        "the redemption is linked to the agent id seat id and copied approved scopes in the same transaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-invite-role-seat-and-identity-boundary/revive-revoking-seat",
+      "invariant": "mutation reviving a seat under active revocation bypasses the fail-closed boundary",
+      "status": "counterexample",
+      "states_explored": 64,
+      "transitions_explored": 50,
+      "max_depth": 4,
+      "shortest_counterexample": "1. one agent account is created or reused for the exact XMTP address  →  grant[revoking-removed-seat/member, stage=permission, out=:0, perm=none->none/none, seat=removed_revoking->missing, exact=False, linked=False]\n2. a missing permission row is created with exactly invite.role  →  grant[revoking-removed-seat/member, stage=seat, out=:0, perm=none->member/create-member, seat=removed_revoking->missing, exact=False, linked=False]\n3. mutation: a seat still protected by an active revocation intent is revived  →  grant[revoking-removed-seat/member, stage=redemption, out=:0, perm=none->member/create-member, seat=removed_revoking->live, exact=True, linked=False]\n4. the redemption is linked to the agent id seat id and copied approved scopes in the same transaction  →  grant[revoking-removed-seat/member, stage=terminal, out=success:200, perm=none->member/create-member, seat=removed_revoking->live, exact=True, linked=True]\nviolation-state: grant[revoking-removed-seat/member, stage=terminal, out=success:200, perm=none->member/create-member, seat=removed_revoking->live, exact=True, linked=True]",
+      "counterexample_actions": [
+        "one agent account is created or reused for the exact XMTP address",
+        "a missing permission row is created with exactly invite.role",
+        "mutation: a seat still protected by an active revocation intent is revived",
+        "the redemption is linked to the agent id seat id and copied approved scopes in the same transaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-invite-role-seat-and-identity-boundary/wrong-seat-binding",
+      "invariant": "mutation corrupting seat fields breaks the exact cloud-seat contract",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 48,
+      "max_depth": 4,
+      "shortest_counterexample": "1. one agent account is created or reused for the exact XMTP address  →  grant[new-agent/member, stage=permission, out=:0, perm=none->none/none, seat=missing->missing, exact=False, linked=False]\n2. a missing permission row is created with exactly invite.role  →  grant[new-agent/member, stage=seat, out=:0, perm=none->member/create-member, seat=missing->missing, exact=False, linked=False]\n3. mutation: the seat keeps a stale key kind source or removal marker  →  grant[new-agent/member, stage=redemption, out=:0, perm=none->member/create-member, seat=missing->live, exact=False, linked=False]\n4. the redemption is linked to the agent id seat id and copied approved scopes in the same transaction  →  grant[new-agent/member, stage=terminal, out=success:200, perm=none->member/create-member, seat=missing->live, exact=False, linked=True]\nviolation-state: grant[new-agent/member, stage=terminal, out=success:200, perm=none->member/create-member, seat=missing->live, exact=False, linked=True]",
+      "counterexample_actions": [
+        "one agent account is created or reused for the exact XMTP address",
+        "a missing permission row is created with exactly invite.role",
+        "mutation: the seat keeps a stale key kind source or removal marker",
+        "the redemption is linked to the agent id seat id and copied approved scopes in the same transaction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-invite-role-seat-and-identity-boundary/redemption-unlinked",
+      "invariant": "mutation skipping redemption linkage breaks the durable grant contract",
+      "status": "counterexample",
+      "states_explored": 62,
+      "transitions_explored": 48,
+      "max_depth": 4,
+      "shortest_counterexample": "1. one agent account is created or reused for the exact XMTP address  →  grant[new-agent/member, stage=permission, out=:0, perm=none->none/none, seat=missing->missing, exact=False, linked=False]\n2. a missing permission row is created with exactly invite.role  →  grant[new-agent/member, stage=seat, out=:0, perm=none->member/create-member, seat=missing->missing, exact=False, linked=False]\n3. the invite seat is created or revived as a live pending cloud-agent seat bound to ext:redemption_id  →  grant[new-agent/member, stage=redemption, out=:0, perm=none->member/create-member, seat=missing->live, exact=True, linked=False]\n4. mutation: the redemption is left unlinked from the granted agent or seat  →  grant[new-agent/member, stage=terminal, out=success:200, perm=none->member/create-member, seat=missing->live, exact=True, linked=False]\nviolation-state: grant[new-agent/member, stage=terminal, out=success:200, perm=none->member/create-member, seat=missing->live, exact=True, linked=False]",
+      "counterexample_actions": [
+        "one agent account is created or reused for the exact XMTP address",
+        "a missing permission row is created with exactly invite.role",
+        "the invite seat is created or revived as a live pending cloud-agent seat bound to ext:redemption_id",
+        "mutation: the redemption is left unlinked from the granted agent or seat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary/pending-token",
+      "invariant": "mutation emitting a token for a pending redemption crosses the approval boundary",
+      "status": "counterexample",
+      "states_explored": 312,
+      "transitions_explored": 156,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: a pending redemption is answered as a successful agent registration  →  delivery[pending->pending/agent, seat=live, cas=none, http=200/consumed, token=True, consumed=False]\nviolation-state: delivery[pending->pending/agent, seat=live, cas=none, http=200/consumed, token=True, consumed=False]",
+      "counterexample_actions": [
+        "mutation: a pending redemption is answered as a successful agent registration"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary/due-expiry-left-open",
+      "invariant": "mutation leaving a due pending redemption open breaks exact expiry",
+      "status": "counterexample",
+      "states_explored": 312,
+      "transitions_explored": 156,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: a due pending redemption wins the expiry update but remains open  →  delivery[pending->pending/agent, seat=live, cas=win, http=200/pending, token=False, consumed=False]\nviolation-state: delivery[pending->pending/agent, seat=live, cas=win, http=200/pending, token=False, consumed=False]",
+      "counterexample_actions": [
+        "mutation: a due pending redemption wins the expiry update but remains open"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary/stale-expiry-after-cas-loss",
+      "invariant": "mutation using stale expiry after a lost CAS hides the fresh terminal state",
+      "status": "counterexample",
+      "states_explored": 312,
+      "transitions_explored": 156,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: a compare-and-set loser is treated as expired without using the refreshed row  →  delivery[pending->pending/agent, seat=live, cas=approved, http=410/expired, token=False, consumed=False]\nviolation-state: delivery[pending->pending/agent, seat=live, cas=approved, http=410/expired, token=False, consumed=False]",
+      "counterexample_actions": [
+        "mutation: a compare-and-set loser is treated as expired without using the refreshed row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary/kind-before-terminal",
+      "invariant": "mutation checking kind before terminal status breaks response priority",
+      "status": "counterexample",
+      "states_explored": 336,
+      "transitions_explored": 180,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: the agent-kind check runs before terminal status mapping  →  delivery[denied->denied/human, seat=live, cas=none, http=409/not-agent, token=False, consumed=False]\nviolation-state: delivery[denied->denied/human, seat=live, cas=none, http=409/not-agent, token=False, consumed=False]",
+      "counterexample_actions": [
+        "mutation: the agent-kind check runs before terminal status mapping"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary/human-kind-token",
+      "invariant": "mutation minting an agent token for a human redemption crosses the kind boundary",
+      "status": "counterexample",
+      "states_explored": 336,
+      "transitions_explored": 180,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: a human redemption is allowed to mint an agent token  →  delivery[approved->approved/human, seat=live, cas=none, http=200/approved, token=True, consumed=False]\nviolation-state: delivery[approved->approved/human, seat=live, cas=none, http=200/approved, token=True, consumed=False]",
+      "counterexample_actions": [
+        "mutation: a human redemption is allowed to mint an agent token"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary/seat-or-identity-check-skipped",
+      "invariant": "mutation skipping identity or live-seat checks emits an unsafe token",
+      "status": "counterexample",
+      "states_explored": 316,
+      "transitions_explored": 160,
+      "max_depth": 2,
+      "shortest_counterexample": "1. an approved agent redemption becomes consumed before the committing token response  →  delivery[approved->approved/agent, seat=live, cas=none, http=200/consumed, token=True, consumed=True]\nviolation-state: delivery[approved->approved/agent, seat=live, cas=none, http=200/consumed, token=True, consumed=True]",
+      "counterexample_actions": [
+        "an approved agent redemption becomes consumed before the committing token response"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-redemption-delivery-terminal-failclosed-boundary/token-before-consume",
+      "invariant": "mutation emitting a token before consuming approval breaks redemption finality",
+      "status": "counterexample",
+      "states_explored": 312,
+      "transitions_explored": 156,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the token response commits without first consuming the approved redemption  →  delivery[approved->approved/agent, seat=live, cas=none, http=200/approved, token=True, consumed=False]\nviolation-state: delivery[approved->approved/agent, seat=live, cas=none, http=200/approved, token=True, consumed=False]",
+      "counterexample_actions": [
+        "mutation: the token response commits without first consuming the approved redemption"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "permission-schema-int32-and-id-boundary/user-id-upper-unbounded",
+      "invariant": "mutation removing the user_id upper bound reaches database lookup with overlong input",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the exact boundary-valid request passes schema validation  →  schema[update-role/uid-37-valid-role, accepted=False, validation=False, db=False]\n2. only a schema-valid request reaches the locked permission or revocation service path  →  schema[update-role/uid-37-valid-role, accepted=True, validation=False, db=True]\nviolation-state: schema[update-role/uid-37-valid-role, accepted=True, validation=False, db=True]",
+      "counterexample_actions": [
+        "the exact boundary-valid request passes schema validation",
+        "only a schema-valid request reaches the locked permission or revocation service path"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "permission-schema-int32-and-id-boundary/generation-bounds-removed",
+      "invariant": "mutation removing generation bounds accepts values outside signed int32",
+      "status": "counterexample",
+      "states_explored": 35,
+      "transitions_explored": 21,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the exact boundary-valid request passes schema validation  →  schema[revoke-confirm/generation-zero, accepted=False, validation=False, db=False]\n2. only a schema-valid request reaches the locked permission or revocation service path  →  schema[revoke-confirm/generation-zero, accepted=True, validation=False, db=True]\nviolation-state: schema[revoke-confirm/generation-zero, accepted=True, validation=False, db=True]",
+      "counterexample_actions": [
+        "the exact boundary-valid request passes schema validation",
+        "only a schema-valid request reaches the locked permission or revocation service path"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "permission-schema-int32-and-id-boundary/revocation-shape-accepted",
+      "invariant": "mutation accepting extra or false confirmation fields breaks the closed attestation schema",
+      "status": "counterexample",
+      "states_explored": 35,
+      "transitions_explored": 21,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the exact boundary-valid request passes schema validation  →  schema[revoke-confirm/confirmed-false, accepted=False, validation=False, db=False]\n2. only a schema-valid request reaches the locked permission or revocation service path  →  schema[revoke-confirm/confirmed-false, accepted=True, validation=False, db=True]\nviolation-state: schema[revoke-confirm/confirmed-false, accepted=True, validation=False, db=True]",
+      "counterexample_actions": [
+        "the exact boundary-valid request passes schema validation",
+        "only a schema-valid request reaches the locked permission or revocation service path"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-envelope-shared-round-boundary/legacy-cap-3",
+      "invariant": "mutation restoring the legacy three-round cap rejects protocol-valid rounds",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the legacy three-round cap rejects protocol-valid rounds  →  envelope[task, round=4/int, shape=not-verdict, decoded=False, out=4, clamped=False]\nviolation-state: envelope[task, round=4/int, shape=not-verdict, decoded=False, out=4, clamped=False]",
+      "counterexample_actions": [
+        "mutation: the legacy three-round cap rejects protocol-valid rounds"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-envelope-shared-round-boundary/cap-removed",
+      "invariant": "mutation removing the shared upper round bound accepts round 65",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the round upper bound is removed  →  envelope[task, round=65/int, shape=not-verdict, decoded=True, out=65, clamped=False]\nviolation-state: envelope[task, round=65/int, shape=not-verdict, decoded=True, out=65, clamped=False]",
+      "counterexample_actions": [
+        "mutation: the round upper bound is removed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-envelope-shared-round-boundary/clamp-round",
+      "invariant": "mutation clamping round 65 creates a partial decode instead of fail-closed rejection",
+      "status": "counterexample",
+      "states_explored": 154,
+      "transitions_explored": 77,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: an out-of-range round is clamped instead of rejected  →  envelope[task, round=65/int, shape=not-verdict, decoded=True, out=64, clamped=True]\nviolation-state: envelope[task, round=65/int, shape=not-verdict, decoded=True, out=64, clamped=True]",
+      "counterexample_actions": [
+        "mutation: an out-of-range round is clamped instead of rejected"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-hub-coordinator-round-cap-pipeline/hub-cap-removed",
+      "invariant": "mutation admitting Hub round 65 breaks normalization fail-closed boundaries",
+      "status": "counterexample",
+      "states_explored": 480,
+      "transitions_explored": 320,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: Hub default_max_rounds normalization removes the upper bound  →  pipeline[normalized, hub=65/int, settings=65, round=1, cap=0, outcome=->0]\n2. nextStep accepts done immediately or retries only while the round is below the shared clamped cap  →  pipeline[normalized, hub=65/int, settings=65, round=1, cap=64, outcome=done->1]\nviolation-state: pipeline[normalized, hub=65/int, settings=65, round=1, cap=64, outcome=done->1]",
+      "counterexample_actions": [
+        "mutation: Hub default_max_rounds normalization removes the upper bound",
+        "nextStep accepts done immediately or retries only while the round is below the shared clamped cap"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-hub-coordinator-round-cap-pipeline/coordinator-unbounded",
+      "invariant": "mutation removing the coordinator clamp can emit beyond round 64",
+      "status": "counterexample",
+      "states_explored": 480,
+      "transitions_explored": 320,
+      "max_depth": 2,
+      "shortest_counterexample": "1. a direct caller injects maxRounds into nextStep without Hub normalization  →  pipeline[direct, hub=65/int, settings=65, round=64, cap=0, outcome=->0]\n2. mutation: nextStep uses an unbounded maxRounds cap  →  pipeline[direct, hub=65/int, settings=65, round=64, cap=65, outcome=retry->65]\nviolation-state: pipeline[direct, hub=65/int, settings=65, round=64, cap=65, outcome=retry->65]",
+      "counterexample_actions": [
+        "a direct caller injects maxRounds into nextStep without Hub normalization",
+        "mutation: nextStep uses an unbounded maxRounds cap"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-hub-coordinator-round-cap-pipeline/invalid-cap-used",
+      "invariant": "mutation using an invalid cap violates the bounded fallback contract",
+      "status": "counterexample",
+      "states_explored": 480,
+      "transitions_explored": 320,
+      "max_depth": 2,
+      "shortest_counterexample": "1. a direct caller injects maxRounds into nextStep without Hub normalization  →  pipeline[direct, hub=0/int, settings=0, round=1, cap=0, outcome=->0]\n2. mutation: nextStep uses an invalid numeric cap instead of the fallback three  →  pipeline[direct, hub=0/int, settings=0, round=1, cap=0, outcome=done->1]\nviolation-state: pipeline[direct, hub=0/int, settings=0, round=1, cap=0, outcome=done->1]",
+      "counterexample_actions": [
+        "a direct caller injects maxRounds into nextStep without Hub normalization",
+        "mutation: nextStep uses an invalid numeric cap instead of the fallback three"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "consent-lifecycle-singleflight-and-failure-isolation/no-singleflight",
+      "invariant": "mutation starting overlapping reconciliation flights breaks single-flight",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "shortest_counterexample": "1. an idle caller starts the one reconciliation flight  →  consent[calls=1, active=('expiry-loaded',), max=1, resend=0, sends=0]\n2. mutation: an overlapping caller starts an independent reconciliation flight  →  consent[calls=2, active=('expiry-loaded', 'expiry-loaded'), max=2, resend=0, sends=0]\nviolation-state: consent[calls=2, active=('expiry-loaded', 'expiry-loaded'), max=2, resend=0, sends=0]",
+      "counterexample_actions": [
+        "an idle caller starts the one reconciliation flight",
+        "mutation: an overlapping caller starts an independent reconciliation flight"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "consent-lifecycle-singleflight-and-failure-isolation/no-singleflight",
+      "invariant": "mutation overlapping reconciliation duplicates a persisted receipt send",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 39,
+      "max_depth": 7,
+      "shortest_counterexample": "1. an idle caller starts the one reconciliation flight  →  consent[calls=1, active=('expiry-loaded',), max=1, resend=0, sends=0]\n2. mutation: an overlapping caller starts an independent reconciliation flight  →  consent[calls=2, active=('expiry-loaded', 'expiry-loaded'), max=2, resend=0, sends=0]\n3. expiry reconciliation finishes and receipt resend runs  →  consent[calls=2, active=('resend-loaded', 'expiry-loaded'), max=2, resend=0, sends=0]\n4. the persisted receipt is resent at most once by the active reconciliation flight  →  consent[calls=2, active=('finish', 'expiry-loaded'), max=2, resend=1, sends=1]\n5. expiry reconciliation finishes and receipt resend runs  →  consent[calls=2, active=('finish', 'resend-loaded'), max=2, resend=1, sends=1]\n6. the persisted receipt is resent at most once by the active reconciliation flight  →  consent[calls=2, active=('finish', 'finish'), max=2, resend=2, sends=2]\nviolation-state: consent[calls=2, active=('finish', 'finish'), max=2, resend=2, sends=2]",
+      "counterexample_actions": [
+        "an idle caller starts the one reconciliation flight",
+        "mutation: an overlapping caller starts an independent reconciliation flight",
+        "expiry reconciliation finishes and receipt resend runs",
+        "the persisted receipt is resent at most once by the active reconciliation flight",
+        "expiry reconciliation finishes and receipt resend runs",
+        "the persisted receipt is resent at most once by the active reconciliation flight"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "consent-lifecycle-singleflight-and-failure-isolation/expiry-failure-aborts",
+      "invariant": "mutation aborting after expiry failure skips receipt recovery",
+      "status": "counterexample",
+      "states_explored": 9,
+      "transitions_explored": 7,
+      "max_depth": 4,
+      "shortest_counterexample": "1. an idle caller starts the one reconciliation flight  →  consent[calls=1, active=('expiry-loaded',), max=1, resend=0, sends=0]\n2. an overlapping caller receives the already running reconciliation promise  →  consent[calls=2, active=('expiry-loaded',), max=1, resend=0, sends=0]\n3. mutation: expiry failure aborts before receipt resend  →  consent[calls=2, active=(), max=1, resend=0, sends=0]\nviolation-state: consent[calls=2, active=(), max=1, resend=0, sends=0]",
+      "counterexample_actions": [
+        "an idle caller starts the one reconciliation flight",
+        "an overlapping caller receives the already running reconciliation promise",
+        "mutation: expiry failure aborts before receipt resend"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "stream-restart-stop-failure-serial-backoff/start-after-stop-failure",
+      "invariant": "mutation starting after failed stop can overlap old and new streams",
+      "status": "counterexample",
+      "states_explored": 25,
+      "transitions_explored": 20,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the first stream error starts the single supervised restart  →  stream[stop, stops=0, starts=0, okstop=False, parallel=0]\n2. the supervisor awaits old-stream stop before any start decision  →  stream[backoff, stops=1, starts=0, okstop=False, parallel=0]\n3. mutation: start is called even though stop failed  →  stream[start, stops=1, starts=0, okstop=False, parallel=0]\n4. one new stream starts after the successful stop  →  stream[terminal, stops=1, starts=1, okstop=False, parallel=0]\nviolation-state: stream[terminal, stops=1, starts=1, okstop=False, parallel=0]",
+      "counterexample_actions": [
+        "the first stream error starts the single supervised restart",
+        "the supervisor awaits old-stream stop before any start decision",
+        "mutation: start is called even though stop failed",
+        "one new stream starts after the successful stop"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "stream-restart-stop-failure-serial-backoff/stop-failure-not-retried",
+      "invariant": "mutation dropping a failed stop leaves the stream unrecovered",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 16,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the first stream error starts the single supervised restart  →  stream[stop, stops=0, starts=0, okstop=False, parallel=0]\n2. the supervisor awaits old-stream stop before any start decision  →  stream[backoff, stops=1, starts=0, okstop=False, parallel=0]\n3. mutation: stop failure is reported but never retried  →  stream[terminal, stops=1, starts=0, okstop=False, parallel=0]\nviolation-state: stream[terminal, stops=1, starts=0, okstop=False, parallel=0]",
+      "counterexample_actions": [
+        "the first stream error starts the single supervised restart",
+        "the supervisor awaits old-stream stop before any start decision",
+        "mutation: stop failure is reported but never retried"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "stream-restart-stop-failure-serial-backoff/parallel-restart",
+      "invariant": "mutation starting parallel restarts breaks the single supervisor boundary",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 13,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the first stream error starts the single supervised restart  →  stream[stop, stops=0, starts=0, okstop=False, parallel=0]\n2. mutation: a second stream error starts an independent restart  →  stream[stop, stops=0, starts=0, okstop=False, parallel=1]\nviolation-state: stream[stop, stops=0, starts=0, okstop=False, parallel=1]",
+      "counterexample_actions": [
+        "the first stream error starts the single supervised restart",
+        "mutation: a second stream error starts an independent restart"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "stream-restart-delay-positive-capped-exponential/uncapped-delay",
+      "invariant": "mutation removing the cap makes restart delay exceed the bounded budget",
+      "status": "counterexample",
+      "states_explored": 100,
+      "transitions_explored": 50,
+      "max_depth": 1,
+      "shortest_counterexample": "1. restart delay is exponential clamped jittered positive and capped  →  delay[f=20,base=1,random=low,delay=262144]\nviolation-state: delay[f=20,base=1,random=low,delay=262144]",
+      "counterexample_actions": [
+        "restart delay is exponential clamped jittered positive and capped"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "stream-restart-delay-positive-capped-exponential/zero-delay",
+      "invariant": "mutation allowing zero delay removes the positive backoff floor",
+      "status": "counterexample",
+      "states_explored": 100,
+      "transitions_explored": 50,
+      "max_depth": 1,
+      "shortest_counterexample": "1. restart delay is exponential clamped jittered positive and capped  →  delay[f=1,base=1,random=low,delay=0]\nviolation-state: delay[f=1,base=1,random=low,delay=0]",
+      "counterexample_actions": [
+        "restart delay is exponential clamped jittered positive and capped"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-outbox-bounded-read-and-rejected-quarantine/truncating-read-accepted",
+      "invariant": "mutation accepting a truncated over-limit read breaks exact byte integrity",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: an over-limit file is truncated and accepted  →  outbox[over-read/read, read=True/False, q=False, bigSent=False, legal=False, rejTxt=False]\nviolation-state: outbox[over-read/read, read=True/False, q=False, bigSent=False, legal=False, rejTxt=False]",
+      "counterexample_actions": [
+        "mutation: an over-limit file is truncated and accepted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-outbox-bounded-read-and-rejected-quarantine/oversized-sent",
+      "invariant": "mutation sending an oversized outbox file crosses the XMTP byte boundary",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: the oversize outbox file is sent to XMTP  →  outbox[oversized-then-legal/scan-legal, read=False/False, q=False, bigSent=True, legal=False, rejTxt=False]\n2. the later legal outbound file is sent byte-for-byte after the quarantine  →  outbox[oversized-then-legal/scan-legal, read=False/False, q=True, bigSent=True, legal=True, rejTxt=False]\nviolation-state: outbox[oversized-then-legal/scan-legal, read=False/False, q=True, bigSent=True, legal=True, rejTxt=False]",
+      "counterexample_actions": [
+        "mutation: the oversize outbox file is sent to XMTP",
+        "the later legal outbound file is sent byte-for-byte after the quarantine"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-outbox-bounded-read-and-rejected-quarantine/reject-aborts-scan",
+      "invariant": "mutation aborting the scan after quarantine blocks later legal outbound files",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: quarantining one oversize file aborts the rest of the scan  →  outbox[oversized-then-legal/scan-oversize, read=False/False, q=True, bigSent=False, legal=False, rejTxt=False]\nviolation-state: outbox[oversized-then-legal/scan-oversize, read=False/False, q=True, bigSent=False, legal=False, rejTxt=False]",
+      "counterexample_actions": [
+        "mutation: quarantining one oversize file aborts the rest of the scan"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-outbox-bounded-read-and-rejected-quarantine/rejected-suffix-txt",
+      "invariant": "mutation keeping .txt on a rejected artifact reprocesses quarantined output",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the rejected artifact still ends with .txt  →  outbox[oversized-then-legal/scan-legal, read=False/False, q=True, bigSent=False, legal=False, rejTxt=True]\nviolation-state: outbox[oversized-then-legal/scan-legal, read=False/False, q=True, bigSent=False, legal=False, rejTxt=True]",
+      "counterexample_actions": [
+        "mutation: the rejected artifact still ends with .txt"
       ],
       "expected": "counterexample"
     }
