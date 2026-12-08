@@ -7372,6 +7372,517 @@
       "path": "backend/app/core/text.py",
       "meaning": "normalized names must retain at least one visible non-space character",
       "found": true
+    },
+    {
+      "id": "m46.securefile.write-temp-exclusive-0600",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure snapshots use an exclusive 0600 temporary file and fsync before publication",
+      "found": true
+    },
+    {
+      "id": "m46.securefile.rename-and-dir-fsync",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "atomic rename is followed by a directory fsync",
+      "found": true
+    },
+    {
+      "id": "m46.securefile.same-path-write-chain",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "writes to the same resolved path are serialized",
+      "found": true
+    },
+    {
+      "id": "m46.securefile.append-open-nofollow",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "ledger append opens with write create append and no-follow flags",
+      "found": true
+    },
+    {
+      "id": "m46.securefile.append-same-handle-write-sync-chmod",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "append fstat write fsync and chmod all act on the same opened handle",
+      "found": true
+    },
+    {
+      "id": "m46.securefile.read-open-nofollow",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state reads open with O_NOFOLLOW",
+      "found": true
+    },
+    {
+      "id": "m46.securefile.read-enoent-eloop-distinct",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "ENOENT alone becomes null while ELOOP remains a symlink refusal",
+      "found": true
+    },
+    {
+      "id": "m46.securefile.read-fstat-before-readfile",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state bytes are read only after fstat regular-file validation",
+      "found": true
+    },
+    {
+      "id": "m46.securefile.json-serialized-before-write",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "JSON snapshots are serialized before entering the serialized atomic write chain",
+      "found": true
+    },
+    {
+      "id": "m46.accounts.nofollow-read-fail-closed",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "accounts load uses the no-follow state primitive and corrupt state fails closed",
+      "found": true
+    },
+    {
+      "id": "m46.consent.nofollow-read-fail-closed",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent queue load uses the no-follow state primitive and corrupt state fails closed",
+      "found": true
+    },
+    {
+      "id": "m46.outgoing.nofollow-read-fail-closed",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "outgoing request load uses the no-follow state primitive and corrupt state fails closed",
+      "found": true
+    },
+    {
+      "id": "m46.revocations.nofollow-read-fail-closed",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "revocation store load uses the no-follow state primitive and corrupt state fails closed",
+      "found": true
+    },
+    {
+      "id": "m46.pending-revocations.nofollow-read-fail-closed",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "pending revocation load uses the no-follow state primitive and corrupt state fails closed",
+      "found": true
+    },
+    {
+      "id": "m46.triggers.nofollow-read-fail-closed",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger store load uses the no-follow state primitive and corrupt state fails closed",
+      "found": true
+    },
+    {
+      "id": "m46.inbox.nofollow-read",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "inbox loading uses the no-follow state primitive",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.nofollow-read",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "task store loading uses the no-follow state primitive",
+      "found": true
+    },
+    {
+      "id": "m46.ledger.head-nofollow-read",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "the chain-head read uses the no-follow state primitive",
+      "found": true
+    },
+    {
+      "id": "m46.ledger.verify-nofollow-read",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger verification reads through the no-follow state primitive",
+      "found": true
+    },
+    {
+      "id": "m46.ledger.append-chain-fields-from-head",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "each appended ledger record derives sequence and previous hash from the read chain head",
+      "found": true
+    },
+    {
+      "id": "m46.ledger.append-calls-nofollow-primitive",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "the ledger directory is private and the chained line enters the no-follow append primitive",
+      "found": true
+    },
+    {
+      "id": "m46.ledger.append-serialized-by-resolved-path",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger appends to the same resolved path are serialized",
+      "found": true
+    },
+    {
+      "id": "m46.ledger.compaction-verifies-before-rewrite",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction verifies the chain before rewriting it",
+      "found": true
+    },
+    {
+      "id": "m46.roominbox.key-type-and-mode",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "room inbox keys reject symlinks non-regular files and open permissions",
+      "found": true
+    },
+    {
+      "id": "m46.roominbox.missing-key-atomic-create",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "a missing room inbox key is created through the secure atomic write primitive",
+      "found": true
+    },
+    {
+      "id": "m46.roominbox.snapshot-type-and-mode",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "room inbox snapshots reject symlinks non-regular files and open permissions",
+      "found": true
+    },
+    {
+      "id": "m46.roominbox.segment-dir-type",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "the room inbox segment directory rejects symlinks and non-directories",
+      "found": true
+    },
+    {
+      "id": "m46.roominbox.segment-type-and-mode",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "room inbox segment files reject symlinks non-regular files and open permissions",
+      "found": true
+    },
+    {
+      "id": "m46.roominbox.segment-write-secure",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "room inbox segment writes use the secure atomic JSON primitive",
+      "found": true
+    },
+    {
+      "id": "m46.roominbox.compact-write-before-segment-delete",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "room inbox compaction publishes the snapshot before deleting replayable segments",
+      "found": true
+    },
+    {
+      "id": "m46.seats.id-path-contract",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat IDs are constrained before path construction",
+      "found": true
+    },
+    {
+      "id": "m46.seats.write-dir-lstat-and-chmod",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat write directories reject symlinks and non-directories before chmod 0700",
+      "found": true
+    },
+    {
+      "id": "m46.seats.record-symlink-refused",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat record symlinks are refused",
+      "found": true
+    },
+    {
+      "id": "m46.seats.read-dir-lstat",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat record reads reject symlink and non-directory seat directories",
+      "found": true
+    },
+    {
+      "id": "m46.seats.private-modes-enforced",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat directories and records reject group and other permission bits",
+      "found": true
+    },
+    {
+      "id": "m46.seats.record-write-secure",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat records are written through the secure atomic JSON primitive",
+      "found": true
+    },
+    {
+      "id": "m46.helper.config-symlink-refused",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper configuration symlinks are refused",
+      "found": true
+    },
+    {
+      "id": "m46.helper.config-type-and-mode",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper configuration non-files are not consumed and open permissions are refused",
+      "found": true
+    },
+    {
+      "id": "m46.helper.config-malformed-fail-closed",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "malformed helper configuration fails closed",
+      "found": true
+    },
+    {
+      "id": "m46.helper.config-write-secure",
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper configuration writes use the secure atomic JSON primitive",
+      "found": true
+    },
+    {
+      "id": "m46.inbox.entry-required-fields",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "inbox records require the durable timestamp sender request and grant string fields",
+      "found": true
+    },
+    {
+      "id": "m46.inbox.parse-catch-fail-closed",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "inbox JSON parse errors fail closed",
+      "found": true
+    },
+    {
+      "id": "m46.inbox.nonarray-or-bad-entry-fail-closed",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "non-array inbox JSON and malformed entries fail closed",
+      "found": true
+    },
+    {
+      "id": "m46.inbox.maxentries-validated",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "inbox retention configuration is a positive integer",
+      "found": true
+    },
+    {
+      "id": "m46.inbox.grant-dedupe-before-write",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "inbox grant dedupe happens before the bounded write",
+      "found": true
+    },
+    {
+      "id": "m46.inbox.append-serialized-after-read",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/inbox.ts",
+      "meaning": "inbox append chains reread state inside the serialized critical section",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.record-required-fields",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "task records require request ID array histories and timestamp fields",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.record-status-enum",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "task record status is restricted to the four-state enum",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.parse-catch-fail-closed",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "task store JSON parse errors fail closed",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.nonarray-or-bad-record-fail-closed",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "non-array task JSON and malformed records fail closed",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.load-trims-task-window",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "task loading retains only the newest maxTasks window",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.load-trims-round-history",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "task loading trims results and verdicts to the newest round-history window",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.trimmed-state-saved-once",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "only valid trimmed task state is saved back",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.add-request-dedupe",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "task insertion dedupes durable request IDs",
+      "found": true
+    },
+    {
+      "id": "m46.taskstore.capacity-evicts-terminal-only",
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "path": "workers/xmtp-member/src/taskStore.ts",
+      "meaning": "a full task store evicts only completed or escalated records",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.ownership-file-and-owned-keys",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "only ownership-recorded wallet and database keys are generated-key cleanup candidates",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.generated-keys-recorded-by-digest",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing records generated keys by digest rather than plaintext",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.ownership-read-private-only",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing ownership metadata is read only from a private regular file",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.env-type-and-mode-refused",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing env rewrite refuses non-regular files symlinks and open permissions",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.seat-token-gate",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "revocation cleanup requires the revoked seat ID and one matching revoked token",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.seat-and-token-lines-removed",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "matching revoked seat ID and token assignments are removed",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.routing-keys-removed",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "revocation removes hub room XMTP group and group-member routing keys",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.generated-key-digest-match-required",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "generated wallet and database keys survive unless their ownership digest matches",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.original-recheck-before-rename",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "the env original is reread and compared before atomic rename",
+      "found": true
+    },
+    {
+      "id": "m46.pairing.ownership-delete-same-seat-only",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing ownership metadata is deleted only for the same revoked seat",
+      "found": true
+    },
+    {
+      "id": "m46.join.env-preserves-existing-assignments",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join first loads existing env assignments so unrelated keys survive the rewrite",
+      "found": true
+    },
+    {
+      "id": "m46.join.routing-keys-in-env-order",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "the env writer knows the XMTP group group-member and Hub room routing keys",
+      "found": true
+    },
+    {
+      "id": "m46.join.unsafe-env-value-rejected-before-write",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "unsafe env keys or control-character values are rejected before writing",
+      "found": true
+    },
+    {
+      "id": "m46.join.env-write-secure-atomic",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join env writes use the secure atomic text primitive",
+      "found": true
+    },
+    {
+      "id": "m46.join.incomplete-registration-no-write",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "incomplete registration results fail before env rewriting",
+      "found": true
+    },
+    {
+      "id": "m46.join.invalid-server-fields-no-write",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "server-supplied control-character fields fail before env rewriting",
+      "found": true
+    },
+    {
+      "id": "m46.join.groupless-rejoin-deletes-old-group",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "a successful group-less rejoin deletes the stale XMTP group ID",
+      "found": true
+    },
+    {
+      "id": "m46.join.allow-group-members-before-write",
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "successful cloud-seat joins set the group-member trust boundary before the env write",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -12297,6 +12808,186 @@
       "states_explored": 78,
       "transitions_explored": 39,
       "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "invariant": "symlink state files never load bytes or become a cold start",
+      "status": "proved",
+      "states_explored": 189,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "invariant": "ENOENT is the only null cold-start result and other object errors stay distinct",
+      "status": "proved",
+      "states_explored": 189,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "invariant": "regular-file fstat validation precedes every successful durable state read",
+      "status": "proved",
+      "states_explored": 189,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "invariant": "protected local artifacts never consume symlink or non-regular objects",
+      "status": "proved",
+      "states_explored": 189,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "invariant": "protected local artifacts enforce private modes and secure cold creation",
+      "status": "proved",
+      "states_explored": 189,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "invariant": "ledger write fsync and chmod use one validated open inode",
+      "status": "proved",
+      "states_explored": 189,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "member-nofollow-state-reads-and-same-inode-ledger-append",
+      "invariant": "ledger path replacement races cannot write non-regular or tree-external objects",
+      "status": "proved",
+      "states_explored": 189,
+      "transitions_explored": 121,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "invariant": "corrupt syntax non-array JSON and malformed records fail closed",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 38,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "invariant": "failed durable loads never write or replace original bytes",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 38,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "invariant": "failed loads do not install empty state or erase replay memory",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 38,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "invariant": "durable duplicate grant and request IDs are rejected without a second write",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 38,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "invariant": "valid missing and distinct durable operations have the exact success shape",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 38,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "invariant": "inbox task and round-history retention bounds are exact",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 38,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "member-corrupt-inbox-and-taskstore-fail-closed",
+      "invariant": "a full task store evicts only terminal records before accepting",
+      "status": "proved",
+      "states_explored": 63,
+      "transitions_explored": 38,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "invariant": "revocation rewrites only env files matching the revoked seat and token",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 30,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "invariant": "matching revocation never leaves routing metadata or the revoked credential",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 30,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "invariant": "revocation preserves unrelated configuration and non-revoked values",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 30,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "invariant": "generated key cleanup requires same-seat ownership and a matching digest",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 30,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "invariant": "pairing rewrite is private atomic and blocked by concurrent change",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 30,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "member-cross-seat-revocation-and-rejoin-routing-cleanup",
+      "invariant": "rejoin group cleanup and failure-closed writes are exact",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 30,
+      "max_depth": 3,
       "expected": "proved"
     }
   ]
