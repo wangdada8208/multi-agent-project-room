@@ -880,7 +880,10 @@
     width: 100%;
   }
 
-  .approval-item__actions .ui-button {
+  .approval-item__actions .ui-button,
+  .approvals-filter-row .lg-segmented,
+  .approval-item__details summary,
+  .approval-item__room-link {
     min-height: 44px;
   }
 }

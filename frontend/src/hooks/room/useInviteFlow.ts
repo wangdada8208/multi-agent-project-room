@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { inviteFlowReducer, idleInviteFlow, type InviteEvent, type InviteFlow } from "../../lib/domain/inviteFlow";
-import { acceptRoomInvite, formatInviteAcceptError, issueSignatureNonce, redeemRoomInvite } from "../../lib/localHelper";
+import { acceptRoomInvite, formatInviteAcceptError, formatInviteRedeemError, issueSignatureNonce, redeemRoomInvite } from "../../lib/localHelper";
 import { signXmtpMessage } from "../../lib/xmtpLocalIdentity";
 
 export function useInviteFlow(token: string) {
@@ -61,7 +61,7 @@ export function useInviteRedemption(input: {
       const retryable = status !== 404 && status !== 410 && status !== 409;
       dispatch({
         type: "redeemFailed", token, retryable,
-        message: err instanceof Error ? err.message : "核销入群邀请失败",
+        message: formatInviteRedeemError(err),
       });
       if (!retryable) finish(token, false);
     });

@@ -102,7 +102,7 @@ function LoadingSkeleton() {
 
 function EmptyState() {
   return (
-    <section className="approvals-empty">
+    <section className="approvals-empty" tabIndex={-1}>
       <span className="approvals-empty__icon" aria-hidden="true"><Hand size={22} strokeWidth={1.7} /></span>
       <h2>当前没有待审批事项</h2>
       <p>你不需要做任何事。新的入房或助手接入申请出现后，会显示在这里。</p>
@@ -401,6 +401,20 @@ function ApprovalsPageContent() {
   useEffect(() => {
     if (triage.mode === "confirm-reject") focusRejectConfirmation(triage.itemId);
   }, [triage]);
+  const previousItemIdsRef = useRef<string[]>([]);
+  useEffect(() => {
+    const currentIds = filteredItems.map((item) => item.id);
+    const removedItem = previousItemIdsRef.current.some((id) => !currentIds.includes(id));
+    previousItemIdsRef.current = currentIds;
+    if (!removedItem) return;
+    const active = document.activeElement;
+    const focusStillInsidePage = active instanceof HTMLElement && Boolean(active.closest(".approvals-page")) && active !== document.body;
+    if (focusStillInsidePage) return;
+    const nextId = triage.itemId && currentIds.includes(triage.itemId) ? triage.itemId : currentIds[0];
+    if (nextId) focusApprovalCard(nextId);
+    else document.querySelector<HTMLElement>(".approvals-empty")?.focus({ preventScroll: true });
+  }, [filteredItems, triage.itemId]);
+
 
   const selectableItems = useMemo(() => filteredItems.filter((item) => (
     !decisionQueue.entries[item.id]
@@ -432,6 +446,7 @@ function ApprovalsPageContent() {
 
   function handleDecide(item: ApprovalCenterItem, action: ApprovalDecisionAction) {
     decisionQueue.schedule(item, action);
+    moveToNextActionableAfter(item.id);
   }
 
   function itemById(itemId: string | null): ApprovalCenterItem | undefined {
@@ -461,6 +476,7 @@ function ApprovalsPageContent() {
     const next = candidates.find((item) => !decisionQueue.entries[item.id]);
     if (!next) {
       setTriage({ mode: "browse", itemId });
+      focusApprovalCard(itemId);
       return;
     }
     setTriage({ mode: "browse", itemId: next.id });
