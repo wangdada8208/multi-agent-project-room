@@ -59,18 +59,14 @@ function cliSnippet(spec: PersonalAgentCliRegistration, connection: McpConnectio
   return argv.map(shellQuote).join(" ") + "\n";
 }
 
-function cliRegistrationFor(spec: PersonalAgentSpec) {
-  return spec.registration.mode === "cli-first" ? spec.registration : spec.cliRegistration;
-}
-
 function formatOf(spec: PersonalAgentSpec): ConfigFormat {
   if (spec.registration.mode === "copy-only") return "copy-only";
-  if (cliRegistrationFor(spec)) return "cli";
+  if (spec.cliRegistration) return "cli";
   return spec.configTargets[0]?.format ?? "copy-only";
 }
 
 function targetInstructions(spec: PersonalAgentSpec, target: ConfigTarget | undefined, platform: NodeJS.Platform): string {
-  if (cliRegistrationFor(spec)) {
+  if (spec.cliRegistration) {
     return `确认命令中的服务器名称与网址后，在终端执行下面这一行；不要把它包进 sh、bash 或 eval。`;
   }
   if (target) {
@@ -123,7 +119,7 @@ export function renderPersonalAgentSnippet(spec: PersonalAgentSpec, platform: No
   const format = formatOf(spec);
   let snippet: string;
   let configLabel: string;
-  const cliRegistration = cliRegistrationFor(spec);
+  const cliRegistration = spec.cliRegistration;
   if (cliRegistration) {
     snippet = cliSnippet(cliRegistration, connection);
     configLabel = "命令行注册命令";

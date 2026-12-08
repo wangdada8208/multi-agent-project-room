@@ -4,7 +4,7 @@ import { mkdtemp } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { ConsentQueue } from "./consentQueue.ts";
-import { decodeEnvelope, encodeEnvelope, type TaskEnvelope, type ResultEnvelope, type VerdictEnvelope } from "./envelope.ts";
+import { decodeEnvelope, type TaskEnvelope, type ResultEnvelope, type VerdictEnvelope } from "./envelope.ts";
 import { handleEnvelope, type HandleEnvelopeDeps } from "./handleEnvelope.ts";
 import type { LedgerEntry } from "./ledger.ts";
 import { normalizePolicy } from "./policy.ts";

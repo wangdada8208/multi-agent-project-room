@@ -1,4 +1,4 @@
-import { HubResponseTooLargeError, readJsonResponseBounded } from "./hubHttp.ts";
+import { closeResponseBody, HubResponseTooLargeError, readJsonResponseBounded } from "./hubHttp.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "./engines/httpUrlPolicy.ts";
 import { truncateUtf8Bytes } from "./engines/types.ts";
 
@@ -25,6 +25,7 @@ export async function completeWithFetch(input: CompleteWithFetchInput): Promise<
   });
 
   if (!res.ok) {
+    await closeResponseBody(res);
     throw new Error(`Model request failed with status: ${res.status}`);
   }
 
