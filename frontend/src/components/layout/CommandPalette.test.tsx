@@ -339,6 +339,8 @@ describe("CommandPalette", () => {
       { full: ["qie", "huan", "dao", "shen", "se", "wai", "guan"], initials: "qhdsswg", label: "切换到深色外观" },
       { full: ["qu", "jie", "ru", "ye", "chong", "sao", "dian", "nao", "zhu", "shou"], initials: "qjrycsdnzs", label: "去接入页重扫电脑助手" },
       { full: ["cha", "kan", "kuai", "jie", "jian", "shuo", "ming"], initials: "ckkjjsm", label: "查看快捷键说明" },
+      { full: ["she", "zhi"], initials: "sz", label: "打开设置" },
+      { full: ["pei", "dui"], initials: "pd", label: "打开电脑配对指引" },
     ];
     await fc.assert(fc.asyncProperty(
       fc.constantFrom(...actions),
@@ -431,38 +433,8 @@ describe("CommandPalette", () => {
       .find((button) => button.textContent?.includes("正在干活的助手 2 位"));
     expect(working).toBeDefined();
     await act(async () => working?.click());
-    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1?focus=assistant&seat=seat-2");
     expect(fetcher).not.toHaveBeenCalled();
-  });
-
-  it("cancels a pending working-assistant focus retry when the palette unmounts", async () => {
-    vi.useFakeTimers();
-    queryClient.setQueryData(["home-summary"], homeSummary({
-      "room-1": {
-        name: "发布冲刺",
-        seats: [seat("seat-1", "room-1", "Muse")],
-        workStates: [{ seatId: "seat-1", workState: "working", updatedAt: "2026-11-30T11:20:00Z" }],
-      },
-    }));
-    renderPalette();
-    const row = document.createElement("div");
-    row.className = "wb-assistant-strip__row wb-assistant-strip__row--working";
-    row.textContent = "Muse 正在干活";
-    document.body.appendChild(row);
-
-    const working = [...host.querySelectorAll("button")]
-      .find((button) => button.textContent?.includes("正在干活的助手 1 位"));
-    expect(working).toBeDefined();
-    await act(async () => working?.click());
-    act(() => root.render(null));
-
-    await act(async () => {
-      vi.advanceTimersByTime(5000);
-      await Promise.resolve();
-    });
-    expect(row.classList.contains("parlor-command-focus")).toBe(false);
-    expect(document.activeElement).not.toBe(row);
-    row.remove();
   });
 
   it("cancels a pending agents rescan retry when the palette unmounts", async () => {
@@ -546,7 +518,7 @@ describe("CommandPalette", () => {
     expect(activeOption?.textContent).toContain("林小满想进入");
 
     await press("Enter");
-    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1?panel=members");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1?panel=members&focus=approval&redemption=join-1");
     await act(async () => {
       vi.advanceTimersByTime(180);
       await Promise.resolve();

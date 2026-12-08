@@ -6,7 +6,7 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { PaperIcon } from "../components/ui/PaperIcon";
 import { AppShell } from "../components/layout/AppShell";
-import { HomeAttention } from "../components/home/HomeAttention";
+import { HomeAttention, HomeTriagePulse } from "../components/home/HomeAttention";
 import { HomeRoomCard } from "../components/home/HomeRoomCard";
 import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
@@ -58,6 +58,7 @@ import {
   type TriageBatchAction,
 } from "../lib/domain/triageActions";
 import { summarizeHomeStatus, type HomeWorkStateSummaryInput } from "../lib/domain/homeStatus";
+import { buildRecentCompletionItems, buildWorkingAssistantItems } from "../lib/domain/homeTriage";
 import { homePlainStatusRank, homeRoomStatusFrom, type HomeRoomStatusVm } from "../components/home/plainStatus";
 import { pendingRequestsFrom, type PendingRequest } from "../lib/domain/pendingRequests";
 import {
@@ -408,6 +409,8 @@ function HomePageContent() {
   );
   const activeAttentionItems = attentionTriage.activeItems;
   const snoozedAttentionItems = attentionTriage.snoozedItems;
+  const workingAssistantItems = useMemo(() => buildWorkingAssistantItems(homeSummary), [homeSummary]);
+  const recentCompletionItems = useMemo(() => buildRecentCompletionItems(homeSummary), [homeSummary]);
   const attentionSelectableItems = useMemo(() => activeAttentionItems.filter((item) => {
     if (item.kind !== "approval") return true;
     const state = attentionDecisionStates.get(item.id);
@@ -1089,6 +1092,12 @@ function HomePageContent() {
           </button>}
         </header>
 
+        <HomeTriagePulse
+          waitingCount={activeAttentionItems.length}
+          waitingTitle={activeAttentionItems[0]?.title ?? null}
+          workingItems={workingAssistantItems}
+          completedItems={recentCompletionItems}
+        />
         <HomeAttention
           items={activeAttentionItems}
           snoozedItems={snoozedAttentionItems}

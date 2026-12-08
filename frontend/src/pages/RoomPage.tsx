@@ -343,6 +343,49 @@ function RoomPageContent() {
     },
   });
 
+  const focusDeepLinkHandledRef = useRef("");
+  const focusDeepLinkKey = [
+    roomId,
+    params.get("focus") ?? "",
+    params.get("seat") ?? "",
+    params.get("redemption") ?? "",
+  ].join("|");
+
+  useEffect(() => {
+    const intent = params.get("focus");
+    if (!intent || focusDeepLinkHandledRef.current === focusDeepLinkKey || !workspace.roomLoaded) return;
+
+    if (intent === "review") {
+      focusChecklist();
+      focusDeepLinkHandledRef.current = focusDeepLinkKey;
+      return;
+    }
+
+    if (intent === "assistant") {
+      const seatId = params.get("seat") ?? "";
+      const row = activeAssistantStatusRows(seats, workStates.states).find((candidate) => candidate.seatId === seatId);
+      if (!row) return;
+      if (row.workState === "needs_review") focusChecklist();
+      else openPeek();
+      ownedDomCallbacks.frame(() => ownedDomCallbacks.frame(() => {
+        const target = [...document.querySelectorAll<HTMLElement>("[data-assistant-seat-id]")]
+          .find((element) => element.dataset.assistantSeatId === seatId);
+        target?.scrollIntoView({ behavior: "smooth", block: "center" });
+        target?.focus({ preventScroll: true });
+      }));
+      focusDeepLinkHandledRef.current = focusDeepLinkKey;
+      return;
+    }
+
+    if (intent === "approval") {
+      const redemptionId = params.get("redemption") ?? "";
+      const request = pending.find((candidate) => candidate.id === redemptionId || redemptionRequestKey(candidate) === redemptionId);
+      if (!request) return;
+      focusDecision(request);
+      focusDeepLinkHandledRef.current = focusDeepLinkKey;
+    }
+  }, [focusDeepLinkKey, params, workspace.roomLoaded, seats, workStates.states, pending, ownedDomCallbacks]);
+
   useEffect(() => {
     if (!workspace.pendingApproval) return;
     const refresh = () => {
