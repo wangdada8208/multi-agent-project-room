@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { chmod, lstat, mkdir, open, readFile, rename, rm, stat } from "node:fs/promises";
+import { chmod, lstat, mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { ConfigWriteError } from "./types.ts";
 
@@ -17,6 +17,17 @@ async function validateRegular(file: string): Promise<import("node:fs").Stats | 
   if (!st.isFile()) throw new ConfigWriteError("config_not_regular_file");
   if (st.nlink !== 1) throw new ConfigWriteError("config_hardlink_rejected");
   if (st.size > MAX_CONFIG_BYTES) throw new ConfigWriteError("config_too_large");
+  return st;
+}
+
+async function validateParentDirectory(dir: string): Promise<import("node:fs").Stats | null> {
+  let st;
+  try { st = await lstat(dir); } catch (err: any) {
+    if (err?.code === "ENOENT") return null;
+    throw new ConfigWriteError("config_stat_failed");
+  }
+  if (st.isSymbolicLink()) throw new ConfigWriteError("config_symlink_rejected");
+  if (!st.isDirectory()) throw new ConfigWriteError("config_parent_invalid");
   return st;
 }
 
@@ -95,16 +106,17 @@ export async function assertNoSymlinkWithin(rootDir: string, file: string): Prom
 export type AtomicEditDecision = { action: "noop" } | { action: "write"; text: string };
 
 async function atomicEditUnlocked(file: string, editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision): Promise<boolean> {
+  const dir = path.dirname(file);
+  const parentBefore = await validateParentDirectory(dir);
   const st = await validateRegular(file);
   const current = st ? await readConfigTextIfSafe(file) : null;
   const decision = await editor(current);
   if (decision.action === "noop") return false;
   if (Buffer.byteLength(decision.text, "utf8") > MAX_CONFIG_BYTES) throw new ConfigWriteError("config_too_large");
-  const dir = path.dirname(file);
   if (!st) {
-    await mkdir(dir, { recursive: true, mode: 0o700 });
-    const dstat = await stat(dir).catch(() => null);
-    if (!dstat?.isDirectory()) throw new ConfigWriteError("config_parent_invalid");
+    if (!parentBefore) await mkdir(dir, { recursive: true, mode: 0o700 });
+    const parentAfter = await validateParentDirectory(dir);
+    if (!parentAfter) throw new ConfigWriteError("config_parent_invalid");
   }
   const mode = 0o600;
   if (st) await rotateBackups(file);
