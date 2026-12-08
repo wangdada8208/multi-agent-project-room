@@ -33,6 +33,18 @@ const HARD_CANNOT_PREFIXES = ["payment.", "banking.", "credentials.", "password.
 const HARD_CANNOT_SCOPES = ["data.export_all"];
 
 const DECISIONS: RuleDecision[] = ["allow", "ask", "cannot"];
+const MAX_RULE_SCOPE_CHARS = 128;
+const MAX_RULE_ACTOR_CHARS = 128;
+const MAX_RULE_SCOPES = 256;
+const MAX_RULE_ACTORS = 128;
+
+function validRuleScope(scope: string): boolean {
+  return scope.length <= MAX_RULE_SCOPE_CHARS && normalizeScope(scope).length > 0;
+}
+
+function boundedEntries(value: object, maxEntries: number): [string, unknown][] {
+  return Object.entries(value).slice(0, maxEntries);
+}
 
 export function isDecision(value: unknown): value is RuleDecision {
   return DECISIONS.includes(value as RuleDecision);
@@ -43,16 +55,16 @@ export function normalizeRules(raw: any): RulesConfig {
   const actors: Record<string, Record<string, RuleDecision>> = {};
   if (raw && typeof raw === "object") {
     if (raw.house && typeof raw.house === "object") {
-      for (const [scope, decision] of Object.entries(raw.house)) {
-        if (isDecision(decision)) house[normalizeScope(scope)] = decision;
+      for (const [scope, decision] of boundedEntries(raw.house, MAX_RULE_SCOPES)) {
+        if (validRuleScope(scope) && isDecision(decision)) house[normalizeScope(scope)] = decision;
       }
     }
     if (raw.actors && typeof raw.actors === "object") {
-      for (const [actor, scopes] of Object.entries(raw.actors)) {
-        if (!scopes || typeof scopes !== "object") continue;
+      for (const [actor, scopes] of boundedEntries(raw.actors, MAX_RULE_ACTORS)) {
+        if (!actor || actor.length > MAX_RULE_ACTOR_CHARS || !scopes || typeof scopes !== "object") continue;
         const per: Record<string, RuleDecision> = {};
-        for (const [scope, decision] of Object.entries(scopes)) {
-          if (isDecision(decision)) per[normalizeScope(scope)] = decision;
+        for (const [scope, decision] of boundedEntries(scopes, MAX_RULE_SCOPES)) {
+          if (validRuleScope(scope) && isDecision(decision)) per[normalizeScope(scope)] = decision;
         }
         if (Object.keys(per).length > 0) actors[actor.toLowerCase()] = per;
       }

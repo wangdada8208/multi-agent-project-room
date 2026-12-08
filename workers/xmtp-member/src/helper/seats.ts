@@ -1,5 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmod, copyFile, lstat, mkdir, readdir, readFile, rename, rm } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { constants } from "node:fs";
+import { chmod, lstat, mkdir, open, readdir, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -298,6 +300,71 @@ async function legacyXmtpDbFiles(dir: string): Promise<string[]> {
   }
 }
 
+async function assertPrivateXmtpDirectory(dir: string): Promise<void> {
+  const info = await lstat(dir);
+  if (!info.isDirectory() || info.isSymbolicLink()) throw new Error("insecure_xmtp_db_directory");
+  await chmod(dir, 0o700);
+}
+
+async function copyFileNoFollow(source: string, target: string): Promise<void> {
+  const sourceHandle = await open(source, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    const sourceInfo = await sourceHandle.stat();
+    if (!sourceInfo.isFile()) throw new Error("insecure_xmtp_db_file");
+    const targetHandle = await open(target, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, 0o600);
+    try {
+      const buffer = Buffer.alloc(1024 * 1024);
+      let offset = 0;
+      for (;;) {
+        const { bytesRead } = await sourceHandle.read(buffer, 0, buffer.length, offset);
+        if (bytesRead === 0) break;
+        let written = 0;
+        while (written < bytesRead) {
+          written += (await targetHandle.write(buffer, written, bytesRead - written, offset + written)).bytesWritten;
+        }
+        offset += bytesRead;
+      }
+      await targetHandle.chmod(0o600);
+      await targetHandle.sync();
+    } finally {
+      await targetHandle.close();
+    }
+  } finally {
+    await sourceHandle.close();
+  }
+}
+
+
+const COPY_STAGING_ACTIVE_MS = 60_000;
+
+function processAlive(pid: number): boolean {
+  if (!Number.isSafeInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return Boolean(error && typeof error === "object" && "code" in error && error.code === "EPERM");
+  }
+}
+
+async function cleanupLegacyCopyArtifacts(baseDir: string, now = Date.now()): Promise<void> {
+  const entries = await readdir(baseDir, { withFileTypes: true }).catch(() => []);
+  await Promise.all(entries.map(async (entry) => {
+    const match = /^\.copy-(\d+)-(?:[0-9a-f-]{36}|\d+)$/.exec(entry.name);
+    if (!match) return;
+    const full = path.join(baseDir, entry.name);
+    const info = await lstat(full).catch(() => null);
+    if (!info) return;
+    if (info.isSymbolicLink()) {
+      await rm(full, { force: true }).catch(() => {});
+      return;
+    }
+    if (!info.isDirectory()) return;
+    const active = processAlive(Number(match[1])) && now - info.mtimeMs <= COPY_STAGING_ACTIVE_MS;
+    if (!active) await rm(full, { recursive: true, force: true }).catch(() => {});
+  }));
+}
+
 /**
  * Copy a legacy root-level database into an environment directory without
  * deleting the original. Copies are staged first and renamed into place, so a
@@ -305,6 +372,7 @@ async function legacyXmtpDbFiles(dir: string): Promise<string[]> {
  * next run reconciles missing names from the still-present legacy originals.
  */
 async function copyLegacyXmtpDb(baseDir: string, targetDir: string): Promise<void> {
+  await cleanupLegacyCopyArtifacts(baseDir);
   const legacyFiles = await legacyXmtpDbFiles(baseDir);
   if (!legacyFiles.length) return;
   let existing = new Set<string>();
@@ -317,11 +385,11 @@ async function copyLegacyXmtpDb(baseDir: string, targetDir: string): Promise<voi
   }
   const missing = legacyFiles.filter((name) => !existing.has(name));
   if (!missing.length) return;
-  const staging = path.join(baseDir, `.copy-${process.pid}-${Date.now()}`);
+  const staging = path.join(baseDir, `.copy-${process.pid}-${randomUUID()}`);
   await mkdir(staging, { recursive: true, mode: 0o700 });
   try {
     for (const name of missing) {
-      await copyFile(path.join(baseDir, name), path.join(staging, name));
+      await copyFileNoFollow(path.join(baseDir, name), path.join(staging, name));
     }
     for (const name of missing) {
       await rename(path.join(staging, name), path.join(targetDir, name));
@@ -342,12 +410,14 @@ async function copyLegacyXmtpDb(baseDir: string, targetDir: string): Promise<voi
  */
 export async function xmtpDbDirectory(baseDir: string, xmtpEnv: string): Promise<string> {
   const effective = effectiveXmtpEnv(xmtpEnv);
+  await mkdir(baseDir, { recursive: true, mode: 0o700 });
+  await assertPrivateXmtpDirectory(baseDir);
   if (effective === "production" && (await legacyXmtpDbFiles(baseDir)).length) {
     return baseDir;
   }
   const dir = path.join(baseDir, effective);
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  await chmod(dir, 0o700);
+  await assertPrivateXmtpDirectory(dir);
   await copyLegacyXmtpDb(baseDir, dir);
   return dir;
 }
