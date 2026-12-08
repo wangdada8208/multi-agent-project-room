@@ -648,6 +648,7 @@
 }
 
 .wb-onb-shell__brand {
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -1179,6 +1180,13 @@
   .wb-preview-advanced summary {
     min-height: 40px;
     padding-block: 9px;
+  }
+}
+
+
+@media (max-width: 1023px) {
+  .wb-onb-shell__brand {
+    min-height: 44px;
   }
 }
 

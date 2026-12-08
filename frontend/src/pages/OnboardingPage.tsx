@@ -312,7 +312,7 @@ function OnboardingPageContent() {
   useDocumentTitle("开始使用 · Parlor");
   const progress = useOnboardingProgress();
   return (
-    <div className="wb-onb-shell">
+    <div className="wb-onb-shell" data-glisse-backdrop="">
       <header className="wb-onb-shell__top">
         <Link to="/home" className="wb-onb-shell__brand">
           <span className="wb-onb-shell__mark" aria-hidden="true">
