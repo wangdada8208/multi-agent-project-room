@@ -1,7 +1,12 @@
+import { useRef, useState } from "react";
 import { UserPlus, X } from "lucide-react";
 import { hasUnlockedXmtpKey } from "../../lib/xmtpLocalIdentity";
-import { revocationTargetLabel, ROLE_LABELS } from "./permissionsPanelShared";
+import { planMemberRemoval, revocationTargetLabel, ROLE_LABELS } from "./permissionsPanelShared";
+import { ConfirmInline } from "../ui/ConfirmInline";
 import type { PermissionsPanelController } from "./usePermissionsPanelController";
+
+type PendingRoleChange = { userId: string; role: string; name: string };
+type PendingRemoval = { userId: string; name: string };
 
 type PermissionsMembersSectionProps = PermissionsPanelController;
 
@@ -37,13 +42,34 @@ export function PermissionsMembersSection({
   handleRoleChange,
   handleRemove,
 }: PermissionsMembersSectionProps) {
+  const [pendingRoleChange, setPendingRoleChange] = useState<PendingRoleChange | null>(null);
+  const [roleChangeBusy, setRoleChangeBusy] = useState(false);
+  const [pendingRemoval, setPendingRemoval] = useState<PendingRemoval | null>(null);
+  const roleSelectRefs = useRef(new Map<string, HTMLSelectElement>());
+
+  const focusRoleSelect = (userId: string) => {
+    window.requestAnimationFrame(() => roleSelectRefs.current.get(userId)?.focus({ preventScroll: true }));
+  };
+
+  const confirmRoleChange = async () => {
+    if (!pendingRoleChange || roleChangeBusy) return;
+    setRoleChangeBusy(true);
+    const changed = await handleRoleChange(pendingRoleChange.userId, pendingRoleChange.role);
+    setRoleChangeBusy(false);
+    if (changed) {
+      const userId = pendingRoleChange.userId;
+      setPendingRoleChange(null);
+      focusRoleSelect(userId);
+    }
+  };
+
   return (
     <>
       {(!section || effectiveIsOwner) && (
         <div className="field">
           <label style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--text-1)" }}>
             <UserPlus size={14} strokeWidth={1.8} />
-            <span>按用户名添加房间成员权限</span>
+            <span>按用户名添加成员</span>
           </label>
           <div style={{ display: "flex", gap: 6 }}>
             <input
@@ -52,11 +78,13 @@ export function PermissionsMembersSection({
               onChange={(e) => setInviteUsername(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && void handleInvite()}
               placeholder="输入对方用户名…"
+              style={{ flex: "1 1 0%", minWidth: 0 }}
             />
             <select
               className="role-select"
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}
+              style={{ flex: "0 0 auto", width: "auto", minWidth: 80 }}
             >
               <option value="member">成员</option>
               <option value="viewer">观察者</option>
@@ -66,6 +94,7 @@ export function PermissionsMembersSection({
               className="btn btn-primary btn-sm"
               onClick={() => void handleInvite()}
               disabled={!inviteUsername.trim() || loading}
+              style={{ flex: "0 0 auto", whiteSpace: "nowrap" }}
             >
               添加
             </button>
@@ -92,7 +121,7 @@ export function PermissionsMembersSection({
             color: "var(--text-1)",
           }}
         >
-          <strong style={{ fontSize: 13 }}>撤权还未完全收口</strong>
+          <strong style={{ fontSize: 13 }}>权限收回还没有完成</strong>
           <span style={{ fontSize: 12, color: "var(--text-2)" }}>
             房间权限已经收回。加密群核对完成前，房间会暂停向旧群发送新消息。
           </span>
@@ -190,10 +219,23 @@ export function PermissionsMembersSection({
                 </small>
               </div>
               <select
-                value={m.role}
-                onChange={(e) => void handleRoleChange(m.user_id, e.target.value)}
+                ref={(element) => {
+                  if (element) roleSelectRefs.current.set(m.user_id, element);
+                  else roleSelectRefs.current.delete(m.user_id);
+                }}
+                value={pendingRoleChange?.userId === m.user_id ? pendingRoleChange.role : m.role}
+                onChange={(event) => {
+                  const nextRole = event.target.value;
+                  if (nextRole === m.role) return;
+                  setPendingRemoval(null);
+                  setPendingRoleChange({
+                    userId: m.user_id,
+                    role: nextRole,
+                    name: m.display_name || m.username || m.user_id,
+                  });
+                }}
                 className="role-select"
-                disabled={!effectiveIsOwner}
+                disabled={!effectiveIsOwner || roleChangeBusy}
               >
                 <option value="owner">{ROLE_LABELS.owner}</option>
                 <option value="member">{ROLE_LABELS.member}</option>
@@ -205,13 +247,44 @@ export function PermissionsMembersSection({
                   className="icon-btn"
                   style={{ width: 44, height: 44, minWidth: 44, minHeight: 44 }}
                   disabled={removingId === m.user_id || revocationBusyId !== null}
-                  onClick={() => void handleRemove(m)}
-                  title="移除成员（先收回房间权限，再核对加密群）"
+                  onClick={() => {
+                    setPendingRoleChange(null);
+                    const name = m.display_name || m.username || m.user_id;
+                    if (planMemberRemoval(m, isEncrypted) === "direct") setPendingRemoval({ userId: m.user_id, name });
+                    else void handleRemove(m);
+                  }}
+                  title="移除成员"
                 >
                   <X size={14} strokeWidth={1.9} />
                 </button>
               )}
             </div>
+            {pendingRoleChange?.userId === m.user_id && (
+              <ConfirmInline
+                loading={roleChangeBusy}
+                confirmLabel="确认修改"
+                confirmVariant="primary"
+                onCancel={() => {
+                  setPendingRoleChange(null);
+                  focusRoleSelect(m.user_id);
+                }}
+                onConfirm={() => void confirmRoleChange()}
+              >
+                要把 {pendingRoleChange.name} 改为{ROLE_LABELS[pendingRoleChange.role] ?? pendingRoleChange.role}吗？这会马上改变对方在房间里能做的事。
+              </ConfirmInline>
+            )}
+            {pendingRemoval?.userId === m.user_id && (
+              <ConfirmInline
+                loading={removingId === m.user_id}
+                confirmLabel="确认移出"
+                onCancel={() => setPendingRemoval(null)}
+                onConfirm={() => {
+                  void handleRemove(m).finally(() => setPendingRemoval(null));
+                }}
+              >
+                要把 {pendingRemoval.name} 移出房间吗？对方会马上失去房间权限；加密房间还会继续核对其加密群访问。
+              </ConfirmInline>
+            )}
             {revocationUi[m.user_id] && (
               <div
                 role="status"
@@ -248,7 +321,7 @@ export function PermissionsMembersSection({
                   style={{ fontSize: 11, padding: "2px 8px" }}
                   onClick={() => void handleRemove(m)}
                 >
-                  仍要移出并记录撤权
+                  仍要移出并记录
                 </button>
                 <button
                   type="button"

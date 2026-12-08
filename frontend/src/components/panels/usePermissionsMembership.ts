@@ -156,18 +156,28 @@ export function usePermissionsMembership({
     }
   }
 
-  async function handleRoleChange(userId: string, newRole: string) {
+  async function handleRoleChange(userId: string, newRole: string): Promise<boolean> {
+    setError("");
+    setMessage("");
     try {
       const res = await apiFetch(`/api/v1/rooms/${roomId}/role`, {
         method: "PUT",
         body: JSON.stringify({ user_id: userId, role: newRole }),
       });
       if (res.ok) {
+        const target = members.find((member) => member.user_id === userId);
+        const targetName = target?.display_name || target?.username || "这位成员";
+        setMessage(`已把 ${targetName} 改为${ROLE_LABELS[newRole] ?? newRole}`);
         void fetchPermissions();
         onPermissionsChanged?.();
+        return true;
       }
+      const data = await res.json().catch(() => ({ detail: "角色没有改成功" }));
+      setError(data.detail ?? "角色没有改成功");
+      return false;
     } catch {
-      /* 静默 */
+      setError("网络错误，角色没有改成功");
+      return false;
     }
   }
 

@@ -216,7 +216,7 @@ export function PermissionsInviteSection({
 
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <span style={{ fontSize: 12, color: "var(--text-2)" }}>
-              建议授权范围（仅元数据建议，不授予实际权限；本机规则才是权威）：
+              给助手的建议事项（只是建议；真正能不能做，由每台电脑上的主人规则决定）：
             </span>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {KNOWN_SCOPE_OPTIONS.map((scope) => (
@@ -330,7 +330,7 @@ export function PermissionsInviteSection({
                 disabled={addingDirect || !directAddress.trim() || !xmtpClient || !xmtpGroupId}
                 onClick={() => void handleDirectAdd()}
               >
-                {addingDirect ? "拉群中…" : "拉入加密群"}
+                {addingDirect ? "加入中…" : "直接加入"}
               </button>
             </div>
             {!xmtpClient && (
