@@ -1,4 +1,4 @@
-import { Check, LogOut, Monitor, MonitorSmartphone, Moon, Sun, User } from "lucide-react";
+import { Check, LogOut, Monitor, MonitorSmartphone, Moon, Settings as SettingsIcon, Sun, User } from "lucide-react";
 import { Glass, Menu } from "glisse";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -157,6 +157,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
                 {theme === value && <Check size={14} strokeWidth={2.1} className="app-account__theme-check" aria-hidden="true" />}
               </button>
             ))}
+            <button type="button" role="menuitem" onClick={() => navigate("/settings")}><SettingsIcon size={14} />设置</button>
             <button type="button" role="menuitem" onClick={() => setSignoutOtherBrowsersOpen(true)}><MonitorSmartphone size={14} />退出其他浏览器</button>
             <button type="button" role="menuitem" onClick={logout}><LogOut size={14} />退出登录</button>
           </div>
@@ -195,6 +196,7 @@ export function AppShell({ children, roomId, pending }: { children: ReactNode; r
         items={[
           ...themeItems,
           "separator" as const,
+          { label: "设置", icon: <SettingsIcon size={14} aria-hidden="true" />, onSelect: () => navigate("/settings") },
           { label: "退出其他浏览器", icon: <MonitorSmartphone size={14} aria-hidden="true" />, onSelect: () => setSignoutOtherBrowsersOpen(true) },
           { label: <span className="app-account__logout"><LogOut size={14} />退出登录</span>, onSelect: logout },
         ]}

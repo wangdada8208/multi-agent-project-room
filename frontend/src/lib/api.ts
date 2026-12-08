@@ -19,6 +19,7 @@ export {
   login,
   loginWithEmailCode,
   loginWithGoogle,
+  changePassword,
 } from "./api/auth";
 export { fetchTasks } from "./api/rooms";
 export type {

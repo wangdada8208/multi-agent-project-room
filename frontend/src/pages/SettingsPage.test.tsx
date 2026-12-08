@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { changePassword, fetchRooms, getHomeSummary } from "../lib/api";
+import { useAuthStore } from "../stores/authStore";
+import { SettingsPage } from "./SettingsPage";
+
+vi.mock("../lib/api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../lib/api")>(),
+  changePassword: vi.fn(),
+  fetchRooms: vi.fn(),
+  getHomeSummary: vi.fn(),
+}));
+
+let container: HTMLDivElement;
+let root: Root;
+let queryClient: QueryClient;
+let priorAuth: ReturnType<typeof useAuthStore.getState>;
+
+function inputValue(input: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  setter?.call(input, value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+async function flush() {
+  await act(async () => Promise.resolve());
+}
+
+async function renderSettings() {
+  await act(async () => root.render(<QueryClientProvider client={queryClient}>
+    <MemoryRouter initialEntries={["/settings"]}><SettingsPage /></MemoryRouter>
+  </QueryClientProvider>));
+  await flush();
+}
+
+function button(label: string): HTMLButtonElement {
+  const found = [...container.querySelectorAll("button")].find((el) => el.textContent?.includes(label));
+  if (!found) throw new Error(`missing button ${label}`);
+  return found;
+}
+
+beforeEach(() => {
+  priorAuth = useAuthStore.getState();
+  useAuthStore.setState({
+    user: { id: "user-1", username: "owner", display_name: "房主", user_type: "human" },
+    token: "test-token", displayName: "房主", userType: "human", isAuthenticated: true,
+  });
+  vi.clearAllMocks();
+  vi.mocked(fetchRooms).mockResolvedValue([]);
+  vi.mocked(getHomeSummary).mockResolvedValue(null);
+  vi.mocked(changePassword).mockResolvedValue({ changed: true, revoked_other_sessions: true });
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  localStorage.clear();
+  queryClient = new QueryClient();
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  queryClient.clear();
+  useAuthStore.setState(priorAuth);
+  container.remove();
+  vi.unstubAllGlobals();
+});
+
+it("collects account, theme, password, session, and encryption recovery in settings", async () => {
+  await renderSettings();
+  expect(container.textContent).toContain("设置");
+  expect(container.textContent).toContain("房主");
+  expect(container.textContent).toContain("外观");
+  expect(container.textContent).toContain("登录密码");
+  expect(container.textContent).toContain("加密恢复");
+  expect(container.textContent).toContain("登录设备");
+
+  await act(async () => button("浅色").click());
+  expect(localStorage.getItem("mapr-theme")).toBe("light");
+  expect(document.documentElement.dataset.theme).toBe("light");
+});
+
+it("requires matching new passwords before calling the password change API", async () => {
+  await renderSettings();
+  const inputs = [...container.querySelectorAll<HTMLInputElement>(".settings-form input")];
+  await act(async () => {
+    inputValue(inputs[0], "old-password");
+    inputValue(inputs[1], "new-password-1");
+    inputValue(inputs[2], "new-password-2");
+  });
+  await act(async () => button("保存新密码").click());
+  expect(changePassword).not.toHaveBeenCalled();
+  expect(container.textContent).toContain("两次输入的新密码不一致");
+
+  await act(async () => inputValue(inputs[2], "new-password-1"));
+  await act(async () => button("保存新密码").click());
+  await flush();
+  expect(changePassword).toHaveBeenCalledWith({ current_password: "old-password", new_password: "new-password-1" });
+  expect(container.textContent).toContain("密码已修改，其他浏览器已退出");
+});
+
+it("requires the exact Chinese confirmation word before resetting the local room lock", async () => {
+  localStorage.setItem("mapr-xmtp-vault", JSON.stringify({
+    version: 1,
+    salt: "0x1234",
+    iv: "0x1234",
+    ciphertext: "0x1234",
+    iterations: 310000,
+  }));
+  await renderSettings();
+  expect(container.textContent).toContain("这台设备的房间锁");
+  expect(container.textContent).toContain("已设置");
+
+  await act(async () => button("忘记口令，重设房间锁").click());
+  const input = container.querySelector<HTMLInputElement>("#settings-reset-confirmation");
+  expect(input).toBeTruthy();
+  const confirm = button("确认重设");
+  expect(confirm.disabled).toBe(true);
+
+  await act(async () => inputValue(input!, "重来"));
+  expect(confirm.disabled).toBe(true);
+  await act(async () => inputValue(input!, "重设"));
+  expect(confirm.disabled).toBe(false);
+  await act(async () => confirm.click());
+  expect(localStorage.getItem("mapr-xmtp-vault")).toBeNull();
+  expect(container.textContent).toContain("还没有设置");
+});
