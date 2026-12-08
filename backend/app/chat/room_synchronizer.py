@@ -240,16 +240,17 @@ class RoomSynchronizer:
         eligible = (Presence.room_id == room_id, Presence.lease_until > func.current_timestamp(),
                     Permission.role.in_(("owner", "member", "viewer")), Room.is_active.is_(True))
         base = select(User.id, User.display_name, User.username, User.user_type,
-                      func.min(Presence.joined_at), func.max(Presence.last_seen_at), func.count())\
+                      func.min(Presence.joined_at), func.max(Presence.last_seen_at),
+                      func.count(), func.count().over())\
             .join(Presence, Presence.user_id == User.id)\
             .join(Permission, (Permission.room_id == Presence.room_id) & (Permission.user_id == User.id))\
             .join(Room, Room.id == Presence.room_id).where(*eligible)\
             .group_by(User.id, User.display_name, User.username, User.user_type)
-        total = (await db.execute(select(func.count()).select_from(base.subquery()))).scalar_one()
+        rows = (await db.execute(base.order_by(User.id).limit(200))).all()
+        total = rows[0][7] if rows else 0
         participants = [{"sender_id": uid, "sender_name": username if typ == "agent" else name,
                          "sender_type": typ, "joined_at": aware(joined).isoformat(),
                          "last_seen_at": aware(seen).isoformat(), "connection_count": connections}
-                        for uid, name, username, typ, joined, seen, connections in
-                        (await db.execute(base.order_by(User.id).limit(200))).all()]
+                        for uid, name, username, typ, joined, seen, connections, _total in rows]
         return {"type": "presence_snapshot", "participants": participants,
                 "online_count": total, "truncated": total > len(participants)}

@@ -334,7 +334,6 @@ async def create_room_from_template(
     )
     db.add(perm)
     await db.commit()
-    await db.refresh(room)
 
     room_dict = room.to_dict()
     room_dict["settings_json"] = room.settings_json
