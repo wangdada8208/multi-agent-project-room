@@ -350,3 +350,16 @@
 @media (prefers-reduced-motion: reduce) {
   .wb-attention__expand svg, [data-theme="light"] .wb-attention__item { transition: none; }
 }
+
+@media (max-width: 1023px) {
+  .wb-attention button,
+  .wb-attention a {
+    min-height: 44px;
+  }
+
+  .wb-attention__expand,
+  .wb-quiet-tab,
+  .wb-attention__select {
+    min-width: 44px;
+  }
+}
