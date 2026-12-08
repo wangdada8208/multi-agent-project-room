@@ -104,6 +104,10 @@ import model55_wave110d_mcp_approval_queue_bounds as m55_mcp_queue  # noqa: E402
 import model55_wave110d_sender_policy_bounds as m55_sender_policy  # noqa: E402
 import model55_wave110d_envelope_canonical_bounds as m55_envelope_canonical  # noqa: E402
 import model55_wave110d_ledger_chain_bounds as m55_ledger_chain  # noqa: E402
+import model56_wave109b_backend_boundary as m56_backend109b  # noqa: E402
+import model56_wave111d_bridge_lifecycle_bounds as m56_bridge111d  # noqa: E402
+import model56_wave111d_activity_discovery_bounds as m56_activity111d  # noqa: E402
+import model56_wave107c_home_triage_deeplink_bounds as m56_home107c  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -213,6 +217,10 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m55_sender_policy.run_checks(mutate=mutate))
     checks.extend(m55_envelope_canonical.run_checks(mutate=mutate))
     checks.extend(m55_ledger_chain.run_checks(mutate=mutate))
+    checks.extend(m56_backend109b.run_checks(mutate=mutate))
+    checks.extend(m56_bridge111d.run_checks(mutate=mutate))
+    checks.extend(m56_activity111d.run_checks(mutate=mutate))
+    checks.extend(m56_home107c.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
