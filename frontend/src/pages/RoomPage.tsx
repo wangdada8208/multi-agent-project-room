@@ -311,9 +311,9 @@ function RoomPageContent() {
       return url;
     }, { replace: true });
     if (!restoreFocus) return;
-    ownedDomCallbacks.frame(() => ownedDomCallbacks.frame(() => {
+    const restoreTriggerFocus = () => {
       const active = document.activeElement;
-      if (active instanceof HTMLElement && active !== document.body) return;
+      if (active instanceof HTMLElement && active !== document.body && active.isConnected) return;
       const selectors = tab === "invite"
         ? ['button[aria-label="邀请成员或助手"]']
         : tab === "members"
@@ -323,6 +323,10 @@ function RoomPageContent() {
         .flatMap((selector) => [...document.querySelectorAll<HTMLButtonElement>(selector)])
         .find((button) => button.checkVisibility());
       trigger?.focus({ preventScroll: true });
+    };
+    ownedDomCallbacks.frame(() => ownedDomCallbacks.frame(() => {
+      restoreTriggerFocus();
+      ownedDomCallbacks.timeout(restoreTriggerFocus, 80);
     }));
   }
 
