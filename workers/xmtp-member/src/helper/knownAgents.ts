@@ -257,7 +257,7 @@ function sanitizeDiscoveredText(value: unknown, maxLength = 80): string | undefi
   if (typeof value !== "string") return undefined;
   const cleaned = cleanDisplayName(redactSecrets(value), maxLength);
   if (!cleaned) return undefined;
-  if (/(^|[\s("'])((?:\/(?!\/)|~[\\/]|[A-Za-z]:[\\/])[^\s)"']*)/.test(cleaned)) return undefined;
+  if (/(^|[^\p{L}\p{N}_./\\-])(?:\/(?!\/)|~[\\/]|[A-Za-z]:[\\/])/u.test(cleaned)) return undefined;
   return cleaned;
 }
 
