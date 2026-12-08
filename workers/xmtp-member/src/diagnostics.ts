@@ -21,12 +21,12 @@ export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = proc
   out = out.replace(/Bearer\s+[A-Za-z0-9._~+/=-]{6,}/gi, "Bearer [redacted]");
   out = out.replace(/\b(?:sk|pk|api|key|token|secret)-[A-Za-z0-9_-]{6,}\b/gi, "[redacted-token]");
   out = out.replace(/\bsk-[A-Za-z0-9_-]{6,}\b/gi, "[redacted-token]");
-  out = out.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[redacted-jwt]");
+  out = out.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted-jwt]");
   out = out.replace(/\b0x[0-9a-fA-F]{64}\b/g, "0x[redacted-private-key]");
   out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{16,}\b/g, "[redacted-github-token]");
-  out = out.replace(/\bxox[baprs]-[A-Za-z0-9-]{8,}\b/gi, "[redacted-slack-token]");
+  out = out.replace(/\b(?:xox[a-z]|xapp)-[A-Za-z0-9-]{8,}/gi, "[redacted-slack-token]");
   out = out.replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, "[redacted-aws-access-key]");
-  out = out.replace(/\bya29\.[A-Za-z0-9_-]{8,}\b/g, "[redacted-google-token]");
+  out = out.replace(/\bya29\.[A-Za-z0-9_-]{8,}/g, "[redacted-google-token]");
   out = out.replace(/\b(?:mhp|mpc|mjt)_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/gi, "[redacted-helper-token]");
   out = out.replace(/\b[0-9a-fA-F]{64}\b/g, "[redacted-hex-token]");
   out = out.replace(/\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key)\s*[:=]\s*)([^\s,;&]+)/gi, "$1[redacted]");

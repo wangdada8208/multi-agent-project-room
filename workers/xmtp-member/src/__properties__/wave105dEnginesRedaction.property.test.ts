@@ -18,7 +18,7 @@ test("property: engine-facing redaction covers credential shapes outside plain O
   const privateKeyBodyArb = hexText(64);
   const secretCaseArb = fc.oneof(
     tokenArb.map((token) => `github_pat_${token}${token}`),
-    tokenArb.map((token) => `xoxb-${token.slice(0, 10)}-${token.slice(10, 20)}-${token}`),
+    fc.tuple(fc.constantFrom("xoxb", "xoxc", "xoxd", "xoxp", "xoxs"), tokenArb).map(([prefix, token]) => `${prefix}-${token.slice(0, 10)}-${token.slice(10, 20)}-${token}`),
     tokenArb.map((token) => `AKIA${token.slice(0, 16).toUpperCase().replace(/[0189]/g, "2")}`),
     tokenArb.map((token) => `eyJ${token}.${token}.${token}`),
     privateKeyBodyArb.map((body) => `${["-----BEGIN", "PRIVATE KEY-----"].join(" ")}\n${body}\n-----END PRIVATE KEY-----`)
