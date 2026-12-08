@@ -3,8 +3,10 @@ import { constants, readdirSync } from "node:fs";
 import { access, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { redactSecrets } from "../connectors/redact.ts";
 import { CLI_AGENT_SPECS } from "../engines/cliAgentSpecs.ts";
 import { probeChildEnv } from "./probeChildEnv.ts";
+import { cleanDisplayName } from "./displayName.ts";
 import type { HelperConfig, KnownCliAgent, LocalAgent, LoginState } from "./types.ts";
 
 /**
@@ -207,6 +209,15 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
+/** 探测输出进入本机页面与 Hub 心跳前一律降敏：控制字符折叠、密钥模式遮盖、绝对路径整条丢弃。 */
+function sanitizeDiscoveredText(value: unknown, maxLength = 80): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = cleanDisplayName(redactSecrets(value), maxLength);
+  if (!cleaned) return undefined;
+  if (/(^|[\s("'])((?:\/(?!\/)|~[\\/]|[A-Za-z]:[\\/])[^\s)"']*)/.test(cleaned)) return undefined;
+  return cleaned;
+}
+
 async function detectKnownCliAgent(
   spec: KnownCliAgent,
   deps: DetectDeps,
@@ -218,7 +229,7 @@ async function detectKnownCliAgent(
     if (binaryPath) break;
   }
   if (!binaryPath) return null;
-  const version = (await deps.readVersion(binaryPath, spec.versionArgs)) ?? undefined;
+  const version = sanitizeDiscoveredText(await deps.readVersion(binaryPath, spec.versionArgs));
 
   let loginState: LoginState = "needs-login";
   for (const marker of spec.loginMarkers) {
@@ -313,14 +324,16 @@ export async function detectLocalAgents(
       }
     }
     if (row.model === null || !magpie.gatewayBaseUrl) continue;
+    const model = sanitizeDiscoveredText(row.model, 80);
+    if (!model) continue;
     out.push({
       key: magpieAgentKey(row.name),
       kind: "openai-compatible",
-      displayName: row.name,
+      displayName: sanitizeDiscoveredText(row.name, 64) ?? "Magpie Agent",
       source: "detected",
       baseUrl: magpie.gatewayBaseUrl,
-      model: row.model,
-      version: row.model,
+      model,
+      version: model,
       loginState: "likely-ready",
     });
   }

@@ -205,8 +205,16 @@ export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: 
   return implementation(deps, seatId, body);
 }
 
-function messageOf(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
+/** 本机页面与 Hub 都不需要主机绝对路径；binaryPath 只留在 supervisor 进程内部。 */
+function publicAgents(agents: LocalAgent[]): Omit<LocalAgent, "binaryPath">[] {
+  return agents.map(({ binaryPath: _binaryPath, ...agent }) => agent);
+}
+
+/** 非约定错误绝不能把底层文件路径、密钥或第三方错误原文反射给本机页面。 */
+function publicGatewayReason(err: unknown): string {
+  if (err instanceof HelperHttpError) return err.message;
+  if (err instanceof HubError) return "hub_request_failed";
+  return "internal_error";
 }
 
 const MAX_BODY = 16 * 1024;
@@ -371,7 +379,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
               ? err.status
               : 502
             : 500;
-      send(status, { ok: false, reason: messageOf(err) });
+      send(status, { ok: false, reason: publicGatewayReason(err) });
     };
     const rejectBodyAndClose = (status: number, reason: string): void => {
       res.once("finish", () => req.socket.destroy());
@@ -536,7 +544,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         return;
       }
       if (method === "GET" && url.pathname === "/api/agents") {
-        send(200, await deps.agents());
+        send(200, publicAgents(await deps.agents()));
         return;
       }
       if (method === "GET" && url.pathname === "/api/detected-assistants") {
@@ -628,7 +636,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         return;
       }
       if (method === "POST" && url.pathname === "/api/agents/rescan") {
-        send(200, await deps.rescan());
+        send(200, publicAgents(await deps.rescan()));
         return;
       }
       if (method === "POST" && url.pathname === "/api/agents/manual") {

@@ -197,10 +197,28 @@ export async function restoreSeats(
   }
 }
 
+function normalizeHubOrigin(raw: string): string {
+  const trimmed = raw.trim();
+  if (!/^https?:\/\/[^\/?#\s]+\/?$/i.test(trimmed)) throw new Error("invalid_hub_origin");
+  let url: URL;
+  try {
+    url = new URL(trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed);
+  } catch {
+    throw new Error("invalid_hub_origin");
+  }
+  if ((url.protocol !== "https:" && url.protocol !== "http:") || url.username || url.password ||
+      url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("invalid_hub_origin");
+  }
+  return url.origin;
+}
+
 export function parseUpArgs(flags: Record<string, string>, env: NodeJS.ProcessEnv, homeDir: string): UpOptions {
-  const hubOrigin = (flags.hub || env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN).trim().replace(/\/+$/, "");
-  if (!/^https?:\/\/.+/.test(hubOrigin)) {
-    throw new Error(`--hub must be an http(s) origin, got: ${hubOrigin}`);
+  let hubOrigin: string;
+  try {
+    hubOrigin = normalizeHubOrigin(flags.hub || env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN);
+  } catch {
+    throw new Error("--hub must be an http(s) origin");
   }
   const pairCode = (flags.pair || "").trim() || undefined;
   const rootDir = (flags.dir || env.MAPR_DIR || path.join(homeDir, ".mapr")).trim();
@@ -294,9 +312,13 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     if (
       typeof c.helperId !== "string" ||
       typeof c.helperToken !== "string" ||
-      typeof c.hubOrigin !== "string" ||
-      !/^https?:\/\//i.test(c.hubOrigin)
+      typeof c.hubOrigin !== "string"
     ) {
+      throw new Error("helper_config_malformed");
+    }
+    try {
+      c.hubOrigin = normalizeHubOrigin(c.hubOrigin);
+    } catch {
       throw new Error("helper_config_malformed");
     }
     c.manualAgents = Array.isArray(c.manualAgents) ? c.manualAgents : [];
