@@ -22,6 +22,7 @@ import { appendLedger, buildLedgerEntry, readLedger, type LedgerEntry } from "..
 import {
   createLocalLoop,
   loadLoopState,
+  parseLoopGuardLimit,
   type LocalLoopState,
 } from "../localLoop.ts";
 import { createReplyEngine, engineConfigFromEnv, engineToComplete } from "../engines/index.ts";
@@ -565,10 +566,7 @@ export async function startMember(): Promise<void> {
   const seatPeerAddresses = new Set<string>();
   const seatNamesByAddress = new Map<string, string>();
   let seatPeerNames: string[] = [];
-  const loopGuardLimit = (() => {
-    const n = Number.parseInt(process.env.XMTP_LOOP_GUARD_LIMIT || "", 10);
-    return Number.isFinite(n) ? n : undefined;
-  })();
+  const loopGuardLimit = parseLoopGuardLimit(process.env.XMTP_LOOP_GUARD_LIMIT);
 
   let roomInbox: RoomInbox;
   const messageSource = (sender: string, roomId: string, sentAt: Date): MessageSource => ({

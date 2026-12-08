@@ -2,6 +2,12 @@ import type { LocalAccount } from "viem/accounts";
 import { hubRequestInit, readJsonResponseBounded } from "./hubHttp.ts";
 
 const JOIN_REQUEST_TIMEOUT_MS = 15_000;
+const INVITE_TOKEN_RE = /^[A-Za-z0-9_+-]{1,128}$/;
+
+function validInviteToken(token: string): string {
+  if (!INVITE_TOKEN_RE.test(token)) throw new Error("invalid_invite_url");
+  return token;
+}
 
 interface HubCallResult {
   status: number;
@@ -43,10 +49,12 @@ export function parseInviteInput(raw: string): { token: string; origin: string |
     let url: URL;
     try { url = new URL(s); } catch { throw new Error("invalid_invite_url"); }
     const token = (url.searchParams.get("invite") ?? url.searchParams.get("token") ?? "").trim();
+    if (token) validInviteToken(token);
     if (token) return { token, origin: url.origin };
     const m = url.pathname.match(/\/(invites?|join)\/([^/?#]+)/i);
     if (m?.[2]) {
       try {
+        validInviteToken(decodeURIComponent(m[2]));
         return { token: decodeURIComponent(m[2]), origin: url.origin };
       } catch {
         throw new Error("invalid_invite_url");
@@ -55,7 +63,7 @@ export function parseInviteInput(raw: string): { token: string; origin: string |
     throw new Error("invite_token_not_found");
   }
   if (!s) throw new Error("invite_required");
-  return { token: s, origin: null };
+  return { token: validInviteToken(s), origin: null };
 }
 
 /** 客户端只签后端 canonical 的 MAPR-XP1 邀请注册挑战，拒绝替任意文本签名。 */
