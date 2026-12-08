@@ -4,8 +4,8 @@ Redis-backed sliding-window limiter with an atomic check-and-reserve Lua
 script, a bounded in-process fallback, and a circuit breaker that degrades to
 that fallback when Redis is unavailable.
 
-The public helpers (:func:`check_rate_limit`, :func:`record_attempt`,
-:func:`clear_attempts`) are plain functions that return an awaitable when --
+The public helpers (:func:`check_rate_limit` and :func:`clear_attempts`)
+are plain functions that return an awaitable when --
 and only when -- their caller awaits them.  FastAPI route handlers therefore
 get non-blocking ``redis.asyncio`` I/O, while existing synchronous unit tests
 keep calling the same helpers unchanged.
@@ -37,7 +37,6 @@ from app.auth.rate_limit_fallback import (
     _sync_fallback_to_redis_sync,
     _live_pending_clear,
     _live_pending_releases,
-    _mark_fallback_dirty,
     _mark_fallback_dirty_locked,
     _rate_limit_keys,
     _record_pending_clear,
@@ -84,8 +83,6 @@ from app.auth.rate_limit_adapters import (
     _clear_attempts_sync,
     _flush_redis_state,
     _get_redis_sync,
-    _record_attempt_async,
-    _record_attempt_sync,
 )
 from app.config import get_settings
 
@@ -345,12 +342,6 @@ async def _sync_fallback_to_redis_async(client: Any, keys: list[str]) -> None:
     _drop_fallback_dirty_if_current(dirty_versions)
 
 
-def _mirror_redis_reservation(keys: list[str], now: float, member: str) -> None:
-    # The in-process mirror is always updated, even when Redis served the write,
-    # so the fallback stays coherent if Redis disappears mid-window.
-    _fallback_record(keys, now, member)
-
-
 # ---------------------------------------------------------------------------
 # check_rate_limit
 # ---------------------------------------------------------------------------
@@ -380,6 +371,7 @@ async def _check_rate_limit_async(
                     member,
                 )
                 _raise_for_result(result)
+                # The in-process mirror is always updated, even when Redis served the write.
                 _fallback_record(keys, now, member)
                 return _Reservation(keys, now, member, True)
         except HTTPException:
@@ -412,18 +404,6 @@ def check_rate_limit(
     if _caller_is_awaiting():
         return _check_rate_limit_async(request, endpoint, identifier)
     return _check_rate_limit_sync(request, endpoint, identifier)
-
-
-# ---------------------------------------------------------------------------
-# record_attempt
-# ---------------------------------------------------------------------------
-
-
-def record_attempt(request: Request, endpoint: str, identifier: str | None = None) -> Any:
-    """Count one attempt and lock the key out once the threshold is reached."""
-    if _caller_is_awaiting():
-        return _record_attempt_async(request, endpoint, identifier)
-    return _record_attempt_sync(request, endpoint, identifier)
 
 
 # ---------------------------------------------------------------------------
