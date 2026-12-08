@@ -5,7 +5,7 @@ const PEM_PRIVATE_KEY_REGEX = /-----BEGIN [A-Z0-9_ -]*PRIVATE KEY-----[\s\S]*?(?
 const JWT_REGEX = /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g;
 const BEARER_TOKEN_REGEX = /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi;
 const API_TOKEN_REGEX = /\b(?:sk[_-][A-Za-z0-9_-]{8,}|(?:github_pat_[A-Za-z0-9_]{16,}|(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,})|(?:xox[a-z]|xapp)-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16}|ya29\.[A-Za-z0-9_-]{8,})/g;
-const SECRET_ASSIGNMENT_REGEX = /(["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s"',;&}]+)/gi;
+const SECRET_ASSIGNMENT_REGEX = /(["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|client[_-]?secret|private[_-]?key|password|passwd|secret|token|credential|authorization|cookie)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s"',;&}]+)/gi;
 const URL_USERINFO_REGEX = /\b([a-z][a-z0-9+.-]{1,20}:\/\/)([^\s/@:]+):([^\s/@]+)@/gi;
 
 export function redactSecrets(text: string): string {

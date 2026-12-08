@@ -32,6 +32,22 @@ export function consentTtl(kind: ConsentKind): number {
   return kind === "action" ? ACTION_CONSENT_TTL_MS : DATA_CONSENT_TTL_MS;
 }
 
+const MAX_DATE_UNIX_MS = 8.64e15;
+
+function addMsClamped(base: number, delta: number): number {
+  const sum = base + delta;
+  if (sum > MAX_DATE_UNIX_MS) return MAX_DATE_UNIX_MS;
+  if (sum < -MAX_DATE_UNIX_MS) return -MAX_DATE_UNIX_MS;
+  return sum;
+}
+
+function normalizeExpiry(raw: unknown, createdMs: number, kind: ConsentKind): string {
+  const latest = addMsClamped(createdMs, consentTtl(kind));
+  const parsed = typeof raw === "string" ? Date.parse(raw) : NaN;
+  const chosen = Number.isFinite(parsed) ? Math.min(parsed, latest) : latest;
+  return new Date(chosen).toISOString();
+}
+
 const STATUSES: readonly ConsentStatus[] = [
   "pending", "approved", "executing", "awaiting_receipt",
   "completed", "denied", "expired", "uncertain",
@@ -118,18 +134,16 @@ function normalize(raw: any): PendingConsent | null {
   // 损坏的 created_at 不得让启动崩——落 epoch。
   const createdParsed =
     typeof raw.created_at === "string" ? Date.parse(raw.created_at) : NaN;
-  const created = Number.isFinite(createdParsed) ? raw.created_at : new Date(0).toISOString();
+  const createdMs = Number.isFinite(createdParsed) ? createdParsed : 0;
+  const created = new Date(createdMs).toISOString();
   const status = normalizeStatus(raw.status, kind);
   if (status === null) return null;
-  const expiresParsed = typeof raw.expires_at === "string" ? Date.parse(raw.expires_at) : NaN;
   return {
     ...raw,
     kind,
     status,
     created_at: created,
-    expires_at: Number.isFinite(expiresParsed)
-      ? raw.expires_at
-      : new Date(Date.parse(created) + consentTtl(kind)).toISOString(),
+    expires_at: normalizeExpiry(raw.expires_at, createdMs, kind),
     source: raw.source === "envelope" || raw.source === "trigger" ? raw.source : undefined,
     account_id:
       typeof raw.account_id === "string" && /^[a-zA-Z0-9._-]{1,64}$/.test(raw.account_id)
@@ -142,8 +156,23 @@ export class ConsentQueue {
   private items: PendingConsent[] = [];
   private readonly file: string;
 
+  private operations: Promise<void> = Promise.resolve();
+
   constructor(file: string) {
     this.file = file;
+  }
+
+  private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const run = this.operations.then(operation);
+    this.operations = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }
+
+  private snapshot(): PendingConsent[] {
+    return this.items.map(copy);
   }
 
   async load(): Promise<void> {
@@ -161,6 +190,10 @@ export class ConsentQueue {
       return n ? [n] : [];
     });
     if (items.length !== raw.length) throw new Error("Consent queue is corrupt; refusing to load");
+    if (items.length > MAX_QUEUE_ITEMS) throw new Error("Consent queue is corrupt; refusing to load");
+    if (new Set(items.map((item) => item.request_id)).size !== items.length) {
+      throw new Error("Consent queue is corrupt; refusing to load");
+    }
     this.items = items;
   }
 
@@ -190,21 +223,32 @@ export class ConsentQueue {
   async add(
     item: Omit<PendingConsent, "status" | "kind" | "expires_at"> & { kind?: ConsentKind; expires_at?: string }
   ): Promise<AddResult> {
-    if (this.items.some((i) => i.request_id === item.request_id)) return "duplicate";
-    if (this.pendingCount() >= MAX_PENDING_ITEMS) return "full";
-    if (this.pendingCount(item.requester) >= MAX_PENDING_PER_REQUESTER) return "full";
-    if (!this.makeRoom()) return "full";
-    const kind = item.kind ?? "data";
-    this.items.push({
-      ...item,
-      kind,
-      constraints: { ...item.constraints },
-      params: item.params ? structuredClone(item.params) : undefined,
-      expires_at: item.expires_at ?? new Date(Date.parse(item.created_at) + consentTtl(kind)).toISOString(),
-      status: "pending",
+    return this.enqueue(async () => {
+      if (this.items.some((i) => i.request_id === item.request_id)) return "duplicate";
+      if (this.pendingCount() >= MAX_PENDING_ITEMS) return "full";
+      if (this.pendingCount(item.requester) >= MAX_PENDING_PER_REQUESTER) return "full";
+      const previous = this.snapshot();
+      if (!this.makeRoom()) return "full";
+      const kind = item.kind ?? "data";
+      const createdMs = Date.parse(item.created_at);
+      const safeCreatedMs = Number.isFinite(createdMs) ? createdMs : 0;
+      this.items.push({
+        ...item,
+        kind,
+        constraints: { ...item.constraints },
+        params: item.params ? structuredClone(item.params) : undefined,
+        created_at: new Date(safeCreatedMs).toISOString(),
+        expires_at: normalizeExpiry(item.expires_at, safeCreatedMs, kind),
+        status: "pending",
+      });
+      try {
+        await this.save();
+        return "added";
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
     });
-    await this.save();
-    return "added";
   }
 
   /**
@@ -215,20 +259,28 @@ export class ConsentQueue {
     requestId: string,
     to: ConsentStatus,
     now: Date = new Date(),
-    patch?: Partial<PendingConsent>
+    patch?: Partial<Pick<PendingConsent, "attempt_at" | "outbox" | "outbox_at" | "resend_count" | "result_status" | "result_receipt" | "result_summary">>
   ): Promise<PendingConsent | null> {
-    const found = this.items.find((i) => i.request_id === requestId);
-    if (!found || !TRANSITIONS[found.status].includes(to)) return null;
-    found.status = to;
-    found.decided_at = now.toISOString();
-    if (patch) {
-      for (const [key, value] of Object.entries(patch)) {
-        if (value === undefined) delete (found as any)[key];
-        else (found as any)[key] = value;
+    return this.enqueue(async () => {
+      const found = this.items.find((i) => i.request_id === requestId);
+      if (!found || !TRANSITIONS[found.status].includes(to)) return null;
+      const previous = this.snapshot();
+      found.status = to;
+      found.decided_at = now.toISOString();
+      if (patch) {
+        for (const [key, value] of Object.entries(patch)) {
+          if (value === undefined) delete (found as any)[key];
+          else (found as any)[key] = value;
+        }
       }
-    }
-    await this.save();
-    return copy(found);
+      try {
+        await this.save();
+        return copy(found);
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
+    });
   }
 
   // Status changes synchronously before the first await, so two concurrent
@@ -240,21 +292,37 @@ export class ConsentQueue {
     status: "approved" | "denied" | "expired",
     now: Date = new Date()
   ): Promise<PendingConsent | null> {
-    const found = this.items.find((i) => i.request_id === requestId);
-    if (!found || !TRANSITIONS[found.status].includes(status)) return null;
-    found.status = status;
-    found.decided_at = now.toISOString();
-    await this.save();
-    return copy(found);
+    return this.enqueue(async () => {
+      const found = this.items.find((i) => i.request_id === requestId);
+      if (!found || !TRANSITIONS[found.status].includes(status)) return null;
+      const previous = this.snapshot();
+      found.status = status;
+      found.decided_at = now.toISOString();
+      try {
+        await this.save();
+        return copy(found);
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
+    });
   }
 
   // Only release before transport is attempted: an ambiguous send must not be replayed.
   async releaseApproval(requestId: string): Promise<void> {
-    const found = this.items.find(i => i.request_id === requestId);
-    if (found?.status !== "approved") return;
-    found.status = "pending";
-    found.decided_at = undefined;
-    await this.save();
+    await this.enqueue(async () => {
+      const found = this.items.find(i => i.request_id === requestId);
+      if (found?.status !== "approved") return;
+      const previous = this.snapshot();
+      found.status = "pending";
+      found.decided_at = undefined;
+      try {
+        await this.save();
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
+    });
   }
 
   dueForExpiry(now: Date): PendingConsent[] {
@@ -297,29 +365,46 @@ export class ConsentQueue {
       >
     >
   ): Promise<PendingConsent | null> {
-    const found = this.items.find((i) => i.request_id === requestId);
-    if (!found || found.status !== "uncertain") return null;
-    for (const [key, value] of Object.entries(patch)) {
-      if (value === undefined) delete (found as any)[key];
-      else (found as any)[key] = value;
-    }
-    await this.save();
-    return copy(found);
+    return this.enqueue(async () => {
+      const found = this.items.find((i) => i.request_id === requestId);
+      if (!found || found.status !== "uncertain") return null;
+      const previous = this.snapshot();
+      for (const [key, value] of Object.entries(patch)) {
+        if (value === undefined) delete (found as any)[key];
+        else (found as any)[key] = value;
+      }
+      try {
+        await this.save();
+        return copy(found);
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
+    });
   }
 
   /** 群撤销只取消同会话尚未开始执行的审批；执行中与待回执项保留真实状态。 */
   async denyAllPendingForRequester(requester: string, conversationId: string, now: Date): Promise<string[]> {
-    const ids: string[] = [];
-    for (const item of this.items) {
-      if ((item.status === "pending" || item.status === "approved")
-        && item.requester === requester && item.conversation_id === conversationId) {
-        item.status = "denied";
-        item.decided_at = now.toISOString();
-        ids.push(item.request_id);
+    return this.enqueue(async () => {
+      const ids: string[] = [];
+      const previous = this.snapshot();
+      for (const item of this.items) {
+        if ((item.status === "pending" || item.status === "approved")
+          && item.requester === requester && item.conversation_id === conversationId) {
+          item.status = "denied";
+          item.decided_at = now.toISOString();
+          ids.push(item.request_id);
+        }
       }
-    }
-    if (ids.length > 0) await this.save();
-    return ids;
+      if (ids.length === 0) return ids;
+      try {
+        await this.save();
+        return ids;
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
+    });
   }
 
   /**
@@ -327,16 +412,25 @@ export class ConsentQueue {
    * 返回被改的条目，调用方记账本。awaiting_receipt 保持——由重发路径处理。
    */
   async recoverAfterLoad(): Promise<PendingConsent[]> {
-    const changed: PendingConsent[] = [];
-    for (const item of this.items) {
-      if (item.status === "executing") {
-        item.status = "uncertain";
-        item.decided_at = new Date().toISOString();
-        changed.push(copy(item));
+    return this.enqueue(async () => {
+      const changed: PendingConsent[] = [];
+      const previous = this.snapshot();
+      for (const item of this.items) {
+        if (item.status === "executing") {
+          item.status = "uncertain";
+          item.decided_at = new Date().toISOString();
+          changed.push(copy(item));
+        }
       }
-    }
-    if (changed.length > 0) await this.save();
-    return changed;
+      if (changed.length === 0) return changed;
+      try {
+        await this.save();
+        return changed;
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
+    });
   }
 
   private makeRoom(): boolean {

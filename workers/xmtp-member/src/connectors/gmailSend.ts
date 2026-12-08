@@ -1,10 +1,13 @@
-import { readFile, stat } from "node:fs/promises";
+import { readJsonResponseBounded } from "../hubHttp.ts";
 import { validateGmailSendParams } from "./actionSchemas.ts";
+import { readGoogleCredentials } from "./googleCredential.ts";
+import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
 import type { ActionReceipt, Connector, ExecuteContext } from "./types.ts";
 
 const SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const DEFAULT_TIMEOUT_MS = 15_000;
+const SEND_RESPONSE_MAX_BYTES = 64 * 1024;
+const TOKEN_RESPONSE_MAX_BYTES = 64 * 1024;
 
 export interface GmailSendConnectorOptions {
   credentialPath: string;
@@ -85,7 +88,7 @@ export class GmailSendConnector implements Connector {
     this.id = options.accountId ? `gmail-send:${options.accountId}` : "gmail-send";
     this.credentialPath = options.credentialPath;
     this.fetchImpl = options.fetchImpl ?? fetch;
-    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.timeoutMs = normalizeConnectorTimeoutMs(options.timeoutMs);
     this.accountId = options.accountId;
   }
 
@@ -95,20 +98,12 @@ export class GmailSendConnector implements Connector {
   }
 
   private async loadCredentials(): Promise<GmailCredentials | null> {
-    let fileStat;
+    let raw: Record<string, unknown>;
     try {
-      fileStat = await stat(this.credentialPath);
+      raw = await readGoogleCredentials(this.credentialPath);
     } catch {
       return null;
     }
-    if ((fileStat.mode & 0o777) !== 0o600) return null;
-    let raw: any;
-    try {
-      raw = JSON.parse(await readFile(this.credentialPath, "utf8"));
-    } catch {
-      return null;
-    }
-    if (!raw || typeof raw !== "object") return null;
     if (typeof raw.access_token !== "string" && typeof raw.refresh_token !== "string") {
       return null;
     }
@@ -134,7 +129,7 @@ export class GmailSendConnector implements Connector {
   private async refreshAccessToken(creds: GmailCredentials): Promise<string | null> {
     if (!this.canRefresh(creds)) return null;
     try {
-      const res = await this.fetchImpl(TOKEN_URL, {
+      const res = await this.fetchImpl(TOKEN_URL, connectorFetchInit({
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
@@ -143,10 +138,9 @@ export class GmailSendConnector implements Connector {
           client_id: creds.client_id!,
           client_secret: creds.client_secret!,
         }).toString(),
-        signal: AbortSignal.timeout(this.timeoutMs),
-      });
+      }, this.timeoutMs));
       if (!res.ok) return null;
-      const data: any = await res.json();
+      const data: any = await readJsonResponseBounded(res, TOKEN_RESPONSE_MAX_BYTES);
       return typeof data?.access_token === "string" && data.access_token.length > 0
         ? data.access_token
         : null;
@@ -168,15 +162,14 @@ export class GmailSendConnector implements Connector {
   }
 
   private async postSend(raw: string, token: string): Promise<Response> {
-    return this.fetchImpl(SEND_URL, {
+    return this.fetchImpl(SEND_URL, connectorFetchInit({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ raw }),
-      signal: AbortSignal.timeout(this.timeoutMs),
-    });
+    }, this.timeoutMs));
   }
 
   async execute(
@@ -187,7 +180,8 @@ export class GmailSendConnector implements Connector {
     if (action !== "gmail.send") return failed("unsupported_action");
     const check = validateGmailSendParams(params);
     if (!check.ok) return failed(`invalid_params:${check.reason}`);
-    if (this.accountId && typeof params.account === "string" && params.account !== this.accountId) {
+    const requestedAccount = typeof params.account === "string" ? params.account : undefined;
+    if (requestedAccount !== this.accountId) {
       return failed("unknown_account");
     }
 
@@ -229,11 +223,11 @@ export class GmailSendConnector implements Connector {
     if (res.status >= 200 && res.status < 300) {
       let data: any;
       try {
-        data = await res.json();
+        data = await readJsonResponseBounded(res, SEND_RESPONSE_MAX_BYTES);
       } catch {
         return uncertain("unreadable_response");
       }
-      const messageId = typeof data?.id === "string" && data.id.length > 0 ? data.id : null;
+      const messageId = typeof data?.id === "string" && /^[\x21-\x7E]{1,256}$/.test(data.id) ? data.id : null;
       if (!messageId) return uncertain("missing_message_id");
       return { status: "executed", external_id: messageId, summary: "sent" };
     }
