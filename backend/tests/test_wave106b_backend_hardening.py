@@ -92,6 +92,26 @@ async def test_room_approval_missing_and_foreign_rooms_share_one_no_access_respo
 
 
 @pytest.mark.asyncio
+@given(existing_first=st.booleans())
+@hypothesis_settings(max_examples=4, deadline=None, derandomize=True, database=None, suppress_health_check=[HealthCheck.function_scoped_fixture])
+async def test_room_task_list_missing_and_foreign_rooms_share_one_no_access_response(client, db, existing_first):
+    owner = await _user(db, "w106-task-owner")
+    outsider = await _user(db, "w106-task-outsider")
+    room = await _room(db, owner)
+    await db.commit()
+
+    cases = [room.id, str(uuid.uuid4())]
+    if not existing_first:
+        cases.reverse()
+    responses = []
+    for target in cases:
+        responses.append(await client.get(f"/api/v1/rooms/{target}/tasks", headers=_headers(outsider)))
+
+    assert [response.status_code for response in responses] == [403, 403]
+    assert responses[0].json() == responses[1].json()
+
+
+@pytest.mark.asyncio
 @given(valid_seat_first=st.booleans())
 @hypothesis_settings(max_examples=4, deadline=None, derandomize=True, database=None, suppress_health_check=[HealthCheck.function_scoped_fixture])
 async def test_workstream_write_does_not_oracle_seat_existence_before_permission(client, db, valid_seat_first):
