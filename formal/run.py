@@ -77,6 +77,10 @@ import model50_wave105b_backend_bounds as m50_backend  # noqa: E402
 import model50_wave105d_cloud_pairing_bounds as m50_cloud_pairing  # noqa: E402
 import model50_wave105d_engine_execution_bounds as m50_engines  # noqa: E402
 import model50_wave105d_seat_redaction_bounds as m50_seat_redaction  # noqa: E402
+import model51_wave106d_xmtp_db_isolation as m51_xmtp_db  # noqa: E402
+import model51_wave106d_bot_bridge_bounds as m51_bot_bridge  # noqa: E402
+import model51_wave106d_ledger_compaction_recovery as m51_ledger  # noqa: E402
+import model51_wave106d_trigger_rules_bounds as m51_trigger_rules  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -159,6 +163,10 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m50_cloud_pairing.run_checks(mutate=mutate))
     checks.extend(m50_engines.run_checks(mutate=mutate))
     checks.extend(m50_seat_redaction.run_checks(mutate=mutate))
+    checks.extend(m51_xmtp_db.run_checks(mutate=mutate))
+    checks.extend(m51_bot_bridge.run_checks(mutate=mutate))
+    checks.extend(m51_ledger.run_checks(mutate=mutate))
+    checks.extend(m51_trigger_rules.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
