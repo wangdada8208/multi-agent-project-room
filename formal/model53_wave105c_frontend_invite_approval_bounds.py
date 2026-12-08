@@ -2,10 +2,10 @@
 
 Grounding in Wave 105C (PR #327) on origin/main:
 
-- ``frontend/src/lib/domain/inviteFlow.ts`` is a token-pinned reducer.  Events
-  for another token are ignored; redemption can begin only after invite acceptance
-  or a retryable redemption failure; terminal redemption outcomes are accepted
-  only from ``redeeming``.
+- ``frontend/src/lib/domain/inviteFlow.ts`` is a token-pinned reducer.  Non-accept
+  events for another token are ignored; a new accept restarts that token's flow.
+  Redemption can begin only after invite acceptance or a retryable redemption
+  failure; terminal redemption outcomes are accepted only from ``redeeming``.
 - ``frontend/src/hooks/useApprovalCenter.ts`` queues approval decisions for the
   5 second ``APPROVAL_UNDO_WINDOW_MS``.  Undo before flush performs no network
   submission.  Flush clears the undo timer, marks the batch submitting exactly
@@ -46,13 +46,11 @@ ApprovalMutation = Literal[
     "reject-without-confirm",
     "submit-before-window",
     "undo-does-not-cancel",
+    "duplicate-flush-resubmits",
     "timer-or-plan-leaked",
     "failure-keeps-entry-no-error",
 ]
 NextMutation = Literal["none", "protocol-relative-accepted", "login-loop-accepted", "external-url-accepted"]
-
-APPROVAL_UNDO_WINDOW_MS = 5_000
-
 
 # ── Machine 1: token-pinned invite redemption reducer ───────────────────
 
@@ -200,6 +198,7 @@ class ApprovalState:
     entry_status: str = ""
     timer_active: bool = False
     plan_present: bool = False
+    duplicate_flush_observed: bool = False
     submissions: int = 0
     undo_called: bool = False
     undo_effective: bool = False
@@ -285,6 +284,15 @@ def approval_steps(state: ApprovalState, mutation: ApprovalMutation) -> Iterable
         return
 
     if state.stage == "flushed":
+        if not state.duplicate_flush_observed:
+            duplicate_resubmits = mutation == "duplicate-flush-resubmits"
+            yield "a duplicate timeout or explicit flush races the in-flight batch submission", replace(
+                state,
+                duplicate_flush_observed=True,
+                submissions=state.submissions + (1 if duplicate_resubmits else 0),
+                events=state.events + (("mutation-duplicate-flush-resubmits",) if duplicate_resubmits else ("duplicate-flush-blocked-by-submitting-guard",)),
+            )
+            return
         leak = mutation == "timer-or-plan-leaked"
         yield "submission cleanup clears the undo timer and plan exactly once", replace(
             state,
@@ -497,6 +505,7 @@ def run_checks(*, mutate: bool = False):
         ("reject-without-confirm", "mutation scheduling reject without confirmation bypasses the destructive-action gate", rejection_is_never_scheduled_without_explicit_confirmation),
         ("submit-before-window", "mutation submitting inside the undo window defeats the approval undo boundary", queued_approval_decisions_do_not_submit_before_undo_window_flush),
         ("undo-does-not-cancel", "mutation letting undo fail after submission leaves stale undo lifecycle state", undo_before_flush_cancels_the_decision_without_network_submission),
+        ("duplicate-flush-resubmits", "mutation letting a duplicate flush resubmit breaks exactly-once approval submission", flushed_approval_batch_submits_once_and_clears_undo_lifecycle_state),
         ("timer-or-plan-leaked", "mutation leaking the undo timer or plan breaks exactly-once batch cleanup", flushed_approval_batch_submits_once_and_clears_undo_lifecycle_state),
         ("failure-keeps-entry-no-error", "mutation hiding a failed decision keeps the item stuck without a closed error", failed_approval_decisions_restore_items_with_closed_errors_and_successes_exit_bounded),
     )

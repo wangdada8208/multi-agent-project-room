@@ -45326,16 +45326,34 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary/timer-or-plan-leaked",
-      "invariant": "mutation leaking the undo timer or plan breaks exactly-once batch cleanup",
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary/duplicate-flush-resubmits",
+      "invariant": "mutation letting a duplicate flush resubmit breaks exactly-once approval submission",
       "status": "counterexample",
-      "states_explored": 22,
-      "transitions_explored": 17,
-      "max_depth": 4,
-      "shortest_counterexample": "1. approve is the direct positive action and enters the undo queue  →  approval[approve-success/scheduled, entry=undo, submissions=0, timer=True, plan=True, error=False]\n2. the undo deadline or explicit flush starts exactly one batch submission  →  approval[approve-success/flushed, entry=submitting, submissions=1, timer=False, plan=True, error=False]\n3. submission cleanup clears the undo timer and plan exactly once  →  approval[approve-success/settled, entry=submitting, submissions=1, timer=True, plan=True, error=False]\n4. a successful approval decision enters the bounded success-exit path  →  approval[approve-success/terminal, entry=succeeded, submissions=1, timer=True, plan=True, error=False]\nviolation-state: approval[approve-success/terminal, entry=succeeded, submissions=1, timer=True, plan=True, error=False]",
+      "states_explored": 25,
+      "transitions_explored": 20,
+      "max_depth": 5,
+      "shortest_counterexample": "1. approve is the direct positive action and enters the undo queue  →  approval[approve-success/scheduled, entry=undo, submissions=0, timer=True, plan=True, error=False]\n2. the undo deadline or explicit flush starts exactly one batch submission  →  approval[approve-success/flushed, entry=submitting, submissions=1, timer=False, plan=True, error=False]\n3. a duplicate timeout or explicit flush races the in-flight batch submission  →  approval[approve-success/flushed, entry=submitting, submissions=2, timer=False, plan=True, error=False]\n4. submission cleanup clears the undo timer and plan exactly once  →  approval[approve-success/settled, entry=submitting, submissions=2, timer=False, plan=False, error=False]\n5. a successful approval decision enters the bounded success-exit path  →  approval[approve-success/terminal, entry=succeeded, submissions=2, timer=False, plan=False, error=False]\nviolation-state: approval[approve-success/terminal, entry=succeeded, submissions=2, timer=False, plan=False, error=False]",
       "counterexample_actions": [
         "approve is the direct positive action and enters the undo queue",
         "the undo deadline or explicit flush starts exactly one batch submission",
+        "a duplicate timeout or explicit flush races the in-flight batch submission",
+        "submission cleanup clears the undo timer and plan exactly once",
+        "a successful approval decision enters the bounded success-exit path"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary/timer-or-plan-leaked",
+      "invariant": "mutation leaking the undo timer or plan breaks exactly-once batch cleanup",
+      "status": "counterexample",
+      "states_explored": 25,
+      "transitions_explored": 20,
+      "max_depth": 5,
+      "shortest_counterexample": "1. approve is the direct positive action and enters the undo queue  →  approval[approve-success/scheduled, entry=undo, submissions=0, timer=True, plan=True, error=False]\n2. the undo deadline or explicit flush starts exactly one batch submission  →  approval[approve-success/flushed, entry=submitting, submissions=1, timer=False, plan=True, error=False]\n3. a duplicate timeout or explicit flush races the in-flight batch submission  →  approval[approve-success/flushed, entry=submitting, submissions=1, timer=False, plan=True, error=False]\n4. submission cleanup clears the undo timer and plan exactly once  →  approval[approve-success/settled, entry=submitting, submissions=1, timer=True, plan=True, error=False]\n5. a successful approval decision enters the bounded success-exit path  →  approval[approve-success/terminal, entry=succeeded, submissions=1, timer=True, plan=True, error=False]\nviolation-state: approval[approve-success/terminal, entry=succeeded, submissions=1, timer=True, plan=True, error=False]",
+      "counterexample_actions": [
+        "approve is the direct positive action and enters the undo queue",
+        "the undo deadline or explicit flush starts exactly one batch submission",
+        "a duplicate timeout or explicit flush races the in-flight batch submission",
         "submission cleanup clears the undo timer and plan exactly once",
         "a successful approval decision enters the bounded success-exit path"
       ],
@@ -45345,14 +45363,15 @@
       "model": "wave105c-frontend-approval-undo-reject-confirmation-lifecycle-boundary/failure-keeps-entry-no-error",
       "invariant": "mutation hiding a failed decision keeps the item stuck without a closed error",
       "status": "counterexample",
-      "states_explored": 24,
-      "transitions_explored": 19,
-      "max_depth": 5,
-      "shortest_counterexample": "1. the first reject request opens the explicit rejection confirmation  →  approval[reject-failure/confirm, entry=-, submissions=0, timer=False, plan=False, error=False]\n2. the explicit confirm-reject action schedules rejection into the undo queue  →  approval[reject-failure/scheduled, entry=undo, submissions=0, timer=True, plan=True, error=False]\n3. the undo deadline or explicit flush starts exactly one batch submission  →  approval[reject-failure/flushed, entry=submitting, submissions=1, timer=False, plan=True, error=False]\n4. submission cleanup clears the undo timer and plan exactly once  →  approval[reject-failure/settled, entry=submitting, submissions=1, timer=False, plan=False, error=False]\n5. a failed approval decision returns the item to the list with a closed error message  →  approval[reject-failure/terminal, entry=submitting, submissions=1, timer=False, plan=False, error=False]\nviolation-state: approval[reject-failure/terminal, entry=submitting, submissions=1, timer=False, plan=False, error=False]",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 6,
+      "shortest_counterexample": "1. the first reject request opens the explicit rejection confirmation  →  approval[reject-failure/confirm, entry=-, submissions=0, timer=False, plan=False, error=False]\n2. the explicit confirm-reject action schedules rejection into the undo queue  →  approval[reject-failure/scheduled, entry=undo, submissions=0, timer=True, plan=True, error=False]\n3. the undo deadline or explicit flush starts exactly one batch submission  →  approval[reject-failure/flushed, entry=submitting, submissions=1, timer=False, plan=True, error=False]\n4. a duplicate timeout or explicit flush races the in-flight batch submission  →  approval[reject-failure/flushed, entry=submitting, submissions=1, timer=False, plan=True, error=False]\n5. submission cleanup clears the undo timer and plan exactly once  →  approval[reject-failure/settled, entry=submitting, submissions=1, timer=False, plan=False, error=False]\n6. a failed approval decision returns the item to the list with a closed error message  →  approval[reject-failure/terminal, entry=submitting, submissions=1, timer=False, plan=False, error=False]\nviolation-state: approval[reject-failure/terminal, entry=submitting, submissions=1, timer=False, plan=False, error=False]",
       "counterexample_actions": [
         "the first reject request opens the explicit rejection confirmation",
         "the explicit confirm-reject action schedules rejection into the undo queue",
         "the undo deadline or explicit flush starts exactly one batch submission",
+        "a duplicate timeout or explicit flush races the in-flight batch submission",
         "submission cleanup clears the undo timer and plan exactly once",
         "a failed approval decision returns the item to the list with a closed error message"
       ],
