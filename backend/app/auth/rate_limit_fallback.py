@@ -75,11 +75,6 @@ def _mark_fallback_dirty_locked(keys: list[str]) -> None:
         _fallback_dirty_versions[key] = version
 
 
-def _mark_fallback_dirty(keys: list[str]) -> None:
-    with _fallback_state_lock:
-        _mark_fallback_dirty_locked(keys)
-
-
 def _touch_fallback_dirty_locked(keys: list[str]) -> None:
     if any(key in _fallback_dirty_versions for key in keys):
         _mark_fallback_dirty_locked(keys)

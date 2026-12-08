@@ -128,15 +128,26 @@ class GoogleLoginRequest(BaseModel):
     credential: str = Field(min_length=10, max_length=8192)
 
 
-def _auth_response(user: User) -> dict:
+def _auth_response(user: User, *, access_token: str | None = None) -> dict:
     return {
         "user": user.to_dict(include_email=True),
-        "access_token": create_access_token(user.id, user.user_type),
+        "access_token": access_token or create_access_token(user.id, user.user_type),
         "token_type": "bearer",
     }
 
 
 _dummy_hash: str | None = None
+
+
+async def _lock_user_credential_row(db: AsyncSession, user: User) -> User:
+    """Serialize password verification and rotation on the user's database row."""
+    result = await db.execute(
+        select(User)
+        .where(User.id == user.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    return result.scalar_one()
 
 
 def _timing_dummy_hash() -> str:
@@ -387,6 +398,9 @@ async def login(request: Request, payload: LoginRequest, db: AsyncSession = Depe
         matches = await find_username_matches(db, payload.username)
         user = matches[0] if len(matches) == 1 else None
 
+    if user is not None:
+        user = await _lock_user_credential_row(db, user)
+
     # Verify against a constant hash even when the user is unknown or passwordless
     # (e.g. Google-only) so response timing never leaks account existence.
     has_usable_hash = user is not None and bool(user.password_hash)
@@ -404,10 +418,11 @@ async def login(request: Request, payload: LoginRequest, db: AsyncSession = Depe
     if reservation is not None:
         await reservation.release()
     await clear_attempts(request, "login", identifier=rate_identifier)
+    access_token = create_access_token(user.id, user.user_type)
     user.last_seen_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(user)
-    return _auth_response(user)
+    return _auth_response(user, access_token=access_token)
 
 
 @router.post("/google")
@@ -531,6 +546,7 @@ async def change_password(
     if current_user.user_type != "human" or token_payload.get("typ") != "human" or not sid:
         raise HTTPException(status_code=400, detail="只有用户登录会话才能修改密码")
     reservation = await check_rate_limit(request, "password_change", identifier=current_user.id)
+    current_user = await _lock_user_credential_row(db, current_user)
     if not current_user.password_hash or not verify_password(payload.current_password, current_user.password_hash):
         raise HTTPException(status_code=401, detail="当前密码不正确")
     if not revoke_other_sessions(current_user.id, str(sid)):
