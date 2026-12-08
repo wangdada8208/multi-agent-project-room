@@ -103,6 +103,7 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   const epoch = Math.max(1, Math.floor(now()));
   const entries = new Map<string, Entry>();
   const unsupportedRooms = new Map<string, number>();
+  let reporterStopped = false;
 
   const roomUnsupported = (roomId: string): boolean => {
     const until = unsupportedRooms.get(roomId);
@@ -326,6 +327,7 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   }
 
   function report(target: WorkstreamHeartbeatTarget, event: WorkstreamEventInput): Promise<void> {
+    if (reporterStopped) return Promise.resolve();
     const entry = entryFor(target);
     return enqueue(target, entry, event, false);
   }
@@ -353,6 +355,7 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
       await Promise.all([...entries.values()].map((entry) => entry.pump ?? Promise.resolve()));
     },
     stop() {
+      reporterStopped = true;
       for (const entry of entries.values()) stopEntry(entry);
     },
   };
