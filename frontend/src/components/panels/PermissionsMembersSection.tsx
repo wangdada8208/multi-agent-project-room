@@ -78,11 +78,13 @@ export function PermissionsMembersSection({
               onChange={(e) => setInviteUsername(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && void handleInvite()}
               placeholder="输入对方用户名…"
+              style={{ flex: "1 1 0%", minWidth: 0 }}
             />
             <select
               className="role-select"
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}
+              style={{ flex: "0 0 auto", width: "auto", minWidth: 80 }}
             >
               <option value="member">成员</option>
               <option value="viewer">观察者</option>
@@ -92,6 +94,7 @@ export function PermissionsMembersSection({
               className="btn btn-primary btn-sm"
               onClick={() => void handleInvite()}
               disabled={!inviteUsername.trim() || loading}
+              style={{ flex: "0 0 auto", whiteSpace: "nowrap" }}
             >
               添加
             </button>
