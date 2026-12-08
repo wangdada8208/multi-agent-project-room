@@ -80,6 +80,30 @@ function renderFormRoomOptions() {
   syncAddButtonLabel();
 }
 
+async function refreshPairingGuide() {
+  const el = $("pair-discovery");
+  if (!el) return;
+  try {
+    const results = await Promise.allSettled([j("GET", "/api/agent-integrations"), j("GET", "/api/agents")]);
+    const names = [];
+    for (const result of results) {
+      if (result.status !== "fulfilled" || !Array.isArray(result.value)) continue;
+      for (const row of result.value) {
+        const name = typeof row.displayName === "string" ? row.displayName.trim() : "";
+        if (!name || names.includes(name)) continue;
+        const detected = row.detected !== false;
+        if (detected) names.push(name);
+      }
+    }
+    const shown = names.slice(0, 8);
+    el.textContent = shown.length
+      ? "这台电脑已发现：" + shown.join("、") + (names.length > shown.length ? " 等。" : "。配对后即可选择下一步。")
+      : "暂未发现可自动接入的 Agent。完成配对后仍可手动添加云端或本机接口。";
+  } catch (e) {
+    el.textContent = "暂时无法读取自动发现结果；这不影响配对。";
+  }
+}
+
 async function refreshStatus() {
   const hello = await j("GET", "/api/hello");
   paired = !!hello.paired;

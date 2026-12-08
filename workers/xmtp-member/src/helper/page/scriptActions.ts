@@ -145,6 +145,7 @@ $("m-add").onclick = async () => {
       setLocalCapability(result.capability);
     }
     await refreshStatus();
+    if (!paired) void refreshPairingGuide();
     if (!paired && hashIntent && hashIntent.pairCode) {
       await doPair(hashIntent.pairCode);
     } else if (paired) {
