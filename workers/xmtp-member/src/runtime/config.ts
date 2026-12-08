@@ -28,6 +28,18 @@ export interface MemberConfig {
   role?: string;
 }
 
+export function normalizeOwnerNotesPort(raw: string | undefined): string {
+  const text = raw === undefined ? "8787" : raw;
+  if (!/^\d{1,5}$/.test(text)) throw new Error("invalid_owner_notes_port");
+  const port = Number(text);
+  if (!Number.isSafeInteger(port) || port < 1 || port > 65_535) throw new Error("invalid_owner_notes_port");
+  return String(port);
+}
+
+function validHubRoomId(value: string): boolean {
+  return value.length > 0 && value.length <= 128 && !/[\x00-\x1F\x7F]/.test(value);
+}
+
 function splitList(raw: string | undefined): string[] {
   return (raw || "")
     .split(",")
@@ -63,7 +75,7 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberC
     memberModelUrl: env.MEMBER_MODEL_URL,
     approvedDays: approvedDays.length > 0 ? approvedDays : undefined,
     sensitiveKeywords: sensitiveKeywords.length > 0 ? sensitiveKeywords : undefined,
-    ownerNotesPort: env.OWNER_NOTES_PORT,
+    ownerNotesPort: env.OWNER_NOTES_PORT === undefined ? undefined : normalizeOwnerNotesPort(env.OWNER_NOTES_PORT),
     calendarFile: env.MAPR_CALENDAR_FILE || undefined,
     role: env.XMTP_ROLE || "member",
   };
@@ -84,7 +96,8 @@ export async function bindGroupToHub(
   groupId: string,
   options: { fetchImpl?: typeof fetch; timeoutMs?: number; signal?: AbortSignal } = {}
 ): Promise<void> {
-  const url = `${hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${hubRoomId}/xmtp-binding`;
+  if (!validHubRoomId(hubRoomId)) throw new Error("invalid_hub_room_id");
+  const url = `${hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${encodeURIComponent(hubRoomId)}/xmtp-binding`;
   const fetchImpl = options.fetchImpl ?? fetch;
 
   const resp = await fetchImpl(url, hubRequestInit({

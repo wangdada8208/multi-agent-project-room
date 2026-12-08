@@ -60,7 +60,7 @@ import { memberAccess } from "../capabilities.ts";
 import type { RoomInbox } from "../roomInbox.ts";
 import type { MessageSource } from "../trustFrame.ts";
 import { completeWithWorkState } from "../workState.ts";
-import { loadConfigFromEnv } from "./config.ts";
+import { loadConfigFromEnv, normalizeOwnerNotesPort } from "./config.ts";
 
 export async function startMember(): Promise<void> {
   let terminalShutdown: (() => Promise<void>) | undefined;
@@ -530,7 +530,7 @@ export async function startMember(): Promise<void> {
       return { ok: true, request_id: taskEnv.request_id };
     },
   });
-  const consolePort = parseInt(config.ownerNotesPort || "8787", 10);
+  const consolePort = Number(normalizeOwnerNotesPort(config.ownerNotesPort));
   consoleServer.listen(consolePort, ownerNotesBindAddress());
 
   const reconcileConsentLifecycle = createConsentLifecycleReconciler({
