@@ -354,7 +354,7 @@ const tomlAttackArb = fc.record({
   noise: safeTextArb,
 });
 
-function tomlAttackDocument(kind: string, style: "codex-table" | "zeroclaw-array", noise: string): string {
+function tomlAttackDocument(kind: string, noise: string): string {
   if (kind === "duplicate-table") return "[mcp]\nx = 1\n[mcp]\nx = 2\n";
   if (kind === "duplicate-array-entry") return "[[mcp.servers]]\nname = \"parlor-a\"\n[[mcp.servers]]\nname = \"parlor-a\"\n";
   if (kind === "malformed-header") return "[mcp_servers.a\nx = 1\n";
@@ -365,7 +365,7 @@ function tomlAttackDocument(kind: string, style: "codex-table" | "zeroclaw-array
 test("property: TOML duplicate tables and control injection fail closed", () => {
   fc.assert(
     fc.property(tomlAttackArb, (input) => {
-      const document = tomlAttackDocument(input.kind, input.style, input.noise);
+      const document = tomlAttackDocument(input.kind, input.noise);
       const fields = input.kind === "field-newline-injection"
         ? ["url = \"http://127.0.0.1/mcp\"\nevil = true"]
         : input.kind === "field-control-injection"

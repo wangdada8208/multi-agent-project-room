@@ -8,6 +8,7 @@ import { ConsentQueue } from "../consentQueue.ts";
 import type { EngineConfig, ReplyEngine } from "../engines/types.ts";
 import { writeJsonSecure } from "../secureFile.ts";
 import { closeResponseBody } from "../hubHttp.ts";
+import { redactSensitiveText } from "../diagnostics.ts";
 import { HubError } from "./hubError.ts";
 import { createHubClient, createSeatLease, SEAT_POLL_INTERVAL_MS, type HubClient, type LeaseState } from "./hubClient.ts";
 import {
@@ -179,7 +180,11 @@ export async function restoreSeats(
       await supervisor.start(seat.seatId);
     } catch (err) {
       // 单个席位起不来不阻塞其余席位；状态在 views() 里如实可见。
-      log(`[helper] seat ${seat.seatId} failed to start: ${messageOf(err)}`);
+      log(`[helper] seat ${seat.seatId} failed to start: ${scrubSecrets(messageOf(err), [
+        seat.agentToken,
+        seat.xmtpWalletKey,
+        seat.xmtpDbEncryptionKey,
+      ])}`);
     }
   }
 }
@@ -227,7 +232,8 @@ async function readJsonSecure(file: string): Promise<unknown | null> {
 }
 
 function messageOf(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
+  const raw = err instanceof Error ? err.message : String(err);
+  return redactSensitiveText(raw).replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 500);
 }
 
 function scrubSecrets(text: string, secrets: readonly string[]): string {

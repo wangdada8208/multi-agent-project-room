@@ -139,16 +139,6 @@ async function openVerifiedCredential(credDir: string, credPath: string): Promis
   return { resolved, handle };
 }
 
-/**
- * 加载凭据前的硬性校验：真实文件、0600、非链接且仍落在凭据目录内。
- * 任何一项不满足都抛错——调用方按 auth_required/cred_unusable 收口。
- */
-export async function verifyCredentialFile(credDir: string, credPath: string): Promise<string> {
-  const { resolved, handle } = await openVerifiedCredential(credDir, credPath);
-  await handle.close();
-  return resolved;
-}
-
 /** 读账户凭据 JSON（已过全部路径/权限校验）。返回的是 secret 材料——绝不写日志。 */
 export async function readAccountCredentials(
   credDir: string,
