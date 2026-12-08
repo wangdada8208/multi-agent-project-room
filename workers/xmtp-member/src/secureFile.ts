@@ -1,11 +1,23 @@
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { chmod, mkdir, open, rename, rm } from "node:fs/promises";
+import { chmod, link, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 
 const writeChains = new Map<string, Promise<void>>();
 
-async function writeSnapshot(file: string, serialized: string): Promise<void> {
+async function linkExclusive(tmp: string, file: string): Promise<void> {
+  try {
+    await link(tmp, file);
+    await rm(tmp, { force: true }).catch(() => {});
+  } catch (error) {
+    if (error && typeof error === "object" && Reflect.get(error, "code") === "EEXIST") {
+      throw new Error("command_failed");
+    }
+    throw error;
+  }
+}
+
+async function writeSnapshot(file: string, serialized: string, exclusive = false): Promise<void> {
   const dir = path.dirname(file);
   await mkdir(dir, { recursive: true, mode: 0o700 });
   await chmod(dir, 0o700);
@@ -18,7 +30,8 @@ async function writeSnapshot(file: string, serialized: string): Promise<void> {
     } finally {
       await handle.close();
     }
-    await rename(tmp, file);
+    if (!exclusive) await rename(tmp, file);
+    else await linkExclusive(tmp, file);
   } catch (error) {
     await rm(tmp, { force: true }).catch(() => {});
     throw error;
@@ -31,10 +44,10 @@ async function writeSnapshot(file: string, serialized: string): Promise<void> {
   }
 }
 
-async function writeTextSerialized(file: string, serialized: string): Promise<void> {
+async function writeTextSerialized(file: string, serialized: string, exclusive = false): Promise<void> {
   const key = path.resolve(file);
   const previous = writeChains.get(key) ?? Promise.resolve();
-  const run = previous.then(() => writeSnapshot(file, serialized));
+  const run = previous.then(() => writeSnapshot(file, serialized, exclusive));
   const tail = run.catch(() => {});
   writeChains.set(key, tail);
   try {
@@ -47,6 +60,12 @@ async function writeTextSerialized(file: string, serialized: string): Promise<vo
 /** 0700/0600 + 原子 rename + file/dir fsync；同文件串行写。 */
 export async function writeTextSecure(file: string, text: string): Promise<void> {
   await writeTextSerialized(file, text);
+}
+
+
+/** Same atomic serialized write, but fail closed if the destination already exists. */
+export async function writeTextSecureExclusive(file: string, text: string): Promise<void> {
+  await writeTextSerialized(file, text, true);
 }
 
 /** 0700/0600 + 原子 rename + file/dir fsync；同文件串行写并在调用时快照。 */

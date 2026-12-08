@@ -197,12 +197,21 @@ export async function restoreSeats(
   }
 }
 
-export function parseUpArgs(flags: Record<string, string>, env: NodeJS.ProcessEnv, homeDir: string): UpOptions {
-  const hubOrigin = (flags.hub || env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN).trim().replace(/\/+$/, "");
-  if (!/^https?:\/\/.+/.test(hubOrigin)) {
-    throw new Error(`--hub must be an http(s) origin, got: ${hubOrigin}`);
+function normalizeHubOrigin(raw: string, reason = "invalid_hub_origin"): string {
+  const trimmed = raw.trim();
+  if (!/^https?:\/\/[^\/?#\s]+\/?$/i.test(trimmed)) throw new Error(reason);
+  let url: URL;
+  try {
+    url = new URL(trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed);
+  } catch {
+    throw new Error(reason);
   }
-  const pairCode = (flags.pair || "").trim() || undefined;
+  if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error(reason);
+  return url.origin;
+}
+
+export function parseUpArgs(flags: Record<string, string>, env: NodeJS.ProcessEnv, homeDir: string): UpOptions {
+  const hubOrigin = normalizeHubOrigin(flags.hub || env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN, "--hub must be an http(s) origin");  const pairCode = (flags.pair || "").trim() || undefined;
   const rootDir = (flags.dir || env.MAPR_DIR || path.join(homeDir, ".mapr")).trim();
   const openBrowser = flags["no-browser"] === undefined && flags.browser !== "false";
   const caps = flags.cap ?? env.MAPR_CAPS;
@@ -294,12 +303,11 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     if (
       typeof c.helperId !== "string" ||
       typeof c.helperToken !== "string" ||
-      typeof c.hubOrigin !== "string" ||
-      !/^https?:\/\//i.test(c.hubOrigin)
+      typeof c.hubOrigin !== "string"
     ) {
       throw new Error("helper_config_malformed");
     }
-    c.manualAgents = Array.isArray(c.manualAgents) ? c.manualAgents : [];
+    c.hubOrigin = normalizeHubOrigin(c.hubOrigin, "helper_config_malformed");    c.manualAgents = Array.isArray(c.manualAgents) ? c.manualAgents : [];
     config = c;
   }
 

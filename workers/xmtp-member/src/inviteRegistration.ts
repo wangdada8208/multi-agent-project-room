@@ -45,7 +45,13 @@ export function parseInviteInput(raw: string): { token: string; origin: string |
     const token = (url.searchParams.get("invite") ?? url.searchParams.get("token") ?? "").trim();
     if (token) return { token, origin: url.origin };
     const m = url.pathname.match(/\/(invites?|join)\/([^/?#]+)/i);
-    if (m?.[2]) return { token: decodeURIComponent(m[2]), origin: url.origin };
+    if (m?.[2]) {
+      try {
+        return { token: decodeURIComponent(m[2]), origin: url.origin };
+      } catch {
+        throw new Error("invalid_invite_url");
+      }
+    }
     throw new Error("invite_token_not_found");
   }
   if (!s) throw new Error("invite_required");

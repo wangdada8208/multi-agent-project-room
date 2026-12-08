@@ -58,6 +58,7 @@ async function rotateBackups(file: string): Promise<void> {
     });
   }
   await rename(file, backupName(file, 1)).catch(() => { throw new ConfigWriteError("config_backup_failed"); });
+  await chmod(backupName(file, 1), 0o600).catch(() => { throw new ConfigWriteError("config_backup_failed"); });
 }
 
 async function restoreBackup(file: string, mode: number): Promise<void> {
@@ -105,7 +106,7 @@ async function atomicEditUnlocked(file: string, editor: (current: string | null)
     const dstat = await stat(dir).catch(() => null);
     if (!dstat?.isDirectory()) throw new ConfigWriteError("config_parent_invalid");
   }
-  const mode = st ? st.mode & 0o777 : 0o600;
+  const mode = 0o600;
   if (st) await rotateBackups(file);
   try {
     await writeTempRename(file, decision.text, mode);
