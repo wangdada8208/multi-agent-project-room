@@ -32,7 +32,7 @@ export interface RoomEventContext {
   };
 }
 
-export interface RoomEventRuntimeDeps<TContext extends RoomEventContext> {
+export interface RoomEventRuntimeDeps {
   selfAddress: string;
   ownerAddress?: string;
   access: MemberAccess;
@@ -80,7 +80,7 @@ export interface RoomEventRuntime<TContext extends RoomEventContext> {
 
 /** 房间消息入口裁决、去重、信封分发与正文回应；事件仍按到达顺序串行处理。 */
 export function createRoomEventRuntime<TContext extends RoomEventContext>(
-  deps: RoomEventRuntimeDeps<TContext>
+  deps: RoomEventRuntimeDeps
 ): RoomEventRuntime<TContext> {
   const processText = async (ctx: TContext, markdown: boolean) => {
     const isGroup = ctx.isGroup();

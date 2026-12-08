@@ -353,6 +353,7 @@ function rawRequest(
   opts: { method?: string; path: string; headers?: Record<string, string>; body?: unknown }
 ): Promise<{ status: number; headers: http.IncomingHttpHeaders; body: any }> {
   return new Promise((resolve, reject) => {
+    const payload = opts.body === undefined ? undefined : JSON.stringify(opts.body);
     const req = http.request(
       {
         host: "127.0.0.1",
@@ -362,7 +363,7 @@ function rawRequest(
         // 不用全局 keep-alive 代理，避免 server.close() 等空闲连接超时。
         agent: false,
         headers: {
-          ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}),
+          ...(payload !== undefined ? { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(payload)) } : {}),
           ...(opts.headers ?? {}),
         },
       },
@@ -381,7 +382,7 @@ function rawRequest(
       }
     );
     req.on("error", reject);
-    if (opts.body !== undefined) req.write(JSON.stringify(opts.body));
+    if (payload !== undefined) req.write(payload);
     req.end();
   });
 }

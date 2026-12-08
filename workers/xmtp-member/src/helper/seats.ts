@@ -628,7 +628,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     state.restartTimer = setTimeout(() => {
       state.restartTimer = null;
       if (state.stopping) return;
-      spawnMember(seatId, state, state.generation).catch((err) => {
+      spawnMember(seatId, state, state.generation).catch(() => {
         state.status = "crashed";
         state.lastError = structuredErrorInfo("member_restart_failed");
         reportSeatIdWorkState(seatId, "blocked");

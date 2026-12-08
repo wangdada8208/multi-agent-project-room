@@ -406,6 +406,10 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       rejectBodyAndClose(400, "body_not_allowed");
       return;
     }
+    if (hasTransferEncoding) {
+      rejectBodyAndClose(400, "transfer_encoding_not_allowed");
+      return;
+    }
 
     let requestClass = classify(method, url.pathname);
     if (method === "OPTIONS") {
