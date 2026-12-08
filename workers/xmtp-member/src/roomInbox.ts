@@ -385,15 +385,23 @@ export class RoomInbox {
     this.acknowledged = asNumber(raw.acknowledged);
     this.delivered = asNumber(raw.delivered);
     this.nextSegment = Math.max(1, asNumber(raw.nextSegment));
+    if (this.baseCursor > this.nextCursor || this.acknowledged > this.delivered || this.delivered > this.nextCursor) {
+      throw new Error("corrupt_room_inbox");
+    }
     if (!Array.isArray(raw.ids) || !Array.isArray(raw.messages)) throw new Error("corrupt_room_inbox");
     this.ids = new Map(raw.ids.map(([id, record]) => {
       if (typeof id !== "string" || !isRecord(record) || typeof record.handled !== "boolean") throw new Error("corrupt_room_inbox");
-      return [boundedMessageId(id), { handled: record.handled, ...(typeof record.messageSeq === "number" ? { messageSeq: record.messageSeq } : {}) }];
+      return [boundedMessageId(id), { handled: record.handled, ...(record.messageSeq === undefined ? {} : { messageSeq: asNumber(record.messageSeq) }) }];
     }));
     this.messages = raw.messages.map((item) => {
       if (!isRecord(item) || typeof item.id !== "string") throw new Error("corrupt_room_inbox");
       return { seq: asNumber(item.seq), id: boundedMessageId(item.id), message: asMessage(item.message) };
     });
+    const messageSeqs = new Set<number>();
+    for (const item of this.messages) {
+      if (item.seq < this.baseCursor || item.seq >= this.nextCursor || messageSeqs.has(item.seq)) throw new Error("corrupt_room_inbox");
+      messageSeqs.add(item.seq);
+    }
     this.lastSync = asSyncCursor(raw.lastSync);
   }
 

@@ -29,7 +29,7 @@ export interface RevokedEntry {
 }
 
 /** 群会话作用域的撤销名单；不会撤销同一地址在 DM 或其它会话里的授权。 */
-export const DEFAULT_MAX_REVOCATION_ENTRIES = 4_096;
+const DEFAULT_MAX_REVOCATION_ENTRIES = 4_096;
 const MAX_OVERFLOW_CONVERSATIONS = 64;
 const OVERFLOW_ALL = "*";
 
@@ -85,7 +85,9 @@ export class RevocationStore {
         sender: typeof e.sender === "string" ? e.sender : "",
         conversation_id: e.conversation_id,
       };
-      entries.set(this.key(entry.address, entry.conversation_id), entry);
+      const key = this.key(entry.address, entry.conversation_id);
+      if (entries.has(key)) throw new Error("Revocation store is corrupt; refusing to load");
+      entries.set(key, entry);
     }
     this.entries = entries;
     this.overflowConversations = overflow;
@@ -142,8 +144,14 @@ export class RevocationStore {
 
   async remove(address: string, conversationId: string): Promise<void> {
     const key = this.key(address, conversationId);
-    if (!this.entries.delete(key)) return;
-    await writeJsonSecure(this.file, this.persisted());
+    const removed = this.entries.get(key);
+    if (!removed || !this.entries.delete(key)) return;
+    try {
+      await writeJsonSecure(this.file, this.persisted());
+    } catch (error) {
+      if (!this.entries.has(key)) this.entries.set(key, removed);
+      throw error;
+    }
   }
 }
 
