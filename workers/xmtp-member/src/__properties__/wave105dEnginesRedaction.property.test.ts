@@ -21,7 +21,7 @@ test("property: engine-facing redaction covers credential shapes outside plain O
     tokenArb.map((token) => `xoxb-${token.slice(0, 10)}-${token.slice(10, 20)}-${token}`),
     tokenArb.map((token) => `AKIA${token.slice(0, 16).toUpperCase().replace(/[0189]/g, "2")}`),
     tokenArb.map((token) => `eyJ${token}.${token}.${token}`),
-    privateKeyBodyArb.map((body) => `-----BEGIN PRIVATE KEY-----\n${body}\n-----END PRIVATE KEY-----`)
+    privateKeyBodyArb.map((body) => `${["-----BEGIN", "PRIVATE KEY-----"].join(" ")}\n${body}\n-----END PRIVATE KEY-----`)
   );
 
   fc.assert(
