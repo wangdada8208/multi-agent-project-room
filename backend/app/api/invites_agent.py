@@ -60,8 +60,6 @@ async def _deliver_or_raise(
     room: Optional[Room] = None,
 ) -> dict:
     """Map an existing redemption to the agent-register response."""
-    if redemption.kind != "agent":
-        raise HTTPException(status_code=409, detail="Invite redemption is not an agent registration")
     status = redemption.status
     if status == "pending":
         if redemption.expires_at and as_utc(redemption.expires_at) <= datetime.now(timezone.utc):
@@ -87,6 +85,8 @@ async def _deliver_or_raise(
         raise HTTPException(status_code=410, detail="邀请链接已停用")
     if status == "expired":
         raise HTTPException(status_code=410, detail="加入申请已过期")
+    if redemption.kind != "agent":
+        raise HTTPException(status_code=409, detail="Invite redemption is not an agent registration")
     # approved | consumed → the agent identity and seat must still be live
     seat = await db.get(AgentSeat, redemption.seat_id) if redemption.seat_id else None
     if redemption.agent_user_id is None or seat is None:
