@@ -367,14 +367,46 @@ it("keeps the cloud bridge flow available on mobile and does not probe its loopb
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue(mobileUA);
   await renderAgents();
   const paths = container.querySelector(".wb-setup-paths");
-  expect(paths?.firstElementChild?.classList.contains("remote-mcp")).toBe(true);
-  expect(paths?.lastElementChild?.classList.contains("wb-cloud")).toBe(true);
+  expect(paths?.firstElementChild?.classList.contains("wb-cloud")).toBe(true);
+  expect(paths?.lastElementChild?.classList.contains("wb-remote-advanced")).toBe(true);
+  expect((paths?.lastElementChild as HTMLDetailsElement | undefined)?.open).toBe(false);
   await clickButton(container, "生成一次性接入指令");
   await advanceTime(10);
   expect(container.textContent).toContain("复制给 Grok Bot");
   expect(container.textContent).toContain("审批与加密加入");
   expect(probeHelper).not.toHaveBeenCalled();
   expect(createPairingCode).not.toHaveBeenCalled();
+});
+
+it("puts plain-language fleet status before setup and hides advanced remote setup by default", async () => {
+  await renderAgents("/agents?room=room-42", (summary) => {
+    const roomSummary = summary.room_summaries["room-42"];
+    roomSummary.seats = [
+      { seat_id: "seat-idle", room_id: "room-42", agent_user_id: "agent-idle", agent_display_name: "Grok Bot", owner_user_id: "owner-1", kind: "cloud-agent", trust_tier: "cloud-api", xmtp_address: "0x4", group_status: "added", source: "invite", paused_at: null },
+      { seat_id: "seat-review", room_id: "room-42", agent_user_id: "agent-review", agent_display_name: "Codex", owner_user_id: "owner-1", kind: "codex", trust_tier: "local-cli", xmtp_address: "0x2", group_status: "added", source: "helper", paused_at: null },
+      { seat_id: "seat-blocked", room_id: "room-42", agent_user_id: "agent-blocked", agent_display_name: "Claude Code", owner_user_id: "owner-1", kind: "claude-code", trust_tier: "local-cli", xmtp_address: "0x1", group_status: "added", source: "helper", paused_at: null },
+    ];
+    roomSummary.seat_count = 3;
+    roomSummary.total_seat_count = 3;
+    roomSummary.workStates = [
+      { seatId: "seat-review", workState: "needs_review", updatedAt: null },
+      { seatId: "seat-blocked", workState: "blocked", updatedAt: null },
+    ];
+  });
+  await advanceTime(10);
+  const fleet = container.querySelector(".agent-fleet");
+  expect(fleet?.textContent).toContain("助手现在怎么样");
+  expect(fleet?.textContent).toContain("卡住了等你");
+  expect(fleet?.textContent).toContain("做完了等你验收");
+  expect(fleet?.textContent).toContain("空闲");
+  const names = [...(fleet?.querySelectorAll(".agent-fleet-card__copy strong") ?? [])].map((el) => el.textContent);
+  expect(names).toEqual(["Claude Code", "Codex", "Grok Bot"]);
+  const paths = container.querySelector(".wb-setup-paths");
+  expect(paths?.firstElementChild?.classList.contains("wb-cloud")).toBe(true);
+  const advanced = paths?.querySelector("details.wb-remote-advanced");
+  expect(advanced).toBeTruthy();
+  expect((advanced as HTMLDetailsElement).open).toBe(false);
+  expect(advanced?.querySelector(".remote-mcp")).toBeTruthy();
 });
 
 it("keeps browser title and sharing metadata free of the multi-Agent jargon", () => {

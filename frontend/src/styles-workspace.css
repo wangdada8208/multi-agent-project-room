@@ -336,9 +336,6 @@
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
 }
 
-.wb-room-head__glass {
-  display: none;
-}
 
 .wb-room-head__content {
   min-height: 54px;
