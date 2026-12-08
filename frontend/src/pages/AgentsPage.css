@@ -601,10 +601,6 @@
   line-height: 1.5;
 }
 
-.wb-remote-advanced > .remote-mcp-section {
-  margin: 0 10px 10px;
-  box-shadow: none;
-}
 
 @media (max-width: 767px) {
   .agent-fleet__head {
