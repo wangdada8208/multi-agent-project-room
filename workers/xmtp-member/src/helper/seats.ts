@@ -66,6 +66,16 @@ function parseSeatRecord(text: string, expectedSeatId: string): SeatRecord {
   return parsed;
 }
 
+export function nextFreeConsolePort(usedPorts: Iterable<number>): number {
+  const used = new Set(usedPorts);
+  let port = SEAT_PORT_BASE;
+  while (used.has(port)) {
+    if (port === 65_535) throw new Error("seat_console_port_exhausted");
+    port += 1;
+  }
+  return port;
+}
+
 /** seatId 来自 Hub（uuid），这里再拦一次，保证它永远不可能拼出越界路径。 */
 export const SEAT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 
@@ -170,13 +180,7 @@ export function createSeatStore(rootDir: string): SeatStore {
       await enqueueMutation(fileOf(seatId), () => rm(dirOf(seatId), { recursive: true, force: true }));
     },
     async nextFreePort() {
-      const used = new Set((await listRecords()).map((s) => s.consolePort));
-      let port = SEAT_PORT_BASE;
-      while (used.has(port)) {
-        if (port === 65_535) throw new Error("seat_console_port_exhausted");
-        port += 1;
-      }
-      return port;
+      return nextFreeConsolePort((await listRecords()).map((s) => s.consolePort));
     },
   };
 }

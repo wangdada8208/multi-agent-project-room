@@ -7,7 +7,7 @@ import test from "node:test";
 import * as fc from "fast-check";
 import { runCli } from "../cli.ts";
 import { redactSecrets } from "../connectors/redact.ts";
-import { createSeatStore, SEAT_PORT_BASE } from "../helper/seats.ts";
+import { createSeatStore, nextFreeConsolePort, SEAT_PORT_BASE } from "../helper/seats.ts";
 import type { SeatRecord } from "../helper/types.ts";
 import { parseLoopGuardLimit } from "../localLoop.ts";
 import { parseInviteInput } from "../inviteRegistration.ts";
@@ -128,6 +128,29 @@ test("property: owner command flags are closed to the command contract instead o
     }),
     { seed: propertySeed(11305), numRuns: 12 }
   );
+});
+
+
+test("property: console port allocation closes at the TCP upper bound", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.integer({ min: 0, max: 8 }), async (trim) => {
+      const last = 65_535 - trim;
+      const occupied: number[] = [];
+      for (let port = SEAT_PORT_BASE; port < last; port += 1) occupied.push(port);
+      assert.equal(nextFreeConsolePort(occupied), last);
+      occupied.push(last);
+      if (last === 65_535) {
+        assert.throws(() => nextFreeConsolePort(occupied), /^Error: seat_console_port_exhausted$/);
+      } else {
+        assert.equal(nextFreeConsolePort(occupied), last + 1);
+      }
+      if (trim === 0) assert.equal(occupied[occupied.length - 1], 65_535);
+    }),
+    { seed: propertySeed(11307), numRuns: 9 }
+  );
+  const exhausted: number[] = [];
+  for (let port = SEAT_PORT_BASE; port <= 65_535; port += 1) exhausted.push(port);
+  assert.throws(() => nextFreeConsolePort(exhausted), /^Error: seat_console_port_exhausted$/);
 });
 
 test("property: malformed seat records fail closed at the configuration boundary", async () => {
