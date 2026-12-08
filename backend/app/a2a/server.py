@@ -10,21 +10,11 @@ Protocol routes:
 from __future__ import annotations
 
 import json
-import logging
-import uuid
-from datetime import datetime, timedelta, timezone
 
 import pydantic
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from a2a.server.agent_execution.agent_executor import AgentExecutor
-from a2a.server.agent_execution.context import RequestContext
-from a2a.server.context import ServerCallContext
-from a2a.server.events.event_queue import EventQueue
 from a2a.server.routes.agent_card_routes import create_agent_card_routes
-from a2a.server.tasks.task_store import TaskStore
-from a2a.types import Task, TaskState
-from a2a.types.a2a_pb2 import ListTasksRequest, ListTasksResponse
 
 from app.a2a.agent_card import build_hub_card
 from app.a2a.dialogue_common import (
@@ -32,35 +22,22 @@ from app.a2a.dialogue_common import (
     DIALOGUE_METHODS,
     RUNNING_LOOPS,
     DialogueError,
-    _dialogue_peer,
-    _normalize_participants,
     _now,
-    _require_dialogue_room_role,
-    _save_room_message,
-    _schedule_dialogue_cleanup,
-    _serialize_dialogue,
-    logger,
-    rpc_method,
 )
 from app.a2a.dialogue_loop import _run_dialogue_loop, _send_to_agent, rpc_dialogues_run
 from app.a2a.dialogue_rpc import (
-    rpc_agent_list,
-    rpc_agent_register,
     rpc_dialogues_create,
     rpc_dialogues_end,
     rpc_dialogues_send,
-    rpc_dialogues_start,
     rpc_dialogues_status,
 )
 from app.a2a import task_manager as tm
 from app.a2a.discovery import AgentDiscovery
-from app.a2a.models import A2ATask
 from app.a2a.task_service import TaskService
 from app.a2a.room_executor import RoomAgentExecutor
 from app.a2a.task_store import _STATUS_TO_TASK_STATE, _TASK_STATE_TO_STATUS, TaskServiceTaskStore
 from app.config import get_settings
 from app.chat import service as chat_service
-from app.chat.models import Message as ChatMessage
 from app.core.database import async_session
 from app.core.security import get_current_user
 from app.models.user import User
