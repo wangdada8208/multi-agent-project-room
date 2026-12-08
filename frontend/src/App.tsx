@@ -16,6 +16,7 @@ const ApprovalsPage = lazy(() =>
   loadApprovalsPage().then((m) => ({ default: m.ApprovalsPage })),
 );
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const HelperPage = lazy(() => import("./pages/HelperPage"));
 const SetupPage = lazy(() => import("./pages/SetupPage"));
 const RoomPage = lazy(() =>
   loadRoomPage().then((m) => ({ default: m.RoomPage })),
@@ -68,6 +69,7 @@ export function App() {
           <Route path="/setup" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
           <Route path="/setup/:roomId" element={<RequireAuth><SetupPage /></RequireAuth>} />
           <Route path="/rooms/:roomId" element={<RequireAuth><RoomRoute /></RequireAuth>} />
+          <Route path="/helper" element={<RequireAuth><HelperPage /></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

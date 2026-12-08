@@ -134,30 +134,16 @@
   .ui-switch { min-height: 44px; }
 }
 
-.ui-drawer, .ui-toast {
+.ui-toast {
   color: var(--text-1);
   background: var(--bg-raised);
   font-family: var(--font-sans);
   box-shadow: var(--sh-pop);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
 }
-.ui-drawer { position: fixed; margin: 0; padding: 0; border: 0; }
-.ui-drawer::backdrop { background: var(--bg-overlay); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-.ui-drawer--right { inset: 0 0 0 auto; width: min(100vw, var(--inspector-w)); max-height: 100dvh; }
-.ui-drawer--bottom { inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - var(--safe-top) - var(--kb)); border-radius: var(--r-2xl) var(--r-2xl) 0 0; bottom: var(--kb); }
-.ui-drawer--right[open] { animation: ui-drawer-right-in var(--dur-2) var(--ease-standard); }
-.ui-drawer--bottom[open] { animation: ui-drawer-bottom-in var(--dur-2) var(--ease-sheet); }
-@keyframes ui-drawer-right-in {
-  from { opacity: 0; transform: translateX(18px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes ui-drawer-bottom-in {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.ui-drawer__body { padding: max(var(--s-4), var(--safe-top)) var(--s-4) max(var(--s-4), var(--safe-bottom)); }
-.ui-drawer__header, .ui-toast { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-.ui-drawer__header { margin-block-end: var(--s-3); }
-.ui-drawer__header h2 { font-size: var(--fs-h2); font-weight: var(--fw-bold); }
 .ui-toast-list {
   display: grid;
   gap: var(--s-2);
@@ -172,25 +158,3 @@
 .ui-toast--ok { border: 1px solid var(--ok-border); }
 .ui-confirm { display: grid; gap: var(--s-2); color: var(--text-1); }
 .ui-confirm__actions { display: flex; gap: var(--s-2); justify-content: flex-end; }
-
-.wb-paper-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex: none;
-  min-height: 40px;
-  padding: 0 13px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--key-bg);
-  box-shadow: var(--key-shadow);
-  color: var(--accent-fg);
-  font-size: 13px;
-  font-weight: var(--fw-semibold);
-  white-space: nowrap;
-}
-.wb-paper-primary:hover { background: var(--key-bg-hover); }
-@media (hover: none), (max-width: 767px) {
-  .wb-paper-primary { min-height: 44px; }
-}

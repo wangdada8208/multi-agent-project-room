@@ -279,7 +279,9 @@ export function PermissionsMembersSection({
                 confirmLabel="确认移出"
                 onCancel={() => setPendingRemoval(null)}
                 onConfirm={() => {
-                  void handleRemove(m).finally(() => setPendingRemoval(null));
+                  void handleRemove(m).then((removed) => {
+                    if (removed) setPendingRemoval(null);
+                  });
                 }}
               >
                 要把 {pendingRemoval.name} 移出房间吗？对方会马上失去房间权限；加密房间还会继续核对其加密群访问。
