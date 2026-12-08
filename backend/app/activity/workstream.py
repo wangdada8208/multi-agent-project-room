@@ -97,7 +97,7 @@ class WorkstreamHeartbeatIn(_Strict):
     def _positive_integer(cls, value: object) -> object:
         if value is None:
             return None
-        if type(value) is not int or value <= 0:
+        if type(value) is not int or value <= 0 or value > work_state_store.MAX_ORDERING_INTEGER:
             raise ValueError("invalid ordering integer")
         return value
 
@@ -191,34 +191,21 @@ async def _write_entry_to_redis(
     key: str,
     record: WorkstreamMetadataRecord,
     now_ns: int,
-    remote_hint: object = None,
 ) -> int:
     serialized = _serialize(record)
     ttl = _remaining_ttl_seconds(record, now_ns)
-    eval_script = getattr(client, "eval", None)
-    if callable(eval_script):
-        ordering = record.ordering
-        return int(await eval_script(
-            _WRITE_IF_NEWER_LUA,
-            1,
-            key,
-            str(record.updated_at),
-            serialized,
-            ttl,
-            str(ordering.epoch) if ordering is not None else "",
-            str(ordering.seq) if ordering is not None else "",
-            record.fingerprint,
-        ))
-
-    remote = _parse_stored(await client.get(key)) if remote_hint is None else remote_hint
-    if remote is not None and _is_live(remote, now_ns):
-        comparison = _compare_candidate(record, remote)
-        if comparison == "stale":
-            return 0
-        if comparison == "duplicate":
-            return 2
-    await client.set(key, serialized, ex=ttl)
-    return 1
+    ordering = record.ordering
+    return int(await client.eval(
+        _WRITE_IF_NEWER_LUA,
+        1,
+        key,
+        str(record.updated_at),
+        serialized,
+        ttl,
+        str(ordering.epoch) if ordering is not None else "",
+        str(ordering.seq) if ordering is not None else "",
+        record.fingerprint,
+    ))
 
 
 async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None:
@@ -226,15 +213,9 @@ async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None
         mirrored = _mirror_live(key, now_ns)
         if mirrored is None or not mirrored.dirty:
             continue
-        remote = _parse_stored(await client.get(key))
         current = _mirror_live(key, now_ns)
         if current != mirrored:
             continue
-        if remote is not None and _is_live(remote, now_ns):
-            comparison = _compare_candidate(mirrored, remote)
-            if comparison in ("stale", "duplicate"):
-                _fallback[key] = replace(remote, dirty=False)
-                continue
         written = await _write_entry_to_redis(client, key, mirrored, now_ns)
         current = _mirror_live(key, now_ns)
         if current == mirrored and written == 1:

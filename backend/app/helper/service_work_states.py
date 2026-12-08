@@ -33,6 +33,8 @@ async def set_seat_work_state_by_user(db: AsyncSession, user: User, room_id: str
         raise HTTPException(403, "Requires seat owner or room owner")
     if seat.removed_at is not None:
         raise HTTPException(409, "Seat removed")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
     await work_state_store.set_seat_work_state(room_id, seat_id, state)
 
 
@@ -48,6 +50,8 @@ async def set_seat_work_state_by_helper(db: AsyncSession, helper: HelperDevice, 
         raise HTTPException(404, "Seat not found")
     if seat.removed_at is not None:
         raise HTTPException(409, "Seat removed")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
     await work_state_store.set_seat_work_state(room_id, seat_id, state)
 
 
