@@ -117,7 +117,7 @@ describe("PermissionsPanel markup", () => {
     const html = renderToStaticMarkup(
       <PermissionsPanel roomId="room-1" isEncrypted={true} isOwner={true} />,
     );
-    expect(html).toContain("按用户名添加房间成员权限");
+    expect(html).toContain("按用户名添加成员");
     const host = document.createElement("div");
     host.innerHTML = html;
     const text = host.textContent ?? "";
@@ -198,6 +198,48 @@ describe("PermissionsPanel invite link card", () => {
     expect(host.textContent).toContain("林小满");
     expect(host.textContent).toContain("@joiner_lin");
     expect(host.textContent).not.toContain("invite-human-1");
+  });
+
+  it("requires confirmation before changing a member role", async () => {
+    const member = {
+      user_id: "member-1",
+      username: "member_one",
+      display_name: "周一",
+      role: "member",
+      user_type: "human",
+      xmtp_address: null,
+    };
+    const calls: { url: string; method: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, method: init?.method ?? "GET" });
+      if (url.includes("/permissions")) {
+        return Response.json({ members: [member] });
+      }
+      if (url.includes("/role")) return Response.json({});
+      return Response.json({});
+    }));
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="members" isEncrypted={false} isOwner={true} />);
+    });
+    await flush(6);
+    const roleSelect = host.querySelector<HTMLSelectElement>(".permission-row .role-select");
+    if (!roleSelect) throw new Error("missing member role select");
+    await act(async () => {
+      roleSelect.value = "viewer";
+      roleSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await flush();
+
+    expect(host.textContent).toContain("要把 周一 改为观察者吗？");
+    expect(calls.some((call) => call.url.includes("/role"))).toBe(false);
+
+    await act(async () => buttonWithText("确认修改").click());
+    await flush(6);
+    const roleWrites = calls.filter((call) => call.url.includes("/role") && call.method === "PUT");
+    expect(roleWrites).toHaveLength(1);
+    expect(host.textContent).toContain("已把 周一 改为观察者");
   });
 
   it("hides the full token by default and makes the copied feedback primary", async () => {

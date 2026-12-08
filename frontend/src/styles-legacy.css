@@ -13,6 +13,7 @@
   gap: 6px;
   border: 1px solid transparent;
   border-radius: var(--r-md);
+  min-height: 40px;
   padding: 8px 14px;
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
@@ -142,12 +143,32 @@
 
 @media (max-width: 1023px) {
   .input,
-  .btn {
+  .btn,
+  .role-select,
+  .copy-btn {
     min-height: 44px;
+  }
+
+  .panel-section label:has(> input[type="checkbox"], > input[type="radio"]) {
+    min-height: 44px;
+    align-items: center;
   }
 }
 
+.panel-section label:has(> input[type="checkbox"], > input[type="radio"]) {
+  min-height: 40px;
+}
+
+.panel-section input[type="checkbox"],
+.panel-section input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
 .role-select {
+  min-height: 40px;
   padding: 5px 10px;
   font-size: var(--fs-caption);
   border: 1px solid var(--border-2);
@@ -204,6 +225,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 40px;
   padding: 4px 10px;
   font-size: var(--fs-caption);
   font-weight: var(--fw-medium);
@@ -1080,4 +1102,14 @@
 
 @media (max-width: 640px) {
   .input { min-height: 44px; padding-block: 7px; }
+}
+
+/* Final cascade: small legacy controls keep the mobile touch floor even when base rules appear later. */
+@media (max-width: 1023px) {
+  .input,
+  .btn,
+  .role-select,
+  .copy-btn {
+    min-height: 44px;
+  }
 }

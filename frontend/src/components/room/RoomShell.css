@@ -130,7 +130,7 @@
 .wb-search .search-bar__primary .input { min-width: 0; flex: 1; }
 .wb-search .search-bar select { width: auto; max-width: 112px; }
 .wb-search .search-results { background: var(--bg-canvas); }
-.wb-inspector { width: var(--inspector-w); flex: none; border-left: 1px solid var(--border-1); background: var(--bg-canvas); display: flex; flex-direction: column; }
+.wb-inspector { flex: none; border-left: 1px solid var(--border-1); background: var(--bg-canvas); display: flex; flex-direction: column; }
 .wb-inspector__tabs { display: flex; flex: none; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg-muted); margin: 12px 12px 0; }
 .wb-inspector__tabs button { flex: 1; height: 30px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-2); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard); }
 .wb-inspector__tabs button:hover { color: var(--text-1); }
@@ -254,7 +254,7 @@
 .wb-room-head .ui-button, .wb-seat .ui-button, .wb-conclusion .ui-button { font-weight: 500; }
 .wb-room .ui-tag--owner { background: var(--bg-surface); color: var(--text-2); border-color: var(--border-2); font-weight: 500; }
 .wb-code > header { padding: 1px 10px 1px 12px; }
-.wb-code > header .copy-btn { background: transparent; border-color: transparent; min-height: 27px; height: 27px; padding-inline: 5px; }
+.wb-code > header .copy-btn { background: transparent; border-color: transparent; padding-inline: 5px; }
 .wb-code > header .copy-btn:hover { background: var(--bg-hover); }
 .wb-seat--pending { padding-block: 10px; }
 .wb-tab-content > details { color: var(--text-2); font-size: 12px; }

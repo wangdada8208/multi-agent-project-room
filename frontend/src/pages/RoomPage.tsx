@@ -303,17 +303,31 @@ function RoomPageContent() {
     }, { replace: true });
   }
 
-  function closeInspector() {
+  function closeInspector(restoreFocus = true) {
     setPeekOpen(false);
     setParams((previous) => {
       const url = new URLSearchParams(previous);
       url.set("panel", "closed");
       return url;
     }, { replace: true });
+    if (!restoreFocus) return;
+    ownedDomCallbacks.frame(() => ownedDomCallbacks.frame(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active !== document.body) return;
+      const selectors = tab === "invite"
+        ? ['button[aria-label="邀请成员或助手"]']
+        : tab === "members"
+          ? ['button[aria-label="打开成员"]', 'button[aria-label="更多房间操作"]']
+          : ['button[aria-label="更多房间操作"]'];
+      const trigger = selectors
+        .flatMap((selector) => [...document.querySelectorAll<HTMLButtonElement>(selector)])
+        .find((button) => button.checkVisibility());
+      trigger?.focus({ preventScroll: true });
+    }));
   }
 
   function focusChecklist() {
-    closeInspector();
+    closeInspector(false);
     openRoomChecklist(roomId);
   }
 

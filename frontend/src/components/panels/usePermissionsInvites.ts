@@ -177,13 +177,13 @@ export function usePermissionsInvites({
       if (result === "already-member") {
         setDirectFeedback({ kind: "ok", text: "该加密地址已在当前加密群中" });
       } else {
-        setDirectFeedback({ kind: "ok", text: "已成功将该协作者拉入加密群" });
+        setDirectFeedback({ kind: "ok", text: "已让对方直接加入加密房间" });
         setDirectAddress("");
       }
     } catch (err) {
       setDirectFeedback({
         kind: "err",
-        text: err instanceof Error ? err.message : "拉入加密群失败，请稍后重试",
+        text: err instanceof Error ? err.message : "直接加入失败，请稍后重试",
       });
     } finally {
       setAddingDirect(false);

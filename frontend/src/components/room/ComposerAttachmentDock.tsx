@@ -82,12 +82,17 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
     if (inputRef.current) inputRef.current.value = "";
   };
 
+  const restoreTriggerFocus = () => {
+    window.requestAnimationFrame(() => triggerRef?.current?.focus({ preventScroll: true }));
+  };
+
   const cancelEncryption = () => {
     generationRef.current += 1;
     controllerRef.current?.abort();
     controllerRef.current = null;
     setState({ kind: "idle" });
     resetInput();
+    restoreTriggerFocus();
   };
 
   const startEncryption = async (file: File) => {
@@ -221,7 +226,10 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
           <Progress aria-label="附件发送进度" value={sending.totalChunks === 0 ? 1 : sending.sentChunks / sending.totalChunks} />
           <div className="composer-attachment-dock__card-foot">
             <span>{sending.totalChunks === 0 ? 100 : Math.round((sending.sentChunks / sending.totalChunks) * 100)}%</span>
-            <Button variant="secondary" icon={<X aria-hidden />} disabled={sending.status === "cancelling"} onClick={() => preparedId && cancelOutboundChunkedAttachmentSend(preparedId)}>取消</Button>
+            <Button variant="secondary" icon={<X aria-hidden />} disabled={sending.status === "cancelling"} onClick={() => {
+              restoreTriggerFocus();
+              if (preparedId) void cancelOutboundChunkedAttachmentSend(preparedId);
+            }}>取消</Button>
           </div>
         </div>
       )}
@@ -232,7 +240,10 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
             <CircleAlert size={17} aria-hidden />
             <p>{state.message}</p>
           </div>
-          <button type="button" className="composer-attachment-dock__dismiss" aria-label="关闭附件提示" onClick={() => setState({ kind: "idle" })}>
+          <button type="button" className="composer-attachment-dock__dismiss" aria-label="关闭附件提示" onClick={() => {
+            setState({ kind: "idle" });
+            restoreTriggerFocus();
+          }}>
             <X size={15} aria-hidden />
           </button>
         </div>
