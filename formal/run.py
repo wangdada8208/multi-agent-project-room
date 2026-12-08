@@ -108,6 +108,10 @@ import model56_wave109b_backend_boundary as m56_backend109b  # noqa: E402
 import model56_wave111d_bridge_lifecycle_bounds as m56_bridge111d  # noqa: E402
 import model56_wave111d_activity_discovery_bounds as m56_activity111d  # noqa: E402
 import model56_wave107c_home_triage_deeplink_bounds as m56_home107c  # noqa: E402
+import model57_wave112d_accounts_credentials_bounds as m57_accounts112d  # noqa: E402
+import model57_wave112d_consent_queue_bounds as m57_consent112d  # noqa: E402
+import model57_wave112d_grant_bounds as m57_grant112d  # noqa: E402
+import model57_wave112d_connector_bounds as m57_connectors112d  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -221,6 +225,10 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m56_bridge111d.run_checks(mutate=mutate))
     checks.extend(m56_activity111d.run_checks(mutate=mutate))
     checks.extend(m56_home107c.run_checks(mutate=mutate))
+    checks.extend(m57_accounts112d.run_checks(mutate=mutate))
+    checks.extend(m57_consent112d.run_checks(mutate=mutate))
+    checks.extend(m57_grant112d.run_checks(mutate=mutate))
+    checks.extend(m57_connectors112d.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
