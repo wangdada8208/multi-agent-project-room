@@ -11712,6 +11712,482 @@
       "path": "workers/xmtp-member/src/ledger.ts",
       "meaning": "ledger compaction cleanup removes only inactive matching temp artifacts",
       "found": true
+    },
+    {
+      "id": "m56.109b.generic-room-missing",
+      "model": "wave109b-task-detail-access-oracle",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "missing room gives the generic 403",
+      "found": true
+    },
+    {
+      "id": "m56.109b.generic-permission",
+      "model": "wave109b-task-detail-access-oracle",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "permission failure gives the same generic 403",
+      "found": true
+    },
+    {
+      "id": "m56.109b.generic-orphan",
+      "model": "wave109b-task-detail-access-oracle",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "missing or unresolvable task rooms collapse to the generic 403",
+      "found": true
+    },
+    {
+      "id": "m56.109b.xmtp-task-redaction",
+      "model": "wave109b-xmtp-task-event-redaction",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task query and result bodies are removed from metadata responses",
+      "found": true
+    },
+    {
+      "id": "m56.109b.xmtp-event-redaction",
+      "model": "wave109b-xmtp-task-event-redaction",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP event payloads are removed from metadata responses",
+      "found": true
+    },
+    {
+      "id": "m56.109b.approval-status-validation",
+      "model": "wave109b-approval-link-status-machine",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "approval link writes validate exact input_required or working status",
+      "found": true
+    },
+    {
+      "id": "m56.109b.dialogue-constant",
+      "model": "wave109b-dialogue-room-id-36",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue room id bound is 36 characters",
+      "found": true
+    },
+    {
+      "id": "m56.109b.dialogue-create-before-insert",
+      "model": "wave109b-dialogue-room-id-36",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "dialogue create bounds room_id before insertion",
+      "found": true
+    },
+    {
+      "id": "m56.109b.dialogue-run-before-lookup",
+      "model": "wave109b-dialogue-room-id-36",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "dialogue run bounds room_id before room authorization",
+      "found": true
+    },
+    {
+      "id": "m56.109b.canonical-ip",
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "valid IP keys are canonicalized",
+      "found": true
+    },
+    {
+      "id": "m56.109b.xff-hash",
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "invalid forwarded chains use a 32 hex character stable bucket",
+      "found": true
+    },
+    {
+      "id": "m56.109b.rightmost-untrusted",
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "proxy selection walks hops from right to left and chooses the first untrusted hop",
+      "found": true
+    },
+    {
+      "id": "m56.109b.postgres-for-update",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "PostgreSQL task rows use SELECT FOR UPDATE",
+      "found": true
+    },
+    {
+      "id": "m56.109b.sqlite-fence",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "non-PostgreSQL locking retains the legacy event sequence fencing write",
+      "found": true
+    },
+    {
+      "id": "m56.109b.expire-lock",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "expire_delivery locks the delivery task row",
+      "found": true
+    },
+    {
+      "id": "m56.109b.control-lock",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "control locks the task row before interruption decisions",
+      "found": true
+    },
+    {
+      "id": "m56.109b.finish-lock",
+      "model": "wave109b-delivery-postgres-row-lock",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "finish locks the task row before final mutation",
+      "found": true
+    },
+    {
+      "id": "m56.111d.bridge-constants",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bridge constants are 15 seconds and 64 pending events",
+      "found": true
+    },
+    {
+      "id": "m56.111d.max-pending-validation",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "pending queue capacity must be an integer in the validated range",
+      "found": true
+    },
+    {
+      "id": "m56.111d.overflow-counted",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "inbound overflow is dropped and counted",
+      "found": true
+    },
+    {
+      "id": "m56.111d.fifo-shift",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the inbound pump consumes FIFO order",
+      "found": true
+    },
+    {
+      "id": "m56.111d.drop-report-reset",
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "drop count is reported and reset on drain",
+      "found": true
+    },
+    {
+      "id": "m56.111d.utf8-byte-loop",
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "reply truncation walks UTF-8 character byte widths",
+      "found": true
+    },
+    {
+      "id": "m56.111d.detached-process-group",
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "POSIX child processes are detached for process groups",
+      "found": true
+    },
+    {
+      "id": "m56.111d.term-before-kill",
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "shutdown sends SIGTERM before SIGKILL",
+      "found": true
+    },
+    {
+      "id": "m56.111d.wake-key-filter",
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "the configured wake key variable is filtered from child command environment",
+      "found": true
+    },
+    {
+      "id": "m56.111d.bounded-xmtp-call",
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "XMTP calls have bounded timeout errors",
+      "found": true
+    },
+    {
+      "id": "m56.111d.abort-cleanup",
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "settled XMTP calls clean timer and abort listener",
+      "found": true
+    },
+    {
+      "id": "m56.111d.sync-before-send",
+      "model": "wave111d-bridge-send-usable-group-before-bounded-send",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "sendText follows bounded syncGroup",
+      "found": true
+    },
+    {
+      "id": "m56.111d.retired-cursors",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "retired seat cursors are deleted before sync",
+      "found": true
+    },
+    {
+      "id": "m56.111d.checkpoint-64k",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "checkpoint reads use no-follow and 64 KiB cap",
+      "found": true
+    },
+    {
+      "id": "m56.111d.checkpoint-upload-before-cursor",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "checkpoint cursor advances only after upload",
+      "found": true
+    },
+    {
+      "id": "m56.111d.activity-upload-before-cursor",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "activity cursor advances only after upload",
+      "found": true
+    },
+    {
+      "id": "m56.111d.activity-slice-50",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "activity batches are capped at 50",
+      "found": true
+    },
+    {
+      "id": "m56.111d.activity-seq-hash",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "activity entries require integer seq and nonempty entry hash",
+      "found": true
+    },
+    {
+      "id": "m56.111d.activity-safe-metadata",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "activity uploads are constructed through the safe metadata event builder",
+      "found": true
+    },
+    {
+      "id": "m56.111d.checkpoint-shape",
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "path": "workers/xmtp-member/src/helper/activitySync.ts",
+      "meaning": "checkpoint shape must match room and bounded stream id",
+      "found": true
+    },
+    {
+      "id": "m56.111d.open-no-follow",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state files are opened with O_NOFOLLOW",
+      "found": true
+    },
+    {
+      "id": "m56.111d.fstat-file",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "opened state object is fstat validated",
+      "found": true
+    },
+    {
+      "id": "m56.111d.maxbytes",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "oversize state files fail closed",
+      "found": true
+    },
+    {
+      "id": "m56.111d.enoent-null",
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "missing state files map to null",
+      "found": true
+    },
+    {
+      "id": "m56.111d.invalid-scan-ttl",
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "scan cache rejects invalid TTLs",
+      "found": true
+    },
+    {
+      "id": "m56.111d.scan-generation",
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "only current scan generations can write cache",
+      "found": true
+    },
+    {
+      "id": "m56.111d.scan-inflight",
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "same generation reads share in-flight scan",
+      "found": true
+    },
+    {
+      "id": "m56.111d.scan-performance-clock",
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "path": "workers/xmtp-member/src/helper/agentScanCache.ts",
+      "meaning": "scan cache uses monotonic clock",
+      "found": true
+    },
+    {
+      "id": "m56.111d.discovery-remaining-budget",
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "discovery uses monotonic positive remaining budget",
+      "found": true
+    },
+    {
+      "id": "m56.111d.discovery-timeout-fallback",
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "invalid discovery probe timeout falls back to the default",
+      "found": true
+    },
+    {
+      "id": "m56.111d.discovery-total-budget",
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "path": "workers/xmtp-member/src/helper/discoverAssistants.ts",
+      "meaning": "unresolved discovery slots fail closed after the total wait bound",
+      "found": true
+    },
+    {
+      "id": "m56.111d.absolute-path-drop",
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "absolute-path-bearing discovery text is dropped",
+      "found": true
+    },
+    {
+      "id": "m56.111d.secret-redaction",
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "discovery text is redacted before display",
+      "found": true
+    },
+    {
+      "id": "m56.107c.assistant-href",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "assistant triage href components are encoded",
+      "found": true
+    },
+    {
+      "id": "m56.107c.working-owner-only",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "working lane excludes viewer rooms and nonworking seats",
+      "found": true
+    },
+    {
+      "id": "m56.107c.completion-allowlist",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion lane uses kind and status allowlists",
+      "found": true
+    },
+    {
+      "id": "m56.107c.completion-activity-href",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows link to the activity panel",
+      "found": true
+    },
+    {
+      "id": "m56.107c.homeattention-null",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "empty attention queue returns null",
+      "found": true
+    },
+    {
+      "id": "m56.107c.triagpulse-null",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "empty triage pulse returns null",
+      "found": true
+    },
+    {
+      "id": "m56.107c.pulse-before-attention",
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "path": "frontend/src/pages/HomePage.tsx",
+      "meaning": "triage pulse is mounted outside and before attention",
+      "found": true
+    },
+    {
+      "id": "m56.107c.approval-href",
+      "model": "wave107c-attention-deep-link-href-shape-encoding",
+      "path": "frontend/src/lib/domain/attentionQueue.ts",
+      "meaning": "approval href includes members panel focus and redemption target",
+      "found": true
+    },
+    {
+      "id": "m56.107c.blocked-review-hrefs",
+      "model": "wave107c-attention-deep-link-href-shape-encoding",
+      "path": "frontend/src/lib/domain/attentionQueue.ts",
+      "meaning": "blocked and review href shapes are direct",
+      "found": true
+    },
+    {
+      "id": "m56.107c.roomloaded-guard",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "deep links wait for loaded room data",
+      "found": true
+    },
+    {
+      "id": "m56.107c.handled-key",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "deep-link handled key prevents duplicates",
+      "found": true
+    },
+    {
+      "id": "m56.107c.review-checklist",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "review focus opens checklist",
+      "found": true
+    },
+    {
+      "id": "m56.107c.exact-seat-row",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "assistant focus requires exact active seat row",
+      "found": true
+    },
+    {
+      "id": "m56.107c.assistant-route-state",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "assistant focus routes by row state",
+      "found": true
+    },
+    {
+      "id": "m56.107c.approval-existing",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "approval focus requires an existing redemption request",
+      "found": true
+    },
+    {
+      "id": "m56.107c.unknown-focus",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "only the three recognized focus intents have action branches",
+      "found": true
+    },
+    {
+      "id": "m56.107c.seat-target",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/components/room/AssistantStatusStrip.tsx",
+      "meaning": "assistant rows expose exact seat targets",
+      "found": true
+    },
+    {
+      "id": "m56.107c.decision-target",
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "decision cards are selected by exact redemption key",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -20453,6 +20929,798 @@
       "states_explored": 31,
       "transitions_explored": 21,
       "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction",
+      "invariant": "detail missing orphan and foreign task rooms are response indistinguishable",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction",
+      "invariant": "event missing orphan and foreign task rooms are response indistinguishable",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction",
+      "invariant": "denied task reads return no task events or plaintext fields",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction",
+      "invariant": "XMTP task detail is metadata only after access",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction",
+      "invariant": "XMTP task event history is metadata only after access",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-task-access-oracle-closure-and-xmtp-redaction",
+      "invariant": "authorized hub task reads remain functional positive control",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-link-approval-exact-status-gate",
+      "invariant": "invalid approval link statuses fail closed before any write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-link-approval-exact-status-gate",
+      "invariant": "only exact input_required or working strings can be written",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-link-approval-exact-status-gate",
+      "invariant": "active task approval link is conditional and audited",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-link-approval-exact-status-gate",
+      "invariant": "terminal tasks never gain approval links or resurrect",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-a2a-link-approval-exact-status-gate",
+      "invariant": "approval status validation precedes update and audit events",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-dialogue-room-id-36-pre-sql-boundary",
+      "invariant": "overlong or nonstring dialogue room ids are rejected before SQL",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-dialogue-room-id-36-pre-sql-boundary",
+      "invariant": "dialogue room id 36 is inclusive boundary and blank is required error",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-dialogue-room-id-36-pre-sql-boundary",
+      "invariant": "dialogue create and run enforce the same pre-SQL room id boundary",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-dialogue-room-id-36-pre-sql-boundary",
+      "invariant": "rejected dialogue room ids never insert room rows",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "invariant": "valid IP rate limit keys are canonical and bounded",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "invariant": "malformed forwarding hops use digest shaped bounded stable keys",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "invariant": "untrusted direct peers ignore X-Forwarded-For",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "invariant": "trusted proxy chains choose rightmost untrusted or all trusted origin",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-rate-limit-proxy-canonical-bounded-bucket-key",
+      "invariant": "empty forwarded headers fall back to the direct peer key",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-delivery-postgres-row-lock-no-dead-update-boundary",
+      "invariant": "PostgreSQL delivery lock uses SELECT FOR UPDATE without dead tuple writes",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-delivery-postgres-row-lock-no-dead-update-boundary",
+      "invariant": "SQLite delivery paths keep the historical self update fence",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-delivery-postgres-row-lock-no-dead-update-boundary",
+      "invariant": "protected delivery work never precedes parent task locking",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-delivery-postgres-row-lock-no-dead-update-boundary",
+      "invariant": "missing parent task rows deny before delivery or result work",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109b-delivery-postgres-row-lock-no-dead-update-boundary",
+      "invariant": "offer control expire and finish share the same parent lock boundary",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "invariant": "inbound backlog never exceeds the bounded capacity",
+      "status": "proved",
+      "states_explored": 185,
+      "transitions_explored": 184,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "invariant": "inbound accepted events start in FIFO order",
+      "status": "proved",
+      "states_explored": 185,
+      "transitions_explored": 184,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "invariant": "inbound pump has at most one active execution and no idle backlog",
+      "status": "proved",
+      "states_explored": 185,
+      "transitions_explored": 184,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "invariant": "inbound callbacks resolve only after processing or counted drop",
+      "status": "proved",
+      "states_explored": 185,
+      "transitions_explored": 184,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "invariant": "inbound overflow drops are counted reported and reset on drain",
+      "status": "proved",
+      "states_explored": 185,
+      "transitions_explored": 184,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "invariant": "inbound dropped events never enter processing and resolve immediately",
+      "status": "proved",
+      "states_explored": 185,
+      "transitions_explored": 184,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-inbound-fifo-bounded-drop-accounting",
+      "invariant": "inbound accepted events are neither lost nor duplicated",
+      "status": "proved",
+      "states_explored": 185,
+      "transitions_explored": 184,
+      "max_depth": 10,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary",
+      "invariant": "exec reply never exceeds the byte cap",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary",
+      "invariant": "exec reply truncation never splits a multibyte character",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary",
+      "invariant": "exec stdout capture is bounded independent of chunking",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-exec-utf8-byte-prefix-and-output-boundary",
+      "invariant": "exec reply is sent only for nonempty successful output",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "invariant": "POSIX exec shutdown targets the process group before SIGKILL",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "invariant": "exec termination is single bounded and idempotent",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "invariant": "exec child environment never contains the wake key",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-exec-process-tree-shutdown-and-secret-env-boundary",
+      "invariant": "exec close error and finish paths settle exactly once",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement",
+      "invariant": "XMTP calls are bounded by a positive timeout",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement",
+      "invariant": "XMTP abort rejects promptly and cleans the listener",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement",
+      "invariant": "XMTP promises settle exactly once and clear timers",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-xmtp-call-timeout-abort-single-settlement",
+      "invariant": "XMTP timeout rejects hung sync and send work",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-send-usable-group-before-bounded-send",
+      "invariant": "sendText never runs before successful group synchronization",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-send-usable-group-before-bounded-send",
+      "invariant": "unusable group stops the bridge without sendText",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-bridge-send-usable-group-before-bounded-send",
+      "invariant": "sync and send are each inside bounded XMTP calls",
+      "status": "proved",
+      "states_explored": 4,
+      "transitions_explored": 2,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "invariant": "retired seat cursors are deleted before each sync round",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "invariant": "checkpoint cursor advances only after successful Hub upload",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "invariant": "invalid or stale checkpoints are not reported and do not advance",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "invariant": "activity cursor advances only after successful Hub upload",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "invariant": "activity batches are sorted integer hashed and capped at 50",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-activity-sync-retired-cursor-upload-cursor-boundary",
+      "invariant": "activity uploads contain safe metadata without params or bodies",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "invariant": "checkpoint symlinks and nonregular objects fail before content read",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "invariant": "checkpoint oversize files fail closed before parse or upload",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "invariant": "missing checkpoint is null not a sync failure or object",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-ledger-checkpoint-nofollow-64k-read-boundary",
+      "invariant": "checkpoint content read requires nofollow open and fstat",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "invariant": "invalid scan cache TTLs fail before cache creation",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "invariant": "finite nonnegative scan cache TTLs are accepted",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "invariant": "fresh scan snapshots do not restart scans",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "invariant": "stale scan snapshots return immediately with one background refresh",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "invariant": "invalidated scan generations cannot overwrite new cache state",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-agent-scan-cache-ttl-generation-inflight-boundary",
+      "invariant": "same generation scan reads share one inflight scan",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "invariant": "discovery probe timeouts fall back to positive finite defaults",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "invariant": "discovery remaining version budget is positive and never exceeds probe budget",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "invariant": "discovery budget uses monotonic performance clock",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-assistant-discovery-monotonic-budget-failclosed-boundary",
+      "invariant": "discovery total timeout fails unresolved slots closed as not installed",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction",
+      "invariant": "discovered absolute path text is dropped entirely",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction",
+      "invariant": "discovered relative model names survive bounded to 80 chars",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction",
+      "invariant": "discovered secret bearing text is redacted before output",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111d-discovered-text-secret-and-absolute-path-redaction",
+      "invariant": "discovered control and long text is cleaned and bounded",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "invariant": "home working lane excludes viewer rooms and nonworking states",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "invariant": "home working lane contains only working rows with encoded focus links",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "invariant": "home completion lane excludes failed and viewer rows",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "invariant": "home completion rows link to activity panel metadata",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "invariant": "triage pulse is separate from actionable attention queue",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "invariant": "empty attention queue stays unmounted even when pulse is empty",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-home-triage-pulse-empty-attention-isolation",
+      "invariant": "empty triage pulse returns null",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-attention-deep-link-href-shape-encoding",
+      "invariant": "approval deep links include members panel focus and encoded redemption",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-attention-deep-link-href-shape-encoding",
+      "invariant": "blocked deep links include encoded assistant focus and seat",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-attention-deep-link-href-shape-encoding",
+      "invariant": "review deep links target review focus directly",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-attention-deep-link-href-shape-encoding",
+      "invariant": "attention deep links encode room path and query components",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "invariant": "room focus deep links wait for room loaded",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "invariant": "review focus opens room checklist once",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "invariant": "assistant focus routes by real row state and targets exact seat",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "invariant": "missing or unknown focus targets never navigate",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "invariant": "existing approval focus reaches the decision surface",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107c-room-focus-deep-link-routing-once-boundary",
+      "invariant": "repeated focus query key is handled at most once",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
       "expected": "proved"
     }
   ]
