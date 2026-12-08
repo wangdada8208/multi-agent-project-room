@@ -10193,6 +10193,111 @@
       "path": "workers/xmtp-member/src/secureFile.ts",
       "meaning": "the directory fsync happens only after successful exclusive publication",
       "found": true
+    },
+    {
+      "id": "m52.a2a.missing-permission-first",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "A2A missing rooms evaluate the viewer role before the not-found response",
+      "found": true
+    },
+    {
+      "id": "m52.a2a.existing-permission-before-tasks",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "A2A room-task listing evaluates the viewer role before reading tasks",
+      "found": true
+    },
+    {
+      "id": "m52.approval.create-access-before-role",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval creation routes through the shared access oracle before member authorization",
+      "found": true
+    },
+    {
+      "id": "m52.approval.list-access-before-role",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval listing routes through the shared access oracle before reading approvals",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.agent-permission-before-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/activity/workstream_routes.py",
+      "meaning": "cloud-agent workstream writes require room membership before seat lookup",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.agent-own-live-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/activity/workstream_routes.py",
+      "meaning": "cloud-agent workstream writes then require the agent own live unpaused seat",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.user-permission-before-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "human workstream writes require room membership before seat lookup",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.helper-owner-permission-before-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "helper workstream writes require an active owner with room membership before seat lookup",
+      "found": true
+    },
+    {
+      "id": "m52.artifact.closed-label-table",
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "artifact labels come from a closed kind-to-fixed-metadata table",
+      "found": true
+    },
+    {
+      "id": "m52.artifact.exact-kind-label",
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "artifact validation requires exact fixed metadata for the artifact kind",
+      "found": true
+    },
+    {
+      "id": "m52.ws.parent-before-persist",
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "websocket parent_id validation happens before message persistence",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.ack-conditional-lease",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "task acknowledgement uses a conditional pending-state lease write owned by the connection",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.owner-expiry-required",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "lease and progress control require the acked state matching owner and unexpired lease",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.progress-before-write",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "progress payload validation happens before the conditional lease-extending write",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.committed-values-no-readback",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "successful delivery control responses use the computed committed lease deadline without row readback",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -42956,6 +43061,188 @@
       "counterexample_actions": [
         "capture the temporary file dev and inode identity before attempting publication",
         "hardlink publication fails closed on EEXIST and the outer path removes the unpublished temporary file"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary/room-existence-first",
+      "invariant": "mutation exposing missing rooms before authz reopens the existence oracle",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation resolves a missing room to 404 before evaluating the caller role  →  roomaccess[approval-outsider-missing, status=404, body=missing-room-detail, authz=False, data=False]\nviolation-state: roomaccess[approval-outsider-missing, status=404, body=missing-room-detail, authz=False, data=False]",
+      "counterexample_actions": [
+        "mutation resolves a missing room to 404 before evaluating the caller role"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary/outsider-allowed",
+      "invariant": "mutation allowing outsiders leaks approval or task data",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. an authorized caller reaches the approval or task-list handler for an existing room  →  roomaccess[approval-outsider-existing, status=200, body=approval-result, authz=True, data=True]\nviolation-state: roomaccess[approval-outsider-existing, status=200, body=approval-result, authz=True, data=True]",
+      "counterexample_actions": [
+        "an authorized caller reaches the approval or task-list handler for an existing room"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary/missing-reveals-detail",
+      "invariant": "mutation changing missing-room detail breaks response indistinguishability",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the caller role is evaluated before any room existence or room data is exposed  →  roomaccess[approval-outsider-missing, status=403, body=missing-room-detail, authz=True, data=False]\nviolation-state: roomaccess[approval-outsider-missing, status=403, body=missing-room-detail, authz=True, data=False]",
+      "counterexample_actions": [
+        "the caller role is evaluated before any room existence or room data is exposed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary/seat-before-permission",
+      "invariant": "mutation looking up seats before permission reopens the seat oracle",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation reveals seat absence before evaluating room membership  →  workstream[agent-outsider-missing-seat, status=404, authz=False, lookup=True, write=False]\nviolation-state: workstream[agent-outsider-missing-seat, status=404, authz=False, lookup=True, write=False]",
+      "counterexample_actions": [
+        "mutation reveals seat absence before evaluating room membership"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary/revoked-agent-writes",
+      "invariant": "mutation treating revoked membership as active enables forbidden writes",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. an active member writes only its own bound manageable live seat  →  workstream[agent-revoked-own-live, status=204, authz=True, lookup=True, write=True]\nviolation-state: workstream[agent-revoked-own-live, status=204, authz=True, lookup=True, write=True]",
+      "counterexample_actions": [
+        "an active member writes only its own bound manageable live seat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary/ownership-check-dropped",
+      "invariant": "mutation dropping ownership enables cross-seat writes",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. an active member writes only its own bound manageable live seat  →  workstream[agent-member-other-live, status=204, authz=True, lookup=True, write=True]\nviolation-state: workstream[agent-member-other-live, status=204, authz=True, lookup=True, write=True]",
+      "counterexample_actions": [
+        "an active member writes only its own bound manageable live seat"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary/caller-label-sanitized",
+      "invariant": "mutation restoring sanitized caller labels admits attacker-controlled metadata",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the artifact label as fixed metadata selected by the closed kind  →  artifact[checklist-wrong-fixed, accepted=True, label=链接信息, caller=True]\nviolation-state: artifact[checklist-wrong-fixed, accepted=True, label=链接信息, caller=True]",
+      "counterexample_actions": [
+        "validate the artifact label as fixed metadata selected by the closed kind"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary/kind-mapping-dropped",
+      "invariant": "mutation dropping kind mapping accepts wrong fixed labels",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the artifact label as fixed metadata selected by the closed kind  →  artifact[checklist-wrong-fixed, accepted=True, label=链接信息, caller=True]\nviolation-state: artifact[checklist-wrong-fixed, accepted=True, label=链接信息, caller=True]",
+      "counterexample_actions": [
+        "validate the artifact label as fixed metadata selected by the closed kind"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary-parent/parent-unvalidated",
+      "invariant": "mutation removing parent validation sends invalid values to persistence",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. a valid absent null or bounded string parent_id reaches message persistence  →  parent[empty-string, accepted=True, error=-, persist=True]\nviolation-state: parent[empty-string, accepted=True, error=-, persist=True]",
+      "counterexample_actions": [
+        "a valid absent null or bounded string parent_id reaches message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary-parent/parent-type-coerced",
+      "invariant": "mutation coercing parent types breaks the closed websocket input boundary",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. a valid absent null or bounded string parent_id reaches message persistence  →  parent[object, accepted=True, error=-, persist=True]\nviolation-state: parent[object, accepted=True, error=-, persist=True]",
+      "counterexample_actions": [
+        "a valid absent null or bounded string parent_id reaches message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary/validate-progress-after-write",
+      "invariant": "mutation validating progress after the write leaves a partial lease mutation",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. invalid progress is denied without an accepted lease-extending write  →  delivery[progress-bad-phase, accepted=False, denied=True, write=True, deadline=-, readback=False]\nviolation-state: delivery[progress-bad-phase, accepted=False, denied=True, write=True, deadline=-, readback=False]",
+      "counterexample_actions": [
+        "invalid progress is denied without an accepted lease-extending write"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary/invalid-progress-accepted",
+      "invariant": "mutation accepting invalid progress violates the closed payload boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the conditional lease write succeeds once and the response uses the computed committed deadline  →  delivery[progress-bad-phase, accepted=True, denied=False, write=True, deadline=computed-write-deadline, readback=False]\nviolation-state: delivery[progress-bad-phase, accepted=True, denied=False, write=True, deadline=computed-write-deadline, readback=False]",
+      "counterexample_actions": [
+        "the conditional lease write succeeds once and the response uses the computed committed deadline"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary/stale-row-readback",
+      "invariant": "mutation using readback state can return a stale lease deadline",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the conditional lease write succeeds once and the response uses the computed committed deadline  →  delivery[ack-pending-valid, accepted=True, denied=False, write=True, deadline=stale-row-deadline, readback=True]\nviolation-state: delivery[ack-pending-valid, accepted=True, denied=False, write=True, deadline=stale-row-deadline, readback=True]",
+      "counterexample_actions": [
+        "the conditional lease write succeeds once and the response uses the computed committed deadline"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary/lease-owner-not-required",
+      "invariant": "mutation dropping lease ownership enables cross-connection control",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the conditional lease write succeeds once and the response uses the computed committed deadline  →  delivery[lease-wrong-owner, accepted=True, denied=False, write=True, deadline=computed-write-deadline, readback=False]\nviolation-state: delivery[lease-wrong-owner, accepted=True, denied=False, write=True, deadline=computed-write-deadline, readback=False]",
+      "counterexample_actions": [
+        "the conditional lease write succeeds once and the response uses the computed committed deadline"
       ],
       "expected": "counterexample"
     }

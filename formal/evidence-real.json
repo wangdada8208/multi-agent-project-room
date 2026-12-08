@@ -10193,6 +10193,111 @@
       "path": "workers/xmtp-member/src/secureFile.ts",
       "meaning": "the directory fsync happens only after successful exclusive publication",
       "found": true
+    },
+    {
+      "id": "m52.a2a.missing-permission-first",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "A2A missing rooms evaluate the viewer role before the not-found response",
+      "found": true
+    },
+    {
+      "id": "m52.a2a.existing-permission-before-tasks",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "A2A room-task listing evaluates the viewer role before reading tasks",
+      "found": true
+    },
+    {
+      "id": "m52.approval.create-access-before-role",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval creation routes through the shared access oracle before member authorization",
+      "found": true
+    },
+    {
+      "id": "m52.approval.list-access-before-role",
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval listing routes through the shared access oracle before reading approvals",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.agent-permission-before-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/activity/workstream_routes.py",
+      "meaning": "cloud-agent workstream writes require room membership before seat lookup",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.agent-own-live-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/activity/workstream_routes.py",
+      "meaning": "cloud-agent workstream writes then require the agent own live unpaused seat",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.user-permission-before-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "human workstream writes require room membership before seat lookup",
+      "found": true
+    },
+    {
+      "id": "m52.workstream.helper-owner-permission-before-seat",
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "helper workstream writes require an active owner with room membership before seat lookup",
+      "found": true
+    },
+    {
+      "id": "m52.artifact.closed-label-table",
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "artifact labels come from a closed kind-to-fixed-metadata table",
+      "found": true
+    },
+    {
+      "id": "m52.artifact.exact-kind-label",
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "path": "backend/app/activity/workstream_models.py",
+      "meaning": "artifact validation requires exact fixed metadata for the artifact kind",
+      "found": true
+    },
+    {
+      "id": "m52.ws.parent-before-persist",
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "websocket parent_id validation happens before message persistence",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.ack-conditional-lease",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "task acknowledgement uses a conditional pending-state lease write owned by the connection",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.owner-expiry-required",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "lease and progress control require the acked state matching owner and unexpired lease",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.progress-before-write",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "progress payload validation happens before the conditional lease-extending write",
+      "found": true
+    },
+    {
+      "id": "m52.delivery.committed-values-no-readback",
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "successful delivery control responses use the computed committed lease deadline without row readback",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -17449,6 +17554,150 @@
       "states_explored": 23,
       "transitions_explored": 17,
       "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "invariant": "outsiders cannot distinguish missing from foreign rooms",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "invariant": "room permission is evaluated before existence or data",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "invariant": "authorized existing rooms reach handlers and missing rooms are not-found after authz",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-room-approval-a2a-existence-oracle-boundary",
+      "invariant": "room no-access responses carry no room or task detail",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "invariant": "workstream seat existence is not an oracle before permission",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "invariant": "revoked or absent membership cannot write workstream state",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "invariant": "workstream writes require the actor-specific live seat relation",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-workstream-membership-before-seat-write-boundary",
+      "invariant": "workstream failure order never writes through lookup or lifecycle failures",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "invariant": "artifact labels are exact fixed metadata for their kind",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary",
+      "invariant": "wrong empty or caller-supplied artifact labels are rejected",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary-parent",
+      "invariant": "websocket parent id accepts only absent null or bounded strings",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-artifact-label-and-ws-parent-input-boundary-parent",
+      "invariant": "invalid websocket parent id is rejected before persistence",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "invariant": "delivery control denies stale state wrong owner or expired lease",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "invariant": "invalid progress is validated before any lease-extending write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "invariant": "accepted delivery control responses use the computed committed lease deadline",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave106b-delivery-lease-progress-conditional-write-boundary",
+      "invariant": "valid delivery control extends the lease exactly through the conditional write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
       "expected": "proved"
     }
   ]
