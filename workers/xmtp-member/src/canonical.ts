@@ -4,21 +4,40 @@
  * paramsShapeOk 防深层/超宽参数让 JSON.stringify 或哈希计算变成投递面。
  */
 
-function canonicalize(value: unknown): unknown {
-  if (value === null || typeof value !== "object") return value;
-  if (Array.isArray(value)) return value.map(canonicalize);
-  const out: Record<string, unknown> = {};
-  for (const key of Object.keys(value as Record<string, unknown>).sort()) {
-    const v = (value as Record<string, unknown>)[key];
-    if (v === undefined) continue;
-    out[key] = canonicalize(v);
+function serializeCanonicalValue(value: unknown): string | undefined {
+  if (value === undefined || typeof value === "function" || typeof value === "symbol") return undefined;
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) {
+    const items: string[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      items.push(serializeCanonicalValue(value[index]) ?? "null");
+    }
+    return `[${items.join(",")}]`;
   }
-  return out;
+  const fields: string[] = [];
+  for (const key of Object.keys(value).sort()) {
+    const serialized = serializeCanonicalValue(Reflect.get(value, key));
+    if (serialized !== undefined) fields.push(`${JSON.stringify(key)}:${serialized}`);
+  }
+  return `{${fields.join(",")}}`;
 }
 
-/** 与 JSON.stringify 一样丢弃 undefined 对象键，但键序稳定。 */
+/** 与 JSON.stringify 一样丢弃 undefined 对象键，但键序稳定且不被整数键或 __proto__ 特判改写。 */
 export function canonicalStringify(value: unknown): string {
-  return JSON.stringify(canonicalize(value));
+  const serialized = serializeCanonicalValue(value);
+  if (serialized === undefined) throw new Error("canonical_json_unsupported");
+  return serialized;
+}
+
+export function jsonUtf8Bytes(value: unknown): number | null {
+  let serialized: string | undefined;
+  try {
+    serialized = JSON.stringify(value);
+  } catch {
+    return null;
+  }
+  if (serialized === undefined) return null;
+  return Buffer.byteLength(serialized, "utf8");
 }
 
 /** scope/action 一律小写去空白后才进裁决与持久化，杜绝 "PAYMENT.send"/" payment.x" 绕过。 */
@@ -28,7 +47,7 @@ export function normalizeScope(scope: string): string {
 
 export const MAX_PARAM_DEPTH = 8;
 export const MAX_PARAM_KEYS = 128;
-export const MAX_PARAM_ARRAY = 200;
+const MAX_PARAM_ARRAY = 200;
 export const MAX_PARAM_BYTES = 8192;
 export const MAX_TASK_ROUNDS = 64;
 
