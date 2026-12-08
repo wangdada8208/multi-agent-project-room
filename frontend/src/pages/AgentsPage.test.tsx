@@ -383,11 +383,12 @@ it("puts plain-language fleet status before setup and hides advanced remote setu
     const roomSummary = summary.room_summaries["room-42"];
     roomSummary.seats = [
       { seat_id: "seat-idle", room_id: "room-42", agent_user_id: "agent-idle", agent_display_name: "Grok Bot", owner_user_id: "owner-1", kind: "cloud-agent", trust_tier: "cloud-api", xmtp_address: "0x4", group_status: "added", source: "invite", paused_at: null },
+      { seat_id: "seat-paused", room_id: "room-42", agent_user_id: "agent-paused", agent_display_name: "Kimi", owner_user_id: "owner-1", kind: "cloud-agent", trust_tier: "cloud-api", xmtp_address: "0x5", group_status: "added", source: "invite", paused_at: "2026-12-08T10:00:00Z" },
       { seat_id: "seat-review", room_id: "room-42", agent_user_id: "agent-review", agent_display_name: "Codex", owner_user_id: "owner-1", kind: "codex", trust_tier: "local-cli", xmtp_address: "0x2", group_status: "added", source: "helper", paused_at: null },
       { seat_id: "seat-blocked", room_id: "room-42", agent_user_id: "agent-blocked", agent_display_name: "Claude Code", owner_user_id: "owner-1", kind: "claude-code", trust_tier: "local-cli", xmtp_address: "0x1", group_status: "added", source: "helper", paused_at: null },
     ];
-    roomSummary.seat_count = 3;
-    roomSummary.total_seat_count = 3;
+    roomSummary.seat_count = 4;
+    roomSummary.total_seat_count = 4;
     roomSummary.workStates = [
       { seatId: "seat-review", workState: "needs_review", updatedAt: null },
       { seatId: "seat-blocked", workState: "blocked", updatedAt: null },
@@ -398,9 +399,22 @@ it("puts plain-language fleet status before setup and hides advanced remote setu
   expect(fleet?.textContent).toContain("助手现在怎么样");
   expect(fleet?.textContent).toContain("卡住了等你");
   expect(fleet?.textContent).toContain("做完了等你验收");
+  expect(fleet?.textContent).toContain("已暂停");
   expect(fleet?.textContent).toContain("空闲");
   const names = [...(fleet?.querySelectorAll(".agent-fleet-card__copy strong") ?? [])].map((el) => el.textContent);
-  expect(names).toEqual(["Claude Code", "Codex", "Grok Bot"]);
+  expect(names).toEqual(["Claude Code", "Codex", "Kimi", "Grok Bot"]);
+  const cards = [...(fleet?.querySelectorAll<HTMLElement>("[data-agent-fleet-link]") ?? [])];
+  expect(cards).toHaveLength(4);
+  expect(cards[0].getAttribute("href")).toBe("/rooms/room-42?focus=assistant&seat=seat-blocked");
+  expect(cards[1].getAttribute("href")).toBe("/rooms/room-42?focus=review");
+  expect(cards[2].getAttribute("href")).toBe("/rooms/room-42");
+  cards[0].focus();
+  await act(async () => {
+    cards[0].dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+  });
+  expect(document.activeElement).toBe(cards[1]);
+  await act(async () => cards[0].click());
+  expect(sessionStorage.getItem("parlor-agent-fleet-return-v1")).toBe("seat-blocked");
   const paths = container.querySelector(".wb-setup-paths");
   expect(paths?.firstElementChild?.classList.contains("wb-cloud")).toBe(true);
   const advanced = paths?.querySelector("details.wb-remote-advanced");
