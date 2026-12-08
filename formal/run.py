@@ -98,6 +98,12 @@ import model54_wave109d_outgoing_trigger_persistence_bounds as m54_outgoing_trig
 import model54_wave109d_revocation_inbox_jsonl_bounds as m54_revocation_inbox_jsonl  # noqa: E402
 import model54_wave109d_mcp_config_bounds as m54_mcp_config  # noqa: E402
 import model54_wave106c_member_confirmation_focus_bounds as m54_member_focus  # noqa: E402
+import model55_wave108b_room_message_oracle_bounds as m55_room_oracle  # noqa: E402
+import model55_wave108b_ws_checkpoint_serialization_bounds as m55_ws_checkpoint  # noqa: E402
+import model55_wave110d_mcp_approval_queue_bounds as m55_mcp_queue  # noqa: E402
+import model55_wave110d_sender_policy_bounds as m55_sender_policy  # noqa: E402
+import model55_wave110d_envelope_canonical_bounds as m55_envelope_canonical  # noqa: E402
+import model55_wave110d_ledger_chain_bounds as m55_ledger_chain  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -201,6 +207,12 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m54_revocation_inbox_jsonl.run_checks(mutate=mutate))
     checks.extend(m54_mcp_config.run_checks(mutate=mutate))
     checks.extend(m54_member_focus.run_checks(mutate=mutate))
+    checks.extend(m55_room_oracle.run_checks(mutate=mutate))
+    checks.extend(m55_ws_checkpoint.run_checks(mutate=mutate))
+    checks.extend(m55_mcp_queue.run_checks(mutate=mutate))
+    checks.extend(m55_sender_policy.run_checks(mutate=mutate))
+    checks.extend(m55_envelope_canonical.run_checks(mutate=mutate))
+    checks.extend(m55_ledger_chain.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

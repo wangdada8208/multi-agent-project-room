@@ -11355,6 +11355,356 @@
       "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
       "meaning": "unmounting the attachment dock increments generation and aborts active encryption",
       "found": true
+    },
+    {
+      "id": "m55.detail.missing-generic-403",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room detail missing rooms use the generic 403 rather than a 404 existence oracle",
+      "found": true
+    },
+    {
+      "id": "m55.detail.inactive-permission-split",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "inactive room detail splits outsider 403 from authorized-member 404 after permission",
+      "found": true
+    },
+    {
+      "id": "m55.detail.pending-structured-403",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "pending join applicants receive a structured 403 approval response",
+      "found": true
+    },
+    {
+      "id": "m55.detail.foreign-generic-before-metadata",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "foreign room detail denial is the same generic 403 before any metadata return",
+      "found": true
+    },
+    {
+      "id": "m55.messages.missing-permission-denied",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "message history missing rooms enter the shared PermissionDenied boundary",
+      "found": true
+    },
+    {
+      "id": "m55.messages.viewer-before-transport-cursor",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "message history requires viewer permission before inactive XMTP or cursor behavior",
+      "found": true
+    },
+    {
+      "id": "m55.messages.permission-handler-403-detail",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "PermissionDenied responses are uniform 403 detail responses",
+      "found": true
+    },
+    {
+      "id": "m55.ws.raw-type-nul-before-strip",
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "WebSocket content type and NUL validation occur before stripping",
+      "found": true
+    },
+    {
+      "id": "m55.ws.invalid-content-before-persist",
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "invalid WebSocket content continues before the persistence call",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.postgres-gate",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint row locking is explicitly scoped to PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.sorted-unique-rooms",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint room locks are sorted and deduplicated",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.room-row-for-update",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint ingestion takes each room row FOR UPDATE",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.helper-lock-before-verify",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper checkpoint ingestion locks rooms before signature verification",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.agent-lock-before-verify",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent checkpoint ingestion locks the room before signature verification",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.issue-chain-map",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval issuance has a per-directory promise chain map",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.resolved-dir-chain-key",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval serialization keys chains by resolved directory",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.parse-prune-write-in-chain",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "each chained MCP approval validates prunes to cap-minus-one and only then writes",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.failure-tail-not-poisoned",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval chain tails catch errors only for continuation while caller errors still propagate",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.same-tail-cleanup",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval chain cleanup removes only the same tail promise",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.file-ceiling-64",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval issuance retains the production 64-file ceiling",
+      "found": true
+    },
+    {
+      "id": "m55.sender.ttl-max-constructor-guards",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group member cache constructor rejects invalid TTLs and cache cardinalities",
+      "found": true
+    },
+    {
+      "id": "m55.sender.parse-member-shape-failclosed",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group roster parsing fails closed on malformed member shapes",
+      "found": true
+    },
+    {
+      "id": "m55.sender.address-normalization-regex",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group roster addresses are validated then lowercase-normalized",
+      "found": true
+    },
+    {
+      "id": "m55.sender.refresh-version-token",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "every group roster refresh carries a version token",
+      "found": true
+    },
+    {
+      "id": "m55.sender.refresh-deletes-old-cache",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "a forced refresh evicts the old cache entry before fetching the roster",
+      "found": true
+    },
+    {
+      "id": "m55.sender.latest-version-nonempty-cache-write",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "only the latest nonempty roster refresh may write the group cache",
+      "found": true
+    },
+    {
+      "id": "m55.sender.epoch-mismatch-empty-result",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "an invalidation epoch mismatch suppresses the stale roster result",
+      "found": true
+    },
+    {
+      "id": "m55.sender.revocation-force-refresh-epoch-removal",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "revoked senders require forced presence stable epoch and durable revocation removal",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.direct-sorted-reflect-keys",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical serialization uses sorted own keys Reflect access and explicit key quoting",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.array-undefined-null",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical array holes and undefined values become null",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.unsupported-root-fails",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "unsupported canonical root values fail closed",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.utf8-byte-measure",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "JSON byte measurement uses UTF-8 bytes",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.shape-budgets",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "parameter shape enforces depth shared-key and array budgets",
+      "found": true
+    },
+    {
+      "id": "m55.envelope.strict-utc-date-order",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "envelope dates are real UTC calendar dates in nondecreasing order",
+      "found": true
+    },
+    {
+      "id": "m55.envelope.control-regex-classes",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "envelope identifier and text control character classes are distinct",
+      "found": true
+    },
+    {
+      "id": "m55.envelope.whole-wire-utf8-cap",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "whole envelopes are capped by UTF-8 bytes rather than UTF-16 length",
+      "found": true
+    },
+    {
+      "id": "m55.envelope.action-params-utf8-shape-purpose",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action request params use UTF-8 byte caps shape limits and control-safe purposes",
+      "found": true
+    },
+    {
+      "id": "m55.outgoing.request-bad-purpose",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "outgoing request purposes reject forbidden control text",
+      "found": true
+    },
+    {
+      "id": "m55.trigger.template-utf8-shape",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger templates use UTF-8 byte caps and shape limits",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.append-chain-map-key",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "same-path ledger appends serialize by resolved file path",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.append-options-validated",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction max and keep options are validated before append work",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.caller-chain-fields-stripped",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "caller supplied ledger chain fields are discarded",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.regenerate-head-chain",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger seq prev hash and entry hash are regenerated from the real chained head",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.compaction-verify-refuse",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction refuses an unverified chain before rewriting",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.compaction-base-temp-rename-chmod",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction writes signed base plus retained suffix through temp rename and chmod",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.object-only-read",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "readLedger admits only object ledger entries and excludes base rows",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.physical-entry-lines",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "verifyLedger preserves physical line numbers across malformed rows",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.primitive-malformed-not-legacy",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "primitive valid JSON ledger rows are malformed rather than legacy entries",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.base-first-signer-signature",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger base must be first and signed by the expected seat",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.artifact-active-pid-preserved",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction cleanup removes only inactive matching temp artifacts",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -46757,6 +47107,536 @@
       "shortest_counterexample": "1. restore attachment trigger focus before requesting cancellation of the outbound chunked send  →  attachment-focus[send-cancel, step=0, kind=sending, gen=0, active=False]\nviolation-state: attachment-focus[send-cancel, step=0, kind=sending, gen=0, active=False]",
       "counterexample_actions": [
         "restore attachment trigger focus before requesting cancellation of the outbound chunked send"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary/detail-missing-404",
+      "invariant": "mutation exposing missing room details as 404 reopens the room existence oracle",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: expose whether the room row exists before applying the outsider denial  →  route[detail-missing-outsider, status=404, detail=room-exists-oracle, meta=False, read=False]\nviolation-state: route[detail-missing-outsider, status=404, detail=room-exists-oracle, meta=False, read=False]",
+      "counterexample_actions": [
+        "mutation: expose whether the room row exists before applying the outsider denial"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary/messages-missing-404",
+      "invariant": "mutation exposing missing message rooms as 404 reopens the history existence oracle",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: expose a missing message-history room as a 404 before the shared denial  →  route[messages-missing-outsider, status=404, detail=room-exists-oracle, meta=False, read=False]\nviolation-state: route[messages-missing-outsider, status=404, detail=room-exists-oracle, meta=False, read=False]",
+      "counterexample_actions": [
+        "mutation: expose a missing message-history room as a 404 before the shared denial"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary/permission-after-cursor",
+      "invariant": "mutation validating cursors before permission gives foreign callers a distinct response",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: validate the user-controlled cursor before checking viewer permission  →  route[messages-active-foreign, status=400, detail=Invalid after timestamp, meta=False, read=False]\nviolation-state: route[messages-active-foreign, status=400, detail=Invalid after timestamp, meta=False, read=False]",
+      "counterexample_actions": [
+        "mutation: validate the user-controlled cursor before checking viewer permission"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary/pending-flattened",
+      "invariant": "mutation flattening pending approval removes the explicit applicant feedback boundary",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: flatten the applicant's structured pending-approval response into the foreign-room denial  →  route[detail-pending-applicant, status=403, detail=你还没有这个房间的访问权限, meta=False, read=False]\nviolation-state: route[detail-pending-applicant, status=403, detail=你还没有这个房间的访问权限, meta=False, read=False]",
+      "counterexample_actions": [
+        "mutation: flatten the applicant's structured pending-approval response into the foreign-room denial"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary/inactive-treated-as-foreign",
+      "invariant": "mutation treating authorized inactive rooms as foreign denials breaks the post-permission closed-room boundary",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: hide the authorized inactive-room state behind the outsider denial  →  route[detail-inactive-member, status=403, detail=你还没有这个房间的访问权限, meta=False, read=False]\nviolation-state: route[detail-inactive-member, status=403, detail=你还没有这个房间的访问权限, meta=False, read=False]",
+      "counterexample_actions": [
+        "mutation: hide the authorized inactive-room state behind the outsider denial"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary/xmtp-before-permission",
+      "invariant": "mutation returning XMTP empty pages before permission leaks endpoint behavior to outsiders",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: return the XMTP empty page before checking viewer permission  →  route[messages-xmtp-foreign-invalid-after, status=200, detail=empty-xmtp-page, meta=False, read=False]\nviolation-state: route[messages-xmtp-foreign-invalid-after, status=200, detail=empty-xmtp-page, meta=False, read=False]",
+      "counterexample_actions": [
+        "mutation: return the XMTP empty page before checking viewer permission"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary/coerce-content-str",
+      "invariant": "mutation coercing non-string websocket content persists attacker-controlled string representations",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate first, then route and persist exactly one stripped text message  →  ws[ws-none, err=-, persisted='None', route=True]\nviolation-state: ws[ws-none, err=-, persisted='None', route=True]",
+      "counterexample_actions": [
+        "validate first, then route and persist exactly one stripped text message"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary/nul-accepted",
+      "invariant": "mutation accepting NUL-bearing websocket content reaches the PostgreSQL persistence boundary",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate first, then route and persist exactly one stripped text message  →  ws[ws-nul, err=-, persisted='before\\x00after', route=True]\nviolation-state: ws[ws-nul, err=-, persisted='before\\x00after', route=True]",
+      "counterexample_actions": [
+        "validate first, then route and persist exactly one stripped text message"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary/persist-before-validation",
+      "invariant": "mutation persisting before content validation violates the zero-write rejection boundary",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. reject non-string or NUL-bearing content with invalid_content before routing or persistence  →  ws[ws-none, err=invalid_content, persisted='None', route=False]\nviolation-state: ws[ws-none, err=invalid_content, persisted='None', route=False]",
+      "counterexample_actions": [
+        "reject non-string or NUL-bearing content with invalid_content before routing or persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary/trim-validation-skipped",
+      "invariant": "mutation skipping whitespace validation persists empty message bodies",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate first, then route and persist exactly one stripped text message  →  ws[ws-empty, err=-, persisted='', route=True]\nviolation-state: ws[ws-empty, err=-, persisted='', route=True]",
+      "counterexample_actions": [
+        "validate first, then route and persist exactly one stripped text message"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary/lock-removed",
+      "invariant": "mutation removing the room row lock lets concurrent first writers split stream ownership",
+      "status": "counterexample",
+      "states_explored": 71,
+      "transitions_explored": 69,
+      "max_depth": 6,
+      "shortest_counterexample": "1. A enters the per-room checkpoint critical section after locking and verification  →  checkpoint[race-first-claim, pc=(critical,waiting), owners=(), status=(-,-)]\n2. A reads the current first-stream owner inside the room-row critical section  →  checkpoint[race-first-claim, pc=(read,waiting), owners=(), status=(-,-)]\n3. B enters the per-room checkpoint critical section after locking and verification  →  checkpoint[race-first-claim, pc=(read,critical), owners=(), status=(-,-)]\n4. B reads the current first-stream owner inside the room-row critical section  →  checkpoint[race-first-claim, pc=(read,read), owners=(), status=(-,-)]\n5. A finishes the serialized first-stream ownership decision and releases the room row  →  checkpoint[race-first-claim, pc=(done,read), owners=('0xowner',), status=(200,-)]\n6. B finishes the serialized first-stream ownership decision and releases the room row  →  checkpoint[race-first-claim, pc=(done,done), owners=('0xowner', '0xseat'), status=(200,200)]\nviolation-state: checkpoint[race-first-claim, pc=(done,done), owners=('0xowner', '0xseat'), status=(200,200)]",
+      "counterexample_actions": [
+        "A enters the per-room checkpoint critical section after locking and verification",
+        "A reads the current first-stream owner inside the room-row critical section",
+        "B enters the per-room checkpoint critical section after locking and verification",
+        "B reads the current first-stream owner inside the room-row critical section",
+        "A finishes the serialized first-stream ownership decision and releases the room row",
+        "B finishes the serialized first-stream ownership decision and releases the room row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary/unsorted-lock",
+      "invariant": "mutation using unsorted duplicate room locks breaks the deadlock-free lock order boundary",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 5,
+      "max_depth": 2,
+      "shortest_counterexample": "1. lock distinct checkpoint rooms in sorted order before signer verification and ownership reads  →  checkpoint[lock-order-multiroom, pc=(waiting,waiting), owners=(), status=(-,-)]\nviolation-state: checkpoint[lock-order-multiroom, pc=(waiting,waiting), owners=(), status=(-,-)]",
+      "counterexample_actions": [
+        "lock distinct checkpoint rooms in sorted order before signer verification and ownership reads"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary/lock-after-verify",
+      "invariant": "mutation verifying before the room lock reopens unchecked ownership-read ordering",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 5,
+      "max_depth": 2,
+      "shortest_counterexample": "1. lock distinct checkpoint rooms in sorted order before signer verification and ownership reads  →  checkpoint[lock-order-multiroom, pc=(waiting,waiting), owners=(), status=(-,-)]\nviolation-state: checkpoint[lock-order-multiroom, pc=(waiting,waiting), owners=(), status=(-,-)]",
+      "counterexample_actions": [
+        "lock distinct checkpoint rooms in sorted order before signer verification and ownership reads"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary/queue-removed",
+      "invariant": "mutation removing the per-directory issue chain overlaps prune/write critical sections",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "shortest_counterexample": "1. w1 enters the same-directory approval issuance chain  →  mcp-issue[race-two-writers, files=4, active=('w1',), results=(-,-)]\n2. w2 enters the same-directory approval issuance chain  →  mcp-issue[race-two-writers, files=4, active=('w1', 'w2'), results=(-,-)]\nviolation-state: mcp-issue[race-two-writers, files=4, active=('w1', 'w2'), results=(-,-)]",
+      "counterexample_actions": [
+        "w1 enters the same-directory approval issuance chain",
+        "w2 enters the same-directory approval issuance chain"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary/queue-removed",
+      "invariant": "mutation removing the per-directory issue chain exceeds the approval file ceiling",
+      "status": "counterexample",
+      "states_explored": 508,
+      "transitions_explored": 503,
+      "max_depth": 8,
+      "shortest_counterexample": "1. w1 enters the same-directory approval issuance chain  →  mcp-issue[race-two-writers, files=4, active=('w1',), results=(-,-)]\n2. w1 validates input and scans the bounded prune window before writing  →  mcp-issue[race-two-writers, files=4, active=('w1',), results=(-,-)]\n3. w1 unlinks the oldest overflow approval inside its serialized prune critical section  →  mcp-issue[race-two-writers, files=3, active=('w1',), results=(-,-)]\n4. w2 enters the same-directory approval issuance chain  →  mcp-issue[race-two-writers, files=3, active=('w1', 'w2'), results=(-,-)]\n5. w2 validates input and scans the bounded prune window before writing  →  mcp-issue[race-two-writers, files=3, active=('w1', 'w2'), results=(-,-)]\n6. w1 finishes after the durable write boundary and releases the issuance chain  →  mcp-issue[race-two-writers, files=4, active=('w2',), results=(success,-)]\n7. w2 unlinks the oldest overflow approval inside its serialized prune critical section  →  mcp-issue[race-two-writers, files=4, active=('w2',), results=(success,-)]\n8. w2 finishes after the durable write boundary and releases the issuance chain  →  mcp-issue[race-two-writers, files=5, active=(), results=(success,success)]\nviolation-state: mcp-issue[race-two-writers, files=5, active=(), results=(success,success)]",
+      "counterexample_actions": [
+        "w1 enters the same-directory approval issuance chain",
+        "w1 validates input and scans the bounded prune window before writing",
+        "w1 unlinks the oldest overflow approval inside its serialized prune critical section",
+        "w2 enters the same-directory approval issuance chain",
+        "w2 validates input and scans the bounded prune window before writing",
+        "w1 finishes after the durable write boundary and releases the issuance chain",
+        "w2 unlinks the oldest overflow approval inside its serialized prune critical section",
+        "w2 finishes after the durable write boundary and releases the issuance chain"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary/write-without-prune",
+      "invariant": "mutation writing before prune breaks the bounded approval retention boundary",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. w1 enters the same-directory approval issuance chain  →  mcp-issue[race-two-writers, files=4, active=('w1',), results=(-,-)]\n2. mutation: w1 writes an approval before pruning  →  mcp-issue[race-two-writers, files=5, active=(), results=(success,-)]\nviolation-state: mcp-issue[race-two-writers, files=5, active=(), results=(success,-)]",
+      "counterexample_actions": [
+        "w1 enters the same-directory approval issuance chain",
+        "mutation: w1 writes an approval before pruning"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary/invalid-input-written",
+      "invariant": "mutation writing invalid approval input bypasses schema validation",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: write a syntactically invalid approval without schema rejection  →  mcp-issue[invalid-room-control, files=1, active=(), results=(success,-)]\nviolation-state: mcp-issue[invalid-room-control, files=1, active=(), results=(success,-)]",
+      "counterexample_actions": [
+        "mutation: write a syntactically invalid approval without schema rejection"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary/failure-poisons-chain",
+      "invariant": "mutation poisoning the promise chain blocks later same-directory issuers after one write failure",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 21,
+      "max_depth": 5,
+      "shortest_counterexample": "1. w1 enters the same-directory approval issuance chain  →  mcp-issue[write-failure-then-success, files=1, active=('w1',), results=(-,-)]\n2. w1 validates input and scans the bounded prune window before writing  →  mcp-issue[write-failure-then-success, files=1, active=('w1',), results=(-,-)]\n3. w1 unlinks the oldest overflow approval inside its serialized prune critical section  →  mcp-issue[write-failure-then-success, files=1, active=('w1',), results=(-,-)]\n4. w1 finishes after the durable write boundary and releases the issuance chain  →  mcp-issue[write-failure-then-success, files=1, active=(), results=(error,-)]\nviolation-state: mcp-issue[write-failure-then-success, files=1, active=(), results=(error,-)]",
+      "counterexample_actions": [
+        "w1 enters the same-directory approval issuance chain",
+        "w1 validates input and scans the bounded prune window before writing",
+        "w1 unlinks the oldest overflow approval inside its serialized prune critical section",
+        "w1 finishes after the durable write boundary and releases the issuance chain"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary/return-before-write",
+      "invariant": "mutation returning before the durable write turns approval ids into undurable capabilities",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: return the approval id before the durable write completes  →  mcp-issue[success-durable, files=0, active=(), results=(success,-)]\nviolation-state: mcp-issue[success-durable, files=0, active=(), results=(success,-)]",
+      "counterexample_actions": [
+        "mutation: return the approval id before the durable write completes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary/constructor-bounds-removed",
+      "invariant": "mutation accepting invalid TTL or cache cardinality pins attacker-controlled roster state",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: accept a non-finite negative TTL or invalid cache bound  →  sender[ttl-nan, step=0, cache=(), member=False, auth=False]\nviolation-state: sender[ttl-nan, step=0, cache=(), member=False, auth=False]",
+      "counterexample_actions": [
+        "mutation: accept a non-finite negative TTL or invalid cache bound"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary/malformed-roster-cached",
+      "invariant": "mutation caching malformed rosters turns partial attacker data into sender authority",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: cache a partial roster despite malformed member shape  →  sender[roster-missing-identifiers, step=0, cache=(), member=False, auth=False]\nviolation-state: sender[roster-missing-identifiers, step=0, cache=(), member=False, auth=False]",
+      "counterexample_actions": [
+        "mutation: cache a partial roster despite malformed member shape"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary/unbounded-cache",
+      "invariant": "mutation removing cache bounds defeats oldest-group eviction and memory isolation",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: retain every group without the bounded oldest eviction  →  sender[cache-overflow, step=0, cache=('g0', 'g1', 'g2'), member=False, auth=False]\nviolation-state: sender[cache-overflow, step=0, cache=('g0', 'g1', 'g2'), member=False, auth=False]",
+      "counterexample_actions": [
+        "mutation: retain every group without the bounded oldest eviction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary/revocation-not-refreshed",
+      "invariant": "mutation reauthorizing revoked senders without a fresh stable roster reopens revocation bypass",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: clear revocation and authorize from a stale unfresh roster  →  sender[revoke-present-stable-success, step=0, cache=(), member=False, auth=True]\nviolation-state: sender[revoke-present-stable-success, step=0, cache=(), member=False, auth=True]",
+      "counterexample_actions": [
+        "mutation: clear revocation and authorize from a stale unfresh roster"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary/epoch-ignored",
+      "invariant": "mutation ignoring invalidation epochs writes stale roster data after revocation",
+      "status": "counterexample",
+      "states_explored": 41,
+      "transitions_explored": 24,
+      "max_depth": 3,
+      "shortest_counterexample": "1. start a roster refresh at the pre-invalidation group epoch  →  sender[invalidate-inflight, step=1, cache=(), member=False, auth=False]\n2. invalidate the group while the roster refresh is still in flight  →  sender[invalidate-inflight, step=2, cache=(), member=False, auth=False]\n3. mutation: write and trust the stale roster despite the advanced invalidation epoch  →  sender[invalidate-inflight, step=3, cache=(), member=False, auth=True]\nviolation-state: sender[invalidate-inflight, step=3, cache=(), member=False, auth=True]",
+      "counterexample_actions": [
+        "start a roster refresh at the pre-invalidation group epoch",
+        "invalidate the group while the roster refresh is still in flight",
+        "mutation: write and trust the stale roster despite the advanced invalidation epoch"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary/stale-version-accepted",
+      "invariant": "mutation accepting stale refresh versions lets an older nonempty roster survive a newer empty roster",
+      "status": "counterexample",
+      "states_explored": 45,
+      "transitions_explored": 28,
+      "max_depth": 5,
+      "shortest_counterexample": "1. first forced refresh starts and installs version one  →  sender[race-stale-nonempty-then-empty, step=0, cache=(), member=False, auth=False]\n2. second forced refresh starts, supersedes the first version, and evicts the old cache entry  →  sender[race-stale-nonempty-then-empty, step=0, cache=(), member=False, auth=False]\n3. first refresh finishes with the older nonempty roster  →  sender[race-stale-nonempty-then-empty, step=0, cache=(), member=True, auth=False]\n4. second refresh finishes with the newer empty roster  →  sender[race-stale-nonempty-then-empty, step=0, cache=(), member=True, auth=False]\nviolation-state: sender[race-stale-nonempty-then-empty, step=0, cache=(), member=True, auth=False]",
+      "counterexample_actions": [
+        "first forced refresh starts and installs version one",
+        "second forced refresh starts, supersedes the first version, and evicts the old cache entry",
+        "first refresh finishes with the older nonempty roster",
+        "second refresh finishes with the newer empty roster"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary/legacy-object-order",
+      "invariant": "mutation reconstructing objects loses canonical numeric-like key order and own proto keys",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. serialize canonical JSON with sorted own keys and no object reconstruction  →  envelope[canon-numeric-keys, accepted=True, out={\"2\":2,\"10\":1}, err=-]\nviolation-state: envelope[canon-numeric-keys, accepted=True, out={\"2\":2,\"10\":1}, err=-]",
+      "counterexample_actions": [
+        "serialize canonical JSON with sorted own keys and no object reconstruction"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary/array-undefined-dropped",
+      "invariant": "mutation dropping array holes changes canonical hashes and accepts unsupported roots",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. serialize arrays objects and unsupported roots with exact canonical JSON semantics  →  envelope[canon-array-undefined, accepted=True, out=[1], err=-]\nviolation-state: envelope[canon-array-undefined, accepted=True, out=[1], err=-]",
+      "counterexample_actions": [
+        "serialize arrays objects and unsupported roots with exact canonical JSON semantics"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary/shape-caps-removed",
+      "invariant": "mutation removing depth key or array shape caps admits denial-of-service parameter trees",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. enforce depth shared-key and array-length budgets before hashing or persistence  →  envelope[shape-depth-9, accepted=True, out=-, err=-]\nviolation-state: envelope[shape-depth-9, accepted=True, out=-, err=-]",
+      "counterexample_actions": [
+        "enforce depth shared-key and array-length budgets before hashing or persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary/utf16-param-cap",
+      "invariant": "mutation measuring params by UTF-16 length admits oversized multibyte action payloads",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. measure action params in serialized UTF-8 bytes before approval binding  →  envelope[params-multibyte-overbytes, accepted=True, out=-, err=-]\nviolation-state: envelope[params-multibyte-overbytes, accepted=True, out=-, err=-]",
+      "counterexample_actions": [
+        "measure action params in serialized UTF-8 bytes before approval binding"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary/regex-only-date",
+      "invariant": "mutation accepting regex-only dates admits impossible or reversed approval ranges",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. require real ordered UTC calendar dates in outbound and decoded envelopes  →  envelope[date-invalid-feb29, accepted=True, out=-, err=-]\nviolation-state: envelope[date-invalid-feb29, accepted=True, out=-, err=-]",
+      "counterexample_actions": [
+        "require real ordered UTC calendar dates in outbound and decoded envelopes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary/control-chars-accepted",
+      "invariant": "mutation accepting control chars in identifiers or purposes smuggles ambiguous protocol text",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. apply exact identifier and bounded-text control-character rules at the envelope boundary  →  envelope[request-id-nul, accepted=True, out=-, err=-]\nviolation-state: envelope[request-id-nul, accepted=True, out=-, err=-]",
+      "counterexample_actions": [
+        "apply exact identifier and bounded-text control-character rules at the envelope boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary/utf16-envelope-cap",
+      "invariant": "mutation measuring wire envelopes by UTF-16 length admits oversized multibyte envelopes",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. measure the whole wire envelope in UTF-8 bytes before JSON parsing  →  envelope[wire-multibyte-overbytes, accepted=True, out=-, err=-]\nviolation-state: envelope[wire-multibyte-overbytes, accepted=True, out=-, err=-]",
+      "counterexample_actions": [
+        "measure the whole wire envelope in UTF-8 bytes before JSON parsing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary/queue-removed",
+      "invariant": "mutation removing the same-path append chain forks ledger sequence ownership",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 17,
+      "max_depth": 3,
+      "shortest_counterexample": "1. A enters the resolved-path ledger append chain  →  ledger[append-race-two-writers, entries=0, active=('A',), err=-]\n2. B enters the resolved-path ledger append chain  →  ledger[append-race-two-writers, entries=0, active=('A', 'B'), err=-]\nviolation-state: ledger[append-race-two-writers, entries=0, active=('A', 'B'), err=-]",
+      "counterexample_actions": [
+        "A enters the resolved-path ledger append chain",
+        "B enters the resolved-path ledger append chain"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary/caller-chain-fields-accepted",
+      "invariant": "mutation trusting caller chain fields lets callers forge ledger history links",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 13,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: trust caller-supplied chain fields instead of regenerating them  →  ledger[caller-chain-fields, entries=1, active=(), err=-]\nviolation-state: ledger[caller-chain-fields, entries=1, active=(), err=-]",
+      "counterexample_actions": [
+        "mutation: trust caller-supplied chain fields instead of regenerating them"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary/compact-without-verify",
+      "invariant": "mutation compacting an unverified chain launders tampered ledger history",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 13,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: compact an unverified ledger and rewrite it anyway  →  ledger[compact-unverified, entries=0, active=(), err=-]\nviolation-state: ledger[compact-unverified, entries=0, active=(), err=-]",
+      "counterexample_actions": [
+        "mutation: compact an unverified ledger and rewrite it anyway"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary/compaction-skips-base-or-rename",
+      "invariant": "mutation skipping signed base or atomic rename breaks compaction crash and anchor boundaries",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 13,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: compact without a first signed base or atomic rename boundary  →  ledger[compact-valid, entries=0, active=(), err=-]\nviolation-state: ledger[compact-valid, entries=0, active=(), err=-]",
+      "counterexample_actions": [
+        "mutation: compact without a first signed base or atomic rename boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary/primitive-as-legacy",
+      "invariant": "mutation treating primitive rows as legacy entries hides malformed ledger data",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 13,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: count primitive valid JSON rows as legacy ledger entries  →  ledger[lines-mixed, entries=0, active=(), err=-]\nviolation-state: ledger[lines-mixed, entries=0, active=(), err=-]",
+      "counterexample_actions": [
+        "mutation: count primitive valid JSON rows as legacy ledger entries"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary/base-anywhere-or-unsigned",
+      "invariant": "mutation accepting misplaced or unsigned bases forges compaction trust anchors",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 13,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: accept a misplaced unsigned or wrong-signer ledger base  →  ledger[base-second, entries=0, active=(), err=-]\nviolation-state: ledger[base-second, entries=0, active=(), err=-]",
+      "counterexample_actions": [
+        "mutation: accept a misplaced unsigned or wrong-signer ledger base"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary/artifact-delete-active-foreign",
+      "invariant": "mutation deleting active or foreign compaction artifacts destroys live recovery evidence",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 13,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: delete active and foreign compaction artifacts  →  ledger[artifacts-cleanup, entries=0, active=(), err=-]\nviolation-state: ledger[artifacts-cleanup, entries=0, active=(), err=-]",
+      "counterexample_actions": [
+        "mutation: delete active and foreign compaction artifacts"
       ],
       "expected": "counterexample"
     }
