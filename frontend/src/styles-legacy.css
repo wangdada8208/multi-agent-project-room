@@ -1112,4 +1112,8 @@
   .copy-btn {
     min-height: 44px;
   }
+
+  .panel-section label:has(> input[type="checkbox"], > input[type="radio"]) {
+    min-height: 44px;
+  }
 }
