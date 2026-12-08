@@ -34,7 +34,7 @@ DELAY_MODEL = "stream-restart-delay-positive-capped-exponential"
 OUTBOX_MODEL = "member-outbox-bounded-read-and-rejected-quarantine"
 
 ConsentMutation = Literal["none", "no-singleflight", "expiry-failure-aborts"]
-StreamMutation = Literal["none", "start-after-stop-failure", "parallel-restart"]
+StreamMutation = Literal["none", "start-after-stop-failure", "stop-failure-not-retried", "parallel-restart"]
 DelayMutation = Literal["none", "uncapped-delay", "zero-delay"]
 OutboxMutation = Literal["none", "truncating-read-accepted", "oversized-sent", "reject-aborts-scan", "rejected-suffix-txt"]
 
@@ -141,6 +141,7 @@ class StreamState:
     current: bool = False
     stops: int = 0
     starts: int = 0
+    stop_failure_reports: int = 0
     successful_stop: bool = False
     parallel_runs: int = 0
     terminal: bool = False
@@ -190,6 +191,7 @@ def _stream_steps(state: StreamState, mutation: StreamMutation) -> Iterable[tupl
             state,
             stage="backoff",
             stops=state.stops + 1,
+            stop_failure_reports=state.stop_failure_reports + (1 if failed else 0),
             successful_stop=not failed,
         )
         return
@@ -198,6 +200,8 @@ def _stream_steps(state: StreamState, mutation: StreamMutation) -> Iterable[tupl
         if stop_failed:
             if mutation == "start-after-stop-failure":
                 yield "mutation: start is called even though stop failed", replace(state, stage="start")
+            elif mutation == "stop-failure-not-retried":
+                yield "mutation: stop failure is reported but never retried", _stream_terminal(state, stream_running=False)
             else:
                 yield "stop failure is reported and queued for another backed-off stop without start", replace(state, stage="stop")
             return
@@ -213,6 +217,12 @@ def _stream_steps(state: StreamState, mutation: StreamMutation) -> Iterable[tupl
 
 def stream_start_waits_for_a_successful_stop_after_every_stream_error(state: StreamState) -> bool:
     return state.starts == 0 or state.successful_stop
+
+
+def failed_stream_stops_are_retried_until_success_before_stream_startup(state: StreamState) -> bool:
+    if not state.terminal or state.stop_failure_reports == 0:
+        return True
+    return state.stream_running and state.successful_stop and state.stops >= state.stop_failure_reports + 1
 
 
 def simultaneous_stream_errors_coalesce_into_one_supervised_restart(state: StreamState) -> bool:
@@ -429,6 +439,7 @@ CONSENT_SPECS = (
 
 STREAM_SPECS = (
     ("stream start waits for a successful stop after every stream error", stream_start_waits_for_a_successful_stop_after_every_stream_error),
+    ("failed stream stops are retried until success before stream startup", failed_stream_stops_are_retried_until_success_before_stream_startup),
     ("simultaneous stream errors coalesce into one supervised restart", simultaneous_stream_errors_coalesce_into_one_supervised_restart),
 )
 
@@ -458,6 +469,7 @@ def run_checks(*, mutate: bool = False):
     )
     stream_variants = (
         ("start-after-stop-failure", "mutation starting after failed stop can overlap old and new streams", stream_start_waits_for_a_successful_stop_after_every_stream_error),
+        ("stop-failure-not-retried", "mutation dropping a failed stop leaves the stream unrecovered", failed_stream_stops_are_retried_until_success_before_stream_startup),
         ("parallel-restart", "mutation starting parallel restarts breaks the single supervisor boundary", simultaneous_stream_errors_coalesce_into_one_supervised_restart),
     )
     delay_variants = (

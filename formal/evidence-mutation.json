@@ -38592,6 +38592,21 @@
       "expected": "counterexample"
     },
     {
+      "model": "stream-restart-stop-failure-serial-backoff/stop-failure-not-retried",
+      "invariant": "mutation dropping a failed stop leaves the stream unrecovered",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 16,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the first stream error starts the single supervised restart  →  stream[stop, stops=0, starts=0, okstop=False, parallel=0]\n2. the supervisor awaits old-stream stop before any start decision  →  stream[backoff, stops=1, starts=0, okstop=False, parallel=0]\n3. mutation: stop failure is reported but never retried  →  stream[terminal, stops=1, starts=0, okstop=False, parallel=0]\nviolation-state: stream[terminal, stops=1, starts=0, okstop=False, parallel=0]",
+      "counterexample_actions": [
+        "the first stream error starts the single supervised restart",
+        "the supervisor awaits old-stream stop before any start decision",
+        "mutation: stop failure is reported but never retried"
+      ],
+      "expected": "counterexample"
+    },
+    {
       "model": "stream-restart-stop-failure-serial-backoff/parallel-restart",
       "invariant": "mutation starting parallel restarts breaks the single supervisor boundary",
       "status": "counterexample",

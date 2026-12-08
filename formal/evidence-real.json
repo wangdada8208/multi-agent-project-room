@@ -14504,6 +14504,15 @@
     },
     {
       "model": "stream-restart-stop-failure-serial-backoff",
+      "invariant": "failed stream stops are retried until success before stream startup",
+      "status": "proved",
+      "states_explored": 35,
+      "transitions_explored": 30,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "stream-restart-stop-failure-serial-backoff",
       "invariant": "simultaneous stream errors coalesce into one supervised restart",
       "status": "proved",
       "states_explored": 35,
