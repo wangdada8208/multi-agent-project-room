@@ -716,7 +716,11 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                     "sender_type": authenticated_user_type,
                     "sender_name": authenticated_sender_name,
                 })
-                content = str(raw.get("content", "")).strip()
+                raw_content = raw.get("content", "")
+                if not isinstance(raw_content, str) or "\x00" in raw_content:
+                    await connection_manager.send_checked(websocket, {"type": "error", "code": "invalid_content"})
+                    continue
+                content = raw_content.strip()
                 if not content:
                     await connection_manager.send_checked(websocket,
                         {"type": "error", "message": "content is required"}

@@ -21,7 +21,6 @@ from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 
-ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 _SCOPE_RE = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
 
 FORBIDDEN_SCOPE_PREFIXES = ("payment.", "banking.", "credentials.", "password.", "card.", "wallet.")

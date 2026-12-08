@@ -4,11 +4,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
-import logging
-from sqlalchemy import select, delete, update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-
-logger = logging.getLogger(__name__)
 
 from app.chat.models import Message
 from app.chat.plaintext_guard import PlaintextStorageForbidden
@@ -27,48 +24,6 @@ MessageType = Literal[
 def retention_cutoff() -> datetime:
     """Messages older than this UTC timestamp are expired."""
     return datetime.now(timezone.utc) - timedelta(days=settings.message_retention_days)
-
-
-async def cleanup_expired_messages() -> int:
-    """Delete messages older than the configured retention period with safe FK nullification.
-
-    Runs on its own session: a rollback here must never discard the caller's
-    uncommitted work, and its commit must never flush the caller's transaction
-    early.
-    """
-    from app.core.database import async_session
-
-    try:
-        async with async_session() as db:
-            cutoff = retention_cutoff()
-            expired_subquery = select(Message.id).where(Message.created_at < cutoff)
-
-            # 1. Nullify tasks referencing expired messages
-            from app.a2a.models import A2ATask
-            await db.execute(
-                update(A2ATask)
-                .where(A2ATask.source_message_id.in_(expired_subquery))
-                .values(source_message_id=None)
-            )
-
-            # 2. Nullify replies referencing expired parent messages
-            await db.execute(
-                update(Message)
-                .where(Message.parent_id.in_(expired_subquery))
-                .values(parent_id=None)
-            )
-
-            stmt = (
-                delete(Message)
-                .where(Message.created_at < cutoff)
-                .execution_options(synchronize_session=False)
-            )
-            result = await db.execute(stmt)
-            await db.commit()
-            return result.rowcount or 0
-    except Exception:
-        logger.warning("Failed to cleanup expired messages; details suppressed")
-        return 0
 
 
 async def save_message(

@@ -435,9 +435,18 @@ async def _ingest_one_checkpoint(
     return True
 
 
+async def _lock_checkpoint_rooms(db: AsyncSession, room_ids: Iterable[str]) -> None:
+    """Serialize first-stream ownership claims per room on PostgreSQL."""
+    if db.get_bind().dialect.name != "postgresql":
+        return
+    for room_id in sorted(dict.fromkeys(room_ids)):
+        await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
+
+
 async def ingest_checkpoints_for_helper(
     db: AsyncSession, helper: HelperDevice, checkpoints: list[SignedCheckpointIn]
 ) -> tuple[int, int]:
+    await _lock_checkpoint_rooms(db, (cp.room_id for cp in checkpoints))
     signers_by_room: dict[str, set[str]] = {}
     verified: list[tuple[SignedCheckpointIn, str]] = []
     for cp in checkpoints:
@@ -468,6 +477,7 @@ async def ingest_checkpoints_for_agent(
     room_id: str,
     checkpoints: list[SignedCheckpointIn],
 ) -> tuple[int, int]:
+    await _lock_checkpoint_rooms(db, (room_id,))
     seats = await _agent_room_access(db, agent, room_id)
     allowed_signers = await _agent_checkpoint_signers(db, agent, room_id, seats)
     verified: list[tuple[SignedCheckpointIn, str]] = []
