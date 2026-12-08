@@ -169,6 +169,85 @@
   }
 }
 
+
+.wb-attention-pulse { margin-bottom: 12px; }
+
+.wb-attention-triage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.wb-attention-triage__lane {
+  min-width: 0;
+  min-height: 82px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--paper-card);
+  box-shadow: var(--sh-1);
+}
+.wb-attention-triage__lane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.wb-attention-triage__lane-head strong {
+  color: var(--text-1);
+  font-size: 17px;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.wb-attention-triage__lane p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12.5px;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wb-attention-triage__lane ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wb-attention-triage__lane li + li { border-top: 1px solid var(--border-1); }
+.wb-attention-triage__lane a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  margin-inline: -6px;
+  padding: 3px 6px;
+  border-radius: var(--r-md);
+  color: var(--text-1);
+  text-decoration: none;
+}
+.wb-attention-triage__lane a:hover,
+.wb-attention-triage__lane a:focus-visible { background: var(--bg-hover); }
+.wb-attention-triage__lane a b,
+.wb-attention-triage__lane a span {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wb-attention-triage__lane a span { color: var(--text-2); font-weight: var(--fw-regular); }
+.wb-attention-triage__lane a small { color: var(--text-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.wb-attention-triage__lane--working .wb-attention-triage__lane-head strong { color: var(--info); }
+.wb-attention-triage__lane--done .wb-attention-triage__lane-head strong { color: var(--ok); }
+.wb-attention-triage__lane--waiting .wb-attention-triage__lane-head strong { color: var(--warn); }
+
 .wb-attention { margin-bottom: 30px; }
 .wb-attention__list,
 .wb-attention__snooze-panel ul { list-style: none; margin: 0; padding: 0; }
@@ -259,6 +338,9 @@
 [data-theme="light"] .wb-attention__item--expanded { box-shadow: var(--sh-3); }
 [data-theme="light"] .wb-attention__item + .wb-attention__item::before { display: none; }
 @media (max-width: 767px) {
+  .wb-attention-triage { grid-template-columns: minmax(0, 1fr); }
+  .wb-attention-triage__lane { min-height: 0; }
+  .wb-attention-triage__lane a { min-height: 44px; }
   .wb-attention__row { gap: 8px; padding: 7px 4px 7px 10px; }
   .wb-attention__details-inner { padding-inline: 15px; }
   .wb-attention__hint { flex-basis: 100%; }
@@ -267,4 +349,17 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .wb-attention__expand svg, [data-theme="light"] .wb-attention__item { transition: none; }
+}
+
+@media (max-width: 1023px) {
+  .wb-attention button,
+  .wb-attention a {
+    min-height: 44px;
+  }
+
+  .wb-attention__expand,
+  .wb-quiet-tab,
+  .wb-attention__select {
+    min-width: 44px;
+  }
 }

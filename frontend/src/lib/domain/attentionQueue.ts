@@ -51,8 +51,21 @@ export interface WorkspaceAttention {
   byRoomId: ReadonlyMap<string, RoomAttentionVm>;
 }
 
-function roomHref(roomId: string): string {
-  return `/rooms/${encodeURIComponent(roomId)}?panel=members`;
+function roomHref(roomId: string, params: Record<string, string>): string {
+  const query = new URLSearchParams(params).toString();
+  return `/rooms/${encodeURIComponent(roomId)}${query ? `?${query}` : ""}`;
+}
+
+function approvalHref(roomId: string, redemptionId: string): string {
+  return roomHref(roomId, { panel: "members", focus: "approval", redemption: redemptionId });
+}
+
+function blockedHref(roomId: string, seatId: string): string {
+  return roomHref(roomId, { focus: "assistant", seat: seatId });
+}
+
+function reviewHref(roomId: string): string {
+  return roomHref(roomId, { focus: "review" });
 }
 
 function cleanName(value: unknown): string | null {
@@ -121,7 +134,7 @@ export function approvalAttentionItem({
     action: isAgent ? "想接入" : "想加入",
     createdAt: redemption.created_at,
     priority: 0,
-    href: roomHref(roomId),
+    href: approvalHref(roomId, redemption.id),
     primaryLabel: "去拍板",
   };
 }
@@ -327,7 +340,7 @@ export function buildWorkspaceAttention(summary: HomeSummaryResponse): Workspace
         action: "停下来了，等你拍板",
         createdAt: state.updatedAt,
         priority: 1,
-        href: roomHref(room.id),
+        href: blockedHref(room.id, state.seatId),
         primaryLabel: "看看",
       });
     }
@@ -346,7 +359,7 @@ export function buildWorkspaceAttention(summary: HomeSummaryResponse): Workspace
         action: `交来了 ${reviewStates.length} 项成果，等你验收`,
         createdAt: latestTime(reviewStates.map((state) => state.updatedAt)),
         priority: 2,
-        href: roomHref(room.id),
+        href: reviewHref(room.id),
         primaryLabel: "去验收",
       });
     }

@@ -36,7 +36,7 @@ function stripInputs(text: string, inputs: readonly string[]): string {
 
 function expectChromePlain(text: string) {
   expect(text).not.toMatch(jargon);
-  expect(text).not.toMatch(/正在干活|待验收(?![记条果])/u);
+  expect(text).not.toMatch(/待验收(?![记条果])/u);
 }
 
 function attentionItem(kind: AttentionItemVm["kind"], roomName: string, actorName: string): AttentionItemVm {

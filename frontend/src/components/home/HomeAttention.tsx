@@ -2,6 +2,7 @@ import { m } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/attentionQueue";
+import type { HomeCompletionItem, HomeWorkingAssistantItem } from "../../lib/domain/homeTriage";
 import { formatRelativeTime } from "../rooms/templateMeta";
 import { MorphingSurface, SpringPresence, SPRING_GENTLE, SPRING_SNAPPY, WorkspaceMotion } from "../motion";
 import { homeAttentionItemCopy } from "./plainStatus";
@@ -13,6 +14,8 @@ import "./HomeAttention.css";
 const EMPTY_DECISIONS: ReadonlyMap<string, AttentionDecisionState> = new Map();
 const EMPTY_IDS: ReadonlySet<string> = new Set();
 const EMPTY_BATCH_SIZES: ReadonlyMap<string, number> = new Map();
+const EMPTY_WORKING_ITEMS: readonly HomeWorkingAssistantItem[] = [];
+const EMPTY_COMPLETION_ITEMS: readonly HomeCompletionItem[] = [];
 function noop() {}
 
 function decisionName(state: AttentionDecisionState): "同意" | "拒绝" {
@@ -33,6 +36,60 @@ function attentionHint(item: AttentionItemVm): string {
   if (item.kind === "approval") return "同意后 5 秒内可以撤销";
   if (item.kind === "blocked") return "进房看停在哪里，再决定怎么处理";
   return "验收后会记进清单";
+}
+
+export function HomeTriagePulse({
+  waitingCount,
+  waitingTitle,
+  workingItems = EMPTY_WORKING_ITEMS,
+  completedItems = EMPTY_COMPLETION_ITEMS,
+}: {
+  waitingCount: number;
+  waitingTitle?: string | null;
+  workingItems?: readonly HomeWorkingAssistantItem[];
+  completedItems?: readonly HomeCompletionItem[];
+}) {
+  if (waitingCount === 0 && workingItems.length === 0 && completedItems.length === 0) return null;
+  return (
+    <section className="wb-attention-pulse" aria-label="首页分诊总览">
+      <div className="wb-attention-triage">
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--waiting" aria-label="等你处理">
+          <div className="wb-attention-triage__lane-head"><span>等你处理</span><strong>{waitingCount}</strong></div>
+          <p>{waitingTitle || "现在没有等你拍板、查看或验收的事。"}</p>
+        </section>
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--working" aria-label="正在干活">
+          <div className="wb-attention-triage__lane-head"><span>正在干活</span><strong>{workingItems.length}</strong></div>
+          {workingItems.length === 0 ? <p>现在没有助手在干活。</p> : (
+            <ul>
+              {workingItems.slice(0, 2).map((item) => (
+                <li key={item.id}>
+                  <Link to={item.href}>
+                    <b>{item.name}</b><span>在「{item.roomName}」</span>
+                    {formatRelativeTime(item.updatedAt) && <small>{formatRelativeTime(item.updatedAt)}</small>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--done" aria-label="最近完成">
+          <div className="wb-attention-triage__lane-head"><span>最近完成</span><strong>{completedItems.length}</strong></div>
+          {completedItems.length === 0 ? <p>还没有可显示的完成记录。</p> : (
+            <ul>
+              {completedItems.slice(0, 2).map((item) => (
+                <li key={item.id}>
+                  <Link to={item.href}>
+                    <b>{item.actorName}</b><span>{item.text}</span>
+                    {formatRelativeTime(item.createdAt) && <small>{formatRelativeTime(item.createdAt)}</small>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </section>
+  );
 }
 
 export function HomeAttention({

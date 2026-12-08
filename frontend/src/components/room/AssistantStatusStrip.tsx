@@ -204,6 +204,7 @@ export function AssistantStatusStrip({ rows, onSelect }: {
       const summary = assistantActivitySummaryText(row, activity.summariesLocked);
       return <button key={row.seatId} type="button"
         className={`wb-assistant-strip__row wb-assistant-strip__row--${row.workState}`}
+        data-assistant-seat-id={row.seatId}
         aria-label={`${row.label} ${stateLabel}，${summary}，${actionLabel}`}
         onClick={() => onSelect(row)}>
         <span className="wb-assistant-strip__mark" aria-hidden="true" />
