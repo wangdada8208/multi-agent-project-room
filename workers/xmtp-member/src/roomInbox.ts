@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { chmod, lstat, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
+import { chmod, lstat, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { writeJsonSecure, writeTextSecure } from "./secureFile.ts";
 import { boundedUtf8, trustFrame, type MessageSource } from "./trustFrame.ts";
@@ -11,7 +11,6 @@ export interface RoomMessage {
   verifiedOwner?: string;
 }
 
-type Entry = { id: string; handled: boolean; message?: RoomMessage };
 export type InboxOptions = { cursor?: number; limit?: number; peek?: boolean; ack?: boolean };
 export type RoomInboxSyncCursor = { sentAtNs: string; messageId: string };
 

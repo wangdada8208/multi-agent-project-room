@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { MAX_PARAM_BYTES, normalizeScope, paramsShapeOk } from "./canonical.ts";
+import { MAX_PARAM_BYTES, MAX_TASK_ROUNDS, normalizeScope, paramsShapeOk } from "./canonical.ts";
 
 export const ENVELOPE_PREFIX = "MAPR1 ";
 
@@ -291,7 +291,7 @@ export function decodeEnvelope(text: string): Envelope | null {
       ) {
         return null;
       }
-      if (!Number.isInteger(raw.round) || raw.round < 1 || raw.round > 3) return null;
+      if (!Number.isInteger(raw.round) || raw.round < 1 || raw.round > MAX_TASK_ROUNDS) return null;
       return {
         kind: "task",
         request_id: raw.request_id,
@@ -302,7 +302,7 @@ export function decodeEnvelope(text: string): Envelope | null {
       };
     }
     case "result": {
-      if (!Number.isInteger(raw.round) || raw.round < 1 || raw.round > 3) return null;
+      if (!Number.isInteger(raw.round) || raw.round < 1 || raw.round > MAX_TASK_ROUNDS) return null;
       if (!isShortString(raw.summary, 2000)) return null;
       if (
         !Array.isArray(raw.evidence) ||
@@ -321,7 +321,7 @@ export function decodeEnvelope(text: string): Envelope | null {
       };
     }
     case "verdict": {
-      if (!Number.isInteger(raw.round) || raw.round < 1 || raw.round > 3) return null;
+      if (!Number.isInteger(raw.round) || raw.round < 1 || raw.round > MAX_TASK_ROUNDS) return null;
       if (typeof raw.accepted !== "boolean") return null;
       if (raw.accepted) {
         if (typeof raw.challenge !== "string" || raw.challenge !== "") return null;
