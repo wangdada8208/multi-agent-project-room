@@ -28,7 +28,6 @@
 }
 .ui-button--primary:hover:not(:disabled) {
   background: var(--key-bg-hover);
-  box-shadow: var(--key-shadow);
 }
 .ui-button--secondary {
   color: var(--text-1);
@@ -133,7 +132,6 @@
   border-radius: var(--r-full);
   background: var(--avatar-bg);
   box-shadow: 0 0 0 1.5px var(--bg-canvas);
-  font-size: 10px;
   color: var(--text-2);
   font-size: var(--fs-caption);
 }
