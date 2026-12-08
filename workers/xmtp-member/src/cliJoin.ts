@@ -4,7 +4,7 @@ import path from "node:path";
 import { cleanDisplayName } from "./helper/displayName.ts";
 import type { CliIO, CliOutputMode, JoinDeps } from "./cli.ts";
 import type { Policy } from "./policy.ts";
-import { writeJsonSecure, writeTextSecure as writeTextSecureBase } from "./secureFile.ts";
+import { writeJsonSecure, writeTextSecure as writeTextSecureBase, prepareUserStateDirectory } from "./secureFile.ts";
 
 type JoinFailureKind = "invite_required" | "invite_invalid" | "network" | "pending" | "denied" | "registration_failed";
 
@@ -193,6 +193,7 @@ async function joinWithInvite(
   const displayName = cleanDisplayName(flags.name) ?? undefined;
   const waitSec = strictIntegerFlag(flags.wait, 600, 0, 86_400, "invalid_join_wait");
   const pollMs = strictIntegerFlag(flags.poll, 5_000, 50, 60_000, "invalid_join_poll");
+  await prepareUserStateDirectory(dir);
 
   // 1. 本机 XMTP 身份：.env 已有 XMTP_WALLET_KEY 就复用，没有就生成；私钥绝不打印。
   const envFile = path.join(dir, ".env");

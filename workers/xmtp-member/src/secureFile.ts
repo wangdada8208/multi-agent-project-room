@@ -42,15 +42,23 @@ interface SecureWriteOptions {
   tightenDirectory?: boolean;
 }
 
-async function writeSnapshot(file: string, serialized: string, exclusive = false, options: SecureWriteOptions = {}): Promise<void> {
-  const dir = path.dirname(file);
+async function prepareWriteDirectory(dir: string, options: SecureWriteOptions): Promise<void> {
   await mkdir(dir, { recursive: true, mode: 0o700 });
   if (options.tightenDirectory !== false) {
     await chmod(dir, 0o700);
-  } else {
-    const st = await lstat(dir);
-    if (st.isSymbolicLink() || !st.isDirectory() || (st.mode & 0o022)) throw new Error("unsafe_write_directory");
+    return;
   }
+  const st = await lstat(dir);
+  if (st.isSymbolicLink() || !st.isDirectory() || (st.mode & 0o022)) throw new Error("unsafe_write_directory");
+}
+
+export async function prepareUserStateDirectory(dir: string): Promise<void> {
+  await prepareWriteDirectory(dir, { tightenDirectory: false });
+}
+
+async function writeSnapshot(file: string, serialized: string, exclusive = false, options: SecureWriteOptions = {}): Promise<void> {
+  const dir = path.dirname(file);
+  await prepareWriteDirectory(dir, options);
   const tmp = path.join(dir, `.${path.basename(file)}.${randomUUID()}.tmp`);
   const handle = await open(tmp, "wx", 0o600);
   try {

@@ -184,7 +184,9 @@ test("property: malformed seat records fail closed at the configuration boundary
 });
 
 async function fakeInviteHub() {
+  let hits = 0;
   const server = http.createServer((req, res) => {
+    hits += 1;
     let body = "";
     req.on("data", (chunk) => { body += chunk; });
     req.on("end", () => {
@@ -221,7 +223,7 @@ async function fakeInviteHub() {
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return server;
+  return { server, hits: () => hits };
 }
 
 test("property: joining into an existing state directory does not chmod that user-selected directory", async () => {
@@ -229,7 +231,8 @@ test("property: joining into an existing state directory does not chmod that use
     fc.asyncProperty(fc.constantFrom(0o755, 0o750, 0o700), async (mode) => {
       await withTmp("mapr-wave113d-join-mode-", async (dir) => {
         await chmod(dir, mode);
-        const server = await fakeInviteHub();
+        const hub = await fakeInviteHub();
+        const server = hub.server;
         try {
           const port = (server.address() as AddressInfo).port;
           const result = await runJsonCli(["join", "tok-join-1", "--hub", `http://127.0.0.1:${port}`, "--state-dir", dir]);
@@ -250,12 +253,14 @@ test("property: joining refuses a group- or world-writable state directory inste
     fc.asyncProperty(fc.constantFrom(0o777, 0o770, 0o727), async (mode) => {
       await withTmp("mapr-wave113d-unsafe-mode-", async (dir) => {
         await chmod(dir, mode);
-        const server = await fakeInviteHub();
+        const hub = await fakeInviteHub();
+        const server = hub.server;
         try {
           const port = (server.address() as AddressInfo).port;
           const result = await runJsonCli(["join", "tok-join-1", "--hub", `http://127.0.0.1:${port}`, "--state-dir", dir]);
           assert.equal(result.code, 1);
           assert.equal(JSON.parse(result.stderr).reason, "unsafe_write_directory");
+          assert.equal(hub.hits(), 0);
         } finally {
           server.close();
         }
