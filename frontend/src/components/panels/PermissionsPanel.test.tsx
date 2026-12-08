@@ -242,6 +242,85 @@ describe("PermissionsPanel invite link card", () => {
     expect(host.textContent).toContain("已把 周一 改为观察者");
   });
 
+
+  it("keeps a failed direct removal confirmation open with its error visible", async () => {
+    const member = {
+      user_id: "member-1",
+      username: "member_one",
+      display_name: "周一",
+      role: "member",
+      user_type: "human",
+      xmtp_address: ADDR,
+    };
+    const calls: { url: string; method: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, method: init?.method ?? "GET" });
+      if (url.includes("/permissions")) return Response.json({ members: [member] });
+      if (url.includes("/members/member-1") && init?.method === "DELETE") {
+        return Response.json({ detail: "网络刚才断开了，请再试一次。" }, { status: 500 });
+      }
+      if (url.includes("/revocations")) return Response.json({ revocations: [] });
+      return Response.json({});
+    }));
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="members" isEncrypted={false} isOwner={true} />);
+    });
+    await flush(6);
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('button[title="移除成员"]')?.click();
+    });
+    await flush();
+    expect(host.textContent).toContain("要把 周一 移出房间吗？");
+    expect(calls.some((call) => call.method === "DELETE")).toBe(false);
+
+    await act(async () => buttonWithText("确认移出").click());
+    await flush(8);
+    expect(calls.filter((call) => call.url.includes("/members/member-1") && call.method === "DELETE")).toHaveLength(1);
+    expect(host.textContent).toContain("要把 周一 移出房间吗？");
+    expect(host.textContent).toContain("网络刚才断开了，请再试一次。");
+  });
+
+  it("keeps the strict missing-address warning open when removal fails", async () => {
+    const member = {
+      user_id: "member-2",
+      username: "member_two",
+      display_name: "周二",
+      role: "member",
+      user_type: "human",
+      xmtp_address: null,
+    };
+    const calls: { url: string; method: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, method: init?.method ?? "GET" });
+      if (url.includes("/permissions")) return Response.json({ members: [member] });
+      if (url.includes("/members/member-2") && init?.method === "DELETE") {
+        return Response.json({ detail: "移除成员失败" }, { status: 500 });
+      }
+      if (url.includes("/revocations")) return Response.json({ revocations: [] });
+      return Response.json({});
+    }));
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="members" isEncrypted={true} isOwner={true} />);
+    });
+    await flush(6);
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('button[title="移除成员"]')?.click();
+    });
+    await flush();
+    expect(host.textContent).toContain("该成员未登记加密地址");
+    expect(calls.some((call) => call.method === "DELETE")).toBe(false);
+
+    await act(async () => buttonWithText("仍要移出并记录").click());
+    await flush(8);
+    expect(calls.filter((call) => call.url.includes("/members/member-2") && call.method === "DELETE")).toHaveLength(1);
+    expect(host.textContent).toContain("该成员未登记加密地址");
+    expect(host.textContent).toContain("移除成员失败");
+  });
+
   it("hides the full token by default and makes the copied feedback primary", async () => {
     await renderAndGenerateInvite();
 
