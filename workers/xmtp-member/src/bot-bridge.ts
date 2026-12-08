@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { constants, watch, type FSWatcher } from "node:fs";
 import { chmod, lstat, mkdir, open, opendir, rename, rm, stat } from "node:fs/promises";
 import os from "node:os";
@@ -25,8 +25,10 @@ const GROUP_WAIT_MS = 30 * 60 * 1000;
 const EXEC_TIMEOUT_MS = 300_000;
 const MAX_REPLY_BYTES = 64 * 1024;
 const WAKE_TIMEOUT_MS = 8000;
+const XMTP_CALL_TIMEOUT_MS = 15_000;
+const DEFAULT_MAX_PENDING_EVENTS = 64;
 
-export type OutboxTextRead = { status: "ok"; text: string } | { status: "too_large" };
+type OutboxTextRead = { status: "ok"; text: string } | { status: "too_large" };
 
 export async function readOutboxTextBounded(filePath: string, maxBytes: number): Promise<OutboxTextRead> {
   const handle = await open(filePath, constants.O_RDONLY | constants.O_NOFOLLOW);
@@ -270,8 +272,8 @@ async function appendFile(file: string, line: string): Promise<void> {
   await appendJsonLineBounded(file, JSON.parse(line));
 }
 
-export const MAX_SENT_MESSAGES_RETAINED = 256;
-export const MAX_REJECTED_OUTBOX_ARTIFACTS_RETAINED = 64;
+const MAX_SENT_MESSAGES_RETAINED = 256;
+const MAX_REJECTED_OUTBOX_ARTIFACTS_RETAINED = 64;
 
 async function pruneFilesBySuffix(dir: string, maxFiles: number, suffix: string, invalidError: string): Promise<void> {
   if (!Number.isInteger(maxFiles) || maxFiles <= 0) throw new Error(invalidError);
@@ -429,24 +431,105 @@ async function createBridgeAgent(id: BridgeIdentity, args: BridgeArgs): Promise<
   };
 }
 
+function utf8PrefixByBytes(value: string, maxBytes: number): string {
+  let used = 0;
+  let end = 0;
+  for (const char of value) {
+    const width = Buffer.byteLength(char, "utf8");
+    if (used + width > maxBytes) break;
+    used += width;
+    end += char.length;
+  }
+  return value.slice(0, end);
+}
+
+function terminateProcessTree(child: ChildProcess, signalName: NodeJS.Signals): void {
+  if (process.platform !== "win32" && child.pid) {
+    try {
+      process.kill(-child.pid, signalName);
+      return;
+    } catch {
+      // 进程组刚好退出时退回直接终止子进程。
+    }
+  }
+  try {
+    child.kill(signalName);
+  } catch {
+    // 进程刚好退出。
+  }
+}
+
 /** --exec 由本机操作者配置；群消息只通过 stdin 和环境变量传给子进程。 */
 function execReply(cmd: string, text: string, senderAddress: string, signal: AbortSignal, wakeKeyEnv?: string): Promise<string | null> {
+  if (signal.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const env = { ...process.env, MAPR_MESSAGE: text, MAPR_SENDER_ADDRESS: senderAddress };
     const child = spawn("sh", ["-c", cmd], {
       env: Object.fromEntries(Object.entries(env).filter(([name]) => name !== wakeKeyEnv)),
       stdio: ["pipe", "pipe", "ignore"],
-      timeout: EXEC_TIMEOUT_MS,
-      signal,
+      detached: process.platform !== "win32",
     });
-    let out = "";
+    const chunks: Buffer[] = [];
+    let capturedBytes = 0;
+    let settled = false;
+    let killTimer: ReturnType<typeof setTimeout> | undefined;
+    let terminationStarted = false;
+    const finish = (value: string | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (killTimer) clearTimeout(killTimer);
+      signal.removeEventListener("abort", terminate);
+      resolve(value);
+    };
+    const terminate = () => {
+      if (terminationStarted) return;
+      terminationStarted = true;
+      terminateProcessTree(child, "SIGTERM");
+      killTimer = setTimeout(() => terminateProcessTree(child, "SIGKILL"), 100);
+      killTimer.unref();
+    };
+    const timeout = setTimeout(terminate, EXEC_TIMEOUT_MS);
+    signal.addEventListener("abort", terminate, { once: true });
     child.stdout?.on("data", (chunk: Buffer) => {
-      if (out.length < MAX_REPLY_BYTES) out += chunk.toString("utf8");
+      const remaining = MAX_REPLY_BYTES + 1 - capturedBytes;
+      if (remaining <= 0) return;
+      const accepted = chunk.subarray(0, remaining);
+      chunks.push(accepted);
+      capturedBytes += accepted.length;
     });
-    child.on("error", () => resolve(null));
-    child.on("close", (code) => resolve(code === 0 ? out.trim() || null : null));
+    child.on("error", () => finish(null));
+    child.on("close", (code) => {
+      const decoded = Buffer.concat(chunks).toString("utf8");
+      const bounded = utf8PrefixByBytes(decoded, MAX_REPLY_BYTES).trim();
+      finish(code === 0 ? bounded || null : null);
+    });
     child.stdin?.on("error", () => {});
     child.stdin?.end(text);
+  });
+}
+
+async function boundedXmtpCall<T>(work: Promise<T>, timeoutMs: number, signal: AbortSignal): Promise<T> {
+  return await new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const finish = (complete: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal.removeEventListener("abort", onAbort);
+      complete();
+    };
+    const onAbort = () => finish(() => reject(new Error("xmtp_call_aborted")));
+    const timer = setTimeout(() => finish(() => reject(new Error("xmtp_call_timeout"))), timeoutMs);
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+    work.then(
+      (value) => finish(() => resolve(value)),
+      (error) => finish(() => reject(error)),
+    );
   });
 }
 
@@ -462,11 +545,19 @@ interface BridgeDeps {
   createAgent?: typeof createBridgeAgent;
   seatPollMs?: number;
   wakeTimeoutMs?: number;
+  xmtpCallTimeoutMs?: number;
+  maxPendingEvents?: number;
   input?: NodeJS.ReadableStream;
 }
 
 export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps: BridgeDeps = {}): Promise<void> {
   const fetchImpl = deps.fetchImpl ?? fetch;
+  const xmtpCallTimeoutMs = deps.xmtpCallTimeoutMs ?? XMTP_CALL_TIMEOUT_MS;
+  const maxPendingEvents = deps.maxPendingEvents ?? DEFAULT_MAX_PENDING_EVENTS;
+  if (!Number.isFinite(xmtpCallTimeoutMs) || xmtpCallTimeoutMs <= 0) throw new BridgeUsageError("XMTP 调用超时必须为正数");
+  if (!Number.isInteger(maxPendingEvents) || maxPendingEvents < 1 || maxPendingEvents > 1024) {
+    throw new BridgeUsageError("待处理群消息上限必须是 1 到 1024 的整数");
+  }
   const key = args.wakeKeyEnv ? process.env[args.wakeKeyEnv] : undefined;
   if (args.wakeKeyEnv && !key) throw new BridgeUsageError("唤醒密钥环境变量未设置或为空");
 
@@ -622,17 +713,18 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     const send = async (text: string, active: AbortSignal): Promise<void> => {
       const body = text.trim();
       if (!body || active.aborted || signal.aborted) return;
-      const usable = await client.syncGroup(roomGroup);
+      const sendSignal = AbortSignal.any([active, signal]);
+      const usable = await boundedXmtpCall(client.syncGroup(roomGroup), xmtpCallTimeoutMs, sendSignal);
       if (!usable) {
         io.stderr("[bot-bridge] 加密群已失效或被移出，停止桥接");
         stop();
         throw new BridgeError("群会话不可用");
       }
       signal.throwIfAborted();
-      await client.sendText(roomGroup, body, active);
+      await boundedXmtpCall(client.sendText(roomGroup, body, sendSignal), xmtpCallTimeoutMs, sendSignal);
     };
 
-    client.onText(async (ctx) => {
+    const processInboundText = async (ctx: BridgeTextEvent): Promise<void> => {
       const active = activity?.signal;
       if (!active || signal.aborted || ctx.conversation?.id !== roomGroup) return;
       try {
@@ -680,7 +772,41 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       } catch {
         if (!active.aborted && !signal.aborted) io.stderr("[bot-bridge] 处理群消息失败");
       }
-    });
+    };
+
+    const pendingInbound: { ctx: BridgeTextEvent; done: () => void }[] = [];
+    let inboundActive = false;
+    let droppedInbound = 0;
+    const pumpInbound = () => {
+      if (inboundActive) return;
+      const next = pendingInbound.shift();
+      if (!next) {
+        if (droppedInbound > 0) {
+          io.stderr(`[bot-bridge] 群消息待处理队列已满，已丢弃 ${droppedInbound} 条`);
+          droppedInbound = 0;
+        }
+        return;
+      }
+      inboundActive = true;
+      void processInboundText(next.ctx)
+        .catch(() => {
+          if (!signal.aborted) io.stderr("[bot-bridge] 处理群消息失败");
+        })
+        .finally(() => {
+          inboundActive = false;
+          next.done();
+          pumpInbound();
+        });
+    };
+    client.onText((ctx) => new Promise<void>((resolve) => {
+      if (signal.aborted || pendingInbound.length >= maxPendingEvents) {
+        droppedInbound += 1;
+        resolve();
+        return;
+      }
+      pendingInbound.push({ ctx, done: resolve });
+      pumpInbound();
+    }));
     await Promise.race([client.start(), stopped]);
     signal.throwIfAborted();
     io.stdout(`[bot-bridge] 已进群 ${roomGroup}，开始收发`);
