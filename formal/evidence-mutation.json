@@ -12734,6 +12734,538 @@
       "path": "workers/xmtp-member/src/envelope.ts",
       "meaning": "connector date ranges use strict real UTC calendar dates ordered from start to end",
       "found": true
+    },
+    {
+      "id": "m58.auth.row-lock-for-update",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "login and password rotation serialize on the user credential row",
+      "found": true
+    },
+    {
+      "id": "m58.auth.login-lock-before-verify",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "login password verification happens after acquiring the credential row lock",
+      "found": true
+    },
+    {
+      "id": "m58.auth.change-lock-verify-prerevoke",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password rotation verifies the current password under the row lock before pre-commit revocation",
+      "found": true
+    },
+    {
+      "id": "m58.auth.change-commit-postrevoke",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "password rotation repeats revoke-other-sessions after the hash commit",
+      "found": true
+    },
+    {
+      "id": "m58.auth.token-index-failclosed",
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "human access-token issuance fails closed when session indexing is unavailable",
+      "found": true
+    },
+    {
+      "id": "m58.session.finite-number-strict",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "session timestamps must be real finite int or float values",
+      "found": true
+    },
+    {
+      "id": "m58.session.register-index-failclosed",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "session registration succeeds only after shared indexing or an explicit development fallback",
+      "found": true
+    },
+    {
+      "id": "m58.session.store-unavailable-failclosed",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "session revocation validation fails closed when no authoritative store is available",
+      "found": true
+    },
+    {
+      "id": "m58.session.malformed-revoke-before-failclosed",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "malformed revoke-before records are revoked, only exact keep_sid is exempt, and finite iat is compared to cutoff",
+      "found": true
+    },
+    {
+      "id": "m58.session.lua-cutoff-monotone",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "concurrent revoke-before writes strictly increase the cutoff inside the Lua critical section",
+      "found": true
+    },
+    {
+      "id": "m58.session.lua-ttl-bounded",
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "revoke-before retention is TTL bounded by farthest live session expiry",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.ttl-validator",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/config.py",
+      "meaning": "WebSocket ticket TTL configuration is constrained to one through sixty seconds",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.issue-registers-session-first",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket issuance registers the human session before creating the ticket payload",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.payload-expiry-fields",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket payloads carry ticket expiry and the originating session expiry",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.input-length-reject",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "empty or overlong ticket input is rejected before store lookup",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.redis-getdel-atomic",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "Redis ticket consumption is an atomic GETDEL",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.memory-pop-before-validation",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "the development fallback also removes the ticket before validating it",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.human-finite-expiry-validation",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket validation requires a human shape and finite ticket timestamps",
+      "found": true
+    },
+    {
+      "id": "m58.ticket.session-expiry-and-revocation-validation",
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary",
+      "path": "backend/app/core/security.py",
+      "meaning": "ticket validation fails closed for session expiry and revocation",
+      "found": true
+    },
+    {
+      "id": "m58.cli.json-mode-strip-exact-env",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "--json is removed from argv and machine mode requires the flag or exact MAPR_JSON=1",
+      "found": true
+    },
+    {
+      "id": "m58.cli.safe-reason-regex",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "only mechanical lowercase error codes survive CLI error serialization",
+      "found": true
+    },
+    {
+      "id": "m58.cli.cap-accumulates",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "repeated capability flags accumulate comma-separated values",
+      "found": true
+    },
+    {
+      "id": "m58.cli.boolean-long-flag-boundary",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "a valueless CLI flag becomes boolean true without consuming the next long flag",
+      "found": true
+    },
+    {
+      "id": "m58.cli.unknown-flag-before-dispatch",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cli.ts",
+      "meaning": "unknown flags throw before command dispatch",
+      "found": true
+    },
+    {
+      "id": "m58.cli.strict-integer-flags",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join wait and poll flags are decimal safe integers inside explicit bounds",
+      "found": true
+    },
+    {
+      "id": "m58.cli.strict-hub-origin",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "hub origins are bare HTTP(S) origins without credentials path query or fragment",
+      "found": true
+    },
+    {
+      "id": "m58.cli.invite-token-shape",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "invite tokens use only the bounded URL-safe alphabet",
+      "found": true
+    },
+    {
+      "id": "m58.cli.join-failure-status-no-body",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join registration failure reports status codes rather than echoing Hub response bodies",
+      "found": true
+    },
+    {
+      "id": "m58.cli.join-success-output-shape",
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "successful join output contains only status identifiers and address",
+      "found": true
+    },
+    {
+      "id": "m58.config.join-env-order",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join environment serialization emits canonical keys before unknown keys",
+      "found": true
+    },
+    {
+      "id": "m58.config.unsafe-env-failclosed",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "unsafe environment keys and control-bearing values are rejected before writing",
+      "found": true
+    },
+    {
+      "id": "m58.config.secure-env-write",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "the environment file is written through the secure atomic writer",
+      "found": true
+    },
+    {
+      "id": "m58.config.stale-group-delete",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "a registration without a group removes stale XMTP_GROUP_ID state",
+      "found": true
+    },
+    {
+      "id": "m58.config.hard-forbidden-filter",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "hard-forbidden approved scopes are filtered before local policy suggestions",
+      "found": true
+    },
+    {
+      "id": "m58.config.local-decision-priority",
+      "model": "wave113d-join-env-policy-secure-config-boundary",
+      "path": "workers/xmtp-member/src/cliJoin.ts",
+      "meaning": "join policy suggestions fill missing scopes as ask without overwriting local decisions",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.per-path-chain",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "same-path secure writes are serialized through a promise chain",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.write-fsync-publish-dirsync",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure publication writes and fsyncs the temp file before rename and directory fsync",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.temp-mode-exclusive",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure temp files are exclusive 0600 snapshots and exclusive publication uses hard-link semantics",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.exclusive-eexist-failclosed",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive publication fails closed rather than replacing an existing destination",
+      "found": true
+    },
+    {
+      "id": "m58.securefile.cleanup-same-inode",
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive cleanup removes the destination only when it is still the same inode",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.seat-shape-keys-addresses",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "persisted seat records require exact XMTP private key and address shapes",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.seat-bounded-controlfree-text",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat record text fields are bounded and control-character free",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.seat-port-date-shape",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat console ports and dates are validated before use",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.parse-seat-expected-id",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "persisted seat JSON must match the expected seat id and complete shape",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.save-validates-seat-shape",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "seat saves validate the complete shape before durable replacement",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.console-port-exhaustion",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "console port allocation starts at the base and fails closed at exhaustion",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.loop-guard-strict-parse",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "loop guard overrides are decimal safe integers from zero through one thousand",
+      "found": true
+    },
+    {
+      "id": "m58.runtime.startmember-uses-strict-loop-guard",
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary",
+      "path": "workers/xmtp-member/src/runtime/startMember.ts",
+      "meaning": "the member runtime uses the strict loop guard parser",
+      "found": true
+    },
+    {
+      "id": "m58.diag.env-secret-values-longest-first",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "sensitive environment values are collected and redacted longest first",
+      "found": true
+    },
+    {
+      "id": "m58.diag.pem-redaction",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "PEM private key blocks are redacted including unterminated tails",
+      "found": true
+    },
+    {
+      "id": "m58.diag.token-shape-redaction",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "bearer JWT and hexadecimal private-key token shapes are redacted",
+      "found": true
+    },
+    {
+      "id": "m58.diag.assignment-redaction",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "credential assignment values are redacted while field names remain",
+      "found": true
+    },
+    {
+      "id": "m58.diag.home-collapse",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "home directory paths collapse to tilde in diagnostic text",
+      "found": true
+    },
+    {
+      "id": "m58.diag.sensitive-key-object-redaction",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "sensitive object keys replace nested values with a fixed redaction marker",
+      "found": true
+    },
+    {
+      "id": "m58.diag.string-tail-cap",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic strings retain at most the trailing 1200 redacted characters",
+      "found": true
+    },
+    {
+      "id": "m58.diag.depth-breadth-cap",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic structures are bounded in depth array breadth and object breadth",
+      "found": true
+    },
+    {
+      "id": "m58.diag.redact-before-jsonl-append",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic events are redacted before the bounded JSONL append",
+      "found": true
+    },
+    {
+      "id": "m58.diag.explicit-path-only",
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic logging uses only an explicitly configured path",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.plan-missing-address-confirm",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/permissionsPanelShared.ts",
+      "meaning": "only missing or invalid encrypted-room addresses require strict removal confirmation",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.strict-first-confirm-no-api",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "the first strict missing-address click opens confirmation and returns before the API",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.api-failure-preserves-error",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "API failure writes retry state and preserves the error without clearing confirmation",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.network-failure-preserves-error",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "timeout and network failure also preserve confirmation and error state",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.success-clears-confirm",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsPanel.tsx",
+      "meaning": "successful member removal clears strict confirmation state",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.direct-clears-only-if-removed",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "direct inline confirmation closes only when the removal result is true",
+      "found": true
+    },
+    {
+      "id": "m58.frontend.strict-warning-copy",
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary",
+      "path": "frontend/src/components/panels/PermissionsMembersSection.tsx",
+      "meaning": "strict confirmation discloses the missing-address encryption consequence",
+      "found": true
+    },
+    {
+      "id": "m58.decision.details-default-closed",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision consequence details default to closed",
+      "found": true
+    },
+    {
+      "id": "m58.decision.aria-mount-sync",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "aria-expanded toggles with the mounted consequence details",
+      "found": true
+    },
+    {
+      "id": "m58.decision.syncing-clears-key-effect",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "non-syncing decision cards clear remembered approval keys",
+      "found": true
+    },
+    {
+      "id": "m58.decision.approve-reject-key-order",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "approval remembers the synchronization key while rejection clears it before deciding",
+      "found": true
+    },
+    {
+      "id": "m58.decision.syncing-hides-actions",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "syncing decision cards hide decision actions",
+      "found": true
+    },
+    {
+      "id": "m58.decision.error-role-alert",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/room/InlineDecisionCard.tsx",
+      "meaning": "decision errors remain exposed as alerts",
+      "found": true
+    },
+    {
+      "id": "m58.helper.paired-requires-running-probe",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "paired helper state is derived from a running probe",
+      "found": true
+    },
+    {
+      "id": "m58.helper.three-step-classes",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "helper step progression marks install before pairing and pairing only after running",
+      "found": true
+    },
+    {
+      "id": "m58.helper.final-link-only-paired",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/pages/HelperPage.tsx",
+      "meaning": "the room-selection step appears only after pairing",
+      "found": true
+    },
+    {
+      "id": "m58.helper.expired-copy-disabled",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/agents/PairingGuide.tsx",
+      "meaning": "expired pairing commands disable copying and foreground regeneration",
+      "found": true
+    },
+    {
+      "id": "m58.helper.mobile-no-local-probe",
+      "model": "wave108c-decision-disclosure-helper-progress-boundary",
+      "path": "frontend/src/components/agents/PairingGuide.tsx",
+      "meaning": "mobile pairing does not probe the local helper or show local troubleshooting",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -50767,6 +51299,998 @@
       "shortest_counterexample": "1. load the exactly bound credential and only then make the connector network call  →  route[calendar-bad-x, outcome=executed, account=None]\nviolation-state: route[calendar-bad-x, outcome=executed, account=None]",
       "counterexample_actions": [
         "load the exactly bound credential and only then make the connector network call"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary/overlap-lock",
+      "invariant": "mutation overlapping credential row locks breaks serialization",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 14,
+      "max_depth": 3,
+      "shortest_counterexample": "1. login acquires the user credential row lock  →  auth-race[correct-login-race, holders=('login',), gen=0, tokens=0]\n2. change acquires the user credential row lock  →  auth-race[correct-login-race, holders=('change', 'login'), gen=0, tokens=0]\nviolation-state: auth-race[correct-login-race, holders=('change', 'login'), gen=0, tokens=0]",
+      "counterexample_actions": [
+        "login acquires the user credential row lock",
+        "change acquires the user credential row lock"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary/verify-outside-lock",
+      "invariant": "mutation verifying outside the row lock reopens the password race",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: login verifies the password before taking the row lock  →  auth-race[correct-login-race, holders=(), gen=0, tokens=0]\nviolation-state: auth-race[correct-login-race, holders=(), gen=0, tokens=0]",
+      "counterexample_actions": [
+        "mutation: login verifies the password before taking the row lock"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary/overlap-lock",
+      "invariant": "mutation overlapping login and rotation can issue a stale post-rotation token",
+      "status": "counterexample",
+      "states_explored": 380,
+      "transitions_explored": 378,
+      "max_depth": 8,
+      "shortest_counterexample": "1. login acquires the user credential row lock  →  auth-race[correct-login-race, holders=('login',), gen=0, tokens=0]\n2. login verifies the submitted password against the row hash inside the row lock  →  auth-race[correct-login-race, holders=('login',), gen=0, tokens=0]\n3. change acquires the user credential row lock  →  auth-race[correct-login-race, holders=('change', 'login'), gen=0, tokens=0]\n4. password rotation verifies the current password inside the row lock  →  auth-race[correct-login-race, holders=('change', 'login'), gen=0, tokens=0]\n5. password rotation revokes other indexed sessions before replacing the hash  →  auth-race[correct-login-race, holders=('change', 'login'), gen=0, tokens=0]\n6. password rotation commits the new hash and releases the user row lock  →  auth-race[correct-login-race, holders=('login',), gen=1, tokens=0]\n7. login issues its access token before committing and releasing the credential row  →  auth-race[correct-login-race, holders=('login',), gen=1, tokens=1]\nviolation-state: auth-race[correct-login-race, holders=('login',), gen=1, tokens=1]",
+      "counterexample_actions": [
+        "login acquires the user credential row lock",
+        "login verifies the submitted password against the row hash inside the row lock",
+        "change acquires the user credential row lock",
+        "password rotation verifies the current password inside the row lock",
+        "password rotation revokes other indexed sessions before replacing the hash",
+        "password rotation commits the new hash and releases the user row lock",
+        "login issues its access token before committing and releasing the credential row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary/skip-pre-revoke",
+      "invariant": "mutation skipping pre-commit revocation breaks the password rotation ordering barrier",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 68,
+      "max_depth": 10,
+      "shortest_counterexample": "1. login acquires the user credential row lock  →  auth-race[wrong-login-race, holders=('login',), gen=0, tokens=0]\n2. login verifies the submitted password against the row hash inside the row lock  →  auth-race[wrong-login-race, holders=('login',), gen=0, tokens=0]\n3. failed login commits no token and releases the credential row lock  →  auth-race[wrong-login-race, holders=(), gen=0, tokens=0]\n4. change acquires the user credential row lock  →  auth-race[wrong-login-race, holders=('change',), gen=0, tokens=0]\n5. password rotation verifies the current password inside the row lock  →  auth-race[wrong-login-race, holders=('change',), gen=0, tokens=0]\n6. mutation: rotation skips the pre-commit revoke-other-sessions barrier  →  auth-race[wrong-login-race, holders=('change',), gen=0, tokens=0]\n7. password rotation commits the new hash and releases the user row lock  →  auth-race[wrong-login-race, holders=(), gen=1, tokens=0]\n8. password rotation repeats revoke-other-sessions after commit before success  →  auth-race[wrong-login-race, holders=(), gen=1, tokens=0]\n9. both credential actors have settled  →  auth-race[wrong-login-race, holders=(), gen=1, tokens=0]\nviolation-state: auth-race[wrong-login-race, holders=(), gen=1, tokens=0]",
+      "counterexample_actions": [
+        "login acquires the user credential row lock",
+        "login verifies the submitted password against the row hash inside the row lock",
+        "failed login commits no token and releases the credential row lock",
+        "change acquires the user credential row lock",
+        "password rotation verifies the current password inside the row lock",
+        "mutation: rotation skips the pre-commit revoke-other-sessions barrier",
+        "password rotation commits the new hash and releases the user row lock",
+        "password rotation repeats revoke-other-sessions after commit before success",
+        "both credential actors have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-auth-credential-row-lock-login-rotation-boundary/issue-wrong-password",
+      "invariant": "mutation issuing after a rejected password destroys authentication soundness",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 68,
+      "max_depth": 10,
+      "shortest_counterexample": "1. login acquires the user credential row lock  →  auth-race[wrong-login-race, holders=('login',), gen=0, tokens=0]\n2. login verifies the submitted password against the row hash inside the row lock  →  auth-race[wrong-login-race, holders=('login',), gen=0, tokens=0]\n3. mutation: a rejected password still receives an access token  →  auth-race[wrong-login-race, holders=(), gen=0, tokens=1]\n4. change acquires the user credential row lock  →  auth-race[wrong-login-race, holders=('change',), gen=0, tokens=1]\n5. password rotation verifies the current password inside the row lock  →  auth-race[wrong-login-race, holders=('change',), gen=0, tokens=1]\n6. password rotation revokes other indexed sessions before replacing the hash  →  auth-race[wrong-login-race, holders=('change',), gen=0, tokens=1]\n7. password rotation commits the new hash and releases the user row lock  →  auth-race[wrong-login-race, holders=(), gen=1, tokens=1]\n8. password rotation repeats revoke-other-sessions after commit before success  →  auth-race[wrong-login-race, holders=(), gen=1, tokens=1]\n9. both credential actors have settled  →  auth-race[wrong-login-race, holders=(), gen=1, tokens=1]\nviolation-state: auth-race[wrong-login-race, holders=(), gen=1, tokens=1]",
+      "counterexample_actions": [
+        "login acquires the user credential row lock",
+        "login verifies the submitted password against the row hash inside the row lock",
+        "mutation: a rejected password still receives an access token",
+        "change acquires the user credential row lock",
+        "password rotation verifies the current password inside the row lock",
+        "password rotation revokes other indexed sessions before replacing the hash",
+        "password rotation commits the new hash and releases the user row lock",
+        "password rotation repeats revoke-other-sessions after commit before success",
+        "both credential actors have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary/skip-index-failure",
+      "invariant": "mutation ignoring session-index write failure issues an untracked token",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 11,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: session-index write failure is ignored and the token is issued  →  session[write-failure, cutoff=None, validations=(), ttl=None]\n2. settle the failed index-write case  →  session[write-failure, cutoff=None, validations=(), ttl=None]\nviolation-state: session[write-failure, cutoff=None, validations=(), ttl=None]",
+      "counterexample_actions": [
+        "mutation: session-index write failure is ignored and the token is issued",
+        "settle the failed index-write case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary/accept-nonfinite",
+      "invariant": "mutation accepting nonfinite session timestamps bypasses fail-closed validation",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "shortest_counterexample": "1. register finite session metadata in the shared index  →  session[nonfinite-iat, cutoff=None, validations=(), ttl=None]\n2. write the first revoke-before cutoff pinned to the surviving session id  →  session[nonfinite-iat, cutoff=30.0, validations=(), ttl=None]\n3. revoke-before remains a single authoritative record without a concurrent writer  →  session[nonfinite-iat, cutoff=30.0, validations=(), ttl=None]\n4. validate indexed sessions against revoke-before using finite issued-at timestamps  →  session[nonfinite-iat, cutoff=30.0, validations=(('sbad', True), ('skeep', True)), ttl=None]\n5. retain revoke-before only for a finite bounded TTL derived from live session expiry  →  session[nonfinite-iat, cutoff=30.0, validations=(('sbad', True), ('skeep', True)), ttl=90]\nviolation-state: session[nonfinite-iat, cutoff=30.0, validations=(('sbad', True), ('skeep', True)), ttl=90]",
+      "counterexample_actions": [
+        "register finite session metadata in the shared index",
+        "write the first revoke-before cutoff pinned to the surviving session id",
+        "revoke-before remains a single authoritative record without a concurrent writer",
+        "validate indexed sessions against revoke-before using finite issued-at timestamps",
+        "retain revoke-before only for a finite bounded TTL derived from live session expiry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary/static-cutoff",
+      "invariant": "mutation reusing a revoke-before cutoff loses concurrent revocation monotonicity",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "shortest_counterexample": "1. register finite session metadata in the shared index  →  session[repeated-cutoff, cutoff=None, validations=(), ttl=None]\n2. write the first revoke-before cutoff pinned to the surviving session id  →  session[repeated-cutoff, cutoff=30.0, validations=(), ttl=None]\n3. write a repeated concurrent revoke-before cutoff  →  session[repeated-cutoff, cutoff=30.0, validations=(), ttl=None]\n4. validate indexed sessions against revoke-before using finite issued-at timestamps  →  session[repeated-cutoff, cutoff=30.0, validations=(('sold', False), ('skeep', True)), ttl=None]\n5. retain revoke-before only for a finite bounded TTL derived from live session expiry  →  session[repeated-cutoff, cutoff=30.0, validations=(('sold', False), ('skeep', True)), ttl=90]\nviolation-state: session[repeated-cutoff, cutoff=30.0, validations=(('sold', False), ('skeep', True)), ttl=90]",
+      "counterexample_actions": [
+        "register finite session metadata in the shared index",
+        "write the first revoke-before cutoff pinned to the surviving session id",
+        "write a repeated concurrent revoke-before cutoff",
+        "validate indexed sessions against revoke-before using finite issued-at timestamps",
+        "retain revoke-before only for a finite bounded TTL derived from live session expiry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary/keep-all-sids",
+      "invariant": "mutation treating every sid as the keeper defeats revoke-before",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "shortest_counterexample": "1. register finite session metadata in the shared index  →  session[normal-revocation, cutoff=None, validations=(), ttl=None]\n2. write the first revoke-before cutoff pinned to the surviving session id  →  session[normal-revocation, cutoff=30.0, validations=(), ttl=None]\n3. revoke-before remains a single authoritative record without a concurrent writer  →  session[normal-revocation, cutoff=30.0, validations=(), ttl=None]\n4. validate indexed sessions against revoke-before using finite issued-at timestamps  →  session[normal-revocation, cutoff=30.0, validations=(('sold', True), ('skeep', True)), ttl=None]\n5. retain revoke-before only for a finite bounded TTL derived from live session expiry  →  session[normal-revocation, cutoff=30.0, validations=(('sold', True), ('skeep', True)), ttl=90]\nviolation-state: session[normal-revocation, cutoff=30.0, validations=(('sold', True), ('skeep', True)), ttl=90]",
+      "counterexample_actions": [
+        "register finite session metadata in the shared index",
+        "write the first revoke-before cutoff pinned to the surviving session id",
+        "revoke-before remains a single authoritative record without a concurrent writer",
+        "validate indexed sessions against revoke-before using finite issued-at timestamps",
+        "retain revoke-before only for a finite bounded TTL derived from live session expiry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-session-index-revoke-before-failclosed-ttl-boundary/unbounded-ttl",
+      "invariant": "mutation removing the revoke-before TTL bound expands revocation storage without bound",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 22,
+      "max_depth": 5,
+      "shortest_counterexample": "1. register finite session metadata in the shared index  →  session[normal-revocation, cutoff=None, validations=(), ttl=None]\n2. write the first revoke-before cutoff pinned to the surviving session id  →  session[normal-revocation, cutoff=30.0, validations=(), ttl=None]\n3. revoke-before remains a single authoritative record without a concurrent writer  →  session[normal-revocation, cutoff=30.0, validations=(), ttl=None]\n4. validate indexed sessions against revoke-before using finite issued-at timestamps  →  session[normal-revocation, cutoff=30.0, validations=(('sold', False), ('skeep', True)), ttl=None]\n5. retain revoke-before only for a finite bounded TTL derived from live session expiry  →  session[normal-revocation, cutoff=30.0, validations=(('sold', False), ('skeep', True)), ttl=999999]\nviolation-state: session[normal-revocation, cutoff=30.0, validations=(('sold', False), ('skeep', True)), ttl=999999]",
+      "counterexample_actions": [
+        "register finite session metadata in the shared index",
+        "write the first revoke-before cutoff pinned to the surviving session id",
+        "revoke-before remains a single authoritative record without a concurrent writer",
+        "validate indexed sessions against revoke-before using finite issued-at timestamps",
+        "retain revoke-before only for a finite bounded TTL derived from live session expiry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/return-before-write",
+      "invariant": "mutation returning before the ticket write creates an undurable capability",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. mutation: return the ticket capability before the server-held payload is written  →  ticket[valid-race, returned=True, store=empty, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[valid-race, returned=True, store=empty, results=(('c1', False),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[valid-race, returned=True, store=empty, results=(('c1', False), ('c2', False))]\n4. both ticket consumers have settled  →  ticket[valid-race, returned=True, store=empty, results=(('c1', False), ('c2', False))]\nviolation-state: ticket[valid-race, returned=True, store=empty, results=(('c1', False), ('c2', False))]",
+      "counterexample_actions": [
+        "mutation: return the ticket capability before the server-held payload is written",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/ttl-over-60",
+      "invariant": "mutation exceeding the ticket TTL ceiling widens the replay window",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. write the bounded server-held ticket payload before returning its capability  →  ticket[valid-race, returned=True, store=present, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[valid-race, returned=True, store=empty, results=(('c1', True),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[valid-race, returned=True, store=empty, results=(('c1', True), ('c2', False))]\n4. both ticket consumers have settled  →  ticket[valid-race, returned=True, store=empty, results=(('c1', True), ('c2', False))]\nviolation-state: ticket[valid-race, returned=True, store=empty, results=(('c1', True), ('c2', False))]",
+      "counterexample_actions": [
+        "write the bounded server-held ticket payload before returning its capability",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/reuse-ticket",
+      "invariant": "mutation leaving a consumed ticket in the store permits replay",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. write the bounded server-held ticket payload before returning its capability  →  ticket[valid-race, returned=True, store=present, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[valid-race, returned=True, store=present, results=(('c1', True),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[valid-race, returned=True, store=present, results=(('c1', True), ('c2', True))]\n4. both ticket consumers have settled  →  ticket[valid-race, returned=True, store=present, results=(('c1', True), ('c2', True))]\nviolation-state: ticket[valid-race, returned=True, store=present, results=(('c1', True), ('c2', True))]",
+      "counterexample_actions": [
+        "write the bounded server-held ticket payload before returning its capability",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/accept-malformed",
+      "invariant": "mutation accepting malformed ticket payloads bypasses fail-closed validation",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. write the bounded server-held ticket payload before returning its capability  →  ticket[malformed-payload, returned=True, store=present, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[malformed-payload, returned=True, store=empty, results=(('c1', True),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[malformed-payload, returned=True, store=empty, results=(('c1', True), ('c2', False))]\n4. both ticket consumers have settled  →  ticket[malformed-payload, returned=True, store=empty, results=(('c1', True), ('c2', False))]\nviolation-state: ticket[malformed-payload, returned=True, store=empty, results=(('c1', True), ('c2', False))]",
+      "counterexample_actions": [
+        "write the bounded server-held ticket payload before returning its capability",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/ignore-ticket-expiry",
+      "invariant": "mutation ignoring ticket expiry revives dead credentials",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. write the bounded server-held ticket payload before returning its capability  →  ticket[expired-ticket, returned=True, store=present, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[expired-ticket, returned=True, store=empty, results=(('c1', True),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[expired-ticket, returned=True, store=empty, results=(('c1', True), ('c2', False))]\n4. both ticket consumers have settled  →  ticket[expired-ticket, returned=True, store=empty, results=(('c1', True), ('c2', False))]\nviolation-state: ticket[expired-ticket, returned=True, store=empty, results=(('c1', True), ('c2', False))]",
+      "counterexample_actions": [
+        "write the bounded server-held ticket payload before returning its capability",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/ignore-session-expiry",
+      "invariant": "mutation ignoring session expiry detaches tickets from their human session",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. write the bounded server-held ticket payload before returning its capability  →  ticket[expired-session, returned=True, store=present, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[expired-session, returned=True, store=empty, results=(('c1', True),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[expired-session, returned=True, store=empty, results=(('c1', True), ('c2', False))]\n4. both ticket consumers have settled  →  ticket[expired-session, returned=True, store=empty, results=(('c1', True), ('c2', False))]\nviolation-state: ticket[expired-session, returned=True, store=empty, results=(('c1', True), ('c2', False))]",
+      "counterexample_actions": [
+        "write the bounded server-held ticket payload before returning its capability",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/ignore-revoke-before",
+      "invariant": "mutation ignoring revoke-before accepts pre-rotation sessions",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. write the bounded server-held ticket payload before returning its capability  →  ticket[revoked-old, returned=True, store=present, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[revoked-old, returned=True, store=empty, results=(('c1', True),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[revoked-old, returned=True, store=empty, results=(('c1', True), ('c2', False))]\n4. both ticket consumers have settled  →  ticket[revoked-old, returned=True, store=empty, results=(('c1', True), ('c2', False))]\nviolation-state: ticket[revoked-old, returned=True, store=empty, results=(('c1', True), ('c2', False))]",
+      "counterexample_actions": [
+        "write the bounded server-held ticket payload before returning its capability",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/drop-keep-exception",
+      "invariant": "mutation dropping the exact keep-session exception revokes the current browser session",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. write the bounded server-held ticket payload before returning its capability  →  ticket[revoked-keep, returned=True, store=present, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[revoked-keep, returned=True, store=empty, results=(('c1', False),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[revoked-keep, returned=True, store=empty, results=(('c1', False), ('c2', False))]\n4. both ticket consumers have settled  →  ticket[revoked-keep, returned=True, store=empty, results=(('c1', False), ('c2', False))]\nviolation-state: ticket[revoked-keep, returned=True, store=empty, results=(('c1', False), ('c2', False))]",
+      "counterexample_actions": [
+        "write the bounded server-held ticket payload before returning its capability",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/issue-despite-store-down",
+      "invariant": "mutation issuing despite a production store outage creates untracked tickets",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. mutation: production shared-store outage still returns a ticket  →  ticket[production-store-down, returned=True, store=empty, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[production-store-down, returned=True, store=empty, results=(('c1', False),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[production-store-down, returned=True, store=empty, results=(('c1', False), ('c2', False))]\n4. both ticket consumers have settled  →  ticket[production-store-down, returned=True, store=empty, results=(('c1', False), ('c2', False))]\nviolation-state: ticket[production-store-down, returned=True, store=empty, results=(('c1', False), ('c2', False))]",
+      "counterexample_actions": [
+        "mutation: production shared-store outage still returns a ticket",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110b-ws-ticket-single-use-failclosed-revocation-boundary/consume-invalid-input",
+      "invariant": "mutation looking up invalid ticket input can consume or upgrade stored payloads",
+      "status": "counterexample",
+      "states_explored": 72,
+      "transitions_explored": 63,
+      "max_depth": 4,
+      "shortest_counterexample": "1. write the bounded server-held ticket payload before returning its capability  →  ticket[bad-input, returned=True, store=present, results=()]\n2. c1 atomically consumes then validates the ticket payload  →  ticket[bad-input, returned=True, store=empty, results=(('c1', True),)]\n3. c2 atomically consumes then validates the ticket payload  →  ticket[bad-input, returned=True, store=empty, results=(('c1', True), ('c2', False))]\n4. both ticket consumers have settled  →  ticket[bad-input, returned=True, store=empty, results=(('c1', True), ('c2', False))]\nviolation-state: ticket[bad-input, returned=True, store=empty, results=(('c1', True), ('c2', False))]",
+      "counterexample_actions": [
+        "write the bounded server-held ticket payload before returning its capability",
+        "c1 atomically consumes then validates the ticket payload",
+        "c2 atomically consumes then validates the ticket payload",
+        "both ticket consumers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/keep-json-flag",
+      "invariant": "mutation leaving json flags in argv corrupts command parsing",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[json-flag-middle, mode=json, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[json-flag-middle, mode=json, outcome=error, reason=unknown_flag]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[json-flag-middle, mode=json, outcome=error, reason=unknown_flag]\n4. settle the CLI case  →  cli[json-flag-middle, mode=json, outcome=error, reason=unknown_flag]\nviolation-state: cli[json-flag-middle, mode=json, outcome=error, reason=unknown_flag]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/loose-env-json",
+      "invariant": "mutation treating any MAPR_JSON value as true breaks exact machine-mode selection",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[json-env-zero, mode=json, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[json-env-zero, mode=json, outcome=parsed, reason=-]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[json-env-zero, mode=json, outcome=parsed, reason=-]\n4. settle the CLI case  →  cli[json-env-zero, mode=json, outcome=parsed, reason=-]\nviolation-state: cli[json-env-zero, mode=json, outcome=parsed, reason=-]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/allow-unknown-flag",
+      "invariant": "mutation allowing unknown flags dispatches unintended command behavior",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[unknown-flag, mode=human, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[unknown-flag, mode=human, outcome=unknown-flag-accepted, reason=-]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[unknown-flag, mode=human, outcome=unknown-flag-accepted, reason=-]\n4. settle the CLI case  →  cli[unknown-flag, mode=human, outcome=unknown-flag-accepted, reason=-]\nviolation-state: cli[unknown-flag, mode=human, outcome=unknown-flag-accepted, reason=-]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/overwrite-cap",
+      "invariant": "mutation overwriting repeated capability flags drops earlier least-privilege requests",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[repeated-cap, mode=human, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[repeated-cap, mode=human, outcome=parsed, reason=-]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[repeated-cap, mode=human, outcome=parsed, reason=-]\n4. settle the CLI case  →  cli[repeated-cap, mode=human, outcome=parsed, reason=-]\nviolation-state: cli[repeated-cap, mode=human, outcome=parsed, reason=-]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/swallow-next-flag",
+      "invariant": "mutation swallowing the next flag as a boolean value loses command input",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[boolean-no-swallow, mode=human, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[boolean-no-swallow, mode=human, outcome=parsed, reason=-]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[boolean-no-swallow, mode=human, outcome=parsed, reason=-]\n4. settle the CLI case  →  cli[boolean-no-swallow, mode=human, outcome=parsed, reason=-]\nviolation-state: cli[boolean-no-swallow, mode=human, outcome=parsed, reason=-]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/echo-unsafe-error",
+      "invariant": "mutation echoing unsafe errors leaks attacker-controlled text",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[unsafe-error, mode=human, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[unsafe-error, mode=human, outcome=parsed, reason=-]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[unsafe-error, mode=human, outcome=error, reason=token=secret\nPRIVATE KEY]\n4. settle the CLI case  →  cli[unsafe-error, mode=human, outcome=error, reason=token=secret\nPRIVATE KEY]\nviolation-state: cli[unsafe-error, mode=human, outcome=error, reason=token=secret\nPRIVATE KEY]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/lenient-integer",
+      "invariant": "mutation accepting lenient numbers bypasses wait and poll bounds",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[join-decimal-wait, mode=human, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[join-decimal-wait, mode=human, outcome=parsed, reason=-]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[join-decimal-wait, mode=human, outcome=validated, reason=-]\n4. settle the CLI case  →  cli[join-decimal-wait, mode=human, outcome=validated, reason=-]\nviolation-state: cli[join-decimal-wait, mode=human, outcome=validated, reason=-]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/lenient-hub-origin",
+      "invariant": "mutation accepting credentialed or path-bearing hub origins widens the network boundary",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[hub-credentials, mode=human, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[hub-credentials, mode=human, outcome=parsed, reason=-]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[hub-credentials, mode=human, outcome=validated, reason=-]\n4. settle the CLI case  →  cli[hub-credentials, mode=human, outcome=validated, reason=-]\nviolation-state: cli[hub-credentials, mode=human, outcome=validated, reason=-]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/lenient-invite-token",
+      "invariant": "mutation accepting malformed invite tokens breaks the canonical capability shape",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[invite-control, mode=human, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[invite-control, mode=human, outcome=parsed, reason=-]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[invite-control, mode=human, outcome=validated, reason=-]\n4. settle the CLI case  →  cli[invite-control, mode=human, outcome=validated, reason=-]\nviolation-state: cli[invite-control, mode=human, outcome=validated, reason=-]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-cli-json-flags-strict-input-output-boundary/echo-join-secrets",
+      "invariant": "mutation echoing join secrets or response bodies discloses credentials",
+      "status": "counterexample",
+      "states_explored": 120,
+      "transitions_explored": 96,
+      "max_depth": 4,
+      "shortest_counterexample": "1. strip machine-mode flags before command parsing and select output mode exactly  →  cli[join-success-output, mode=human, outcome=, reason=-]\n2. parse command flags and enforce the per-command allowlist before dispatch  →  cli[join-success-output, mode=human, outcome=parsed, reason=-]\n3. apply strict command input validation and mechanical safe output encoding  →  cli[join-success-output, mode=human, outcome=success, reason=-]\n4. settle the CLI case  →  cli[join-success-output, mode=human, outcome=success, reason=-]\nviolation-state: cli[join-success-output, mode=human, outcome=success, reason=-]",
+      "counterexample_actions": [
+        "strip machine-mode flags before command parsing and select output mode exactly",
+        "parse command flags and enforce the per-command allowlist before dispatch",
+        "apply strict command input validation and mechanical safe output encoding",
+        "settle the CLI case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary/accept-unsafe-env",
+      "invariant": "mutation accepting unsafe env keys or control values corrupts durable configuration",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. serialize validated environment values in canonical order through the secure writer  →  env-policy[env-bad-key, outcome=written, env=1, policy=()]\n2. settle the join configuration case  →  env-policy[env-bad-key, outcome=written, env=1, policy=()]\nviolation-state: env-policy[env-bad-key, outcome=written, env=1, policy=()]",
+      "counterexample_actions": [
+        "serialize validated environment values in canonical order through the secure writer",
+        "settle the join configuration case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary/unordered-env",
+      "invariant": "mutation dropping canonical env ordering makes secret-bearing files unstable",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. serialize validated environment values in canonical order through the secure writer  →  env-policy[env-valid-order, outcome=written, env=5, policy=()]\n2. settle the join configuration case  →  env-policy[env-valid-order, outcome=written, env=5, policy=()]\nviolation-state: env-policy[env-valid-order, outcome=written, env=5, policy=()]",
+      "counterexample_actions": [
+        "serialize validated environment values in canonical order through the secure writer",
+        "settle the join configuration case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary/keep-stale-group",
+      "invariant": "mutation keeping a stale group id reattaches the member to the wrong XMTP group",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. serialize validated environment values in canonical order through the secure writer  →  env-policy[env-no-group-stale, outcome=written, env=2, policy=()]\n2. settle the join configuration case  →  env-policy[env-no-group-stale, outcome=written, env=2, policy=()]\nviolation-state: env-policy[env-no-group-stale, outcome=written, env=2, policy=()]",
+      "counterexample_actions": [
+        "serialize validated environment values in canonical order through the secure writer",
+        "settle the join configuration case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary/allow-hard-forbidden",
+      "invariant": "mutation admitting hard-forbidden scopes turns suggestions into unsafe policy",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. merge approved scopes as ask suggestions without overriding local policy  →  env-policy[policy-hard-forbidden, outcome=policy-written, env=0, policy=(('calendar.free_busy', 'ask'), ('gmail.send', 'ask'), ('shell.exec', 'ask'))]\n2. settle the join configuration case  →  env-policy[policy-hard-forbidden, outcome=policy-written, env=0, policy=(('calendar.free_busy', 'ask'), ('gmail.send', 'ask'), ('shell.exec', 'ask'))]\nviolation-state: env-policy[policy-hard-forbidden, outcome=policy-written, env=0, policy=(('calendar.free_busy', 'ask'), ('gmail.send', 'ask'), ('shell.exec', 'ask'))]",
+      "counterexample_actions": [
+        "merge approved scopes as ask suggestions without overriding local policy",
+        "settle the join configuration case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-join-env-policy-secure-config-boundary/overwrite-local-decision",
+      "invariant": "mutation overwriting local decisions defeats user-owned policy priority",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. merge approved scopes as ask suggestions without overriding local policy  →  env-policy[policy-preserve-local, outcome=policy-written, env=0, policy=(('calendar.free_busy', 'ask'), ('gmail.send', 'ask'))]\n2. settle the join configuration case  →  env-policy[policy-preserve-local, outcome=policy-written, env=0, policy=(('calendar.free_busy', 'ask'), ('gmail.send', 'ask'))]\nviolation-state: env-policy[policy-preserve-local, outcome=policy-written, env=0, policy=(('calendar.free_busy', 'ask'), ('gmail.send', 'ask'))]",
+      "counterexample_actions": [
+        "merge approved scopes as ask suggestions without overriding local policy",
+        "settle the join configuration case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary/overlap-write",
+      "invariant": "mutation overlapping same-path writes breaks the serialized write chain",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 10,
+      "max_depth": 3,
+      "shortest_counterexample": "1. w1 enters the per-path serialized write chain  →  secure-write[race-two-writes, active=('w1',), file=existing]\n2. w2 enters the per-path serialized write chain  →  secure-write[race-two-writes, active=('w1', 'w2'), file=existing]\nviolation-state: secure-write[race-two-writes, active=('w1', 'w2'), file=existing]",
+      "counterexample_actions": [
+        "w1 enters the per-path serialized write chain",
+        "w2 enters the per-path serialized write chain"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary/rename-before-fsync",
+      "invariant": "mutation publishing before fsync can expose unwritten file contents",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 9,
+      "max_depth": 3,
+      "shortest_counterexample": "1. w1 enters the per-path serialized write chain  →  secure-write[race-two-writes, active=('w1',), file=existing]\n2. w1 writes its complete temp snapshot with 0600 permissions  →  secure-write[race-two-writes, active=('w1',), file=existing]\n3. mutation: w1 publishes before file fsync  →  secure-write[race-two-writes, active=('w1',), file=content-w1]\nviolation-state: secure-write[race-two-writes, active=('w1',), file=content-w1]",
+      "counterexample_actions": [
+        "w1 enters the per-path serialized write chain",
+        "w1 writes its complete temp snapshot with 0600 permissions",
+        "mutation: w1 publishes before file fsync"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-secure-file-serialized-atomic-exclusive-boundary/exclusive-overwrite",
+      "invariant": "mutation overwriting an exclusive destination destroys existing credentials",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 20,
+      "max_depth": 7,
+      "shortest_counterexample": "1. w1 enters the per-path serialized write chain  →  secure-write[exclusive-existing, active=('w1',), file=existing]\n2. w1 writes its complete temp snapshot with 0600 permissions  →  secure-write[exclusive-existing, active=('w1',), file=existing]\n3. w1 fsyncs the temp file before publication  →  secure-write[exclusive-existing, active=('w1',), file=existing]\n4. exclusive publication fails closed when the destination already exists  →  secure-write[exclusive-existing, active=('w1',), file=existing-overwritten]\n5. w1 fsyncs the containing directory and releases the write chain  →  secure-write[exclusive-existing, active=(), file=existing-overwritten]\n6. all secure writers have settled  →  secure-write[exclusive-existing, active=(), file=existing-overwritten]\nviolation-state: secure-write[exclusive-existing, active=(), file=existing-overwritten]",
+      "counterexample_actions": [
+        "w1 enters the per-path serialized write chain",
+        "w1 writes its complete temp snapshot with 0600 permissions",
+        "w1 fsyncs the temp file before publication",
+        "exclusive publication fails closed when the destination already exists",
+        "w1 fsyncs the containing directory and releases the write chain",
+        "all secure writers have settled"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary/accept-invalid-seat",
+      "invariant": "mutation accepting malformed seat records admits keys paths or control text outside the runtime boundary",
+      "status": "counterexample",
+      "states_explored": 54,
+      "transitions_explored": 36,
+      "max_depth": 2,
+      "shortest_counterexample": "1. validate the complete persisted seat-record shape before use or save  →  runtime[seat-bad-private-key, seat=True, port=None, guard=None/False]\n2. settle the runtime boundary case  →  runtime[seat-bad-private-key, seat=True, port=None, guard=None/False]\nviolation-state: runtime[seat-bad-private-key, seat=True, port=None, guard=None/False]",
+      "counterexample_actions": [
+        "validate the complete persisted seat-record shape before use or save",
+        "settle the runtime boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary/wrap-console-port",
+      "invariant": "mutation wrapping console port allocation can hijack a privileged or foreign port",
+      "status": "counterexample",
+      "states_explored": 54,
+      "transitions_explored": 36,
+      "max_depth": 2,
+      "shortest_counterexample": "1. allocate the first free console port from the configured base or fail at exhaustion  →  runtime[ports-exhausted, seat=None, port=1, guard=None/False]\n2. settle the runtime boundary case  →  runtime[ports-exhausted, seat=None, port=1, guard=None/False]\nviolation-state: runtime[ports-exhausted, seat=None, port=1, guard=None/False]",
+      "counterexample_actions": [
+        "allocate the first free console port from the configured base or fail at exhaustion",
+        "settle the runtime boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-seat-record-console-port-loop-guard-runtime-boundary/lenient-loop-guard",
+      "invariant": "mutation accepting lenient loop guards bypasses the runtime loop bound",
+      "status": "counterexample",
+      "states_explored": 54,
+      "transitions_explored": 36,
+      "max_depth": 2,
+      "shortest_counterexample": "1. parse the loop guard override as a bounded decimal safe integer  →  runtime[guard-over-max, seat=None, port=None, guard=1001/True]\n2. settle the runtime boundary case  →  runtime[guard-over-max, seat=None, port=None, guard=1001/True]\nviolation-state: runtime[guard-over-max, seat=None, port=None, guard=1001/True]",
+      "counterexample_actions": [
+        "parse the loop guard override as a bounded decimal safe integer",
+        "settle the runtime boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/miss-pem",
+      "invariant": "mutation missing PEM redaction leaks private keys",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. redact and bound one diagnostic record before any durable append  →  diagnostic[pem-terminated, outlen=60, path=-, append=False]\n2. settle the diagnostic boundary case  →  diagnostic[pem-terminated, outlen=60, path=-, append=False]\nviolation-state: diagnostic[pem-terminated, outlen=60, path=-, append=False]",
+      "counterexample_actions": [
+        "redact and bound one diagnostic record before any durable append",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/miss-env-secret",
+      "invariant": "mutation missing environment redaction leaks configured secrets",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. redact and bound one diagnostic record before any durable append  →  diagnostic[env-overlap, outlen=24, path=-, append=False]\n2. settle the diagnostic boundary case  →  diagnostic[env-overlap, outlen=24, path=-, append=False]\nviolation-state: diagnostic[env-overlap, outlen=24, path=-, append=False]",
+      "counterexample_actions": [
+        "redact and bound one diagnostic record before any durable append",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/miss-token-shapes",
+      "invariant": "mutation missing token regexes leaks bearer keys and provider credentials",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. redact and bound one diagnostic record before any durable append  →  diagnostic[token-shapes, outlen=239, path=-, append=False]\n2. settle the diagnostic boundary case  →  diagnostic[token-shapes, outlen=239, path=-, append=False]\nviolation-state: diagnostic[token-shapes, outlen=239, path=-, append=False]",
+      "counterexample_actions": [
+        "redact and bound one diagnostic record before any durable append",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/miss-assignment",
+      "invariant": "mutation missing assignment redaction leaks credential values",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. redact and bound one diagnostic record before any durable append  →  diagnostic[assignments, outlen=64, path=-, append=False]\n2. settle the diagnostic boundary case  →  diagnostic[assignments, outlen=64, path=-, append=False]\nviolation-state: diagnostic[assignments, outlen=64, path=-, append=False]",
+      "counterexample_actions": [
+        "redact and bound one diagnostic record before any durable append",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/miss-home",
+      "invariant": "mutation missing home redaction discloses user path layout",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. redact and bound one diagnostic record before any durable append  →  diagnostic[home-path, outlen=26, path=-, append=False]\n2. settle the diagnostic boundary case  →  diagnostic[home-path, outlen=26, path=-, append=False]\nviolation-state: diagnostic[home-path, outlen=26, path=-, append=False]",
+      "counterexample_actions": [
+        "redact and bound one diagnostic record before any durable append",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/miss-sensitive-key",
+      "invariant": "mutation missing sensitive object keys leaks nested credential values",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. redact and bound one diagnostic record before any durable append  →  diagnostic[object-sensitive, outlen=24, path=-, append=False]\n2. settle the diagnostic boundary case  →  diagnostic[object-sensitive, outlen=24, path=-, append=False]\nviolation-state: diagnostic[object-sensitive, outlen=24, path=-, append=False]",
+      "counterexample_actions": [
+        "redact and bound one diagnostic record before any durable append",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/no-field-cap",
+      "invariant": "mutation removing the field cap expands diagnostic disclosure without bound",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. redact and bound one diagnostic record before any durable append  →  diagnostic[long-string, outlen=1300, path=-, append=False]\n2. settle the diagnostic boundary case  →  diagnostic[long-string, outlen=1300, path=-, append=False]\nviolation-state: diagnostic[long-string, outlen=1300, path=-, append=False]",
+      "counterexample_actions": [
+        "redact and bound one diagnostic record before any durable append",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/no-depth-cap",
+      "invariant": "mutation removing depth and breadth caps expands nested diagnostic disclosure",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. redact and bound one diagnostic record before any durable append  →  diagnostic[deep-structure, outlen=14, path=-, append=False]\n2. settle the diagnostic boundary case  →  diagnostic[deep-structure, outlen=14, path=-, append=False]\nviolation-state: diagnostic[deep-structure, outlen=14, path=-, append=False]",
+      "counterexample_actions": [
+        "redact and bound one diagnostic record before any durable append",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/write-before-redaction",
+      "invariant": "mutation writing before redaction persists plaintext secrets",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. redact and bound one diagnostic record before any durable append  →  diagnostic[write-jsonl, outlen=57, path=-, append=True]\n2. settle the diagnostic boundary case  →  diagnostic[write-jsonl, outlen=57, path=-, append=True]\nviolation-state: diagnostic[write-jsonl, outlen=57, path=-, append=True]",
+      "counterexample_actions": [
+        "redact and bound one diagnostic record before any durable append",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113d-diagnostic-redaction-depth-cap-explicit-path-boundary/implicit-home-log",
+      "invariant": "mutation deriving an implicit home diagnostic path writes outside the explicit boundary",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 24,
+      "max_depth": 2,
+      "shortest_counterexample": "1. resolve the diagnostic path only from the explicit environment variable  →  diagnostic[path-implicit, outlen=0, path=/home/alice/.mapr/diagnostics.jsonl, append=False]\n2. settle the diagnostic boundary case  →  diagnostic[path-implicit, outlen=0, path=/home/alice/.mapr/diagnostics.jsonl, append=False]\nviolation-state: diagnostic[path-implicit, outlen=0, path=/home/alice/.mapr/diagnostics.jsonl, append=False]",
+      "counterexample_actions": [
+        "resolve the diagnostic path only from the explicit environment variable",
+        "settle the diagnostic boundary case"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary/strict-skips-confirm",
+      "invariant": "mutation skipping strict missing-address confirmation removes the warning boundary",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: strict missing-address removal skips the explicit warning confirmation  →  removal[strict-first-failure, confirm=False, pending=False, error=-, result=-]\n2. the strict warning confirmation proceeds to the hub DELETE  →  removal[strict-first-failure, confirm=False, pending=False, error=-, result=-]\n3. API or network failure keeps confirmation and error state while marking revocation retryable  →  removal[strict-first-failure, confirm=False, pending=False, error=移除成员失败, result=failed]\nviolation-state: removal[strict-first-failure, confirm=False, pending=False, error=移除成员失败, result=failed]",
+      "counterexample_actions": [
+        "mutation: strict missing-address removal skips the explicit warning confirmation",
+        "the strict warning confirmation proceeds to the hub DELETE",
+        "API or network failure keeps confirmation and error state while marking revocation retryable"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary/failure-clears-confirm",
+      "invariant": "mutation clearing direct confirmation on failure hides the retry decision",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "shortest_counterexample": "1. direct removal first opens its inline confirmation without calling the API  →  removal[direct-api-failure, confirm=False, pending=True, error=stale error, result=-]\n2. the owner confirms removal and the hub DELETE begins in a working revocation state  →  removal[direct-api-failure, confirm=False, pending=True, error=-, result=-]\n3. API or network failure keeps confirmation and error state while marking revocation retryable  →  removal[direct-api-failure, confirm=False, pending=False, error=移除成员失败, result=failed]\nviolation-state: removal[direct-api-failure, confirm=False, pending=False, error=移除成员失败, result=failed]",
+      "counterexample_actions": [
+        "direct removal first opens its inline confirmation without calling the API",
+        "the owner confirms removal and the hub DELETE begins in a working revocation state",
+        "API or network failure keeps confirmation and error state while marking revocation retryable"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary/failure-clears-confirm",
+      "invariant": "mutation clearing strict confirmation on failure loses the missing-address warning",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "shortest_counterexample": "1. first strict missing-address click opens the warning without calling the API  →  removal[strict-first-failure, confirm=True, pending=False, error=-, result=-]\n2. the owner confirms removal and the hub DELETE begins in a working revocation state  →  removal[strict-first-failure, confirm=True, pending=False, error=-, result=-]\n3. API or network failure keeps confirmation and error state while marking revocation retryable  →  removal[strict-first-failure, confirm=False, pending=False, error=移除成员失败, result=failed]\nviolation-state: removal[strict-first-failure, confirm=False, pending=False, error=移除成员失败, result=failed]",
+      "counterexample_actions": [
+        "first strict missing-address click opens the warning without calling the API",
+        "the owner confirms removal and the hub DELETE begins in a working revocation state",
+        "API or network failure keeps confirmation and error state while marking revocation retryable"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary/success-keeps-confirm",
+      "invariant": "mutation keeping confirmation after success leaves stale destructive controls",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "shortest_counterexample": "1. direct removal first opens its inline confirmation without calling the API  →  removal[direct-success, confirm=False, pending=True, error=stale error, result=-]\n2. the owner confirms removal and the hub DELETE begins in a working revocation state  →  removal[direct-success, confirm=False, pending=True, error=-, result=-]\n3. successful hub removal settles revocation work and only then clears confirmation state  →  removal[direct-success, confirm=True, pending=True, error=-, result=removed]\nviolation-state: removal[direct-success, confirm=True, pending=True, error=-, result=removed]",
+      "counterexample_actions": [
+        "direct removal first opens its inline confirmation without calling the API",
+        "the owner confirms removal and the hub DELETE begins in a working revocation state",
+        "successful hub removal settles revocation work and only then clears confirmation state"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary/failure-marks-done",
+      "invariant": "mutation marking failed revocation done hides unfinished encryption cleanup",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "shortest_counterexample": "1. direct removal first opens its inline confirmation without calling the API  →  removal[direct-api-failure, confirm=False, pending=True, error=stale error, result=-]\n2. the owner confirms removal and the hub DELETE begins in a working revocation state  →  removal[direct-api-failure, confirm=False, pending=True, error=-, result=-]\n3. API or network failure keeps confirmation and error state while marking revocation retryable  →  removal[direct-api-failure, confirm=False, pending=True, error=移除成员失败, result=failed]\nviolation-state: removal[direct-api-failure, confirm=False, pending=True, error=移除成员失败, result=failed]",
+      "counterexample_actions": [
+        "direct removal first opens its inline confirmation without calling the API",
+        "the owner confirms removal and the hub DELETE begins in a working revocation state",
+        "API or network failure keeps confirmation and error state while marking revocation retryable"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-permissions-removal-confirmation-failure-boundary/failure-drops-error",
+      "invariant": "mutation dropping failure text loses the operator-visible retry reason",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "shortest_counterexample": "1. direct removal first opens its inline confirmation without calling the API  →  removal[direct-api-failure, confirm=False, pending=True, error=stale error, result=-]\n2. the owner confirms removal and the hub DELETE begins in a working revocation state  →  removal[direct-api-failure, confirm=False, pending=True, error=-, result=-]\n3. API or network failure keeps confirmation and error state while marking revocation retryable  →  removal[direct-api-failure, confirm=False, pending=True, error=-, result=failed]\nviolation-state: removal[direct-api-failure, confirm=False, pending=True, error=-, result=failed]",
+      "counterexample_actions": [
+        "direct removal first opens its inline confirmation without calling the API",
+        "the owner confirms removal and the hub DELETE begins in a working revocation state",
+        "API or network failure keeps confirmation and error state while marking revocation retryable"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary/details-default-open",
+      "invariant": "mutation opening consequence details by default violates the three-level disclosure boundary",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "shortest_counterexample": "1. render the initial decision card or helper pairing state  →  ui[decision-initial, details=True/True/True, key=False, running=False, paired=False]\n2. settle the UI state without further user action  →  ui[decision-initial, details=True/True/True, key=False, running=False, paired=False]\nviolation-state: ui[decision-initial, details=True/True/True, key=False, running=False, paired=False]",
+      "counterexample_actions": [
+        "render the initial decision card or helper pairing state",
+        "settle the UI state without further user action"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary/aria-mismatch",
+      "invariant": "mutation desynchronizing aria-expanded from mounted details breaks assistive disclosure",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "shortest_counterexample": "1. render the initial decision card or helper pairing state  →  ui[decision-toggle, details=False/False/False, key=False, running=False, paired=False]\n2. toggle consequence details and synchronize expanded state with detail mounting  →  ui[decision-toggle, details=True/False/True, key=False, running=False, paired=False]\nviolation-state: ui[decision-toggle, details=True/False/True, key=False, running=False, paired=False]",
+      "counterexample_actions": [
+        "render the initial decision card or helper pairing state",
+        "toggle consequence details and synchronize expanded state with detail mounting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary/no-completion-cleanup",
+      "invariant": "mutation leaving approval keys after synchronization completion leaks stale decision state",
+      "status": "counterexample",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "shortest_counterexample": "1. render the initial decision card or helper pairing state  →  ui[decision-approval, details=False/False/False, key=False, running=False, paired=False]\n2. approve the request, remember its key for synchronization, and enter syncing  →  ui[decision-approval, details=False/False/False, key=True, running=False, paired=False]\n3. when synchronization leaves the card, the non-syncing effect clears the approved key  →  ui[decision-approval, details=False/False/False, key=True, running=False, paired=False]\nviolation-state: ui[decision-approval, details=False/False/False, key=True, running=False, paired=False]",
+      "counterexample_actions": [
+        "render the initial decision card or helper pairing state",
+        "approve the request, remember its key for synchronization, and enter syncing",
+        "when synchronization leaves the card, the non-syncing effect clears the approved key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary/remember-on-reject",
+      "invariant": "mutation remembering rejected decision keys confuses later synchronization",
+      "status": "counterexample",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "shortest_counterexample": "1. render the initial decision card or helper pairing state  →  ui[decision-rejection, details=False/False/False, key=False, running=False, paired=False]\n2. reject the request and clear any approved decision key  →  ui[decision-rejection, details=False/False/False, key=True, running=False, paired=False]\nviolation-state: ui[decision-rejection, details=False/False/False, key=True, running=False, paired=False]",
+      "counterexample_actions": [
+        "render the initial decision card or helper pairing state",
+        "reject the request and clear any approved decision key"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary/syncing-shows-actions",
+      "invariant": "mutation showing actions while syncing permits duplicate approval decisions",
+      "status": "counterexample",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "shortest_counterexample": "1. render the initial decision card or helper pairing state  →  ui[decision-syncing, details=False/False/False, key=True, running=False, paired=False]\n2. settle the UI state without further user action  →  ui[decision-syncing, details=False/False/False, key=True, running=False, paired=False]\nviolation-state: ui[decision-syncing, details=False/False/False, key=True, running=False, paired=False]",
+      "counterexample_actions": [
+        "render the initial decision card or helper pairing state",
+        "settle the UI state without further user action"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary/helper-final-without-pair",
+      "invariant": "mutation exposing room selection before pairing breaks the three-step progression",
+      "status": "counterexample",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "shortest_counterexample": "1. render the initial decision card or helper pairing state  →  ui[helper-not-started, details=False/False/False, key=False, running=False, paired=False]\n2. settle the UI state without further user action  →  ui[helper-not-started, details=False/False/False, key=False, running=False, paired=False]\nviolation-state: ui[helper-not-started, details=False/False/False, key=False, running=False, paired=False]",
+      "counterexample_actions": [
+        "render the initial decision card or helper pairing state",
+        "settle the UI state without further user action"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary/expired-copy-enabled",
+      "invariant": "mutation enabling copy for expired pairing commands hands users dead credentials",
+      "status": "counterexample",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "shortest_counterexample": "1. render the initial decision card or helper pairing state  →  ui[pairing-expired, details=False/False/False, key=False, running=False, paired=False]\n2. settle the UI state without further user action  →  ui[pairing-expired, details=False/False/False, key=False, running=False, paired=False]\nviolation-state: ui[pairing-expired, details=False/False/False, key=False, running=False, paired=False]",
+      "counterexample_actions": [
+        "render the initial decision card or helper pairing state",
+        "settle the UI state without further user action"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave108c-decision-disclosure-helper-progress-boundary/mobile-probes",
+      "invariant": "mutation probing local helpers on mobile creates impossible pairing expectations",
+      "status": "counterexample",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 3,
+      "shortest_counterexample": "1. render the initial decision card or helper pairing state  →  ui[helper-mobile, details=False/False/False, key=False, running=False, paired=False]\n2. settle the UI state without further user action  →  ui[helper-mobile, details=False/False/False, key=False, running=False, paired=False]\nviolation-state: ui[helper-mobile, details=False/False/False, key=False, running=False, paired=False]",
+      "counterexample_actions": [
+        "render the initial decision card or helper pairing state",
+        "settle the UI state without further user action"
       ],
       "expected": "counterexample"
     }

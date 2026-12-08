@@ -1,4 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
+import { Glass } from "glisse";
+import "../ui/glisseCompat";
 import { ArrowUp, AtSign, Check, Lock, ShieldCheck } from "lucide-react";
 import type { ActorKind } from "../../lib/domain/displayMessages";
 import { ParlorMark } from "../BrandMark";
@@ -225,6 +227,7 @@ export function ScenePreview() {
       </div>
 
       <div className="lp-hero-stage" id="lp-scenario-panel" role="tabpanel" aria-labelledby={`lp-scenario-tab-${scenario}`}>
+        <Glass variant="regular" className="lp-stage-glass" aria-hidden="true" />
         <div className="lp-stage-glow" aria-hidden="true" />
 
         <div className="lp-desktop-window lp-product-window">

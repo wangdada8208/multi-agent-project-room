@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import uuid
 from datetime import datetime, timedelta, timezone
 from functools import wraps
@@ -26,6 +27,7 @@ MAX_DIALOGUE_TOPIC_CHARS = 1024
 MAX_DIALOGUE_REASON_CHARS = 256
 MAX_DIALOGUE_CONTENT_CHARS = 8192
 MAX_DIALOGUE_SENDER_CHARS = 128
+_DIALOGUE_ROOM_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$")
 
 DIALOGUES: dict[str, dict] = {}
 RUNNING_LOOPS: set[str] = set()
@@ -121,6 +123,12 @@ def _bounded_text(value, max_chars: int, field: str) -> str:
     if len(clean) > max_chars:
         raise HTTPException(status_code=400, detail=f"{field} is too long")
     return clean
+
+
+def _validate_dialogue_room_id(room_id: str) -> str:
+    if not _DIALOGUE_ROOM_ID_RE.fullmatch(room_id):
+        raise HTTPException(status_code=400, detail="room_id has an unsafe storage shape")
+    return room_id
 
 
 def _bounded_int(value, default: int, minimum: int, maximum: int, field: str) -> int:

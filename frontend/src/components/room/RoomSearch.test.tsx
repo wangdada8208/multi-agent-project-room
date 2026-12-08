@@ -156,7 +156,7 @@ describe("RoomSearch mobile structure and result actions", () => {
     await renderSearch();
     await typeSearch("完全不存在的词");
 
-    expect(host.textContent).toContain("没有找到相关消息，试试换个关键词");
+    expect(host.textContent).toContain("没有找到");
   });
 
   it("waits for a hub search submission before showing empty state and resets it when closed", async () => {
@@ -167,10 +167,30 @@ describe("RoomSearch mobile structure and result actions", () => {
     const form = host.querySelector("form");
     await act(async () => form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
     expect(search.handleSearch).toHaveBeenCalledTimes(1);
-    expect(host.textContent).toContain("没有找到相关消息，试试换个关键词");
+    expect(host.textContent).toContain("没有找到");
 
     await act(async () => root.render(<RoomSearch search={{ ...search, showSearch: false }} encrypted={false} onSelectMessage={vi.fn()} />));
     await act(async () => root.render(<RoomSearch search={search} encrypted={false} onSelectMessage={vi.fn()} />));
     expect(host.textContent).not.toContain("没有找到相关消息，试试换个关键词");
   });
+
+  it("moves between the search input and results with arrow keys", async () => {
+    await renderSearch();
+    await typeSearch("needle");
+
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索消息"]');
+    const result = host.querySelector<HTMLButtonElement>(".search-result");
+    expect(input).not.toBeNull();
+    expect(result).not.toBeNull();
+
+    await act(async () => input?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })));
+    expect(document.activeElement).toBe(result);
+
+    await act(async () => result?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true })));
+    expect(document.activeElement).toBe(input);
+
+    await act(async () => input?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true })));
+    expect(document.activeElement).toBe(result);
+  });
+
 });

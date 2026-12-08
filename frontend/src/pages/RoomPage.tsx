@@ -3,7 +3,8 @@ import { subscribeSessionInvalidation } from "../lib/xmtpUnlockSession";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { AlertCircle, Clock3, Infinity as InfinityIcon, RefreshCw, X } from "lucide-react";
+import { AlertCircle, Clock3, RefreshCw, X } from "lucide-react";
+import { ParlorMark } from "../components/BrandMark";
 import { HelperLink } from "../components/HelperLink";
 import { toast } from "../components/ui/Toast";
 import { IconButton } from "../components/ui/IconButton";
@@ -167,7 +168,7 @@ function InviteWaitingPage({ roomName, compact, onRefresh }: { roomName: string;
     <div className="page-error" style={waitingPageStyle}>
       <header style={waitingHeaderStyle}>
         <Link to="/" style={waitingBrandStyle} aria-label="Parlor 首页">
-          <span style={waitingMarkStyle} aria-hidden="true"><InfinityIcon size={15} strokeWidth={2.1} /></span>
+          <span style={waitingMarkStyle} aria-hidden="true"><ParlorMark size={15} strokeWidth={2.1} /></span>
           <span>Parlor</span>
         </Link>
         <Link to="/home" style={{ color: "var(--text-2)", fontSize: 13 }}>回到我的房间</Link>
@@ -261,6 +262,13 @@ function RoomPageContent() {
   const focusComposer = useCallback(() => {
     composerSlot.current?.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus();
   }, []);
+
+  const closeRoomSearch = useCallback(() => {
+    search.closeSearch();
+    ownedDomCallbacks.frame(() => {
+      document.querySelector<HTMLButtonElement>("[data-room-search-trigger]")?.focus({ preventScroll: true });
+    });
+  }, [search.closeSearch, ownedDomCallbacks]);
 
   const workStates = useSeatWorkStates(roomId, workspace.roomLoaded);
   const [peekOpen, setPeekOpen] = useState(false);
@@ -616,7 +624,8 @@ function RoomPageContent() {
           } : undefined}
           encryption={encryption}
           avatars={avatars} pending={pending.length} inspector={showInspector} searchOpen={search.showSearch} notifications={workspace.notifEnabled}
-          onSearch={() => search.showSearch ? search.closeSearch() : search.setShowSearch(true)}
+          searchEnabled={!isEncrypted || workspace.xmtpPlaintextVisible}
+          onSearch={() => search.showSearch ? closeRoomSearch() : search.setShowSearch(true)}
           onNotify={() => void workspace.toggleNotifications().catch(() => toast("无法更新通知设置。", "danger"))}
           onInvite={() => openFocus("invite")} onMembers={() => openFocus("members")}
           onInspector={() => showInspector ? closeInspector() : openPeek()} />
@@ -628,7 +637,7 @@ function RoomPageContent() {
           onOpen={revealChecklist} onClose={closeChecklist} assignees={avatars} />,
       } : undefined}
       search={!isEncrypted || workspace.xmtpPlaintextVisible
-        ? <RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} />
+        ? <RoomSearch search={search} encrypted={isEncrypted} onSelectMessage={jumpToMessage} onClose={closeRoomSearch} />
         : null}
       messages={<MessageList roomId={roomId} messages={renderedMessages} items={streamItems} byId={workspace.displayMessageById} owner={isOwner} candidates={workspace.candidates}
         decisionActions={{ busy: requestActions.busy, encrypted: isEncrypted, error: requestActions.error, onDecide: requestActions.onDecide }}

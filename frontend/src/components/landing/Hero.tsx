@@ -49,6 +49,11 @@ export function Hero({ isAuthenticated, startHref }: HeroProps) {
             <br />
             一个人先开工，发一条链接，同事和他们的助手也能加入。
           </p>
+          <ul className="lp-proof" aria-label="Parlor 核心价值">
+            <li><strong>1 位房主</strong><span>派活和拍板</span></li>
+            <li><strong>多个助手</strong><span>同房间回报进度</span></li>
+            <li><strong>端到端加密</strong><span>平台看不到聊天内容</span></li>
+          </ul>
           <div className="lp-cta">
             <Link to={startHref} className="ui-button ui-button--primary">
               <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />

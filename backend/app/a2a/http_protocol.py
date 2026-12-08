@@ -322,6 +322,7 @@ class SQLRequestHandler(DefaultRequestHandler):
             text = sanitize_payload('\n'.join(p.text for p in params.message.parts))
             metadata = getattr(params.message, 'metadata', None) or {}
             client_msg_id = None
+            invalid_client_msg_id = False
             try:
                 if hasattr(metadata, 'DESCRIPTOR'):
                     from google.protobuf.json_format import MessageToDict
@@ -330,11 +331,16 @@ class SQLRequestHandler(DefaultRequestHandler):
                     meta_dict = metadata
                 else:
                     meta_dict = dict(metadata)
-                raw_meta = meta_dict.get('client_message_id') or meta_dict.get('clientMessageId')
-                if raw_meta and str(raw_meta).strip():
-                    client_msg_id = str(raw_meta).strip()
+                if 'client_message_id' in meta_dict or 'clientMessageId' in meta_dict:
+                    raw_meta = meta_dict['client_message_id'] if 'client_message_id' in meta_dict else meta_dict['clientMessageId']
+                    if type(raw_meta) is not str or not raw_meta:
+                        invalid_client_msg_id = True
+                    else:
+                        client_msg_id = raw_meta
             except Exception:
                 pass
+            if invalid_client_msg_id:
+                raise HTTPException(400, 'Invalid idempotency key format')
 
             if not client_msg_id:
                 std_msg_id = getattr(params.message, 'message_id', None) or getattr(params.message, 'messageId', None)
@@ -549,7 +555,7 @@ class SQLRequestHandler(DefaultRequestHandler):
                 stmt = stmt.where(A2ATask.status == _TASK_STATE_TO_STATUS.get(params.status, 'invalid'))
             try:
                 offset = int(params.page_token or '0')
-                if offset < 0:
+                if offset < 0 or offset > 2**63 - 1:
                     raise ValueError
             except ValueError:
                 raise InvalidParamsError('Invalid page token') from None

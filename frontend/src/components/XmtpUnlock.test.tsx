@@ -105,8 +105,8 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
         act(() => root.render(null));
         act(() => root.render(<XmtpUnlock onUnlock={onUnlock} />));
 
-        expect(host.textContent).toContain("消息都在你自己的设备上加密。");
-        expect(host.textContent).toContain("忘记口令无法找回，请记在安全的地方。");
+        expect(host.textContent).toContain("聊天只在成员设备上解开，平台看不到内容。");
+        expect(host.textContent).toContain("口令不会发给服务器，只在这台设备使用。忘记口令无法找回，请记在安全的地方。");
         if (revealPassphrase) act(() => buttonByLabel(host, "显示口令").click());
 
         const labels = [...host.querySelectorAll("[aria-label], [title], [placeholder]")]
@@ -157,8 +157,8 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
   });
 
   it("blocks mismatched creation passwords, explains the local-only passphrase, and toggles visibility", async () => {
-    expect(host.textContent).toContain("消息都在你自己的设备上加密。");
-    expect(host.textContent).toContain("忘记口令无法找回，请记在安全的地方。");
+    expect(host.textContent).toContain("聊天只在成员设备上解开，平台看不到内容。");
+    expect(host.textContent).toContain("口令不会发给服务器，只在这台设备使用。忘记口令无法找回，请记在安全的地方。");
     const password = inputByLabel(host, "设置口令");
     const confirmation = inputByLabel(host, "确认口令");
     expect(password.type).toBe("password");

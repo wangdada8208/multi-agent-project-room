@@ -102,8 +102,7 @@ class TaskReconciler:
             row = await db.get(Delivery, delivery_id)
             if not row:
                 return None
-            await db.execute(update(A2ATask).where(A2ATask.id == row.task_id)
-                             .values(event_seq=A2ATask.event_seq))
+            await ds._lock_task_row(db, row.task_id)
             await db.refresh(row)
             if (row.state != "pending" or row.attempt != expected_attempt or
                     (row.delivered_at and ds.aware(row.delivered_at) + timedelta(seconds=ds.LEASE_SECONDS) > ds.now())):
@@ -146,8 +145,14 @@ class TaskReconciler:
                     rows = list((await db.execute(select(Delivery).where(
                         *scope, Delivery.delivery_id > cursor, Delivery.delivery_id <= self.bounds[ws]
                     ).order_by(Delivery.delivery_id).limit(self.batch))).scalars())
+                    row_tasks = {
+                        task.id: task
+                        for task in (await db.execute(select(A2ATask).where(
+                            A2ATask.id.in_({row.task_id for row in rows})
+                        ))).scalars()
+                    } if rows else {}
                     for row in rows:
-                        task = await db.get(A2ATask, row.task_id)
+                        task = row_tasks.get(row.task_id)
                         base = {"v": 1, "task_id": row.task_id, "delivery_id": row.delivery_id,
                                 "attempt": row.attempt, "origin_room": row.target_room}
                         # Revocation removes execution/data access, not the ability

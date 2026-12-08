@@ -54,7 +54,7 @@ export function LandingPage() {
   const startHref = isAuthenticated ? "/home" : "/login?mode=register";
 
   return (
-    <div className="lp">
+    <div className="lp" data-glisse-backdrop="">
       <Hero isAuthenticated={isAuthenticated} startHref={startHref} />
 
       <section className="lp-ecosystem" aria-label="支持的助手生态">
