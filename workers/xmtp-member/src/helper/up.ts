@@ -197,30 +197,21 @@ export async function restoreSeats(
   }
 }
 
-function normalizeHubOrigin(raw: string): string {
+function normalizeHubOrigin(raw: string, reason = "invalid_hub_origin"): string {
   const trimmed = raw.trim();
-  if (!/^https?:\/\/[^\/?#\s]+\/?$/i.test(trimmed)) throw new Error("invalid_hub_origin");
+  if (!/^https?:\/\/[^\/?#\s]+\/?$/i.test(trimmed)) throw new Error(reason);
   let url: URL;
   try {
     url = new URL(trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed);
   } catch {
-    throw new Error("invalid_hub_origin");
+    throw new Error(reason);
   }
-  if ((url.protocol !== "https:" && url.protocol !== "http:") || url.username || url.password ||
-      url.pathname !== "/" || url.search || url.hash) {
-    throw new Error("invalid_hub_origin");
-  }
+  if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error(reason);
   return url.origin;
 }
 
 export function parseUpArgs(flags: Record<string, string>, env: NodeJS.ProcessEnv, homeDir: string): UpOptions {
-  let hubOrigin: string;
-  try {
-    hubOrigin = normalizeHubOrigin(flags.hub || env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN);
-  } catch {
-    throw new Error("--hub must be an http(s) origin");
-  }
-  const pairCode = (flags.pair || "").trim() || undefined;
+  const hubOrigin = normalizeHubOrigin(flags.hub || env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN, "--hub must be an http(s) origin");  const pairCode = (flags.pair || "").trim() || undefined;
   const rootDir = (flags.dir || env.MAPR_DIR || path.join(homeDir, ".mapr")).trim();
   const openBrowser = flags["no-browser"] === undefined && flags.browser !== "false";
   const caps = flags.cap ?? env.MAPR_CAPS;
@@ -316,12 +307,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     ) {
       throw new Error("helper_config_malformed");
     }
-    try {
-      c.hubOrigin = normalizeHubOrigin(c.hubOrigin);
-    } catch {
-      throw new Error("helper_config_malformed");
-    }
-    c.manualAgents = Array.isArray(c.manualAgents) ? c.manualAgents : [];
+    c.hubOrigin = normalizeHubOrigin(c.hubOrigin, "helper_config_malformed");    c.manualAgents = Array.isArray(c.manualAgents) ? c.manualAgents : [];
     config = c;
   }
 
