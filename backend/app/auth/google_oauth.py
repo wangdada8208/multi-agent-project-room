@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import logging
 import time
 from typing import Optional
@@ -20,6 +21,8 @@ logger = logging.getLogger(__name__)
 _GOOGLE_ISSUERS = ("https://accounts.google.com", "accounts.google.com")
 _JWKS_CACHE_TTL_SECONDS = 6 * 3600
 _JWKS_FORCE_REFRESH_COOLDOWN = 60.0
+_MAX_GOOGLE_JWKS_BYTES = 256 * 1024
+_MAX_GOOGLE_JWKS_KEYS = 64
 
 _jwks_cache: dict[str, object] = {
     "url": "",
@@ -55,13 +58,40 @@ async def _fetch_google_jwks(settings: Settings) -> dict[str, dict]:
         logger.warning("Google JWKS endpoint returned HTTP %s", resp.status_code)
         raise HTTPException(status_code=503, detail="Google 登录公钥获取失败，请稍后重试")
 
+    # Bound the trust-anchor document before JSON materialization when this is
+    # a real httpx response. Test doubles that only expose json() are still
+    # bounded by measuring their serialized payload before accepting keys.
+    if isinstance(resp, httpx.Response):
+        content_length = resp.headers.get("content-length")
+        if content_length:
+            try:
+                declared = int(content_length)
+            except ValueError:
+                declared = _MAX_GOOGLE_JWKS_BYTES + 1
+            if declared > _MAX_GOOGLE_JWKS_BYTES:
+                raise HTTPException(status_code=503, detail="Google 登录公钥响应过大")
+        try:
+            body = await resp.aread()
+        except Exception:
+            raise HTTPException(status_code=503, detail="Google 登录公钥获取失败，请稍后重试") from None
+        if len(body) > _MAX_GOOGLE_JWKS_BYTES:
+            raise HTTPException(status_code=503, detail="Google 登录公钥响应过大")
+
     try:
         payload = resp.json()
     except Exception:
         raise HTTPException(status_code=503, detail="Google 登录公钥格式无效") from None
 
+    if not isinstance(resp, httpx.Response):
+        try:
+            estimated_size = len(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=503, detail="Google 登录公钥格式无效") from None
+        if estimated_size > _MAX_GOOGLE_JWKS_BYTES:
+            raise HTTPException(status_code=503, detail="Google 登录公钥响应过大")
+
     keys = payload.get("keys") if isinstance(payload, dict) else None
-    if not isinstance(keys, list):
+    if not isinstance(keys, list) or len(keys) > _MAX_GOOGLE_JWKS_KEYS:
         raise HTTPException(status_code=503, detail="Google 登录公钥格式无效")
 
     mapped: dict[str, dict] = {}

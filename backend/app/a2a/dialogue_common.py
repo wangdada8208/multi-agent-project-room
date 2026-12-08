@@ -24,6 +24,8 @@ MAX_DIALOGUE_ROOM_ID_CHARS = 128
 MAX_DIALOGUE_AGENT_NAME_CHARS = 128
 MAX_DIALOGUE_TOPIC_CHARS = 1024
 MAX_DIALOGUE_REASON_CHARS = 256
+MAX_DIALOGUE_CONTENT_CHARS = 8192
+MAX_DIALOGUE_SENDER_CHARS = 128
 
 DIALOGUES: dict[str, dict] = {}
 RUNNING_LOOPS: set[str] = set()
@@ -45,10 +47,9 @@ async def _require_dialogue_room_role(db, room_id: str, user_id: str, *, allow_v
     from app.models.room import Room
     from app.models.room_permission import RoomPermission
 
-    room = await db.get(Room, room_id)
-    if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
-
+    # Authorize before touching the room row. Permission rows are FK-backed in
+    # production, so a missing permission yields the same 403 whether the room
+    # exists or not; it never becomes an existence oracle.
     result = await db.execute(select(RoomPermission).where(
         RoomPermission.room_id == room_id,
         RoomPermission.user_id == user_id,
@@ -58,6 +59,12 @@ async def _require_dialogue_room_role(db, room_id: str, user_id: str, *, allow_v
     if permission is None or permission.role not in allowed_roles:
         message = "Insufficient permission to read dialogue" if allow_viewer else "Requires member or owner role"
         raise HTTPException(status_code=403, detail=message)
+
+    room = await db.get(Room, room_id)
+    if room is None:
+        raise HTTPException(status_code=404, detail="Room not found")
+    if not room.is_active or room.transport != "hub":
+        raise HTTPException(status_code=403, detail="Dialogues require an active hub room")
     return room, permission
 
 def _now() -> datetime:
@@ -106,10 +113,34 @@ def _require_dialogue_capacity() -> None:
 
 
 def _bounded_text(value, max_chars: int, field: str) -> str:
-    clean = str(value).strip()
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise HTTPException(status_code=400, detail=f"{field} must be a string")
+    clean = value.strip()
     if len(clean) > max_chars:
         raise HTTPException(status_code=400, detail=f"{field} is too long")
     return clean
+
+
+def _bounded_int(value, default: int, minimum: int, maximum: int, field: str) -> int:
+    if value is None or value == "":
+        raw = default
+    elif type(value) is not int:
+        raise HTTPException(status_code=400, detail=f"{field} must be an integer")
+    else:
+        raw = value
+    return max(minimum, min(raw, maximum))
+
+
+def _bounded_participants(value) -> list:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise HTTPException(status_code=400, detail="participants must be a list")
+    if len(value) > MAX_DIALOGUE_PARTICIPANTS:
+        raise HTTPException(status_code=400, detail="too many dialogue participants (max 8)")
+    return value
 
 
 
@@ -193,7 +224,7 @@ async def _save_room_message(
             "sender_id": sender_id,
             "sender_type": "agent",
             "sender_name": sender_name,
-            "content": content,
+            "content": None,
             "msg_type": "text",
             "parent_id": dialogue_id,
             "created_at": _now().isoformat(),

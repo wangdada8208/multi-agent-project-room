@@ -9,11 +9,15 @@ from fastapi import HTTPException
 from app.a2a.dialogue_common import (
     DIALOGUES,
     MAX_DIALOGUE_AGENT_NAME_CHARS,
+    MAX_DIALOGUE_CONTENT_CHARS,
     MAX_DIALOGUE_ID_CHARS,
     MAX_DIALOGUE_PARTICIPANTS,
     MAX_DIALOGUE_REASON_CHARS,
     MAX_DIALOGUE_ROOM_ID_CHARS,
+    MAX_DIALOGUE_SENDER_CHARS,
     DialogueError,
+    _bounded_int,
+    _bounded_participants,
     _bounded_text,
     _normalize_participants,
     _require_dialogue_capacity,
@@ -53,14 +57,12 @@ async def rpc_dialogues_create(params: dict, user: User) -> dict:
     initiator = _bounded_text(params.get("initiator_agent", ""), MAX_DIALOGUE_AGENT_NAME_CHARS, "initiator_agent") or "hub"
     participants = [
         _bounded_text(p, MAX_DIALOGUE_AGENT_NAME_CHARS, "participant")
-        for p in params.get("participants", [])
+        for p in _bounded_participants(params.get("participants", []))
     ]
-    duration_seconds = int(params.get("duration_seconds") or 30)
-    max_turns = int(params.get("max_turns") or 8)
-    duration_seconds = max(5, min(duration_seconds, 300))
-    max_turns = max(1, min(max_turns, 40))
+    duration_seconds = _bounded_int(params.get("duration_seconds"), 30, 5, 300, "duration_seconds")
+    max_turns = _bounded_int(params.get("max_turns"), 8, 1, 40, "max_turns")
     now = _now()
-    dialogue_id = _bounded_text(params.get("dialogue_id") or uuid.uuid4(), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
+    dialogue_id = _bounded_text(params.get("dialogue_id") or str(uuid.uuid4()), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
     if dialogue_id in DIALOGUES:
         raise DialogueError("dialogue_id already exists")
     dialogue = {
@@ -92,10 +94,10 @@ async def rpc_dialogues_start(params: dict, user: User) -> dict:
 
 @rpc_method("dialogues/send")
 async def rpc_dialogues_send(params: dict, user: User) -> dict:
-    dialogue_id = str(params.get("dialogue_id", "")).strip()
-    content = str(params.get("content", "")).strip()
-    sender_id = str(params.get("sender_id", "")).strip()
-    sender_name = str(params.get("sender_name", "")).strip()
+    dialogue_id = _bounded_text(params.get("dialogue_id", ""), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
+    content = _bounded_text(params.get("content", ""), MAX_DIALOGUE_CONTENT_CHARS, "content")
+    sender_id = _bounded_text(params.get("sender_id", ""), MAX_DIALOGUE_SENDER_CHARS, "sender_id")
+    sender_name = _bounded_text(params.get("sender_name", ""), MAX_DIALOGUE_SENDER_CHARS, "sender_name")
     if not dialogue_id or not content or not sender_id or not sender_name:
         raise HTTPException(status_code=400, detail="dialogue_id, content, sender_id, and sender_name are required")
 
@@ -130,13 +132,12 @@ async def rpc_dialogues_send(params: dict, user: User) -> dict:
     if sender_name.lower() not in {p.lower() for p in dialogue["participants"]}:
         raise DialogueError("Sender is not a dialogue participant")
 
-    target_agent = _dialogue_peer(dialogue, sender_name, params.get("target_agent"))
+    target_agent_raw = params.get("target_agent")
+    if target_agent_raw is not None:
+        target_agent_raw = _bounded_text(target_agent_raw, MAX_DIALOGUE_AGENT_NAME_CHARS, "target_agent")
+    target_agent = _dialogue_peer(dialogue, sender_name, target_agent_raw)
     if target_agent.lower() not in {p.lower() for p in dialogue["participants"]}:
         raise DialogueError("target_agent is not a dialogue participant")
-
-    dialogue["current_turn"] += 1
-    if dialogue["current_turn"] >= dialogue["max_turns"]:
-        dialogue["status"] = "ending"
 
     message_payload = await _save_room_message(
         room_id=dialogue["room_id"],
@@ -145,8 +146,15 @@ async def rpc_dialogues_send(params: dict, user: User) -> dict:
         content=content,
         dialogue_id=dialogue_id,
     )
-    if message_payload.get("persistence") == "refused_encrypted":
+    persistence = message_payload.get("persistence")
+    if persistence == "refused_encrypted":
         raise DialogueError("加密房间的对话消息不经过 Hub")
+    if persistence:
+        raise DialogueError("对话消息未能持久化，未广播正文")
+
+    dialogue["current_turn"] += 1
+    if dialogue["current_turn"] >= dialogue["max_turns"]:
+        dialogue["status"] = "ending"
     message_payload["dialogue_id"] = dialogue_id
     message_payload["target_agent"] = target_agent
 
@@ -173,7 +181,7 @@ async def rpc_dialogues_send(params: dict, user: User) -> dict:
 
 @rpc_method("dialogues/end")
 async def rpc_dialogues_end(params: dict, user: User) -> dict:
-    dialogue_id = str(params.get("dialogue_id", "")).strip()
+    dialogue_id = _bounded_text(params.get("dialogue_id", ""), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
     if not dialogue_id:
         raise HTTPException(status_code=400, detail="dialogue_id is required")
     dialogue = DIALOGUES.get(dialogue_id)
@@ -197,7 +205,7 @@ async def rpc_dialogues_end(params: dict, user: User) -> dict:
 @rpc_method("dialogues/status")
 async def rpc_dialogues_status(params: dict, user: User) -> dict:
     """Get the current status of a dialogue loop."""
-    dialogue_id = str(params.get("dialogue_id", "")).strip()
+    dialogue_id = _bounded_text(params.get("dialogue_id", ""), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
     if not dialogue_id:
         raise HTTPException(status_code=400, detail="dialogue_id is required")
     dialogue = DIALOGUES.get(dialogue_id)
