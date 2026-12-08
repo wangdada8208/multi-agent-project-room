@@ -178,6 +178,10 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
     >
       <form className="wb-create-drawer__form" onSubmit={handleSubmit}>
         <div className="wb-create-drawer__scroll">
+          <div className="wb-create-drawer__privacy">
+            <Lock size={15} strokeWidth={2} aria-hidden="true" />
+            <span><strong>私密房间</strong><small>聊天只在成员设备上解开，平台看不到内容。创建后先设置这间房间的口令。</small></span>
+          </div>
           <div className="wb-create-drawer__field">
             <span className="wb-create-drawer__label">选择模板</span>
             {templatesQuery.isLoading ? (
@@ -245,7 +249,7 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
         <footer className="wb-create-drawer__foot">
           <span className="wb-create-drawer__note">
             <Lock size={14} strokeWidth={2} aria-hidden="true" />
-            <span>创建后，聊天内容只有房间成员能看</span>
+            <span>平台看不到聊天内容；忘记口令无法找回</span>
           </span>
           <Button variant="ghost" disabled={creating} onClick={onClose}>
             取消
