@@ -12188,6 +12188,552 @@
       "path": "frontend/src/pages/RoomPage.tsx",
       "meaning": "decision cards are selected by exact redemption key",
       "found": true
+    },
+    {
+      "id": "m57.accounts.enqueue-promise-chain",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "AccountStore mutations are appended to one promise serializer",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.add-rollback",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "failed account additions restore the exact pre-write memory snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.remove-rollback",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "failed account removals restore the exact pre-write memory snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.duplicate-full-before-write",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "duplicate and capacity rejection happen before any account durable write",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.writejsonsecure",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account mutations persist through the shared secure JSON write",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.default-cap-64",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "production account registry capacity is 64",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.whitelist-four-fields",
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account normalization keeps only the four metadata whitelist fields",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.load-corrupt-failclosed",
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "invalid entries and duplicate ids make the persisted account store fail closed",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.trim-write-before-memory",
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "over-limit account stores persist the newest trimmed suffix before memory adoption",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.cred-file-shape",
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential paths are pure bounded JSON file names",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.cred-resolve-root",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential resolution rejects basename mismatch and root escape",
+      "found": true
+    },
+    {
+      "id": "m57.credential.realpath-containment",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential real paths must remain inside the real credential root",
+      "found": true
+    },
+    {
+      "id": "m57.credential.open-no-follow",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "the final credential path is opened with O_NOFOLLOW",
+      "found": true
+    },
+    {
+      "id": "m57.credential.eloop-cred-symlink",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "final credential symlinks fail as cred_symlink even inside the root",
+      "found": true
+    },
+    {
+      "id": "m57.credential.fstat-regular-mode-nlink-size",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential validation uses fstat for regular type exact 0600 one link and bounded size",
+      "found": true
+    },
+    {
+      "id": "m57.credential.validation-close",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "failed credential validation closes the opened handle",
+      "found": true
+    },
+    {
+      "id": "m57.credential.bounded-read-same-handle",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential bytes are read from the same opened handle in bounded chunks",
+      "found": true
+    },
+    {
+      "id": "m57.credential.final-close",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential reads close their single handle after bounded reading",
+      "found": true
+    },
+    {
+      "id": "m57.credential.malformed-object",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential JSON must be an object",
+      "found": true
+    },
+    {
+      "id": "m57.consent.enqueue-promise-chain",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "ConsentQueue writes are appended to one promise serializer",
+      "found": true
+    },
+    {
+      "id": "m57.consent.snapshot-copy",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "ConsentQueue rollback snapshots deep-copy mutable items",
+      "found": true
+    },
+    {
+      "id": "m57.consent.add-rollback",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "failed consent additions restore the exact snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.consent.transition-rollback",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "failed consent transitions restore the exact snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.consent.patch-rollback",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "failed uncertain receipt patches restore the exact snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.consent.transition-patch-pick",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "transition patches are statically limited to execution and receipt fields",
+      "found": true
+    },
+    {
+      "id": "m57.consent.uncertain-patch-pick",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "uncertain receipt patches exclude status and application fields",
+      "found": true
+    },
+    {
+      "id": "m57.consent.patch-only-uncertain",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "the uncertain receipt patch lane refuses every non-uncertain item",
+      "found": true
+    },
+    {
+      "id": "m57.consent.terminal-transitions-empty",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "terminal consent statuses including uncertain have no transition-table out edges",
+      "found": true
+    },
+    {
+      "id": "m57.consent.pending-receipt-statuses",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "pending receipts are exactly outbox rows in awaiting_receipt or uncertain",
+      "found": true
+    },
+    {
+      "id": "m57.consent.recover-executing-uncertain",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "restart reconciliation turns executing into uncertain instead of replaying",
+      "found": true
+    },
+    {
+      "id": "m57.consent.release-only-approved",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "releaseApproval returns only unstarted approved items to pending",
+      "found": true
+    },
+    {
+      "id": "m57.consent.cap-constants",
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "production consent queue caps are 1000 durable 200 pending and 50 per requester",
+      "found": true
+    },
+    {
+      "id": "m57.consent.load-cap-duplicate-failclosed",
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "persisted queues over the item cap or with duplicate request ids fail closed",
+      "found": true
+    },
+    {
+      "id": "m57.consent.pending-caps-before-makeroom",
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "global and per-requester pending caps reject before terminal eviction",
+      "found": true
+    },
+    {
+      "id": "m57.consent.makeroom-terminal-only",
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "queue eviction removes only terminal rows and fails when none exist",
+      "found": true
+    },
+    {
+      "id": "m57.consent.expiry-min-ttl",
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "explicit consent expiry is clamped to the kind TTL rather than extended",
+      "found": true
+    },
+    {
+      "id": "m57.consent.safe-date-clamp",
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent expiry arithmetic is clamped inside the JavaScript Date range",
+      "found": true
+    },
+    {
+      "id": "m57.consent.invalid-created-epoch",
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "malformed consent creation time falls back to the epoch",
+      "found": true
+    },
+    {
+      "id": "m57.consent.ttl-constants",
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "production consent TTLs are ten minutes for data and twenty four hours for action",
+      "found": true
+    },
+    {
+      "id": "m57.grant.timestamp-regex",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant expiry uses a strict UTC ISO timestamp grammar",
+      "found": true
+    },
+    {
+      "id": "m57.grant.real-calendar-date",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant expiry validation rejects impossible calendar dates such as February 30",
+      "found": true
+    },
+    {
+      "id": "m57.grant.shape-maxuses-hash-expiry",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant shape requires a 64 lowercase hex payload hash strict expiry and single use",
+      "found": true
+    },
+    {
+      "id": "m57.grant.invalid-clock-expired",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "invalid verifier clocks and expired grants fail closed as expired",
+      "found": true
+    },
+    {
+      "id": "m57.grant.missing-payload-mismatch",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "missing payload or expected hash fails closed as payload_mismatch",
+      "found": true
+    },
+    {
+      "id": "m57.grant.owner-audience-before-expiry",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "owner and audience checks precede expiry evaluation",
+      "found": true
+    },
+    {
+      "id": "m57.grant.payload-before-signature",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "payload hash binding is checked before signature verification",
+      "found": true
+    },
+    {
+      "id": "m57.grant.issue-invalid-clock",
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant issuance rejects a non finite clock",
+      "found": true
+    },
+    {
+      "id": "m57.grant.issue-expiry-overflow",
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant issuance rejects expiry arithmetic outside the Date range",
+      "found": true
+    },
+    {
+      "id": "m57.grant.build-maxuses-one",
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "newly issued grants are single use",
+      "found": true
+    },
+    {
+      "id": "m57.grant.canonical-payload-hash",
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "payload hashes use canonical JSON serialization",
+      "found": true
+    },
+    {
+      "id": "m57.connector.timeout-bounds",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/http.ts",
+      "meaning": "production connector timeout defaults and maximum are 15 and 60 seconds",
+      "found": true
+    },
+    {
+      "id": "m57.connector.timeout-integer-validation",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/http.ts",
+      "meaning": "connector timeouts must be integers in the inclusive bounded range",
+      "found": true
+    },
+    {
+      "id": "m57.connector.fetchinit-signal-redirect",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/http.ts",
+      "meaning": "connector requests compose caller and timeout signals and reject redirects",
+      "found": true
+    },
+    {
+      "id": "m57.connector.gmailsend-timeout-normalized",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "gmail.send construction normalizes its timeout",
+      "found": true
+    },
+    {
+      "id": "m57.connector.gmailreceipt-timeout-normalized",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "gmail receipt construction normalizes its timeout",
+      "found": true
+    },
+    {
+      "id": "m57.connector.calendar-timeout-normalized",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "calendar construction normalizes its timeout",
+      "found": true
+    },
+    {
+      "id": "m57.connector.declared-oversize-cancel",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "declared oversize responses are cancelled before body reads",
+      "found": true
+    },
+    {
+      "id": "m57.connector.stream-oversize-cancel",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "streaming responses are cancelled at the first chunk that crosses the byte cap",
+      "found": true
+    },
+    {
+      "id": "m57.connector.reader-release-finally",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "bounded JSON readers release their lock on every path",
+      "found": true
+    },
+    {
+      "id": "m57.connector.bounded-json-entry",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "JSON parsing happens only after the bounded text read completes",
+      "found": true
+    },
+    {
+      "id": "m57.connector.gmailsend-response-cap",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "gmail.send response JSON is capped at 64 KiB",
+      "found": true
+    },
+    {
+      "id": "m57.connector.calendar-response-cap",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "calendar response JSON is capped at 1 MiB",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-allowlist-unknown-key",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "gmail.send uses a closed key allowlist and fixed unknown_key reason",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-no-value-echo-comment",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "schema reasons are mechanical and intentionally do not echo parameter values",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-recipient-bound",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "recipient lists have minimum and maximum count bounds",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-subject-body-bounds",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "subject and body length and control-character bounds are enforced",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-account-shape",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "gmail.send account names use the bounded account id shape",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-no-schema-failclosed",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "actions without explicit schemas fail closed",
+      "found": true
+    },
+    {
+      "id": "m57.connector.redact-generic-assignment",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "generic credential assignments are redacted",
+      "found": true
+    },
+    {
+      "id": "m57.connector.redact-provider-token",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "provider token shapes are redacted",
+      "found": true
+    },
+    {
+      "id": "m57.connector.redact-userinfo-pem-jwt-bearer",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "private keys JWT bearer values and URL userinfo are covered by redaction",
+      "found": true
+    },
+    {
+      "id": "m57.connector.redact-before-excerpt",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "excerpts are produced only after secret redaction",
+      "found": true
+    },
+    {
+      "id": "m57.connector.excerpt-cap",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "long connector excerpts are bounded after redaction",
+      "found": true
+    },
+    {
+      "id": "m57.connector.gmail-exact-account-before-credential",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "gmail.send exact account equality is enforced before credentials are loaded",
+      "found": true
+    },
+    {
+      "id": "m57.connector.registry-exact-account",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/connectors/registry.ts",
+      "meaning": "connector registry never substitutes bound and unbound accounts for each other",
+      "found": true
+    },
+    {
+      "id": "m57.connector.calendar-date-before-credential",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "calendar date constraints are validated before credential loading",
+      "found": true
+    },
+    {
+      "id": "m57.connector.receipt-date-before-credential",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "receipt query and date constraints are validated before credential loading",
+      "found": true
+    },
+    {
+      "id": "m57.connector.strict-date-range",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "connector date ranges use strict real UTC calendar dates ordered from start to end",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -49085,6 +49631,1142 @@
       "shortest_counterexample": "1. route review focus to the room checklist once  →  roomlink[repeat-review, handled=True/2, checklist=True, peek=False]\nviolation-state: roomlink[repeat-review, handled=True/2, checklist=True, peek=False]",
       "counterexample_actions": [
         "route review focus to the room checklist once"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary/lifo-serializer",
+      "invariant": "mutation pumping the account serializer LIFO reorders mutations",
+      "status": "counterexample",
+      "states_explored": 130,
+      "transitions_explored": 126,
+      "max_depth": 6,
+      "shortest_counterexample": "1. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work',), active=0, mem=(), durable=()]\n2. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt'), active=0, mem=(), durable=()]\n3. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-work',), active=1, mem=(), durable=()]\n4. settle serialized account mutation add-alt through rejection write success or rollback  →  accounts[q=('add-work',), active=0, mem=('alt',), durable=('alt',)]\n5. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=(), active=1, mem=('alt',), durable=('alt',)]\nviolation-state: accounts[q=(), active=1, mem=('alt',), durable=('alt',)]",
+      "counterexample_actions": [
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-alt through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary/overlap-active",
+      "invariant": "mutation overlapping account writes breaks atomic serializer ownership",
+      "status": "counterexample",
+      "states_explored": 76,
+      "transitions_explored": 72,
+      "max_depth": 5,
+      "shortest_counterexample": "1. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work',), active=0, mem=(), durable=()]\n2. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt'), active=0, mem=(), durable=()]\n3. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-alt',), active=1, mem=(), durable=()]\n4. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=(), active=2, mem=(), durable=()]\nviolation-state: accounts[q=(), active=2, mem=(), durable=()]",
+      "counterexample_actions": [
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "start one serialized account mutation with a deep pre-write snapshot"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary/no-rollback",
+      "invariant": "mutation skipping rollback leaves memory ahead of durable storage",
+      "status": "counterexample",
+      "states_explored": 45,
+      "transitions_explored": 41,
+      "max_depth": 4,
+      "shortest_counterexample": "1. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work',), active=0, mem=(), durable=()]\n2. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=(), active=1, mem=(), durable=()]\n3. settle serialized account mutation add-work through rejection write success or rollback  →  accounts[q=(), active=0, mem=('work',), durable=()]\nviolation-state: accounts[q=(), active=0, mem=('work',), durable=()]",
+      "counterexample_actions": [
+        "invoke the next account mutation and append it to the promise serializer",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-work through rejection write success or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary/skip-durable-write",
+      "invariant": "mutation reporting success without durable write loses account metadata",
+      "status": "counterexample",
+      "states_explored": 38,
+      "transitions_explored": 34,
+      "max_depth": 4,
+      "shortest_counterexample": "1. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work',), active=0, mem=(), durable=()]\n2. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=(), active=1, mem=(), durable=()]\n3. settle serialized account mutation add-work through rejection write success or rollback  →  accounts[q=(), active=0, mem=('work',), durable=()]\nviolation-state: accounts[q=(), active=0, mem=('work',), durable=()]",
+      "counterexample_actions": [
+        "invoke the next account mutation and append it to the promise serializer",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-work through rejection write success or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary/accept-rejected-write",
+      "invariant": "mutation accepting duplicate or full writes breaks the bounded unique registry",
+      "status": "counterexample",
+      "states_explored": 7144,
+      "transitions_explored": 7140,
+      "max_depth": 13,
+      "shortest_counterexample": "1. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work',), active=0, mem=(), durable=()]\n2. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt'), active=0, mem=(), durable=()]\n3. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt', 'add-secret'), active=0, mem=(), durable=()]\n4. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt', 'add-secret', 'add-work-again'), active=0, mem=(), durable=()]\n5. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-alt', 'add-secret', 'add-work-again'), active=1, mem=(), durable=()]\n6. settle serialized account mutation add-work through rejection write success or rollback  →  accounts[q=('add-alt', 'add-secret', 'add-work-again'), active=0, mem=('work',), durable=('work',)]\n7. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-secret', 'add-work-again'), active=1, mem=('work',), durable=('work',)]\n8. settle serialized account mutation add-alt through rejection write success or rollback  →  accounts[q=('add-secret', 'add-work-again'), active=0, mem=('work', 'alt'), durable=('work', 'alt')]\n9. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-work-again',), active=1, mem=('work', 'alt'), durable=('work', 'alt')]\n10. settle serialized account mutation add-secret through rejection write success or rollback  →  accounts[q=('add-work-again',), active=0, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]\n11. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=(), active=1, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]\n12. settle serialized account mutation add-work-again through rejection write success or rollback  →  accounts[q=(), active=0, mem=('work', 'alt', 'secret-file', 'work'), durable=('work', 'alt', 'secret-file', 'work')]\nviolation-state: accounts[q=(), active=0, mem=('work', 'alt', 'secret-file', 'work'), durable=('work', 'alt', 'secret-file', 'work')]",
+      "counterexample_actions": [
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-work through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-alt through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-secret through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-work-again through rejection write success or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary/persist-secret-metadata",
+      "invariant": "mutation keeping secret fields violates metadata-only account storage",
+      "status": "counterexample",
+      "states_explored": 1590,
+      "transitions_explored": 1586,
+      "max_depth": 10,
+      "shortest_counterexample": "1. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work',), active=0, mem=(), durable=()]\n2. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt'), active=0, mem=(), durable=()]\n3. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt', 'add-secret'), active=0, mem=(), durable=()]\n4. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-alt', 'add-secret'), active=1, mem=(), durable=()]\n5. settle serialized account mutation add-work through rejection write success or rollback  →  accounts[q=('add-alt', 'add-secret'), active=0, mem=('work',), durable=('work',)]\n6. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-secret',), active=1, mem=('work',), durable=('work',)]\n7. settle serialized account mutation add-alt through rejection write success or rollback  →  accounts[q=('add-secret',), active=0, mem=('work', 'alt'), durable=('work', 'alt')]\n8. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=(), active=1, mem=('work', 'alt'), durable=('work', 'alt')]\n9. settle serialized account mutation add-secret through rejection write success or rollback  →  accounts[q=(), active=0, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]\nviolation-state: accounts[q=(), active=0, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]",
+      "counterexample_actions": [
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-work through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-alt through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-secret through rejection write success or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary/lose-completion",
+      "invariant": "mutation losing completion breaks exactly-once serializer accounting",
+      "status": "counterexample",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "shortest_counterexample": "1. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work',), active=0, mem=(), durable=()]\n2. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt'), active=0, mem=(), durable=()]\n3. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt', 'add-secret'), active=0, mem=(), durable=()]\n4. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt', 'add-secret', 'add-work-again'), active=0, mem=(), durable=()]\n5. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt', 'add-secret', 'add-work-again', 'add-overflow'), active=0, mem=(), durable=()]\n6. invoke the next account mutation and append it to the promise serializer  →  accounts[q=('add-work', 'add-alt', 'add-secret', 'add-work-again', 'add-overflow', 'remove-work'), active=0, mem=(), durable=()]\n7. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-alt', 'add-secret', 'add-work-again', 'add-overflow', 'remove-work'), active=1, mem=(), durable=()]\n8. settle serialized account mutation add-work through rejection write success or rollback  →  accounts[q=('add-alt', 'add-secret', 'add-work-again', 'add-overflow', 'remove-work'), active=0, mem=('work',), durable=('work',)]\n9. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-secret', 'add-work-again', 'add-overflow', 'remove-work'), active=1, mem=('work',), durable=('work',)]\n10. settle serialized account mutation add-alt through rejection write success or rollback  →  accounts[q=('add-secret', 'add-work-again', 'add-overflow', 'remove-work'), active=0, mem=('work', 'alt'), durable=('work', 'alt')]\n11. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-work-again', 'add-overflow', 'remove-work'), active=1, mem=('work', 'alt'), durable=('work', 'alt')]\n12. settle serialized account mutation add-secret through rejection write success or rollback  →  accounts[q=('add-work-again', 'add-overflow', 'remove-work'), active=0, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]\n13. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('add-overflow', 'remove-work'), active=1, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]\n14. settle serialized account mutation add-work-again through rejection write success or rollback  →  accounts[q=('add-overflow', 'remove-work'), active=0, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]\n15. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=('remove-work',), active=1, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]\n16. settle serialized account mutation add-overflow through rejection write success or rollback  →  accounts[q=('remove-work',), active=0, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]\n17. start one serialized account mutation with a deep pre-write snapshot  →  accounts[q=(), active=1, mem=('work', 'alt', 'secret-file'), durable=('work', 'alt', 'secret-file')]\n18. settle serialized account mutation remove-work through rejection write success or rollback  →  accounts[q=(), active=0, mem=('alt', 'secret-file'), durable=('alt', 'secret-file')]\nviolation-state: accounts[q=(), active=0, mem=('alt', 'secret-file'), durable=('alt', 'secret-file')]",
+      "counterexample_actions": [
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "invoke the next account mutation and append it to the promise serializer",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-work through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-alt through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-secret through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-work-again through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation add-overflow through rejection write success or rollback",
+        "start one serialized account mutation with a deep pre-write snapshot",
+        "settle serialized account mutation remove-work through rejection write success or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary/filter-corrupt-entry",
+      "invariant": "mutation filtering corrupt entries silently rewrites trust decisions",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. load only normalized whitelist-shaped account metadata  →  accountload[invalid-control-label, outcome=loaded, memory=1]\nviolation-state: accountload[invalid-control-label, outcome=loaded, memory=1]",
+      "counterexample_actions": [
+        "load only normalized whitelist-shaped account metadata"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary/tolerate-duplicates",
+      "invariant": "mutation tolerating duplicate account ids creates routing ambiguity",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. load only normalized whitelist-shaped account metadata  →  accountload[duplicate-id, outcome=loaded, memory=2]\nviolation-state: accountload[duplicate-id, outcome=loaded, memory=2]",
+      "counterexample_actions": [
+        "load only normalized whitelist-shaped account metadata"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary/keep-secret-field",
+      "invariant": "mutation retaining extra secret fields violates metadata-only normalization",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. load only normalized whitelist-shaped account metadata  →  accountload[extra-secret, outcome=loaded, memory=1]\nviolation-state: accountload[extra-secret, outcome=loaded, memory=1]",
+      "counterexample_actions": [
+        "load only normalized whitelist-shaped account metadata"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary/trim-oldest",
+      "invariant": "mutation trimming the newest accounts violates overflow retention order",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write the newest bounded suffix durably before adopting it in memory  →  accountload[overflow-four, outcome=loaded, memory=3]\nviolation-state: accountload[overflow-four, outcome=loaded, memory=3]",
+      "counterexample_actions": [
+        "write the newest bounded suffix durably before adopting it in memory"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary/memory-before-trim-write",
+      "invariant": "mutation adopting memory before trim persistence reverses recovery order",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write the newest bounded suffix durably before adopting it in memory  →  accountload[overflow-four, outcome=loaded, memory=3]\nviolation-state: accountload[overflow-four, outcome=loaded, memory=3]",
+      "counterexample_actions": [
+        "write the newest bounded suffix durably before adopting it in memory"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary/follow-symlink",
+      "invariant": "mutation following the final symlink reopens the link substitution boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. return parsed credential material only after every same-handle validation passes  →  credential[symlink-inside, outcome=secret, bytes=6]\nviolation-state: credential[symlink-inside, outcome=secret, bytes=6]",
+      "counterexample_actions": [
+        "return parsed credential material only after every same-handle validation passes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary/skip-realpath-containment",
+      "invariant": "mutation skipping realpath containment lets credentials escape the root",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. reject every final symlink through O_NOFOLLOW even when its target stays inside the root  →  credential[symlink-escape, outcome=reject:cred_symlink, bytes=0]\nviolation-state: credential[symlink-escape, outcome=reject:cred_symlink, bytes=0]",
+      "counterexample_actions": [
+        "reject every final symlink through O_NOFOLLOW even when its target stays inside the root"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary/stat-then-reopen",
+      "invariant": "mutation reopening after fstat reintroduces the replacement race",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. return parsed credential material only after every same-handle validation passes  →  credential[valid-small, outcome=secret, bytes=6]\nviolation-state: credential[valid-small, outcome=secret, bytes=6]",
+      "counterexample_actions": [
+        "return parsed credential material only after every same-handle validation passes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary/ignore-hardlink",
+      "invariant": "mutation ignoring hard links allows a second writer to share the secret inode",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. return parsed credential material only after every same-handle validation passes  →  credential[hardlink, outcome=secret, bytes=6]\nviolation-state: credential[hardlink, outcome=secret, bytes=6]",
+      "counterexample_actions": [
+        "return parsed credential material only after every same-handle validation passes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary/accept-mode-0640",
+      "invariant": "mutation accepting group readable credentials weakens the exact 0600 boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. return parsed credential material only after every same-handle validation passes  →  credential[mode-0640, outcome=secret, bytes=6]\nviolation-state: credential[mode-0640, outcome=secret, bytes=6]",
+      "counterexample_actions": [
+        "return parsed credential material only after every same-handle validation passes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary/unbounded-read",
+      "invariant": "mutation reading without the byte cap defeats memory bounding",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. return parsed credential material only after every same-handle validation passes  →  credential[valid-small, outcome=secret, bytes=10]\nviolation-state: credential[valid-small, outcome=secret, bytes=10]",
+      "counterexample_actions": [
+        "return parsed credential material only after every same-handle validation passes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary/leak-handle",
+      "invariant": "mutation leaking a handle breaks bounded resource ownership",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. return parsed credential material only after every same-handle validation passes  →  credential[valid-small, outcome=secret, bytes=6]\nviolation-state: credential[valid-small, outcome=secret, bytes=6]",
+      "counterexample_actions": [
+        "return parsed credential material only after every same-handle validation passes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary/log-secret",
+      "invariant": "mutation logging credential contents exposes secret material",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. return parsed credential material only after every same-handle validation passes  →  credential[valid-small, outcome=secret, bytes=6]\nviolation-state: credential[valid-small, outcome=secret, bytes=6]",
+      "counterexample_actions": [
+        "return parsed credential material only after every same-handle validation passes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary/execute-without-attempt",
+      "invariant": "mutation executing before the attempt marker loses crash reconciliation",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "shortest_counterexample": "1. owner approves the pending consent  →  consentlife[approved, exec=0, outbox=False, resend=0]\n2. begin execution only after persisting the attempt marker  →  consentlife[executing, exec=1, outbox=False, resend=0]\nviolation-state: consentlife[executing, exec=1, outbox=False, resend=0]",
+      "counterexample_actions": [
+        "owner approves the pending consent",
+        "begin execution only after persisting the attempt marker"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary/execute-without-approval",
+      "invariant": "mutation executing without approval bypasses owner consent",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: execute directly from pending without owner approval  →  consentlife[executing, exec=1, outbox=False, resend=0]\nviolation-state: consentlife[executing, exec=1, outbox=False, resend=0]",
+      "counterexample_actions": [
+        "mutation: execute directly from pending without owner approval"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary/replay-uncertain",
+      "invariant": "mutation replaying uncertain work can duplicate an external side effect",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 24,
+      "max_depth": 4,
+      "shortest_counterexample": "1. owner approves the pending consent  →  consentlife[approved, exec=0, outbox=False, resend=0]\n2. mark an approved consent uncertain instead of replaying it  →  consentlife[uncertain, exec=0, outbox=False, resend=0]\n3. mutation: replay an uncertain external side effect  →  consentlife[executing, exec=1, outbox=False, resend=0]\nviolation-state: consentlife[executing, exec=1, outbox=False, resend=0]",
+      "counterexample_actions": [
+        "owner approves the pending consent",
+        "mark an approved consent uncertain instead of replaying it",
+        "mutation: replay an uncertain external side effect"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary/patch-status-replay",
+      "invariant": "mutation letting receipt patches edit status reopens the replay lane",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 22,
+      "max_depth": 4,
+      "shortest_counterexample": "1. owner approves the pending consent  →  consentlife[approved, exec=0, outbox=False, resend=0]\n2. mark an approved consent uncertain instead of replaying it  →  consentlife[uncertain, exec=0, outbox=False, resend=0]\n3. patch only receipt accounting on the uncertain terminal item  →  consentlife[approved, exec=0, outbox=True, resend=0]\nviolation-state: consentlife[approved, exec=0, outbox=True, resend=0]",
+      "counterexample_actions": [
+        "owner approves the pending consent",
+        "mark an approved consent uncertain instead of replaying it",
+        "patch only receipt accounting on the uncertain terminal item"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary/resend-reexecutes",
+      "invariant": "mutation reexecuting during receipt resend violates exactly-once execution",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 26,
+      "max_depth": 5,
+      "shortest_counterexample": "1. owner approves the pending consent  →  consentlife[approved, exec=0, outbox=False, resend=0]\n2. begin execution only after persisting the attempt marker  →  consentlife[executing, exec=1, outbox=False, resend=0]\n3. execution finishes and the signed receipt is persisted before transport  →  consentlife[awaiting_receipt, exec=1, outbox=True, resend=0]\n4. resend only the already persisted signed receipt  →  consentlife[awaiting_receipt, exec=2, outbox=True, resend=1]\nviolation-state: consentlife[awaiting_receipt, exec=2, outbox=True, resend=1]",
+      "counterexample_actions": [
+        "owner approves the pending consent",
+        "begin execution only after persisting the attempt marker",
+        "execution finishes and the signed receipt is persisted before transport",
+        "resend only the already persisted signed receipt"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary/lifo-serializer",
+      "invariant": "mutation pumping consent writes LIFO reorders durable lifecycle transitions",
+      "status": "counterexample",
+      "states_explored": 130,
+      "transitions_explored": 142,
+      "max_depth": 6,
+      "shortest_counterexample": "1. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1',), active=0, memory=()]\n2. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2'), active=0, memory=()]\n3. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r1',), active=1, memory=()]\n4. settle serialized consent write add-r2 through rejection commit or rollback  →  consentstore[q=('add-r1',), active=0, memory=(ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\n5. start one serialized consent write with a deep snapshot  →  consentstore[q=(), active=1, memory=(ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\nviolation-state: consentstore[q=(), active=1, memory=(ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False),)]",
+      "counterexample_actions": [
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r2 through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary/overlap-active",
+      "invariant": "mutation overlapping consent writes breaks atomic queue ownership",
+      "status": "counterexample",
+      "states_explored": 59,
+      "transitions_explored": 70,
+      "max_depth": 5,
+      "shortest_counterexample": "1. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1',), active=0, memory=()]\n2. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2'), active=0, memory=()]\n3. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r2',), active=1, memory=()]\n4. start one serialized consent write with a deep snapshot  →  consentstore[q=(), active=2, memory=()]\nviolation-state: consentstore[q=(), active=2, memory=()]",
+      "counterexample_actions": [
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "start one serialized consent write with a deep snapshot",
+        "start one serialized consent write with a deep snapshot"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary/no-rollback",
+      "invariant": "mutation skipping rollback leaves volatile state ahead of durable consent state",
+      "status": "counterexample",
+      "states_explored": 41,
+      "transitions_explored": 44,
+      "max_depth": 4,
+      "shortest_counterexample": "1. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1',), active=0, memory=()]\n2. start one serialized consent write with a deep snapshot  →  consentstore[q=(), active=1, memory=()]\n3. settle serialized consent write add-r1 through rejection commit or rollback  →  consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\nviolation-state: consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]",
+      "counterexample_actions": [
+        "invoke the next consent write and append it to the promise serializer",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1 through rejection commit or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary/skip-durable-write",
+      "invariant": "mutation reporting success without a durable write loses consent state after restart",
+      "status": "counterexample",
+      "states_explored": 38,
+      "transitions_explored": 39,
+      "max_depth": 4,
+      "shortest_counterexample": "1. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1',), active=0, memory=()]\n2. start one serialized consent write with a deep snapshot  →  consentstore[q=(), active=1, memory=()]\n3. settle serialized consent write add-r1 through rejection commit or rollback  →  consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\nviolation-state: consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]",
+      "counterexample_actions": [
+        "invoke the next consent write and append it to the promise serializer",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1 through rejection commit or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary/accept-duplicate-or-illegal",
+      "invariant": "mutation accepting duplicate ids or illegal transitions creates replay lanes",
+      "status": "counterexample",
+      "states_explored": 192,
+      "transitions_explored": 297,
+      "max_depth": 10,
+      "shortest_counterexample": "1. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1',), active=0, memory=()]\n2. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2'), active=0, memory=()]\n3. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate'), active=0, memory=()]\n4. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r2', 'add-r1-duplicate'), active=1, memory=()]\n5. settle serialized consent write add-r1 through rejection commit or rollback  →  consentstore[q=('add-r2', 'add-r1-duplicate'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\n6. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r1-duplicate',), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\n7. settle serialized consent write add-r2 through rejection commit or rollback  →  consentstore[q=('add-r1-duplicate',), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n8. start one serialized consent write with a deep snapshot  →  consentstore[q=(), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n9. settle serialized consent write add-r1-duplicate through rejection commit or rollback  →  consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False))]\nviolation-state: consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False))]",
+      "counterexample_actions": [
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1 through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r2 through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1-duplicate through rejection commit or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary/patch-replay-fields",
+      "invariant": "mutation patching status through the receipt lane reopens execution",
+      "status": "counterexample",
+      "states_explored": 699,
+      "transitions_explored": 1247,
+      "max_depth": 25,
+      "shortest_counterexample": "1. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1',), active=0, memory=()]\n2. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2'), active=0, memory=()]\n3. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate'), active=0, memory=()]\n4. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved'), active=0, memory=()]\n5. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing'), active=0, memory=()]\n6. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing'), active=0, memory=()]\n7. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain'), active=0, memory=()]\n8. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=0, memory=()]\n9. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=1, memory=()]\n10. settle serialized consent write add-r1 through rejection commit or rollback  →  consentstore[q=('add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\n11. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\n12. settle serialized consent write add-r2 through rejection commit or rollback  →  consentstore[q=('add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n13. start one serialized consent write with a deep snapshot  →  consentstore[q=('claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n14. settle serialized consent write add-r1-duplicate through rejection commit or rollback  →  consentstore[q=('claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n15. start one serialized consent write with a deep snapshot  →  consentstore[q=('transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n16. settle serialized consent write claim-r1-approved through rejection commit or rollback  →  consentstore[q=('transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=0, memory=(ConsentItemImage(request_id='r1', status='approved', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n17. start one serialized consent write with a deep snapshot  →  consentstore[q=('release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=1, memory=(ConsentItemImage(request_id='r1', status='approved', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n18. settle serialized consent write transition-r1-executing through rejection commit or rollback  →  consentstore[q=('release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=0, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n19. start one serialized consent write with a deep snapshot  →  consentstore[q=('transition-r1-uncertain', 'patch-r1-uncertain'), active=1, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n20. settle serialized consent write release-r1-after-executing through rejection commit or rollback  →  consentstore[q=('transition-r1-uncertain', 'patch-r1-uncertain'), active=0, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n21. start one serialized consent write with a deep snapshot  →  consentstore[q=('patch-r1-uncertain',), active=1, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n22. settle serialized consent write transition-r1-uncertain through rejection commit or rollback  →  consentstore[q=('patch-r1-uncertain',), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n23. start one serialized consent write with a deep snapshot  →  consentstore[q=(), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n24. settle serialized consent write patch-r1-uncertain through rejection commit or rollback  →  consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='approved', attempt=True, outbox=True, purpose_changed=True), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\nviolation-state: consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='approved', attempt=True, outbox=True, purpose_changed=True), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]",
+      "counterexample_actions": [
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1 through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r2 through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1-duplicate through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write claim-r1-approved through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write transition-r1-executing through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write release-r1-after-executing through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write transition-r1-uncertain through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write patch-r1-uncertain through rejection commit or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary/deny-active-work",
+      "invariant": "mutation denying active or uncertain work erases the true execution state",
+      "status": "counterexample",
+      "states_explored": 831,
+      "transitions_explored": 1481,
+      "max_depth": 34,
+      "shortest_counterexample": "1. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1',), active=0, memory=()]\n2. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2'), active=0, memory=()]\n3. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate'), active=0, memory=()]\n4. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved'), active=0, memory=()]\n5. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing'), active=0, memory=()]\n6. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing'), active=0, memory=()]\n7. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain'), active=0, memory=()]\n8. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=0, memory=()]\n9. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved'), active=0, memory=()]\n10. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved'), active=0, memory=()]\n11. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=()]\n12. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=1, memory=()]\n13. settle serialized consent write add-r1 through rejection commit or rollback  →  consentstore[q=('add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\n14. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\n15. settle serialized consent write add-r2 through rejection commit or rollback  →  consentstore[q=('add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n16. start one serialized consent write with a deep snapshot  →  consentstore[q=('claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n17. settle serialized consent write add-r1-duplicate through rejection commit or rollback  →  consentstore[q=('claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n18. start one serialized consent write with a deep snapshot  →  consentstore[q=('transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n19. settle serialized consent write claim-r1-approved through rejection commit or rollback  →  consentstore[q=('transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=(ConsentItemImage(request_id='r1', status='approved', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n20. start one serialized consent write with a deep snapshot  →  consentstore[q=('release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=1, memory=(ConsentItemImage(request_id='r1', status='approved', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n21. settle serialized consent write transition-r1-executing through rejection commit or rollback  →  consentstore[q=('release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n22. start one serialized consent write with a deep snapshot  →  consentstore[q=('transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=1, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n23. settle serialized consent write release-r1-after-executing through rejection commit or rollback  →  consentstore[q=('transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n24. start one serialized consent write with a deep snapshot  →  consentstore[q=('patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=1, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n25. settle serialized consent write transition-r1-uncertain through rejection commit or rollback  →  consentstore[q=('patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n26. start one serialized consent write with a deep snapshot  →  consentstore[q=('claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n27. settle serialized consent write patch-r1-uncertain through rejection commit or rollback  →  consentstore[q=('claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n28. start one serialized consent write with a deep snapshot  →  consentstore[q=('release-r2-approved', 'denyall-requester'), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n29. settle serialized consent write claim-r2-approved through rejection commit or rollback  →  consentstore[q=('release-r2-approved', 'denyall-requester'), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='approved', attempt=False, outbox=False, purpose_changed=False))]\n30. start one serialized consent write with a deep snapshot  →  consentstore[q=('denyall-requester',), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='approved', attempt=False, outbox=False, purpose_changed=False))]\n31. settle serialized consent write release-r2-approved through rejection commit or rollback  →  consentstore[q=('denyall-requester',), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n32. start one serialized consent write with a deep snapshot  →  consentstore[q=(), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n33. settle serialized consent write denyall-requester through rejection commit or rollback  →  consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='denied', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='denied', attempt=False, outbox=False, purpose_changed=False))]\nviolation-state: consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='denied', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='denied', attempt=False, outbox=False, purpose_changed=False))]",
+      "counterexample_actions": [
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1 through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r2 through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1-duplicate through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write claim-r1-approved through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write transition-r1-executing through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write release-r1-after-executing through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write transition-r1-uncertain through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write patch-r1-uncertain through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write claim-r2-approved through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write release-r2-approved through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write denyall-requester through rejection commit or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary/lose-completion",
+      "invariant": "mutation losing settlement breaks exactly-once serializer accounting",
+      "status": "counterexample",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "shortest_counterexample": "1. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1',), active=0, memory=()]\n2. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2'), active=0, memory=()]\n3. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate'), active=0, memory=()]\n4. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved'), active=0, memory=()]\n5. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing'), active=0, memory=()]\n6. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing'), active=0, memory=()]\n7. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain'), active=0, memory=()]\n8. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain'), active=0, memory=()]\n9. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved'), active=0, memory=()]\n10. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved'), active=0, memory=()]\n11. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester'), active=0, memory=()]\n12. invoke the next consent write and append it to the promise serializer  →  consentstore[q=('add-r1', 'add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=()]\n13. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=1, memory=()]\n14. settle serialized consent write add-r1 through rejection commit or rollback  →  consentstore[q=('add-r2', 'add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\n15. start one serialized consent write with a deep snapshot  →  consentstore[q=('add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False),)]\n16. settle serialized consent write add-r2 through rejection commit or rollback  →  consentstore[q=('add-r1-duplicate', 'claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n17. start one serialized consent write with a deep snapshot  →  consentstore[q=('claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n18. settle serialized consent write add-r1-duplicate through rejection commit or rollback  →  consentstore[q=('claim-r1-approved', 'transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n19. start one serialized consent write with a deep snapshot  →  consentstore[q=('transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=1, memory=(ConsentItemImage(request_id='r1', status='pending', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n20. settle serialized consent write claim-r1-approved through rejection commit or rollback  →  consentstore[q=('transition-r1-executing', 'release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='approved', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n21. start one serialized consent write with a deep snapshot  →  consentstore[q=('release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=1, memory=(ConsentItemImage(request_id='r1', status='approved', attempt=False, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n22. settle serialized consent write transition-r1-executing through rejection commit or rollback  →  consentstore[q=('release-r1-after-executing', 'transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n23. start one serialized consent write with a deep snapshot  →  consentstore[q=('transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=1, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n24. settle serialized consent write release-r1-after-executing through rejection commit or rollback  →  consentstore[q=('transition-r1-uncertain', 'patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n25. start one serialized consent write with a deep snapshot  →  consentstore[q=('patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=1, memory=(ConsentItemImage(request_id='r1', status='executing', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n26. settle serialized consent write transition-r1-uncertain through rejection commit or rollback  →  consentstore[q=('patch-r1-uncertain', 'claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n27. start one serialized consent write with a deep snapshot  →  consentstore[q=('claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=False, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n28. settle serialized consent write patch-r1-uncertain through rejection commit or rollback  →  consentstore[q=('claim-r2-approved', 'release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n29. start one serialized consent write with a deep snapshot  →  consentstore[q=('release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n30. settle serialized consent write claim-r2-approved through rejection commit or rollback  →  consentstore[q=('release-r2-approved', 'denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='approved', attempt=False, outbox=False, purpose_changed=False))]\n31. start one serialized consent write with a deep snapshot  →  consentstore[q=('denyall-requester', 'illegal-complete-r2'), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='approved', attempt=False, outbox=False, purpose_changed=False))]\n32. settle serialized consent write release-r2-approved through rejection commit or rollback  →  consentstore[q=('denyall-requester', 'illegal-complete-r2'), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n33. start one serialized consent write with a deep snapshot  →  consentstore[q=('illegal-complete-r2',), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='pending', attempt=False, outbox=False, purpose_changed=False))]\n34. settle serialized consent write denyall-requester through rejection commit or rollback  →  consentstore[q=('illegal-complete-r2',), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='denied', attempt=False, outbox=False, purpose_changed=False))]\n35. start one serialized consent write with a deep snapshot  →  consentstore[q=(), active=1, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='denied', attempt=False, outbox=False, purpose_changed=False))]\n36. settle serialized consent write illegal-complete-r2 through rejection commit or rollback  →  consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='denied', attempt=False, outbox=False, purpose_changed=False))]\nviolation-state: consentstore[q=(), active=0, memory=(ConsentItemImage(request_id='r1', status='uncertain', attempt=True, outbox=True, purpose_changed=False), ConsentItemImage(request_id='r2', status='denied', attempt=False, outbox=False, purpose_changed=False))]",
+      "counterexample_actions": [
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "invoke the next consent write and append it to the promise serializer",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1 through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r2 through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write add-r1-duplicate through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write claim-r1-approved through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write transition-r1-executing through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write release-r1-after-executing through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write transition-r1-uncertain through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write patch-r1-uncertain through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write claim-r2-approved through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write release-r2-approved through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write denyall-requester through rejection commit or rollback",
+        "start one serialized consent write with a deep snapshot",
+        "settle serialized consent write illegal-complete-r2 through rejection commit or rollback"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary/load-overcap-truncate",
+      "invariant": "mutation truncating an overcap persisted queue hides durable corruption",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. load a bounded unique queue without mutation  →  consentload[overcap-load, outcome=loaded, memory=3]\nviolation-state: consentload[overcap-load, outcome=loaded, memory=3]",
+      "counterexample_actions": [
+        "load a bounded unique queue without mutation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary/tolerate-duplicate-load",
+      "invariant": "mutation tolerating duplicate persisted ids creates a replay lane",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. load a bounded unique queue without mutation  →  consentload[duplicate-load, outcome=loaded, memory=2]\nviolation-state: consentload[duplicate-load, outcome=loaded, memory=2]",
+      "counterexample_actions": [
+        "load a bounded unique queue without mutation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary/evict-active-work",
+      "invariant": "mutation evicting live work destroys pending or executing consent state",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evict only terminal rows then persist the bounded queue with the new pending row  →  consentload[no-terminal-full, outcome=added, memory=3]\nviolation-state: consentload[no-terminal-full, outcome=added, memory=3]",
+      "counterexample_actions": [
+        "evict only terminal rows then persist the bounded queue with the new pending row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary/no-eviction-rollback",
+      "invariant": "mutation failing to roll back eviction loses durable terminal history",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. roll back the terminal eviction and the new pending row when the durable write fails  →  consentload[eviction-write-failure, outcome=error-write, memory=3]\nviolation-state: consentload[eviction-write-failure, outcome=error-write, memory=3]",
+      "counterexample_actions": [
+        "roll back the terminal eviction and the new pending row when the durable write fails"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary/ignore-pending-caps",
+      "invariant": "mutation ignoring pending caps admits unbounded approval backlog",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evict only terminal rows then persist the bounded queue with the new pending row  →  consentload[global-pending-full, outcome=added, memory=3]\nviolation-state: consentload[global-pending-full, outcome=added, memory=3]",
+      "counterexample_actions": [
+        "evict only terminal rows then persist the bounded queue with the new pending row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary/trust-explicit-expiry",
+      "invariant": "mutation trusting explicit expiry extends consent beyond its kind TTL",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. normalize expiry by kind TTL with explicit-time minimum and safe Date clamping  →  consentexpiry[data-explicit-beyond, normalized=1600001]\nviolation-state: consentexpiry[data-explicit-beyond, normalized=1600001]",
+      "counterexample_actions": [
+        "normalize expiry by kind TTL with explicit-time minimum and safe Date clamping"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary/unclamped-overflow",
+      "invariant": "mutation leaving Date arithmetic unclamped produces nonfinite expiry",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. normalize expiry by kind TTL with explicit-time minimum and safe Date clamping  →  consentexpiry[near-positive-max, normalized=8640000000599999]\nviolation-state: consentexpiry[near-positive-max, normalized=8640000000599999]",
+      "counterexample_actions": [
+        "normalize expiry by kind TTL with explicit-time minimum and safe Date clamping"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary/invalid-created-nan",
+      "invariant": "mutation preserving NaN creation time poisons expiry comparison",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: preserve NaN creation arithmetic in expiry  →  consentexpiry[invalid-created, normalized=None]\nviolation-state: consentexpiry[invalid-created, normalized=None]",
+      "counterexample_actions": [
+        "mutation: preserve NaN creation arithmetic in expiry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary/malformed-expiry-extends",
+      "invariant": "mutation extending malformed expiry hides parser failure",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. normalize expiry by kind TTL with explicit-time minimum and safe Date clamping  →  consentexpiry[malformed-expiry, normalized=1600001]\nviolation-state: consentexpiry[malformed-expiry, normalized=1600001]",
+      "counterexample_actions": [
+        "normalize expiry by kind TTL with explicit-time minimum and safe Date clamping"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary/non-iso-output",
+      "invariant": "mutation writing non ISO expiry breaks the durable timestamp contract",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. normalize expiry by kind TTL with explicit-time minimum and safe Date clamping  →  consentexpiry[data-default, normalized=1600000]\nviolation-state: consentexpiry[data-default, normalized=1600000]",
+      "counterexample_actions": [
+        "normalize expiry by kind TTL with explicit-time minimum and safe Date clamping"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order/dateparse-only",
+      "invariant": "mutation using lenient Dateparse admits malformed grant expiry timestamps",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only a structurally strict unexpired exactly bound correctly signed grant  →  grantverify[expiry-feb30, ok=True, reason=-]\nviolation-state: grantverify[expiry-feb30, ok=True, reason=-]",
+      "counterexample_actions": [
+        "accept only a structurally strict unexpired exactly bound correctly signed grant"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order/expiry-nan-open",
+      "invariant": "mutation treating invalid verifier clocks as valid can make expiry comparison meaningless",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only a structurally strict unexpired exactly bound correctly signed grant  →  grantverify[invalid-clock-nan, ok=True, reason=-]\nviolation-state: grantverify[invalid-clock-nan, ok=True, reason=-]",
+      "counterexample_actions": [
+        "accept only a structurally strict unexpired exactly bound correctly signed grant"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order/missing-payload-accepts",
+      "invariant": "mutation accepting absent payload or hash breaks the execution parameter binding",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only a structurally strict unexpired exactly bound correctly signed grant  →  grantverify[missing-payload, ok=True, reason=-]\nviolation-state: grantverify[missing-payload, ok=True, reason=-]",
+      "counterexample_actions": [
+        "accept only a structurally strict unexpired exactly bound correctly signed grant"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order/signature-before-payload",
+      "invariant": "mutation checking signature before payload changes failclosed reason precedence",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: reject bad signature before payload binding  →  grantverify[missing-payload-bad-signature, ok=False, reason=bad_signature]\nviolation-state: grantverify[missing-payload-bad-signature, ok=False, reason=bad_signature]",
+      "counterexample_actions": [
+        "mutation: reject bad signature before payload binding"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order/lax-maxuses",
+      "invariant": "mutation allowing multiuse grants breaks single use authorization",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only a structurally strict unexpired exactly bound correctly signed grant  →  grantverify[maxuses-two, ok=True, reason=-]\nviolation-state: grantverify[maxuses-two, ok=True, reason=-]",
+      "counterexample_actions": [
+        "accept only a structurally strict unexpired exactly bound correctly signed grant"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order/lax-hash-shape",
+      "invariant": "mutation allowing malformed payload hashes breaks canonical binding shape",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only a structurally strict unexpired exactly bound correctly signed grant  →  grantverify[bad-hash-shape, ok=True, reason=-]\nviolation-state: grantverify[bad-hash-shape, ok=True, reason=-]",
+      "counterexample_actions": [
+        "accept only a structurally strict unexpired exactly bound correctly signed grant"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary/accept-invalid-clock",
+      "invariant": "mutation accepting invalid issuer clocks emits unusable expiry",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: issue a grant from a non finite clock  →  grantissue[invalid-nan, outcome=issued, expiry=None]\nviolation-state: grantissue[invalid-nan, outcome=issued, expiry=None]",
+      "counterexample_actions": [
+        "mutation: issue a grant from a non finite clock"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary/unclamped-overflow",
+      "invariant": "mutation ignoring expiry overflow emits timestamps outside the Date range",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: emit an unrepresentable overflow expiry  →  grantissue[positive-overflow, outcome=issued, expiry=8640000000599999]\nviolation-state: grantissue[positive-overflow, outcome=issued, expiry=8640000000599999]",
+      "counterexample_actions": [
+        "mutation: emit an unrepresentable overflow expiry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary/non-iso-expiry",
+      "invariant": "mutation serializing expiry outside ISO UTC breaks verifier interoperability",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue a single use grant with canonical payload hash and strict ISO UTC expiry  →  grantissue[valid-normal, outcome=issued, expiry=1600000]\nviolation-state: grantissue[valid-normal, outcome=issued, expiry=1600000]",
+      "counterexample_actions": [
+        "issue a single use grant with canonical payload hash and strict ISO UTC expiry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary/multiuse-grant",
+      "invariant": "mutation issuing multiuse grants violates single use authorization",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "shortest_counterexample": "1. issue a single use grant with canonical payload hash and strict ISO UTC expiry  →  grantissue[valid-normal, outcome=issued, expiry=1600000]\nviolation-state: grantissue[valid-normal, outcome=issued, expiry=1600000]",
+      "counterexample_actions": [
+        "issue a single use grant with canonical payload hash and strict ISO UTC expiry"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary/accept-invalid-timeout",
+      "invariant": "mutation accepting invalid connector timeouts removes the finite execution bound",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. construct one credentialed connector request with timeout composition and redirect error  →  connectorhttp[zero, outcome=init, timeout=0]\nviolation-state: connectorhttp[zero, outcome=init, timeout=0]",
+      "counterexample_actions": [
+        "construct one credentialed connector request with timeout composition and redirect error"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary/omit-timeout-signal",
+      "invariant": "mutation omitting the timeout signal lets connector requests hang",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. construct one credentialed connector request with timeout composition and redirect error  →  connectorhttp[default-undefined, outcome=init, timeout=15000]\nviolation-state: connectorhttp[default-undefined, outcome=init, timeout=15000]",
+      "counterexample_actions": [
+        "construct one credentialed connector request with timeout composition and redirect error"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary/follow-redirect",
+      "invariant": "mutation following redirects can carry credentials to an attacker controlled origin",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. construct one credentialed connector request with timeout composition and redirect error  →  connectorhttp[default-undefined, outcome=init, timeout=15000]\nviolation-state: connectorhttp[default-undefined, outcome=init, timeout=15000]",
+      "counterexample_actions": [
+        "construct one credentialed connector request with timeout composition and redirect error"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary/overwrite-caller-signal",
+      "invariant": "mutation overwriting the caller signal breaks composed cancellation",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. construct one credentialed connector request with timeout composition and redirect error  →  connectorhttp[explicit-default, outcome=init, timeout=15000]\nviolation-state: connectorhttp[explicit-default, outcome=init, timeout=15000]",
+      "counterexample_actions": [
+        "construct one credentialed connector request with timeout composition and redirect error"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary/ignore-declared-length",
+      "invariant": "mutation ignoring declared length delays cancellation and drains attacker bytes",
+      "status": "counterexample",
+      "states_explored": 25,
+      "transitions_explored": 20,
+      "max_depth": 4,
+      "shortest_counterexample": "1. start streaming a response whose declared length is inside the cap  →  connectorjson[declared-oversize, outcome=-, retained=0, pulls=0]\n2. retain one in-cap chunk and continue the bounded stream  →  connectorjson[declared-oversize, outcome=-, retained=4, pulls=1]\n3. retain one in-cap chunk and continue the bounded stream  →  connectorjson[declared-oversize, outcome=-, retained=8, pulls=2]\n4. cancel the stream at the first chunk that crosses the byte cap without retaining it  →  connectorjson[declared-oversize, outcome=error-too-large, retained=8, pulls=3]\nviolation-state: connectorjson[declared-oversize, outcome=error-too-large, retained=8, pulls=3]",
+      "counterexample_actions": [
+        "start streaming a response whose declared length is inside the cap",
+        "retain one in-cap chunk and continue the bounded stream",
+        "retain one in-cap chunk and continue the bounded stream",
+        "cancel the stream at the first chunk that crosses the byte cap without retaining it"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary/drain-oversize",
+      "invariant": "mutation draining oversize streams defeats the memory ceiling",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "shortest_counterexample": "1. start streaming a response whose declared length is inside the cap  →  connectorjson[undeclared-oversize, outcome=-, retained=0, pulls=0]\n2. retain one in-cap chunk and continue the bounded stream  →  connectorjson[undeclared-oversize, outcome=-, retained=4, pulls=1]\n3. retain one in-cap chunk and continue the bounded stream  →  connectorjson[undeclared-oversize, outcome=-, retained=8, pulls=2]\n4. retain one in-cap chunk and continue the bounded stream  →  connectorjson[undeclared-oversize, outcome=-, retained=9, pulls=3]\nviolation-state: connectorjson[undeclared-oversize, outcome=-, retained=9, pulls=3]",
+      "counterexample_actions": [
+        "start streaming a response whose declared length is inside the cap",
+        "retain one in-cap chunk and continue the bounded stream",
+        "retain one in-cap chunk and continue the bounded stream",
+        "retain one in-cap chunk and continue the bounded stream"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary/cancel-but-continue",
+      "invariant": "mutation pulling after cancellation violates immediate stop semantics",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 18,
+      "max_depth": 5,
+      "shortest_counterexample": "1. start streaming a response whose declared length is inside the cap  →  connectorjson[undeclared-oversize, outcome=-, retained=0, pulls=0]\n2. retain one in-cap chunk and continue the bounded stream  →  connectorjson[undeclared-oversize, outcome=-, retained=4, pulls=1]\n3. retain one in-cap chunk and continue the bounded stream  →  connectorjson[undeclared-oversize, outcome=-, retained=8, pulls=2]\n4. retain one in-cap chunk and continue the bounded stream  →  connectorjson[undeclared-oversize, outcome=-, retained=9, pulls=3]\n5. parse exactly one bounded JSON document after the stream closes  →  connectorjson[undeclared-oversize, outcome=parsed, retained=9, pulls=3]\nviolation-state: connectorjson[undeclared-oversize, outcome=parsed, retained=9, pulls=3]",
+      "counterexample_actions": [
+        "start streaming a response whose declared length is inside the cap",
+        "retain one in-cap chunk and continue the bounded stream",
+        "retain one in-cap chunk and continue the bounded stream",
+        "retain one in-cap chunk and continue the bounded stream",
+        "parse exactly one bounded JSON document after the stream closes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary/leak-reader-lock",
+      "invariant": "mutation leaking the reader lock retains response resources",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "shortest_counterexample": "1. cancel a declared oversize response before the first body pull  →  connectorjson[declared-oversize, outcome=error-too-large, retained=0, pulls=0]\nviolation-state: connectorjson[declared-oversize, outcome=error-too-large, retained=0, pulls=0]",
+      "counterexample_actions": [
+        "cancel a declared oversize response before the first body pull"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary/echo-unknown-key",
+      "invariant": "mutation echoing unknown keys leaks attacker controlled text into durable reasons",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. reject unknown action keys with one fixed non echoing reason  →  schema[unknown-secret-control-key, ok=False, reason=unknown_key:SECRET\nINJECTION]\nviolation-state: schema[unknown-secret-control-key, ok=False, reason=unknown_key:SECRET\nINJECTION]",
+      "counterexample_actions": [
+        "reject unknown action keys with one fixed non echoing reason"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary/allow-unknown-key",
+      "invariant": "mutation allowing unknown keys violates closed schema validation",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only closed schema valid gmail send params  →  schema[unknown-secret-control-key, ok=True, reason=-]\nviolation-state: schema[unknown-secret-control-key, ok=True, reason=-]",
+      "counterexample_actions": [
+        "accept only closed schema valid gmail send params"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary/skip-content-bounds",
+      "invariant": "mutation skipping content bounds admits control or oversized action payloads",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only closed schema valid gmail send params  →  schema[subject-control, ok=True, reason=-]\nviolation-state: schema[subject-control, ok=True, reason=-]",
+      "counterexample_actions": [
+        "accept only closed schema valid gmail send params"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary/accept-unknown-action",
+      "invariant": "mutation accepting unregistered actions bypasses explicit schema ownership",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. accept only closed schema valid gmail send params  →  schema[unknown-action, ok=True, reason=-]\nviolation-state: schema[unknown-action, ok=True, reason=-]",
+      "counterexample_actions": [
+        "accept only closed schema valid gmail send params"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-generic-credential-redaction-boundary/miss-assignment-key",
+      "invariant": "mutation missing a generic credential assignment leaks secrets",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. redact generic credentials and provider token shapes before bounded excerpts  →  redact[token-assignment, leaked=True, len=40]\nviolation-state: redact[token-assignment, leaked=True, len=40]",
+      "counterexample_actions": [
+        "redact generic credentials and provider token shapes before bounded excerpts"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-generic-credential-redaction-boundary/miss-provider-token",
+      "invariant": "mutation missing provider token shapes leaks bearer or key material",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. redact generic credentials and provider token shapes before bounded excerpts  →  redact[jwt, leaked=True, len=80]\nviolation-state: redact[jwt, leaked=True, len=80]",
+      "counterexample_actions": [
+        "redact generic credentials and provider token shapes before bounded excerpts"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-generic-credential-redaction-boundary/miss-userinfo",
+      "invariant": "mutation missing URL userinfo leaks embedded credentials",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. redact generic credentials and provider token shapes before bounded excerpts  →  redact[url-userinfo, leaked=True, len=60]\nviolation-state: redact[url-userinfo, leaked=True, len=60]",
+      "counterexample_actions": [
+        "redact generic credentials and provider token shapes before bounded excerpts"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-generic-credential-redaction-boundary/no-excerpt-cap",
+      "invariant": "mutation removing the excerpt cap expands disclosure surface",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. redact generic credentials and provider token shapes before bounded excerpts  →  redact[long-excerpt, leaked=False, len=500]\nviolation-state: redact[long-excerpt, leaked=False, len=500]",
+      "counterexample_actions": [
+        "redact generic credentials and provider token shapes before bounded excerpts"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing/default-first-account",
+      "invariant": "mutation falling back to the first account uses the wrong credential",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. route registry requests only to exact account or truly unbound connectors  →  route[registry-unbound-request, outcome=routed, account=decoy-bound]\nviolation-state: route[registry-unbound-request, outcome=routed, account=decoy-bound]",
+      "counterexample_actions": [
+        "route registry requests only to exact account or truly unbound connectors"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing/loose-account-prefix",
+      "invariant": "mutation matching account prefixes confuses identities",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. load the exactly bound credential and only then make the connector network call  →  route[gmail-work-param-prefixed, outcome=executed, account=work]\nviolation-state: route[gmail-work-param-prefixed, outcome=executed, account=work]",
+      "counterexample_actions": [
+        "load the exactly bound credential and only then make the connector network call"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing/network-before-validation",
+      "invariant": "mutation networking before validation sends attacker input outside the boundary",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: call network before constraint validation  →  route[gmail-exact-work, outcome=network-before-validation, account=None]\nviolation-state: route[gmail-exact-work, outcome=network-before-validation, account=None]",
+      "counterexample_actions": [
+        "mutation: call network before constraint validation"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing/credentials-before-validation",
+      "invariant": "mutation loading credentials before validation reverses failclosed order",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. load the exactly bound credential and only then make the connector network call  →  route[gmail-exact-work, outcome=executed, account=work]\nviolation-state: route[gmail-exact-work, outcome=executed, account=work]",
+      "counterexample_actions": [
+        "load the exactly bound credential and only then make the connector network call"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing/dateparse-only",
+      "invariant": "mutation using lenient date parsing admits malformed connector constraints",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. load the exactly bound credential and only then make the connector network call  →  route[calendar-bad-x, outcome=executed, account=None]\nviolation-state: route[calendar-bad-x, outcome=executed, account=None]",
+      "counterexample_actions": [
+        "load the exactly bound credential and only then make the connector network call"
       ],
       "expected": "counterexample"
     }

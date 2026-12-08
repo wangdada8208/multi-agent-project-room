@@ -12188,6 +12188,552 @@
       "path": "frontend/src/pages/RoomPage.tsx",
       "meaning": "decision cards are selected by exact redemption key",
       "found": true
+    },
+    {
+      "id": "m57.accounts.enqueue-promise-chain",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "AccountStore mutations are appended to one promise serializer",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.add-rollback",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "failed account additions restore the exact pre-write memory snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.remove-rollback",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "failed account removals restore the exact pre-write memory snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.duplicate-full-before-write",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "duplicate and capacity rejection happen before any account durable write",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.writejsonsecure",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account mutations persist through the shared secure JSON write",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.default-cap-64",
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "production account registry capacity is 64",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.whitelist-four-fields",
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "account normalization keeps only the four metadata whitelist fields",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.load-corrupt-failclosed",
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "invalid entries and duplicate ids make the persisted account store fail closed",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.trim-write-before-memory",
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "over-limit account stores persist the newest trimmed suffix before memory adoption",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.cred-file-shape",
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential paths are pure bounded JSON file names",
+      "found": true
+    },
+    {
+      "id": "m57.accounts.cred-resolve-root",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential resolution rejects basename mismatch and root escape",
+      "found": true
+    },
+    {
+      "id": "m57.credential.realpath-containment",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential real paths must remain inside the real credential root",
+      "found": true
+    },
+    {
+      "id": "m57.credential.open-no-follow",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "the final credential path is opened with O_NOFOLLOW",
+      "found": true
+    },
+    {
+      "id": "m57.credential.eloop-cred-symlink",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "final credential symlinks fail as cred_symlink even inside the root",
+      "found": true
+    },
+    {
+      "id": "m57.credential.fstat-regular-mode-nlink-size",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential validation uses fstat for regular type exact 0600 one link and bounded size",
+      "found": true
+    },
+    {
+      "id": "m57.credential.validation-close",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "failed credential validation closes the opened handle",
+      "found": true
+    },
+    {
+      "id": "m57.credential.bounded-read-same-handle",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential bytes are read from the same opened handle in bounded chunks",
+      "found": true
+    },
+    {
+      "id": "m57.credential.final-close",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential reads close their single handle after bounded reading",
+      "found": true
+    },
+    {
+      "id": "m57.credential.malformed-object",
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "path": "workers/xmtp-member/src/accounts.ts",
+      "meaning": "credential JSON must be an object",
+      "found": true
+    },
+    {
+      "id": "m57.consent.enqueue-promise-chain",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "ConsentQueue writes are appended to one promise serializer",
+      "found": true
+    },
+    {
+      "id": "m57.consent.snapshot-copy",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "ConsentQueue rollback snapshots deep-copy mutable items",
+      "found": true
+    },
+    {
+      "id": "m57.consent.add-rollback",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "failed consent additions restore the exact snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.consent.transition-rollback",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "failed consent transitions restore the exact snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.consent.patch-rollback",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "failed uncertain receipt patches restore the exact snapshot",
+      "found": true
+    },
+    {
+      "id": "m57.consent.transition-patch-pick",
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "transition patches are statically limited to execution and receipt fields",
+      "found": true
+    },
+    {
+      "id": "m57.consent.uncertain-patch-pick",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "uncertain receipt patches exclude status and application fields",
+      "found": true
+    },
+    {
+      "id": "m57.consent.patch-only-uncertain",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "the uncertain receipt patch lane refuses every non-uncertain item",
+      "found": true
+    },
+    {
+      "id": "m57.consent.terminal-transitions-empty",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "terminal consent statuses including uncertain have no transition-table out edges",
+      "found": true
+    },
+    {
+      "id": "m57.consent.pending-receipt-statuses",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "pending receipts are exactly outbox rows in awaiting_receipt or uncertain",
+      "found": true
+    },
+    {
+      "id": "m57.consent.recover-executing-uncertain",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "restart reconciliation turns executing into uncertain instead of replaying",
+      "found": true
+    },
+    {
+      "id": "m57.consent.release-only-approved",
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "releaseApproval returns only unstarted approved items to pending",
+      "found": true
+    },
+    {
+      "id": "m57.consent.cap-constants",
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "production consent queue caps are 1000 durable 200 pending and 50 per requester",
+      "found": true
+    },
+    {
+      "id": "m57.consent.load-cap-duplicate-failclosed",
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "persisted queues over the item cap or with duplicate request ids fail closed",
+      "found": true
+    },
+    {
+      "id": "m57.consent.pending-caps-before-makeroom",
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "global and per-requester pending caps reject before terminal eviction",
+      "found": true
+    },
+    {
+      "id": "m57.consent.makeroom-terminal-only",
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "queue eviction removes only terminal rows and fails when none exist",
+      "found": true
+    },
+    {
+      "id": "m57.consent.expiry-min-ttl",
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "explicit consent expiry is clamped to the kind TTL rather than extended",
+      "found": true
+    },
+    {
+      "id": "m57.consent.safe-date-clamp",
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "consent expiry arithmetic is clamped inside the JavaScript Date range",
+      "found": true
+    },
+    {
+      "id": "m57.consent.invalid-created-epoch",
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "malformed consent creation time falls back to the epoch",
+      "found": true
+    },
+    {
+      "id": "m57.consent.ttl-constants",
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "path": "workers/xmtp-member/src/consentQueue.ts",
+      "meaning": "production consent TTLs are ten minutes for data and twenty four hours for action",
+      "found": true
+    },
+    {
+      "id": "m57.grant.timestamp-regex",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant expiry uses a strict UTC ISO timestamp grammar",
+      "found": true
+    },
+    {
+      "id": "m57.grant.real-calendar-date",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant expiry validation rejects impossible calendar dates such as February 30",
+      "found": true
+    },
+    {
+      "id": "m57.grant.shape-maxuses-hash-expiry",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant shape requires a 64 lowercase hex payload hash strict expiry and single use",
+      "found": true
+    },
+    {
+      "id": "m57.grant.invalid-clock-expired",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "invalid verifier clocks and expired grants fail closed as expired",
+      "found": true
+    },
+    {
+      "id": "m57.grant.missing-payload-mismatch",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "missing payload or expected hash fails closed as payload_mismatch",
+      "found": true
+    },
+    {
+      "id": "m57.grant.owner-audience-before-expiry",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "owner and audience checks precede expiry evaluation",
+      "found": true
+    },
+    {
+      "id": "m57.grant.payload-before-signature",
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "payload hash binding is checked before signature verification",
+      "found": true
+    },
+    {
+      "id": "m57.grant.issue-invalid-clock",
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant issuance rejects a non finite clock",
+      "found": true
+    },
+    {
+      "id": "m57.grant.issue-expiry-overflow",
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "grant issuance rejects expiry arithmetic outside the Date range",
+      "found": true
+    },
+    {
+      "id": "m57.grant.build-maxuses-one",
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "newly issued grants are single use",
+      "found": true
+    },
+    {
+      "id": "m57.grant.canonical-payload-hash",
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "path": "workers/xmtp-member/src/grant.ts",
+      "meaning": "payload hashes use canonical JSON serialization",
+      "found": true
+    },
+    {
+      "id": "m57.connector.timeout-bounds",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/http.ts",
+      "meaning": "production connector timeout defaults and maximum are 15 and 60 seconds",
+      "found": true
+    },
+    {
+      "id": "m57.connector.timeout-integer-validation",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/http.ts",
+      "meaning": "connector timeouts must be integers in the inclusive bounded range",
+      "found": true
+    },
+    {
+      "id": "m57.connector.fetchinit-signal-redirect",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/http.ts",
+      "meaning": "connector requests compose caller and timeout signals and reject redirects",
+      "found": true
+    },
+    {
+      "id": "m57.connector.gmailsend-timeout-normalized",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "gmail.send construction normalizes its timeout",
+      "found": true
+    },
+    {
+      "id": "m57.connector.gmailreceipt-timeout-normalized",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "gmail receipt construction normalizes its timeout",
+      "found": true
+    },
+    {
+      "id": "m57.connector.calendar-timeout-normalized",
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "calendar construction normalizes its timeout",
+      "found": true
+    },
+    {
+      "id": "m57.connector.declared-oversize-cancel",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "declared oversize responses are cancelled before body reads",
+      "found": true
+    },
+    {
+      "id": "m57.connector.stream-oversize-cancel",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "streaming responses are cancelled at the first chunk that crosses the byte cap",
+      "found": true
+    },
+    {
+      "id": "m57.connector.reader-release-finally",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "bounded JSON readers release their lock on every path",
+      "found": true
+    },
+    {
+      "id": "m57.connector.bounded-json-entry",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "JSON parsing happens only after the bounded text read completes",
+      "found": true
+    },
+    {
+      "id": "m57.connector.gmailsend-response-cap",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "gmail.send response JSON is capped at 64 KiB",
+      "found": true
+    },
+    {
+      "id": "m57.connector.calendar-response-cap",
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "calendar response JSON is capped at 1 MiB",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-allowlist-unknown-key",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "gmail.send uses a closed key allowlist and fixed unknown_key reason",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-no-value-echo-comment",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "schema reasons are mechanical and intentionally do not echo parameter values",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-recipient-bound",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "recipient lists have minimum and maximum count bounds",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-subject-body-bounds",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "subject and body length and control-character bounds are enforced",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-account-shape",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "gmail.send account names use the bounded account id shape",
+      "found": true
+    },
+    {
+      "id": "m57.connector.schema-no-schema-failclosed",
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "path": "workers/xmtp-member/src/connectors/actionSchemas.ts",
+      "meaning": "actions without explicit schemas fail closed",
+      "found": true
+    },
+    {
+      "id": "m57.connector.redact-generic-assignment",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "generic credential assignments are redacted",
+      "found": true
+    },
+    {
+      "id": "m57.connector.redact-provider-token",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "provider token shapes are redacted",
+      "found": true
+    },
+    {
+      "id": "m57.connector.redact-userinfo-pem-jwt-bearer",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "private keys JWT bearer values and URL userinfo are covered by redaction",
+      "found": true
+    },
+    {
+      "id": "m57.connector.redact-before-excerpt",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "excerpts are produced only after secret redaction",
+      "found": true
+    },
+    {
+      "id": "m57.connector.excerpt-cap",
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "long connector excerpts are bounded after redaction",
+      "found": true
+    },
+    {
+      "id": "m57.connector.gmail-exact-account-before-credential",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/connectors/gmailSend.ts",
+      "meaning": "gmail.send exact account equality is enforced before credentials are loaded",
+      "found": true
+    },
+    {
+      "id": "m57.connector.registry-exact-account",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/connectors/registry.ts",
+      "meaning": "connector registry never substitutes bound and unbound accounts for each other",
+      "found": true
+    },
+    {
+      "id": "m57.connector.calendar-date-before-credential",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/connectors/googleCalendar.ts",
+      "meaning": "calendar date constraints are validated before credential loading",
+      "found": true
+    },
+    {
+      "id": "m57.connector.receipt-date-before-credential",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/connectors/gmailReceipt.ts",
+      "meaning": "receipt query and date constraints are validated before credential loading",
+      "found": true
+    },
+    {
+      "id": "m57.connector.strict-date-range",
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "connector date ranges use strict real UTC calendar dates ordered from start to end",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -21720,6 +22266,942 @@
       "status": "proved",
       "states_explored": 18,
       "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "account serializer starts invoked mutations in FIFO order",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "account serializer never overlaps active mutations",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "account failed durable writes restore the exact pre-write snapshot",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "account successful mutations persist the exact memory image",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "account duplicate full and missing rejections never attempt durable writes",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "account ids never duplicate in memory or durable state",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "account store never exceeds its bounded capacity",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "account metadata never carries secret material",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "account success is returned only after durable write commit",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-store-serialized-rollback-metadata-boundary",
+      "invariant": "every invoked account mutation settles exactly once",
+      "status": "proved",
+      "states_explored": 38096,
+      "transitions_explored": 38092,
+      "max_depth": 18,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "invariant": "corrupt or duplicate account stores fail closed without memory adoption",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "invariant": "loaded account entries have only whitelist shaped metadata",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "invariant": "loaded account metadata strips secret fields",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "invariant": "overflowing account loads keep only the newest bounded suffix",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "invariant": "account overflow trim is durable before memory adoption",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "invariant": "failed account trim writes never shrink memory",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-account-load-normalization-trim-failclosed-boundary",
+      "invariant": "valid account loads match the normalized input image",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential final symlinks are never trusted even inside the root",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential realpath containment is enforced before open",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential hardlinks are rejected",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential mode must be exactly 0600",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential objects must be regular files",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential reads are bounded through size and growth races",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential O_NOFOLLOW open precedes fstat and read",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential fstat and read use one open handle",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential material returns only for a valid regular private JSON object",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-credential-nofollow-single-handle-fstat-bounded-read-boundary",
+      "invariant": "credential handles close and secret material is never logged",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "invariant": "executing consent always has a persisted attempt marker",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 65,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "invariant": "consent execution never replays a side effect",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 65,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "invariant": "uncertain consent never returns to a replayable status",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 65,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "invariant": "consent outbox exists only while receipt delivery is unconfirmed",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 65,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "invariant": "completed consent has no pending outbox",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 65,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "invariant": "consent receipt send requires a persisted signed receipt",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 65,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "invariant": "uncertain receipt patches never change status or application fields",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 65,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "invariant": "consent execution requires prior owner approval",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 65,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-lifecycle-uncertain-receipt-no-replay-boundary",
+      "invariant": "consent resend count is bounded and never implies execution",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 65,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "consent serializer starts invoked writes in FIFO order",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "consent serializer never overlaps active writes",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "consent failed durable writes restore the exact snapshot",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "consent successful writes persist the exact memory image",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "consent rejections never attempt durable writes",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "consent request ids never duplicate in memory or durable state",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "release after execution never returns consent to pending",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "uncertain patches never change status or nonreceipt fields",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "denial cascades never rewrite active or uncertain work",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-store-serialized-rollback-transition-patch-boundary",
+      "invariant": "every invoked consent write settles exactly once",
+      "status": "proved",
+      "states_explored": 845,
+      "transitions_explored": 1500,
+      "max_depth": 36,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "invariant": "corrupt overcap or duplicate persisted consent queues fail closed",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "invariant": "consent pending caps reject before eviction or write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "invariant": "consent eviction never removes live work",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "invariant": "failed consent eviction writes restore the exact loaded image",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "invariant": "full consent queues without terminal rows never evict or write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-load-cap-eviction-failclosed-boundary",
+      "invariant": "successful consent eviction keeps the queue bounded and adds one pending row",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "invariant": "consent expiry is finite and inside the JavaScript Date range",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "invariant": "consent expiry never exceeds the kind TTL from creation",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "invariant": "consent explicit earlier expiry is preserved not extended",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "invariant": "malformed or missing consent expiry defaults to clamped kind TTL",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "invariant": "invalid consent creation time normalizes to epoch",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "invariant": "consent kind TTLs are the production action and data boundaries",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-consent-expiry-kind-ttl-safe-date-clamp-boundary",
+      "invariant": "consent expiry is serialized as ISO UTC",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "grant malformed timestamps never verify even with valid signature",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "grant expiry requires a real calendar date",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "grant expiry requires exact UTC ISO shape",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "grant expiration is strict and invalid clocks fail closed",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "missing grant payload or hash fails closed as payload mismatch",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "grant owner and audience checks precede expiry payload and signature",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "grant payload binding precedes signature validation",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "grant success requires every boundary dimension",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "grant payload hash and single use shape are strict",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-strict-utc-expiry-payload-failclosed-verify-order",
+      "invariant": "grant verification checks run in failclosed security order",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "invariant": "grant issue rejects nonfinite clocks",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "invariant": "grant issue rejects Date range overflow",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "invariant": "issued grant expiry is exactly TTL after a valid clock",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "invariant": "issued grant expiry is strict ISO UTC",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-grant-issue-valid-clock-safe-expiry-boundary",
+      "invariant": "issued grants are single use with canonical hex payload hashes",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 7,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "invariant": "invalid connector timeouts are rejected before request use",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "invariant": "connector timeout defaults and valid integers are preserved",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "invariant": "connector requests never follow credentialed redirects",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "invariant": "connector requests always carry a timeout abort signal",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-timeout-redirect-signal-composition-boundary",
+      "invariant": "connector caller signals are composed not overwritten",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "invariant": "declared oversize connector responses are canceled before any pull",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "invariant": "streaming oversize connector responses are canceled without drain",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "invariant": "connector JSON retained bytes never exceed the cap",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "invariant": "oversize connector JSON is never parsed",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "invariant": "connector JSON reader lock is released on every terminal path",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-bounded-json-cancel-release-no-drain-boundary",
+      "invariant": "valid bounded connector JSON parses exactly once",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 17,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "invariant": "unknown action keys use fixed unknown_key without echo or control chars",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "invariant": "unknown action keys never pass the closed schema",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "invariant": "action recipient lists are bounded and email shaped",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "invariant": "action subjects are bounded and control free",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "invariant": "action bodies are nonempty bounded and control free",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "invariant": "action account names are exact bounded shapes",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "invariant": "unregistered actions and nonobject params fail closed",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-action-schema-unknown-key-no-echo-and-shape-boundary",
+      "invariant": "valid action params pass only when every shape boundary holds",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "invariant": "credential assignments never leak before connector excerpts",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "invariant": "provider tokens private keys bearers and JWTs never leak",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "invariant": "URL userinfo credentials never leak",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-generic-credential-redaction-boundary",
+      "invariant": "connector excerpts are length bounded after redaction",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "invariant": "connector account binding is exact in both directions",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "invariant": "connector account mismatch never touches credentials or network",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "invariant": "connector registry never substitutes a bound or decoy account",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "invariant": "malformed connector date constraints never touch credentials or network",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "invariant": "connector validation precedes credential loading",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "invariant": "connector network calls follow validation and credential loading",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave112d-connector-exact-account-and-date-prevalidation-routing",
+      "invariant": "valid connector constraints can execute after all prevalidation",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
       "max_depth": 1,
       "expected": "proved"
     }
