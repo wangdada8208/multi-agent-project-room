@@ -62,6 +62,7 @@ async def list_room_tasks(
 ) -> dict:
     room = await chat_service.resolve_room(db, room_id)
     if room is None:
+        await require_role(room_id, current_user, db, min_role="viewer")
         raise HTTPException(status_code=404, detail="Room not found")
     await require_role(room.id, current_user, db, min_role="viewer")
 

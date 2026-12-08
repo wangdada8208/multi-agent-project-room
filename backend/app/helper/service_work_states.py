@@ -27,8 +27,8 @@ async def _seat_in_room(db: AsyncSession, room_id: str, seat_id: str) -> AgentSe
 async def set_seat_work_state_by_user(db: AsyncSession, user: User, room_id: str, seat_id: str,
                                       state: work_state_store.WorkState) -> None:
     """Room owner or the seat's human owner may set this ephemeral state."""
-    seat = await _seat_in_room(db, room_id, seat_id)
     await require_role(room_id, user, db, min_role="member")
+    seat = await _seat_in_room(db, room_id, seat_id)
     if not await _can_manage_seat(db, seat, user):
         raise HTTPException(403, "Requires seat owner or room owner")
     if seat.removed_at is not None:
@@ -39,11 +39,11 @@ async def set_seat_work_state_by_user(db: AsyncSession, user: User, room_id: str
 async def set_seat_work_state_by_helper(db: AsyncSession, helper: HelperDevice, room_id: str, seat_id: str,
                                         state: work_state_store.WorkState) -> None:
     """Only the helper row bound to this seat may report through a helper token."""
-    seat = await _seat_in_room(db, room_id, seat_id)
     owner = await db.get(User, helper.owner_user_id, populate_existing=True)
     if owner is None or not owner.is_active:
         raise HTTPException(403, "Seat owner unavailable")
     await require_role(room_id, owner, db, min_role="member")
+    seat = await _seat_in_room(db, room_id, seat_id)
     if seat.helper_id != helper.id:
         raise HTTPException(404, "Seat not found")
     if seat.removed_at is not None:
