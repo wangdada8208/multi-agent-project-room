@@ -355,9 +355,13 @@ async def get_room(
 ) -> dict:
     from app.chat.service import resolve_room
     room = await resolve_room(db, room_id)
-    if room is None or not room.is_active:
+    permission = None if room is None else await get_room_permission(room.id, current_user, db)
+    if room is None:
+        raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
+    if not room.is_active:
+        if permission is None:
+            raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
-    permission = await get_room_permission(room.id, current_user, db)
     if permission is None:
         now = datetime.now(timezone.utc)
         pending = (await db.execute(

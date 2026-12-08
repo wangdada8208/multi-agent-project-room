@@ -153,7 +153,7 @@ async def test_ambiguous_room_name_never_resolves_across_rooms(client, db, inser
     exact = await client.get(f"/api/v1/rooms/{owned.id}", headers=_headers(owner))
     exact_bootstrap = await client.get(f"/api/v1/rooms/{owned.id}/bootstrap", headers=_headers(owner))
 
-    assert response.status_code == 404, response.text
+    assert response.status_code == 403, response.text
     assert bootstrap.status_code == 404, bootstrap.text
     assert exact.status_code == 200, exact.text
     assert exact_bootstrap.status_code == 200, exact_bootstrap.text

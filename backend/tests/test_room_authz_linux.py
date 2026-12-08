@@ -59,14 +59,16 @@ async def test_messages_authz_negative_and_positive(client: AsyncClient, db: Asy
     resp_b = await client.get(f"/api/v1/rooms/{room_id}/messages", headers=headers_b)
     assert resp_b.status_code == 403, f"Expected 403 for non-member, got {resp_b.status_code}"
 
-    # 2. Negative test: Accessing non-existent room must return 404 and NOT auto-create room
+    # 2. Missing rooms use the same 403 no-access boundary as foreign rooms
+    # and must never be auto-created.
     fake_room_id = str(uuid.uuid4())
-    resp_404 = await client.get(f"/api/v1/rooms/{fake_room_id}/messages", headers=headers_a)
-    assert resp_404.status_code == 404, f"Expected 404 for non-existent room, got {resp_404.status_code}"
+    resp_missing = await client.get(f"/api/v1/rooms/{fake_room_id}/messages", headers=headers_a)
+    assert resp_missing.status_code == 403, f"Expected 403 for non-existent room, got {resp_missing.status_code}"
+    assert resp_missing.json() == resp_b.json()
 
-    # Verify fake_room_id was not created in DB
+    # Verify fake_room_id was not created in DB; the room detail boundary is uniform too.
     room_check = await client.get(f"/api/v1/rooms/{fake_room_id}", headers=headers_a)
-    assert room_check.status_code == 404
+    assert room_check.status_code == 403
 
     # 3. Positive test: Owner Alice can list messages
     resp_a = await client.get(f"/api/v1/rooms/{room_id}/messages", headers=headers_a)
