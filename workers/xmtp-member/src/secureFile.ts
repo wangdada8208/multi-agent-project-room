@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { chmod, link, mkdir, open, rename, rm } from "node:fs/promises";
+import { chmod, link, lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 
 const writeChains = new Map<string, Promise<void>>();
@@ -8,12 +8,33 @@ const writeChains = new Map<string, Promise<void>>();
 async function linkExclusive(tmp: string, file: string): Promise<void> {
   try {
     await link(tmp, file);
-    await rm(tmp, { force: true }).catch(() => {});
   } catch (error) {
     if (error && typeof error === "object" && Reflect.get(error, "code") === "EEXIST") {
       throw new Error("command_failed");
     }
     throw error;
+  }
+
+  // 发布后必须尽力回到“无临时副本”状态。短暂占用可能让第一次 unlink 失败；
+  // 重试仍失败时，只有确认目标仍是同一个 inode 才回滚目标，绝不误删被别人替换的文件。
+  const tmpStat = await lstat(tmp);
+  let cleanupError: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await rm(tmp, { force: true });
+      cleanupError = undefined;
+      break;
+    } catch (error) {
+      cleanupError = error;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 25 * (attempt + 1)));
+    }
+  }
+  if (cleanupError !== undefined) {
+    const published = await lstat(file).catch(() => null);
+    if (published && published.dev === tmpStat.dev && published.ino === tmpStat.ino) {
+      await rm(file, { force: true }).catch(() => {});
+    }
+    throw new Error("command_failed");
   }
 }
 

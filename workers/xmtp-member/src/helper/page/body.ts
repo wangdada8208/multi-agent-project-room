@@ -51,6 +51,14 @@ export const HELPER_PAGE_BODY = `<body>
       <button id="pair-btn" class="btn btn-primary" type="button">完成配对</button>
       <span id="pair-msg" class="inline-msg"></span>
     </div>
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,.18)">
+      <ol style="margin:0 0 10px 18px;padding:0;color:var(--text-secondary);font-size:13px;line-height:1.7">
+        <li>先完成配对；配对码只使用一次，不会保存在网页地址里。</li>
+        <li>配对后，在「本机可用 Agent」里选择房间一键入座。</li>
+        <li>需要连接 OpenClaw、Hermes、PicoClaw、Cursor 等个人 Agent 时，再到「个人 Agent 的 Parlor 连接」里显式确认。</li>
+      </ol>
+      <div id="pair-discovery" class="empty-state">正在查看这台电脑已发现的 Agent…</div>
+    </div>
   </section>
 
   <div id="main" style="display:none;flex-direction:column;gap:18px">

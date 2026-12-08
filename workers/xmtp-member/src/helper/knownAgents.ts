@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { constants, readdirSync } from "node:fs";
-import { access, readFile, stat } from "node:fs/promises";
+import { access, lstat, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { redactSecrets } from "../connectors/redact.ts";
@@ -124,6 +124,12 @@ export interface DetectDeps {
   platform?: NodeJS.Platform;
 }
 
+const MAGPIE_MAX_ROWS = 128;
+const MAGPIE_MAX_LINE_CHARS = 1_024;
+const MAGPIE_MAX_NAME_CHARS = 64;
+const MAGPIE_MAX_MODEL_CHARS = 80;
+const MAGPIE_AGENT_KEY_MAX_CHARS = 45;
+
 /**
  * magpie ls 一行 → {name, model}。模型列是 `—` / `provider` / 空时记 null（Magpie 未托管该 Agent 的模型）。
  * 行尾必须是 Agent 配置文件路径（~ 或 / 开头），否则不是有效 Agent 行。
@@ -132,16 +138,17 @@ export interface DetectDeps {
  */
 export function parseMagpieLs(lines: string[]): { name: string; model: string | null }[] {
   const rows: { name: string; model: string | null }[] = [];
-  for (const line of lines) {
+  for (const line of lines.slice(0, MAGPIE_MAX_ROWS)) {
+    if (line.length > MAGPIE_MAX_LINE_CHARS) continue;
     const m = /^\s*(.+?)\s{2,}(.+?)\s{2,}((?:~|\/)\S+)\s*$/.exec(line);
     if (!m) continue;
     const name = m[1].trim();
-    if (!name || /not detected/i.test(m[2])) continue;
+    if (!name || name.length > MAGPIE_MAX_NAME_CHARS || /not detected/i.test(m[2])) continue;
     let spec = m[2].split("·")[0].trim().replace(/\[.*?\]\s*$/, "");
     if (spec.startsWith("magpie/")) spec = spec.slice("magpie/".length);
     // "provider —" 这类「用回自家服务商」的写法也算未托管；模型 id 本身不含空格。
     spec = spec.split(/\s+/)[0];
-    const model = spec === "—" || spec === "-" || spec === "provider" || !spec ? null : spec;
+    const model = spec === "—" || spec === "-" || spec === "provider" || !spec || spec.length > MAGPIE_MAX_MODEL_CHARS ? null : spec;
     rows.push({ name, model });
   }
   return rows;
@@ -182,8 +189,44 @@ const MAGPIE_GATEWAY_JSON_CANDIDATES = [
   "Library/Application Support/magpie/config/gateway.json",
 ] as const;
 
-function magpieAgentKey(name: string): string {
-  return `magpie:${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
+function magpieAgentKey(name: string): string | null {
+  const key = `magpie:${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
+  return key.length > "magpie:".length && key.length <= MAGPIE_AGENT_KEY_MAX_CHARS ? key : null;
+}
+
+/** 只接受明确的回环网关地址；`localhost.evil` 或畸形的 127 串绝不能变成出站 URL。 */
+function magpieGatewayBaseUrl(addr: string): string | null {
+  const trimmed = addr.trim();
+  if (!trimmed || trimmed.length > 128 || /[\s/?#]/.test(trimmed)) return null;
+
+  let host: string | null = null;
+  let portText: string | undefined;
+  const localhost = /^localhost(?::(\d{1,5}))?$/i.exec(trimmed);
+  const bracketedIpv6 = /^\[::1\](?::(\d{1,5}))?$/.exec(trimmed);
+  const bareIpv6 = /^::1$/.exec(trimmed);
+  const ipv4 = /^(127(?:\.(?:\d{1,3})){3})(?::(\d{1,5}))?$/.exec(trimmed);
+  if (localhost) {
+    host = "localhost";
+    portText = localhost[1];
+  } else if (bracketedIpv6) {
+    host = "[::1]";
+    portText = bracketedIpv6[1];
+  } else if (bareIpv6) {
+    host = "[::1]";
+  } else if (ipv4) {
+    const octets = ipv4[1].split(".").map(Number);
+    if (octets.some((part) => part > 255)) return null;
+    host = ipv4[1];
+    portText = ipv4[2];
+  }
+  if (!host) return null;
+  let port = "";
+  if (portText !== undefined) {
+    const parsed = Number(portText);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) return null;
+    port = `:${parsed}`;
+  }
+  return `http://${host}${port}/v1`;
 }
 
 const AGENT_PROBE_CONCURRENCY = 6;
@@ -276,8 +319,9 @@ async function detectMagpie(deps: DetectDeps): Promise<MagpieDetection> {
     for (const rel of MAGPIE_GATEWAY_JSON_CANDIDATES) {
       const j = (await deps.readJsonFile(rel)) as { addr?: unknown } | null;
       const addr = typeof j?.addr === "string" ? j.addr.trim() : "";
-      if (/^127\.|^\[?::1\]?$|^localhost[:.]/i.test(addr)) {
-        gatewayBaseUrl = `http://${addr}/v1`;
+      const parsed = magpieGatewayBaseUrl(addr);
+      if (parsed) {
+        gatewayBaseUrl = parsed;
         break;
       }
     }
@@ -326,8 +370,10 @@ export async function detectLocalAgents(
     if (row.model === null || !magpie.gatewayBaseUrl) continue;
     const model = sanitizeDiscoveredText(row.model, 80);
     if (!model) continue;
+    const key = magpieAgentKey(row.name);
+    if (!key) continue;
     out.push({
-      key: magpieAgentKey(row.name),
+      key,
       kind: "openai-compatible",
       displayName: sanitizeDiscoveredText(row.name, 64) ?? "Magpie Agent",
       source: "detected",
@@ -459,8 +505,8 @@ export function defaultDetectDeps(homeDir?: string): DetectDeps {
     async readJsonFile(pathFromHome) {
       try {
         const p = path.join(home, pathFromHome);
-        const st = await stat(p);
-        if (!st.isFile() || st.size > 1024 * 1024) return null;
+        const st = await lstat(p);
+        if (st.isSymbolicLink() || !st.isFile() || st.size > 1024 * 1024) return null;
         return JSON.parse(await readFile(p, "utf8")) as unknown;
       } catch {
         return null;
@@ -468,8 +514,9 @@ export function defaultDetectDeps(homeDir?: string): DetectDeps {
     },
     async exists(pathFromHome, minBytes) {
       try {
-        const st = await stat(path.join(home, pathFromHome));
-        if (minBytes !== undefined && st.isFile()) return st.size >= minBytes;
+        const st = await lstat(path.join(home, pathFromHome));
+        if (st.isSymbolicLink()) return false;
+        if (minBytes !== undefined) return st.isFile() && st.size >= minBytes;
         return true;
       } catch {
         return false;
