@@ -15247,7 +15247,7 @@
     },
     {
       "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
-      "invariant": "exclusive publish uses hardlink never rename and leaves no temp files",
+      "invariant": "exclusive publish uses hardlink never rename and modeled cleanup leaves no temp files",
       "status": "proved",
       "states_explored": 12,
       "transitions_explored": 9,
@@ -15355,19 +15355,19 @@
     },
     {
       "model": "wave104b-room-progress-batched-query-boundary",
-      "invariant": "room progress scans keep constant query shape without per task selects",
+      "invariant": "room progress scans keep bounded batch query shape without per task selects",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 21,
+      "states_explored": 54,
+      "transitions_explored": 47,
       "max_depth": 9,
       "expected": "proved"
     },
     {
       "model": "wave104b-room-progress-batched-query-boundary",
-      "invariant": "emitted progress is latest rank one and projects only phase percent",
+      "invariant": "emitted progress is latest rank one and payload projection is limited to phase percent",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 21,
+      "states_explored": 54,
+      "transitions_explored": 47,
       "max_depth": 9,
       "expected": "proved"
     },
@@ -15375,8 +15375,8 @@
       "model": "wave104b-room-progress-batched-query-boundary",
       "invariant": "progress cursors reset after partial pages and retain only full batches",
       "status": "proved",
-      "states_explored": 24,
-      "transitions_explored": 21,
+      "states_explored": 54,
+      "transitions_explored": 47,
       "max_depth": 9,
       "expected": "proved"
     },

@@ -44,7 +44,7 @@ SearchMutation = Literal["none", "retention-filter-omitted", "count-filter-diver
 ResolutionMutation = Literal["none", "first-name-match-wins", "exact-id-priority-inverted"]
 ProgressMutation = Literal["none", "per-task-progress-query", "progress-rank-unconstrained", "partial-page-cursor-retained"]
 PresenceMutation = Literal["none", "split-count-query", "participant-cap-removed", "ungrouped-connections"]
-WriteMutation = Literal["none", "post-commit-refresh", "sequence-allocation-removed", "xmtp-plaintext-allowed"]
+WriteMutation = Literal["none", "post-commit-refresh", "precommit-population-removed", "xmtp-plaintext-allowed"]
 
 PAGINATION_MODEL = "wave104b-message-pagination-bigint-boundary"
 SEARCH_MODEL = "wave104b-search-retention-parity-boundary"
@@ -299,7 +299,15 @@ def fmt_resolution(state: ResolutionState) -> str:
 # ── Machine 4: batched task-progress reconciliation ─────────────────────
 
 # Each task has a stale progress event at sequence 1 and latest at 10 + index.
-PROGRESS_CASES = {"one-task": 1, "three-tasks": 3, "full-batch": 5}
+PROGRESS_CASES = {
+    "empty-fresh": (0, True),
+    "empty-resume": (0, False),
+    "one-task-fresh": (1, True),
+    "three-tasks-fresh": (3, True),
+    "full-batch-fresh": (5, True),
+    "three-tasks-resume": (3, False),
+    "full-batch-resume": (5, False),
+}
 PROGRESS_BATCH = 5
 
 
@@ -319,15 +327,20 @@ PROGRESS_INITIAL = tuple(ProgressState(case) for case in PROGRESS_CASES)
 
 
 def progress_steps(state: ProgressState, mutation: ProgressMutation) -> Iterable[tuple[str, ProgressState]]:
-    n = PROGRESS_CASES[state.case]
+    n, fresh_cursor = PROGRESS_CASES[state.case]
     if state.stage == "start":
-        yield "read the one-pass task high-water bound", replace(state, stage="rows-read", select_count=1)
+        if fresh_cursor:
+            yield "read the one-pass task high-water bound", replace(state, stage="rows-read", select_count=1)
+        else:
+            yield "reuse the existing one-pass cursor without a high-water SELECT", replace(state, stage="rows-read")
         return
     if state.stage == "rows-read":
         yield "read the bounded task page once", replace(state, stage="progress-read", select_count=state.select_count + 1)
         return
     if state.stage == "progress-read":
-        if mutation == "per-task-progress-query":
+        if n == 0:
+            yield "skip the batch progress query because the task page is empty", replace(state, stage="emitting")
+        elif mutation == "per-task-progress-query":
             yield "mutation: skip the windowed batch progress query", replace(state, stage="emitting")
         else:
             yield "read latest progress for every task in one windowed batch query", replace(
@@ -366,20 +379,24 @@ def progress_steps(state: ProgressState, mutation: ProgressMutation) -> Iterable
         )
 
 
-def room_progress_scans_keep_constant_query_shape_without_per_task_selects(state: ProgressState) -> bool:
+def room_progress_scans_keep_bounded_batch_query_shape_without_per_task_selects(state: ProgressState) -> bool:
     if state.stage != "done":
         return True
-    return state.select_count == 3 and state.per_task_selects == 0 and state.batched_progress_select
+    _n, fresh_cursor = PROGRESS_CASES[state.case]
+    n, fresh_cursor = PROGRESS_CASES[state.case]
+    expected_selects = (3 if fresh_cursor else 2) - (1 if n == 0 else 0)
+    return state.select_count == expected_selects and state.per_task_selects == 0 and state.batched_progress_select == (n > 0)
 
 
-def emitted_progress_is_latest_rank_one_and_projects_only_phase_percent(state: ProgressState) -> bool:
+def emitted_progress_is_latest_rank_one_and_payload_projection_is_limited_to_phase_percent(state: ProgressState) -> bool:
     return all(seq == 10 + task and keys == ("phase", "percent") for task, seq, keys in state.emitted)
 
 
 def progress_cursors_reset_after_partial_pages_and_retain_only_full_batches(state: ProgressState) -> bool:
     if state.stage != "done":
         return True
-    expected = f"task-{PROGRESS_CASES[state.case]}" if PROGRESS_CASES[state.case] == PROGRESS_BATCH else ""
+    n, _fresh_cursor = PROGRESS_CASES[state.case]
+    expected = f"task-{n}" if n == PROGRESS_BATCH else ""
     return state.cursor == expected
 
 
@@ -471,23 +488,24 @@ def fmt_presence(state: PresenceState) -> str:
 
 # ── Machine 6: commit-complete writes without post-commit refresh ────────
 
-WRITE_CASES = (
-    "save-hub-message",
-    "get-or-create-hub-room",
-    "create-room-api",
-    "create-room-template",
-    "invite-member-permission",
-    "update-member-role",
-    "save-xmtp-message",
-)
+# case -> (completeness source, is XMTP message save)
+WRITE_CASES = {
+    "save-hub-message": ("hook-and-defaults", False),
+    "get-or-create-hub-room": ("model-defaults", False),
+    "create-room-api": ("model-defaults", False),
+    "create-room-template": ("model-defaults", False),
+    "invite-member-permission": ("model-defaults", False),
+    "update-member-role": ("preloaded-row", False),
+    "save-xmtp-message": ("hook-and-defaults", True),
+}
 
 
 @dataclass(frozen=True)
 class WriteState:
     case: str
     stage: str = "validate"  # validate / flush / commit / after-commit / done / rejected
-    select_count: int = 0
-    insert_committed: bool = False
+    post_commit_select_count: int = 0
+    write_committed: bool = False
     generated_fields_known: bool = False
     created_at_known: bool = False
     post_commit_refresh: bool = False
@@ -498,7 +516,7 @@ WRITE_INITIAL = tuple(WriteState(case) for case in WRITE_CASES)
 
 
 def write_steps(state: WriteState, mutation: WriteMutation) -> Iterable[tuple[str, WriteState]]:
-    is_xmtp_save = state.case == "save-xmtp-message"
+    completeness_source, is_xmtp_save = WRITE_CASES[state.case]
     if state.stage == "validate":
         if is_xmtp_save and mutation != "xmtp-plaintext-allowed":
             yield "reject XMTP message persistence before any plaintext insert", replace(state, stage="rejected")
@@ -506,20 +524,26 @@ def write_steps(state: WriteState, mutation: WriteMutation) -> Iterable[tuple[st
         yield "validate the hub write inputs and enter the ORM flush", replace(state, stage="flush")
         return
     if state.stage == "flush":
-        sequence_known = mutation != "sequence-allocation-removed"
-        yield "allocate the room sequence and Python timestamp before commit", replace(
-            state, stage="commit", generated_fields_known=sequence_known, created_at_known=True
+        fields_known = mutation != "precommit-population-removed" or completeness_source == "preloaded-row"
+        if completeness_source == "hook-and-defaults":
+            action = "allocate the room sequence and Python timestamp before commit"
+        elif completeness_source == "model-defaults":
+            action = "materialize id and timestamp defaults before commit"
+        else:
+            action = "keep the already loaded role row complete through commit"
+        yield action, replace(
+            state, stage="commit", generated_fields_known=fields_known, created_at_known=True
         )
         return
     if state.stage == "commit":
-        yield "commit the insert without requiring a refresh to populate returned fields", replace(
-            state, stage="after-commit", insert_committed=True, plaintext_stored=is_xmtp_save
+        yield "commit the write without requiring a refresh to populate returned fields", replace(
+            state, stage="after-commit", write_committed=True, plaintext_stored=is_xmtp_save
         )
         return
     if state.stage == "after-commit":
         if mutation == "post-commit-refresh":
             yield "mutation: refresh the committed object with an extra SELECT", replace(
-                state, stage="done", select_count=state.select_count + 1, post_commit_refresh=True
+                state, stage="done", post_commit_select_count=state.post_commit_select_count + 1, post_commit_refresh=True
             )
         else:
             yield "return the already complete committed object without a refresh SELECT", replace(state, stage="done")
@@ -528,19 +552,19 @@ def write_steps(state: WriteState, mutation: WriteMutation) -> Iterable[tuple[st
 def successful_writes_return_complete_objects_without_post_commit_selects(state: WriteState) -> bool:
     if state.stage != "done":
         return True
-    return state.generated_fields_known and state.created_at_known and state.select_count == 0 and not state.post_commit_refresh
+    return state.generated_fields_known and state.created_at_known and state.post_commit_select_count == 0 and not state.post_commit_refresh
 
 
 def xmtp_message_writes_fail_closed_before_plaintext_is_committed(state: WriteState) -> bool:
     if state.case != "save-xmtp-message" or state.stage not in {"done", "rejected"}:
         return True
-    return state.stage == "rejected" and not state.insert_committed and not state.plaintext_stored
+    return state.stage == "rejected" and not state.write_committed and not state.plaintext_stored
 
 
 def fmt_write(state: WriteState) -> str:
     return (
-        f"write[{state.case}, stage={state.stage}, selects={state.select_count}, "
-        f"generated={state.generated_fields_known}, created={state.created_at_known}, inserted={state.insert_committed}]"
+        f"write[{state.case}, stage={state.stage}, post-commit-selects={state.post_commit_select_count}, "
+        f"generated={state.generated_fields_known}, created={state.created_at_known}, inserted={state.write_committed}]"
     )
 
 
@@ -623,8 +647,8 @@ RESOLUTION_SPECS = (
 )
 
 PROGRESS_SPECS = (
-    ("room progress scans keep constant query shape without per task selects", room_progress_scans_keep_constant_query_shape_without_per_task_selects),
-    ("emitted progress is latest rank one and projects only phase percent", emitted_progress_is_latest_rank_one_and_projects_only_phase_percent),
+    ("room progress scans keep bounded batch query shape without per task selects", room_progress_scans_keep_bounded_batch_query_shape_without_per_task_selects),
+    ("emitted progress is latest rank one and payload projection is limited to phase percent", emitted_progress_is_latest_rank_one_and_payload_projection_is_limited_to_phase_percent),
     ("progress cursors reset after partial pages and retain only full batches", progress_cursors_reset_after_partial_pages_and_retain_only_full_batches),
 )
 
@@ -663,8 +687,8 @@ def run_checks(*, mutate: bool = False):
         ("exact-id-priority-inverted", "mutation letting a legacy name shadow an exact id violates exact resolution", exact_room_ids_are_never_shadowed_by_legacy_names),
     )
     progress_variants = (
-        ("per-task-progress-query", "mutation restoring per-task progress SELECTs breaks constant query shape", room_progress_scans_keep_constant_query_shape_without_per_task_selects),
-        ("progress-rank-unconstrained", "mutation losing rank-one selection emits stale progress", emitted_progress_is_latest_rank_one_and_projects_only_phase_percent),
+        ("per-task-progress-query", "mutation restoring per-task progress SELECTs breaks bounded batch query shape", room_progress_scans_keep_bounded_batch_query_shape_without_per_task_selects),
+        ("progress-rank-unconstrained", "mutation losing rank-one selection emits stale progress", emitted_progress_is_latest_rank_one_and_payload_projection_is_limited_to_phase_percent),
         ("partial-page-cursor-retained", "mutation retaining a partial-page cursor breaks the one-pass scan boundary", progress_cursors_reset_after_partial_pages_and_retain_only_full_batches),
     )
     presence_variants = (
@@ -674,7 +698,7 @@ def run_checks(*, mutate: bool = False):
     )
     write_variants = (
         ("post-commit-refresh", "mutation restoring post-commit refresh adds a write-path SELECT", successful_writes_return_complete_objects_without_post_commit_selects),
-        ("sequence-allocation-removed", "mutation removing pre-commit sequence allocation returns incomplete objects", successful_writes_return_complete_objects_without_post_commit_selects),
+        ("precommit-population-removed", "mutation removing pre-commit field population returns incomplete objects", successful_writes_return_complete_objects_without_post_commit_selects),
         ("xmtp-plaintext-allowed", "mutation allowing XMTP persistence commits forbidden plaintext", xmtp_message_writes_fail_closed_before_plaintext_is_committed),
     )
 

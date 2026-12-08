@@ -29,8 +29,9 @@ Grounding (real source at origin/main 4996a4b):
 Finite scope: the MCP symlink proof is conditional on a platform exposing
 ``O_NOFOLLOW``; native Windows does not expose it and is reported as a real
 source gap rather than folded into the proof.  Permission bits are limited to the security-relevant owner and
-group/other bits, file content is symbolic, and filesystem failures are limited
-to the branches production code explicitly handles.  The ordering transitions
+group/other bits, file content is symbolic, and filesystem operations are modeled on their
+successful ordering path.  Cleanup failure after a successful hardlink is outside
+the proof and is reported as a real source gap rather than folded into the theorem.  The ordering transitions
 are the security proof object: validation before read, backup before replace,
 close before publish, and publish before directory sync are explicit states.
 """
@@ -614,7 +615,7 @@ def _secure_steps(state: SecureState, mutation: SecureMutation) -> Iterable[tupl
                 inode_final=initial_inode,
                 mode_final=0,
                 tmp_left=mutation == "temp-left-behind",
-                dir_synced=True,
+                dir_synced=False,
             )
             return
         yield "hardlink publication atomically introduces the fully written temporary inode without overwriting", _secure_finish(
@@ -662,7 +663,7 @@ def existing_exclusive_destinations_fail_command_failed_without_overwrite_or_con
     )
 
 
-def exclusive_publish_uses_hardlink_never_rename_and_leaves_no_temp_files(state: SecureState) -> bool:
+def exclusive_publish_uses_hardlink_never_rename_and_modeled_cleanup_leaves_no_temp_files(state: SecureState) -> bool:
     if not state.terminal:
         return True
     return state.publish_mechanism == "hardlink" and not state.tmp_left
@@ -893,7 +894,7 @@ MCP_SPECS = (
 SECURE_SPECS = (
     ("successful exclusive writes create exact private content after fsync and directory sync", successful_exclusive_writes_create_exact_private_content_after_fsync_and_directory_sync),
     ("existing exclusive destinations fail command failed without overwrite or content change", existing_exclusive_destinations_fail_command_failed_without_overwrite_or_content_change),
-    ("exclusive publish uses hardlink never rename and leaves no temp files", exclusive_publish_uses_hardlink_never_rename_and_leaves_no_temp_files),
+    ("exclusive publish uses hardlink never rename and modeled cleanup leaves no temp files", exclusive_publish_uses_hardlink_never_rename_and_modeled_cleanup_leaves_no_temp_files),
     ("exclusive write never exposes partial destination content", exclusive_write_never_exposes_partial_destination_content),
 )
 
@@ -931,7 +932,7 @@ def run_checks(*, mutate: bool = False):
         ("insecure-mode", "mutation using group-readable mode violates private identity creation", successful_exclusive_writes_create_exact_private_content_after_fsync_and_directory_sync),
         ("rename-overwrites-exclusive", "mutation publishing with rename overwrites an existing identity", existing_exclusive_destinations_fail_command_failed_without_overwrite_or_content_change),
         ("overwrite-error-not-normalized", "mutation leaking raw EEXIST breaks the closed overwrite error", existing_exclusive_destinations_fail_command_failed_without_overwrite_or_content_change),
-        ("temp-left-behind", "mutation leaving temporary files violates atomic cleanup", exclusive_publish_uses_hardlink_never_rename_and_leaves_no_temp_files),
+        ("temp-left-behind", "mutation leaving temporary files violates atomic cleanup", exclusive_publish_uses_hardlink_never_rename_and_modeled_cleanup_leaves_no_temp_files),
         ("direct-target-write", "mutation writing the destination directly exposes partial content", exclusive_write_never_exposes_partial_destination_content),
     )
     identity_variants = (

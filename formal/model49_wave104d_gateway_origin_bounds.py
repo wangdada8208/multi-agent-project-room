@@ -265,7 +265,7 @@ def fmt_discovery(state: DiscoveryState) -> str:
 # ── Machine 2: /api/agents projection and closed gateway errors ─────────
 
 
-INTERNAL_AGENT_FIELDS = ("key", "kind", "displayName", "source", "binaryPath", "version", "loginState")
+INTERNAL_AGENT_FIELDS = ("key", "kind", "displayName", "source", "binaryPath", "version", "baseUrl", "model", "loginState")
 PUBLIC_AGENT_FIELDS = tuple(field for field in INTERNAL_AGENT_FIELDS if field != "binaryPath")
 
 # case -> (endpoint, outcome, upstream_status)

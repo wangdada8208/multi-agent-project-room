@@ -39219,7 +39219,7 @@
       "states_explored": 18,
       "transitions_explored": 12,
       "max_depth": 2,
-      "shortest_counterexample": "1. the owner-read endpoint invokes the agent detector or rescan dependency  →  gateway[get-agents-success, status=0, fields=-, reason=-, binary=False, raw=False]\n2. mutation: the internal binaryPath field is forwarded to the local gateway response  →  gateway[get-agents-success, status=200, fields=key,kind,displayName,source,binaryPath,version,loginState, reason=-, binary=True, raw=False]\nviolation-state: gateway[get-agents-success, status=200, fields=key,kind,displayName,source,binaryPath,version,loginState, reason=-, binary=True, raw=False]",
+      "shortest_counterexample": "1. the owner-read endpoint invokes the agent detector or rescan dependency  →  gateway[get-agents-success, status=0, fields=-, reason=-, binary=False, raw=False]\n2. mutation: the internal binaryPath field is forwarded to the local gateway response  →  gateway[get-agents-success, status=200, fields=key,kind,displayName,source,binaryPath,version,baseUrl,model,loginState, reason=-, binary=True, raw=False]\nviolation-state: gateway[get-agents-success, status=200, fields=key,kind,displayName,source,binaryPath,version,baseUrl,model,loginState, reason=-, binary=True, raw=False]",
       "counterexample_actions": [
         "the owner-read endpoint invokes the agent detector or rescan dependency",
         "mutation: the internal binaryPath field is forwarded to the local gateway response"
@@ -39233,7 +39233,7 @@
       "states_explored": 18,
       "transitions_explored": 12,
       "max_depth": 2,
-      "shortest_counterexample": "1. the owner-read endpoint invokes the agent detector or rescan dependency  →  gateway[get-agents-success, status=0, fields=-, reason=-, binary=False, raw=False]\n2. mutation: the public projection drops a non-sensitive agent field  →  gateway[get-agents-success, status=200, fields=key,kind,displayName,source,loginState, reason=-, binary=False, raw=False]\nviolation-state: gateway[get-agents-success, status=200, fields=key,kind,displayName,source,loginState, reason=-, binary=False, raw=False]",
+      "shortest_counterexample": "1. the owner-read endpoint invokes the agent detector or rescan dependency  →  gateway[get-agents-success, status=0, fields=-, reason=-, binary=False, raw=False]\n2. mutation: the public projection drops a non-sensitive agent field  →  gateway[get-agents-success, status=200, fields=key,kind,displayName,source,baseUrl,model,loginState, reason=-, binary=False, raw=False]\nviolation-state: gateway[get-agents-success, status=200, fields=key,kind,displayName,source,baseUrl,model,loginState, reason=-, binary=False, raw=False]",
       "counterexample_actions": [
         "the owner-read endpoint invokes the agent detector or rescan dependency",
         "mutation: the public projection drops a non-sensitive agent field"
@@ -39824,12 +39824,12 @@
     },
     {
       "model": "wave104b-room-progress-batched-query-boundary/per-task-progress-query",
-      "invariant": "mutation restoring per-task progress SELECTs breaks constant query shape",
+      "invariant": "mutation restoring per-task progress SELECTs breaks bounded batch query shape",
       "status": "counterexample",
-      "states_explored": 18,
-      "transitions_explored": 15,
+      "states_explored": 42,
+      "transitions_explored": 35,
       "max_depth": 5,
-      "shortest_counterexample": "1. read the one-pass task high-water bound  →  progress[one-task, stage=rows-read, selects=1, per-task=0, emitted=0, cursor=unset]\n2. read the bounded task page once  →  progress[one-task, stage=progress-read, selects=2, per-task=0, emitted=0, cursor=unset]\n3. mutation: skip the windowed batch progress query  →  progress[one-task, stage=emitting, selects=2, per-task=0, emitted=0, cursor=unset]\n4. mutation: read progress for one task with a per-task SELECT  →  progress[one-task, stage=cursor, selects=3, per-task=1, emitted=1, cursor=unset]\n5. reset the cursor after a partial page or retain it only for a full batch  →  progress[one-task, stage=done, selects=3, per-task=1, emitted=1, cursor=]\nviolation-state: progress[one-task, stage=done, selects=3, per-task=1, emitted=1, cursor=]",
+      "shortest_counterexample": "1. read the one-pass task high-water bound  →  progress[one-task-fresh, stage=rows-read, selects=1, per-task=0, emitted=0, cursor=unset]\n2. read the bounded task page once  →  progress[one-task-fresh, stage=progress-read, selects=2, per-task=0, emitted=0, cursor=unset]\n3. mutation: skip the windowed batch progress query  →  progress[one-task-fresh, stage=emitting, selects=2, per-task=0, emitted=0, cursor=unset]\n4. mutation: read progress for one task with a per-task SELECT  →  progress[one-task-fresh, stage=cursor, selects=3, per-task=1, emitted=1, cursor=unset]\n5. reset the cursor after a partial page or retain it only for a full batch  →  progress[one-task-fresh, stage=done, selects=3, per-task=1, emitted=1, cursor=]\nviolation-state: progress[one-task-fresh, stage=done, selects=3, per-task=1, emitted=1, cursor=]",
       "counterexample_actions": [
         "read the one-pass task high-water bound",
         "read the bounded task page once",
@@ -39843,10 +39843,10 @@
       "model": "wave104b-room-progress-batched-query-boundary/progress-rank-unconstrained",
       "invariant": "mutation losing rank-one selection emits stale progress",
       "status": "counterexample",
-      "states_explored": 15,
-      "transitions_explored": 12,
-      "max_depth": 4,
-      "shortest_counterexample": "1. read the one-pass task high-water bound  →  progress[one-task, stage=rows-read, selects=1, per-task=0, emitted=0, cursor=unset]\n2. read the bounded task page once  →  progress[one-task, stage=progress-read, selects=2, per-task=0, emitted=0, cursor=unset]\n3. read latest progress for every task in one windowed batch query  →  progress[one-task, stage=emitting, selects=3, per-task=0, emitted=0, cursor=unset]\n4. emit the rank-one progress frame projected to phase and percent  →  progress[one-task, stage=cursor, selects=3, per-task=0, emitted=1, cursor=unset]\nviolation-state: progress[one-task, stage=cursor, selects=3, per-task=0, emitted=1, cursor=unset]",
+      "states_explored": 37,
+      "transitions_explored": 30,
+      "max_depth": 5,
+      "shortest_counterexample": "1. read the one-pass task high-water bound  →  progress[one-task-fresh, stage=rows-read, selects=1, per-task=0, emitted=0, cursor=unset]\n2. read the bounded task page once  →  progress[one-task-fresh, stage=progress-read, selects=2, per-task=0, emitted=0, cursor=unset]\n3. read latest progress for every task in one windowed batch query  →  progress[one-task-fresh, stage=emitting, selects=3, per-task=0, emitted=0, cursor=unset]\n4. emit the rank-one progress frame projected to phase and percent  →  progress[one-task-fresh, stage=cursor, selects=3, per-task=0, emitted=1, cursor=unset]\nviolation-state: progress[one-task-fresh, stage=cursor, selects=3, per-task=0, emitted=1, cursor=unset]",
       "counterexample_actions": [
         "read the one-pass task high-water bound",
         "read the bounded task page once",
@@ -39859,15 +39859,15 @@
       "model": "wave104b-room-progress-batched-query-boundary/partial-page-cursor-retained",
       "invariant": "mutation retaining a partial-page cursor breaks the one-pass scan boundary",
       "status": "counterexample",
-      "states_explored": 18,
-      "transitions_explored": 15,
+      "states_explored": 42,
+      "transitions_explored": 35,
       "max_depth": 5,
-      "shortest_counterexample": "1. read the one-pass task high-water bound  →  progress[one-task, stage=rows-read, selects=1, per-task=0, emitted=0, cursor=unset]\n2. read the bounded task page once  →  progress[one-task, stage=progress-read, selects=2, per-task=0, emitted=0, cursor=unset]\n3. read latest progress for every task in one windowed batch query  →  progress[one-task, stage=emitting, selects=3, per-task=0, emitted=0, cursor=unset]\n4. emit the rank-one progress frame projected to phase and percent  →  progress[one-task, stage=cursor, selects=3, per-task=0, emitted=1, cursor=unset]\n5. reset the cursor after a partial page or retain it only for a full batch  →  progress[one-task, stage=done, selects=3, per-task=0, emitted=1, cursor=task-1]\nviolation-state: progress[one-task, stage=done, selects=3, per-task=0, emitted=1, cursor=task-1]",
+      "shortest_counterexample": "1. read the one-pass task high-water bound  →  progress[empty-fresh, stage=rows-read, selects=1, per-task=0, emitted=0, cursor=unset]\n2. read the bounded task page once  →  progress[empty-fresh, stage=progress-read, selects=2, per-task=0, emitted=0, cursor=unset]\n3. skip the batch progress query because the task page is empty  →  progress[empty-fresh, stage=emitting, selects=2, per-task=0, emitted=0, cursor=unset]\n4. finish task frame emission  →  progress[empty-fresh, stage=cursor, selects=2, per-task=0, emitted=0, cursor=unset]\n5. reset the cursor after a partial page or retain it only for a full batch  →  progress[empty-fresh, stage=done, selects=2, per-task=0, emitted=0, cursor=task-0]\nviolation-state: progress[empty-fresh, stage=done, selects=2, per-task=0, emitted=0, cursor=task-0]",
       "counterexample_actions": [
         "read the one-pass task high-water bound",
         "read the bounded task page once",
-        "read latest progress for every task in one windowed batch query",
-        "emit the rank-one progress frame projected to phase and percent",
+        "skip the batch progress query because the task page is empty",
+        "finish task frame emission",
         "reset the cursor after a partial page or retain it only for a full batch"
       ],
       "expected": "counterexample"
@@ -39922,27 +39922,27 @@
       "states_explored": 32,
       "transitions_explored": 25,
       "max_depth": 4,
-      "shortest_counterexample": "1. validate the hub write inputs and enter the ORM flush  →  write[save-hub-message, stage=flush, selects=0, generated=False, created=False, inserted=False]\n2. allocate the room sequence and Python timestamp before commit  →  write[save-hub-message, stage=commit, selects=0, generated=True, created=True, inserted=False]\n3. commit the insert without requiring a refresh to populate returned fields  →  write[save-hub-message, stage=after-commit, selects=0, generated=True, created=True, inserted=True]\n4. mutation: refresh the committed object with an extra SELECT  →  write[save-hub-message, stage=done, selects=1, generated=True, created=True, inserted=True]\nviolation-state: write[save-hub-message, stage=done, selects=1, generated=True, created=True, inserted=True]",
+      "shortest_counterexample": "1. validate the hub write inputs and enter the ORM flush  →  write[save-hub-message, stage=flush, post-commit-selects=0, generated=False, created=False, inserted=False]\n2. allocate the room sequence and Python timestamp before commit  →  write[save-hub-message, stage=commit, post-commit-selects=0, generated=True, created=True, inserted=False]\n3. commit the write without requiring a refresh to populate returned fields  →  write[save-hub-message, stage=after-commit, post-commit-selects=0, generated=True, created=True, inserted=True]\n4. mutation: refresh the committed object with an extra SELECT  →  write[save-hub-message, stage=done, post-commit-selects=1, generated=True, created=True, inserted=True]\nviolation-state: write[save-hub-message, stage=done, post-commit-selects=1, generated=True, created=True, inserted=True]",
       "counterexample_actions": [
         "validate the hub write inputs and enter the ORM flush",
         "allocate the room sequence and Python timestamp before commit",
-        "commit the insert without requiring a refresh to populate returned fields",
+        "commit the write without requiring a refresh to populate returned fields",
         "mutation: refresh the committed object with an extra SELECT"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave104b-write-path-no-refresh-boundary/sequence-allocation-removed",
-      "invariant": "mutation removing pre-commit sequence allocation returns incomplete objects",
+      "model": "wave104b-write-path-no-refresh-boundary/precommit-population-removed",
+      "invariant": "mutation removing pre-commit field population returns incomplete objects",
       "status": "counterexample",
       "states_explored": 32,
       "transitions_explored": 25,
       "max_depth": 4,
-      "shortest_counterexample": "1. validate the hub write inputs and enter the ORM flush  →  write[save-hub-message, stage=flush, selects=0, generated=False, created=False, inserted=False]\n2. allocate the room sequence and Python timestamp before commit  →  write[save-hub-message, stage=commit, selects=0, generated=False, created=True, inserted=False]\n3. commit the insert without requiring a refresh to populate returned fields  →  write[save-hub-message, stage=after-commit, selects=0, generated=False, created=True, inserted=True]\n4. return the already complete committed object without a refresh SELECT  →  write[save-hub-message, stage=done, selects=0, generated=False, created=True, inserted=True]\nviolation-state: write[save-hub-message, stage=done, selects=0, generated=False, created=True, inserted=True]",
+      "shortest_counterexample": "1. validate the hub write inputs and enter the ORM flush  →  write[save-hub-message, stage=flush, post-commit-selects=0, generated=False, created=False, inserted=False]\n2. allocate the room sequence and Python timestamp before commit  →  write[save-hub-message, stage=commit, post-commit-selects=0, generated=False, created=True, inserted=False]\n3. commit the write without requiring a refresh to populate returned fields  →  write[save-hub-message, stage=after-commit, post-commit-selects=0, generated=False, created=True, inserted=True]\n4. return the already complete committed object without a refresh SELECT  →  write[save-hub-message, stage=done, post-commit-selects=0, generated=False, created=True, inserted=True]\nviolation-state: write[save-hub-message, stage=done, post-commit-selects=0, generated=False, created=True, inserted=True]",
       "counterexample_actions": [
         "validate the hub write inputs and enter the ORM flush",
         "allocate the room sequence and Python timestamp before commit",
-        "commit the insert without requiring a refresh to populate returned fields",
+        "commit the write without requiring a refresh to populate returned fields",
         "return the already complete committed object without a refresh SELECT"
       ],
       "expected": "counterexample"
@@ -39954,11 +39954,11 @@
       "states_explored": 35,
       "transitions_explored": 28,
       "max_depth": 4,
-      "shortest_counterexample": "1. validate the hub write inputs and enter the ORM flush  →  write[save-xmtp-message, stage=flush, selects=0, generated=False, created=False, inserted=False]\n2. allocate the room sequence and Python timestamp before commit  →  write[save-xmtp-message, stage=commit, selects=0, generated=True, created=True, inserted=False]\n3. commit the insert without requiring a refresh to populate returned fields  →  write[save-xmtp-message, stage=after-commit, selects=0, generated=True, created=True, inserted=True]\n4. return the already complete committed object without a refresh SELECT  →  write[save-xmtp-message, stage=done, selects=0, generated=True, created=True, inserted=True]\nviolation-state: write[save-xmtp-message, stage=done, selects=0, generated=True, created=True, inserted=True]",
+      "shortest_counterexample": "1. validate the hub write inputs and enter the ORM flush  →  write[save-xmtp-message, stage=flush, post-commit-selects=0, generated=False, created=False, inserted=False]\n2. allocate the room sequence and Python timestamp before commit  →  write[save-xmtp-message, stage=commit, post-commit-selects=0, generated=True, created=True, inserted=False]\n3. commit the write without requiring a refresh to populate returned fields  →  write[save-xmtp-message, stage=after-commit, post-commit-selects=0, generated=True, created=True, inserted=True]\n4. return the already complete committed object without a refresh SELECT  →  write[save-xmtp-message, stage=done, post-commit-selects=0, generated=True, created=True, inserted=True]\nviolation-state: write[save-xmtp-message, stage=done, post-commit-selects=0, generated=True, created=True, inserted=True]",
       "counterexample_actions": [
         "validate the hub write inputs and enter the ORM flush",
         "allocate the room sequence and Python timestamp before commit",
-        "commit the insert without requiring a refresh to populate returned fields",
+        "commit the write without requiring a refresh to populate returned fields",
         "return the already complete committed object without a refresh SELECT"
       ],
       "expected": "counterexample"
