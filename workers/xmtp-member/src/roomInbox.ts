@@ -244,6 +244,10 @@ function isEnoent(error: unknown): boolean {
   return Boolean(error && typeof error === "object" && "code" in error && error.code === "ENOENT");
 }
 
+function syncCursorIsAdvance(current: RoomInboxSyncCursor | undefined, next: RoomInboxSyncCursor): boolean {
+  return !current || BigInt(next.sentAtNs) > BigInt(current.sentAtNs);
+}
+
 async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
   const keyFile = `${file}.key`;
   try {
@@ -439,7 +443,7 @@ export class RoomInbox {
         this.delivered = Math.max(this.delivered, event.delivered);
         this.acknowledged = Math.max(this.acknowledged, event.acknowledged);
       } else if (event.kind === "sync") {
-        this.lastSync = event.cursor;
+        if (syncCursorIsAdvance(this.lastSync, event.cursor)) this.lastSync = event.cursor;
       }
     }
     this.trimRetention();
@@ -581,9 +585,7 @@ export class RoomInbox {
       const events: InboxEvent[] = [];
       if (fresh.length) events.push({ kind: "restore", messages: fresh });
       const syncCursor = asSyncCursor(options.syncCursor);
-      const cursorChanged = syncCursor &&
-        (!this.lastSync || this.lastSync.sentAtNs !== syncCursor.sentAtNs || this.lastSync.messageId !== syncCursor.messageId);
-      if (syncCursor && cursorChanged) events.push({ kind: "sync", cursor: syncCursor });
+      if (syncCursor && syncCursorIsAdvance(this.lastSync, syncCursor)) events.push({ kind: "sync", cursor: syncCursor });
       await this.appendEvents(events);
     });
   }

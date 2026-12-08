@@ -117,7 +117,7 @@ test("executor executes task and replies with result when task.run is allowed", 
       allow: { [COORDINATOR]: ["task.run"] },
     }),
     queue: s.queue,
-    completeModel: async (prompt) => {
+    completeModel: async (_prompt) => {
       modelCalls += 1;
       return JSON.stringify({
         summary: "推荐西湖、莫干山、千岛湖",
