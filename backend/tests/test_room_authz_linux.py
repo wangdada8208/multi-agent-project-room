@@ -121,10 +121,11 @@ async def test_search_messages_authz_negative_and_positive(client: AsyncClient, 
     resp_b = await client.get(f"/api/v1/rooms/{room_id}/messages/search?q=Secret", headers=headers_b)
     assert resp_b.status_code == 403, f"Expected 403 for non-member, got {resp_b.status_code}"
 
-    # 2. Negative test: Searching in non-existent room returns 404
+    # 2. Negative test: searching a non-existent room uses the same no-access
+    # response as a foreign room, so search cannot probe room existence.
     fake_room_id = str(uuid.uuid4())
-    resp_404 = await client.get(f"/api/v1/rooms/{fake_room_id}/messages/search?q=Secret", headers=headers_a)
-    assert resp_404.status_code == 404, f"Expected 404 for non-existent room, got {resp_404.status_code}"
+    resp_missing = await client.get(f"/api/v1/rooms/{fake_room_id}/messages/search?q=Secret", headers=headers_a)
+    assert resp_missing.status_code == 403, f"Expected 403 for non-existent room, got {resp_missing.status_code}"
 
     # 3. Positive test: Owner Alice can search messages
     resp_a = await client.get(f"/api/v1/rooms/{room_id}/messages/search?q=Secret", headers=headers_a)

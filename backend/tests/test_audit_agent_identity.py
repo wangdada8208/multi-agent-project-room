@@ -16,7 +16,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent import service
 from app.agent.identity import (
     canonical_identity,
-    canonical_slug,
     comparison_identity,
     expand_casefold_candidates,
     normalize_unicode_casefold,
@@ -29,7 +28,7 @@ from app.models.user import User
 
 
 # =====================================================================
-# 1. Canonical Identity and Slug Normalization
+# 1. Canonical Identity Normalization
 # =====================================================================
 
 
@@ -56,19 +55,6 @@ def test_canonical_identity_normalization():
     assert canonical_identity("") == ""
     assert canonical_identity("   ") == ""
     assert canonical_identity(None) == ""  # type: ignore[arg-type]
-
-
-def test_canonical_slug_normalization():
-    # Whitespace collapsing to underscores
-    assert canonical_slug("Agent Alpha") == "agent_alpha"
-    assert canonical_slug("  Agent   Alpha  \t\n  ") == "agent_alpha"
-    assert canonical_slug("groß agent") == "gross_agent"
-    assert canonical_slug("oﬃce bot") == "office_bot"
-
-    # Edge cases
-    assert canonical_slug("") == ""
-    assert canonical_slug("   ") == ""
-    assert canonical_slug(None) == ""  # type: ignore[arg-type]
 
 
 # =====================================================================
@@ -388,21 +374,15 @@ def test_unicode_casefold_equivalence_classes():
     """
     # θ vs ϑ
     assert canonical_identity("agent-θ") == canonical_identity("agent-ϑ")
-    assert canonical_slug("Agent-θ") == canonical_slug("Agent-ϑ")
-    assert canonical_slug("Agent-θ") == "agent-θ"
 
     # ß vs SS vs ẞ
     assert canonical_identity("groß") == canonical_identity("GROSS")
     assert canonical_identity("groß") == canonical_identity("GROẞ")
     assert canonical_identity("groß") == "gross"
-    assert canonical_slug("Groß-Agent") == canonical_slug("GROSS-AGENT")
-    assert canonical_slug("Groß-Agent") == "gross-agent"
 
     # Ligatures: ﬁ (U+FB01) vs fi, ﬃ (U+FB03) vs ffi
     assert canonical_identity("oﬃce") == canonical_identity("office")
     assert canonical_identity("ﬁle-agent") == canonical_identity("file-agent")
-    assert canonical_slug("Oﬃce-Bot") == canonical_slug("Office-Bot")
-    assert canonical_slug("Oﬃce-Bot") == "office-bot"
 
     # Greek sigma forms: Σ vs σ vs ς
     assert canonical_identity("Ὀδυσσεύς") == canonical_identity("ὀδυσσεύσ")

@@ -7,6 +7,7 @@ from app.a2a import task_manager as tm
 from app.permissions.service import require_role
 from app.chat import service as chat_service
 from app.core.database import get_db
+from app.core.pagination import MAX_PAGE_AT_LIMIT_200
 from app.core.security import get_current_user
 from app.models.user import User
 
@@ -54,7 +55,7 @@ async def _get_accessible_task(
 async def list_room_tasks(
     room_id: str,
     status: str | None = Query(None, pattern="^(submitted|working|completed|failed|canceled|input_required)$"),
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=MAX_PAGE_AT_LIMIT_200),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
