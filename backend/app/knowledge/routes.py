@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api/v1/rooms/{room_id}/docs", tags=["knowledge"])
 class CreateDocRequest(BaseModel):
     title: str = Field(min_length=1, max_length=256)
     content: str = Field(min_length=1, max_length=65536)
-    author_id: str | None = None
+    author_id: str | None = Field(default=None, max_length=36)
 
 
 async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:

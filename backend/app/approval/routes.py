@@ -12,6 +12,7 @@ from app.models.room_permission import RoomPermission
 from app.permissions.service import ensure_room_role, get_room_access
 from app.approval.models import Approval
 from app.core.database import get_db
+from app.core.pagination import MAX_PAGE_AT_LIMIT_200
 from app.core.security import get_current_user
 from app.approval import service as approval_service
 from app.approval.service import ApprovalDecisionConflict, ApprovalPermissionDenied, ApprovalTransportConflict
@@ -120,7 +121,7 @@ async def create_approval(
 async def list_approvals(
     room_id: str,
     status: Optional[str] = Query(None, pattern="^(pending|approved|rejected)$"),
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=MAX_PAGE_AT_LIMIT_200),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
