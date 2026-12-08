@@ -422,7 +422,9 @@ class TaskService:
         approval_id: str,
         status: str = "input_required",
     ) -> tuple[Optional[A2ATask], Optional[TaskEvent]]:
-        """Link approval ID and move status to input_required."""
+        """Link approval ID and move status to input_required or working."""
+        if type(status) is not str or status not in {"input_required", "working"}:
+            raise ValueError("invalid approval-linked task status")
         stmt = (
             update(A2ATask)
             .where(

@@ -28,6 +28,16 @@ def slug(value):
 def now():
     return datetime.now(timezone.utc)
 
+async def _lock_task_row(db, task_id):
+    """Lock and return the current task row without a dead-tuple write on PostgreSQL."""
+    if db.get_bind().dialect.name == "postgresql":
+        return await db.get(A2ATask, task_id, populate_existing=True, with_for_update=True)
+    locked = await db.execute(update(A2ATask).where(A2ATask.id == task_id).values(
+        event_seq=A2ATask.event_seq))
+    if locked.rowcount != 1:
+        return None
+    return await db.get(A2ATask, task_id, populate_existing=True)
+
 def _validate_loaded_task(task, agent_id, agent, identities, sources, rooms, users, permissions):
     source = sources.get(task.source_message_id) if task and task.source_message_id else None
     room = rooms.get(task.room_id) if task and task.room_id else None
@@ -160,8 +170,9 @@ async def offer(db, delivery):
     task = await db.get(A2ATask, delivery.task_id, populate_existing=True)
     agent, source = await validate_task(db, task, delivery.agent_user_id)
     # Serialize dispatch with ACK/cancel/finish, then discard pre-lock snapshots.
-    await db.execute(update(A2ATask).where(A2ATask.id == task.id).values(event_seq=A2ATask.event_seq))
-    await db.refresh(task)
+    task = await _lock_task_row(db, task.id)
+    if task is None:
+        raise DeliveryDenied()
     await db.refresh(delivery)
     return await _offer_locked(db, delivery, task, agent, source)
 
@@ -185,8 +196,9 @@ async def authorize(db, agent_id, raw):
 
 async def control(db, agent_id, connection_id, raw):
     delivery, task = await authorize(db, agent_id, raw)
-    await db.execute(update(A2ATask).where(A2ATask.id == task.id).values(event_seq=A2ATask.event_seq))
-    await db.refresh(task)
+    task = await _lock_task_row(db, task.id)
+    if task is None:
+        raise DeliveryDenied()
     kind = raw["type"]
     if kind not in {"task_ack", "task_lease", "task_progress", "task_cancel_ack"}:
         raise DeliveryDenied()
@@ -415,17 +427,17 @@ async def expire_delivery(db, delivery_id, stamp=None):
     delivery = await db.get(Delivery, delivery_id, populate_existing=True)
     if not delivery:
         return None
-    locked = await db.execute(update(A2ATask).where(A2ATask.id == delivery.task_id).values(
-        event_seq=A2ATask.event_seq))
-    if locked.rowcount != 1:
+    task = await _lock_task_row(db, delivery.task_id)
+    if task is None:
         return None
-    task = await db.get(A2ATask, delivery.task_id, populate_existing=True)
     return await _expire_locked(db, delivery, task, stamp)
 
 async def finish(db, agent_id, connection_id, raw, content, message_kind):
     """Serialize result with cancellation before persisting or broadcasting any body."""
     delivery, task = await authorize(db, agent_id, raw)
-    await db.execute(update(A2ATask).where(A2ATask.id == task.id).values(event_seq=A2ATask.event_seq))
+    task = await _lock_task_row(db, task.id)
+    if task is None:
+        raise DeliveryDenied()
     stamp = now()
     changed = await db.execute(update(Delivery).execution_options(synchronize_session=False).where(
         Delivery.delivery_id == delivery.delivery_id, Delivery.state == "acked",

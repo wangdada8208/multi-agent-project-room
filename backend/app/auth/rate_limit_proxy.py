@@ -1,6 +1,7 @@
 """Trusted-proxy and client-IP resolution for the auth rate limiter."""
 from __future__ import annotations
 
+import hashlib
 import ipaddress
 import logging
 import os
@@ -57,6 +58,15 @@ def _is_trusted_proxy(client_host: str) -> bool:
     return False
 
 
+def _rate_limit_bucket_key(host: str) -> str:
+    """Return a bounded, canonical rate-limit bucket key for a client hop."""
+    try:
+        return str(ipaddress.ip_address(host))
+    except ValueError:
+        digest = hashlib.sha256(host.encode("utf-8", "surrogatepass")).hexdigest()[:32]
+        return f"xff:{digest}"
+
+
 def _client_ip(request: Request) -> str:
     """Resolve the client address, walking ``X-Forwarded-For`` right to left.
 
@@ -68,12 +78,12 @@ def _client_ip(request: Request) -> str:
     client_host = request.client.host if request.client else "unknown"
     forwarded = request.headers.get("X-Forwarded-For")
     if not forwarded or not _is_trusted_proxy(client_host):
-        return client_host
+        return _rate_limit_bucket_key(client_host)
     hops = [hop.strip() for hop in forwarded.split(",") if hop.strip()]
     if not hops:
-        return client_host
+        return _rate_limit_bucket_key(client_host)
     for hop in reversed(hops):
         if not _is_trusted_proxy(hop):
-            return hop
+            return _rate_limit_bucket_key(hop)
     # Every hop is a trusted proxy; the leftmost entry is the origin.
-    return hops[0]
+    return _rate_limit_bucket_key(hops[0])
