@@ -388,12 +388,12 @@ async def deactivate_room(room_id: str, db: AsyncSession = Depends(get_db),
                           current_user: User = Depends(get_current_user)) -> dict:
     """Owner-only soft deletion; retain FK history, revoke all live subscriptions."""
     room = await db.get(Room, room_id, populate_existing=True, with_for_update=True)
-    if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     permission = (await db.execute(select(RoomPermission).where(
         RoomPermission.room_id == room_id, RoomPermission.user_id == current_user.id))).scalar_one_or_none()
+    not_found = HTTPException(status_code=404, detail="房间不存在或已关闭")
     if not permission or permission.role != "owner":
         raise HTTPException(status_code=403, detail="只有房主可以执行此操作")
+    if room is None or not room.is_active: raise not_found
     room.is_active = False
     await db.commit()  # ORM hook queues room-only hint in this transaction.
     return {"ok": True}

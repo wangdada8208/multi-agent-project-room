@@ -31,6 +31,13 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/rooms/{room_id}/files", tags=["files"])
 
 MAX_FILENAME_BYTES = 128
+_SAFE_ROOM_STORAGE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$")
+
+
+def _safe_room_upload_dir(room_id: str):
+    if not _SAFE_ROOM_STORAGE_ID_RE.fullmatch(room_id):
+        raise HTTPException(status_code=400, detail="Invalid room storage path")
+    return UPLOAD_DIR / room_id
 
 
 async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:
@@ -78,6 +85,7 @@ async def upload_file(
 ) -> dict:
     await require_role(room_id, current_user, db, min_role="member")
     await _reject_encrypted_room(db, room_id)
+    room_upload_dir = _safe_room_upload_dir(room_id)
 
     upload_stream = MultipartUploadStream(request, max_file_bytes=MAX_FILE_SIZE)
     network_chunks = upload_stream.chunks()
@@ -106,7 +114,6 @@ async def upload_file(
         raise HTTPException(status_code=400, detail="Invalid filename")
 
     stored_name = new_stored_name(clean_name)
-    room_upload_dir = UPLOAD_DIR / room_id
     room_upload_dir.mkdir(parents=True, exist_ok=True)
 
     file_path = room_upload_dir / stored_name
@@ -155,7 +162,7 @@ async def download_file(
     if not record or record.room_id != room_id:
         raise HTTPException(status_code=404, detail="File not found")
 
-    file_path = UPLOAD_DIR / room_id / record.stored_name
+    file_path = _safe_room_upload_dir(room_id) / record.stored_name
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="File data missing on disk")
 
