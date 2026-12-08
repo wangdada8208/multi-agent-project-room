@@ -611,71 +611,122 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     state.upTimer.unref();
   };
 
-  const api: SeatSupervisor = {
-    async start(seatId) {
-      const state = ensureState(seatId);
-      if (state.child) return;
-      if (state.restartTimer) {
-        clearTimeout(state.restartTimer);
-        state.restartTimer = null;
-      }
-      state.generation += 1;
-      state.stopping = false;
-      state.failures = 0;
-      state.status = "starting";
-      state.lastError = null;
-      try {
-        await spawnMember(seatId, state, state.generation);
-      } catch (err) {
-        reportSeatIdWorkState(seatId, "blocked");
-        throw err;
-      }
-    },
-    async stop(seatId) {
-      const state = states.get(seatId);
-      if (!state) return;
+  const lifecycleTails = new Map<string, Promise<void>>();
+  const startTickets = new Map<string, number>();
+  const invalidatedStartTickets = new Map<string, number>();
+  const invalidateIssuedStarts = (seatId: string): void => {
+    invalidatedStartTickets.set(seatId, Math.max(invalidatedStartTickets.get(seatId) ?? 0, startTickets.get(seatId) ?? 0));
+  };
+  const cancelInFlightStart = (seatId: string): void => {
+    invalidateIssuedStarts(seatId);
+    const state = states.get(seatId);
+    if (state) {
       state.generation += 1;
       state.stopping = true;
       clearTimers(state);
-      const child = state.child;
-      if (!child) {
-        state.status = "stopped";
-        state.stopping = false;
-        reportSeatIdWorkState(seatId, "idle");
-        return;
-      }
-      const exited = new Promise<void>((resolve) => {
-        if (child.exitCode !== null || child.signalCode !== null) return resolve();
-        child.once("close", () => resolve());
-      });
-      try {
-        child.kill("SIGTERM");
-      } catch {
-        // 进程刚好退出：close 事件会收口。
-      }
-      const hardKill = setTimeout(() => {
-        try {
-          child.kill("SIGKILL");
-        } catch {
-          // 已经死了，无需处理。
-        }
-      }, SIGKILL_GRACE_MS);
-      hardKill.unref();
-      await exited;
-      clearTimeout(hardKill);
-      state.child = null;
+    }
+  };
+  const serialized = async <T>(seatId: string, operation: () => Promise<T>): Promise<T> => {
+    const previous = lifecycleTails.get(seatId) ?? Promise.resolve();
+    const run = previous.then(operation);
+    const tail = run.then(() => undefined, () => undefined);
+    lifecycleTails.set(seatId, tail);
+    try {
+      return await run;
+    } finally {
+      if (lifecycleTails.get(seatId) === tail) lifecycleTails.delete(seatId);
+    }
+  };
+
+  const startUnlocked = async (seatId: string): Promise<void> => {
+    const state = ensureState(seatId);
+    if (state.child) return;
+    if (state.restartTimer) {
+      clearTimeout(state.restartTimer);
+      state.restartTimer = null;
+    }
+    state.generation += 1;
+    state.stopping = false;
+    state.failures = 0;
+    state.status = "starting";
+    state.lastError = null;
+    try {
+      await spawnMember(seatId, state, state.generation);
+    } catch (err) {
+      reportSeatIdWorkState(seatId, "blocked");
+      throw err;
+    }
+  };
+
+  const stopUnlocked = async (seatId: string): Promise<void> => {
+    const state = states.get(seatId);
+    if (!state) return;
+    state.generation += 1;
+    state.stopping = true;
+    clearTimers(state);
+    const child = state.child;
+    if (!child) {
       state.status = "stopped";
       state.stopping = false;
+      reportSeatIdWorkState(seatId, "idle");
+      return;
+    }
+    const exited = new Promise<void>((resolve) => {
+      if (child.exitCode !== null || child.signalCode !== null) return resolve();
+      child.once("close", () => resolve());
+    });
+    try {
+      child.kill("SIGTERM");
+    } catch {
+      // 进程刚好退出：close 事件会收口。
+    }
+    const hardKill = setTimeout(() => {
+      try {
+        child.kill("SIGKILL");
+      } catch {
+        // 已经死了，无需处理。
+      }
+    }, SIGKILL_GRACE_MS);
+    hardKill.unref();
+    await exited;
+    clearTimeout(hardKill);
+    state.child = null;
+    state.status = "stopped";
+    state.stopping = false;
+  };
+
+  const api: SeatSupervisor = {
+    start: (seatId) => {
+      const ticket = (startTickets.get(seatId) ?? 0) + 1;
+      startTickets.set(seatId, ticket);
+      return serialized(seatId, async () => {
+        if ((invalidatedStartTickets.get(seatId) ?? 0) >= ticket) return;
+        await startUnlocked(seatId);
+      });
+    },
+    stop: (seatId) => {
+      // Cancellation must be visible before waiting for any in-flight start: setup may be
+      // slow, while the generation check already prevents a cancelled process from landing.
+      cancelInFlightStart(seatId);
+      if (!states.get(seatId)?.child) return stopUnlocked(seatId);
+      return serialized(seatId, () => stopUnlocked(seatId));
     },
     async stopAll() {
-      await Promise.all([...states.keys()].map((seatId) => api.stop(seatId)));
+      await Promise.all([...new Set([...states.keys(), ...startTickets.keys()])].map((seatId) => api.stop(seatId)));
     },
-    async forget(seatId) {
-      const state = states.get(seatId);
-      if (!state) return;
-      if (state.child) await api.stop(seatId);
-      clearTimers(state);
-      states.delete(seatId);
+    forget: (seatId) => {
+      cancelInFlightStart(seatId);
+      if (!states.get(seatId)?.child) {
+        states.delete(seatId);
+        return Promise.resolve();
+      }
+      return serialized(seatId, async () => {
+        const state = states.get(seatId);
+        if (!state) return;
+        if (state.child) await stopUnlocked(seatId);
+        clearTimers(state);
+        states.delete(seatId);
+      });
     },
     async views() {
       // 磁盘记录是席位清单的唯一事实来源；运行态只补充 status 与 lastError。

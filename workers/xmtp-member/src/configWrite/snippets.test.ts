@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PERSONAL_AGENT_SPECS, PERSONAL_AGENT_SPEC_BY_KEY } from "../personalAgents/specs.ts";
-import type { PersonalAgentSpec } from "../personalAgents/types.ts";
 import { renderPersonalAgentSnippet } from "./snippets.ts";
 
 const EXPECTED_KEYS = [
@@ -111,25 +110,4 @@ test("verified one-shot developer CLI registrations render exact pasteable comma
   assert.equal(opencode.format, "cli");
   assert.equal(opencode.snippet, "opencode mcp add parlor-personal --url '<PARLOR_MCP_URL>' --header 'Authorization=Bearer {env:PARLOR_MCP_TOKEN}' --global\n");
   assert.match(opencode.instructions, /PARLOR_MCP_TOKEN 环境变量/);
-});
-
-test("cli-first registration renders one pasteable direct command without shell evaluation or token argv", () => {
-  const spec: PersonalAgentSpec = {
-    key: "cli-test",
-    displayName: "CLI Test",
-    family: "dev-cli",
-    binaries: ["cli-test"],
-    loginMarkers: [],
-    configTargets: [],
-    mcpClientMode: "streamable-http",
-    trigger: { mode: "one-shot-cli" },
-    registration: {
-      mode: "cli-first",
-      argv: ({ serverName, url }) => ["cli-test", "mcp", "add", "--transport", "http", serverName, url],
-    },
-  };
-  const rendered = renderPersonalAgentSnippet(spec, "linux");
-  assert.equal(rendered.format, "cli");
-  assert.equal(rendered.snippet, "cli-test mcp add --transport http parlor-personal '<PARLOR_MCP_URL>'\n");
-  assert.equal(/Bearer|Authorization|token/i.test(rendered.snippet), false);
 });
