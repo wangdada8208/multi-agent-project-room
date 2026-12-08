@@ -8639,6 +8639,258 @@
       "path": "workers/xmtp-member/src/bot-bridge.ts",
       "meaning": "a send failure leaves ordering conservative by breaking the scan for retry",
       "found": true
+    },
+    {
+      "id": "m49.discovery.redact-before-clean",
+      "model": "wave104d-discovery-text-sanitization-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "discovered text is secret-redacted before display cleaning and length capping",
+      "found": true
+    },
+    {
+      "id": "m49.discovery.path-drops-whole-value",
+      "model": "wave104d-discovery-text-sanitization-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "a remaining absolute POSIX tilde or Windows path drops the entire discovered value",
+      "found": true
+    },
+    {
+      "id": "m49.discovery.version-sanitized",
+      "model": "wave104d-discovery-text-sanitization-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "CLI probe versions pass through the sanitizer before becoming LocalAgent data",
+      "found": true
+    },
+    {
+      "id": "m49.discovery.magpie-model-name-sanitized",
+      "model": "wave104d-discovery-text-sanitization-boundary",
+      "path": "workers/xmtp-member/src/helper/knownAgents.ts",
+      "meaning": "Magpie model and display-name text use the sanitizer with a fixed safe fallback",
+      "found": true
+    },
+    {
+      "id": "m49.gateway.publicagents-drops-binarypath",
+      "model": "wave104d-local-gateway-agent-projection-error-closure",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "publicAgents removes exactly the binaryPath property before gateway serialization",
+      "found": true
+    },
+    {
+      "id": "m49.gateway.error-reason-closed",
+      "model": "wave104d-local-gateway-agent-projection-error-closure",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "publicGatewayReason maps Hub and unexpected failures to closed reasons",
+      "found": true
+    },
+    {
+      "id": "m49.gateway.senderr-uses-closed-reason",
+      "model": "wave104d-local-gateway-agent-projection-error-closure",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "sendErr never serializes the raw exception message",
+      "found": true
+    },
+    {
+      "id": "m49.gateway.agents-endpoint-public",
+      "model": "wave104d-local-gateway-agent-projection-error-closure",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "GET /api/agents returns only the public agent projection",
+      "found": true
+    },
+    {
+      "id": "m49.gateway.rescan-endpoint-public",
+      "model": "wave104d-local-gateway-agent-projection-error-closure",
+      "path": "workers/xmtp-member/src/helper/server.ts",
+      "meaning": "POST /api/agents/rescan returns only the public agent projection",
+      "found": true
+    },
+    {
+      "id": "m49.atomic.validate-rejects-link-shapes",
+      "model": "wave104d-atomic-config-0600-backup-failclosed-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "lstat validation rejects symlink and hardlink config targets before editing",
+      "found": true
+    },
+    {
+      "id": "m49.atomic.backup-forced-0600",
+      "model": "wave104d-atomic-config-0600-backup-failclosed-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "the newest rotated config backup is forced to owner-only 0600",
+      "found": true
+    },
+    {
+      "id": "m49.atomic.live-mode-forced-0600",
+      "model": "wave104d-atomic-config-0600-backup-failclosed-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "atomic config replacement no longer preserves permissive existing mode bits",
+      "found": true
+    },
+    {
+      "id": "m49.atomic.temp-fsync-rename",
+      "model": "wave104d-atomic-config-0600-backup-failclosed-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "config replacement uses a same-directory exclusive temporary file fsync and rename",
+      "found": true
+    },
+    {
+      "id": "m49.atomic.backup-depth-five",
+      "model": "wave104d-atomic-config-0600-backup-failclosed-boundary",
+      "path": "workers/xmtp-member/src/configWrite/atomic.ts",
+      "meaning": "backup rotation drops the fifth oldest generation before shifting one through four",
+      "found": true
+    },
+    {
+      "id": "m49.mcp.open-nofollow",
+      "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "mcp.json is opened read-only with O_NOFOLLOW",
+      "found": true
+    },
+    {
+      "id": "m49.mcp.fstat-mode-size",
+      "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "the opened inode is fstat-validated as a private regular file within 4096 bytes",
+      "found": true
+    },
+    {
+      "id": "m49.mcp.token-64-lowercase-hex",
+      "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "the MCP token schema is exactly sixty-four lowercase hexadecimal characters",
+      "found": true
+    },
+    {
+      "id": "m49.mcp.loopback-http-mcp-url",
+      "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "the MCP URL is exactly loopback HTTP with a numeric port and /mcp path",
+      "found": true
+    },
+    {
+      "id": "m49.mcp.closed-error-and-handle-close",
+      "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
+      "path": "workers/xmtp-member/src/configWrite/install.ts",
+      "meaning": "every MCP import failure uses the closed reason and closes the opened handle",
+      "found": true
+    },
+    {
+      "id": "m49.origin.shared-normalizer",
+      "model": "wave104d-hub-origin-cli-config-bare-origin-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "CLI and persisted Hub origins share one normalizer",
+      "found": true
+    },
+    {
+      "id": "m49.origin.bare-shape-regex",
+      "model": "wave104d-hub-origin-cli-config-bare-origin-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "the first Hub origin filter is the exact bare http(s) lexical shape",
+      "found": true
+    },
+    {
+      "id": "m49.origin.url-semantic-rejects-components",
+      "model": "wave104d-hub-origin-cli-config-bare-origin-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "URL semantics reject credentials non-root paths query strings and fragments",
+      "found": true
+    },
+    {
+      "id": "m49.origin.cli-exact-reason",
+      "model": "wave104d-hub-origin-cli-config-bare-origin-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "parseUpArgs uses flag then environment then default and keeps the closed CLI reason",
+      "found": true
+    },
+    {
+      "id": "m49.origin.config-exact-reason",
+      "model": "wave104d-hub-origin-cli-config-bare-origin-boundary",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "persisted helper config fails closed through the same origin normalizer",
+      "found": true
+    },
+    {
+      "id": "m49.invite.query-token-first",
+      "model": "wave104d-invite-url-percent-decoding-closed-error-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "query invite or token wins before invite path extraction",
+      "found": true
+    },
+    {
+      "id": "m49.invite.decode-path-token",
+      "model": "wave104d-invite-url-percent-decoding-closed-error-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "the invite path segment is decoded once while preserving URL origin",
+      "found": true
+    },
+    {
+      "id": "m49.invite.malformed-percent-closed",
+      "model": "wave104d-invite-url-percent-decoding-closed-error-boundary",
+      "path": "workers/xmtp-member/src/inviteRegistration.ts",
+      "meaning": "malformed percent encoding is caught and normalized to invalid_invite_url",
+      "found": true
+    },
+    {
+      "id": "m49.secure.hardlink-publication",
+      "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive publication uses a hardlink so an existing destination cannot be replaced",
+      "found": true
+    },
+    {
+      "id": "m49.secure.eexist-command-failed",
+      "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "exclusive-write EEXIST is normalized to command_failed",
+      "found": true
+    },
+    {
+      "id": "m49.secure.temp-wx-0600",
+      "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure writes use an exclusive temporary file with owner-only permissions and fsync before close",
+      "found": true
+    },
+    {
+      "id": "m49.secure.exclusive-passes-hardlink-mode",
+      "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "writeTextSecureExclusive enables the hardlink no-overwrite publication mode",
+      "found": true
+    },
+    {
+      "id": "m49.secure.same-path-serialized",
+      "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure writes for the same resolved path are serialized through the write chain",
+      "found": true
+    },
+    {
+      "id": "m49.identity.imports-exclusive-write",
+      "model": "wave104d-identity-cli-exclusive-secret-write-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "the identity CLI imports the exclusive secure write primitive",
+      "found": true
+    },
+    {
+      "id": "m49.identity.two-secret-env-shape",
+      "model": "wave104d-identity-cli-exclusive-secret-write-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "identity create writes distinct wallet and database keys plus the dev transport marker",
+      "found": true
+    },
+    {
+      "id": "m49.identity.uses-exclusive-write",
+      "model": "wave104d-identity-cli-exclusive-secret-write-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "identity create writes .env only through writeTextSecureExclusive",
+      "found": true
+    },
+    {
+      "id": "m49.identity.stdout-address-only",
+      "model": "wave104d-identity-cli-exclusive-secret-write-boundary",
+      "path": "workers/xmtp-member/src/cliCommands.ts",
+      "meaning": "identity success stdout contains only the lowercase account address JSON",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -14554,6 +14806,294 @@
       "states_explored": 7,
       "transitions_explored": 4,
       "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-discovery-text-sanitization-boundary",
+      "invariant": "discovered secrets never cross display or heartbeat boundaries",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 43,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-discovery-text-sanitization-boundary",
+      "invariant": "discovered absolute or home paths drop the entire value",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 43,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-discovery-text-sanitization-boundary",
+      "invariant": "emitted discovery text is printable folded and within surface caps",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 43,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-discovery-text-sanitization-boundary",
+      "invariant": "empty nonstring or hostile discovery text is never fabricated",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 43,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-local-gateway-agent-projection-error-closure",
+      "invariant": "successful agent responses never expose binary path key or host path",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-local-gateway-agent-projection-error-closure",
+      "invariant": "successful projection preserves exactly all non binary agent fields",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-local-gateway-agent-projection-error-closure",
+      "invariant": "gateway error statuses and reasons match their closed error classes",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-local-gateway-agent-projection-error-closure",
+      "invariant": "gateway errors never reflect secret or host path text",
+      "status": "proved",
+      "states_explored": 18,
+      "transitions_explored": 12,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-hub-origin-cli-config-bare-origin-boundary",
+      "invariant": "accepted hub origins are exact canonical bare http or https origins",
+      "status": "proved",
+      "states_explored": 97,
+      "transitions_explored": 73,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-hub-origin-cli-config-bare-origin-boundary",
+      "invariant": "credential path query fragment backslash and non http inputs never reach hub clients",
+      "status": "proved",
+      "states_explored": 97,
+      "transitions_explored": 73,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-hub-origin-cli-config-bare-origin-boundary",
+      "invariant": "cli and persisted config keep exact closed origin error contracts",
+      "status": "proved",
+      "states_explored": 97,
+      "transitions_explored": 73,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-hub-origin-cli-config-bare-origin-boundary",
+      "invariant": "hub origin selection precedence is flag then env then default without fallback",
+      "status": "proved",
+      "states_explored": 97,
+      "transitions_explored": 73,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-invite-url-percent-decoding-closed-error-boundary",
+      "invariant": "malformed invite percent encoding becomes only invalid invite url",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 38,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-invite-url-percent-decoding-closed-error-boundary",
+      "invariant": "query invite or token wins over path and preserves url origin",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 38,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-invite-url-percent-decoding-closed-error-boundary",
+      "invariant": "valid path invite tokens decode exactly once without losing origin",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 38,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-invite-url-percent-decoding-closed-error-boundary",
+      "invariant": "empty missing and bare invite inputs keep their exact token and error contracts",
+      "status": "proved",
+      "states_explored": 51,
+      "transitions_explored": 38,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-atomic-config-0600-backup-failclosed-boundary",
+      "invariant": "successful atomic config writes end live at exactly 0600 through atomic rename",
+      "status": "proved",
+      "states_explored": 43,
+      "transitions_explored": 32,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-atomic-config-0600-backup-failclosed-boundary",
+      "invariant": "existing config backups keep exact content 0600 and at most five generations",
+      "status": "proved",
+      "states_explored": 43,
+      "transitions_explored": 32,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-atomic-config-0600-backup-failclosed-boundary",
+      "invariant": "unsafe invalid or oversize config inputs fail before any target mutation",
+      "status": "proved",
+      "states_explored": 43,
+      "transitions_explored": 32,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-atomic-config-0600-backup-failclosed-boundary",
+      "invariant": "noop atomic edit decisions never rotate or mutate the target",
+      "status": "proved",
+      "states_explored": 43,
+      "transitions_explored": 32,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
+      "invariant": "symlinked or nonregular mcp files never import connections",
+      "status": "proved",
+      "states_explored": 73,
+      "transitions_explored": 58,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
+      "invariant": "successful mcp imports use private regular files inside exact size bounds",
+      "status": "proved",
+      "states_explored": 73,
+      "transitions_explored": 58,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
+      "invariant": "successful mcp imports require exact token schema and loopback http mcp url",
+      "status": "proved",
+      "states_explored": 73,
+      "transitions_explored": 58,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
+      "invariant": "mcp import failures are uniform closed and hide secret path details",
+      "status": "proved",
+      "states_explored": 73,
+      "transitions_explored": 58,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
+      "invariant": "successful exclusive writes create exact private content after fsync and directory sync",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 9,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
+      "invariant": "existing exclusive destinations fail command failed without overwrite or content change",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 9,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
+      "invariant": "exclusive publish uses hardlink never rename and leaves no temp files",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 9,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-secure-exclusive-hardlink-atomic-write-boundary",
+      "invariant": "exclusive write never exposes partial destination content",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 9,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-identity-cli-exclusive-secret-write-boundary",
+      "invariant": "identity create writes env only through exclusive secure private write",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 5,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-identity-cli-exclusive-secret-write-boundary",
+      "invariant": "identity success stdout contains only lowercase address json never secret keys",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 5,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-identity-cli-exclusive-secret-write-boundary",
+      "invariant": "preexisting identity env fails closed and preserves original content",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 5,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104d-identity-cli-exclusive-secret-write-boundary",
+      "invariant": "generated identity env has two distinct secret keys and dev transport shape",
+      "status": "proved",
+      "states_explored": 7,
+      "transitions_explored": 5,
+      "max_depth": 3,
       "expected": "proved"
     }
   ]
