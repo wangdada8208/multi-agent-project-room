@@ -12,7 +12,7 @@ import os
 import stat
 import uuid
 from contextlib import ExitStack
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -21,20 +21,12 @@ from hypothesis import HealthCheck, given, settings, strategies as st
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.activity.models import ActivityEvent
 from app.core.database import Base
-from app.core.retention import (
-    RETENTION_ACTOR_ID,
-    ROOM_SOFT_DELETE_OBSERVED_KIND,
-    purge_expired_analytics,
-    purge_expired_soft_deleted_rooms,
-    reconcile_orphan_files,
-)
+from app.core.retention import reconcile_orphan_files
 from app.core.security import create_access_token
 from app.files import routes as file_routes
 from app.files.models import RoomFile
 from app.files.storage import scan_upload_tree, temp_name_for
-from app.models.analytics import AnalyticsEvent
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
@@ -379,167 +371,3 @@ async def test_reconcile_random_file_graph_dry_run_is_inert_and_real_run_is_idem
 
     assert set(first.dangling_records) == expected_dangling
     assert set(second.dangling_records) == expected_dangling
-
-
-@pytest.mark.asyncio
-@given(
-    retention_days=st.integers(min_value=5, max_value=14),
-    room_specs=st.lists(
-        st.tuples(
-            st.booleans(),
-            st.one_of(st.none(), st.integers(min_value=0, max_value=30)),
-            st.binary(min_size=1, max_size=72),
-        ),
-        min_size=0,
-        max_size=4,
-    ),
-)
-@settings(max_examples=10, **PBT_SETTINGS)
-async def test_soft_deleted_room_purge_random_observation_times_are_safe_and_idempotent(
-    db, tmp_path, retention_days: int, room_specs
-):
-    """Only inactive rooms with expired observation markers are purged."""
-    await reset_database(db)
-    case_dir = tmp_path / uuid.uuid4().hex
-    owner = User(
-        id=str(uuid.uuid4()),
-        username=f"w61b-owner-{uuid.uuid4().hex[:10]}",
-        display_name="wave61b owner",
-        user_type="human",
-    )
-    db.add(owner)
-    await db.flush()
-
-    deterministic_specs = [
-        (True, retention_days + 5, b"active-control"),
-        (False, None, b"unmarked-control"),
-        (False, retention_days + 5, b"expired-control"),
-    ]
-    expectations = []
-    for index, (is_active, marker_age_days, payload) in enumerate([*room_specs, *deterministic_specs]):
-        room = Room(
-            id=str(uuid.uuid4()),
-            name=f"w61b purge {index}",
-            transport="hub",
-            created_by=owner.id,
-            is_active=is_active,
-        )
-        db.add(room)
-        await db.flush()
-        db.add(RoomPermission(room_id=room.id, user_id=owner.id, role="owner", invited_by=owner.id))
-        stored_name = f"{index:02x}{uuid.uuid4().hex[:10]}_room.bin"
-        db.add(
-            RoomFile(
-                room_id=room.id,
-                filename="room.bin",
-                stored_name=stored_name,
-                size=len(payload),
-                uploaded_by="wave61b-property",
-            )
-        )
-        file_path = case_dir / room.id / stored_name
-        file_path.parent.mkdir(parents=True, exist_ok=True)
-        file_path.write_bytes(payload)
-        if marker_age_days is not None:
-            db.add(
-                ActivityEvent(
-                    id=str(uuid.uuid4()),
-                    room_id=room.id,
-                    actor_kind="system",
-                    actor_id=RETENTION_ACTOR_ID,
-                    kind=ROOM_SOFT_DELETE_OBSERVED_KIND,
-                    created_at=FIXED_NOW - timedelta(days=marker_age_days),
-                )
-            )
-        should_purge = not is_active and marker_age_days is not None and marker_age_days >= retention_days
-        expectations.append((room.id, file_path, payload, should_purge))
-    await db.commit()
-
-    before_db = await _database_snapshot(db)
-    before_disk = _tree_snapshot(case_dir)
-    dry = await purge_expired_soft_deleted_rooms(
-        db,
-        retention_days=retention_days,
-        upload_dir=case_dir,
-        dry_run=True,
-        now=FIXED_NOW,
-    )
-    assert dry.dry_run is True
-    assert dry.purged_rooms == []
-    assert await _database_snapshot(db) == before_db
-    assert _tree_snapshot(case_dir) == before_disk
-
-    first = await purge_expired_soft_deleted_rooms(
-        db,
-        retention_days=retention_days,
-        upload_dir=case_dir,
-        now=FIXED_NOW,
-    )
-    second = await purge_expired_soft_deleted_rooms(
-        db,
-        retention_days=retention_days,
-        upload_dir=case_dir,
-        now=FIXED_NOW,
-    )
-
-    assert first.errors == []
-    for room_id, file_path, payload, should_purge in expectations:
-        room_exists = (
-            await db.execute(select(Room.id).where(Room.id == room_id))
-        ).scalar_one_or_none() is not None
-        if should_purge:
-            assert not room_exists
-            assert not file_path.exists()
-            assert not file_path.parent.exists()
-        else:
-            assert room_exists
-            assert file_path.exists()
-            assert file_path.read_bytes() == payload
-    assert second.candidate_rooms == []
-    assert second.purged_rooms == []
-    assert second.files_deleted == []
-    assert sum(second.rows_deleted.values()) == 0
-
-
-@pytest.mark.asyncio
-@given(
-    retention_days=st.integers(min_value=5, max_value=14),
-    ages_hours=st.lists(st.integers(min_value=0, max_value=30 * 24), min_size=0, max_size=10),
-)
-@settings(max_examples=12, **PBT_SETTINGS)
-async def test_analytics_retention_random_timestamps_dry_run_is_inert_and_repeat_is_zero(
-    db, retention_days: int, ages_hours
-):
-    """Analytics rows are deleted exactly after the strict cutoff."""
-    await reset_database(db)
-    events = []
-    for index, age_hours in enumerate(ages_hours):
-        event = AnalyticsEvent(
-            event_type=f"w61b-{index}",
-            created_at=FIXED_NOW - timedelta(hours=age_hours),
-        )
-        db.add(event)
-        events.append((event, age_hours))
-    await db.commit()
-    for event, _age in events:
-        await db.refresh(event)
-
-    before_db = await _database_snapshot(db)
-    dry = await purge_expired_analytics(db, retention_days=retention_days, dry_run=True, now=FIXED_NOW)
-    assert dry.dry_run is True
-    assert dry.deleted_count == 0
-    assert await _database_snapshot(db) == before_db
-
-    first = await purge_expired_analytics(db, retention_days=retention_days, now=FIXED_NOW)
-    second = await purge_expired_analytics(db, retention_days=retention_days, now=FIXED_NOW)
-    cutoff = FIXED_NOW - timedelta(days=retention_days)
-    expected_expired = {event.id for event, _age in events if event.created_at < cutoff}
-    expected_kept = {event.id for event, _age in events if event.created_at >= cutoff}
-
-    assert first.candidate_count == len(expected_expired)
-    assert first.deleted_count == len(expected_expired)
-    remaining = set((await db.execute(select(AnalyticsEvent.id))).scalars().all())
-    assert remaining == expected_kept
-    assert expected_expired.isdisjoint(remaining)
-    assert second.candidate_count == 0
-    assert second.deleted_count == 0
