@@ -7883,6 +7883,412 @@
       "path": "workers/xmtp-member/src/cliJoin.ts",
       "meaning": "successful cloud-seat joins set the group-member trust boundary before the env write",
       "found": true
+    },
+    {
+      "id": "m47.dialogue.permission-before-room",
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "dialogue authorization queries the explicit permission row before touching the room row",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.role-matrix-403",
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "owner member and status-only viewer form the exact role matrix with fail-closed 403",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.active-hub-required",
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "inactive and non-hub rooms are rejected after permission validation",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.sweep-preserves-running",
+      "model": "dialogue-permission-first-hub-room-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "retention sweeping never deletes a still-running dialogue",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.bounded-int-exact-type",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "boolean and non-integer numeric control inputs are rejected rather than coerced",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.encrypted-persistence-refused-null",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "encrypted-room persistence refusal returns no plaintext and carries a marker",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.failed-persistence-null",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_common.py",
+      "meaning": "generic persistence failure returns no plaintext and carries a failure marker",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.send-input-bounded",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "manual send content and sender fields are bounded before mutation",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.sender-identity-bind",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "sender id and sender name are both bound to the authenticated username",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.expiry-turn-gates",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "expiry and max-turn gates close the dialogue before persistence",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.participant-target-gates",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "sender and target must both remain inside the participant set",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.persistence-before-turn-and-broadcast",
+      "model": "dialogue-manual-persistence-and-turn-boundary",
+      "path": "backend/app/a2a/dialogue_rpc.py",
+      "meaning": "persistence markers raise before turn increment and before broadcast",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.exact-agent-identity",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "zero or ambiguous agent identities end the loop before remote execution",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.pre-egress-role-checks",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "executor and creator room roles are checked before prompt egress",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.remote-wait-capped-by-expiry",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "remote execution is hard capped by the time remaining until expires_at",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.post-response-role-checks",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "expiry and room roles are rechecked after the remote response before persistence",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.auto-persistence-before-broadcast",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "automatic-loop persistence markers end before turn append and message broadcast",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.loop-finally-cleanup",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "every automatic-loop exit emits terminal notice drops the running slot and schedules cleanup",
+      "found": true
+    },
+    {
+      "id": "m47.dialogue.running-loop-cap",
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary",
+      "path": "backend/app/a2a/dialogue_loop.py",
+      "meaning": "automatic dialogue starts are capped at five running loops",
+      "found": true
+    },
+    {
+      "id": "m47.url.port-valueerror-normalized",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "urlsplit port ValueError is uniformly wrapped as SSRFValidationError",
+      "found": true
+    },
+    {
+      "id": "m47.url.scheme-userinfo-rejected",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "only exact HTTP schemes are accepted and userinfo is forbidden",
+      "found": true
+    },
+    {
+      "id": "m47.url.disallowed-ip-categories",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "loopback private link-local multicast reserved and unspecified IP classes are disallowed",
+      "found": true
+    },
+    {
+      "id": "m47.url.mapped-and-obfuscated-ip",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "IPv6-mapped IPv4 forms are unwrapped before policy checks",
+      "found": true
+    },
+    {
+      "id": "m47.url.obfuscated-ipv4-parsed",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "inet_aton-obfuscated IPv4 forms are parsed before policy checks",
+      "found": true
+    },
+    {
+      "id": "m47.url.local-allowlist-exact-loopback",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "the local allowlist is disabled by default and requires exact loopback scheme host and port",
+      "found": true
+    },
+    {
+      "id": "m47.url.allowlist-never-metadata",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "cloud metadata can never be enabled through the local allowlist",
+      "found": true
+    },
+    {
+      "id": "m47.url.dns-all-records-fail-closed",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "every DNS record is checked and any disallowed record rejects the hostname",
+      "found": true
+    },
+    {
+      "id": "m47.url.first-verified-ip-pinned",
+      "model": "agent-card-url-validation-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "accepted DNS names pin the first verified public IP",
+      "found": true
+    },
+    {
+      "id": "m47.egress.pinned-url-host-sni",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "socket URLs use pinned IPs while Host and TLS SNI preserve the original host",
+      "found": true
+    },
+    {
+      "id": "m47.egress.no-proxy-no-redirect",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "agent egress ignores environment proxies and redirect following",
+      "found": true
+    },
+    {
+      "id": "m47.egress.redirect-timeout-body-bounds",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "redirects and total timeouts fail closed inside the owned stream",
+      "found": true
+    },
+    {
+      "id": "m47.egress.response-byte-ceiling",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "materialized agent responses are read only under the one MiB byte ceiling",
+      "found": true
+    },
+    {
+      "id": "m47.egress.stream-requires-sse",
+      "model": "agent-card-pinned-egress-ssrf-boundary",
+      "path": "backend/app/a2a/url_policy.py",
+      "meaning": "streaming egress requires an event-stream content type",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-hard-limits",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "Google JWKS has exact 256 KiB and 64 key upper bounds",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-transport-boundary",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "JWKS fetch uses bounded direct HTTP and rejects transport and non-200 failures",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-real-response-byte-bound",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "real JWKS responses are bounded by declared and actual bytes",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-test-double-size-bound",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "non-httpx JWKS test doubles are bounded by serialized payload size",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-key-list-shape",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "JWKS keys must be a nonempty list within the key-count cap and contain valid kids",
+      "found": true
+    },
+    {
+      "id": "m47.google.jwks-cache-url-ttl-cooldown",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "JWKS cache is URL/TTL scoped and unknown kids use one cooled forced refresh",
+      "found": true
+    },
+    {
+      "id": "m47.google.header-rs256-kid",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "only RS256 tokens with nonempty key IDs reach key selection",
+      "found": true
+    },
+    {
+      "id": "m47.google.decode-exact-boundaries",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "JWT decode is pinned to RS256 audience issuer leeway and required claims",
+      "found": true
+    },
+    {
+      "id": "m47.google.identity-claims-exact",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "verified identity requires bounded sub exact boolean email_verified and valid email",
+      "found": true
+    },
+    {
+      "id": "m47.google.picture-name-hygiene",
+      "model": "google-gis-idtoken-jwks-and-claim-boundary",
+      "path": "backend/app/auth/google_oauth.py",
+      "meaning": "only bounded HTTPS picture URLs are retained",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.limit-exact-int",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "sweeper batch limits reject bool non-int zero negative and over-50 values",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.candidate-query-bounded",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "sweeper candidates are acked expired active-task rows in bounded deterministic order",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.item-error-isolated",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "one sweeper item exception is isolated and the bounded batch continues",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.first-error-after-batch",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "the first sweeper item error is raised only after batch completion and metrics",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.commit-before-broadcast",
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary",
+      "path": "backend/app/chat/delivery_sweeper.py",
+      "meaning": "lease notification happens only after durable commit and failure does not roll back fencing",
+      "found": true
+    },
+    {
+      "id": "m47.sweeper.expire-cas-single-winner",
+      "model": "delivery-sweeper-concurrent-single-winner",
+      "path": "backend/app/chat/delivery_service.py",
+      "meaning": "lease expiry uses a conditional update so concurrent sweepers have one durable winner",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.constructor-bounds",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "reconciler interval and batch constructor bounds are exact",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.scan-lock-live-prune-rotation",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "scans are serialized prune offline sockets and rotate at most sixteen live sockets",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.agent-scope-exact",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "agent reconciliation rows are scoped to the connected user states and lease owner",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.cancel-metadata-only",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "cancel compensation contains only control metadata and no task body",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.delivery-denied-skipped",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "rows whose current validation is denied are skipped rather than replayed",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.repair-recheck-exact",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "repair re-offer rechecks pending state exact attempt and lease expiry",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.repair-error-isolated",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "one repair exception is counted isolated and does not suppress later repairs",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.room-projection-metadata-only",
+      "model": "task-reconciler-scope-repair-and-frame-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "room task updates project only id room status and event sequence metadata",
+      "found": true
+    },
+    {
+      "id": "m47.reconciler.retry-dedupe-cache-cap",
+      "model": "task-reconciler-retry-dedupe-and-cache-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "exact frames dedupe control retries wait two seconds and sent cache evicts FIFO at 4096",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -36311,6 +36717,1142 @@
         "the private regular env file is read as the original byte snapshot",
         "the revoked seat id and one matching revoked token must both be present",
         "the unchanged original is atomically replaced and only same-seat ownership metadata is removed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary/room-probe-before-permission",
+      "invariant": "mutation probing the room before permission creates an authorization-order violation",
+      "status": "counterexample",
+      "states_explored": 104,
+      "transitions_explored": 52,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the room row is probed before the permission decision  →  access[run, perm=none, room=missing, stage=terminal, status=403, outcome=permission-denied, roomTouched=True, mutated=False]\nviolation-state: access[run, perm=none, room=missing, stage=terminal, status=403, outcome=permission-denied, roomTouched=True, mutated=False]",
+      "counterexample_actions": [
+        "mutation: the room row is probed before the permission decision"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary/missing-room-oracle",
+      "invariant": "mutation returning 404 before permission exposes room existence",
+      "status": "counterexample",
+      "states_explored": 104,
+      "transitions_explored": 52,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the room row is probed first and a missing room becomes a 404 oracle  →  access[run, perm=none, room=missing, stage=terminal, status=404, outcome=room-denied, roomTouched=True, mutated=False]\nviolation-state: access[run, perm=none, room=missing, stage=terminal, status=404, outcome=room-denied, roomTouched=True, mutated=False]",
+      "counterexample_actions": [
+        "mutation: the room row is probed first and a missing room becomes a 404 oracle"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary/viewer-write-allowed",
+      "invariant": "mutation allowing viewers to write mutates dialogue state",
+      "status": "counterexample",
+      "states_explored": 140,
+      "transitions_explored": 88,
+      "max_depth": 2,
+      "shortest_counterexample": "1. an explicit owner/member permission, or viewer for status, passes before any room-row access  →  access[run, perm=viewer, room=hub_active, stage=permission-accepted, status=0, outcome=, roomTouched=False, mutated=False]\n2. the active hub room admits exactly the operation permitted by the role matrix  →  access[run, perm=viewer, room=hub_active, stage=terminal, status=200, outcome=success, roomTouched=True, mutated=True]\nviolation-state: access[run, perm=viewer, room=hub_active, stage=terminal, status=200, outcome=success, roomTouched=True, mutated=True]",
+      "counterexample_actions": [
+        "an explicit owner/member permission, or viewer for status, passes before any room-row access",
+        "the active hub room admits exactly the operation permitted by the role matrix"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary/xmtp-room-accepted",
+      "invariant": "mutation admitting XMTP rooms violates hub-only dialogue isolation",
+      "status": "counterexample",
+      "states_explored": 131,
+      "transitions_explored": 79,
+      "max_depth": 2,
+      "shortest_counterexample": "1. an explicit owner/member permission, or viewer for status, passes before any room-row access  →  access[run, perm=member, room=xmtp_active, stage=permission-accepted, status=0, outcome=, roomTouched=False, mutated=False]\n2. mutation: an XMTP room is admitted to the hub dialogue surface  →  access[run, perm=member, room=xmtp_active, stage=terminal, status=200, outcome=success, roomTouched=True, mutated=True]\nviolation-state: access[run, perm=member, room=xmtp_active, stage=terminal, status=200, outcome=success, roomTouched=True, mutated=True]",
+      "counterexample_actions": [
+        "an explicit owner/member permission, or viewer for status, passes before any room-row access",
+        "mutation: an XMTP room is admitted to the hub dialogue surface"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-permission-first-hub-room-boundary/xmtp-room-accepted",
+      "invariant": "mutation admitting XMTP rooms also breaks the exact successful-access matrix",
+      "status": "counterexample",
+      "states_explored": 131,
+      "transitions_explored": 79,
+      "max_depth": 2,
+      "shortest_counterexample": "1. an explicit owner/member permission, or viewer for status, passes before any room-row access  →  access[run, perm=member, room=xmtp_active, stage=permission-accepted, status=0, outcome=, roomTouched=False, mutated=False]\n2. mutation: an XMTP room is admitted to the hub dialogue surface  →  access[run, perm=member, room=xmtp_active, stage=terminal, status=200, outcome=success, roomTouched=True, mutated=True]\nviolation-state: access[run, perm=member, room=xmtp_active, stage=terminal, status=200, outcome=success, roomTouched=True, mutated=True]",
+      "counterexample_actions": [
+        "an explicit owner/member permission, or viewer for status, passes before any room-row access",
+        "mutation: an XMTP room is admitted to the hub dialogue surface"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary/oversized-input-coerced",
+      "invariant": "mutation coercing oversized input reaches persistence",
+      "status": "counterexample",
+      "states_explored": 432,
+      "transitions_explored": 240,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: oversized or non-string input is coerced and accepted  →  manual[oversized_content,active,valid,ok, stage=identity, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\nviolation-state: manual[oversized_content,active,valid,ok, stage=identity, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]",
+      "counterexample_actions": [
+        "mutation: oversized or non-string input is coerced and accepted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary/impersonation-allowed",
+      "invariant": "mutation accepting impersonation reaches persistence",
+      "status": "counterexample",
+      "states_explored": 435,
+      "transitions_explored": 243,
+      "max_depth": 3,
+      "shortest_counterexample": "1. bounded input validation accepts only string fields inside their exact character limits  →  manual[valid,active,impersonator,ok, stage=identity, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n2. mutation: another user's sender identity is accepted  →  manual[valid,active,impersonator,ok, stage=lifecycle, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\nviolation-state: manual[valid,active,impersonator,ok, stage=lifecycle, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]",
+      "counterexample_actions": [
+        "bounded input validation accepts only string fields inside their exact character limits",
+        "mutation: another user's sender identity is accepted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary/expired-send-allowed",
+      "invariant": "mutation sending after expiry bypasses terminal closure",
+      "status": "counterexample",
+      "states_explored": 492,
+      "transitions_explored": 300,
+      "max_depth": 5,
+      "shortest_counterexample": "1. bounded input validation accepts only string fields inside their exact character limits  →  manual[valid,expired,nonparticipant,ok, stage=identity, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n2. the sender identity is bound to the authenticated account before lifecycle checks  →  manual[valid,expired,nonparticipant,ok, stage=lifecycle, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n3. mutation: an expired dialogue is allowed to continue  →  manual[valid,expired,nonparticipant,ok, stage=participants, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n4. sender and target must both be case-insensitive dialogue participants  →  manual[valid,expired,nonparticipant,ok, stage=terminal, turn=0/2, status=active, reason=, err=outside-participant, persist=False/, broadcasts=0, plaintext=False]\nviolation-state: manual[valid,expired,nonparticipant,ok, stage=terminal, turn=0/2, status=active, reason=, err=outside-participant, persist=False/, broadcasts=0, plaintext=False]",
+      "counterexample_actions": [
+        "bounded input validation accepts only string fields inside their exact character limits",
+        "the sender identity is bound to the authenticated account before lifecycle checks",
+        "mutation: an expired dialogue is allowed to continue",
+        "sender and target must both be case-insensitive dialogue participants"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary/turn-limit-ignored",
+      "invariant": "mutation ignoring max_turns bypasses terminal closure",
+      "status": "counterexample",
+      "states_explored": 492,
+      "transitions_explored": 300,
+      "max_depth": 5,
+      "shortest_counterexample": "1. bounded input validation accepts only string fields inside their exact character limits  →  manual[valid,max_turns,nonparticipant,ok, stage=identity, turn=2/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n2. the sender identity is bound to the authenticated account before lifecycle checks  →  manual[valid,max_turns,nonparticipant,ok, stage=lifecycle, turn=2/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n3. mutation: a turn-cap-exhausted dialogue is allowed to continue  →  manual[valid,max_turns,nonparticipant,ok, stage=participants, turn=2/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n4. sender and target must both be case-insensitive dialogue participants  →  manual[valid,max_turns,nonparticipant,ok, stage=terminal, turn=2/2, status=active, reason=, err=outside-participant, persist=False/, broadcasts=0, plaintext=False]\nviolation-state: manual[valid,max_turns,nonparticipant,ok, stage=terminal, turn=2/2, status=active, reason=, err=outside-participant, persist=False/, broadcasts=0, plaintext=False]",
+      "counterexample_actions": [
+        "bounded input validation accepts only string fields inside their exact character limits",
+        "the sender identity is bound to the authenticated account before lifecycle checks",
+        "mutation: a turn-cap-exhausted dialogue is allowed to continue",
+        "sender and target must both be case-insensitive dialogue participants"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary/nonparticipant-allowed",
+      "invariant": "mutation accepting an outside participant broadcasts a dialogue frame",
+      "status": "counterexample",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "shortest_counterexample": "1. bounded input validation accepts only string fields inside their exact character limits  →  manual[valid,active,nonparticipant,ok, stage=identity, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n2. the sender identity is bound to the authenticated account before lifecycle checks  →  manual[valid,active,nonparticipant,ok, stage=lifecycle, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n3. an active unexpired dialogue below its turn cap reaches participant validation  →  manual[valid,active,nonparticipant,ok, stage=participants, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n4. mutation: a sender or target outside the participant set is accepted  →  manual[valid,active,nonparticipant,ok, stage=persistence, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\nviolation-state: manual[valid,active,nonparticipant,ok, stage=persistence, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]",
+      "counterexample_actions": [
+        "bounded input validation accepts only string fields inside their exact character limits",
+        "the sender identity is bound to the authenticated account before lifecycle checks",
+        "an active unexpired dialogue below its turn cap reaches participant validation",
+        "mutation: a sender or target outside the participant set is accepted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary/persistence-failure-broadcasts",
+      "invariant": "mutation broadcasting after persistence failure emits ghost plaintext",
+      "status": "counterexample",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "shortest_counterexample": "1. bounded input validation accepts only string fields inside their exact character limits  →  manual[valid,active,valid,failed, stage=identity, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n2. the sender identity is bound to the authenticated account before lifecycle checks  →  manual[valid,active,valid,failed, stage=lifecycle, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n3. an active unexpired dialogue below its turn cap reaches participant validation  →  manual[valid,active,valid,failed, stage=participants, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n4. sender and target participant membership is proved before persistence  →  manual[valid,active,valid,failed, stage=persistence, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n5. mutation: a persistence failure or encrypted refusal still fans out plaintext  →  manual[valid,active,valid,failed, stage=terminal, turn=0/2, status=active, reason=, err=failed, persist=True/failed, broadcasts=2, plaintext=True]\nviolation-state: manual[valid,active,valid,failed, stage=terminal, turn=0/2, status=active, reason=, err=failed, persist=True/failed, broadcasts=2, plaintext=True]",
+      "counterexample_actions": [
+        "bounded input validation accepts only string fields inside their exact character limits",
+        "the sender identity is bound to the authenticated account before lifecycle checks",
+        "an active unexpired dialogue below its turn cap reaches participant validation",
+        "sender and target participant membership is proved before persistence",
+        "mutation: a persistence failure or encrypted refusal still fans out plaintext"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary/encrypted-refusal-broadcasts",
+      "invariant": "mutation broadcasting encrypted refusal puts XMTP plaintext on hub",
+      "status": "counterexample",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "shortest_counterexample": "1. bounded input validation accepts only string fields inside their exact character limits  →  manual[valid,active,valid,refused_encrypted, stage=identity, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n2. the sender identity is bound to the authenticated account before lifecycle checks  →  manual[valid,active,valid,refused_encrypted, stage=lifecycle, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n3. an active unexpired dialogue below its turn cap reaches participant validation  →  manual[valid,active,valid,refused_encrypted, stage=participants, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n4. sender and target participant membership is proved before persistence  →  manual[valid,active,valid,refused_encrypted, stage=persistence, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n5. mutation: a persistence failure or encrypted refusal still fans out plaintext  →  manual[valid,active,valid,refused_encrypted, stage=terminal, turn=0/2, status=active, reason=, err=refused_encrypted, persist=True/refused_encrypted, broadcasts=2, plaintext=True]\nviolation-state: manual[valid,active,valid,refused_encrypted, stage=terminal, turn=0/2, status=active, reason=, err=refused_encrypted, persist=True/refused_encrypted, broadcasts=2, plaintext=True]",
+      "counterexample_actions": [
+        "bounded input validation accepts only string fields inside their exact character limits",
+        "the sender identity is bound to the authenticated account before lifecycle checks",
+        "an active unexpired dialogue below its turn cap reaches participant validation",
+        "sender and target participant membership is proved before persistence",
+        "mutation: a persistence failure or encrypted refusal still fans out plaintext"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary/turn-increment-before-persistence",
+      "invariant": "mutation incrementing before persistence corrupts the turn counter on failure",
+      "status": "counterexample",
+      "states_explored": 480,
+      "transitions_explored": 288,
+      "max_depth": 5,
+      "shortest_counterexample": "1. bounded input validation accepts only string fields inside their exact character limits  →  manual[valid,active,valid,failed, stage=identity, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n2. the sender identity is bound to the authenticated account before lifecycle checks  →  manual[valid,active,valid,failed, stage=lifecycle, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n3. an active unexpired dialogue below its turn cap reaches participant validation  →  manual[valid,active,valid,failed, stage=participants, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n4. sender and target participant membership is proved before persistence  →  manual[valid,active,valid,failed, stage=persistence, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n5. the persistence marker raises before turn increment and before either broadcast  →  manual[valid,active,valid,failed, stage=terminal, turn=1/2, status=active, reason=, err=failed, persist=True/failed, broadcasts=0, plaintext=False]\nviolation-state: manual[valid,active,valid,failed, stage=terminal, turn=1/2, status=active, reason=, err=failed, persist=True/failed, broadcasts=0, plaintext=False]",
+      "counterexample_actions": [
+        "bounded input validation accepts only string fields inside their exact character limits",
+        "the sender identity is bound to the authenticated account before lifecycle checks",
+        "an active unexpired dialogue below its turn cap reaches participant validation",
+        "sender and target participant membership is proved before persistence",
+        "the persistence marker raises before turn increment and before either broadcast"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-manual-persistence-and-turn-boundary/oversized-input-coerced",
+      "invariant": "mutation accepting invalid input also breaks the exact successful-send shape",
+      "status": "counterexample",
+      "states_explored": 672,
+      "transitions_explored": 480,
+      "max_depth": 5,
+      "shortest_counterexample": "1. mutation: oversized or non-string input is coerced and accepted  →  manual[oversized_content,active,valid,ok, stage=identity, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n2. the sender identity is bound to the authenticated account before lifecycle checks  →  manual[oversized_content,active,valid,ok, stage=lifecycle, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n3. an active unexpired dialogue below its turn cap reaches participant validation  →  manual[oversized_content,active,valid,ok, stage=participants, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n4. sender and target participant membership is proved before persistence  →  manual[oversized_content,active,valid,ok, stage=persistence, turn=0/2, status=active, reason=, err=, persist=False/, broadcasts=0, plaintext=False]\n5. only a persisted message increments the turn and then both room frames may broadcast  →  manual[oversized_content,active,valid,ok, stage=terminal, turn=1/2, status=active, reason=, err=, persist=True/, broadcasts=2, plaintext=True]\nviolation-state: manual[oversized_content,active,valid,ok, stage=terminal, turn=1/2, status=active, reason=, err=, persist=True/, broadcasts=2, plaintext=True]",
+      "counterexample_actions": [
+        "mutation: oversized or non-string input is coerced and accepted",
+        "the sender identity is bound to the authenticated account before lifecycle checks",
+        "an active unexpired dialogue below its turn cap reaches participant validation",
+        "sender and target participant membership is proved before persistence",
+        "only a persisted message increments the turn and then both room frames may broadcast"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary/xmtp-remote-egress",
+      "invariant": "mutation allowing XMTP prompt egress crosses the encrypted-room boundary",
+      "status": "counterexample",
+      "states_explored": 70,
+      "transitions_explored": 57,
+      "max_depth": 6,
+      "shortest_counterexample": "1. an active unexpired dialogue starts one bounded participant turn  →  auto[xmtp_room, stage=identity, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n2. exactly one agent identity is resolved before executor authorization  →  auto[xmtp_room, stage=pre-auth, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n3. mutation: an XMTP room passes the pre-egress authorization boundary  →  auto[xmtp_room, stage=deadline, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n4. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[xmtp_room, stage=remote, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n5. the remote response returns inside the dialogue deadline  →  auto[xmtp_room, stage=post-auth, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\nviolation-state: auto[xmtp_room, stage=post-auth, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]",
+      "counterexample_actions": [
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "mutation: an XMTP room passes the pre-egress authorization boundary",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary/missing-identity-calls-remote",
+      "invariant": "mutation calling remote with missing identity bypasses exact resolution",
+      "status": "counterexample",
+      "states_explored": 74,
+      "transitions_explored": 61,
+      "max_depth": 6,
+      "shortest_counterexample": "1. an active unexpired dialogue starts one bounded participant turn  →  auto[executor_missing, stage=identity, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n2. mutation: a missing or ambiguous agent identity still reaches remote execution  →  auto[executor_missing, stage=pre-auth, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n3. executor and creator role checks pass before prompt construction  →  auto[executor_missing, stage=deadline, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n4. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[executor_missing, stage=remote, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n5. the remote response returns inside the dialogue deadline  →  auto[executor_missing, stage=post-auth, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\nviolation-state: auto[executor_missing, stage=post-auth, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]",
+      "counterexample_actions": [
+        "an active unexpired dialogue starts one bounded participant turn",
+        "mutation: a missing or ambiguous agent identity still reaches remote execution",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary/post-response-permission-skipped",
+      "invariant": "mutation skipping post-response authorization persists after revocation",
+      "status": "counterexample",
+      "states_explored": 81,
+      "transitions_explored": 68,
+      "max_depth": 7,
+      "shortest_counterexample": "1. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n2. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n3. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n4. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n5. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n6. mutation: post-response executor and creator revalidation is skipped  →  auto[hub_success, stage=persist, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n7. a non-consensus persisted turn is broadcast and the next bounded round begins  →  auto[hub_success, stage=turn-start, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\nviolation-state: auto[hub_success, stage=turn-start, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=1, msgB=1, endB=0, slot=True, cleanup=False]",
+      "counterexample_actions": [
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "mutation: post-response executor and creator revalidation is skipped",
+        "a non-consensus persisted turn is broadcast and the next bounded round begins"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary/remote-deadline-uncapped",
+      "invariant": "mutation uncapping the remote call completes after expires_at",
+      "status": "counterexample",
+      "states_explored": 69,
+      "transitions_explored": 56,
+      "max_depth": 6,
+      "shortest_counterexample": "1. an active unexpired dialogue starts one bounded participant turn  →  auto[slow_remote, stage=identity, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n2. exactly one agent identity is resolved before executor authorization  →  auto[slow_remote, stage=pre-auth, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n3. executor and creator role checks pass before prompt construction  →  auto[slow_remote, stage=deadline, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n4. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[slow_remote, stage=remote, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n5. mutation: the remote response is allowed to complete after expires_at  →  auto[slow_remote, stage=post-auth, status=active/, round=0/2, now=130, exp=120, remote=(calls=1,cap=120,late=True), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\nviolation-state: auto[slow_remote, stage=post-auth, status=active/, round=0/2, now=130, exp=120, remote=(calls=1,cap=120,late=True), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]",
+      "counterexample_actions": [
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "mutation: the remote response is allowed to complete after expires_at"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary/persistence-failure-auto-broadcasts",
+      "invariant": "mutation broadcasting after automatic persistence failure emits plaintext",
+      "status": "counterexample",
+      "states_explored": 81,
+      "transitions_explored": 68,
+      "max_depth": 8,
+      "shortest_counterexample": "1. an active unexpired dialogue starts one bounded participant turn  →  auto[persistence_failed, stage=identity, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n2. exactly one agent identity is resolved before executor authorization  →  auto[persistence_failed, stage=pre-auth, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n3. executor and creator role checks pass before prompt construction  →  auto[persistence_failed, stage=deadline, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n4. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[persistence_failed, stage=remote, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n5. the remote response returns inside the dialogue deadline  →  auto[persistence_failed, stage=post-auth, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n6. executor and creator roles are revalidated after the remote response  →  auto[persistence_failed, stage=persist, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n7. mutation: the automatic loop broadcasts a message despite the persistence marker  →  auto[persistence_failed, stage=terminal, status=ended/persistence_failed, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=0, msgB=1, endB=1, slot=False, cleanup=True]\nviolation-state: auto[persistence_failed, stage=terminal, status=ended/persistence_failed, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=0, msgB=1, endB=1, slot=False, cleanup=True]",
+      "counterexample_actions": [
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the automatic loop broadcasts a message despite the persistence marker"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary/max-turns-ignored",
+      "invariant": "mutation ignoring the round cap records extra turns",
+      "status": "counterexample",
+      "states_explored": 103,
+      "transitions_explored": 90,
+      "max_depth": 15,
+      "shortest_counterexample": "1. an active unexpired dialogue starts one bounded participant turn  →  auto[max_turns_exhausted, stage=identity, status=active/, round=0/1, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n2. exactly one agent identity is resolved before executor authorization  →  auto[max_turns_exhausted, stage=pre-auth, status=active/, round=0/1, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n3. executor and creator role checks pass before prompt construction  →  auto[max_turns_exhausted, stage=deadline, status=active/, round=0/1, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n4. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[max_turns_exhausted, stage=remote, status=active/, round=0/1, now=0, exp=120, remote=(calls=0,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n5. the remote response returns inside the dialogue deadline  →  auto[max_turns_exhausted, stage=post-auth, status=active/, round=0/1, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n6. executor and creator roles are revalidated after the remote response  →  auto[max_turns_exhausted, stage=persist, status=active/, round=0/1, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n7. mutation: the configured round cap is ignored and another round starts  →  auto[max_turns_exhausted, stage=turn-start, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n8. an active unexpired dialogue starts one bounded participant turn  →  auto[max_turns_exhausted, stage=identity, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n9. exactly one agent identity is resolved before executor authorization  →  auto[max_turns_exhausted, stage=pre-auth, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n10. executor and creator role checks pass before prompt construction  →  auto[max_turns_exhausted, stage=deadline, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=2/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n11. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[max_turns_exhausted, stage=remote, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=110,late=False), checks=2/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n12. the remote response returns inside the dialogue deadline  →  auto[max_turns_exhausted, stage=post-auth, status=active/, round=1/2, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=2/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n13. executor and creator roles are revalidated after the remote response  →  auto[max_turns_exhausted, stage=persist, status=active/, round=1/2, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=2/2, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n14. mutation: the configured round cap is ignored and another round starts  →  auto[max_turns_exhausted, stage=turn-start, status=active/, round=2/3, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=2/2, turns=2, msgB=2, endB=0, slot=True, cleanup=False]\nviolation-state: auto[max_turns_exhausted, stage=turn-start, status=active/, round=2/3, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=2/2, turns=2, msgB=2, endB=0, slot=True, cleanup=False]",
+      "counterexample_actions": [
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary/final-cleanup-skipped",
+      "invariant": "mutation skipping finally leaves the running slot and cleanup unset",
+      "status": "counterexample",
+      "states_explored": 43,
+      "transitions_explored": 30,
+      "max_depth": 3,
+      "shortest_counterexample": "1. an active unexpired dialogue starts one bounded participant turn  →  auto[executor_missing, stage=identity, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n2. zero or multiple matching agent identities end the loop before any remote call  →  auto[executor_missing, stage=terminal, status=ended/agent_identity_missing, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\nviolation-state: auto[executor_missing, stage=terminal, status=ended/agent_identity_missing, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]",
+      "counterexample_actions": [
+        "an active unexpired dialogue starts one bounded participant turn",
+        "zero or multiple matching agent identities end the loop before any remote call"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "dialogue-auto-identity-deadline-and-cleanup-boundary/max-turns-ignored",
+      "invariant": "mutation exceeding the round cap also breaks the exact successful-loop shape",
+      "status": "counterexample",
+      "states_explored": 308,
+      "transitions_explored": 295,
+      "max_depth": 83,
+      "shortest_counterexample": "1. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n2. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=0/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n3. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=0,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n4. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=0/2, now=0, exp=120, remote=(calls=0,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n5. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/0, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n6. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=0/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=0, msgB=0, endB=0, slot=True, cleanup=False]\n7. a non-consensus persisted turn is broadcast and the next bounded round begins  →  auto[hub_success, stage=turn-start, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n8. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n9. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=1/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n10. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=120,late=False), checks=2/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n11. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=1/2, now=10, exp=120, remote=(calls=1,cap=110,late=False), checks=2/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n12. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=1/2, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=2/1, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n13. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=1/2, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=2/2, turns=1, msgB=1, endB=0, slot=True, cleanup=False]\n14. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=2/3, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=2/2, turns=2, msgB=2, endB=0, slot=True, cleanup=False]\n15. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=2/3, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=2/2, turns=2, msgB=2, endB=0, slot=True, cleanup=False]\n16. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=2/3, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=2/2, turns=2, msgB=2, endB=0, slot=True, cleanup=False]\n17. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=2/3, now=20, exp=120, remote=(calls=2,cap=110,late=False), checks=3/2, turns=2, msgB=2, endB=0, slot=True, cleanup=False]\n18. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=2/3, now=20, exp=120, remote=(calls=2,cap=100,late=False), checks=3/2, turns=2, msgB=2, endB=0, slot=True, cleanup=False]\n19. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=2/3, now=30, exp=120, remote=(calls=3,cap=100,late=False), checks=3/2, turns=2, msgB=2, endB=0, slot=True, cleanup=False]\n20. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=2/3, now=30, exp=120, remote=(calls=3,cap=100,late=False), checks=3/3, turns=2, msgB=2, endB=0, slot=True, cleanup=False]\n21. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=3/4, now=30, exp=120, remote=(calls=3,cap=100,late=False), checks=3/3, turns=3, msgB=3, endB=0, slot=True, cleanup=False]\n22. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=3/4, now=30, exp=120, remote=(calls=3,cap=100,late=False), checks=3/3, turns=3, msgB=3, endB=0, slot=True, cleanup=False]\n23. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=3/4, now=30, exp=120, remote=(calls=3,cap=100,late=False), checks=3/3, turns=3, msgB=3, endB=0, slot=True, cleanup=False]\n24. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=3/4, now=30, exp=120, remote=(calls=3,cap=100,late=False), checks=4/3, turns=3, msgB=3, endB=0, slot=True, cleanup=False]\n25. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=3/4, now=30, exp=120, remote=(calls=3,cap=90,late=False), checks=4/3, turns=3, msgB=3, endB=0, slot=True, cleanup=False]\n26. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=3/4, now=40, exp=120, remote=(calls=4,cap=90,late=False), checks=4/3, turns=3, msgB=3, endB=0, slot=True, cleanup=False]\n27. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=3/4, now=40, exp=120, remote=(calls=4,cap=90,late=False), checks=4/4, turns=3, msgB=3, endB=0, slot=True, cleanup=False]\n28. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=4/5, now=40, exp=120, remote=(calls=4,cap=90,late=False), checks=4/4, turns=4, msgB=4, endB=0, slot=True, cleanup=False]\n29. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=4/5, now=40, exp=120, remote=(calls=4,cap=90,late=False), checks=4/4, turns=4, msgB=4, endB=0, slot=True, cleanup=False]\n30. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=4/5, now=40, exp=120, remote=(calls=4,cap=90,late=False), checks=4/4, turns=4, msgB=4, endB=0, slot=True, cleanup=False]\n31. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=4/5, now=40, exp=120, remote=(calls=4,cap=90,late=False), checks=5/4, turns=4, msgB=4, endB=0, slot=True, cleanup=False]\n32. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=4/5, now=40, exp=120, remote=(calls=4,cap=80,late=False), checks=5/4, turns=4, msgB=4, endB=0, slot=True, cleanup=False]\n33. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=4/5, now=50, exp=120, remote=(calls=5,cap=80,late=False), checks=5/4, turns=4, msgB=4, endB=0, slot=True, cleanup=False]\n34. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=4/5, now=50, exp=120, remote=(calls=5,cap=80,late=False), checks=5/5, turns=4, msgB=4, endB=0, slot=True, cleanup=False]\n35. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=5/6, now=50, exp=120, remote=(calls=5,cap=80,late=False), checks=5/5, turns=5, msgB=5, endB=0, slot=True, cleanup=False]\n36. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=5/6, now=50, exp=120, remote=(calls=5,cap=80,late=False), checks=5/5, turns=5, msgB=5, endB=0, slot=True, cleanup=False]\n37. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=5/6, now=50, exp=120, remote=(calls=5,cap=80,late=False), checks=5/5, turns=5, msgB=5, endB=0, slot=True, cleanup=False]\n38. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=5/6, now=50, exp=120, remote=(calls=5,cap=80,late=False), checks=6/5, turns=5, msgB=5, endB=0, slot=True, cleanup=False]\n39. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=5/6, now=50, exp=120, remote=(calls=5,cap=70,late=False), checks=6/5, turns=5, msgB=5, endB=0, slot=True, cleanup=False]\n40. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=5/6, now=60, exp=120, remote=(calls=6,cap=70,late=False), checks=6/5, turns=5, msgB=5, endB=0, slot=True, cleanup=False]\n41. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=5/6, now=60, exp=120, remote=(calls=6,cap=70,late=False), checks=6/6, turns=5, msgB=5, endB=0, slot=True, cleanup=False]\n42. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=6/7, now=60, exp=120, remote=(calls=6,cap=70,late=False), checks=6/6, turns=6, msgB=6, endB=0, slot=True, cleanup=False]\n43. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=6/7, now=60, exp=120, remote=(calls=6,cap=70,late=False), checks=6/6, turns=6, msgB=6, endB=0, slot=True, cleanup=False]\n44. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=6/7, now=60, exp=120, remote=(calls=6,cap=70,late=False), checks=6/6, turns=6, msgB=6, endB=0, slot=True, cleanup=False]\n45. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=6/7, now=60, exp=120, remote=(calls=6,cap=70,late=False), checks=7/6, turns=6, msgB=6, endB=0, slot=True, cleanup=False]\n46. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=6/7, now=60, exp=120, remote=(calls=6,cap=60,late=False), checks=7/6, turns=6, msgB=6, endB=0, slot=True, cleanup=False]\n47. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=6/7, now=70, exp=120, remote=(calls=7,cap=60,late=False), checks=7/6, turns=6, msgB=6, endB=0, slot=True, cleanup=False]\n48. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=6/7, now=70, exp=120, remote=(calls=7,cap=60,late=False), checks=7/7, turns=6, msgB=6, endB=0, slot=True, cleanup=False]\n49. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=7/8, now=70, exp=120, remote=(calls=7,cap=60,late=False), checks=7/7, turns=7, msgB=7, endB=0, slot=True, cleanup=False]\n50. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=7/8, now=70, exp=120, remote=(calls=7,cap=60,late=False), checks=7/7, turns=7, msgB=7, endB=0, slot=True, cleanup=False]\n51. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=7/8, now=70, exp=120, remote=(calls=7,cap=60,late=False), checks=7/7, turns=7, msgB=7, endB=0, slot=True, cleanup=False]\n52. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=7/8, now=70, exp=120, remote=(calls=7,cap=60,late=False), checks=8/7, turns=7, msgB=7, endB=0, slot=True, cleanup=False]\n53. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=7/8, now=70, exp=120, remote=(calls=7,cap=50,late=False), checks=8/7, turns=7, msgB=7, endB=0, slot=True, cleanup=False]\n54. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=7/8, now=80, exp=120, remote=(calls=8,cap=50,late=False), checks=8/7, turns=7, msgB=7, endB=0, slot=True, cleanup=False]\n55. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=7/8, now=80, exp=120, remote=(calls=8,cap=50,late=False), checks=8/8, turns=7, msgB=7, endB=0, slot=True, cleanup=False]\n56. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=8/9, now=80, exp=120, remote=(calls=8,cap=50,late=False), checks=8/8, turns=8, msgB=8, endB=0, slot=True, cleanup=False]\n57. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=8/9, now=80, exp=120, remote=(calls=8,cap=50,late=False), checks=8/8, turns=8, msgB=8, endB=0, slot=True, cleanup=False]\n58. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=8/9, now=80, exp=120, remote=(calls=8,cap=50,late=False), checks=8/8, turns=8, msgB=8, endB=0, slot=True, cleanup=False]\n59. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=8/9, now=80, exp=120, remote=(calls=8,cap=50,late=False), checks=9/8, turns=8, msgB=8, endB=0, slot=True, cleanup=False]\n60. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=8/9, now=80, exp=120, remote=(calls=8,cap=40,late=False), checks=9/8, turns=8, msgB=8, endB=0, slot=True, cleanup=False]\n61. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=8/9, now=90, exp=120, remote=(calls=9,cap=40,late=False), checks=9/8, turns=8, msgB=8, endB=0, slot=True, cleanup=False]\n62. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=8/9, now=90, exp=120, remote=(calls=9,cap=40,late=False), checks=9/9, turns=8, msgB=8, endB=0, slot=True, cleanup=False]\n63. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=9/10, now=90, exp=120, remote=(calls=9,cap=40,late=False), checks=9/9, turns=9, msgB=9, endB=0, slot=True, cleanup=False]\n64. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=9/10, now=90, exp=120, remote=(calls=9,cap=40,late=False), checks=9/9, turns=9, msgB=9, endB=0, slot=True, cleanup=False]\n65. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=9/10, now=90, exp=120, remote=(calls=9,cap=40,late=False), checks=9/9, turns=9, msgB=9, endB=0, slot=True, cleanup=False]\n66. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=9/10, now=90, exp=120, remote=(calls=9,cap=40,late=False), checks=10/9, turns=9, msgB=9, endB=0, slot=True, cleanup=False]\n67. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=9/10, now=90, exp=120, remote=(calls=9,cap=30,late=False), checks=10/9, turns=9, msgB=9, endB=0, slot=True, cleanup=False]\n68. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=9/10, now=100, exp=120, remote=(calls=10,cap=30,late=False), checks=10/9, turns=9, msgB=9, endB=0, slot=True, cleanup=False]\n69. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=9/10, now=100, exp=120, remote=(calls=10,cap=30,late=False), checks=10/10, turns=9, msgB=9, endB=0, slot=True, cleanup=False]\n70. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=10/11, now=100, exp=120, remote=(calls=10,cap=30,late=False), checks=10/10, turns=10, msgB=10, endB=0, slot=True, cleanup=False]\n71. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=10/11, now=100, exp=120, remote=(calls=10,cap=30,late=False), checks=10/10, turns=10, msgB=10, endB=0, slot=True, cleanup=False]\n72. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=10/11, now=100, exp=120, remote=(calls=10,cap=30,late=False), checks=10/10, turns=10, msgB=10, endB=0, slot=True, cleanup=False]\n73. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=10/11, now=100, exp=120, remote=(calls=10,cap=30,late=False), checks=11/10, turns=10, msgB=10, endB=0, slot=True, cleanup=False]\n74. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=10/11, now=100, exp=120, remote=(calls=10,cap=20,late=False), checks=11/10, turns=10, msgB=10, endB=0, slot=True, cleanup=False]\n75. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=10/11, now=110, exp=120, remote=(calls=11,cap=20,late=False), checks=11/10, turns=10, msgB=10, endB=0, slot=True, cleanup=False]\n76. executor and creator roles are revalidated after the remote response  →  auto[hub_success, stage=persist, status=active/, round=10/11, now=110, exp=120, remote=(calls=11,cap=20,late=False), checks=11/11, turns=10, msgB=10, endB=0, slot=True, cleanup=False]\n77. mutation: the configured round cap is ignored and another round starts  →  auto[hub_success, stage=turn-start, status=active/, round=11/12, now=110, exp=120, remote=(calls=11,cap=20,late=False), checks=11/11, turns=11, msgB=11, endB=0, slot=True, cleanup=False]\n78. an active unexpired dialogue starts one bounded participant turn  →  auto[hub_success, stage=identity, status=active/, round=11/12, now=110, exp=120, remote=(calls=11,cap=20,late=False), checks=11/11, turns=11, msgB=11, endB=0, slot=True, cleanup=False]\n79. exactly one agent identity is resolved before executor authorization  →  auto[hub_success, stage=pre-auth, status=active/, round=11/12, now=110, exp=120, remote=(calls=11,cap=20,late=False), checks=11/11, turns=11, msgB=11, endB=0, slot=True, cleanup=False]\n80. executor and creator role checks pass before prompt construction  →  auto[hub_success, stage=deadline, status=active/, round=11/12, now=110, exp=120, remote=(calls=11,cap=20,late=False), checks=12/11, turns=11, msgB=11, endB=0, slot=True, cleanup=False]\n81. asyncio.wait_for is armed with the exact positive time remaining until expires_at  →  auto[hub_success, stage=remote, status=active/, round=11/12, now=110, exp=120, remote=(calls=11,cap=10,late=False), checks=12/11, turns=11, msgB=11, endB=0, slot=True, cleanup=False]\n82. the remote response returns inside the dialogue deadline  →  auto[hub_success, stage=post-auth, status=active/, round=11/12, now=120, exp=120, remote=(calls=12,cap=10,late=False), checks=12/11, turns=11, msgB=11, endB=0, slot=True, cleanup=False]\n83. a response at or after expiry is never persisted  →  auto[hub_success, stage=terminal, status=expired/duration_expired, round=11/12, now=120, exp=120, remote=(calls=12,cap=10,late=False), checks=12/11, turns=11, msgB=11, endB=1, slot=False, cleanup=True]\nviolation-state: auto[hub_success, stage=terminal, status=expired/duration_expired, round=11/12, now=120, exp=120, remote=(calls=12,cap=10,late=False), checks=12/11, turns=11, msgB=11, endB=1, slot=False, cleanup=True]",
+      "counterexample_actions": [
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "a non-consensus persisted turn is broadcast and the next bounded round begins",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "executor and creator roles are revalidated after the remote response",
+        "mutation: the configured round cap is ignored and another round starts",
+        "an active unexpired dialogue starts one bounded participant turn",
+        "exactly one agent identity is resolved before executor authorization",
+        "executor and creator role checks pass before prompt construction",
+        "asyncio.wait_for is armed with the exact positive time remaining until expires_at",
+        "the remote response returns inside the dialogue deadline",
+        "a response at or after expiry is never persisted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary/raw-port-error-escapes",
+      "invariant": "mutation letting urlsplit ValueError escape violates uniform port validation",
+      "status": "counterexample",
+      "states_explored": 56,
+      "transitions_explored": 29,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: urlsplit port ValueError escapes instead of becoming SSRFValidationError  →  url[nonnumeric_port, stage=terminal, accepted=False, err=raw ValueError, pin=, allow=False, dns=0/0]\nviolation-state: url[nonnumeric_port, stage=terminal, accepted=False, err=raw ValueError, pin=, allow=False, dns=0/0]",
+      "counterexample_actions": [
+        "mutation: urlsplit port ValueError escapes instead of becoming SSRFValidationError"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary/scheme-userinfo-accepted",
+      "invariant": "mutation accepting a bad scheme or userinfo breaks the lexical boundary",
+      "status": "counterexample",
+      "states_explored": 102,
+      "transitions_explored": 75,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: a forbidden scheme or userinfo-bearing URL passes lexical validation  →  url[non_http_scheme, stage=classify, accepted=False, err=, pin=, allow=False, dns=0/0]\n2. the host is classified as a DNS hostname after metadata and lexical checks  →  url[non_http_scheme, stage=hostname, accepted=False, err=, pin=, allow=False, dns=0/0]\n3. mutation: the bypassed lexical guard lets a public host continue to acceptance  →  url[non_http_scheme, stage=terminal, accepted=True, err=, pin=93.184.216.34, allow=False, dns=0/0]\nviolation-state: url[non_http_scheme, stage=terminal, accepted=True, err=, pin=93.184.216.34, allow=False, dns=0/0]",
+      "counterexample_actions": [
+        "mutation: a forbidden scheme or userinfo-bearing URL passes lexical validation",
+        "the host is classified as a DNS hostname after metadata and lexical checks",
+        "mutation: the bypassed lexical guard lets a public host continue to acceptance"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary/disallowed-ip-accepted",
+      "invariant": "mutation accepting a loopback private or obfuscated IP opens SSRF",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 71,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the URL has an http(s) scheme no userinfo a host and a numeric in-range port  →  url[cloud_metadata_ip, stage=classify, accepted=False, err=, pin=, allow=False, dns=0/0]\n2. the host is classified as a direct standard obfuscated or IPv6-mapped IP literal  →  url[cloud_metadata_ip, stage=ip, accepted=False, err=, pin=, allow=False, dns=0/0]\n3. mutation: a disallowed direct or obfuscated IP is accepted  →  url[cloud_metadata_ip, stage=terminal, accepted=True, err=, pin=metadata-ip, allow=False, dns=0/0]\nviolation-state: url[cloud_metadata_ip, stage=terminal, accepted=True, err=, pin=metadata-ip, allow=False, dns=0/0]",
+      "counterexample_actions": [
+        "the URL has an http(s) scheme no userinfo a host and a numeric in-range port",
+        "the host is classified as a direct standard obfuscated or IPv6-mapped IP literal",
+        "mutation: a disallowed direct or obfuscated IP is accepted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary/metadata-or-private-allowlisted",
+      "invariant": "mutation honoring metadata or private allowlist entries bypasses the loopback-only boundary",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 71,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the URL has an http(s) scheme no userinfo a host and a numeric in-range port  →  url[cloud_metadata_ip, stage=classify, accepted=False, err=, pin=, allow=False, dns=0/0]\n2. the host is classified as a direct standard obfuscated or IPv6-mapped IP literal  →  url[cloud_metadata_ip, stage=ip, accepted=False, err=, pin=, allow=False, dns=0/0]\n3. mutation: metadata or private network entries are honored in the local allowlist  →  url[cloud_metadata_ip, stage=terminal, accepted=True, err=, pin=cloud_metadata_ip, allow=True, dns=0/0]\nviolation-state: url[cloud_metadata_ip, stage=terminal, accepted=True, err=, pin=cloud_metadata_ip, allow=True, dns=0/0]",
+      "counterexample_actions": [
+        "the URL has an http(s) scheme no userinfo a host and a numeric in-range port",
+        "the host is classified as a direct standard obfuscated or IPv6-mapped IP literal",
+        "mutation: metadata or private network entries are honored in the local allowlist"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary/dns-failure-open",
+      "invariant": "mutation failing open on DNS error accepts an unverified host",
+      "status": "counterexample",
+      "states_explored": 98,
+      "transitions_explored": 71,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the URL has an http(s) scheme no userinfo a host and a numeric in-range port  →  url[dns_failure, stage=classify, accepted=False, err=, pin=, allow=False, dns=0/0]\n2. the host is classified as a DNS hostname after metadata and lexical checks  →  url[dns_failure, stage=hostname, accepted=False, err=, pin=, allow=False, dns=0/0]\n3. mutation: DNS failure or an empty answer is treated as connectable  →  url[dns_failure, stage=terminal, accepted=True, err=, pin=unresolved-host, allow=False, dns=0/0]\nviolation-state: url[dns_failure, stage=terminal, accepted=True, err=, pin=unresolved-host, allow=False, dns=0/0]",
+      "counterexample_actions": [
+        "the URL has an http(s) scheme no userinfo a host and a numeric in-range port",
+        "the host is classified as a DNS hostname after metadata and lexical checks",
+        "mutation: DNS failure or an empty answer is treated as connectable"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary/mixed-dns-first-only",
+      "invariant": "mutation checking only the first public DNS record misses rebinding",
+      "status": "counterexample",
+      "states_explored": 106,
+      "transitions_explored": 79,
+      "max_depth": 5,
+      "shortest_counterexample": "1. the URL has an http(s) scheme no userinfo a host and a numeric in-range port  →  url[dns_mixed_public_first, stage=classify, accepted=False, err=, pin=, allow=False, dns=0/2]\n2. the host is classified as a DNS hostname after metadata and lexical checks  →  url[dns_mixed_public_first, stage=hostname, accepted=False, err=, pin=, allow=False, dns=0/2]\n3. the hostname enters fail-closed DNS record validation  →  url[dns_mixed_public_first, stage=dns, accepted=False, err=, pin=, allow=False, dns=0/2]\n4. DNS record 1 is a valid global address and validation continues  →  url[dns_mixed_public_first, stage=dns, accepted=False, err=, pin=, allow=False, dns=1/2]\n5. mutation: only the first public DNS record is checked and the hostname is accepted  →  url[dns_mixed_public_first, stage=terminal, accepted=True, err=, pin=93.184.216.34, allow=False, dns=1/2]\nviolation-state: url[dns_mixed_public_first, stage=terminal, accepted=True, err=, pin=93.184.216.34, allow=False, dns=1/2]",
+      "counterexample_actions": [
+        "the URL has an http(s) scheme no userinfo a host and a numeric in-range port",
+        "the host is classified as a DNS hostname after metadata and lexical checks",
+        "the hostname enters fail-closed DNS record validation",
+        "DNS record 1 is a valid global address and validation continues",
+        "mutation: only the first public DNS record is checked and the hostname is accepted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-url-validation-ssrf-boundary/mixed-dns-first-only",
+      "invariant": "mutation accepting mixed DNS records also violates all-records pinning evidence",
+      "status": "counterexample",
+      "states_explored": 106,
+      "transitions_explored": 79,
+      "max_depth": 5,
+      "shortest_counterexample": "1. the URL has an http(s) scheme no userinfo a host and a numeric in-range port  →  url[dns_mixed_public_first, stage=classify, accepted=False, err=, pin=, allow=False, dns=0/2]\n2. the host is classified as a DNS hostname after metadata and lexical checks  →  url[dns_mixed_public_first, stage=hostname, accepted=False, err=, pin=, allow=False, dns=0/2]\n3. the hostname enters fail-closed DNS record validation  →  url[dns_mixed_public_first, stage=dns, accepted=False, err=, pin=, allow=False, dns=0/2]\n4. DNS record 1 is a valid global address and validation continues  →  url[dns_mixed_public_first, stage=dns, accepted=False, err=, pin=, allow=False, dns=1/2]\n5. mutation: only the first public DNS record is checked and the hostname is accepted  →  url[dns_mixed_public_first, stage=terminal, accepted=True, err=, pin=93.184.216.34, allow=False, dns=1/2]\nviolation-state: url[dns_mixed_public_first, stage=terminal, accepted=True, err=, pin=93.184.216.34, allow=False, dns=1/2]",
+      "counterexample_actions": [
+        "the URL has an http(s) scheme no userinfo a host and a numeric in-range port",
+        "the host is classified as a DNS hostname after metadata and lexical checks",
+        "the hostname enters fail-closed DNS record validation",
+        "DNS record 1 is a valid global address and validation continues",
+        "mutation: only the first public DNS record is checked and the hostname is accepted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary/unpinned-original-host",
+      "invariant": "mutation connecting to the original hostname abandons IP pinning",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the socket connects to the original hostname instead of the verified pinned IP  →  egress[get_ipv4_small, stage=client, socket=agent.example.com, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]\nviolation-state: egress[get_ipv4_small, stage=client, socket=agent.example.com, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]",
+      "counterexample_actions": [
+        "mutation: the socket connects to the original hostname instead of the verified pinned IP"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary/caller-host-overrides-pinned",
+      "invariant": "mutation preserving caller Host overrides the pinned authority",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 17,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: a caller-supplied Host header overrides the pinned original host  →  egress[caller_host_supplied, stage=client, socket=93.184.216.34, host=attacker-controlled.example, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]\nviolation-state: egress[caller_host_supplied, stage=client, socket=93.184.216.34, host=attacker-controlled.example, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]",
+      "counterexample_actions": [
+        "mutation: a caller-supplied Host header overrides the pinned original host"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary/proxy-env-trusted",
+      "invariant": "mutation trusting proxy environment breaks direct pinned egress",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 18,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host  →  egress[get_ipv4_small, stage=client, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]\n2. mutation: environment proxy settings are trusted  →  egress[get_ipv4_small, stage=response, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=True, follow=False, timeouts=5.0/5.0/11.0, accepted=False, err=, bytes=0, streamOpen=False]\nviolation-state: egress[get_ipv4_small, stage=response, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=True, follow=False, timeouts=5.0/5.0/11.0, accepted=False, err=, bytes=0, streamOpen=False]",
+      "counterexample_actions": [
+        "the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host",
+        "mutation: environment proxy settings are trusted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary/redirect-followed",
+      "invariant": "mutation following redirects crosses the first-response trust boundary",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host  →  egress[redirect_response, stage=client, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]\n2. mutation: redirects are enabled on the client  →  egress[redirect_response, stage=response, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=True, timeouts=5.0/5.0/11.0, accepted=False, err=, bytes=0, streamOpen=False]\n3. mutation: the redirect is followed instead of rejected at the first 3xx  →  egress[redirect_response, stage=terminal, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=True, timeouts=5.0/5.0/11.0, accepted=True, err=, bytes=0, streamOpen=False]\nviolation-state: egress[redirect_response, stage=terminal, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=True, timeouts=5.0/5.0/11.0, accepted=True, err=, bytes=0, streamOpen=False]",
+      "counterexample_actions": [
+        "the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host",
+        "mutation: redirects are enabled on the client",
+        "mutation: the redirect is followed instead of rejected at the first 3xx"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary/total-timeout-removed",
+      "invariant": "mutation removing the total timeout exceeds hard egress bounds",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 18,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host  →  egress[get_ipv4_small, stage=client, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]\n2. mutation: the total response budget is removed  →  egress[get_ipv4_small, stage=response, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/5.0/999.0, accepted=False, err=, bytes=0, streamOpen=False]\nviolation-state: egress[get_ipv4_small, stage=response, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/5.0/999.0, accepted=False, err=, bytes=0, streamOpen=False]",
+      "counterexample_actions": [
+        "the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host",
+        "mutation: the total response budget is removed"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary/oversize-response-delivered",
+      "invariant": "mutation returning an oversized response leaks excess bytes to the caller",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host  →  egress[oversize_response, stage=client, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]\n2. the client disables environment proxies and redirects and uses bounded connect read write pool and total timeouts  →  egress[oversize_response, stage=response, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/5.0/11.0, accepted=False, err=, bytes=0, streamOpen=False]\n3. mutation: an over-1MiB response body is materialized and returned  →  egress[oversize_response, stage=terminal, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/5.0/11.0, accepted=True, err=, bytes=1048577, streamOpen=False]\nviolation-state: egress[oversize_response, stage=terminal, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/5.0/11.0, accepted=True, err=, bytes=1048577, streamOpen=False]",
+      "counterexample_actions": [
+        "the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host",
+        "the client disables environment proxies and redirects and uses bounded connect read write pool and total timeouts",
+        "mutation: an over-1MiB response body is materialized and returned"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary/total-timeout-removed",
+      "invariant": "mutation accepting a slow response also escapes the bounded-response shape",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host  →  egress[get_ipv4_small, stage=client, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]\n2. mutation: the total response budget is removed  →  egress[get_ipv4_small, stage=response, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/5.0/999.0, accepted=False, err=, bytes=0, streamOpen=False]\n3. a bounded non-redirect response is fully materialized inside the context and closed before return  →  egress[get_ipv4_small, stage=terminal, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/5.0/999.0, accepted=True, err=, bytes=128, streamOpen=False]\nviolation-state: egress[get_ipv4_small, stage=terminal, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/5.0/999.0, accepted=True, err=, bytes=128, streamOpen=False]",
+      "counterexample_actions": [
+        "the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host",
+        "mutation: the total response budget is removed",
+        "a bounded non-redirect response is fully materialized inside the context and closed before return"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "agent-card-pinned-egress-ssrf-boundary/sse-content-type-unenforced",
+      "invariant": "mutation yielding a non-event-stream response violates the stream contract",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 27,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host  →  egress[stream_valid_sse, stage=client, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=0.0/0.0/0.0, accepted=False, err=, bytes=0, streamOpen=False]\n2. the client disables environment proxies and redirects and uses bounded connect read write pool and total timeouts  →  egress[stream_valid_sse, stage=response, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/30.0/36.0, accepted=False, err=, bytes=0, streamOpen=False]\n3. a valid event stream is yielded only inside its owning context and is closed on exit  →  egress[stream_valid_sse, stage=terminal, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/30.0/36.0, accepted=True, err=, bytes=0, streamOpen=False]\nviolation-state: egress[stream_valid_sse, stage=terminal, socket=93.184.216.34, host=agent.example.com, sni=agent.example.com, proxy=False, follow=False, timeouts=5.0/30.0/36.0, accepted=True, err=, bytes=0, streamOpen=False]",
+      "counterexample_actions": [
+        "the socket URL uses the pinned verified IP while Host and TLS SNI preserve the original host",
+        "the client disables environment proxies and redirects and uses bounded connect read write pool and total timeouts",
+        "a valid event stream is yielded only inside its owning context and is closed on exit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/invalid-credential-accepted",
+      "invariant": "mutation accepting invalid credentials reaches key or decode work",
+      "status": "counterexample",
+      "states_explored": 207,
+      "transitions_explored": 171,
+      "max_depth": 6,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[credential_empty, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. mutation: an invalid credential is accepted at the boundary  →  google[credential_empty, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[credential_empty, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. an empty expired or URL-mismatched cache fetches fresh JWKS before key selection  →  google[credential_empty, stage=fetch, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL  →  google[credential_empty, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\nviolation-state: google[credential_empty, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "mutation: an invalid credential is accepted at the boundary",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "an empty expired or URL-mismatched cache fetches fresh JWKS before key selection",
+        "a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/algallowlist-expanded",
+      "invariant": "mutation admitting HS256 bypasses the exact RS256 header gate",
+      "status": "counterexample",
+      "states_explored": 263,
+      "transitions_explored": 227,
+      "max_depth": 9,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[alg_hs256, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[alg_hs256, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. mutation: HS256 is admitted by the header algorithm gate  →  google[alg_hs256, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. an empty expired or URL-mismatched cache fetches fresh JWKS before key selection  →  google[alg_hs256, stage=fetch, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL  →  google[alg_hs256, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n6. the refreshed JWKS contains the requested kid  →  google[alg_hs256, stage=jwk, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n7. the selected JWK parses as RSA public key material  →  google[alg_hs256, stage=decode, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n8. jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway  →  google[alg_hs256, stage=claims, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]\n9. verified claims are normalized; non-HTTPS or overlong picture URLs are dropped  →  google[alg_hs256, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]\nviolation-state: google[alg_hs256, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "mutation: HS256 is admitted by the header algorithm gate",
+        "an empty expired or URL-mismatched cache fetches fresh JWKS before key selection",
+        "a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL",
+        "the refreshed JWKS contains the requested kid",
+        "the selected JWK parses as RSA public key material",
+        "jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway",
+        "verified claims are normalized; non-HTTPS or overlong picture URLs are dropped"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/jwks-invalid-accepted",
+      "invariant": "mutation accepting malformed JWKS trust anchors breaks fail-closed key loading",
+      "status": "counterexample",
+      "states_explored": 271,
+      "transitions_explored": 235,
+      "max_depth": 9,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[jwks_status500, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[jwks_status500, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[jwks_status500, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. an empty expired or URL-mismatched cache fetches fresh JWKS before key selection  →  google[jwks_status500, stage=fetch, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. mutation: a malformed or empty JWKS document is accepted  →  google[jwks_status500, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n6. the refreshed JWKS contains the requested kid  →  google[jwks_status500, stage=jwk, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n7. the selected JWK parses as RSA public key material  →  google[jwks_status500, stage=decode, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n8. jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway  →  google[jwks_status500, stage=claims, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]\n9. verified claims are normalized; non-HTTPS or overlong picture URLs are dropped  →  google[jwks_status500, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]\nviolation-state: google[jwks_status500, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "an empty expired or URL-mismatched cache fetches fresh JWKS before key selection",
+        "mutation: a malformed or empty JWKS document is accepted",
+        "the refreshed JWKS contains the requested kid",
+        "the selected JWK parses as RSA public key material",
+        "jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway",
+        "verified claims are normalized; non-HTTPS or overlong picture URLs are dropped"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/jwks-byte-limit-removed",
+      "invariant": "mutation accepting over-256KiB JWKS documents violates the trust-anchor byte bound",
+      "status": "counterexample",
+      "states_explored": 198,
+      "transitions_explored": 162,
+      "max_depth": 6,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[jwks_declared_oversize, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[jwks_declared_oversize, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[jwks_declared_oversize, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. an empty expired or URL-mismatched cache fetches fresh JWKS before key selection  →  google[jwks_declared_oversize, stage=fetch, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. mutation: an over-256KiB JWKS document is accepted  →  google[jwks_declared_oversize, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=262145/2, decode=False, pic=]\nviolation-state: google[jwks_declared_oversize, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=262145/2, decode=False, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "an empty expired or URL-mismatched cache fetches fresh JWKS before key selection",
+        "mutation: an over-256KiB JWKS document is accepted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/jwks-key-limit-removed",
+      "invariant": "mutation accepting 65 JWKS keys violates the key-count bound",
+      "status": "counterexample",
+      "states_explored": 250,
+      "transitions_explored": 214,
+      "max_depth": 9,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[jwks_keys_65, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[jwks_keys_65, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[jwks_keys_65, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. an empty expired or URL-mismatched cache fetches fresh JWKS before key selection  →  google[jwks_keys_65, stage=fetch, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. mutation: a JWKS document with 65 keys is accepted  →  google[jwks_keys_65, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/65, decode=False, pic=]\n6. the refreshed JWKS contains the requested kid  →  google[jwks_keys_65, stage=jwk, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/65, decode=False, pic=]\n7. the selected JWK parses as RSA public key material  →  google[jwks_keys_65, stage=decode, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/65, decode=False, pic=]\n8. jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway  →  google[jwks_keys_65, stage=claims, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/65, decode=True, pic=]\nviolation-state: google[jwks_keys_65, stage=claims, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/65, decode=True, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "an empty expired or URL-mismatched cache fetches fresh JWKS before key selection",
+        "mutation: a JWKS document with 65 keys is accepted",
+        "the refreshed JWKS contains the requested kid",
+        "the selected JWK parses as RSA public key material",
+        "jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/cache-never-expires",
+      "invariant": "mutation treating expired or URL-mismatched JWKS cache entries as fresh breaks cache scoping",
+      "status": "counterexample",
+      "states_explored": 232,
+      "transitions_explored": 196,
+      "max_depth": 8,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[cache_expired_refresh, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[cache_expired_refresh, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[cache_expired_refresh, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. mutation: expired or URL-mismatched cache entries are treated as fresh  →  google[cache_expired_refresh, stage=jwk, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. the selected JWK parses as RSA public key material  →  google[cache_expired_refresh, stage=decode, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n6. jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway  →  google[cache_expired_refresh, stage=claims, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=True, pic=]\n7. verified claims are normalized; non-HTTPS or overlong picture URLs are dropped  →  google[cache_expired_refresh, stage=terminal, accepted=True, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=True, pic=]\nviolation-state: google[cache_expired_refresh, stage=terminal, accepted=True, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=True, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "mutation: expired or URL-mismatched cache entries are treated as fresh",
+        "the selected JWK parses as RSA public key material",
+        "jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway",
+        "verified claims are normalized; non-HTTPS or overlong picture URLs are dropped"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/stale-unknown-key-accepted",
+      "invariant": "mutation accepting a stale unknown kid bypasses forced refresh failure",
+      "status": "counterexample",
+      "states_explored": 238,
+      "transitions_explored": 202,
+      "max_depth": 8,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[unknown_kid_cooldown, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[unknown_kid_cooldown, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[unknown_kid_cooldown, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. mutation: an unknown kid is accepted from stale cached key material  →  google[unknown_kid_cooldown, stage=jwk, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. the selected JWK parses as RSA public key material  →  google[unknown_kid_cooldown, stage=decode, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n6. jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway  →  google[unknown_kid_cooldown, stage=claims, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=True, pic=]\n7. verified claims are normalized; non-HTTPS or overlong picture URLs are dropped  →  google[unknown_kid_cooldown, stage=terminal, accepted=True, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=True, pic=]\nviolation-state: google[unknown_kid_cooldown, stage=terminal, accepted=True, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=True, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "mutation: an unknown kid is accepted from stale cached key material",
+        "the selected JWK parses as RSA public key material",
+        "jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway",
+        "verified claims are normalized; non-HTTPS or overlong picture URLs are dropped"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/required-claims-relaxed",
+      "invariant": "mutation relaxing required claims breaks the exact decode contract",
+      "status": "counterexample",
+      "states_explored": 214,
+      "transitions_explored": 178,
+      "max_depth": 6,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[valid_cached_hit, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[valid_cached_hit, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[valid_cached_hit, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. a URL-scoped unexpired cache hit supplies the kid without a network fetch  →  google[valid_cached_hit, stage=jwk, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. the selected JWK parses as RSA public key material  →  google[valid_cached_hit, stage=decode, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n6. jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway  →  google[valid_cached_hit, stage=claims, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=True, pic=]\nviolation-state: google[valid_cached_hit, stage=claims, accepted=False, err=0/, fetch=0, cacheHit=True, refresh=False, forced=0, jwks=0/0, decode=True, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "a URL-scoped unexpired cache hit supplies the kid without a network fetch",
+        "the selected JWK parses as RSA public key material",
+        "jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/audience-issuer-unchecked",
+      "invariant": "mutation accepting wrong audience or issuer violates token validation",
+      "status": "counterexample",
+      "states_explored": 259,
+      "transitions_explored": 223,
+      "max_depth": 9,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[wrong_audience, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[wrong_audience, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[wrong_audience, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. an empty expired or URL-mismatched cache fetches fresh JWKS before key selection  →  google[wrong_audience, stage=fetch, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL  →  google[wrong_audience, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n6. the refreshed JWKS contains the requested kid  →  google[wrong_audience, stage=jwk, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n7. the selected JWK parses as RSA public key material  →  google[wrong_audience, stage=decode, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n8. mutation: wrong audience/issuer or missing required claims are accepted at decode  →  google[wrong_audience, stage=claims, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]\n9. verified claims are normalized; non-HTTPS or overlong picture URLs are dropped  →  google[wrong_audience, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]\nviolation-state: google[wrong_audience, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "an empty expired or URL-mismatched cache fetches fresh JWKS before key selection",
+        "a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL",
+        "the refreshed JWKS contains the requested kid",
+        "the selected JWK parses as RSA public key material",
+        "mutation: wrong audience/issuer or missing required claims are accepted at decode",
+        "verified claims are normalized; non-HTTPS or overlong picture URLs are dropped"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/email-verified-truthy-accepted",
+      "invariant": "mutation accepting non-boolean email_verified breaks identity claim validation",
+      "status": "counterexample",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[email_verified_false, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[email_verified_false, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[email_verified_false, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. an empty expired or URL-mismatched cache fetches fresh JWKS before key selection  →  google[email_verified_false, stage=fetch, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL  →  google[email_verified_false, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n6. the refreshed JWKS contains the requested kid  →  google[email_verified_false, stage=jwk, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n7. the selected JWK parses as RSA public key material  →  google[email_verified_false, stage=decode, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n8. jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway  →  google[email_verified_false, stage=claims, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]\n9. verified claims are normalized; non-HTTPS or overlong picture URLs are dropped  →  google[email_verified_false, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]\nviolation-state: google[email_verified_false, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "an empty expired or URL-mismatched cache fetches fresh JWKS before key selection",
+        "a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL",
+        "the refreshed JWKS contains the requested kid",
+        "the selected JWK parses as RSA public key material",
+        "jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway",
+        "verified claims are normalized; non-HTTPS or overlong picture URLs are dropped"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "google-gis-idtoken-jwks-and-claim-boundary/picture-policy-broken",
+      "invariant": "mutation retaining unsafe picture URLs breaks identity output hygiene",
+      "status": "counterexample",
+      "states_explored": 257,
+      "transitions_explored": 221,
+      "max_depth": 9,
+      "shortest_counterexample": "1. a configured Google client ID reaches credential boundary validation  →  google[valid_picture_http_dropped, stage=credential, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n2. a nonempty bounded string credential reaches unverified header parsing  →  google[valid_picture_http_dropped, stage=header, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n3. the header uses exactly RS256 and carries a nonempty kid  →  google[valid_picture_http_dropped, stage=key, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n4. an empty expired or URL-mismatched cache fetches fresh JWKS before key selection  →  google[valid_picture_http_dropped, stage=fetch, accepted=False, err=0/, fetch=0, cacheHit=False, refresh=False, forced=0, jwks=0/0, decode=False, pic=]\n5. a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL  →  google[valid_picture_http_dropped, stage=post-fetch-key, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n6. the refreshed JWKS contains the requested kid  →  google[valid_picture_http_dropped, stage=jwk, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n7. the selected JWK parses as RSA public key material  →  google[valid_picture_http_dropped, stage=decode, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=False, pic=]\n8. jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway  →  google[valid_picture_http_dropped, stage=claims, accepted=False, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=]\n9. mutation: a non-HTTPS or overlong picture URL is retained  →  google[valid_picture_http_dropped, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=unsafe-picture]\nviolation-state: google[valid_picture_http_dropped, stage=terminal, accepted=True, err=0/, fetch=1, cacheHit=False, refresh=False, forced=0, jwks=4096/2, decode=True, pic=unsafe-picture]",
+      "counterexample_actions": [
+        "a configured Google client ID reaches credential boundary validation",
+        "a nonempty bounded string credential reaches unverified header parsing",
+        "the header uses exactly RS256 and carries a nonempty kid",
+        "an empty expired or URL-mismatched cache fetches fresh JWKS before key selection",
+        "a bounded well-formed JWKS document is mapped by nonempty kid and cached with its URL and TTL",
+        "the refreshed JWKS contains the requested kid",
+        "the selected JWK parses as RSA public key material",
+        "jwt.decode is pinned to RS256 exact audience Google issuers required claims and 30 seconds leeway",
+        "mutation: a non-HTTPS or overlong picture URL is retained"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary/invalid-limit-accepted",
+      "invariant": "mutation accepting invalid limits bypasses the bounded batch contract",
+      "status": "counterexample",
+      "states_explored": 37,
+      "transitions_explored": 29,
+      "max_depth": 4,
+      "shortest_counterexample": "1. mutation: an invalid sweep limit is accepted  →  sweep[invalid_zero, stage=scan, cand=0, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n2. the scan selects only acked expired active-task deliveries in bounded deterministic order  →  sweep[invalid_zero, stage=finish, cand=0, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n3. a clean bounded batch increments expired metrics and returns its changed count  →  sweep[invalid_zero, stage=terminal, cand=0, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\nviolation-state: sweep[invalid_zero, stage=terminal, cand=0, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]",
+      "counterexample_actions": [
+        "mutation: an invalid sweep limit is accepted",
+        "the scan selects only acked expired active-task deliveries in bounded deterministic order",
+        "a clean bounded batch increments expired metrics and returns its changed count"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary/candidate-filter-removed",
+      "invariant": "mutation removing candidate filters admits ineligible or over-limit rows",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 13,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the exact integer limit passes validation  →  sweep[valid_two_good, stage=scan, cand=0, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n2. mutation: the candidate query includes fresh terminal or over-limit deliveries  →  sweep[valid_two_good, stage=item, cand=51, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\nviolation-state: sweep[valid_two_good, stage=item, cand=51, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]",
+      "counterexample_actions": [
+        "the exact integer limit passes validation",
+        "mutation: the candidate query includes fresh terminal or over-limit deliveries"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary/item-failure-aborts-batch",
+      "invariant": "mutation aborting at the first bad item blocks later fencing",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 19,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the exact integer limit passes validation  →  sweep[first_bad_then_good, stage=scan, cand=0, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n2. the scan selects only acked expired active-task deliveries in bounded deterministic order  →  sweep[first_bad_then_good, stage=item, cand=2, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n3. mutation: the first bad item raises immediately and suppresses the rest of the batch  →  sweep[first_bad_then_good, stage=terminal, cand=2, idx=0, good=0, bad=1, afterBad=0, err=True/True, commit=False, bcast=False/False]\nviolation-state: sweep[first_bad_then_good, stage=terminal, cand=2, idx=0, good=0, bad=1, afterBad=0, err=True/True, commit=False, bcast=False/False]",
+      "counterexample_actions": [
+        "the exact integer limit passes validation",
+        "the scan selects only acked expired active-task deliveries in bounded deterministic order",
+        "mutation: the first bad item raises immediately and suppresses the rest of the batch"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary/item-failure-aborts-batch",
+      "invariant": "mutation raising the first error early violates batch-end error ordering",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 19,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the exact integer limit passes validation  →  sweep[first_bad_then_good, stage=scan, cand=0, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n2. the scan selects only acked expired active-task deliveries in bounded deterministic order  →  sweep[first_bad_then_good, stage=item, cand=2, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n3. mutation: the first bad item raises immediately and suppresses the rest of the batch  →  sweep[first_bad_then_good, stage=terminal, cand=2, idx=0, good=0, bad=1, afterBad=0, err=True/True, commit=False, bcast=False/False]\nviolation-state: sweep[first_bad_then_good, stage=terminal, cand=2, idx=0, good=0, bad=1, afterBad=0, err=True/True, commit=False, bcast=False/False]",
+      "counterexample_actions": [
+        "the exact integer limit passes validation",
+        "the scan selects only acked expired active-task deliveries in bounded deterministic order",
+        "mutation: the first bad item raises immediately and suppresses the rest of the batch"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary/first-error-swallowed",
+      "invariant": "mutation swallowing the first error hides item failure from direct callers",
+      "status": "counterexample",
+      "states_explored": 39,
+      "transitions_explored": 31,
+      "max_depth": 6,
+      "shortest_counterexample": "1. the exact integer limit passes validation  →  sweep[first_bad_then_good, stage=scan, cand=0, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n2. the scan selects only acked expired active-task deliveries in bounded deterministic order  →  sweep[first_bad_then_good, stage=item, cand=2, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n3. one bad item rolls back only its own transaction and is remembered as the first error  →  sweep[first_bad_then_good, stage=item, cand=2, idx=1, good=0, bad=1, afterBad=0, err=False/False, commit=False, bcast=False/False]\n4. expire_delivery commits durable fencing before any process-local notification  →  sweep[first_bad_then_good, stage=item, cand=2, idx=2, good=1, bad=1, afterBad=1, err=False/False, commit=True, bcast=True/False]\n5. all selected rows have had their isolated item transaction  →  sweep[first_bad_then_good, stage=finish, cand=2, idx=2, good=1, bad=1, afterBad=1, err=False/False, commit=True, bcast=True/False]\n6. mutation: the first item error is swallowed after the batch  →  sweep[first_bad_then_good, stage=terminal, cand=2, idx=2, good=1, bad=1, afterBad=1, err=False/False, commit=True, bcast=True/False]\nviolation-state: sweep[first_bad_then_good, stage=terminal, cand=2, idx=2, good=1, bad=1, afterBad=1, err=False/False, commit=True, bcast=True/False]",
+      "counterexample_actions": [
+        "the exact integer limit passes validation",
+        "the scan selects only acked expired active-task deliveries in bounded deterministic order",
+        "one bad item rolls back only its own transaction and is remembered as the first error",
+        "expire_delivery commits durable fencing before any process-local notification",
+        "all selected rows have had their isolated item transaction",
+        "mutation: the first item error is swallowed after the batch"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "delivery-sweeper-item-isolation-and-commit-boundary/broadcast-before-commit",
+      "invariant": "mutation notifying before commit rolls back fenced state after a broadcast",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 18,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the exact integer limit passes validation  →  sweep[valid_two_good, stage=scan, cand=0, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n2. the scan selects only acked expired active-task deliveries in bounded deterministic order  →  sweep[valid_two_good, stage=item, cand=2, idx=0, good=0, bad=0, afterBad=0, err=False/False, commit=False, bcast=False/False]\n3. mutation: the notification is attempted before durable commit  →  sweep[valid_two_good, stage=item, cand=2, idx=1, good=1, bad=0, afterBad=0, err=False/False, commit=True, bcast=True/False]\nviolation-state: sweep[valid_two_good, stage=item, cand=2, idx=1, good=1, bad=0, afterBad=0, err=False/False, commit=True, bcast=True/False]",
+      "counterexample_actions": [
+        "the exact integer limit passes validation",
+        "the scan selects only acked expired active-task deliveries in bounded deterministic order",
+        "mutation: the notification is attempted before durable commit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "delivery-sweeper-concurrent-single-winner/cas-removed",
+      "invariant": "mutation removing the conditional update lets both sweepers write uncertainty",
+      "status": "counterexample",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 2,
+      "shortest_counterexample": "1. sweeper a wins the conditional acked-and-expired update  →  race[a=done,b=idle,winner=a,writes=1,frames=1]\n2. mutation: sweeper b also writes uncertainty after the CAS winner  →  race[a=done,b=done,winner=a,writes=2,frames=2]\nviolation-state: race[a=done,b=done,winner=a,writes=2,frames=2]",
+      "counterexample_actions": [
+        "sweeper a wins the conditional acked-and-expired update",
+        "mutation: sweeper b also writes uncertainty after the CAS winner"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary/cross-scope-included",
+      "invariant": "mutation including cross-agent or cross-room rows violates socket isolation",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: a row for another agent or room enters this socket's reconciliation frame set  →  recon[cross_scope_rows, idx=1/1, cross=1, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\nviolation-state: recon[cross_scope_rows, idx=1/1, cross=1, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]",
+      "counterexample_actions": [
+        "mutation: a row for another agent or room enters this socket's reconciliation frame set"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary/batch-unbounded",
+      "invariant": "mutation scanning more than fifty rows violates the bounded batch contract",
+      "status": "counterexample",
+      "states_explored": 68,
+      "transitions_explored": 63,
+      "max_depth": 51,
+      "shortest_counterexample": "1. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=1/1, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n2. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=2/2, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n3. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=3/3, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n4. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=4/4, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n5. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=5/5, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n6. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=6/6, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n7. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=7/7, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n8. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=8/8, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n9. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=9/9, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n10. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=10/10, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n11. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=11/11, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n12. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=12/12, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n13. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=13/13, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n14. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=14/14, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n15. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=15/15, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n16. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=16/16, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n17. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=17/17, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n18. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=18/18, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n19. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=19/19, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n20. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=20/20, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n21. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=21/21, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n22. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=22/22, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n23. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=23/23, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n24. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=24/24, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n25. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=25/25, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n26. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=26/26, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n27. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=27/27, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n28. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=28/28, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n29. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=29/29, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n30. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=30/30, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n31. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=31/31, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n32. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=32/32, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n33. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=33/33, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n34. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=34/34, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n35. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=35/35, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n36. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=36/36, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n37. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=37/37, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n38. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=38/38, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n39. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=39/39, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n40. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=40/40, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n41. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=41/41, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n42. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=42/42, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n43. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=43/43, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n44. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=44/44, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n45. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=45/45, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n46. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=46/46, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n47. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=47/47, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n48. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=48/48, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n49. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=49/49, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n50. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=50/50, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\n51. an ordinary in-scope row is processed inside the bounded scan  →  recon[oversized_batch_attempt, idx=51/51, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]\nviolation-state: recon[oversized_batch_attempt, idx=51/51, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=0/body0]",
+      "counterexample_actions": [
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan",
+        "an ordinary in-scope row is processed inside the bounded scan"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary/cancel-carries-body",
+      "invariant": "mutation putting task content in cancellation frames leaks bodies after revocation",
+      "status": "counterexample",
+      "states_explored": 11,
+      "transitions_explored": 6,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: cancellation compensation carries the task body  →  recon[cancel_after_revocation, idx=1/1, cross=0, repair=0/0/0, dup=0, cancel=1/body1, room=0/body0]\nviolation-state: recon[cancel_after_revocation, idx=1/1, cross=0, repair=0/0/0, dup=0, cancel=1/body1, room=0/body0]",
+      "counterexample_actions": [
+        "mutation: cancellation compensation carries the task body"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary/room-frame-includes-body",
+      "invariant": "mutation putting query or content in room compensation frames leaks room data",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 7,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: room reconciliation leaks task query or message content  →  recon[room_channel_projection, idx=1/1, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=1/body1]\nviolation-state: recon[room_channel_projection, idx=1/1, cross=0, repair=0/0/0, dup=0, cancel=0/body0, room=1/body1]",
+      "counterexample_actions": [
+        "mutation: room reconciliation leaks task query or message content"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary/repair-failure-aborts",
+      "invariant": "mutation aborting the scan on one bad repair blocks later repairs",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the first bad repair aborts the scan and suppresses later repairs  →  recon[agent_mixed_rows, idx=1/1, cross=0, repair=1/1/0, dup=0, cancel=0/body0, room=0/body0]\nviolation-state: recon[agent_mixed_rows, idx=1/1, cross=0, repair=1/1/0, dup=0, cancel=0/body0, room=0/body0]",
+      "counterexample_actions": [
+        "mutation: the first bad repair aborts the scan and suppresses later repairs"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "task-reconciler-scope-repair-and-frame-boundary/repair-recheck-removed",
+      "invariant": "mutation skipping repair rechecks duplicates dispatch",
+      "status": "counterexample",
+      "states_explored": 15,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. one repair exception is isolated, counted, and the pending row remains for a later pass  →  recon[agent_mixed_rows, idx=1/1, cross=0, repair=1/1/0, dup=0, cancel=0/body0, room=0/body0]\n2. mutation: repair skips the state/attempt/lease recheck and re-offers a live or changed row  →  recon[agent_mixed_rows, idx=2/2, cross=0, repair=2/1/1, dup=1, cancel=0/body0, room=0/body0]\nviolation-state: recon[agent_mixed_rows, idx=2/2, cross=0, repair=2/1/1, dup=1, cancel=0/body0, room=0/body0]",
+      "counterexample_actions": [
+        "one repair exception is isolated, counted, and the pending row remains for a later pass",
+        "mutation: repair skips the state/attempt/lease recheck and re-offers a live or changed row"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "task-reconciler-retry-dedupe-and-cache-boundary/duplicate-immediately",
+      "invariant": "mutation resending an exact frame immediately violates dedupe cadence",
+      "status": "counterexample",
+      "states_explored": 3,
+      "transitions_explored": 2,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the first agent_task control frame is sent and recorded with its exact frame bytes and timestamp  →  dedupe[step=1,sent=1,dup=0,retry=1,cache=4096]\n2. mutation: the exact retry frame is sent again immediately  →  dedupe[step=2,sent=2,dup=1,retry=1,cache=4096]\nviolation-state: dedupe[step=2,sent=2,dup=1,retry=1,cache=4096]",
+      "counterexample_actions": [
+        "the first agent_task control frame is sent and recorded with its exact frame bytes and timestamp",
+        "mutation: the exact retry frame is sent again immediately"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "task-reconciler-retry-dedupe-and-cache-boundary/cache-unbounded",
+      "invariant": "mutation removing FIFO eviction grows the sent cache without bound",
+      "status": "counterexample",
+      "states_explored": 5,
+      "transitions_explored": 4,
+      "max_depth": 4,
+      "shortest_counterexample": "1. the first agent_task control frame is sent and recorded with its exact frame bytes and timestamp  →  dedupe[step=1,sent=1,dup=0,retry=1,cache=4096]\n2. an exact repeat inside two seconds is suppressed until durable ACK state changes  →  dedupe[step=2,sent=1,dup=0,retry=1,cache=4096]\n3. after the two-second retry cadence a still-unacked control frame may repeat once  →  dedupe[step=3,sent=2,dup=0,retry=2,cache=4096]\n4. mutation: the sent-frame cache grows without its FIFO bound  →  dedupe[step=4,sent=2,dup=0,retry=2,cache=4097]\nviolation-state: dedupe[step=4,sent=2,dup=0,retry=2,cache=4097]",
+      "counterexample_actions": [
+        "the first agent_task control frame is sent and recorded with its exact frame bytes and timestamp",
+        "an exact repeat inside two seconds is suppressed until durable ACK state changes",
+        "after the two-second retry cadence a still-unacked control frame may repeat once",
+        "mutation: the sent-frame cache grows without its FIFO bound"
       ],
       "expected": "counterexample"
     }
