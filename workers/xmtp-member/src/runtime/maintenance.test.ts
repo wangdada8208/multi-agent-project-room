@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdtemp } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
-import { createMaintenanceTimer } from "./maintenance.ts";
+import { ConsentQueue } from "../consentQueue.ts";
+import { createConsentLifecycleReconciler, createMaintenanceTimer } from "./maintenance.ts";
 
 test("maintenance timer does not overlap a slow maintenance operation", async (t) => {
   let tick: (() => void) | undefined;
@@ -47,4 +51,48 @@ test("maintenance timer does not overlap a slow maintenance operation", async (t
   tick();
   await flush();
   assert.equal(started, 2, "the next tick runs after the slow operation finishes");
+});
+
+test("consent lifecycle reconciler is single-flight across manual and timer-driven callers", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mapr-consent-reconcile-"));
+  const queue = new ConsentQueue(path.join(dir, "consents.json"));
+  await queue.load();
+  await queue.add({
+    request_id: "receipt-race",
+    requester: "0x1111111111111111111111111111111111111111",
+    conversation_id: "room-1",
+    scope: "calendar.free_busy",
+    purpose: "test",
+    constraints: { date_from: "2026-10-01", date_to: "2026-10-02" },
+    created_at: "2026-10-01T00:00:00.000Z",
+  });
+  await queue.claim("receipt-race", "approved", new Date("2026-10-01T00:00:01Z"));
+  await queue.transition("receipt-race", "awaiting_receipt", new Date("2026-10-01T00:00:02Z"), {
+    outbox: "persisted receipt",
+    outbox_at: "2026-10-01T00:00:02.000Z",
+    result_status: "executed",
+  });
+
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const sends: string[] = [];
+  const reconcile = createConsentLifecycleReconciler({
+    actionDeps: {
+      selfAddress: "0x2222222222222222222222222222222222222222",
+      privateKey: "0x0000000000000000000000000000000000000000000000000000000000000001",
+      queue,
+      send: async (_conversation, text) => { sends.push(text); await gate; },
+      appendLedger: async () => {},
+      now: () => new Date("2026-10-01T00:01:00Z"),
+    },
+    consentWorkState: () => null,
+    emitConsentSettledWorkState: () => {},
+  });
+
+  const first = reconcile();
+  await new Promise((resolve) => setImmediate(resolve));
+  const second = reconcile();
+  release();
+  await Promise.all([first, second]);
+  assert.equal(sends.length, 1, "overlapping reconciliation must not send the same persisted receipt twice");
 });

@@ -71,6 +71,29 @@ test("stop releases a pending backoff instead of keeping shutdown alive", async 
   ]));
 });
 
+test("a failed stop does not start a duplicate stream and is observable", async () => {
+  let stops = 0;
+  let starts = 0;
+  let reported = 0;
+  const supervisor = createStreamRestartSupervisor({
+    start: async () => { starts++; },
+    stop: async () => {
+      stops++;
+      if (stops === 1) throw new Error("old stream did not stop");
+    },
+    isStopped: () => false,
+    baseDelayMs: 1,
+    capDelayMs: 2,
+    random: () => 0.5,
+    onStopFailure: () => { reported++; },
+  });
+  await supervisor.noteStreamError();
+  assert.equal(stops, 2, "the failed stop is retried instead of ignored");
+  assert.equal(starts, 1, "start happens only after a stop has succeeded");
+  assert.equal(reported, 1);
+  supervisor.stop();
+});
+
 test("start failure is retried with backoff instead of leaving streams dead", async () => {
   let starts = 0;
   let stops = 0;

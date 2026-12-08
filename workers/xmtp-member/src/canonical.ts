@@ -30,6 +30,7 @@ export const MAX_PARAM_DEPTH = 8;
 export const MAX_PARAM_KEYS = 128;
 export const MAX_PARAM_ARRAY = 200;
 export const MAX_PARAM_BYTES = 8192;
+export const MAX_TASK_ROUNDS = 64;
 
 /** 参数形状上限：嵌套深度、总键数（共享预算）、单数组长度。 */
 export function paramsShapeOk(value: unknown): boolean {

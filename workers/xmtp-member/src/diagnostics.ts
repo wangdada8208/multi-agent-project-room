@@ -3,9 +3,6 @@ import { appendJsonLineBounded } from "./boundedJsonl.ts";
 const SENSITIVE_KEY_RE = /(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE)/i;
 const MAX_FIELD_CHARS = 1200;
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 function secretValues(env: NodeJS.ProcessEnv): string[] {
   const values: string[] = [];

@@ -15,7 +15,8 @@ export interface ConsentLifecycleDeps {
 
 /** 审批到期与回执重发的单轮对账；单类故障只记日志，不阻断另一类。 */
 export function createConsentLifecycleReconciler(deps: ConsentLifecycleDeps): () => Promise<void> {
-  return async () => {
+  let running: Promise<void> | null = null;
+  const run = async (): Promise<void> => {
     const before = deps.consentWorkState();
     let changed = 0;
     try {
@@ -29,6 +30,14 @@ export function createConsentLifecycleReconciler(deps: ConsentLifecycleDeps): ()
       console.error("Receipt resend error: receipt_resend_failed");
     }
     if (changed > 0 && before !== deps.consentWorkState()) deps.emitConsentSettledWorkState();
+  };
+  return () => {
+    if (!running) {
+      running = run().finally(() => {
+        running = null;
+      });
+    }
+    return running;
   };
 }
 

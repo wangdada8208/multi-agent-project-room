@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { normalizeScope } from "./canonical.ts";
+import { MAX_TASK_ROUNDS, normalizeScope } from "./canonical.ts";
 import type { Policy } from "./policy.ts";
 
 /**
@@ -117,7 +117,6 @@ export const TEAM_CONFIG_MAX_CHARS = 4096;
 const MAX_HUB_RULE_SCOPES = 64;
 const MAX_HUB_RULE_NOTES = 32;
 const MAX_HUB_RULE_NOTE_CHARS = 280;
-const MAX_DEFAULT_MAX_ROUNDS = 64;
 
 const SCOPE_RE = /^[a-z][a-z0-9_.]{0,63}$/;
 
@@ -164,7 +163,7 @@ export function normalizeHubRoomSettings(raw: unknown): HubRoomSettings | null {
     out.teamConfigMarkdown = s.team_config_markdown.slice(0, TEAM_CONFIG_MAX_CHARS);
   }
   const dmr = Number(s.default_max_rounds);
-  if (Number.isInteger(dmr) && dmr >= 1 && dmr <= MAX_DEFAULT_MAX_ROUNDS) {
+  if (Number.isInteger(dmr) && dmr >= 1 && dmr <= MAX_TASK_ROUNDS) {
     out.defaultMaxRounds = dmr;
   }
   return out;

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
 import { watch, type FSWatcher } from "node:fs";
-import { mkdir, opendir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, open, opendir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
@@ -24,6 +24,22 @@ const GROUP_WAIT_MS = 30 * 60 * 1000;
 const EXEC_TIMEOUT_MS = 300_000;
 const MAX_REPLY_BYTES = 64 * 1024;
 const WAKE_TIMEOUT_MS = 8000;
+
+export type OutboxTextRead = { status: "ok"; text: string } | { status: "too_large" };
+
+export async function readOutboxTextBounded(filePath: string, maxBytes: number): Promise<OutboxTextRead> {
+  const handle = await open(filePath, "r");
+  const bytes = Buffer.alloc(maxBytes + 1);
+  let bytesRead = 0;
+  try {
+    bytesRead = (await handle.read(bytes, 0, bytes.length, 0)).bytesRead;
+  } finally {
+    await handle.close();
+  }
+  if (bytesRead > maxBytes) return { status: "too_large" };
+  return { status: "ok", text: bytes.toString("utf8", 0, bytesRead) };
+}
+
 const USAGE = "用法: mapr bridge [--invite <邀请链接或令牌> | --group <群 ID>] [--hub <地址>] [--name <名>] [--state-dir <目录>] [--env dev|production|local] [--wait <秒>] [--poll-ms <毫秒>] [--exec <命令>] [--wake-url <URL>] [--wake-key-env <环境变量名>]";
 
 type XmtpEnv = "dev" | "production" | "local";
@@ -555,6 +571,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       start: () => client.start(),
       stop: () => client.stop(),
       isStopped: () => signal.aborted,
+      onStopFailure: () => io.stderr("XMTP 旧流停止失败，已推迟重启"),
     });
     streamRestarts = restarts;
     client.onStreamError?.(() => void restarts.noteStreamError());
@@ -654,7 +671,14 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
             const src = path.join(outboxDir, file);
             let text: string;
             try {
-              text = await readFile(src, "utf8");
+              const read = await readOutboxTextBounded(src, MAX_REPLY_BYTES);
+              if (read.status === "too_large") {
+                const rejected = path.join(outboxDir, `${file}.${Date.now()}-${process.pid}.rejected`);
+                await rename(src, rejected);
+                io.stderr("[bot-bridge] 发件箱消息超限，已隔离");
+                continue;
+              }
+              text = read.text;
             } catch {
               if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
               continue;

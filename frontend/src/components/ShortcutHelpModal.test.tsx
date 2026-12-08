@@ -96,6 +96,16 @@ describe("ShortcutHelpModal", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+
+  it("keeps shortcut rows at least 44px tall for narrow touch screens", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const source: unknown = fs.readFileSync("src/components/ShortcutHelpModal.tsx", "utf8");
+    if (typeof source !== "string") throw new Error("could not read ShortcutHelpModal.tsx");
+
+    expect(source).toMatch(/\.shortcut-help \.shortcut-help__item\{[^}]*min-height:44px/);
+  });
+
   it("renders nothing while closed", () => {
     render(false);
     expect(host.querySelector('[role="dialog"]')).toBeNull();

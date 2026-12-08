@@ -326,19 +326,6 @@ body.parlor-room-locking .wb-assistant-strip {
   pointer-events: none;
 }
 
-.wb-encryption__lock-button {
-  min-height: 40px;
-  transition: transform var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
-}
-
-.wb-encryption__lock-button:active,
-.wb-encryption__lock-button--sealing {
-  transform: scale(0.96);
-}
-
-.wb-encryption__lock-button--sealing {
-  box-shadow: inset 0 0 0 1px var(--border-2);
-}
 
 .unlock-local-mark,
 .unlock-draft-cue {
@@ -391,18 +378,12 @@ body.parlor-room-locking .wb-assistant-strip {
   color: var(--text-2);
 }
 
-@media (max-width: 767px) {
-  .wb-encryption__lock-button {
-    min-height: 44px;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   body.parlor-room-locking .wb-stream,
   body.parlor-room-locking .wb-composer-slot,
   body.parlor-room-locking .wb-checklist-card,
-  body.parlor-room-locking .wb-assistant-strip,
-  .wb-encryption__lock-button {
+  body.parlor-room-locking .wb-assistant-strip {
     transition: none;
   }
 }

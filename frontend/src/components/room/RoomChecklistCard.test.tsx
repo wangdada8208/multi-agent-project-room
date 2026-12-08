@@ -118,6 +118,44 @@ describe("RoomChecklistCard", () => {
     await flushUntil(() => host.textContent?.includes("周五前确认同事反馈并收尾") === true, "edited checklist item");
   });
 
+
+  it("does not submit a manual or edited note while IME composition is being confirmed", async () => {
+    act(() => root.render(<Probe />));
+    await flushUntil(() => Boolean(host.querySelector(".wb-checklist-card__add")), "manual entry");
+    await act(async () => host.querySelector<HTMLButtonElement>(".wb-checklist-card__add")?.click());
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="新待办内容"]');
+    const form = input?.closest("form");
+    if (!input || !form) throw new Error("Missing manual checklist editor");
+    setInput(input, "中文输入确认");
+
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('input[aria-label="新待办内容"]')).not.toBeNull();
+    expect(host.textContent).not.toContain("中文输入确认");
+
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: false }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    await flushUntil(() => host.textContent?.includes("中文输入确认") === true, "manual item after composition ended");
+
+    const edit = [...host.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.getAttribute("aria-label")?.startsWith("编辑这条待办：中文输入确认"));
+    await act(async () => edit?.click());
+    const editInput = host.querySelector<HTMLInputElement>('input[aria-label="编辑待办内容"]');
+    const editForm = editInput?.closest("form");
+    if (!editInput || !editForm) throw new Error("Missing checklist edit editor");
+    setInput(editInput, "中文输入确认后收尾");
+    await act(async () => {
+      editInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }));
+      editForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('input[aria-label="编辑待办内容"]')).not.toBeNull();
+    expect(host.textContent).not.toContain("中文输入确认后收尾");
+  });
+
   it("shows only a locked quiet card without exposing stored plaintext", async () => {
     expect(await saveEncryptedRoomChecklist({
       roomId, identityAddress, keyMaterial, items: [storedItem({ title: "锁住以后不能显示" })],

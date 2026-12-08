@@ -265,6 +265,9 @@
 .shortcut-help li span { color: var(--text-1); }
 .shortcut-help__note { margin-top: var(--s-4); }
 .command-palette button:focus-visible, .shortcut-help button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (max-width: 1023px) {
+  .command-palette__search > button, .shortcut-help__header > button { width: 44px; height: 44px; }
+}
 @media (max-width: 640px) {
   .command-palette.lg-dialog { padding-bottom: var(--kb, 0px); }
   .command-palette.lg-dialog > .lg-dialog-card.lg-glass {
@@ -273,7 +276,6 @@
   }
   .command-palette__list { max-height: 660px; }
   .command-palette__item { min-height: 52px; gap: var(--s-2); padding-inline: var(--s-2); }
-  .command-palette__search > button, .shortcut-help__header > button { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .command-palette__item { transition: none; }
