@@ -9094,6 +9094,482 @@
       "path": "backend/app/api/permissions.py",
       "meaning": "role update returns the committed row without a refresh roundtrip",
       "found": true
+    },
+    {
+      "id": "m50.cloud.paused-return-before-renewal",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "removed and paused seat classifications return before any token renewal POST",
+      "found": true
+    },
+    {
+      "id": "m50.cloud.await-token-before-memory",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "the poller awaits durable token persistence before assigning renewed memory state",
+      "found": true
+    },
+    {
+      "id": "m50.cloud.verify-after-token-callback",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "the lease reaches online only after the token callback and removal or paused branches",
+      "found": true
+    },
+    {
+      "id": "m50.runtime.rotate-before-active-token",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "runtime memory and downstream currentHubToken commit only after durable pairing rotation",
+      "found": true
+    },
+    {
+      "id": "m50.runtime.renew-cloud-owned-only",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "token renewal is enabled only for a cloud-owned pairing without a helper-local seat",
+      "found": true
+    },
+    {
+      "id": "m50.runtime.cleanup-current-active-token",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "confirmed revocation cleanup receives the current activeToken rather than the initial token",
+      "found": true
+    },
+    {
+      "id": "m50.bridge.secure-write-before-memory",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bot bridge writes seat.json securely before committing the renewed token in memory",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.invalid-token-rejected",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "empty or control-character token rotations are rejected before file access",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.private-regular-env-required",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing env rotation refuses non-regular files and group/other permission bits",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.already-rotated-write-free",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "a crash retry whose durable tokens already match next returns already_rotated without writing",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.previous-token-required",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "rotation refuses files that do not contain the exact previous token",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.only-scoped-token-lines",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.temp-wx-0600-fsync-close",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "the pairing replacement uses an exclusive owner-only temporary file with fsync before close",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.compare-before-rename",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "the original env image is reread and compared before atomic rename",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.directory-fsync-after-rename",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "the containing directory is fsynced after the pairing env rename",
+      "found": true
+    },
+    {
+      "id": "m50.cli.env-uses-spec-keys",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "cliAgentEnv copies LANG TERM and only the spec providerEnvKeys and envKeys",
+      "found": true
+    },
+    {
+      "id": "m50.cli.provider-key-catalog",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "the provider key catalog is explicit rather than ambient child state",
+      "found": true
+    },
+    {
+      "id": "m50.cli.dsh-only-deepseek",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "DeepSeek Harness declares only DEEPSEEK_API_KEY as its provider key",
+      "found": true
+    },
+    {
+      "id": "m50.cli.qoder-only-dashscope",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "Qoder declares only DASHSCOPE_API_KEY as its provider key",
+      "found": true
+    },
+    {
+      "id": "m50.cli.copilot-no-provider-keys",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "Copilot CLI declares GitHub/Copilot envKeys and no providerEnvKeys",
+      "found": true
+    },
+    {
+      "id": "m50.cli.qwen-exact-provider-subset",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "Qwen Code declares exactly its OpenAI-compatible and DashScope provider subset",
+      "found": true
+    },
+    {
+      "id": "m50.cli.final-env-home-and-minimal-path",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the final child environment adds HOME and the computed minimal PATH rather than raw process env",
+      "found": true
+    },
+    {
+      "id": "m50.abort.precheck-before-spawn",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "runCli rejects a pre-aborted signal before the first spawn call",
+      "found": true
+    },
+    {
+      "id": "m50.abort.exact-error-shape",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "cancellation uses the exact DOMException AbortError shape",
+      "found": true
+    },
+    {
+      "id": "m50.abort.term-then-kill-timer",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "post-spawn abort sends SIGTERM and arms the bounded SIGKILL escalation",
+      "found": true
+    },
+    {
+      "id": "m50.abort.close-rejects-after-abort",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the close handler rejects with AbortError instead of resolving after cancellation",
+      "found": true
+    },
+    {
+      "id": "m50.abort.spawn-shell-free-piped-detached",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI spawn is shell-free with piped stdio and a detached POSIX process group",
+      "found": true
+    },
+    {
+      "id": "m50.http.openai-close-before-throw",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "OpenAI-compatible non-2xx responses close the body before throwing",
+      "found": true
+    },
+    {
+      "id": "m50.http.webhook-close-before-throw",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "webhook non-2xx responses close the body before throwing",
+      "found": true
+    },
+    {
+      "id": "m50.http.model-close-before-throw",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "legacy model completion non-2xx responses close the body before throwing",
+      "found": true
+    },
+    {
+      "id": "m50.http.close-cancels-body",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "closeResponseBody awaits cancellation of the intentionally unread response body",
+      "found": true
+    },
+    {
+      "id": "m50.http.success-bounded-json",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "successful model responses still use the bounded JSON reader",
+      "found": true
+    },
+    {
+      "id": "m50.seat.lifecycle-tail-chain",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "per-seat lifecycle operations serialize through the lifecycleTails promise chain",
+      "found": true
+    },
+    {
+      "id": "m50.seat.start-ticket-increments",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "each start invocation receives a monotonically increasing per-seat ticket",
+      "found": true
+    },
+    {
+      "id": "m50.seat.invalidation-watermark-max",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "stop invalidates the maximum start ticket issued so far",
+      "found": true
+    },
+    {
+      "id": "m50.seat.cancel-before-waiting",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "stop makes cancellation visible before waiting for an in-flight start",
+      "found": true
+    },
+    {
+      "id": "m50.seat.generation-checks-around-spawn",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "spawn preparation and post-spawn installation both fence stale generations and kill stale candidates",
+      "found": true
+    },
+    {
+      "id": "m50.seat.stop-close-before-clear",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "stop awaits child close before clearing child state and reporting stopped",
+      "found": true
+    },
+    {
+      "id": "m50.seat.invalidated-start-skipped",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "a queued start whose ticket is invalidated returns without calling startUnlocked",
+      "found": true
+    },
+    {
+      "id": "m50.redact.connector-pem-regex",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "connector redaction has a multiline PEM private-key pattern",
+      "found": true
+    },
+    {
+      "id": "m50.redact.connector-jwt-regex",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "connector redaction has a JWT shape pattern",
+      "found": true
+    },
+    {
+      "id": "m50.redact.connector-provider-cloud-regex",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "connector API token redaction covers GitHub Slack AWS and Google token shapes",
+      "found": true
+    },
+    {
+      "id": "m50.redact.connector-pem-before-narrow",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "PEM redaction runs before narrower bearer and JWT replacements",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-pem",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic text redacts multiline PEM private keys",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-jwt",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic text redacts JWT shapes",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-provider-cloud",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic text redacts GitHub Slack AWS and Google token shapes",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-object-sensitive-key",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic object recursion replaces sensitive keys instead of serializing their values",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-redact-before-jsonl",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "appendDiagnosticEvent redacts the full event before bounded JSONL writing",
+      "found": true
+    },
+    {
+      "id": "m50.backend.search-missing-permission-first",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "search runs the same permission denial path before reporting a missing room",
+      "found": true
+    },
+    {
+      "id": "m50.backend.search-viewer-required",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "existing room search still requires at least viewer access",
+      "found": true
+    },
+    {
+      "id": "m50.backend.helper-permission-before-active-room",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper activity checks owner write membership before the active-room probe",
+      "found": true
+    },
+    {
+      "id": "m50.backend.agent-authority-before-active-room",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent activity checks membership or seat authority before the active-room probe",
+      "found": true
+    },
+    {
+      "id": "m50.backend.active-room-probe-after-authority",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the explicit 404 active-room probe is the later authorized stale-room path",
+      "found": true
+    },
+    {
+      "id": "m50.backend.helper-access-before-actor-allowlist",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper room authorization precedes actor allowlist loading and ingest",
+      "found": true
+    },
+    {
+      "id": "m50.backend.agent-access-before-event-loop",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent room authorization precedes event validation and ingest",
+      "found": true
+    },
+    {
+      "id": "m50.backend.inactive-room-no-access",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "missing inactive and foreign rooms share the generic no-access denial",
+      "found": true
+    },
+    {
+      "id": "m50.backend.shared-page-cap-constant",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "the shared page cap is derived exactly from signed BIGINT and limit 200",
+      "found": true
+    },
+    {
+      "id": "m50.backend.task-page-and-limit-validated",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "room task list validates both page and limit before service execution",
+      "found": true
+    },
+    {
+      "id": "m50.backend.approval-page-and-limit-validated",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval list validates both page and limit before service execution",
+      "found": true
+    },
+    {
+      "id": "m50.backend.task-offset-uses-validated-product",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task SQL computes OFFSET directly from the validated page and limit",
+      "found": true
+    },
+    {
+      "id": "m50.backend.approval-offset-uses-validated-product",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval SQL computes OFFSET directly from the validated page and limit",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-author-length-capped",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "knowledge author_id is capped at 36 characters by request schema validation",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-member-before-write",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "knowledge create requires member access before transport and write checks",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-impersonation-before-service",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "author impersonation is rejected before the knowledge service is called",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-current-user-authoritative",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "the service receives the authenticated current user rather than trusting payload author_id",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-xmtp-body-rejected",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "encrypted-room document bodies are rejected before persistence",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-commit-returns-without-refresh",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge create returns the committed object directly without db.refresh",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-defaults-populate-response",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/models.py",
+      "meaning": "knowledge model defaults populate id and timestamps before commit",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -15423,6 +15899,330 @@
       "states_explored": 32,
       "transitions_explored": 25,
       "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "invariant": "unauthorized missing and existing rooms share one no access response",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "invariant": "denied requests never touch or commit room data",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "invariant": "accepted task and approval pages match the exact shared boundary",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 16,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "invariant": "accepted task and approval pages never overflow signed bigint offsets",
+      "status": "proved",
+      "states_explored": 28,
+      "transitions_explored": 16,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "invariant": "overlong knowledge authors stop before route and write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "invariant": "successful knowledge writes use current user and complete defaults",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "invariant": "encrypted or impersonating knowledge requests never write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "invariant": "successful cloud rotation persists durable token before memory and online",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 20,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "invariant": "failed durable rotation never commits memory or goes online",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 20,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "invariant": "revocation cleanup uses current active token only for confirmed cloud owned pairing",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 20,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "invariant": "helper local seats never renew cloud tokens while cloud owned active seats do",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 20,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "invariant": "rotation results match the exact durable input lattice",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 39,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "invariant": "successful rotation converges scoped tokens and preserves unrelated lines",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 39,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "invariant": "crash retry is write free and mixed durable state converges",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 39,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "invariant": "successful rotation is private fsynced compared atomic and dirsynced",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 39,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "invariant": "concurrent pairing env change always blocks rename",
+      "status": "proved",
+      "states_explored": 48,
+      "transitions_explored": 39,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "invariant": "single provider cli never receives unrelated provider keys",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "invariant": "child environment is exactly the declared whitelist plus minimal base",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "invariant": "member pairing and xmtp secrets never cross cli child boundary",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "invariant": "cli path is computed minimal path not raw parent path",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "invariant": "pre cancelled cli calls fail with abort error and zero spawns",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "invariant": "aborted cli calls never resolve successfully",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "invariant": "post spawn abort uses sigterm grace sigkill before abort error",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "invariant": "cli spawn shape is shell free piped and detached on posix",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "invariant": "non 2xx responses close their body exactly once on every engine surface",
+      "status": "proved",
+      "states_explored": 21,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "invariant": "http error never escapes before response close completion",
+      "status": "proved",
+      "states_explored": 21,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "invariant": "http error text is status only and never contains body or credentials",
+      "status": "proved",
+      "states_explored": 21,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "invariant": "successful http responses use bounded json without error body cancellation",
+      "status": "proved",
+      "states_explored": 21,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "invariant": "start tickets are strictly monotonic and stop invalidation is visible first",
+      "status": "proved",
+      "states_explored": 111,
+      "transitions_explored": 107,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "invariant": "seat lifecycle operations never overlap per seat",
+      "status": "proved",
+      "states_explored": 111,
+      "transitions_explored": 107,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "invariant": "stale or cancelled start candidates never land as live children",
+      "status": "proved",
+      "states_explored": 111,
+      "transitions_explored": 107,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "invariant": "stop restart has exactly one serialized replacement and duplicate start never double spawns",
+      "status": "proved",
+      "states_explored": 111,
+      "transitions_explored": 107,
+      "max_depth": 11,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "invariant": "connector never outputs pem jwt github slack aws or google credential shapes",
+      "status": "proved",
+      "states_explored": 38,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "invariant": "diagnostics text never outputs pem jwt github slack aws or google credential shapes",
+      "status": "proved",
+      "states_explored": 38,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "invariant": "pem private keys are redacted as one multiline unit before narrower token patterns",
+      "status": "proved",
+      "states_explored": 38,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "invariant": "diagnostic objects redact sensitive keys before bounded jsonl and preserve nonsecret shape",
+      "status": "proved",
+      "states_explored": 38,
+      "transitions_explored": 20,
+      "max_depth": 2,
       "expected": "proved"
     }
   ]

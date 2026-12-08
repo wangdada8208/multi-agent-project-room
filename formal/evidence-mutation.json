@@ -9094,6 +9094,482 @@
       "path": "backend/app/api/permissions.py",
       "meaning": "role update returns the committed row without a refresh roundtrip",
       "found": true
+    },
+    {
+      "id": "m50.cloud.paused-return-before-renewal",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "removed and paused seat classifications return before any token renewal POST",
+      "found": true
+    },
+    {
+      "id": "m50.cloud.await-token-before-memory",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "the poller awaits durable token persistence before assigning renewed memory state",
+      "found": true
+    },
+    {
+      "id": "m50.cloud.verify-after-token-callback",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/helper/cloudSeat.ts",
+      "meaning": "the lease reaches online only after the token callback and removal or paused branches",
+      "found": true
+    },
+    {
+      "id": "m50.runtime.rotate-before-active-token",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "runtime memory and downstream currentHubToken commit only after durable pairing rotation",
+      "found": true
+    },
+    {
+      "id": "m50.runtime.renew-cloud-owned-only",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "token renewal is enabled only for a cloud-owned pairing without a helper-local seat",
+      "found": true
+    },
+    {
+      "id": "m50.runtime.cleanup-current-active-token",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/runtime/process.ts",
+      "meaning": "confirmed revocation cleanup receives the current activeToken rather than the initial token",
+      "found": true
+    },
+    {
+      "id": "m50.bridge.secure-write-before-memory",
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "bot bridge writes seat.json securely before committing the renewed token in memory",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.invalid-token-rejected",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "empty or control-character token rotations are rejected before file access",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.private-regular-env-required",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "pairing env rotation refuses non-regular files and group/other permission bits",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.already-rotated-write-free",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "a crash retry whose durable tokens already match next returns already_rotated without writing",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.previous-token-required",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "rotation refuses files that do not contain the exact previous token",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.only-scoped-token-lines",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.temp-wx-0600-fsync-close",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "the pairing replacement uses an exclusive owner-only temporary file with fsync before close",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.compare-before-rename",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "the original env image is reread and compared before atomic rename",
+      "found": true
+    },
+    {
+      "id": "m50.pairing.directory-fsync-after-rename",
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation",
+      "path": "workers/xmtp-member/src/pairingCredentials.ts",
+      "meaning": "the containing directory is fsynced after the pairing env rename",
+      "found": true
+    },
+    {
+      "id": "m50.cli.env-uses-spec-keys",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "cliAgentEnv copies LANG TERM and only the spec providerEnvKeys and envKeys",
+      "found": true
+    },
+    {
+      "id": "m50.cli.provider-key-catalog",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "the provider key catalog is explicit rather than ambient child state",
+      "found": true
+    },
+    {
+      "id": "m50.cli.dsh-only-deepseek",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "DeepSeek Harness declares only DEEPSEEK_API_KEY as its provider key",
+      "found": true
+    },
+    {
+      "id": "m50.cli.qoder-only-dashscope",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "Qoder declares only DASHSCOPE_API_KEY as its provider key",
+      "found": true
+    },
+    {
+      "id": "m50.cli.copilot-no-provider-keys",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "Copilot CLI declares GitHub/Copilot envKeys and no providerEnvKeys",
+      "found": true
+    },
+    {
+      "id": "m50.cli.qwen-exact-provider-subset",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliAgentSpecs.ts",
+      "meaning": "Qwen Code declares exactly its OpenAI-compatible and DashScope provider subset",
+      "found": true
+    },
+    {
+      "id": "m50.cli.final-env-home-and-minimal-path",
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the final child environment adds HOME and the computed minimal PATH rather than raw process env",
+      "found": true
+    },
+    {
+      "id": "m50.abort.precheck-before-spawn",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "runCli rejects a pre-aborted signal before the first spawn call",
+      "found": true
+    },
+    {
+      "id": "m50.abort.exact-error-shape",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "cancellation uses the exact DOMException AbortError shape",
+      "found": true
+    },
+    {
+      "id": "m50.abort.term-then-kill-timer",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "post-spawn abort sends SIGTERM and arms the bounded SIGKILL escalation",
+      "found": true
+    },
+    {
+      "id": "m50.abort.close-rejects-after-abort",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "the close handler rejects with AbortError instead of resolving after cancellation",
+      "found": true
+    },
+    {
+      "id": "m50.abort.spawn-shell-free-piped-detached",
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary",
+      "path": "workers/xmtp-member/src/engines/cliEngines.ts",
+      "meaning": "CLI spawn is shell-free with piped stdio and a detached POSIX process group",
+      "found": true
+    },
+    {
+      "id": "m50.http.openai-close-before-throw",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "OpenAI-compatible non-2xx responses close the body before throwing",
+      "found": true
+    },
+    {
+      "id": "m50.http.webhook-close-before-throw",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/engines/httpEngines.ts",
+      "meaning": "webhook non-2xx responses close the body before throwing",
+      "found": true
+    },
+    {
+      "id": "m50.http.model-close-before-throw",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "legacy model completion non-2xx responses close the body before throwing",
+      "found": true
+    },
+    {
+      "id": "m50.http.close-cancels-body",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/hubHttp.ts",
+      "meaning": "closeResponseBody awaits cancellation of the intentionally unread response body",
+      "found": true
+    },
+    {
+      "id": "m50.http.success-bounded-json",
+      "model": "wave105d-http-error-response-close-before-throw-boundary",
+      "path": "workers/xmtp-member/src/modelComplete.ts",
+      "meaning": "successful model responses still use the bounded JSON reader",
+      "found": true
+    },
+    {
+      "id": "m50.seat.lifecycle-tail-chain",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "per-seat lifecycle operations serialize through the lifecycleTails promise chain",
+      "found": true
+    },
+    {
+      "id": "m50.seat.start-ticket-increments",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "each start invocation receives a monotonically increasing per-seat ticket",
+      "found": true
+    },
+    {
+      "id": "m50.seat.invalidation-watermark-max",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "stop invalidates the maximum start ticket issued so far",
+      "found": true
+    },
+    {
+      "id": "m50.seat.cancel-before-waiting",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "stop makes cancellation visible before waiting for an in-flight start",
+      "found": true
+    },
+    {
+      "id": "m50.seat.generation-checks-around-spawn",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "spawn preparation and post-spawn installation both fence stale generations and kill stale candidates",
+      "found": true
+    },
+    {
+      "id": "m50.seat.stop-close-before-clear",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "stop awaits child close before clearing child state and reporting stopped",
+      "found": true
+    },
+    {
+      "id": "m50.seat.invalidated-start-skipped",
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary",
+      "path": "workers/xmtp-member/src/helper/seats.ts",
+      "meaning": "a queued start whose ticket is invalidated returns without calling startUnlocked",
+      "found": true
+    },
+    {
+      "id": "m50.redact.connector-pem-regex",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "connector redaction has a multiline PEM private-key pattern",
+      "found": true
+    },
+    {
+      "id": "m50.redact.connector-jwt-regex",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "connector redaction has a JWT shape pattern",
+      "found": true
+    },
+    {
+      "id": "m50.redact.connector-provider-cloud-regex",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "connector API token redaction covers GitHub Slack AWS and Google token shapes",
+      "found": true
+    },
+    {
+      "id": "m50.redact.connector-pem-before-narrow",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/connectors/redact.ts",
+      "meaning": "PEM redaction runs before narrower bearer and JWT replacements",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-pem",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic text redacts multiline PEM private keys",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-jwt",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic text redacts JWT shapes",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-provider-cloud",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic text redacts GitHub Slack AWS and Google token shapes",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-object-sensitive-key",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "diagnostic object recursion replaces sensitive keys instead of serializing their values",
+      "found": true
+    },
+    {
+      "id": "m50.redact.diagnostics-redact-before-jsonl",
+      "model": "wave105d-credential-shape-redaction-boundary",
+      "path": "workers/xmtp-member/src/diagnostics.ts",
+      "meaning": "appendDiagnosticEvent redacts the full event before bounded JSONL writing",
+      "found": true
+    },
+    {
+      "id": "m50.backend.search-missing-permission-first",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "search runs the same permission denial path before reporting a missing room",
+      "found": true
+    },
+    {
+      "id": "m50.backend.search-viewer-required",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "existing room search still requires at least viewer access",
+      "found": true
+    },
+    {
+      "id": "m50.backend.helper-permission-before-active-room",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper activity checks owner write membership before the active-room probe",
+      "found": true
+    },
+    {
+      "id": "m50.backend.agent-authority-before-active-room",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent activity checks membership or seat authority before the active-room probe",
+      "found": true
+    },
+    {
+      "id": "m50.backend.active-room-probe-after-authority",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "the explicit 404 active-room probe is the later authorized stale-room path",
+      "found": true
+    },
+    {
+      "id": "m50.backend.helper-access-before-actor-allowlist",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper room authorization precedes actor allowlist loading and ingest",
+      "found": true
+    },
+    {
+      "id": "m50.backend.agent-access-before-event-loop",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent room authorization precedes event validation and ingest",
+      "found": true
+    },
+    {
+      "id": "m50.backend.inactive-room-no-access",
+      "model": "wave105b-backend-no-access-oracle-closure-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "missing inactive and foreign rooms share the generic no-access denial",
+      "found": true
+    },
+    {
+      "id": "m50.backend.shared-page-cap-constant",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/core/pagination.py",
+      "meaning": "the shared page cap is derived exactly from signed BIGINT and limit 200",
+      "found": true
+    },
+    {
+      "id": "m50.backend.task-page-and-limit-validated",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "room task list validates both page and limit before service execution",
+      "found": true
+    },
+    {
+      "id": "m50.backend.approval-page-and-limit-validated",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "approval list validates both page and limit before service execution",
+      "found": true
+    },
+    {
+      "id": "m50.backend.task-offset-uses-validated-product",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task SQL computes OFFSET directly from the validated page and limit",
+      "found": true
+    },
+    {
+      "id": "m50.backend.approval-offset-uses-validated-product",
+      "model": "wave105b-backend-shared-pagination-bigint-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval SQL computes OFFSET directly from the validated page and limit",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-author-length-capped",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "knowledge author_id is capped at 36 characters by request schema validation",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-member-before-write",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "knowledge create requires member access before transport and write checks",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-impersonation-before-service",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "author impersonation is rejected before the knowledge service is called",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-current-user-authoritative",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "the service receives the authenticated current user rather than trusting payload author_id",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-xmtp-body-rejected",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/routes.py",
+      "meaning": "encrypted-room document bodies are rejected before persistence",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-commit-returns-without-refresh",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge create returns the committed object directly without db.refresh",
+      "found": true
+    },
+    {
+      "id": "m50.backend.knowledge-defaults-populate-response",
+      "model": "wave105b-knowledge-author-validation-write-boundary",
+      "path": "backend/app/knowledge/models.py",
+      "meaning": "knowledge model defaults populate id and timestamps before commit",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -39960,6 +40436,643 @@
         "allocate the room sequence and Python timestamp before commit",
         "commit the write without requiring a refresh to populate returned fields",
         "return the already complete committed object without a refresh SELECT"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105b-backend-no-access-oracle-closure-boundary/search-existence-first",
+      "invariant": "mutation checking search existence before permission reopens the room oracle",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. probe room activity only after caller authority has been established  →  access[search-missing-foreign, status=404, detail=Room not found, probes=1, rows=False, ingest=False]\nviolation-state: access[search-missing-foreign, status=404, detail=Room not found, probes=1, rows=False, ingest=False]",
+      "counterexample_actions": [
+        "probe room activity only after caller authority has been established"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105b-backend-no-access-oracle-closure-boundary/activity-existence-first",
+      "invariant": "mutation checking activity room existence before authority reopens the room oracle",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. probe room activity only after caller authority has been established  →  access[agent-missing-no-identity, status=404, detail=Room not found, probes=1, rows=False, ingest=False]\nviolation-state: access[agent-missing-no-identity, status=404, detail=Room not found, probes=1, rows=False, ingest=False]",
+      "counterexample_actions": [
+        "probe room activity only after caller authority has been established"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105b-backend-shared-pagination-bigint-boundary/tasks-page-cap-removed",
+      "invariant": "mutation removing the task page cap overflows the signed bigint offset",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 18,
+      "max_depth": 2,
+      "shortest_counterexample": "1. validate page and limit against the shared exact bounds  →  event-page[tasks-page-overflow, accepted=True, rejected=False, service=False, offset=0]\n2. enter the list service and compute (page - 1) * limit  →  event-page[tasks-page-overflow, accepted=True, rejected=False, service=True, offset=9223372036854776000]\nviolation-state: event-page[tasks-page-overflow, accepted=True, rejected=False, service=True, offset=9223372036854776000]",
+      "counterexample_actions": [
+        "validate page and limit against the shared exact bounds",
+        "enter the list service and compute (page - 1) * limit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105b-backend-shared-pagination-bigint-boundary/approvals-page-cap-removed",
+      "invariant": "mutation removing the approval page cap overflows the signed bigint offset",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 18,
+      "max_depth": 2,
+      "shortest_counterexample": "1. validate page and limit against the shared exact bounds  →  event-page[approvals-page-overflow, accepted=True, rejected=False, service=False, offset=0]\n2. enter the list service and compute (page - 1) * limit  →  event-page[approvals-page-overflow, accepted=True, rejected=False, service=True, offset=9223372036854776000]\nviolation-state: event-page[approvals-page-overflow, accepted=True, rejected=False, service=True, offset=9223372036854776000]",
+      "counterexample_actions": [
+        "validate page and limit against the shared exact bounds",
+        "enter the list service and compute (page - 1) * limit"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105b-knowledge-author-validation-write-boundary/author-cap-removed",
+      "invariant": "mutation removing the author length cap reaches the write path",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "shortest_counterexample": "1. enter the route only after the bounded schema validates  →  knowledge[too-long-128-other, status=0, insert=False, author=-, refresh-selects=0]\n2. reject author impersonation before calling the knowledge service  →  knowledge[too-long-128-other, status=403, insert=False, author=-, refresh-selects=0]\nviolation-state: knowledge[too-long-128-other, status=403, insert=False, author=-, refresh-selects=0]",
+      "counterexample_actions": [
+        "enter the route only after the bounded schema validates",
+        "reject author impersonation before calling the knowledge service"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105b-knowledge-author-validation-write-boundary/payload-author-trusted",
+      "invariant": "mutation trusting the payload author violates authenticated authorship",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 16,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter the route only after the bounded schema validates  →  knowledge[foreign-author-36, status=0, insert=False, author=-, refresh-selects=0]\n2. call create_doc with the authenticated current user as author  →  knowledge[foreign-author-36, status=0, insert=True, author=other-user, refresh-selects=0]\n3. flush and commit the document using model defaults without a refresh  →  knowledge[foreign-author-36, status=0, insert=True, author=other-user, refresh-selects=0]\n4. return the committed document representation without a post-commit SELECT  →  knowledge[foreign-author-36, status=200, insert=True, author=other-user, refresh-selects=0]\nviolation-state: knowledge[foreign-author-36, status=200, insert=True, author=other-user, refresh-selects=0]",
+      "counterexample_actions": [
+        "enter the route only after the bounded schema validates",
+        "call create_doc with the authenticated current user as author",
+        "flush and commit the document using model defaults without a refresh",
+        "return the committed document representation without a post-commit SELECT"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105b-knowledge-author-validation-write-boundary/post-commit-refresh",
+      "invariant": "mutation restoring knowledge refresh adds a post-commit SELECT",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter the route only after the bounded schema validates  →  knowledge[valid-no-author, status=0, insert=False, author=-, refresh-selects=0]\n2. call create_doc with the authenticated current user as author  →  knowledge[valid-no-author, status=0, insert=True, author=current-user, refresh-selects=0]\n3. flush and commit the document using model defaults without a refresh  →  knowledge[valid-no-author, status=0, insert=True, author=current-user, refresh-selects=0]\n4. mutation: refresh the committed knowledge document with another SELECT  →  knowledge[valid-no-author, status=200, insert=True, author=current-user, refresh-selects=1]\nviolation-state: knowledge[valid-no-author, status=200, insert=True, author=current-user, refresh-selects=1]",
+      "counterexample_actions": [
+        "enter the route only after the bounded schema validates",
+        "call create_doc with the authenticated current user as author",
+        "flush and commit the document using model defaults without a refresh",
+        "mutation: refresh the committed knowledge document with another SELECT"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105b-knowledge-author-validation-write-boundary/xmtp-write-allowed",
+      "invariant": "mutation allowing XMTP knowledge writes commits encrypted-room bodies",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 16,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter the route only after the bounded schema validates  →  knowledge[xmtp-valid, status=0, insert=False, author=-, refresh-selects=0]\n2. call create_doc with the authenticated current user as author  →  knowledge[xmtp-valid, status=0, insert=True, author=current-user, refresh-selects=0]\n3. flush and commit the document using model defaults without a refresh  →  knowledge[xmtp-valid, status=0, insert=True, author=current-user, refresh-selects=0]\n4. return the committed document representation without a post-commit SELECT  →  knowledge[xmtp-valid, status=200, insert=True, author=current-user, refresh-selects=0]\nviolation-state: knowledge[xmtp-valid, status=200, insert=True, author=current-user, refresh-selects=0]",
+      "counterexample_actions": [
+        "enter the route only after the bounded schema validates",
+        "call create_doc with the authenticated current user as author",
+        "flush and commit the document using model defaults without a refresh",
+        "return the committed document representation without a post-commit SELECT"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105b-knowledge-author-validation-write-boundary/precommit-defaults-removed",
+      "invariant": "mutation removing model defaults returns incomplete committed documents",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 14,
+      "max_depth": 4,
+      "shortest_counterexample": "1. enter the route only after the bounded schema validates  →  knowledge[valid-no-author, status=0, insert=False, author=-, refresh-selects=0]\n2. call create_doc with the authenticated current user as author  →  knowledge[valid-no-author, status=0, insert=True, author=current-user, refresh-selects=0]\n3. flush and commit the document using model defaults without a refresh  →  knowledge[valid-no-author, status=0, insert=True, author=current-user, refresh-selects=0]\n4. return the committed document representation without a post-commit SELECT  →  knowledge[valid-no-author, status=200, insert=True, author=current-user, refresh-selects=0]\nviolation-state: knowledge[valid-no-author, status=200, insert=True, author=current-user, refresh-selects=0]",
+      "counterexample_actions": [
+        "enter the route only after the bounded schema validates",
+        "call create_doc with the authenticated current user as author",
+        "flush and commit the document using model defaults without a refresh",
+        "return the committed document representation without a post-commit SELECT"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary/memory-before-durable",
+      "invariant": "mutation committing memory before durable rotation violates persistence ordering",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 20,
+      "max_depth": 5,
+      "shortest_counterexample": "1. the seat read is active and renewal is gated by the caller's exact ownership mode  →  cloud[bridge-cloud-rotate-online, stage=renewal-decision, durable=old-token, memory=old-token, online=False, post=0, cleanup=-]\n2. the active cloud seat renewal returns a new bearer token  →  cloud[bridge-cloud-rotate-online, stage=persist, durable=old-token, memory=old-token, online=False, post=1, cleanup=-]\n3. mutation: memory is committed before the durable token write  →  cloud[bridge-cloud-rotate-online, stage=after-active, durable=next-token, memory=next-token, online=True, post=1, cleanup=-]\n4. the active cloud-seat lease tick completes  →  cloud[bridge-cloud-rotate-online, stage=terminal, durable=next-token, memory=next-token, online=True, post=1, cleanup=-]\nviolation-state: cloud[bridge-cloud-rotate-online, stage=terminal, durable=next-token, memory=next-token, online=True, post=1, cleanup=-]",
+      "counterexample_actions": [
+        "the seat read is active and renewal is gated by the caller's exact ownership mode",
+        "the active cloud seat renewal returns a new bearer token",
+        "mutation: memory is committed before the durable token write",
+        "the active cloud-seat lease tick completes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary/online-before-durable",
+      "invariant": "mutation going online before durable rotation violates the offline-until-durable boundary",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 20,
+      "max_depth": 5,
+      "shortest_counterexample": "1. the seat read is active and renewal is gated by the caller's exact ownership mode  →  cloud[bridge-cloud-rotate-online, stage=renewal-decision, durable=old-token, memory=old-token, online=False, post=0, cleanup=-]\n2. the active cloud seat renewal returns a new bearer token  →  cloud[bridge-cloud-rotate-online, stage=persist, durable=old-token, memory=old-token, online=False, post=1, cleanup=-]\n3. mutation: the lease goes online before the durable token write  →  cloud[bridge-cloud-rotate-online, stage=after-active, durable=next-token, memory=next-token, online=True, post=1, cleanup=-]\n4. the active cloud-seat lease tick completes  →  cloud[bridge-cloud-rotate-online, stage=terminal, durable=next-token, memory=next-token, online=True, post=1, cleanup=-]\nviolation-state: cloud[bridge-cloud-rotate-online, stage=terminal, durable=next-token, memory=next-token, online=True, post=1, cleanup=-]",
+      "counterexample_actions": [
+        "the seat read is active and renewal is gated by the caller's exact ownership mode",
+        "the active cloud seat renewal returns a new bearer token",
+        "mutation: the lease goes online before the durable token write",
+        "the active cloud-seat lease tick completes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary/stale-token-cleanup",
+      "invariant": "mutation cleaning with the stale process-start token misses the current revoked credential",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 20,
+      "max_depth": 5,
+      "shortest_counterexample": "1. the seat read is active and renewal is gated by the caller's exact ownership mode  →  cloud[runtime-cloud-rotate-then-confirmed-remove, stage=renewal-decision, durable=old-token, memory=old-token, online=False, post=0, cleanup=-]\n2. the active cloud seat renewal returns a new bearer token  →  cloud[runtime-cloud-rotate-then-confirmed-remove, stage=persist, durable=old-token, memory=old-token, online=False, post=1, cleanup=-]\n3. rotatePairingToken durably rotates the env file before activeToken changes  →  cloud[runtime-cloud-rotate-then-confirmed-remove, stage=after-active, durable=next-token, memory=next-token, online=True, post=1, cleanup=-]\n4. a later explicit seat read reports removal after the active rotation  →  cloud[runtime-cloud-rotate-then-confirmed-remove, stage=removal, durable=next-token, memory=next-token, online=True, post=1, cleanup=-]\n5. mutation: revocation cleanup uses the stale process-start token  →  cloud[runtime-cloud-rotate-then-confirmed-remove, stage=terminal, durable=next-token, memory=next-token, online=True, post=1, cleanup=old-token]\nviolation-state: cloud[runtime-cloud-rotate-then-confirmed-remove, stage=terminal, durable=next-token, memory=next-token, online=True, post=1, cleanup=old-token]",
+      "counterexample_actions": [
+        "the seat read is active and renewal is gated by the caller's exact ownership mode",
+        "the active cloud seat renewal returns a new bearer token",
+        "rotatePairingToken durably rotates the env file before activeToken changes",
+        "a later explicit seat read reports removal after the active rotation",
+        "mutation: revocation cleanup uses the stale process-start token"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cloud-seat-durable-token-lifecycle-boundary/renew-local-seat",
+      "invariant": "mutation renewing a helper-local seat violates the cloud-owned renewal boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 14,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the seat read is active and renewal is gated by the caller's exact ownership mode  →  cloud[runtime-local-no-renew-then-confirmed-remove, stage=renewal-decision, durable=old-token, memory=old-token, online=False, post=0, cleanup=-]\n2. a failed renewal keeps the old token and does not change the active verdict  →  cloud[runtime-local-no-renew-then-confirmed-remove, stage=after-active, durable=old-token, memory=old-token, online=True, post=1, cleanup=-]\nviolation-state: cloud[runtime-local-no-renew-then-confirmed-remove, stage=after-active, durable=old-token, memory=old-token, online=True, post=1, cleanup=-]",
+      "counterexample_actions": [
+        "the seat read is active and renewal is gated by the caller's exact ownership mode",
+        "a failed renewal keeps the old token and does not change the active verdict"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation/stale-retry-rewrites",
+      "invariant": "mutation rewriting an already rotated retry violates write-free idempotence",
+      "status": "counterexample",
+      "states_explored": 54,
+      "transitions_explored": 45,
+      "max_depth": 9,
+      "shortest_counterexample": "1. the requested seat and token pair passes the non-empty lexical validation  →  pairing[both-next-crash-retry, stage=read, result=-, agent=next-token, hub=next-token, writes=0, rename=False, error=-]\n2. the private regular pairing file is read once as the original compare image  →  pairing[both-next-crash-retry, stage=classify, result=-, agent=next-token, hub=next-token, writes=0, rename=False, error=-]\n3. mutation: already_rotated retry enters the write path again  →  pairing[both-next-crash-retry, stage=edit, result=-, agent=next-token, hub=next-token, writes=0, rename=False, error=-]\n4. only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced  →  pairing[both-next-crash-retry, stage=temp-open, result=-, agent=next-token, hub=next-token, writes=0, rename=False, error=-]\n5. a same-directory temporary env file is opened wx with owner-only 0600 permissions  →  pairing[both-next-crash-retry, stage=temp-write, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n6. the replacement bytes are written fsynced and closed before publication  →  pairing[both-next-crash-retry, stage=reread, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n7. the unchanged original image permits atomic publication  →  pairing[both-next-crash-retry, stage=rename, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n8. the temporary file is atomically renamed over the pairing env file  →  pairing[both-next-crash-retry, stage=dirsync, result=-, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\n9. the containing directory is fsynced after rename and the rotation reports rotated  →  pairing[both-next-crash-retry, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\nviolation-state: pairing[both-next-crash-retry, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]",
+      "counterexample_actions": [
+        "the requested seat and token pair passes the non-empty lexical validation",
+        "the private regular pairing file is read once as the original compare image",
+        "mutation: already_rotated retry enters the write path again",
+        "only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced",
+        "a same-directory temporary env file is opened wx with owner-only 0600 permissions",
+        "the replacement bytes are written fsynced and closed before publication",
+        "the unchanged original image permits atomic publication",
+        "the temporary file is atomically renamed over the pairing env file",
+        "the containing directory is fsynced after rename and the rotation reports rotated"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation/partial-line-replacement",
+      "invariant": "mutation replacing only one scoped token line leaves a mixed credential",
+      "status": "counterexample",
+      "states_explored": 48,
+      "transitions_explored": 39,
+      "max_depth": 9,
+      "shortest_counterexample": "1. the requested seat and token pair passes the non-empty lexical validation  →  pairing[both-old-rotate, stage=read, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n2. the private regular pairing file is read once as the original compare image  →  pairing[both-old-rotate, stage=classify, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n3. the matching seat and previous token enter scoped line replacement  →  pairing[both-old-rotate, stage=edit, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n4. mutation: only one scoped token line is replaced  →  pairing[both-old-rotate, stage=temp-open, result=-, agent=next-token, hub=old-token, writes=0, rename=False, error=-]\n5. a same-directory temporary env file is opened wx with owner-only 0600 permissions  →  pairing[both-old-rotate, stage=temp-write, result=-, agent=next-token, hub=old-token, writes=1, rename=False, error=-]\n6. the replacement bytes are written fsynced and closed before publication  →  pairing[both-old-rotate, stage=reread, result=-, agent=next-token, hub=old-token, writes=1, rename=False, error=-]\n7. the unchanged original image permits atomic publication  →  pairing[both-old-rotate, stage=rename, result=-, agent=next-token, hub=old-token, writes=1, rename=False, error=-]\n8. the temporary file is atomically renamed over the pairing env file  →  pairing[both-old-rotate, stage=dirsync, result=-, agent=next-token, hub=old-token, writes=1, rename=True, error=-]\n9. the containing directory is fsynced after rename and the rotation reports rotated  →  pairing[both-old-rotate, stage=terminal, result=rotated, agent=next-token, hub=old-token, writes=1, rename=True, error=-]\nviolation-state: pairing[both-old-rotate, stage=terminal, result=rotated, agent=next-token, hub=old-token, writes=1, rename=True, error=-]",
+      "counterexample_actions": [
+        "the requested seat and token pair passes the non-empty lexical validation",
+        "the private regular pairing file is read once as the original compare image",
+        "the matching seat and previous token enter scoped line replacement",
+        "mutation: only one scoped token line is replaced",
+        "a same-directory temporary env file is opened wx with owner-only 0600 permissions",
+        "the replacement bytes are written fsynced and closed before publication",
+        "the unchanged original image permits atomic publication",
+        "the temporary file is atomically renamed over the pairing env file",
+        "the containing directory is fsynced after rename and the rotation reports rotated"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation/unrelated-line-dropped",
+      "invariant": "mutation dropping unrelated env lines destroys user configuration",
+      "status": "counterexample",
+      "states_explored": 48,
+      "transitions_explored": 39,
+      "max_depth": 9,
+      "shortest_counterexample": "1. the requested seat and token pair passes the non-empty lexical validation  →  pairing[both-old-rotate, stage=read, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n2. the private regular pairing file is read once as the original compare image  →  pairing[both-old-rotate, stage=classify, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n3. the matching seat and previous token enter scoped line replacement  →  pairing[both-old-rotate, stage=edit, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n4. mutation: unrelated env lines are dropped from the replacement  →  pairing[both-old-rotate, stage=temp-open, result=-, agent=next-token, hub=next-token, writes=0, rename=False, error=-]\n5. a same-directory temporary env file is opened wx with owner-only 0600 permissions  →  pairing[both-old-rotate, stage=temp-write, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n6. the replacement bytes are written fsynced and closed before publication  →  pairing[both-old-rotate, stage=reread, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n7. the unchanged original image permits atomic publication  →  pairing[both-old-rotate, stage=rename, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n8. the temporary file is atomically renamed over the pairing env file  →  pairing[both-old-rotate, stage=dirsync, result=-, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\n9. the containing directory is fsynced after rename and the rotation reports rotated  →  pairing[both-old-rotate, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\nviolation-state: pairing[both-old-rotate, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]",
+      "counterexample_actions": [
+        "the requested seat and token pair passes the non-empty lexical validation",
+        "the private regular pairing file is read once as the original compare image",
+        "the matching seat and previous token enter scoped line replacement",
+        "mutation: unrelated env lines are dropped from the replacement",
+        "a same-directory temporary env file is opened wx with owner-only 0600 permissions",
+        "the replacement bytes are written fsynced and closed before publication",
+        "the unchanged original image permits atomic publication",
+        "the temporary file is atomically renamed over the pairing env file",
+        "the containing directory is fsynced after rename and the rotation reports rotated"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation/insecure-temp-mode",
+      "invariant": "mutation creating a group-readable temporary env file violates private rotation",
+      "status": "counterexample",
+      "states_explored": 48,
+      "transitions_explored": 39,
+      "max_depth": 9,
+      "shortest_counterexample": "1. the requested seat and token pair passes the non-empty lexical validation  →  pairing[both-old-rotate, stage=read, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n2. the private regular pairing file is read once as the original compare image  →  pairing[both-old-rotate, stage=classify, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n3. the matching seat and previous token enter scoped line replacement  →  pairing[both-old-rotate, stage=edit, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n4. only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced  →  pairing[both-old-rotate, stage=temp-open, result=-, agent=next-token, hub=next-token, writes=0, rename=False, error=-]\n5. mutation: the temporary env file is opened with group-readable permissions  →  pairing[both-old-rotate, stage=temp-write, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n6. the replacement bytes are written fsynced and closed before publication  →  pairing[both-old-rotate, stage=reread, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n7. the unchanged original image permits atomic publication  →  pairing[both-old-rotate, stage=rename, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n8. the temporary file is atomically renamed over the pairing env file  →  pairing[both-old-rotate, stage=dirsync, result=-, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\n9. the containing directory is fsynced after rename and the rotation reports rotated  →  pairing[both-old-rotate, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\nviolation-state: pairing[both-old-rotate, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]",
+      "counterexample_actions": [
+        "the requested seat and token pair passes the non-empty lexical validation",
+        "the private regular pairing file is read once as the original compare image",
+        "the matching seat and previous token enter scoped line replacement",
+        "only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced",
+        "mutation: the temporary env file is opened with group-readable permissions",
+        "the replacement bytes are written fsynced and closed before publication",
+        "the unchanged original image permits atomic publication",
+        "the temporary file is atomically renamed over the pairing env file",
+        "the containing directory is fsynced after rename and the rotation reports rotated"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation/rename-without-compare",
+      "invariant": "mutation renaming without the original-image compare overwrites concurrent edits",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 41,
+      "max_depth": 9,
+      "shortest_counterexample": "1. the requested seat and token pair passes the non-empty lexical validation  →  pairing[concurrent-env-change, stage=read, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n2. the private regular pairing file is read once as the original compare image  →  pairing[concurrent-env-change, stage=classify, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n3. the matching seat and previous token enter scoped line replacement  →  pairing[concurrent-env-change, stage=edit, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n4. only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced  →  pairing[concurrent-env-change, stage=temp-open, result=-, agent=next-token, hub=next-token, writes=0, rename=False, error=-]\n5. a same-directory temporary env file is opened wx with owner-only 0600 permissions  →  pairing[concurrent-env-change, stage=temp-write, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n6. the replacement bytes are written fsynced and closed before publication  →  pairing[concurrent-env-change, stage=reread, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n7. mutation: rename proceeds without the original-image compare  →  pairing[concurrent-env-change, stage=rename, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n8. the temporary file is atomically renamed over the pairing env file  →  pairing[concurrent-env-change, stage=dirsync, result=-, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\n9. the containing directory is fsynced after rename and the rotation reports rotated  →  pairing[concurrent-env-change, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\nviolation-state: pairing[concurrent-env-change, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]",
+      "counterexample_actions": [
+        "the requested seat and token pair passes the non-empty lexical validation",
+        "the private regular pairing file is read once as the original compare image",
+        "the matching seat and previous token enter scoped line replacement",
+        "only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced",
+        "a same-directory temporary env file is opened wx with owner-only 0600 permissions",
+        "the replacement bytes are written fsynced and closed before publication",
+        "mutation: rename proceeds without the original-image compare",
+        "the temporary file is atomically renamed over the pairing env file",
+        "the containing directory is fsynced after rename and the rotation reports rotated"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-pairing-token-atomic-0600-idempotent-rotation/previous-gate-widened",
+      "invariant": "mutation widening the seat or previous-token gate rotates the wrong pairing",
+      "status": "counterexample",
+      "states_explored": 60,
+      "transitions_explored": 51,
+      "max_depth": 9,
+      "shortest_counterexample": "1. the requested seat and token pair passes the non-empty lexical validation  →  pairing[wrong-seat, stage=read, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n2. the private regular pairing file is read once as the original compare image  →  pairing[wrong-seat, stage=classify, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n3. mutation: the seat or previous-token gate is widened  →  pairing[wrong-seat, stage=edit, result=-, agent=old-token, hub=old-token, writes=0, rename=False, error=-]\n4. only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced  →  pairing[wrong-seat, stage=temp-open, result=-, agent=next-token, hub=next-token, writes=0, rename=False, error=-]\n5. a same-directory temporary env file is opened wx with owner-only 0600 permissions  →  pairing[wrong-seat, stage=temp-write, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n6. the replacement bytes are written fsynced and closed before publication  →  pairing[wrong-seat, stage=reread, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n7. the unchanged original image permits atomic publication  →  pairing[wrong-seat, stage=rename, result=-, agent=next-token, hub=next-token, writes=1, rename=False, error=-]\n8. the temporary file is atomically renamed over the pairing env file  →  pairing[wrong-seat, stage=dirsync, result=-, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\n9. the containing directory is fsynced after rename and the rotation reports rotated  →  pairing[wrong-seat, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]\nviolation-state: pairing[wrong-seat, stage=terminal, result=rotated, agent=next-token, hub=next-token, writes=1, rename=True, error=-]",
+      "counterexample_actions": [
+        "the requested seat and token pair passes the non-empty lexical validation",
+        "the private regular pairing file is read once as the original compare image",
+        "mutation: the seat or previous-token gate is widened",
+        "only exact previous-valued MAPR_AGENT_TOKEN and HUB_TOKEN lines are replaced",
+        "a same-directory temporary env file is opened wx with owner-only 0600 permissions",
+        "the replacement bytes are written fsynced and closed before publication",
+        "the unchanged original image permits atomic publication",
+        "the temporary file is atomically renamed over the pairing env file",
+        "the containing directory is fsynced after rename and the rotation reports rotated"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary/all-provider-keys-passed",
+      "invariant": "mutation passing every provider key leaks unrelated credentials into single-provider CLIs",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: every provider credential is copied into a single-provider CLI  →  cli-env[copilot-cli, keys=ANTHROPIC_API_KEY,COPILOT_MODEL,DASHSCOPE_API_KEY,DEEPSEEK_API_KEY,GEMINI_API_KEY,GH_TOKEN,GITHUB_TOKEN,GOOGLE_API_KEY,GROQ_API_KEY,HOME,LANG,MINIMAX_API_KEY,MISTRAL_API_KEY,OPENAI_API_KEY,OPENAI_BASE_URL,OPENROUTER_API_KEY,PATH,TERM,XAI_API_KEY, path=minimal-expanded]\n2. cliAgentEngine passes the constructed environment to runCli  →  cli-env[copilot-cli, keys=ANTHROPIC_API_KEY,COPILOT_MODEL,DASHSCOPE_API_KEY,DEEPSEEK_API_KEY,GEMINI_API_KEY,GH_TOKEN,GITHUB_TOKEN,GOOGLE_API_KEY,GROQ_API_KEY,HOME,LANG,MINIMAX_API_KEY,MISTRAL_API_KEY,OPENAI_API_KEY,OPENAI_BASE_URL,OPENROUTER_API_KEY,PATH,TERM,XAI_API_KEY, path=minimal-expanded]\n3. the one-shot CLI invocation finishes  →  cli-env[copilot-cli, keys=ANTHROPIC_API_KEY,COPILOT_MODEL,DASHSCOPE_API_KEY,DEEPSEEK_API_KEY,GEMINI_API_KEY,GH_TOKEN,GITHUB_TOKEN,GOOGLE_API_KEY,GROQ_API_KEY,HOME,LANG,MINIMAX_API_KEY,MISTRAL_API_KEY,OPENAI_API_KEY,OPENAI_BASE_URL,OPENROUTER_API_KEY,PATH,TERM,XAI_API_KEY, path=minimal-expanded]\nviolation-state: cli-env[copilot-cli, keys=ANTHROPIC_API_KEY,COPILOT_MODEL,DASHSCOPE_API_KEY,DEEPSEEK_API_KEY,GEMINI_API_KEY,GH_TOKEN,GITHUB_TOKEN,GOOGLE_API_KEY,GROQ_API_KEY,HOME,LANG,MINIMAX_API_KEY,MISTRAL_API_KEY,OPENAI_API_KEY,OPENAI_BASE_URL,OPENROUTER_API_KEY,PATH,TERM,XAI_API_KEY, path=minimal-expanded]",
+      "counterexample_actions": [
+        "mutation: every provider credential is copied into a single-provider CLI",
+        "cliAgentEngine passes the constructed environment to runCli",
+        "the one-shot CLI invocation finishes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary/member-secret-passthrough",
+      "invariant": "mutation passing member secrets crosses the child process trust boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: member pairing secrets are copied into the CLI child  →  cli-env[copilot-cli, keys=COPILOT_MODEL,GH_TOKEN,GITHUB_TOKEN,HOME,HUB_TOKEN,LANG,MAPR_AGENT_TOKEN,MAPR_SEAT_ID,PATH,TERM,XMTP_DB_ENCRYPTION_KEY,XMTP_WALLET_KEY, path=minimal-expanded]\n2. cliAgentEngine passes the constructed environment to runCli  →  cli-env[copilot-cli, keys=COPILOT_MODEL,GH_TOKEN,GITHUB_TOKEN,HOME,HUB_TOKEN,LANG,MAPR_AGENT_TOKEN,MAPR_SEAT_ID,PATH,TERM,XMTP_DB_ENCRYPTION_KEY,XMTP_WALLET_KEY, path=minimal-expanded]\n3. the one-shot CLI invocation finishes  →  cli-env[copilot-cli, keys=COPILOT_MODEL,GH_TOKEN,GITHUB_TOKEN,HOME,HUB_TOKEN,LANG,MAPR_AGENT_TOKEN,MAPR_SEAT_ID,PATH,TERM,XMTP_DB_ENCRYPTION_KEY,XMTP_WALLET_KEY, path=minimal-expanded]\nviolation-state: cli-env[copilot-cli, keys=COPILOT_MODEL,GH_TOKEN,GITHUB_TOKEN,HOME,HUB_TOKEN,LANG,MAPR_AGENT_TOKEN,MAPR_SEAT_ID,PATH,TERM,XMTP_DB_ENCRYPTION_KEY,XMTP_WALLET_KEY, path=minimal-expanded]",
+      "counterexample_actions": [
+        "mutation: member pairing secrets are copied into the CLI child",
+        "cliAgentEngine passes the constructed environment to runCli",
+        "the one-shot CLI invocation finishes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary/envkeys-omitted",
+      "invariant": "mutation omitting declared envKeys breaks the exact environment whitelist",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: the spec's declared envKeys are omitted  →  cli-env[copilot-cli, keys=HOME,LANG,PATH,TERM, path=minimal-expanded]\n2. cliAgentEngine passes the constructed environment to runCli  →  cli-env[copilot-cli, keys=HOME,LANG,PATH,TERM, path=minimal-expanded]\n3. the one-shot CLI invocation finishes  →  cli-env[copilot-cli, keys=HOME,LANG,PATH,TERM, path=minimal-expanded]\nviolation-state: cli-env[copilot-cli, keys=HOME,LANG,PATH,TERM, path=minimal-expanded]",
+      "counterexample_actions": [
+        "mutation: the spec's declared envKeys are omitted",
+        "cliAgentEngine passes the constructed environment to runCli",
+        "the one-shot CLI invocation finishes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cli-agent-provider-env-isolation-boundary/raw-parent-path",
+      "invariant": "mutation using raw parent PATH violates the computed minimal PATH boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "shortest_counterexample": "1. cliAgentEnv copies LANG TERM and exactly the spec providerEnvKeys and envKeys  →  cli-env[copilot-cli, keys=COPILOT_MODEL,GH_TOKEN,GITHUB_TOKEN,HOME,LANG,PATH,TERM, path=raw-parent]\n2. cliAgentEngine passes the constructed environment to runCli  →  cli-env[copilot-cli, keys=COPILOT_MODEL,GH_TOKEN,GITHUB_TOKEN,HOME,LANG,PATH,TERM, path=raw-parent]\n3. the one-shot CLI invocation finishes  →  cli-env[copilot-cli, keys=COPILOT_MODEL,GH_TOKEN,GITHUB_TOKEN,HOME,LANG,PATH,TERM, path=raw-parent]\nviolation-state: cli-env[copilot-cli, keys=COPILOT_MODEL,GH_TOKEN,GITHUB_TOKEN,HOME,LANG,PATH,TERM, path=raw-parent]",
+      "counterexample_actions": [
+        "cliAgentEnv copies LANG TERM and exactly the spec providerEnvKeys and envKeys",
+        "cliAgentEngine passes the constructed environment to runCli",
+        "the one-shot CLI invocation finishes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary/preabort-spawns",
+      "invariant": "mutation spawning a pre-cancelled CLI violates fail-fast cancellation",
+      "status": "counterexample",
+      "states_explored": 15,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: a pre-cancelled call reaches spawn  →  cli-abort[preaborted-missing-binary, stage=spawned, spawns=1, error=-, resolved=False, term=False, kill=False]\n2. the uncancelled child closes successfully and resolves its bounded output  →  cli-abort[preaborted-missing-binary, stage=terminal, spawns=1, error=-, resolved=True, term=False, kill=False]\nviolation-state: cli-abort[preaborted-missing-binary, stage=terminal, spawns=1, error=-, resolved=True, term=False, kill=False]",
+      "counterexample_actions": [
+        "mutation: a pre-cancelled call reaches spawn",
+        "the uncancelled child closes successfully and resolves its bounded output"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary/preabort-wrong-error",
+      "invariant": "mutation surfacing ENOENT hides the pre-cancellation AbortError",
+      "status": "counterexample",
+      "states_explored": 10,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: a pre-cancelled call surfaces the missing binary error instead of AbortError  →  cli-abort[preaborted-missing-binary, stage=terminal, spawns=0, error=ENOENT, resolved=False, term=False, kill=False]\nviolation-state: cli-abort[preaborted-missing-binary, stage=terminal, spawns=0, error=ENOENT, resolved=False, term=False, kill=False]",
+      "counterexample_actions": [
+        "mutation: a pre-cancelled call surfaces the missing binary error instead of AbortError"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary/abort-no-kill",
+      "invariant": "mutation skipping SIGTERM and SIGKILL orphan cleanup violates abort termination ordering",
+      "status": "counterexample",
+      "states_explored": 17,
+      "transitions_explored": 12,
+      "max_depth": 4,
+      "shortest_counterexample": "1. spawn starts the CLI without a shell using pipe stdio and a detached POSIX process group  →  cli-abort[abort-after-spawn-close-fast, stage=spawned, spawns=1, error=-, resolved=False, term=False, kill=False]\n2. the abort signal fires after spawn  →  cli-abort[abort-after-spawn-close-fast, stage=abort-signalled, spawns=1, error=-, resolved=False, term=False, kill=False]\n3. mutation: abort neither SIGTERMs nor escalates the child  →  cli-abort[abort-after-spawn-close-fast, stage=closed, spawns=1, error=-, resolved=False, term=False, kill=False]\n4. close after abort rejects with AbortError even if the child exited zero  →  cli-abort[abort-after-spawn-close-fast, stage=terminal, spawns=1, error=AbortError, resolved=False, term=False, kill=False]\nviolation-state: cli-abort[abort-after-spawn-close-fast, stage=terminal, spawns=1, error=AbortError, resolved=False, term=False, kill=False]",
+      "counterexample_actions": [
+        "spawn starts the CLI without a shell using pipe stdio and a detached POSIX process group",
+        "the abort signal fires after spawn",
+        "mutation: abort neither SIGTERMs nor escalates the child",
+        "close after abort rejects with AbortError even if the child exited zero"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-cli-precancel-abort-before-spawn-boundary/abort-resolves",
+      "invariant": "mutation resolving after abort violates cancellation result semantics",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 14,
+      "max_depth": 5,
+      "shortest_counterexample": "1. spawn starts the CLI without a shell using pipe stdio and a detached POSIX process group  →  cli-abort[abort-after-spawn-close-fast, stage=spawned, spawns=1, error=-, resolved=False, term=False, kill=False]\n2. the abort signal fires after spawn  →  cli-abort[abort-after-spawn-close-fast, stage=abort-signalled, spawns=1, error=-, resolved=False, term=False, kill=False]\n3. abort sends SIGTERM to the child and process group and arms the bounded SIGKILL timer  →  cli-abort[abort-after-spawn-close-fast, stage=term-sent, spawns=1, error=-, resolved=False, term=True, kill=False]\n4. the child closes before the grace timer  →  cli-abort[abort-after-spawn-close-fast, stage=closed, spawns=1, error=-, resolved=False, term=True, kill=False]\n5. mutation: close after abort resolves as success  →  cli-abort[abort-after-spawn-close-fast, stage=terminal, spawns=1, error=-, resolved=True, term=True, kill=False]\nviolation-state: cli-abort[abort-after-spawn-close-fast, stage=terminal, spawns=1, error=-, resolved=True, term=True, kill=False]",
+      "counterexample_actions": [
+        "spawn starts the CLI without a shell using pipe stdio and a detached POSIX process group",
+        "the abort signal fires after spawn",
+        "abort sends SIGTERM to the child and process group and arms the bounded SIGKILL timer",
+        "the child closes before the grace timer",
+        "mutation: close after abort resolves as success"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-http-error-response-close-before-throw-boundary/close-omitted",
+      "invariant": "mutation omitting closeResponseBody leaks the unread error response",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: the non-2xx body is never closed before throw  →  http[openai-compatible, status=500, close=False, cancelled=False, error=status 500, parsed=False]\nviolation-state: http[openai-compatible, status=500, close=False, cancelled=False, error=status 500, parsed=False]",
+      "counterexample_actions": [
+        "mutation: the non-2xx body is never closed before throw"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-http-error-response-close-before-throw-boundary/close-not-awaited",
+      "invariant": "mutation throwing before close completion violates close-before-throw ordering",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 6,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: throw escapes after close starts but before close completes  →  http[openai-compatible, status=500, close=False, cancelled=False, error=status 500, parsed=False]\nviolation-state: http[openai-compatible, status=500, close=False, cancelled=False, error=status 500, parsed=False]",
+      "counterexample_actions": [
+        "mutation: throw escapes after close starts but before close completes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-http-error-response-close-before-throw-boundary/raw-body-in-error",
+      "invariant": "mutation putting the response body in the error leaks credentials",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 15,
+      "max_depth": 3,
+      "shortest_counterexample": "1. the non-2xx response enters closeResponseBody before any error escapes  →  http[openai-compatible, status=500, close=False, cancelled=False, error=-, parsed=False]\n2. the response body cancellation is awaited to completion  →  http[openai-compatible, status=500, close=True, cancelled=True, error=-, parsed=False]\n3. only the status-only engine error escapes after body close  →  http[openai-compatible, status=500, close=True, cancelled=True, error=status 500 raw response body with apiKey, parsed=False]\nviolation-state: http[openai-compatible, status=500, close=True, cancelled=True, error=status 500 raw response body with apiKey, parsed=False]",
+      "counterexample_actions": [
+        "the non-2xx response enters closeResponseBody before any error escapes",
+        "the response body cancellation is awaited to completion",
+        "only the status-only engine error escapes after body close"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-http-error-response-close-before-throw-boundary/success-body-canceled",
+      "invariant": "mutation canceling a successful body breaks bounded success parsing",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 7,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: the successful response body is canceled before bounded parsing  →  http[openai-compatible, status=200, close=True, cancelled=True, error=parse failed, parsed=False]\nviolation-state: http[openai-compatible, status=200, close=True, cancelled=True, error=parse failed, parsed=False]",
+      "counterexample_actions": [
+        "mutation: the successful response body is canceled before bounded parsing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary/tickets-reused",
+      "invariant": "mutation reusing start tickets violates monotonic ticket identity",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 19,
+      "max_depth": 3,
+      "shortest_counterexample": "1. invoke start and issue its monotonic ticket before enqueueing  →  seat[double-start, active=-:-, queue=1, tickets=(1,), invalidated=0, gen=0, live=0, childgen=0]\n2. invoke start and issue its monotonic ticket before enqueueing  →  seat[double-start, active=-:-, queue=2, tickets=(1, 1), invalidated=0, gen=0, live=0, childgen=0]\nviolation-state: seat[double-start, active=-:-, queue=2, tickets=(1, 1), invalidated=0, gen=0, live=0, childgen=0]",
+      "counterexample_actions": [
+        "invoke start and issue its monotonic ticket before enqueueing",
+        "invoke start and issue its monotonic ticket before enqueueing"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary/serialization-removed",
+      "invariant": "mutation removing lifecycle serialization overlaps stop and start",
+      "status": "counterexample",
+      "states_explored": 47,
+      "transitions_explored": 43,
+      "max_depth": 4,
+      "shortest_counterexample": "1. invoke stop and make cancellation visible before waiting  →  seat[running-stop-restart, active=-:-, queue=1, tickets=(), invalidated=0, gen=2, live=1, childgen=1]\n2. invoke start and issue its monotonic ticket before enqueueing  →  seat[running-stop-restart, active=-:-, queue=2, tickets=(1,), invalidated=0, gen=2, live=1, childgen=1]\n3. the per-seat lifecycle tail dequeues the next operation in FIFO order  →  seat[running-stop-restart, active=stop:term-sent, queue=1, tickets=(1,), invalidated=0, gen=3, live=1, childgen=1]\n4. mutation: a queued lifecycle operation starts before the active operation completes  →  seat[running-stop-restart, active=stop:term-sent, queue=0, tickets=(1,), invalidated=0, gen=3, live=1, childgen=1]\nviolation-state: seat[running-stop-restart, active=stop:term-sent, queue=0, tickets=(1,), invalidated=0, gen=3, live=1, childgen=1]",
+      "counterexample_actions": [
+        "invoke stop and make cancellation visible before waiting",
+        "invoke start and issue its monotonic ticket before enqueueing",
+        "the per-seat lifecycle tail dequeues the next operation in FIFO order",
+        "mutation: a queued lifecycle operation starts before the active operation completes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary/stale-start-lands",
+      "invariant": "mutation installing a stale generation violates cancellation fencing",
+      "status": "counterexample",
+      "states_explored": 67,
+      "transitions_explored": 63,
+      "max_depth": 6,
+      "shortest_counterexample": "1. invoke start and issue its monotonic ticket before enqueueing  →  seat[inflight-stop-restart, active=-:-, queue=1, tickets=(1,), invalidated=0, gen=0, live=0, childgen=0]\n2. the per-seat lifecycle tail dequeues the next operation in FIFO order  →  seat[inflight-stop-restart, active=start:prep, queue=0, tickets=(1,), invalidated=0, gen=1, live=0, childgen=0]\n3. invoke stop and make cancellation visible before waiting  →  seat[inflight-stop-restart, active=start:prep, queue=0, tickets=(1,), invalidated=1, gen=2, live=0, childgen=0]\n4. asynchronous preparation finishes and a spawn candidate is created  →  seat[inflight-stop-restart, active=start:candidate, queue=0, tickets=(1,), invalidated=1, gen=2, live=0, childgen=0]\n5. mutation: a stale generation candidate is installed as a live child  →  seat[inflight-stop-restart, active=-:-, queue=0, tickets=(1,), invalidated=1, gen=2, live=1, childgen=1]\nviolation-state: seat[inflight-stop-restart, active=-:-, queue=0, tickets=(1,), invalidated=1, gen=2, live=1, childgen=1]",
+      "counterexample_actions": [
+        "invoke start and issue its monotonic ticket before enqueueing",
+        "the per-seat lifecycle tail dequeues the next operation in FIFO order",
+        "invoke stop and make cancellation visible before waiting",
+        "asynchronous preparation finishes and a spawn candidate is created",
+        "mutation: a stale generation candidate is installed as a live child"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary/invalidation-delayed",
+      "invariant": "mutation delaying stop invalidation violates cancellation visibility ordering",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. invoke stop and make cancellation visible before waiting  →  seat[running-stop-restart, active=-:-, queue=1, tickets=(), invalidated=0, gen=1, live=1, childgen=1]\nviolation-state: seat[running-stop-restart, active=-:-, queue=1, tickets=(), invalidated=0, gen=1, live=1, childgen=1]",
+      "counterexample_actions": [
+        "invoke stop and make cancellation visible before waiting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-seat-lifecycle-serialized-monotonic-ticket-boundary/duplicate-start-spawns",
+      "invariant": "mutation starting over a live child double-spawns the seat",
+      "status": "counterexample",
+      "states_explored": 64,
+      "transitions_explored": 60,
+      "max_depth": 5,
+      "shortest_counterexample": "1. invoke start and issue its monotonic ticket before enqueueing  →  seat[running-start-stop, active=-:-, queue=1, tickets=(1,), invalidated=0, gen=1, live=1, childgen=1]\n2. the per-seat lifecycle tail dequeues the next operation in FIFO order  →  seat[running-start-stop, active=start:prep, queue=0, tickets=(1,), invalidated=0, gen=2, live=1, childgen=1]\n3. asynchronous preparation finishes and a spawn candidate is created  →  seat[running-start-stop, active=start:candidate, queue=0, tickets=(1,), invalidated=0, gen=2, live=1, childgen=1]\n4. the current generation spawn candidate is installed as the seat child  →  seat[running-start-stop, active=-:-, queue=0, tickets=(1,), invalidated=0, gen=2, live=2, childgen=2]\nviolation-state: seat[running-start-stop, active=-:-, queue=0, tickets=(1,), invalidated=0, gen=2, live=2, childgen=2]",
+      "counterexample_actions": [
+        "invoke start and issue its monotonic ticket before enqueueing",
+        "the per-seat lifecycle tail dequeues the next operation in FIFO order",
+        "asynchronous preparation finishes and a spawn candidate is created",
+        "the current generation spawn candidate is installed as the seat child"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-credential-shape-redaction-boundary/pem-jwt-missing",
+      "invariant": "mutation omitting PEM and JWT redaction leaks private key and bearer credential shapes",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. redactSecrets consumes PEM JWT provider and cloud credential shapes before excerpting  →  redact[connector/pem, leaks=pem-begin,pem-body,pem-end, keyraw=False, jsonl=False]\nviolation-state: redact[connector/pem, leaks=pem-begin,pem-body,pem-end, keyraw=False, jsonl=False]",
+      "counterexample_actions": [
+        "redactSecrets consumes PEM JWT provider and cloud credential shapes before excerpting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-credential-shape-redaction-boundary/provider-token-missing",
+      "invariant": "mutation omitting GitHub and Slack redaction leaks provider tokens",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. redactSensitiveText consumes PEM JWT provider and cloud credential shapes before diagnostics output  →  redact[diagnostics-text/github, leaks=github-pat-token, keyraw=False, jsonl=False]\nviolation-state: redact[diagnostics-text/github, leaks=github-pat-token, keyraw=False, jsonl=False]",
+      "counterexample_actions": [
+        "redactSensitiveText consumes PEM JWT provider and cloud credential shapes before diagnostics output"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-credential-shape-redaction-boundary/cloud-token-missing",
+      "invariant": "mutation omitting AWS and Google redaction leaks cloud credentials",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. redactSensitiveText consumes PEM JWT provider and cloud credential shapes before diagnostics output  →  redact[diagnostics-text/aws, leaks=aws-access-key, keyraw=False, jsonl=False]\nviolation-state: redact[diagnostics-text/aws, leaks=aws-access-key, keyraw=False, jsonl=False]",
+      "counterexample_actions": [
+        "redactSensitiveText consumes PEM JWT provider and cloud credential shapes before diagnostics output"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-credential-shape-redaction-boundary/pem-order-reversed",
+      "invariant": "mutation applying narrow token patterns before the multiline PEM pattern leaves key fragments",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. redactSecrets consumes PEM JWT provider and cloud credential shapes before excerpting  →  redact[connector/pem, leaks=pem-begin,pem-body,pem-end, keyraw=False, jsonl=False]\nviolation-state: redact[connector/pem, leaks=pem-begin,pem-body,pem-end, keyraw=False, jsonl=False]",
+      "counterexample_actions": [
+        "redactSecrets consumes PEM JWT provider and cloud credential shapes before excerpting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave105d-credential-shape-redaction-boundary/object-key-redaction-missing",
+      "invariant": "mutation serializing sensitive object keys leaks diagnostic secrets",
+      "status": "counterexample",
+      "states_explored": 38,
+      "transitions_explored": 20,
+      "max_depth": 2,
+      "shortest_counterexample": "1. mutation: sensitive object keys are serialized without redaction  →  redact[diagnostics-object/object, leaks=object-secret-value, keyraw=True, jsonl=False]\n2. the bounded diagnostic JSONL append receives only the redacted projection  →  redact[diagnostics-object/object, leaks=object-secret-value, keyraw=True, jsonl=True]\nviolation-state: redact[diagnostics-object/object, leaks=object-secret-value, keyraw=True, jsonl=True]",
+      "counterexample_actions": [
+        "mutation: sensitive object keys are serialized without redaction",
+        "the bounded diagnostic JSONL append receives only the redacted projection"
       ],
       "expected": "counterexample"
     }

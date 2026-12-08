@@ -73,6 +73,10 @@ import model48_member_recovery_outbox_bounds as m48_recovery  # noqa: E402
 import model49_wave104d_gateway_origin_bounds as m49_gateway  # noqa: E402
 import model49_wave104d_config_file_bounds as m49_files  # noqa: E402
 import model49_wave104b_backend_bounds as m49_backend  # noqa: E402
+import model50_wave105b_backend_bounds as m50_backend  # noqa: E402
+import model50_wave105d_cloud_pairing_bounds as m50_cloud_pairing  # noqa: E402
+import model50_wave105d_engine_execution_bounds as m50_engines  # noqa: E402
+import model50_wave105d_seat_redaction_bounds as m50_seat_redaction  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -151,6 +155,10 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m49_gateway.run_checks(mutate=mutate))
     checks.extend(m49_files.run_checks(mutate=mutate))
     checks.extend(m49_backend.run_checks(mutate=mutate))
+    checks.extend(m50_backend.run_checks(mutate=mutate))
+    checks.extend(m50_cloud_pairing.run_checks(mutate=mutate))
+    checks.extend(m50_engines.run_checks(mutate=mutate))
+    checks.extend(m50_seat_redaction.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
