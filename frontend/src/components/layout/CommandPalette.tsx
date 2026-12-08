@@ -440,25 +440,6 @@ function scheduleAttentionFocus(item: AttentionItemVm, timers: PaletteTimerRegis
   schedulePaletteTimer(timers, timerKey, tryFocus, 60);
 }
 
-function scheduleWorkingAssistantFocus(targetAssistant: WorkingAssistantTarget, timers: PaletteTimerRegistry): void {
-  const timerKey = "working-assistant-focus";
-  let attempts = 0;
-  const tryFocus = () => {
-    if (typeof document === "undefined") return;
-    attempts += 1;
-    const rows = [...document.querySelectorAll<HTMLElement>(".wb-assistant-strip__row")];
-    const target = rows.find((row) => (
-      row.classList.contains("wb-assistant-strip__row--working") && row.textContent?.includes(targetAssistant.seatName)
-    )) ?? rows.find((row) => row.classList.contains("wb-assistant-strip__row--working")) ?? null;
-    if (target) {
-      focusableTarget(target, timers);
-      return;
-    }
-    if (attempts < 40) schedulePaletteTimer(timers, timerKey, tryFocus, 100);
-  };
-  schedulePaletteTimer(timers, timerKey, tryFocus, 60);
-}
-
 function readCommandPaletteLaterRecords(): AttentionSnoozeMap {
   if (typeof window === "undefined") return {};
   try {
@@ -862,8 +843,7 @@ export function CommandPalette({
       case "working-assistants": {
         const target = workingAssistants[0];
         if (target) {
-          navigate(`/rooms/${encodeURIComponent(target.roomId)}`);
-          scheduleWorkingAssistantFocus(target, paletteTimers);
+          navigate(`/rooms/${encodeURIComponent(target.roomId)}?focus=assistant&seat=${encodeURIComponent(target.seatId)}`);
         } else {
           navigate("/agents");
         }
