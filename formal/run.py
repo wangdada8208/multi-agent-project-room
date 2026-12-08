@@ -93,6 +93,7 @@ import model53_wave108d_reporter_terminal_stop_bounds as m53_reporters  # noqa: 
 import model53_wave108d_pairing_env_nofollow_bounds as m53_pairing_env  # noqa: E402
 import model53_wave108d_helper_shutdown_bounds as m53_shutdown  # noqa: E402
 import model53_wave105c_frontend_invite_approval_bounds as m53_frontend  # noqa: E402
+import model53_wave107b_backend_hardening_bounds as m53_backend107b  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -191,6 +192,7 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m53_pairing_env.run_checks(mutate=mutate))
     checks.extend(m53_shutdown.run_checks(mutate=mutate))
     checks.extend(m53_frontend.run_checks(mutate=mutate))
+    checks.extend(m53_backend107b.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

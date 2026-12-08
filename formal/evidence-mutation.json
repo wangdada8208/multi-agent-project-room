@@ -10809,6 +10809,139 @@
       "path": "frontend/src/pages/LoginPage.tsx",
       "meaning": "successful authentication navigates through the sanitized next path",
       "found": true
+    },
+    {
+      "id": "m53.seatwrite.gate-owner-member-only",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/service.py",
+      "meaning": "the shared seat-write room gate admits only owner or member before seat existence is revealed",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.group-added-gate-first",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "group-added authorizes the room before the seat-specific handler",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.delete-gate-first",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "seat deletion authorizes the room before the seat-specific handler",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.pause-gate-first",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "seat pause authorizes the room before the seat-specific handler",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.resume-gate-first",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "seat resume authorizes the room before the seat-specific handler",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.manage-check-remains",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/service.py",
+      "meaning": "passing the room gate does not remove the seat-specific manage check",
+      "found": true
+    },
+    {
+      "id": "m53.settings.int4max-guard",
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "the INT4_MAX settings version is rejected before assignment and increment",
+      "found": true
+    },
+    {
+      "id": "m53.settings.validation-before-version-write",
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "settings payload validation and the overflow check both precede the versioned write",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.room-id-36",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "analytics room ids are constrained to the storage shape before SQL",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.metadata-extra-forbid",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "all analytics metadata models forbid extra keys",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.closed-event-union",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "analytics tracking uses a closed discriminated union of exactly three event types",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.room-membership-before-insert",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "room-scoped analytics events require viewer membership before insert",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.metadata-4096-cap",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "serialized analytics metadata remains bounded before persistence",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.stats-route-absent",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "the aggregate analytics stats route is not exposed",
+      "found": true
+    },
+    {
+      "id": "m53.files.uploaded-by-username",
+      "model": "wave107b-backend-file-upload-stable-uploader-identity-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "file upload records the stable username rather than mutable display name",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.owner-select-for-update",
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "PostgreSQL pairing issuance selects the human owner row FOR UPDATE",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.no-noop-user-update",
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "pairing issuance no longer writes a dead noop user update",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.owner-before-count",
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "the owner row is validated before live pairing codes are counted",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.cap-rollback-before-insert",
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "the ten-code window cap rolls back before any new pairing-code insert",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -45413,6 +45546,192 @@
       "shortest_counterexample": "1. resolve the post-login next path through the local non-login fallback boundary  →  login-next[external, resolved=https://evil.example/path]\nviolation-state: login-next[external, resolved=https://evil.example/path]",
       "counterexample_actions": [
         "resolve the post-login next path through the local non-login fallback boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary/seat-before-room",
+      "invariant": "mutation inspecting seats before room authz reopens the seat oracle",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 9,
+      "max_depth": 1,
+      "shortest_counterexample": "1. mutation: an existing seat is inspected before the room boundary  →  seatwrite[outsider-valid/terminal, status=403, room=False, lookup=True, write=False]\nviolation-state: seatwrite[outsider-valid/terminal, status=403, room=False, lookup=True, write=False]",
+      "counterexample_actions": [
+        "mutation: an existing seat is inspected before the room boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary/viewer-room-gate-bypassed",
+      "invariant": "mutation letting viewers pass the room write boundary reopens the seat oracle",
+      "status": "counterexample",
+      "states_explored": 25,
+      "transitions_explored": 16,
+      "max_depth": 2,
+      "shortest_counterexample": "1. owner or member passes the room write boundary before seat lookup  →  seatwrite[viewer-valid/seat, status=0, room=True, lookup=False, write=False]\n2. passing the room boundary does not replace the seat-specific manage check  →  seatwrite[viewer-valid/terminal, status=403, room=True, lookup=True, write=False]\nviolation-state: seatwrite[viewer-valid/terminal, status=403, room=True, lookup=True, write=False]",
+      "counterexample_actions": [
+        "owner or member passes the room write boundary before seat lookup",
+        "passing the room boundary does not replace the seat-specific manage check"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary/manage-check-dropped",
+      "invariant": "mutation dropping the manage check enables cross-seat writes",
+      "status": "counterexample",
+      "states_explored": 23,
+      "transitions_explored": 14,
+      "max_depth": 2,
+      "shortest_counterexample": "1. owner or member passes the room write boundary before seat lookup  →  seatwrite[member-valid-unmanageable/seat, status=0, room=True, lookup=False, write=False]\n2. an existing manageable seat reaches the requested write  →  seatwrite[member-valid-unmanageable/terminal, status=204, room=True, lookup=True, write=True]\nviolation-state: seatwrite[member-valid-unmanageable/terminal, status=204, room=True, lookup=True, write=True]",
+      "counterexample_actions": [
+        "owner or member passes the room write boundary before seat lookup",
+        "an existing manageable seat reaches the requested write"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary/overflow-check-missing",
+      "invariant": "mutation omitting the INT4_MAX guard wraps the settings version",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. a valid below-limit settings write increments the version once  →  settings[max-valid, status=200, write=True, version=0]\nviolation-state: settings[max-valid, status=200, write=True, version=0]",
+      "counterexample_actions": [
+        "a valid below-limit settings write increments the version once"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary/write-before-overflow-check",
+      "invariant": "mutation writing before the overflow guard leaves a partial room write",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. INT4_MAX settings version fails closed before the room update  →  settings[max-valid, status=409, write=True, version=2147483647]\nviolation-state: settings[max-valid, status=409, write=True, version=2147483647]",
+      "counterexample_actions": [
+        "INT4_MAX settings version fails closed before the room update"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary/double-increment",
+      "invariant": "mutation incrementing twice breaks monotonic single-write versioning",
+      "status": "counterexample",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "shortest_counterexample": "1. a valid below-limit settings write increments the version once  →  settings[low-valid, status=200, write=True, version=43]\nviolation-state: settings[low-valid, status=200, write=True, version=43]",
+      "counterexample_actions": [
+        "a valid below-limit settings write increments the version once"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary/overlong-roomid-queries-db",
+      "invariant": "mutation accepting overlong room ids reaches SQL before shape validation",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. a closed in-scope analytics event is inserted  →  analytics[enter-room-overlong, status=200, lookup=True, insert=True]\nviolation-state: analytics[enter-room-overlong, status=200, lookup=True, insert=True]",
+      "counterexample_actions": [
+        "a closed in-scope analytics event is inserted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary/extra-metadata-accepted",
+      "invariant": "mutation accepting extra analytics metadata breaks the privacy schema",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. a closed in-scope analytics event is inserted  →  analytics[enter-extra-metadata, status=200, lookup=False, insert=True]\nviolation-state: analytics[enter-extra-metadata, status=200, lookup=False, insert=True]",
+      "counterexample_actions": [
+        "a closed in-scope analytics event is inserted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary/membership-check-skipped",
+      "invariant": "mutation skipping analytics room membership inserts cross-room events",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. a closed in-scope analytics event is inserted  →  analytics[enter-room-outsider, status=200, lookup=True, insert=True]\nviolation-state: analytics[enter-room-outsider, status=200, lookup=True, insert=True]",
+      "counterexample_actions": [
+        "a closed in-scope analytics event is inserted"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary/stats-endpoint-exposed",
+      "invariant": "mutation exposing global stats reveals aggregate user counts",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the removed global analytics stats endpoint remains absent  →  analytics[stats-request, status=200, lookup=False, insert=False]\nviolation-state: analytics[stats-request, status=200, lookup=False, insert=False]",
+      "counterexample_actions": [
+        "the removed global analytics stats endpoint remains absent"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-file-upload-stable-uploader-identity-boundary/display-name-persisted",
+      "invariant": "mutation persisting display names breaks stable uploader identity",
+      "status": "counterexample",
+      "states_explored": 6,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "shortest_counterexample": "1. the upload transaction records uploader identity  →  fileupload[ordinary-display, by=Uploader, displaycopied=True]\nviolation-state: fileupload[ordinary-display, by=Uploader, displaycopied=True]",
+      "counterexample_actions": [
+        "the upload transaction records uploader identity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary/noop-user-update",
+      "invariant": "mutation restoring the noop user update writes dead rows during issuance",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the owner row is selected and locked before counting live pairing codes  →  pairing[pg-empty/count, status=0, lock=True, update=True, insert=False]\n2. a below-cap issuance inserts and commits one new pairing code  →  pairing[pg-empty/terminal, status=201, lock=True, update=True, insert=True]\nviolation-state: pairing[pg-empty/terminal, status=201, lock=True, update=True, insert=True]",
+      "counterexample_actions": [
+        "the owner row is selected and locked before counting live pairing codes",
+        "a below-cap issuance inserts and commits one new pairing code"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary/pg-lock-missing",
+      "invariant": "mutation omitting PostgreSQL FOR UPDATE reopens the pairing count race",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "shortest_counterexample": "1. pairing issuance rejects a missing or non-human owner before counting codes  →  pairing[pg-missing-owner/terminal, status=403, lock=False, update=False, insert=False]\nviolation-state: pairing[pg-missing-owner/terminal, status=403, lock=False, update=False, insert=False]",
+      "counterexample_actions": [
+        "pairing issuance rejects a missing or non-human owner before counting codes"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary/cap-ignored",
+      "invariant": "mutation ignoring the ten-code window inserts over the cap",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "shortest_counterexample": "1. the owner row is selected and locked before counting live pairing codes  →  pairing[pg-cap/count, status=0, lock=True, update=False, insert=False]\n2. a below-cap issuance inserts and commits one new pairing code  →  pairing[pg-cap/terminal, status=201, lock=True, update=False, insert=True]\nviolation-state: pairing[pg-cap/terminal, status=201, lock=True, update=False, insert=True]",
+      "counterexample_actions": [
+        "the owner row is selected and locked before counting live pairing codes",
+        "a below-cap issuance inserts and commits one new pairing code"
       ],
       "expected": "counterexample"
     }

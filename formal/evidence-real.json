@@ -10809,6 +10809,139 @@
       "path": "frontend/src/pages/LoginPage.tsx",
       "meaning": "successful authentication navigates through the sanitized next path",
       "found": true
+    },
+    {
+      "id": "m53.seatwrite.gate-owner-member-only",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/service.py",
+      "meaning": "the shared seat-write room gate admits only owner or member before seat existence is revealed",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.group-added-gate-first",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "group-added authorizes the room before the seat-specific handler",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.delete-gate-first",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "seat deletion authorizes the room before the seat-specific handler",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.pause-gate-first",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "seat pause authorizes the room before the seat-specific handler",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.resume-gate-first",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "seat resume authorizes the room before the seat-specific handler",
+      "found": true
+    },
+    {
+      "id": "m53.seatwrite.manage-check-remains",
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "path": "backend/app/helper/service.py",
+      "meaning": "passing the room gate does not remove the seat-specific manage check",
+      "found": true
+    },
+    {
+      "id": "m53.settings.int4max-guard",
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "the INT4_MAX settings version is rejected before assignment and increment",
+      "found": true
+    },
+    {
+      "id": "m53.settings.validation-before-version-write",
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "settings payload validation and the overflow check both precede the versioned write",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.room-id-36",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "analytics room ids are constrained to the storage shape before SQL",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.metadata-extra-forbid",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "all analytics metadata models forbid extra keys",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.closed-event-union",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "analytics tracking uses a closed discriminated union of exactly three event types",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.room-membership-before-insert",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "room-scoped analytics events require viewer membership before insert",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.metadata-4096-cap",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "serialized analytics metadata remains bounded before persistence",
+      "found": true
+    },
+    {
+      "id": "m53.analytics.stats-route-absent",
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "path": "backend/app/api/analytics.py",
+      "meaning": "the aggregate analytics stats route is not exposed",
+      "found": true
+    },
+    {
+      "id": "m53.files.uploaded-by-username",
+      "model": "wave107b-backend-file-upload-stable-uploader-identity-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "file upload records the stable username rather than mutable display name",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.owner-select-for-update",
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "PostgreSQL pairing issuance selects the human owner row FOR UPDATE",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.no-noop-user-update",
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "pairing issuance no longer writes a dead noop user update",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.owner-before-count",
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "the owner row is validated before live pairing codes are counted",
+      "found": true
+    },
+    {
+      "id": "m53.pairing.cap-rollback-before-insert",
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "the ten-code window cap rolls back before any new pairing-code insert",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -18704,6 +18837,159 @@
       "states_explored": 12,
       "transitions_explored": 6,
       "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "invariant": "seat write room boundary is evaluated before seat lookup",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 14,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "invariant": "seat write valid and missing seats are indistinguishable to outsiders",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 14,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "invariant": "viewers and outsiders never write seats",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 14,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-seat-write-room-before-seat-oracle-boundary",
+      "invariant": "successful seat writes require existing manageable seats",
+      "status": "proved",
+      "states_explored": 23,
+      "transitions_explored": 14,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary",
+      "invariant": "INT4_MAX settings version fails closed without a room write",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary",
+      "invariant": "valid below-limit settings writes increment exactly once",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-room-settings-int4max-failclosed-boundary",
+      "invariant": "invalid settings input is rejected before version or write effects",
+      "status": "proved",
+      "states_explored": 8,
+      "transitions_explored": 4,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "invariant": "analytics room id shape is validated before any room SQL",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "invariant": "analytics schema is closed to event types and exact metadata",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "invariant": "room-scoped analytics requires viewer membership before insert",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-analytics-privacy-scoped-track-boundary",
+      "invariant": "global analytics stats are not exposed",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-file-upload-stable-uploader-identity-boundary",
+      "invariant": "file upload records the stable username not display name",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-file-upload-stable-uploader-identity-boundary",
+      "invariant": "long or empty display names do not change upload identity or success",
+      "status": "proved",
+      "states_explored": 6,
+      "transitions_explored": 3,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "invariant": "postgres pairing issuance locks owner row before count or insert",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "invariant": "successful pairing issuance writes no dead user update",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "invariant": "pairing code window cap rolls back without insert",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave107b-backend-pairing-rowlock-noopwrite-cap-boundary",
+      "invariant": "pairing owner row is validated before count or insert",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 10,
+      "max_depth": 2,
       "expected": "proved"
     }
   ]
