@@ -6,6 +6,7 @@ import path from "node:path";
 const writeChains = new Map<string, Promise<void>>();
 
 async function linkExclusive(tmp: string, file: string): Promise<void> {
+  const tmpStat = await lstat(tmp);
   try {
     await link(tmp, file);
   } catch (error) {
@@ -17,7 +18,6 @@ async function linkExclusive(tmp: string, file: string): Promise<void> {
 
   // 发布后必须尽力回到“无临时副本”状态。短暂占用可能让第一次 unlink 失败；
   // 重试仍失败时，只有确认目标仍是同一个 inode 才回滚目标，绝不误删被别人替换的文件。
-  const tmpStat = await lstat(tmp);
   let cleanupError: unknown;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
