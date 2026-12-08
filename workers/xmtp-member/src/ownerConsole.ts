@@ -1,5 +1,6 @@
 import { validConnectRedirect } from "./connectSdk.ts";
 import http from "node:http";
+import type { Socket } from "node:net";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -69,6 +70,16 @@ export interface OwnerConsoleDeps {
 }
 
 const MAX_BODY = 16 * 1024;
+const MAX_CONNECTIONS = 64;
+const HEADERS_TIMEOUT_MS = 2_000;
+const REQUEST_TIMEOUT_MS = 10_000;
+
+function parseContentLength(value: string): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const digits = trimmed.replace(/^0+/, "") || "0";
+  return digits.length > String(MAX_BODY).length ? MAX_BODY + 1 : Number(digits);
+}
 
 /**
  * /api/state 的列表视图脱敏：params 可能含邮件正文，GET 不需 owner 头——
@@ -208,11 +219,58 @@ function sendJson(res: http.ServerResponse, status: number, body: unknown): void
 }
 
 export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
-  return http.createServer(async (req, res) => {
-    const host = req.headers.host || "";
-    const origin = Array.isArray(req.headers.origin) ? req.headers.origin[0] : req.headers.origin;
+  const server = http.createServer({ headersTimeout: HEADERS_TIMEOUT_MS, requestTimeout: REQUEST_TIMEOUT_MS }, async (req, res) => {
+    const securityHeader = (name: string): string[] => {
+      const values: string[] = [];
+      for (let index = 0; index < req.rawHeaders.length; index += 2) {
+        if (req.rawHeaders[index].toLowerCase() === name) values.push(req.rawHeaders[index + 1]);
+      }
+      return values;
+    };
+    const hostHeaders = securityHeader("host");
+    const originHeaders = securityHeader("origin");
+    const ownerHeaders = securityHeader(OWNER_HEADER);
+    const host = hostHeaders.length === 1 ? hostHeaders[0] : "";
+    const origin = originHeaders.length === 1 ? originHeaders[0] : undefined;
+    const ownerHeader = ownerHeaders.length === 1 ? ownerHeaders[0] : undefined;
+    const ambiguousSecurityHeader = hostHeaders.length !== 1 || originHeaders.length > 1 || ownerHeaders.length > 1;
     const url = new URL(req.url || "/", "http://127.0.0.1");
     const method = (req.method || "GET").toUpperCase();
+
+    if (ambiguousSecurityHeader) {
+      sendJson(res, 400, { ok: false, reason: "ambiguous_security_headers" });
+      return;
+    }
+    const lengthHeaders = securityHeader("content-length");
+    if (lengthHeaders.length > 1) {
+      sendJson(res, 400, { ok: false, reason: "ambiguous_content_length" });
+      return;
+    }
+    let declaredLength = 0;
+    if (lengthHeaders.length === 1) {
+      const contentLength = parseContentLength(lengthHeaders[0]);
+      if (contentLength === null) {
+        sendJson(res, 400, { ok: false, reason: "bad_content_length" });
+        return;
+      }
+      if (contentLength > MAX_BODY) {
+        sendJson(res, 413, { ok: false, reason: "body_too_large" });
+        req.destroy();
+        return;
+      }
+      declaredLength = contentLength;
+    }
+    const hasTransferEncoding = securityHeader("transfer-encoding").length > 0;
+    if (hasTransferEncoding) {
+      sendJson(res, 400, { ok: false, reason: "transfer_encoding_not_allowed" });
+      req.destroy();
+      return;
+    }
+    if (["GET", "HEAD", "OPTIONS"].includes(method) && declaredLength > 0) {
+      sendJson(res, 400, { ok: false, reason: "body_not_allowed" });
+      req.destroy();
+      return;
+    }
 
     if (url.pathname === "/owner-notes") {
       const allowed = allowOwnerNotesOrigin(origin);
@@ -230,13 +288,12 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       return;
     }
 
-    const ownerHeader = req.headers[OWNER_HEADER];
     if (
       !checkLocalRequest({
         method,
         host,
         origin,
-        ownerHeader: Array.isArray(ownerHeader) ? ownerHeader[0] : ownerHeader,
+        ownerHeader,
       })
     ) {
       sendJson(res, 403, { ok: false, reason: "forbidden" });
@@ -266,7 +323,6 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         res.end(CONNECT_AUTHORIZE_HTML);
         return;
       }
-      const owner = Array.isArray(ownerHeader) ? ownerHeader[0] : ownerHeader;
       if (method === "GET" && url.pathname === "/api/state") {
         const ledger = await deps.readLedger();
         sendJson(res, 200, {
@@ -283,7 +339,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       }
       if (method === "GET" && url.pathname === "/api/inbox") {
         // 完整收件箱（披露载荷/回执明细）只对 owner 头放行。
-        if (owner !== "1") {
+        if (ownerHeader !== "1") {
           sendJson(res, 403, { ok: false, reason: "forbidden" });
           return;
         }
@@ -293,7 +349,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       const consentDetail = url.pathname.match(/^\/api\/consents\/([^/]+)$/);
       if (method === "GET" && consentDetail) {
         // 完整动作参数（收件人/主题/正文）只对 owner 头放行——GET 默认不强制该头，这里单独校验。
-        if (owner !== "1") {
+        if (ownerHeader !== "1") {
           sendJson(res, 403, { ok: false, reason: "forbidden" });
           return;
         }
@@ -433,7 +489,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           sendJson(res, 501, { ok: false, reason: "not_implemented" });
           return;
         }
-        if (owner !== "1") {
+        if (ownerHeader !== "1") {
           sendJson(res, 403, { ok: false, reason: "forbidden" });
           return;
         }
@@ -510,7 +566,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           sendJson(res, 501, { ok: false, reason: "not_implemented" });
           return;
         }
-        if (owner !== "1") {
+        if (ownerHeader !== "1") {
           sendJson(res, 403, { ok: false, reason: "forbidden" });
           return;
         }
@@ -630,7 +686,57 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       }
       sendJson(res, 404, { ok: false, reason: "not_found" });
     } catch (err: any) {
-      sendJson(res, 500, { ok: false, reason: err.message || "server_error" });
+      if (err?.message === "body too large") sendJson(res, 413, { ok: false, reason: "body_too_large" });
+      else if (err?.message === "bad json") sendJson(res, 400, { ok: false, reason: "bad_json" });
+      else sendJson(res, 500, { ok: false, reason: "server_error" });
     }
   });
+  server.maxConnections = MAX_CONNECTIONS;
+  type SocketState = {
+    phase: "idle" | "request";
+    headerTimer?: NodeJS.Timeout;
+    requestTimer?: NodeJS.Timeout;
+  };
+  const socketStates = new Map<Socket, SocketState>();
+  const clearTimer = (state: SocketState, key: "headerTimer" | "requestTimer") => {
+    const timer = state[key];
+    if (timer) clearTimeout(timer);
+    state[key] = undefined;
+  };
+  server.on("connection", (socket) => {
+    const state: SocketState = { phase: "idle" };
+    const initialHeaderTimer = setTimeout(() => socket.destroy(), HEADERS_TIMEOUT_MS);
+    initialHeaderTimer.unref();
+    state.headerTimer = initialHeaderTimer;
+    socketStates.set(socket, state);
+    socket.on("data", () => {
+      if (state.phase !== "idle" || state.headerTimer) return;
+      const timer = setTimeout(() => socket.destroy(), HEADERS_TIMEOUT_MS);
+      timer.unref();
+      state.headerTimer = timer;
+    });
+    socket.once("close", () => {
+      clearTimer(state, "headerTimer");
+      clearTimer(state, "requestTimer");
+      socketStates.delete(socket);
+    });
+  });
+  server.on("request", (req, res) => {
+    const state = socketStates.get(req.socket);
+    if (!state) return;
+    state.phase = "request";
+    clearTimer(state, "headerTimer");
+    const requestTimer = setTimeout(() => req.socket.destroy(), REQUEST_TIMEOUT_MS);
+    requestTimer.unref();
+    state.requestTimer = requestTimer;
+    res.once("finish", () => {
+      clearTimer(state, "requestTimer");
+      state.phase = "idle";
+      if (req.socket.destroyed) return;
+      const timer = setTimeout(() => req.socket.destroy(), HEADERS_TIMEOUT_MS);
+      timer.unref();
+      state.headerTimer = timer;
+    });
+  });
+  return server;
 }
