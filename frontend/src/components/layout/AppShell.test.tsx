@@ -531,7 +531,7 @@ describe("AppShell approvals navigation", () => {
     press("g");
     press("u");
 
-    expect(locationText()).toBe("/rooms/room-1?panel=members");
+    expect(locationText()).toBe("/rooms/room-1?panel=members&focus=approval&redemption=join-1");
     expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
     expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
     expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();

@@ -15,6 +15,7 @@ import {
   RotateCcw,
   ScrollText,
   Search,
+  Settings,
   Sun,
   UserPlus,
   X,
@@ -62,7 +63,9 @@ type PaletteCommandId =
   | "shortcuts"
   | "working-assistants"
   | "toggle-theme"
-  | "rescan-assistants";
+  | "rescan-assistants"
+  | "settings"
+  | "pairing-guide";
 type PaletteRoomCommandId = "room-lock" | "room-search" | "room-invite" | "room-rules" | "room-activity";
 
 type PaletteEntry =
@@ -164,6 +167,24 @@ function globalCommandEntries({
       hint: "打开助手接入页",
       keywords: "助手 接入 agents qujieruzhushou qjrzs jieruzhushou jrzs",
       priority: 9,
+    },
+    {
+      kind: "command",
+      key: "command:pairing-guide",
+      id: "pairing-guide",
+      label: "打开电脑配对指引",
+      hint: "直接跳到安装命令和配对码",
+      keywords: "配对 指引 安装 命令 电脑 助手 peidui pd zhuyin anzhuang mingling diannao pairing guide install",
+      priority: 10,
+    },
+    {
+      kind: "command",
+      key: "command:settings",
+      id: "settings",
+      label: "打开设置",
+      hint: "管理账号、安全和外观",
+      keywords: "设置 账号 安全 外观 shezhi sz zhanghao anquan waiguan settings preferences",
+      priority: 11,
     },
   ];
 }
@@ -419,25 +440,6 @@ function scheduleAttentionFocus(item: AttentionItemVm, timers: PaletteTimerRegis
   schedulePaletteTimer(timers, timerKey, tryFocus, 60);
 }
 
-function scheduleWorkingAssistantFocus(targetAssistant: WorkingAssistantTarget, timers: PaletteTimerRegistry): void {
-  const timerKey = "working-assistant-focus";
-  let attempts = 0;
-  const tryFocus = () => {
-    if (typeof document === "undefined") return;
-    attempts += 1;
-    const rows = [...document.querySelectorAll<HTMLElement>(".wb-assistant-strip__row")];
-    const target = rows.find((row) => (
-      row.classList.contains("wb-assistant-strip__row--working") && row.textContent?.includes(targetAssistant.seatName)
-    )) ?? rows.find((row) => row.classList.contains("wb-assistant-strip__row--working")) ?? null;
-    if (target) {
-      focusableTarget(target, timers);
-      return;
-    }
-    if (attempts < 40) schedulePaletteTimer(timers, timerKey, tryFocus, 100);
-  };
-  schedulePaletteTimer(timers, timerKey, tryFocus, 60);
-}
-
 function readCommandPaletteLaterRecords(): AttentionSnoozeMap {
   if (typeof window === "undefined") return {};
   try {
@@ -461,6 +463,24 @@ function removeLaterRecords(records: AttentionSnoozeMap, itemIds: readonly strin
   const next = { ...records };
   for (const itemId of itemIds) delete next[itemId];
   return next;
+}
+
+function openPairingGuideOnAgentsPage(timers: PaletteTimerRegistry) {
+  const timerKey = "agents-pairing-guide";
+  const deadline = performance.now() + 3000;
+  const tryOpen = () => {
+    if (typeof document === "undefined") return;
+    if (window.location.pathname !== "/agents") return;
+    const details = document.querySelector<HTMLDetailsElement>("#install-pair-section");
+    const summary = details?.querySelector<HTMLElement>("summary");
+    if (details && summary) {
+      details.open = true;
+      focusableTarget(summary, timers);
+      return;
+    }
+    if (performance.now() < deadline) schedulePaletteTimer(timers, timerKey, tryOpen, 50);
+  };
+  schedulePaletteTimer(timers, timerKey, tryOpen, 50);
 }
 
 function rescanOnAgentsPage(timers: PaletteTimerRegistry) {
@@ -810,14 +830,20 @@ export function CommandPalette({
         if (location.pathname !== "/agents") navigate("/agents");
         rescanOnAgentsPage(paletteTimers);
         return;
+      case "pairing-guide":
+        if (location.pathname !== "/agents") navigate("/agents");
+        openPairingGuideOnAgentsPage(paletteTimers);
+        return;
+      case "settings":
+        navigate("/settings");
+        return;
       case "approvals":
         navigate("/approvals");
         return;
       case "working-assistants": {
         const target = workingAssistants[0];
         if (target) {
-          navigate(`/rooms/${encodeURIComponent(target.roomId)}`);
-          scheduleWorkingAssistantFocus(target, paletteTimers);
+          navigate(`/rooms/${encodeURIComponent(target.roomId)}?focus=assistant&seat=${encodeURIComponent(target.seatId)}`);
         } else {
           navigate("/agents");
         }
