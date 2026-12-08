@@ -11355,6 +11355,363 @@
       "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
       "meaning": "unmounting the attachment dock increments generation and aborts active encryption",
       "found": true
+    },
+    {
+      "id": "m55.detail.missing-generic-403",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room detail missing rooms use the generic 403 rather than a 404 existence oracle",
+      "found": true
+    },
+    {
+      "id": "m55.detail.inactive-permission-split",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "inactive room detail splits outsider 403 from authorized-member 404 after permission",
+      "found": true
+    },
+    {
+      "id": "m55.detail.pending-structured-403",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "pending join applicants receive a structured 403 approval response",
+      "found": true
+    },
+    {
+      "id": "m55.detail.foreign-generic-before-metadata",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "foreign room detail denial is the same generic 403 before any metadata return",
+      "found": true
+    },
+    {
+      "id": "m55.messages.missing-permission-denied",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "message history missing rooms enter the shared PermissionDenied boundary",
+      "found": true
+    },
+    {
+      "id": "m55.messages.viewer-before-transport-cursor",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "message history requires viewer permission before inactive XMTP or cursor behavior",
+      "found": true
+    },
+    {
+      "id": "m55.messages.permission-handler-403-detail",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "PermissionDenied responses are uniform 403 detail responses",
+      "found": true
+    },
+    {
+      "id": "m55.messages.require-role-inactive-failclosed",
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "path": "backend/app/permissions/service.py",
+      "meaning": "the shared require_role boundary currently denies inactive rooms before the message route inactive branch",
+      "found": true
+    },
+    {
+      "id": "m55.ws.raw-type-nul-before-strip",
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "WebSocket content type and NUL validation occur before stripping",
+      "found": true
+    },
+    {
+      "id": "m55.ws.invalid-content-before-persist",
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "invalid WebSocket content continues before the persistence call",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.postgres-gate",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint row locking is explicitly scoped to PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.sorted-unique-rooms",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint room locks are sorted and deduplicated",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.room-row-for-update",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "checkpoint ingestion takes each room row FOR UPDATE",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.helper-lock-before-verify",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper checkpoint ingestion locks rooms before signature verification",
+      "found": true
+    },
+    {
+      "id": "m55.checkpoint.agent-lock-before-verify",
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "agent checkpoint ingestion locks the room before signature verification",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.issue-chain-map",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval issuance has a per-directory promise chain map",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.resolved-dir-chain-key",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval serialization keys chains by resolved directory",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.parse-prune-write-in-chain",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "each chained MCP approval validates prunes to cap-minus-one and only then writes",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.failure-tail-not-poisoned",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval chain tails catch errors only for continuation while caller errors still propagate",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.same-tail-cleanup",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval chain cleanup removes only the same tail promise",
+      "found": true
+    },
+    {
+      "id": "m55.mcp.file-ceiling-64",
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "path": "workers/xmtp-member/src/mcp.ts",
+      "meaning": "MCP approval issuance retains the production 64-file ceiling",
+      "found": true
+    },
+    {
+      "id": "m55.sender.ttl-max-constructor-guards",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group member cache constructor rejects invalid TTLs and cache cardinalities",
+      "found": true
+    },
+    {
+      "id": "m55.sender.parse-member-shape-failclosed",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group roster parsing fails closed on malformed member shapes",
+      "found": true
+    },
+    {
+      "id": "m55.sender.address-normalization-regex",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "group roster addresses are validated then lowercase-normalized",
+      "found": true
+    },
+    {
+      "id": "m55.sender.refresh-version-token",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "every group roster refresh carries a version token",
+      "found": true
+    },
+    {
+      "id": "m55.sender.refresh-deletes-old-cache",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "a forced refresh evicts the old cache entry before fetching the roster",
+      "found": true
+    },
+    {
+      "id": "m55.sender.latest-version-nonempty-cache-write",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "only the latest nonempty roster refresh may write the group cache",
+      "found": true
+    },
+    {
+      "id": "m55.sender.epoch-mismatch-empty-result",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "an invalidation epoch mismatch suppresses the stale roster result",
+      "found": true
+    },
+    {
+      "id": "m55.sender.revocation-force-refresh-epoch-removal",
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "revoked senders require forced presence stable epoch and durable revocation removal",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.direct-sorted-reflect-keys",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical serialization uses sorted own keys Reflect access and explicit key quoting",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.array-undefined-null",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "canonical array holes and undefined values become null",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.unsupported-root-fails",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "unsupported canonical root values fail closed",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.utf8-byte-measure",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "JSON byte measurement uses UTF-8 bytes",
+      "found": true
+    },
+    {
+      "id": "m55.canonical.shape-budgets",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/canonical.ts",
+      "meaning": "parameter shape enforces depth shared-key and array budgets",
+      "found": true
+    },
+    {
+      "id": "m55.envelope.strict-utc-date-order",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "envelope dates are real UTC calendar dates in nondecreasing order",
+      "found": true
+    },
+    {
+      "id": "m55.envelope.control-regex-classes",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "envelope identifier and text control character classes are distinct",
+      "found": true
+    },
+    {
+      "id": "m55.envelope.whole-wire-utf8-cap",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "whole envelopes are capped by UTF-8 bytes rather than UTF-16 length",
+      "found": true
+    },
+    {
+      "id": "m55.envelope.action-params-utf8-shape-purpose",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "action request params use UTF-8 byte caps shape limits and control-safe purposes",
+      "found": true
+    },
+    {
+      "id": "m55.outgoing.request-bad-purpose",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "outgoing request purposes reject forbidden control text",
+      "found": true
+    },
+    {
+      "id": "m55.trigger.template-utf8-shape",
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger templates use UTF-8 byte caps and shape limits",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.append-chain-map-key",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "same-path ledger appends serialize by resolved file path",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.append-options-validated",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction max and keep options are validated before append work",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.caller-chain-fields-stripped",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "caller supplied ledger chain fields are discarded",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.regenerate-head-chain",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger seq prev hash and entry hash are regenerated from the real chained head",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.compaction-verify-refuse",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction refuses an unverified chain before rewriting",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.compaction-base-temp-rename-chmod",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction writes signed base plus retained suffix through temp rename and chmod",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.object-only-read",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "readLedger admits only object ledger entries and excludes base rows",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.physical-entry-lines",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "verifyLedger preserves physical line numbers across malformed rows",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.primitive-malformed-not-legacy",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "primitive valid JSON ledger rows are malformed rather than legacy entries",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.base-first-signer-signature",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger base must be first and signed by the expected seat",
+      "found": true
+    },
+    {
+      "id": "m55.ledger.artifact-active-pid-preserved",
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "path": "workers/xmtp-member/src/ledger.ts",
+      "meaning": "ledger compaction cleanup removes only inactive matching temp artifacts",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -19745,6 +20102,357 @@
       "states_explored": 11,
       "transitions_explored": 6,
       "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "invariant": "room detail missing and foreign responses are indistinguishable",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "invariant": "message history missing and foreign responses are indistinguishable",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "invariant": "denied room and message reads never touch metadata cursors or messages",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "invariant": "inactive detail 404 is post-permission while inactive messages fail closed",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "invariant": "pending join detail is structured without metadata or success",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-room-detail-message-history-oracle-closure-boundary",
+      "invariant": "XMTP pages and cursor validation are reached only after viewer authorization",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
+      "invariant": "non-string content is invalid before any persistence",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
+      "invariant": "NUL content is invalid before any persistence",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
+      "invariant": "rejected content never persists broadcasts or reaches routing",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-ws-content-type-nul-pre-persistence-boundary",
+      "invariant": "valid content persists exactly once and whitespace is not a message",
+      "status": "proved",
+      "states_explored": 16,
+      "transitions_explored": 8,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "invariant": "PostgreSQL checkpoint locks precede verification and ownership reads",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 13,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "invariant": "checkpoint room locks are sorted unique and before use",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 13,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave108b-checkpoint-room-lock-first-stream-serialization-boundary",
+      "invariant": "concurrent first checkpoint claims cannot split stream ownership",
+      "status": "proved",
+      "states_explored": 15,
+      "transitions_explored": 13,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "invariant": "same directory issuance critical sections never overlap",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 35,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "invariant": "concurrent issuance never exceeds the approval file ceiling",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 35,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "invariant": "every approval write is preceded by that issuers prune",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 35,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "invariant": "invalid approval input is rejected before prune or write",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 35,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "invariant": "failed writes propagate without poisoning later same directory issuers",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 35,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-mcp-approval-issue-chain-prune-write-ceiling-boundary",
+      "invariant": "successful authorization returns only after exactly one durable file write",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 35,
+      "max_depth": 8,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "invariant": "constructor TTL and cache bounds fail closed",
+      "status": "proved",
+      "states_explored": 47,
+      "transitions_explored": 30,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "invariant": "malformed group rosters are empty and never cached",
+      "status": "proved",
+      "states_explored": 47,
+      "transitions_explored": 30,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "invariant": "group member cache is bounded and evicts oldest group",
+      "status": "proved",
+      "states_explored": 47,
+      "transitions_explored": 30,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "invariant": "revoked sender reentry requires forced presence stable epoch and durable removal",
+      "status": "proved",
+      "states_explored": 47,
+      "transitions_explored": 30,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "invariant": "invalidation during refresh suppresses stale cache and denies sender",
+      "status": "proved",
+      "states_explored": 47,
+      "transitions_explored": 30,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-sender-policy-roster-refresh-revocation-cache-boundary",
+      "invariant": "stale nonempty refresh cannot overwrite newer empty roster",
+      "status": "proved",
+      "states_explored": 47,
+      "transitions_explored": 30,
+      "max_depth": 5,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "invariant": "canonical numeric-like keys and own proto keys are exact",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "invariant": "canonical arrays undefined fields and unsupported roots are exact",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "invariant": "parameter shape depth shared keys and arrays are bounded",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "invariant": "action param caps use UTF-8 bytes and unserializable params fail closed",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "invariant": "envelope date ranges are real ordered calendar dates",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "invariant": "identifiers and purposes enforce exact control character boundaries",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-canonical-json-envelope-date-control-byte-boundary",
+      "invariant": "whole envelope caps use UTF-8 bytes not UTF-16 length",
+      "status": "proved",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "invariant": "same path appends are serialized and never fork chain sequence",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "invariant": "caller supplied chain fields are discarded and regenerated",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "invariant": "compaction refuses unverified chain without rewrite",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "invariant": "successful compaction writes signed base first retained suffix atomically",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "invariant": "primitive and corrupt rows are malformed and entry line numbers stay physical",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "invariant": "ledger base requires first line expected signer and valid signature",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave110d-ledger-append-compaction-verification-boundary",
+      "invariant": "compaction artifact cleanup removes only inactive matching temp files",
+      "status": "proved",
+      "states_explored": 31,
+      "transitions_explored": 21,
+      "max_depth": 6,
       "expected": "proved"
     }
   ]
