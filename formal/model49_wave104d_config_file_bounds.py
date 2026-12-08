@@ -10,7 +10,8 @@ Grounding (real source at origin/main 4996a4b):
   Wave 104D changed the live mode from preserving old permission bits to always
   ``0600``.
 - ``workers/xmtp-member/src/configWrite/install.ts`` imports ``mcp.json`` by
-  opening it with ``O_NOFOLLOW`` and then using ``fstat`` on the opened handle.
+  opening it with ``O_NOFOLLOW`` where the platform exposes that flag and then using
+  ``fstat`` on the opened handle.
   It accepts only a regular file with no group/other permission bits, size at
   most 4096 bytes, a 64-character lowercase hex token, and an exact loopback
   ``http`` ``/mcp`` URL.  Every failure becomes
@@ -25,7 +26,9 @@ Grounding (real source at origin/main 4996a4b):
   a distinct database encryption key, and ``XMTP_ENV=dev``; standard output
   contains only the lowercase account address JSON.
 
-Finite scope: permission bits are limited to the security-relevant owner and
+Finite scope: the MCP symlink proof is conditional on a platform exposing
+``O_NOFOLLOW``; native Windows does not expose it and is reported as a real
+source gap rather than folded into the proof.  Permission bits are limited to the security-relevant owner and
 group/other bits, file content is symbolic, and filesystem failures are limited
 to the branches production code explicitly handles.  The ordering transitions
 are the security proof object: validation before read, backup before replace,
@@ -881,7 +884,7 @@ ATOMIC_SPECS = (
 )
 
 MCP_SPECS = (
-    ("symlinked or nonregular mcp files never import connections", symlinked_or_nonregular_mcp_files_never_import_connections),
+    ("symlinked or nonregular mcp files never import connections where nofollow exists", symlinked_or_nonregular_mcp_files_never_import_connections),
     ("successful mcp imports use private regular files inside exact size bounds", successful_mcp_imports_use_private_regular_files_inside_exact_size_bounds),
     ("successful mcp imports require exact token schema and loopback http mcp url", successful_mcp_imports_require_exact_token_schema_and_loopback_http_mcp_url),
     ("mcp import failures are uniform closed and hide secret path details", mcp_import_failures_are_uniform_closed_and_hide_secret_path_details),

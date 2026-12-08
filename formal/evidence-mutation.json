@@ -8891,6 +8891,209 @@
       "path": "workers/xmtp-member/src/cliCommands.ts",
       "meaning": "identity success stdout contains only the lowercase account address JSON",
       "found": true
+    },
+    {
+      "id": "m49.backend.page.max-page-bigint-derived",
+      "model": "wave104b-message-pagination-bigint-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "the maximum message page is derived from signed BIGINT and the 200 row limit",
+      "found": true
+    },
+    {
+      "id": "m49.backend.page.query-exact-bounds",
+      "model": "wave104b-message-pagination-bigint-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "FastAPI validates page and limit before the route body or database query",
+      "found": true
+    },
+    {
+      "id": "m49.backend.page.offset-formula",
+      "model": "wave104b-message-pagination-bigint-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "history pagination uses exactly the bounded page-limit product as OFFSET",
+      "found": true
+    },
+    {
+      "id": "m49.backend.search.retention-filter",
+      "model": "wave104b-search-retention-parity-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "message search applies the same retention cutoff as message history",
+      "found": true
+    },
+    {
+      "id": "m49.backend.search.same-filter-fallback-count",
+      "model": "wave104b-search-retention-parity-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "the fallback search total reuses the same filters instead of a divergent count",
+      "found": true
+    },
+    {
+      "id": "m49.backend.search.xmtp-closed-no-body",
+      "model": "wave104b-search-retention-parity-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "XMTP search returns an empty closed no-body surface",
+      "found": true
+    },
+    {
+      "id": "m49.backend.resolve.exact-id-first",
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "service room resolution returns an exact ID match before legacy names",
+      "found": true
+    },
+    {
+      "id": "m49.backend.resolve.limit-two-unique-only",
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "legacy name resolution reads at most two rows and accepts only exactly one active match",
+      "found": true
+    },
+    {
+      "id": "m49.backend.bootstrap.limit-two",
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap resolution orders exact IDs first and reads two rows to detect ambiguity",
+      "found": true
+    },
+    {
+      "id": "m49.backend.bootstrap.exact-or-unique-only",
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap accepts an exact ID or exactly one row but never arbitrates duplicate names",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.windowed-rank-subquery",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "task progress rows are ranked newest-first per task in one window subquery",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.batch-filter",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "the progress subquery reads the whole task page in one batch rather than per task",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.rank-one-only",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "only rank-one latest progress rows are materialized",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.phase-percent-projection",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "task progress frames project only phase and percent payload keys",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.one-pass-cursor-reset",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "UUID cursors advance only for a full batch and reset after partial pages",
+      "found": true
+    },
+    {
+      "id": "m49.backend.presence.grouped-window-count",
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "presence grouping carries both per-user connection counts and the windowed total",
+      "found": true
+    },
+    {
+      "id": "m49.backend.presence.eligibility-and-grouping",
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "presence rows are eligible authorized active-room rows grouped once per user",
+      "found": true
+    },
+    {
+      "id": "m49.backend.presence.single-limited-read",
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "one limited SELECT reads participant rows and total together",
+      "found": true
+    },
+    {
+      "id": "m49.backend.presence.truncation-exact",
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "presence truncation is exactly total greater than returned participants",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.flush-hook-before-commit",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/models.py",
+      "meaning": "the ORM before-flush hook allocates room_seq before commit",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.created-at-python-default",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/models.py",
+      "meaning": "message created_at is populated by the Python model default before commit",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.save-commit-return-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "save_message commits and returns the complete object with no refresh roundtrip",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.create-commit-return-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "get_or_create_room also returns without a post-commit refresh",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.xmtp-save-rejected",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "save_message rejects XMTP persistence before plaintext can be committed",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.session-no-expire-on-commit",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "ORM sessions keep committed attribute state instead of forcing a refresh read",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.create-room-api-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "direct room creation commits the owner permission and returns without refreshing the room",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.template-room-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "template room creation serializes the committed room without a refresh",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.permission-create-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "permission creation returns the committed row without a refresh roundtrip",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.role-update-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "role update returns the committed row without a refresh roundtrip",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -39534,6 +39737,229 @@
         "mutation: identity create reuses or omits one secret key",
         "identity secrets are written through writeTextSecureExclusive",
         "success stdout is exactly the lowercase account address JSON"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-message-pagination-bigint-boundary/page-cap-removed",
+      "invariant": "mutation removing the page cap overflows the signed bigint offset",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. validate page and limit inside the exact REST bounds  →  page[page-overflow, accepted=True, rejected=False, db=False, offset=0]\n2. compose the history query using (page - 1) * limit as OFFSET  →  page[page-overflow, accepted=True, rejected=False, db=True, offset=9223372036854776000]\nviolation-state: page[page-overflow, accepted=True, rejected=False, db=True, offset=9223372036854776000]",
+      "counterexample_actions": [
+        "validate page and limit inside the exact REST bounds",
+        "compose the history query using (page - 1) * limit as OFFSET"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-message-pagination-bigint-boundary/limit-cap-removed",
+      "invariant": "mutation removing the limit cap invalidates the paired page bound",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. validate page and limit inside the exact REST bounds  →  page[limit-overflow, accepted=True, rejected=False, db=False, offset=0]\n2. compose the history query using (page - 1) * limit as OFFSET  →  page[limit-overflow, accepted=True, rejected=False, db=True, offset=9269488897039049679]\nviolation-state: page[limit-overflow, accepted=True, rejected=False, db=True, offset=9269488897039049679]",
+      "counterexample_actions": [
+        "validate page and limit inside the exact REST bounds",
+        "compose the history query using (page - 1) * limit as OFFSET"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-search-retention-parity-boundary/retention-filter-omitted",
+      "invariant": "mutation omitting search retention returns expired messages",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "shortest_counterexample": "1. execute the search SELECT with content or sender match plus the retention cutoff  →  search[expired-hit, results=('expired',), total=1, selects=1, reason=-]\n2. use the window count from the first filtered search page  →  search[expired-hit, results=('expired',), total=1, selects=1, reason=-]\nviolation-state: search[expired-hit, results=('expired',), total=1, selects=1, reason=-]",
+      "counterexample_actions": [
+        "execute the search SELECT with content or sender match plus the retention cutoff",
+        "use the window count from the first filtered search page"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-search-retention-parity-boundary/count-filter-diverges",
+      "invariant": "mutation diverging the fallback count leaks expired messages in totals",
+      "status": "counterexample",
+      "states_explored": 14,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "shortest_counterexample": "1. execute the search SELECT with content or sender match plus the retention cutoff  →  search[offset-fallback, results=(), total=0, selects=1, reason=-]\n2. run the fallback count through the same filter list  →  search[offset-fallback, results=(), total=2, selects=2, reason=-]\nviolation-state: search[offset-fallback, results=(), total=2, selects=2, reason=-]",
+      "counterexample_actions": [
+        "execute the search SELECT with content or sender match plus the retention cutoff",
+        "run the fallback count through the same filter list"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-room-name-resolution-failclosed-boundary/first-name-match-wins",
+      "invariant": "mutation choosing the first duplicate name crosses rooms",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. resolve only a unique active legacy room name  →  resolve[service, duplicate-owned-first, outcome=owned]\nviolation-state: resolve[service, duplicate-owned-first, outcome=owned]",
+      "counterexample_actions": [
+        "resolve only a unique active legacy room name"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-room-name-resolution-failclosed-boundary/exact-id-priority-inverted",
+      "invariant": "mutation letting a legacy name shadow an exact id violates exact resolution",
+      "status": "counterexample",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "shortest_counterexample": "1. resolve only a unique active legacy room name  →  resolve[service, exact-plus-duplicate-name, outcome=owned]\nviolation-state: resolve[service, exact-plus-duplicate-name, outcome=owned]",
+      "counterexample_actions": [
+        "resolve only a unique active legacy room name"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-room-progress-batched-query-boundary/per-task-progress-query",
+      "invariant": "mutation restoring per-task progress SELECTs breaks constant query shape",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 15,
+      "max_depth": 5,
+      "shortest_counterexample": "1. read the one-pass task high-water bound  →  progress[one-task, stage=rows-read, selects=1, per-task=0, emitted=0, cursor=unset]\n2. read the bounded task page once  →  progress[one-task, stage=progress-read, selects=2, per-task=0, emitted=0, cursor=unset]\n3. mutation: skip the windowed batch progress query  →  progress[one-task, stage=emitting, selects=2, per-task=0, emitted=0, cursor=unset]\n4. mutation: read progress for one task with a per-task SELECT  →  progress[one-task, stage=cursor, selects=3, per-task=1, emitted=1, cursor=unset]\n5. reset the cursor after a partial page or retain it only for a full batch  →  progress[one-task, stage=done, selects=3, per-task=1, emitted=1, cursor=]\nviolation-state: progress[one-task, stage=done, selects=3, per-task=1, emitted=1, cursor=]",
+      "counterexample_actions": [
+        "read the one-pass task high-water bound",
+        "read the bounded task page once",
+        "mutation: skip the windowed batch progress query",
+        "mutation: read progress for one task with a per-task SELECT",
+        "reset the cursor after a partial page or retain it only for a full batch"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-room-progress-batched-query-boundary/progress-rank-unconstrained",
+      "invariant": "mutation losing rank-one selection emits stale progress",
+      "status": "counterexample",
+      "states_explored": 15,
+      "transitions_explored": 12,
+      "max_depth": 4,
+      "shortest_counterexample": "1. read the one-pass task high-water bound  →  progress[one-task, stage=rows-read, selects=1, per-task=0, emitted=0, cursor=unset]\n2. read the bounded task page once  →  progress[one-task, stage=progress-read, selects=2, per-task=0, emitted=0, cursor=unset]\n3. read latest progress for every task in one windowed batch query  →  progress[one-task, stage=emitting, selects=3, per-task=0, emitted=0, cursor=unset]\n4. emit the rank-one progress frame projected to phase and percent  →  progress[one-task, stage=cursor, selects=3, per-task=0, emitted=1, cursor=unset]\nviolation-state: progress[one-task, stage=cursor, selects=3, per-task=0, emitted=1, cursor=unset]",
+      "counterexample_actions": [
+        "read the one-pass task high-water bound",
+        "read the bounded task page once",
+        "read latest progress for every task in one windowed batch query",
+        "emit the rank-one progress frame projected to phase and percent"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-room-progress-batched-query-boundary/partial-page-cursor-retained",
+      "invariant": "mutation retaining a partial-page cursor breaks the one-pass scan boundary",
+      "status": "counterexample",
+      "states_explored": 18,
+      "transitions_explored": 15,
+      "max_depth": 5,
+      "shortest_counterexample": "1. read the one-pass task high-water bound  →  progress[one-task, stage=rows-read, selects=1, per-task=0, emitted=0, cursor=unset]\n2. read the bounded task page once  →  progress[one-task, stage=progress-read, selects=2, per-task=0, emitted=0, cursor=unset]\n3. read latest progress for every task in one windowed batch query  →  progress[one-task, stage=emitting, selects=3, per-task=0, emitted=0, cursor=unset]\n4. emit the rank-one progress frame projected to phase and percent  →  progress[one-task, stage=cursor, selects=3, per-task=0, emitted=1, cursor=unset]\n5. reset the cursor after a partial page or retain it only for a full batch  →  progress[one-task, stage=done, selects=3, per-task=0, emitted=1, cursor=task-1]\nviolation-state: progress[one-task, stage=done, selects=3, per-task=0, emitted=1, cursor=task-1]",
+      "counterexample_actions": [
+        "read the one-pass task high-water bound",
+        "read the bounded task page once",
+        "read latest progress for every task in one windowed batch query",
+        "emit the rank-one progress frame projected to phase and percent",
+        "reset the cursor after a partial page or retain it only for a full batch"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-presence-snapshot-single-query-boundary/split-count-query",
+      "invariant": "mutation splitting the presence count into a second SELECT breaks the single-query shape",
+      "status": "counterexample",
+      "states_explored": 16,
+      "transitions_explored": 12,
+      "max_depth": 3,
+      "shortest_counterexample": "1. mutation: count grouped participants in a separate first SELECT  →  presence[empty, selects=1, total=0, rows=-1, truncated=False]\n2. mutation: read participant rows with a second SELECT  →  presence[empty, selects=2, total=0, rows=-1, truncated=False]\n3. build the capped presence snapshot projection  →  presence[empty, selects=2, total=0, rows=0, truncated=False]\nviolation-state: presence[empty, selects=2, total=0, rows=0, truncated=False]",
+      "counterexample_actions": [
+        "mutation: count grouped participants in a separate first SELECT",
+        "mutation: read participant rows with a second SELECT",
+        "build the capped presence snapshot projection"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-presence-snapshot-single-query-boundary/participant-cap-removed",
+      "invariant": "mutation removing the participant cap violates snapshot boundedness",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "shortest_counterexample": "1. read grouped participants and the window total in one SELECT  →  presence[over-cap, selects=1, total=201, rows=-1, truncated=False]\n2. build the capped presence snapshot projection  →  presence[over-cap, selects=1, total=201, rows=201, truncated=False]\nviolation-state: presence[over-cap, selects=1, total=201, rows=201, truncated=False]",
+      "counterexample_actions": [
+        "read grouped participants and the window total in one SELECT",
+        "build the capped presence snapshot projection"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-presence-snapshot-single-query-boundary/ungrouped-connections",
+      "invariant": "mutation ungrouping connections duplicates participant rows",
+      "status": "counterexample",
+      "states_explored": 12,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "shortest_counterexample": "1. read grouped participants and the window total in one SELECT  →  presence[one-participant, selects=1, total=1, rows=-1, truncated=False]\n2. build the capped presence snapshot projection  →  presence[one-participant, selects=1, total=1, rows=2, truncated=False]\nviolation-state: presence[one-participant, selects=1, total=1, rows=2, truncated=False]",
+      "counterexample_actions": [
+        "read grouped participants and the window total in one SELECT",
+        "build the capped presence snapshot projection"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-write-path-no-refresh-boundary/post-commit-refresh",
+      "invariant": "mutation restoring post-commit refresh adds a write-path SELECT",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 25,
+      "max_depth": 4,
+      "shortest_counterexample": "1. validate the hub write inputs and enter the ORM flush  →  write[save-hub-message, stage=flush, selects=0, generated=False, created=False, inserted=False]\n2. allocate the room sequence and Python timestamp before commit  →  write[save-hub-message, stage=commit, selects=0, generated=True, created=True, inserted=False]\n3. commit the insert without requiring a refresh to populate returned fields  →  write[save-hub-message, stage=after-commit, selects=0, generated=True, created=True, inserted=True]\n4. mutation: refresh the committed object with an extra SELECT  →  write[save-hub-message, stage=done, selects=1, generated=True, created=True, inserted=True]\nviolation-state: write[save-hub-message, stage=done, selects=1, generated=True, created=True, inserted=True]",
+      "counterexample_actions": [
+        "validate the hub write inputs and enter the ORM flush",
+        "allocate the room sequence and Python timestamp before commit",
+        "commit the insert without requiring a refresh to populate returned fields",
+        "mutation: refresh the committed object with an extra SELECT"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-write-path-no-refresh-boundary/sequence-allocation-removed",
+      "invariant": "mutation removing pre-commit sequence allocation returns incomplete objects",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 25,
+      "max_depth": 4,
+      "shortest_counterexample": "1. validate the hub write inputs and enter the ORM flush  →  write[save-hub-message, stage=flush, selects=0, generated=False, created=False, inserted=False]\n2. allocate the room sequence and Python timestamp before commit  →  write[save-hub-message, stage=commit, selects=0, generated=False, created=True, inserted=False]\n3. commit the insert without requiring a refresh to populate returned fields  →  write[save-hub-message, stage=after-commit, selects=0, generated=False, created=True, inserted=True]\n4. return the already complete committed object without a refresh SELECT  →  write[save-hub-message, stage=done, selects=0, generated=False, created=True, inserted=True]\nviolation-state: write[save-hub-message, stage=done, selects=0, generated=False, created=True, inserted=True]",
+      "counterexample_actions": [
+        "validate the hub write inputs and enter the ORM flush",
+        "allocate the room sequence and Python timestamp before commit",
+        "commit the insert without requiring a refresh to populate returned fields",
+        "return the already complete committed object without a refresh SELECT"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave104b-write-path-no-refresh-boundary/xmtp-plaintext-allowed",
+      "invariant": "mutation allowing XMTP persistence commits forbidden plaintext",
+      "status": "counterexample",
+      "states_explored": 35,
+      "transitions_explored": 28,
+      "max_depth": 4,
+      "shortest_counterexample": "1. validate the hub write inputs and enter the ORM flush  →  write[save-xmtp-message, stage=flush, selects=0, generated=False, created=False, inserted=False]\n2. allocate the room sequence and Python timestamp before commit  →  write[save-xmtp-message, stage=commit, selects=0, generated=True, created=True, inserted=False]\n3. commit the insert without requiring a refresh to populate returned fields  →  write[save-xmtp-message, stage=after-commit, selects=0, generated=True, created=True, inserted=True]\n4. return the already complete committed object without a refresh SELECT  →  write[save-xmtp-message, stage=done, selects=0, generated=True, created=True, inserted=True]\nviolation-state: write[save-xmtp-message, stage=done, selects=0, generated=True, created=True, inserted=True]",
+      "counterexample_actions": [
+        "validate the hub write inputs and enter the ORM flush",
+        "allocate the room sequence and Python timestamp before commit",
+        "commit the insert without requiring a refresh to populate returned fields",
+        "return the already complete committed object without a refresh SELECT"
       ],
       "expected": "counterexample"
     }

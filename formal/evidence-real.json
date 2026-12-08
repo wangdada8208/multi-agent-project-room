@@ -8891,6 +8891,209 @@
       "path": "workers/xmtp-member/src/cliCommands.ts",
       "meaning": "identity success stdout contains only the lowercase account address JSON",
       "found": true
+    },
+    {
+      "id": "m49.backend.page.max-page-bigint-derived",
+      "model": "wave104b-message-pagination-bigint-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "the maximum message page is derived from signed BIGINT and the 200 row limit",
+      "found": true
+    },
+    {
+      "id": "m49.backend.page.query-exact-bounds",
+      "model": "wave104b-message-pagination-bigint-boundary",
+      "path": "backend/app/chat/routes.py",
+      "meaning": "FastAPI validates page and limit before the route body or database query",
+      "found": true
+    },
+    {
+      "id": "m49.backend.page.offset-formula",
+      "model": "wave104b-message-pagination-bigint-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "history pagination uses exactly the bounded page-limit product as OFFSET",
+      "found": true
+    },
+    {
+      "id": "m49.backend.search.retention-filter",
+      "model": "wave104b-search-retention-parity-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "message search applies the same retention cutoff as message history",
+      "found": true
+    },
+    {
+      "id": "m49.backend.search.same-filter-fallback-count",
+      "model": "wave104b-search-retention-parity-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "the fallback search total reuses the same filters instead of a divergent count",
+      "found": true
+    },
+    {
+      "id": "m49.backend.search.xmtp-closed-no-body",
+      "model": "wave104b-search-retention-parity-boundary",
+      "path": "backend/app/api/search.py",
+      "meaning": "XMTP search returns an empty closed no-body surface",
+      "found": true
+    },
+    {
+      "id": "m49.backend.resolve.exact-id-first",
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "service room resolution returns an exact ID match before legacy names",
+      "found": true
+    },
+    {
+      "id": "m49.backend.resolve.limit-two-unique-only",
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "legacy name resolution reads at most two rows and accepts only exactly one active match",
+      "found": true
+    },
+    {
+      "id": "m49.backend.bootstrap.limit-two",
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap resolution orders exact IDs first and reads two rows to detect ambiguity",
+      "found": true
+    },
+    {
+      "id": "m49.backend.bootstrap.exact-or-unique-only",
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "path": "backend/app/api/room_bootstrap.py",
+      "meaning": "bootstrap accepts an exact ID or exactly one row but never arbitrates duplicate names",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.windowed-rank-subquery",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "task progress rows are ranked newest-first per task in one window subquery",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.batch-filter",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "the progress subquery reads the whole task page in one batch rather than per task",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.rank-one-only",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "only rank-one latest progress rows are materialized",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.phase-percent-projection",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "task progress frames project only phase and percent payload keys",
+      "found": true
+    },
+    {
+      "id": "m49.backend.progress.one-pass-cursor-reset",
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "path": "backend/app/chat/task_reconciler.py",
+      "meaning": "UUID cursors advance only for a full batch and reset after partial pages",
+      "found": true
+    },
+    {
+      "id": "m49.backend.presence.grouped-window-count",
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "presence grouping carries both per-user connection counts and the windowed total",
+      "found": true
+    },
+    {
+      "id": "m49.backend.presence.eligibility-and-grouping",
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "presence rows are eligible authorized active-room rows grouped once per user",
+      "found": true
+    },
+    {
+      "id": "m49.backend.presence.single-limited-read",
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "one limited SELECT reads participant rows and total together",
+      "found": true
+    },
+    {
+      "id": "m49.backend.presence.truncation-exact",
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "path": "backend/app/chat/room_synchronizer.py",
+      "meaning": "presence truncation is exactly total greater than returned participants",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.flush-hook-before-commit",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/models.py",
+      "meaning": "the ORM before-flush hook allocates room_seq before commit",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.created-at-python-default",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/models.py",
+      "meaning": "message created_at is populated by the Python model default before commit",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.save-commit-return-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "save_message commits and returns the complete object with no refresh roundtrip",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.create-commit-return-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "get_or_create_room also returns without a post-commit refresh",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.xmtp-save-rejected",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "save_message rejects XMTP persistence before plaintext can be committed",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.session-no-expire-on-commit",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/core/database.py",
+      "meaning": "ORM sessions keep committed attribute state instead of forcing a refresh read",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.create-room-api-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "direct room creation commits the owner permission and returns without refreshing the room",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.template-room-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "template room creation serializes the committed room without a refresh",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.permission-create-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "permission creation returns the committed row without a refresh roundtrip",
+      "found": true
+    },
+    {
+      "id": "m49.backend.write.role-update-no-refresh",
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "role update returns the committed row without a refresh roundtrip",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -14990,7 +15193,7 @@
     },
     {
       "model": "wave104d-mcp-import-nofollow-fstat-schema-boundary",
-      "invariant": "symlinked or nonregular mcp files never import connections",
+      "invariant": "symlinked or nonregular mcp files never import connections where nofollow exists",
       "status": "proved",
       "states_explored": 73,
       "transitions_explored": 58,
@@ -15094,6 +15297,132 @@
       "states_explored": 7,
       "transitions_explored": 5,
       "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-message-pagination-bigint-boundary",
+      "invariant": "accepted pagination inputs match the exact validated boundary",
+      "status": "proved",
+      "states_explored": 17,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-message-pagination-bigint-boundary",
+      "invariant": "accepted pagination never overflows signed bigint offset",
+      "status": "proved",
+      "states_explored": 17,
+      "transitions_explored": 10,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-search-retention-parity-boundary",
+      "invariant": "expired messages never appear in search results or totals",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-search-retention-parity-boundary",
+      "invariant": "xmtp search is closed empty and never reads message bodies",
+      "status": "proved",
+      "states_explored": 14,
+      "transitions_explored": 9,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "invariant": "exact room ids are never shadowed by legacy names",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-room-name-resolution-failclosed-boundary",
+      "invariant": "ambiguous inactive or missing names fail closed while unique names resolve",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 12,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "invariant": "room progress scans keep constant query shape without per task selects",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 21,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "invariant": "emitted progress is latest rank one and projects only phase percent",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 21,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-room-progress-batched-query-boundary",
+      "invariant": "progress cursors reset after partial pages and retain only full batches",
+      "status": "proved",
+      "states_explored": 24,
+      "transitions_explored": 21,
+      "max_depth": 9,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "invariant": "presence snapshot reads participants and total in exactly one select",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "invariant": "presence snapshot has exact total cap and truncation",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-presence-snapshot-single-query-boundary",
+      "invariant": "presence participants are grouped once per user",
+      "status": "proved",
+      "states_explored": 12,
+      "transitions_explored": 8,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "invariant": "successful writes return complete objects without post commit selects",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 25,
+      "max_depth": 4,
+      "expected": "proved"
+    },
+    {
+      "model": "wave104b-write-path-no-refresh-boundary",
+      "invariant": "xmtp message writes fail closed before plaintext is committed",
+      "status": "proved",
+      "states_explored": 32,
+      "transitions_explored": 25,
+      "max_depth": 4,
       "expected": "proved"
     }
   ]
