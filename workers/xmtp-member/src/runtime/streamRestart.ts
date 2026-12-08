@@ -72,7 +72,6 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     }
     if (stopped || deps.isStopped()) return;
     if (stopFailed) {
-      // 旧流没有确认停止时不得并起新流；按同一退避节奏重试 stop。
       if (!stopped && !deps.isStopped()) queued = true;
       return;
     }

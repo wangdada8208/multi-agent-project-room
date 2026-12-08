@@ -134,11 +134,9 @@ test("task validation enforces length, count and round limits", () => {
   const emptyAcceptance = encodeEnvelope({ ...baseTask, acceptance: [] } as any);
   assert.equal(decodeEnvelope(emptyAcceptance), null);
 
-  // Hub 允许把 max_rounds 配到 4 以上；第 4 轮必须仍是合法协议消息。
   const round4 = { ...baseTask, round: 4 } as any;
   assert.deepEqual(decodeEnvelope(encodeEnvelope(round4)), round4);
 
-  // round 超过协议上限时返回 null
   const round65 = encodeEnvelope({ ...baseTask, round: 65 } as any);
   assert.equal(decodeEnvelope(round65), null);
 

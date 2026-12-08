@@ -27,7 +27,6 @@ const WAKE_TIMEOUT_MS = 8000;
 
 export type OutboxTextRead = { status: "ok"; text: string } | { status: "too_large" };
 
-/** 最多读取 maxBytes + 1 字节，用是否读到第 maxBytes + 1 字节判定超限。 */
 export async function readOutboxTextBounded(filePath: string, maxBytes: number): Promise<OutboxTextRead> {
   const handle = await open(filePath, "r");
   const bytes = Buffer.alloc(maxBytes + 1);
