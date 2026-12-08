@@ -1,3 +1,4 @@
+import { MAX_TASK_ROUNDS } from "./canonical.ts";
 import type { ResultEnvelope, TaskEnvelope } from "./envelope.ts";
 import { teamConfigPromptBlock } from "./rulesEngine.ts";
 import { trustFrame, type MessageSource } from "./trustFrame.ts";
@@ -74,7 +75,7 @@ export function nextStep(
   if (verdict.accepted) {
     return "done";
   }
-  const cap = Number.isInteger(maxRounds) && maxRounds >= 1 ? Math.floor(maxRounds) : 3;
+  const cap = Number.isInteger(maxRounds) && maxRounds >= 1 ? Math.min(Math.floor(maxRounds), MAX_TASK_ROUNDS) : 3;
   if (task.round < cap) {
     return "retry";
   }

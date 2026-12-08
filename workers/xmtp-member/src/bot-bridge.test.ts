@@ -363,6 +363,24 @@ test("加密附件控制帧只转发人类附带文本，密钥和密文不进�
   await run;
 });
 
+test("超限发件箱文件不进入 XMTP，并被隔离而不是堵住后续发送", async (t) => {
+  const f = await fixture(t);
+  const outboxDir = path.join(f.stateDir, "mailbox", "outbox");
+  const run = f.launch(["--group", "group-1"]);
+  await until(() => f.log.some((line) => line.includes("开始收发")));
+  const oversized = "x".repeat(64 * 1024 + 1);
+  await writeFile(path.join(outboxDir, "oversized.txt"), oversized);
+  await writeFile(path.join(outboxDir, "later.txt"), "later safe reply");
+  await until(async () => f.sent.includes("later safe reply") && (await readdir(outboxDir)).some((name) => name.endsWith(".rejected")));
+  assert.equal(f.sent.some((text) => text.length > 60_000), false);
+  const names = await readdir(outboxDir);
+  assert.equal(names.includes("oversized.txt"), false);
+  assert.equal(names.some((name) => name.startsWith("oversized.txt.") && name.endsWith(".rejected")), true);
+  assert.ok(f.log.some((line) => line.includes("发件箱消息超限")));
+  process.emit("SIGTERM");
+  await run;
+});
+
 test("standalone 群失效后停止桥接，不用旧会话反复投递发件箱", async (t) => {
   const f = await fixture(t);
   let groupActive = true;

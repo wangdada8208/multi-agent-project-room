@@ -23,6 +23,7 @@ export interface StreamRestartSupervisorDeps extends StreamRestartOptions {
   random?: () => number;
   sleep?: (ms: number) => Promise<void>;
   stableMs?: number;
+  onStopFailure?: () => void;
 }
 
 /**
@@ -51,7 +52,11 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
   const restartOnce = async () => {
     failures += 1;
     inStart = false;
-    await deps.stop().catch(() => {});
+    let stopFailed = false;
+    await deps.stop().catch(() => {
+      stopFailed = true;
+      deps.onStopFailure?.();
+    });
     const delay = streamRestartDelayMs(failures, random, deps);
     if (deps.sleep) {
       await deps.sleep(delay);
@@ -66,6 +71,11 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
       cancelSleep = undefined;
     }
     if (stopped || deps.isStopped()) return;
+    if (stopFailed) {
+      // 旧流没有确认停止时不得并起新流；按同一退避节奏重试 stop。
+      if (!stopped && !deps.isStopped()) queued = true;
+      return;
+    }
     inStart = true;
     let startFailed = false;
     try {
