@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { MAX_PARAM_BYTES, MAX_TASK_ROUNDS, normalizeScope, paramsShapeOk } from "./canonical.ts";
+import { jsonUtf8Bytes } from "./canonical.ts";
 
 export const ENVELOPE_PREFIX = "MAPR1 ";
 
@@ -10,7 +11,7 @@ export interface DateRange {
   date_to: string;
 }
 
-export interface BusySlot {
+interface BusySlot {
   start: string;
   end: string;
 }
@@ -54,16 +55,16 @@ export interface RequestEnvelope {
   constraints: DateRange;
 }
 
-export interface PendingEnvelope {
+interface PendingEnvelope {
   kind: "consent_pending";
   request_id: string;
   to: string;
 }
 
 /** busy=待批队列已满，提示请求方稍后重试，与 cannot/out_of_scope 区分。 */
-export type DenialReason = "out_of_scope" | "owner_denied" | "expired" | "cannot" | "busy";
+type DenialReason = "out_of_scope" | "owner_denied" | "expired" | "cannot" | "busy";
 
-export interface DenialEnvelope {
+interface DenialEnvelope {
   kind: "denial";
   request_id: string;
   to: string;
@@ -110,7 +111,7 @@ export interface VerdictEnvelope {
  * 写动作请示：请求对方主人的 worker 代为执行一次有外部副作用的动作
  * （如 gmail.send）。params 绑定在审批记录与 Grant 哈希里——参数被改必须重新请示。
  */
-export interface ActionRequestEnvelope {
+interface ActionRequestEnvelope {
   kind: "action_request";
   request_id: string;
   to: string;
@@ -169,35 +170,52 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ADDRESS_RE = /^0x[0-9a-f]{40}$/;
 const DENIAL_REASONS: DenialReason[] = ["out_of_scope", "owner_denied", "expired", "cannot", "busy"];
 const ACTION_RESULT_STATUSES = ["executed", "failed", "uncertain"];
+const CONTROL_CHARS = /[\x00-\x1F\x7F]/;
+const TEXT_CONTROL_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
+const MAX_ENVELOPE_BYTES = 64 * 1024;
 
 export function isAddress(value: unknown): value is string {
   return typeof value === "string" && ADDRESS_RE.test(value);
 }
 
 function isShortString(value: unknown, max: number): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= max;
+  return typeof value === "string" && value.length > 0 && value.length <= max && !CONTROL_CHARS.test(value);
+}
+
+function isShortText(value: unknown, max: number): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= max && !TEXT_CONTROL_CHARS.test(value);
+}
+
+export function isBoundedText(value: unknown, max: number): value is string {
+  return typeof value === "string" && value.length <= max && !TEXT_CONTROL_CHARS.test(value);
+}
+
+function parseStrictUtcDate(value: string): number | null {
+  if (!DATE_RE.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  date.setUTCFullYear(year);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return date.getTime();
 }
 
 export function isDateRange(value: any): value is DateRange {
-  return (
-    !!value &&
-    typeof value === "object" &&
-    typeof value.date_from === "string" &&
-    DATE_RE.test(value.date_from) &&
-    typeof value.date_to === "string" &&
-    DATE_RE.test(value.date_to)
-  );
+  if (!value || typeof value !== "object") return false;
+  if (typeof value.date_from !== "string" || typeof value.date_to !== "string") return false;
+  const from = parseStrictUtcDate(value.date_from);
+  const to = parseStrictUtcDate(value.date_to);
+  return from !== null && to !== null && from <= to;
 }
 
 export function encodeEnvelope(envelope: Envelope): string {
   return ENVELOPE_PREFIX + JSON.stringify(envelope);
 }
 
-export type BuildActionRequestResult =
+type BuildActionRequestResult =
   | { ok: true; envelope: ActionRequestEnvelope }
   | {
       ok: false;
-      reason: "bad_address" | "self_request" | "bad_action" | "bad_params" | "purpose_too_long";
+      reason: "bad_address" | "self_request" | "bad_action" | "bad_params" | "purpose_too_long" | "bad_purpose";
     };
 
 const ACTION_NAME_RE = /^[a-z][a-z0-9_.]{0,63}$/;
@@ -218,10 +236,12 @@ export function buildActionRequestEnvelope(
   if (!input.params || typeof input.params !== "object" || Array.isArray(input.params)) {
     return { ok: false, reason: "bad_params" };
   }
-  if (JSON.stringify(input.params).length > MAX_PARAM_BYTES) return { ok: false, reason: "bad_params" };
+  const paramBytes = jsonUtf8Bytes(input.params);
+  if (paramBytes === null || paramBytes > MAX_PARAM_BYTES) return { ok: false, reason: "bad_params" };
   if (!paramsShapeOk(input.params)) return { ok: false, reason: "bad_params" };
   const purpose = typeof input.purpose === "string" ? input.purpose.trim() : "";
   if (purpose.length > 280) return { ok: false, reason: "purpose_too_long" };
+  if (!isBoundedText(purpose, 280)) return { ok: false, reason: "bad_purpose" };
   return {
     ok: true,
     envelope: {
@@ -237,7 +257,7 @@ export function buildActionRequestEnvelope(
 
 export function decodeEnvelope(text: string): Envelope | null {
   if (typeof text !== "string" || !text.startsWith(ENVELOPE_PREFIX)) return null;
-  if (text.length > 64 * 1024) return null;
+  if (Buffer.byteLength(text, "utf8") > MAX_ENVELOPE_BYTES) return null;
   let raw: any;
   try {
     raw = JSON.parse(text.slice(ENVELOPE_PREFIX.length));
@@ -251,7 +271,7 @@ export function decodeEnvelope(text: string): Envelope | null {
   switch (raw.kind) {
     case "request":
       if (!isShortString(raw.scope, 64)) return null;
-      if (typeof raw.purpose !== "string" || raw.purpose.length > 280) return null;
+      if (!isBoundedText(raw.purpose, 280)) return null;
       if (!isDateRange(raw.constraints)) return null;
       return {
         kind: "request",
@@ -282,12 +302,12 @@ export function decodeEnvelope(text: string): Envelope | null {
         payload: raw.payload,
       };
     case "task": {
-      if (!isShortString(raw.goal, 500)) return null;
+      if (!isShortText(raw.goal, 500)) return null;
       if (
         !Array.isArray(raw.acceptance) ||
         raw.acceptance.length < 1 ||
         raw.acceptance.length > 5 ||
-        !raw.acceptance.every((s: any) => isShortString(s, 200))
+        !raw.acceptance.every((s: any) => isShortText(s, 200))
       ) {
         return null;
       }
@@ -303,11 +323,11 @@ export function decodeEnvelope(text: string): Envelope | null {
     }
     case "result": {
       if (!Number.isInteger(raw.round) || raw.round < 1 || raw.round > MAX_TASK_ROUNDS) return null;
-      if (!isShortString(raw.summary, 2000)) return null;
+      if (!isShortText(raw.summary, 2000)) return null;
       if (
         !Array.isArray(raw.evidence) ||
         raw.evidence.length > 10 ||
-        !raw.evidence.every((s: any) => isShortString(s, 500))
+        !raw.evidence.every((s: any) => isShortText(s, 500))
       ) {
         return null;
       }
@@ -339,9 +359,10 @@ export function decodeEnvelope(text: string): Envelope | null {
     }
     case "action_request": {
       if (!isShortString(raw.action, 64)) return null;
-      if (typeof raw.purpose !== "string" || raw.purpose.length > 280) return null;
+      if (!isBoundedText(raw.purpose, 280)) return null;
       if (!raw.params || typeof raw.params !== "object" || Array.isArray(raw.params)) return null;
-      if (JSON.stringify(raw.params).length > MAX_PARAM_BYTES) return null;
+      const paramBytes = jsonUtf8Bytes(raw.params);
+      if (paramBytes === null || paramBytes > MAX_PARAM_BYTES) return null;
       if (!paramsShapeOk(raw.params)) return null;
       return {
         kind: "action_request",
@@ -358,7 +379,7 @@ export function decodeEnvelope(text: string): Envelope | null {
       if (!isShortString(raw.params_hash, 128)) return null;
       if (!ACTION_RESULT_STATUSES.includes(raw.status)) return null;
       if (raw.receipt !== undefined && !isShortString(raw.receipt, 200)) return null;
-      if (raw.summary !== undefined && !isShortString(raw.summary, 500)) return null;
+      if (raw.summary !== undefined && !isShortText(raw.summary, 500)) return null;
       if (raw.result_signature !== undefined && !isShortString(raw.result_signature, 200)) return null;
       return {
         kind: "action_result",
