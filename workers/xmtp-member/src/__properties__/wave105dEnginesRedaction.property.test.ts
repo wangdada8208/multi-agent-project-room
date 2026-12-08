@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmod, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import * as fc from "fast-check";
@@ -147,19 +147,16 @@ test("property: an already-cancelled CLI engine call never spawns the child proc
   await fc.assert(
     fc.asyncProperty(unicodeText(1, 12), async (prompt) => {
       await withTmp("wave105d-preabort-", async (dir) => {
-        const marker = path.join(dir, "spawned");
-        const script = path.join(dir, "agent.sh");
-        await writeFile(script, `#!/bin/sh\necho started > ${JSON.stringify(marker)}\nsleep 5\n`, { mode: 0o700 });
-        await chmod(script, 0o700);
+        const missingBinary = path.join(dir, "missing-agent");
         const engine = cliAgentEngine(
-          { kind: "cli-agent", agentKey: "qwen-code", binaryPath: script, sandboxDir: "", timeoutMs: 1_000 },
+          { kind: "cli-agent", agentKey: "qwen-code", binaryPath: missingBinary, sandboxDir: "", timeoutMs: 1_000 },
           { env: { HOME: dir, PATH: "/usr/bin:/bin" } }
         );
         await assert.rejects(
           engine.reply({ prompt, signal: AbortSignal.abort() }),
-          (error: unknown) => (error as { name?: string }).name === "AbortError"
+          (error: unknown) => (error as { name?: string }).name === "AbortError",
+          "a pre-cancelled call must fail before spawn instead of surfacing the spawned child's ENOENT"
         );
-        await assert.rejects(readFile(marker, "utf8"), /ENOENT/);
       });
     }),
     { seed: propertySeed(10507), numRuns: 3 }
