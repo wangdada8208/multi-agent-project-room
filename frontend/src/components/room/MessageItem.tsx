@@ -1,4 +1,4 @@
-import { Check, ClipboardPlus, Copy, LockKeyhole, MoreHorizontal, Reply } from "lucide-react";
+import { Check, CheckCircle2, ClipboardCheck, ClipboardPlus, Copy, Info, MoreHorizontal, Reply, UserMinus, UserPlus, WifiOff, XCircle } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
@@ -41,6 +41,16 @@ function MessageCopyButton({ text }: { text: string }) {
   );
 }
 
+function systemMessageIcon(text: string) {
+  if (text.includes("加入了房间")) return UserPlus;
+  if (text.includes("离开了房间")) return UserMinus;
+  if (text.includes("连接出现异常")) return WifiOff;
+  if (text.includes("审批请求")) return ClipboardCheck;
+  if (text.includes("审批已批准")) return CheckCircle2;
+  if (text.includes("审批已拒绝")) return XCircle;
+  return Info;
+}
+
 function isInteractiveTarget(target: EventTarget | null) {
   return target instanceof Element && Boolean(target.closest("a,button,input,textarea,select,summary,[role=\"button\"]"));
 }
@@ -76,7 +86,17 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   const createdAt = new Date(message.created_at);
   const time = createdAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
   const fullTime = createdAt.toLocaleString("zh-CN", { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" });
-  if (message.msg_type === "system") return <div className="wb-system" data-message-id={message.id}><LockKeyhole size={13} />{localizeSystemMessageText(message.content)} · {time}</div>;
+  if (message.msg_type === "system") {
+    const text = localizeSystemMessageText(message.content);
+    const SystemIcon = systemMessageIcon(text);
+    return (
+      <div className="wb-system" data-message-id={message.id}>
+        <SystemIcon size={13} strokeWidth={1.9} aria-hidden />
+        <span className="wb-system__text">{text}</span>
+        <time dateTime={message.created_at} title={fullTime}>{time}</time>
+      </div>
+    );
+  }
   const name = message.sender_name || message.sender_id.slice(0, 8);
   const body = readableMessageBody(message.content);
   const conclusion = message.msg_type === "consensus" || message.msg_type === "report"

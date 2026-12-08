@@ -108,9 +108,9 @@ describe("plain-Chinese error and system notice properties", () => {
 
   it("known legacy English system notices localize even with ordinary surrounding whitespace", () => {
     const known = fc.constantFrom(
-      ["A participant joined the room.", "有新成员加入了房间"] as const,
-      ["A participant left the room.", "有成员离开了房间"] as const,
-      ["Connection error", "连接出现异常，请稍后重试"] as const,
+      ["A participant joined the room.", "有新成员加入了房间。可以发消息欢迎他。"] as const,
+      ["A participant left the room.", "有成员离开了房间。"] as const,
+      ["Connection error", "连接出现异常，请稍后重试。"] as const,
     );
     const outerWhitespace = fc.stringMatching(/^[ \t\n\r]{0,4}$/u);
     fc.assert(
