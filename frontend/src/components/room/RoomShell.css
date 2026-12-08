@@ -135,7 +135,7 @@
 .wb-inspector__tabs button { flex: 1; height: 30px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-2); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard); }
 .wb-inspector__tabs button:hover { color: var(--text-1); }
 .wb-inspector__tabs button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.wb-inspector__tabs button[aria-pressed="true"] { background: var(--bg-surface); color: var(--text-1); box-shadow: var(--sh-1); }
+.wb-inspector__tabs button[aria-selected="true"] { background: var(--bg-surface); color: var(--text-1); box-shadow: var(--sh-1); }
 .wb-inspector__tabs .workbench-count { min-width: 16px; height: 16px; font-size: 10.5px; }
 .wb-inspector__body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 12px 24px; }
 .ui-drawer.wb-inspector-dialog { background: var(--bg-canvas); color: var(--text-1); }
@@ -273,7 +273,7 @@
 .wb-composer__bar svg{color:var(--text-3)}.wb-composer__bar .wb-send svg{color:var(--accent-fg)}
 .wb-inspector{width:280px;background:var(--bg-canvas);border-left-color:var(--border-1)}
 .wb-inspector__tabs{background:transparent;padding:0;margin:0;border-bottom:1px solid var(--border-1);border-radius:0}
-.wb-inspector__tabs button{border-radius:0;height:38px}.wb-inspector__tabs button[aria-pressed=true]{background:transparent;box-shadow:none;border-bottom:1px solid var(--text-1)}
+.wb-inspector__tabs button{border-radius:0;height:38px}.wb-inspector__tabs button[aria-selected=true]{background:transparent;box-shadow:none;border-bottom:1px solid var(--text-1)}
 .wb-seat{background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--border-1);padding:10px 4px}
 .wb-seat+.wb-seat{margin-top:0}.wb-seat--pending{background:transparent;border-bottom-color:var(--border-1)}
 .wb-presence,.workbench-count{background:transparent!important;color:var(--text-2)!important;width:auto!important;height:auto!important;min-width:auto!important;padding:0!important;font-weight:500!important}

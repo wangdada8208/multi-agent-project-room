@@ -7,7 +7,7 @@ import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { E2eeBadge } from "./E2eeBadge";
 
-export function RoomHeader({ name, encryption, checklist, avatars, pending, inspector, notifications, searchOpen, onSearch, onNotify, onInvite, onMembers, onInspector }: {
+export function RoomHeader({ name, encryption, checklist, avatars, pending, inspector, notifications, searchOpen, searchEnabled = true, onSearch, onNotify, onInvite, onMembers, onInspector }: {
   name: string;
   checklist?: { open: boolean; id: string; done?: number; total?: number; onToggle: () => void };
   encryption?: ComponentProps<typeof E2eeBadge>;
@@ -16,6 +16,7 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
   inspector: boolean;
   notifications: boolean;
   searchOpen: boolean;
+  searchEnabled?: boolean;
   onSearch: () => void;
   onNotify: () => void;
   onInvite: () => void;
@@ -33,7 +34,8 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
         <button type="button" className="wb-head-members wb-desktop" aria-label="打开成员" onClick={onMembers}>
           {avatars.length ? <AvatarStack avatars={avatars} max={5} /> : <PaperIcon name="invite" />}
         </button>
-        <IconButton label={encryption ? "本机搜索加密消息" : "搜索消息"} pressed={searchOpen} onClick={onSearch}><PaperIcon name="search" /></IconButton>
+        <IconButton label={encryption ? "本机搜索加密消息" : "搜索消息"} pressed={searchOpen} disabled={!searchEnabled}
+          data-room-search-trigger={searchEnabled ? "" : undefined} onClick={onSearch}><PaperIcon name="search" /></IconButton>
         <IconButton className="wb-desktop" label={notifications ? "助手回复通知已开启" : "开启助手回复通知"} pressed={notifications} onClick={onNotify}>
           <PaperIcon name="bell" />
         </IconButton>

@@ -294,6 +294,7 @@ describe("useRoomWorkspace room commands", () => {
   }
 
   it("intercepts checklist todos without sending chat and stores ciphertext only", async () => {
+    await flushUntil(() => Boolean(latest.unencryptedDraftKeyMaterial), "unencrypted draft key material");
     await act(async () => {
       expect(latest.handleSend("/待办 确认价格")).toBe(true);
     });

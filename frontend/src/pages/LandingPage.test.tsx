@@ -72,6 +72,11 @@ describe("LandingPage", () => {
     try {
       expect(host.textContent).toContain("5 个窗口来回切，");
       expect(host.textContent).toContain("不如一个房间看清。");
+      expect(host.textContent).toContain("1 位房主");
+      expect(host.textContent).toContain("多个助手");
+      expect(host.textContent).toContain("端到端加密");
+      expect(host.querySelector(".lp-stage-glass")).not.toBeNull();
+      expect(host.querySelector(".lp")?.getAttribute("data-glisse-backdrop")).toBe("");
       expect(host.textContent).toContain("Claude Code、Codex、Gemini CLI 和 Grok Bot 在同一间房里干活");
       expect(host.textContent).toContain("发一条链接，同事和他们的助手也能加入");
       expect(host.textContent).toContain("不再逐个窗口问进度");

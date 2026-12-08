@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Glass } from "glisse";
 import "../ui/glisseCompat";
@@ -270,15 +270,26 @@ export function RoomInspector({ level, tab, pending, peek, children, onTab, onCl
 
   if (level === "status") return null;
 
+  function onTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
+    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    const next = tabs[(index + delta + tabs.length) % tabs.length].id;
+    onTab(next);
+    window.requestAnimationFrame(() => document.getElementById(`wb-inspector-tab-${next}`)?.focus({ preventScroll: true }));
+  }
+
   const focusContent = <>
-    <nav className="wb-inspector__tabs" aria-label="房间信息">
-      {tabs.map(({ id, label }) => (
-        <button key={id} type="button" aria-pressed={tab === id} onClick={() => onTab(id)}>
+    <nav className="wb-inspector__tabs" aria-label="房间信息" role="tablist">
+      {tabs.map(({ id, label }, index) => (
+        <button key={id} type="button" role="tab" id={`wb-inspector-tab-${id}`}
+          aria-selected={tab === id} aria-controls="wb-inspector-panel" tabIndex={tab === id ? 0 : -1}
+          onKeyDown={(event) => onTabKeyDown(event, index)} onClick={() => onTab(id)}>
           {label}{id === "members" && pending > 0 && <span className="workbench-count">{pending}</span>}
         </button>
       ))}
     </nav>
-    <div className="wb-inspector__body">{children}</div>
+    <div className="wb-inspector__body" role="tabpanel" id="wb-inspector-panel" aria-labelledby={`wb-inspector-tab-${tab}`}>{children}</div>
   </>;
   const content = level === "peek" ? <PeekContent model={peek} onTab={onTab} onChecklist={onChecklist} /> : focusContent;
   const title = level === "peek" ? "现在" : "房间信息";
