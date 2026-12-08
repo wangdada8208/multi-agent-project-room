@@ -53,13 +53,15 @@ const SHORTCUT_HELP_LAYOUT_CSS = `
 .shortcut-help .shortcut-help__group{min-width:0}
 .shortcut-help .shortcut-help__group-title{margin:0 0 var(--s-2);color:var(--text-2);font-size:var(--fs-sm);font-weight:var(--fw-medium)}
 .shortcut-help .shortcut-help__list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.shortcut-help .shortcut-help__item{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-width:0;padding:8px 10px}
+.shortcut-help .shortcut-help__item{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-width:0;min-height:44px;padding:8px 10px}
 .shortcut-help .shortcut-help__keys{flex:none;white-space:nowrap}
 .shortcut-help .shortcut-help__description{min-width:0;text-align:right;line-height:var(--lh-sm)}
-.shortcut-help .shortcut-help__close{flex:none;margin-left:auto}
+.shortcut-help .shortcut-help__close{flex:none;margin-left:auto;width:40px;height:40px;min-width:40px;min-height:40px}
+@media (max-width:1023px){
+.shortcut-help .shortcut-help__close{width:44px;height:44px;min-width:44px;min-height:44px}
+}
 @media (max-width:640px){
 .shortcut-help .shortcut-help__groups{grid-template-columns:minmax(0,1fr)}
-.shortcut-help .shortcut-help__close{width:44px;height:44px;min-width:44px;min-height:44px}
 }`;
 
 const headerStyle: CSSProperties = {

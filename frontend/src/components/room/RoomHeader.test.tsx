@@ -70,8 +70,10 @@ describe("RoomHeader pointer ergonomics", () => {
 
     expect(source).toMatch(/\.wb-encryption__badge \{[^}]*min-height:\s*40px/);
     expect(source).toMatch(/\.wb-inspector-status-pill \{[^}]*min-height:\s*40px/);
+    expect(source).toMatch(/\.wb-privacy__lock-action \{[^}]*min-height:\s*40px/);
     const tablet = cssBlock(source, "@media (max-width: 1023px) {\n  .wb-privacy__lock-action");
     expect(tablet).toMatch(/\.wb-encryption__badge \{\s*min-height:\s*44px/);
+    expect(tablet).toMatch(/\.wb-privacy__lock-action,\s*\.wb-privacy__tech-toggle\s*\{\s*min-height:\s*44px/);
     expect(source).toMatch(/\.wb-inspector-status-pill \{[^}]*min-height:\s*44px/);
   });
 });
