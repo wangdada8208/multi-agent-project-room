@@ -524,8 +524,8 @@ async def login_with_google(
         )
         winner_user = await db.get(User, winner_link.user_id) if winner_link is not None else None
         if winner_user is not None and winner_user.user_type == "human":
-            if not winner_user.is_active:
-                raise HTTPException(status_code=403, detail="账号已被禁用") from None
+            if not getattr(winner_user, "is_active", True):
+                raise HTTPException(status_code=401, detail="Inactive account") from None
             if not winner_user.avatar_url and identity.picture:
                 winner_user.avatar_url = identity.picture
             winner_user.last_seen_at = now
