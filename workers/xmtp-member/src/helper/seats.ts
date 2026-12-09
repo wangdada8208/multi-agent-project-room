@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { chmod, lstat, mkdir, open, readdir, readFile, rename, rm } from "node:fs/promises";
+import { chmod, lstat, mkdir, open, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -19,9 +19,10 @@ import type { WorkstreamHeartbeatReporter } from "./workstreamHeartbeatReporter.
 import { appendDiagnosticEvent } from "../diagnostics.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode, type StructuredErrorInfo } from "../structuredError.ts";
-import { writeJsonSecure } from "../secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
 
 export const SEAT_PORT_BASE = 8791;
+const SEAT_RECORD_MAX_BYTES = 1024 * 1024;
 
 const XMTP_PRIVATE_KEY_RE = /^0x[0-9a-fA-F]{64}$/;
 const XMTP_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
@@ -128,7 +129,11 @@ export function createSeatStore(rootDir: string): SeatStore {
     }
     assertSecureMode(dirSt.mode & 0o777, `seat directory ${seatId}`);
     assertSecureMode(st.mode & 0o777, `seat record ${seatId}`);
-    return parseSeatRecord(await readFile(file, "utf8"), seatId);
+    const text = await readStateFileNoFollow(file, "seat record", SEAT_RECORD_MAX_BYTES, { requirePrivate: true });
+    if (text === null) return null;
+    const dirStAfter = await lstat(dirOf(seatId));
+    if (dirStAfter.dev !== dirSt.dev || dirStAfter.ino !== dirSt.ino) throw new Error(`refusing to read seat directory ${seatId}: directory changed`);
+    return parseSeatRecord(text, seatId);
   };
 
   const listRecords = async (): Promise<SeatRecord[]> => {
