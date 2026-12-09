@@ -17662,6 +17662,146 @@
       "path": "workers/xmtp-member/src/roomInbox.ts",
       "meaning": "room inbox keys options and restore batches are bounded before trust",
       "found": true
+    },
+    {
+      "id": "m66.task-read-initial-fetch-no-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "the first task read is expiry-free before authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-authorizes-before-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "single task expiry follows successful room authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-expiry-room-scoped",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "single task expiry is scoped to the authorized room",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-refetch-no-expire",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "post-expiry task refetch disables nested expiry",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-authorizes-before-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "list expiry follows successful viewer authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-expiry-scoped-read-no-expire",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "list expiry is room-scoped and nonrecursive",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-xmtp-metadata-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task lists are metadata-only",
+      "found": true
+    },
+    {
+      "id": "m66.task-events-xmtp-metadata-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task event reads are metadata-only",
+      "found": true
+    },
+    {
+      "id": "m66.manager-get-expire-false-suppresses-global-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task manager single reads have explicit expiry control",
+      "found": true
+    },
+    {
+      "id": "m66.manager-list-expiry-room-scoped",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task manager room list expiry is scoped",
+      "found": true
+    },
+    {
+      "id": "m66.manager-expiry-commit-before-broadcast",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task expiry broadcasts are post-commit",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-selects-active-stale-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry selection is active and stale only",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-room-filter-exact",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "expiry room filtering is exact",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-deterministic-batch",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry scans are deterministic and bounded",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-uses-fail-cas",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry reuses the guarded failure transition",
+      "found": true
+    },
+    {
+      "id": "m66.download-record-room-exact-before-filesystem",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download records are room-exact before filesystem access",
+      "found": true
+    },
+    {
+      "id": "m66.download-strict-resolve-missing-404",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download path resolution is strict and fail-closed",
+      "found": true
+    },
+    {
+      "id": "m66.download-symlinks-rejected",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download never follows room or file symlinks",
+      "found": true
+    },
+    {
+      "id": "m66.download-parent-exact-regular-file",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download containment and file type are exact",
+      "found": true
+    },
+    {
+      "id": "m66.download-response-resolved-path",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download serves only the resolved contained path",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -35699,6 +35839,186 @@
       "status": "proved",
       "states_explored": 66,
       "transitions_explored": 33,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task reads do not run lazy global expiry before room authorization",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry mutation happens only after the viewer permission check succeeds",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "authorized task reads expire only tasks in the resolved room",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "the post-expiry task refetch cannot recursively trigger another expiry pass",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "room task listing checks viewer permission before expiring stale tasks",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "room task listing scopes expiry to the room and suppresses nested expiry in the read",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "XMTP room task lists expose metadata rather than query or result plaintext",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "XMTP task events expose metadata rather than event payload plaintext",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task manager get_task honors expire=False and avoids the implicit global expiry pass",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task manager room list expiry uses the supplied room id when expiry is enabled",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry broadcasts only rows whose failure transitions committed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry selects only submitted or working tasks older than the cutoff",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "the expiry room filter is an exact room_id predicate when supplied",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry uses deterministic creation/id ordering and a bounded batch",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "task expiry transitions each stale task through the same fail_task CAS boundary and returns only successful failures",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "file downloads require the database record to belong to the authorized room before any filesystem use",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "download resolution is strict and missing or unresolvable data is a 404",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "download rejects symlinked room directories and symlinked stored files",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "downloaded data must be a regular file whose resolved parent is exactly the resolved room directory",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "invariant": "FileResponse receives the resolved contained path rather than the unchecked database-controlled path",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
       "max_depth": 1,
       "expected": "proved"
     }

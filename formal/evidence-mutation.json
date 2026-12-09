@@ -17662,6 +17662,146 @@
       "path": "workers/xmtp-member/src/roomInbox.ts",
       "meaning": "room inbox keys options and restore batches are bounded before trust",
       "found": true
+    },
+    {
+      "id": "m66.task-read-initial-fetch-no-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "the first task read is expiry-free before authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-authorizes-before-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "single task expiry follows successful room authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-expiry-room-scoped",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "single task expiry is scoped to the authorized room",
+      "found": true
+    },
+    {
+      "id": "m66.task-read-refetch-no-expire",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "post-expiry task refetch disables nested expiry",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-authorizes-before-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "list expiry follows successful viewer authorization",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-expiry-scoped-read-no-expire",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "list expiry is room-scoped and nonrecursive",
+      "found": true
+    },
+    {
+      "id": "m66.task-list-xmtp-metadata-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task lists are metadata-only",
+      "found": true
+    },
+    {
+      "id": "m66.task-events-xmtp-metadata-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/routes.py",
+      "meaning": "XMTP task event reads are metadata-only",
+      "found": true
+    },
+    {
+      "id": "m66.manager-get-expire-false-suppresses-global-expiry",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task manager single reads have explicit expiry control",
+      "found": true
+    },
+    {
+      "id": "m66.manager-list-expiry-room-scoped",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task manager room list expiry is scoped",
+      "found": true
+    },
+    {
+      "id": "m66.manager-expiry-commit-before-broadcast",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_manager.py",
+      "meaning": "task expiry broadcasts are post-commit",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-selects-active-stale-only",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry selection is active and stale only",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-room-filter-exact",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "expiry room filtering is exact",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-deterministic-batch",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry scans are deterministic and bounded",
+      "found": true
+    },
+    {
+      "id": "m66.service-expiry-uses-fail-cas",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task expiry reuses the guarded failure transition",
+      "found": true
+    },
+    {
+      "id": "m66.download-record-room-exact-before-filesystem",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download records are room-exact before filesystem access",
+      "found": true
+    },
+    {
+      "id": "m66.download-strict-resolve-missing-404",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download path resolution is strict and fail-closed",
+      "found": true
+    },
+    {
+      "id": "m66.download-symlinks-rejected",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download never follows room or file symlinks",
+      "found": true
+    },
+    {
+      "id": "m66.download-parent-exact-regular-file",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download containment and file type are exact",
+      "found": true
+    },
+    {
+      "id": "m66.download-response-resolved-path",
+      "model": "wave118b-backend-task-expiry-download-export-boundary",
+      "path": "backend/app/files/routes.py",
+      "meaning": "download serves only the resolved contained path",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -66921,6 +67061,266 @@
       "shortest_counterexample": "1. commit the modeled Wave 123A production boundary  →  model66[inbox-key-options-restore-bounds-before-write, facts=('unbounded-key-or-options-or-restore', 'encrypted-state-write'), outcome=mutation]\nviolation-state: model66[inbox-key-options-restore-bounds-before-write, facts=('unbounded-key-or-options-or-restore', 'encrypted-state-write'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 123A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-read-initial-fetch-no-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task reads do not run lazy global expiry before room authorization",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-read-initial-fetch-no-expiry, facts=('fetch-expire:true', 'mutate-before-authorize'), outcome=mutation]\nviolation-state: model66[task-read-initial-fetch-no-expiry, facts=('fetch-expire:true', 'mutate-before-authorize'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-read-authorizes-before-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry mutation happens only after the viewer permission check succeeds",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-read-authorizes-before-expiry, facts=('viewer-denied', 'expire-room-anyway', 'task-mutated'), outcome=mutation]\nviolation-state: model66[task-read-authorizes-before-expiry, facts=('viewer-denied', 'expire-room-anyway', 'task-mutated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-read-expiry-room-scoped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: authorized task reads expire only tasks in the resolved room",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-read-expiry-room-scoped, facts=('room-resolved', 'expire-all-rooms', 'cross-room-mutation'), outcome=mutation]\nviolation-state: model66[task-read-expiry-room-scoped, facts=('room-resolved', 'expire-all-rooms', 'cross-room-mutation'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-read-refetch-no-expire-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the post-expiry task refetch cannot recursively trigger another expiry pass",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-read-refetch-no-expire, facts=('expire-once', 'refetch-expire:true', 'recursive-expiry'), outcome=mutation]\nviolation-state: model66[task-read-refetch-no-expire, facts=('expire-once', 'refetch-expire:true', 'recursive-expiry'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-list-authorizes-before-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room task listing checks viewer permission before expiring stale tasks",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-list-authorizes-before-expiry, facts=('resolve-room', 'expire-before-authorize', 'outsider-mutates-tasks'), outcome=mutation]\nviolation-state: model66[task-list-authorizes-before-expiry, facts=('resolve-room', 'expire-before-authorize', 'outsider-mutates-tasks'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-list-expiry-scoped-read-no-expire-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room task listing scopes expiry to the room and suppresses nested expiry in the read",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-list-expiry-scoped-read-no-expire, facts=('expire-all', 'list-expire:true', 'double-expiry'), outcome=mutation]\nviolation-state: model66[task-list-expiry-scoped-read-no-expire, facts=('expire-all', 'list-expire:true', 'double-expiry'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-list-xmtp-metadata-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP room task lists expose metadata rather than query or result plaintext",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-list-xmtp-metadata-only, facts=('transport:xmtp', 'query-result-plaintext-returned'), outcome=mutation]\nviolation-state: model66[task-list-xmtp-metadata-only, facts=('transport:xmtp', 'query-result-plaintext-returned'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/task-events-xmtp-metadata-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: XMTP task events expose metadata rather than event payload plaintext",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[task-events-xmtp-metadata-only, facts=('transport:xmtp', 'payload-plaintext-returned'), outcome=mutation]\nviolation-state: model66[task-events-xmtp-metadata-only, facts=('transport:xmtp', 'payload-plaintext-returned'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/manager-get-expire-false-suppresses-global-expiry-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task manager get_task honors expire=False and avoids the implicit global expiry pass",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[manager-get-expire-false-suppresses-global-expiry, facts=('expire:false-ignored', 'global-expiry', 'db-read'), outcome=mutation]\nviolation-state: model66[manager-get-expire-false-suppresses-global-expiry, facts=('expire:false-ignored', 'global-expiry', 'db-read'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/manager-list-expiry-room-scoped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task manager room list expiry uses the supplied room id when expiry is enabled",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[manager-list-expiry-room-scoped, facts=('expire:true', 'expire-all-rooms', 'cross-room-mutation'), outcome=mutation]\nviolation-state: model66[manager-list-expiry-room-scoped, facts=('expire:true', 'expire-all-rooms', 'cross-room-mutation'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/manager-expiry-commit-before-broadcast-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry broadcasts only rows whose failure transitions committed",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[manager-expiry-commit-before-broadcast, facts=('broadcast-before-commit', 'uncommitted-failure-visible'), outcome=mutation]\nviolation-state: model66[manager-expiry-commit-before-broadcast, facts=('broadcast-before-commit', 'uncommitted-failure-visible'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/service-expiry-selects-active-stale-only-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry selects only submitted or working tasks older than the cutoff",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[service-expiry-selects-active-stale-only, facts=('terminal-status-included', 'fresh-task-expired'), outcome=mutation]\nviolation-state: model66[service-expiry-selects-active-stale-only, facts=('terminal-status-included', 'fresh-task-expired'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/service-expiry-room-filter-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the expiry room filter is an exact room_id predicate when supplied",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[service-expiry-room-filter-exact, facts=('room-id-present', 'no-room-filter', 'cross-room'), outcome=mutation]\nviolation-state: model66[service-expiry-room-filter-exact, facts=('room-id-present', 'no-room-filter', 'cross-room'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/service-expiry-deterministic-batch-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry uses deterministic creation/id ordering and a bounded batch",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[service-expiry-deterministic-batch, facts=('unordered-scan', 'unbounded-expiry'), outcome=mutation]\nviolation-state: model66[service-expiry-deterministic-batch, facts=('unordered-scan', 'unbounded-expiry'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/service-expiry-uses-fail-cas-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: task expiry transitions each stale task through the same fail_task CAS boundary and returns only successful failures",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[service-expiry-uses-fail-cas, facts=('for-stale', 'direct-status-write', 'terminal-overridden'), outcome=mutation]\nviolation-state: model66[service-expiry-uses-fail-cas, facts=('for-stale', 'direct-status-write', 'terminal-overridden'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-record-room-exact-before-filesystem-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: file downloads require the database record to belong to the authorized room before any filesystem use",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-record-room-exact-before-filesystem, facts=('record-cross-room', 'filesystem-read', 'file-leaked'), outcome=mutation]\nviolation-state: model66[download-record-room-exact-before-filesystem, facts=('record-cross-room', 'filesystem-read', 'file-leaked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-strict-resolve-missing-404-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: download resolution is strict and missing or unresolvable data is a 404",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-strict-resolve-missing-404, facts=('nonstrict-resolve', 'missing-file-response'), outcome=mutation]\nviolation-state: model66[download-strict-resolve-missing-404, facts=('nonstrict-resolve', 'missing-file-response'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-symlinks-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: download rejects symlinked room directories and symlinked stored files",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-symlinks-rejected, facts=('symlink-followed', 'outside-secret-returned'), outcome=mutation]\nviolation-state: model66[download-symlinks-rejected, facts=('symlink-followed', 'outside-secret-returned'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-parent-exact-regular-file-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: downloaded data must be a regular file whose resolved parent is exactly the resolved room directory",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-parent-exact-regular-file, facts=('parent-outside-or-not-file', 'serve'), outcome=mutation]\nviolation-state: model66[download-parent-exact-regular-file, facts=('parent-outside-or-not-file', 'serve'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave118b-backend-task-expiry-download-export-boundary/download-response-resolved-path-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: FileResponse receives the resolved contained path rather than the unchecked database-controlled path",
+      "status": "counterexample",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 118B production boundary  →  model66[download-response-resolved-path, facts=('file-response-raw-path', 'symlink-or-escape-used'), outcome=mutation]\nviolation-state: model66[download-response-resolved-path, facts=('file-response-raw-path', 'symlink-or-escape-used'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 118B production boundary"
       ],
       "expected": "counterexample"
     }
