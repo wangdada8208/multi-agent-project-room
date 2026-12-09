@@ -32,10 +32,13 @@ export interface RoomHistorySyncDeps {
 
 function sentAtNs(item: HistoryMessageLike): bigint {
   const raw = item.sentAtNs;
-  if (typeof raw === "bigint") return raw;
-  if (typeof raw === "number" && Number.isSafeInteger(raw)) return BigInt(raw);
-  if (typeof raw === "string" && /^\d+$/.test(raw)) return BigInt(raw);
-  return BigInt(item.sentAt.getTime()) * 1_000_000n;
+  if (typeof raw === "bigint" && raw >= 0n) return raw;
+  if (typeof raw === "number" && Number.isSafeInteger(raw) && raw >= 0) return BigInt(raw);
+  if (typeof raw === "string" && /^\d{1,32}$/.test(raw)) return BigInt(raw);
+  if (raw !== undefined) throw new Error("invalid_history_message_timestamp");
+  const ms = item.sentAt.getTime();
+  if (!Number.isFinite(ms) || ms < 0) throw new Error("invalid_history_message_timestamp");
+  return BigInt(ms) * 1_000_000n;
 }
 
 /**
@@ -46,6 +49,7 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<{ scan
   const pageLimit = deps.pageLimit ?? 200;
   const maxPages = deps.maxPages ?? 20;
   if (!Number.isSafeInteger(pageLimit) || pageLimit < 1 || pageLimit > 500) throw new Error("invalid_history_page_limit");
+  if (!Number.isSafeInteger(maxPages) || maxPages < 1 || maxPages > 100) throw new Error("invalid_history_max_pages");
   const prior = deps.inbox.syncCursor;
   let afterNs = prior ? BigInt(prior.sentAtNs) - 1n : undefined;
   if (afterNs !== undefined && afterNs < 0n) afterNs = 0n;
