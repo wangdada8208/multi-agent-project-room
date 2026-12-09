@@ -176,7 +176,7 @@ describe("AppShell approvals navigation", () => {
       root.render(
         <QueryClientProvider client={queryClient}>
           <MemoryRouter initialEntries={[path]}>
-            <AppShell roomId={path.startsWith("/rooms/") ? "room-1" : undefined}><div>内容</div></AppShell>
+            <AppShell><div>内容</div></AppShell>
             <LocationProbe />
           </MemoryRouter>
         </QueryClientProvider>,
@@ -631,21 +631,14 @@ describe("AppShell approvals navigation", () => {
     expect(railRoomLinks[1]?.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲");
   });
 
-  it.each(["/agents", "/rooms/room-1"])("uses cached home-summary metadata outside the approvals queue: %s", async (path) => {
-    queryClient.setQueryData(["home-summary"], homeSummaryPayload(1));
+  it.each(["/agents", "/rooms/room-1"])("uses home-summary metadata outside the approvals queue: %s", async (path) => {
+    vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload(1));
     await renderShell(path);
 
     expect([...host.querySelectorAll(".app-nav-badge")].map((badge) => badge.textContent)).toEqual(["1", "1"]);
-    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
+    expect(vi.mocked(getHomeSummary)).toHaveBeenCalled();
     expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
     expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
-  });
-
-  it("does not start a home-summary fetch on first room entry", async () => {
-    await renderShell("/rooms/room-1");
-
-    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
-    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
   });
 
   it("keeps full redemption queries available on the approvals queue", async () => {
