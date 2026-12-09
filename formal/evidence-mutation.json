@@ -13833,6 +13833,356 @@
       "path": "workers/xmtp-member/src/consentActions.ts",
       "meaning": "a refreshed receipt outbox is durably persisted before any network send",
       "found": true
+    },
+    {
+      "id": "m61.revquery.active-room-user-status",
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "active reinvite debt is scoped to exact room, exact user, and revoking status",
+      "found": true
+    },
+    {
+      "id": "m61.revquery.active-generation-limit",
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "active lookup orders newest generation first and limits before scalarization",
+      "found": true
+    },
+    {
+      "id": "m61.revquery.member-exact-key",
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "member replay history is an exact member target-key existence lookup",
+      "found": true
+    },
+    {
+      "id": "m61.direct.owner-lock-before-owner-role",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "direct invitations lock the room before owner authorization",
+      "found": true
+    },
+    {
+      "id": "m61.direct.existing-before-active-debt",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "existing membership is considered before active revocation debt",
+      "found": true
+    },
+    {
+      "id": "m61.direct.active-debt-before-insert",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "active revocation debt is checked before inserting direct membership",
+      "found": true
+    },
+    {
+      "id": "m61.direct.role-schema-bounded",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/permissions.py",
+      "meaning": "direct invite roles remain bounded to owner member or viewer",
+      "found": true
+    },
+    {
+      "id": "m61.direct.support-active-clear-409",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "shared permission creation rejects active room-user revocation with 409",
+      "found": true
+    },
+    {
+      "id": "m61.direct.support-clear-before-permission",
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "shared permission insertion happens only after the active revocation gate",
+      "found": true
+    },
+    {
+      "id": "m61.replay.existing-then-member-history",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "consumed replay checks exact member history only when rebuilding missing permission",
+      "found": true
+    },
+    {
+      "id": "m61.replay.history-conflict-409",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "member revocation history blocks consumed-link resurrection with 409",
+      "found": true
+    },
+    {
+      "id": "m61.replay.lock-rechecks-active-room",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_support.py",
+      "meaning": "invite write replay locks then freshly rechecks room activity",
+      "found": true
+    },
+    {
+      "id": "m61.replay.consumed-lock-before-ensure",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "the consumed-redemption replay branch locks the room before rebuilding permission",
+      "found": true
+    },
+    {
+      "id": "m61.replay.human-prior-lock-before-ensure",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "the human-prior replay branch also locks before rebuilding permission",
+      "found": true
+    },
+    {
+      "id": "m61.replay.ensure-before-commit",
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "consumed replay commits only after the membership resurrection gate succeeds",
+      "found": true
+    },
+    {
+      "id": "m61.local.device-seat-before-role",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "local session issuance binds device and seat before checking the current room role",
+      "found": true
+    },
+    {
+      "id": "m61.local.role-before-paused-409",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "current member authorization precedes the paused-seat 409",
+      "found": true
+    },
+    {
+      "id": "m61.local.paused-before-expiry",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "paused-seat rejection happens before any thirty-second proof expiry is minted",
+      "found": true
+    },
+    {
+      "id": "m61.local.hmac-binds-device-instance-seat-expiry",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "the local-session HMAC binds device instance seat and expiry",
+      "found": true
+    },
+    {
+      "id": "m61.local.proof-shape-no-hash",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/service_pairing.py",
+      "meaning": "the proof wire shape exposes expiry salt and signature, not the stored token hash",
+      "found": true
+    },
+    {
+      "id": "m61.local.instance-exact-43",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "local-session instance ids are exact 43-character bounded wire values",
+      "found": true
+    },
+    {
+      "id": "m61.local.seat-id-bounded",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/schemas.py",
+      "meaning": "local-session seat ids are bounded alphanumeric underscore hyphen values",
+      "found": true
+    },
+    {
+      "id": "m61.local.route-no-store",
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary",
+      "path": "backend/app/helper/routes.py",
+      "meaning": "local-session proof responses are marked no-store",
+      "found": true
+    },
+    {
+      "id": "m61.ws.outer-room-lock-before-auth",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "membership-enforced websocket writes take the outer PostgreSQL room row lock",
+      "found": true
+    },
+    {
+      "id": "m61.ws.membership-before-save",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "membership authorization happens before websocket message persistence",
+      "found": true
+    },
+    {
+      "id": "m61.ws.thread-room-lock-held",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the websocket write path threads its caller-held PostgreSQL room lock into save_message",
+      "found": true
+    },
+    {
+      "id": "m61.ws.service-skips-inner-lock-when-held",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "save_message skips a duplicate PostgreSQL lock only when the caller already holds it",
+      "found": true
+    },
+    {
+      "id": "m61.ws.sqlite-self-update-fence",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "SQLite retains the legacy room self-update idempotency fence",
+      "found": true
+    },
+    {
+      "id": "m61.ws.lock-before-scoped-duplicate-lookup",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/service.py",
+      "meaning": "the scoped duplicate lookup remains after the idempotency serialization fence",
+      "found": true
+    },
+    {
+      "id": "m61.ws.xmtp-before-membership-write",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "XMTP rooms return before membership enforcement can write Hub plaintext",
+      "found": true
+    },
+    {
+      "id": "m61.ws.parent-before-save",
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "cross-room parent validation happens before websocket message persistence",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.secure-nofollow-open",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "bounded state reads open with O_NOFOLLOW and reject symlink loops",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.secure-fstat-regular-cap",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "state reads fstat regular files and enforce the byte cap before parsing",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.policy-nofollow-default",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "policy loading uses bounded no-follow reads and defaults when safe loading refuses the file",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.policy-low-clamp",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/policy.ts",
+      "meaning": "low policy ranges clamp inward while excessive ranges fall back to the conservative default",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.loop-state-bounded-index",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/localLoop.ts",
+      "meaning": "loop state is loaded through the bounded no-follow path and rejects unsafe persisted indexes",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.unicode-word-boundary",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "mention boundaries treat Unicode letters and numbers as name continuations",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.safe-turn-index",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/turnPolicy.ts",
+      "meaning": "malformed runtime turn indexes fall back to zero instead of indexing outside the roster",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.revocation-duplicate-failclosed",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "duplicate durable pending-revocation keys fail closed during recovery",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.revocation-schema-canonical-address",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "pending revocation recovery validates the canonical lowercase address schema before trusting an entry",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.revocation-casefold-key",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/revocations.ts",
+      "meaning": "schema-valid restored entries are canonicalized to lowercase before duplicate detection",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.query-page-cap",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "query-filtered Gmail reconciliation walks a bounded number of pages",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.truncated-cursor-last-processed",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "truncated Gmail history commits only the last processed cursor rather than the mailbox final cursor",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.record-id-advance",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "the incremental cursor advances only from processed Gmail history record ids",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.incremental-query-filter",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "incremental reconciliation applies the configured Gmail query before queueing events",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.start-liveness-recheck",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "trigger polling rereads liveness before account credential or network work",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.prequeue-liveness-recheck",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "in-flight trigger work is rechecked before queueing",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.full-inactive-withholds-cursor",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "full or inactive trigger outcomes withhold cursor advancement so events are not dropped",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.autoapprove-liveness-recheck",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/triggers.ts",
+      "meaning": "auto-allow execution requires the trigger to remain enabled at approval time",
+      "found": true
+    },
+    {
+      "id": "m61.wave116d.group-candidate-dedup",
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary",
+      "path": "workers/xmtp-member/src/groupMembers.ts",
+      "meaning": "group member candidate emission deduplicates addresses before processing",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -55266,6 +55616,1397 @@
         "maintenance tick considers eighth failed receipt",
         "refresh expired receipt grant while queue persistence reports failure",
         "atomic config edit sees hard-linked target"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/active-drop-status-filter",
+      "invariant": "mutation dropping the revoking filter resurrects confirmed debt",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[only-revoked, active=member:room-a:user-1@4, history=True, err=False]\nviolation-state: revocation-query[only-revoked, active=member:room-a:user-1@4, history=True, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/active-drop-room-filter",
+      "invariant": "mutation dropping the room filter imports foreign revocation debt",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[wrong-room, active=member:room-b:user-1@5, history=False, err=False]\nviolation-state: revocation-query[wrong-room, active=member:room-b:user-1@5, history=False, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/active-drop-user-filter",
+      "invariant": "mutation dropping the user filter imports another user's debt",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[wrong-user, active=member:room-a:user-2@5, history=False, err=False]\nviolation-state: revocation-query[wrong-user, active=member:room-a:user-2@5, history=False, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/active-order-asc",
+      "invariant": "mutation ordering ascending revives a superseded generation",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[active-multiple-generations, active=member:room-a:user-1@2, history=True, err=False]\nviolation-state: revocation-query[active-multiple-generations, active=member:room-a:user-1@2, history=True, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/active-no-order",
+      "invariant": "mutation omitting generation order makes the newest debt nondeterministic",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[active-multiple-generations, active=member:room-a:user-1@2, history=True, err=False]\nviolation-state: revocation-query[active-multiple-generations, active=member:room-a:user-1@2, history=True, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/active-no-limit",
+      "invariant": "mutation removing LIMIT 1 makes scalar_one_or_none ambiguous",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[active-multiple-generations, active=-@0, history=True, err=True]\nviolation-state: revocation-query[active-multiple-generations, active=-@0, history=True, err=True]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/history-add-active-status",
+      "invariant": "mutation requiring revoking erases confirmed member history",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[member-history-revoked, active=-@0, history=False, err=False]\nviolation-state: revocation-query[member-history-revoked, active=-@0, history=False, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/history-use-room-user-columns",
+      "invariant": "mutation using loose room-user columns fabricates member history",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[malformed-key-user-columns, active=-@0, history=True, err=False]\nviolation-state: revocation-query[malformed-key-user-columns, active=-@0, history=True, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/history-use-room-user-columns",
+      "invariant": "mutation using loose room-user columns conflates seat and member history",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[seat-key-only, active=-@0, history=True, err=False]\nviolation-state: revocation-query[seat-key-only, active=-@0, history=True, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/history-prefix-match",
+      "invariant": "mutation prefix matching user ids imports another user's history",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[prefix-collision, active=-@0, history=True, err=False]\nviolation-state: revocation-query[prefix-collision, active=-@0, history=True, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/history-ignore-room-in-key",
+      "invariant": "mutation wildcarding the room imports cross-room member history",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[cross-room-key, active=-@0, history=True, err=False]\nviolation-state: revocation-query[cross-room-key, active=-@0, history=True, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/history-return-row",
+      "invariant": "mutation returning a row leaks persistence detail instead of a boolean",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[member-history-revoked, active=-@0, history=True, err=False]\nviolation-state: revocation-query[member-history-revoked, active=-@0, history=True, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-revocation-active-and-history-query-exactness-boundary/active-return-bool",
+      "invariant": "mutation collapsing the active row to a bool loses generation pinning",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate both revocation lookup contracts over the same durable rows  →  revocation-query[active-single, active=member:room-a:user-1@4, history=True, err=False]\nviolation-state: revocation-query[active-single, active=member:room-a:user-1@4, history=True, err=False]",
+      "counterexample_actions": [
+        "evaluate both revocation lookup contracts over the same durable rows"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/duplicate-permission-insert",
+      "invariant": "mutation inserting twice duplicates direct membership",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-new-member, status=200, rows=2, locks=1]\nviolation-state: direct-invite[owner-new-member, status=200, rows=2, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/skip-active-revocation-check",
+      "invariant": "mutation skipping active revocation resurrects a member during removal",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-active-member-debt, status=200, rows=1, locks=1]\nviolation-state: direct-invite[owner-active-member-debt, status=200, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/member-only-active-check",
+      "invariant": "mutation ignoring seat debt lets a removed agent user straight back in",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-active-seat-debt, status=200, rows=1, locks=1]\nviolation-state: direct-invite[owner-active-seat-debt, status=200, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/treat-confirmed-revoked-as-active",
+      "invariant": "mutation treating confirmed debt as active blocks the explicit owner re-admission path",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation while revocation debt is active  →  direct-invite[owner-confirmed-member-debt, status=409, rows=0, locks=1]\nviolation-state: direct-invite[owner-confirmed-member-debt, status=409, rows=0, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation while revocation debt is active"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/cross-room-debt-blocks",
+      "invariant": "mutation ignoring room scope imports foreign revocation debt",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation while revocation debt is active  →  direct-invite[owner-cross-room-debt, status=409, rows=0, locks=1]\nviolation-state: direct-invite[owner-cross-room-debt, status=409, rows=0, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation while revocation debt is active"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/other-user-debt-blocks",
+      "invariant": "mutation ignoring user scope imports another user's debt",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation while revocation debt is active  →  direct-invite[owner-other-user-debt, status=409, rows=0, locks=1]\nviolation-state: direct-invite[owner-other-user-debt, status=409, rows=0, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation while revocation debt is active"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/skip-existing-member-check",
+      "invariant": "mutation skipping the existing-member check duplicates membership",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-existing-member, status=200, rows=1, locks=1]\nviolation-state: direct-invite[owner-existing-member, status=200, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/ambiguous-pick-first",
+      "invariant": "mutation choosing the first ambiguous username invites the wrong account",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-ambiguous-user, status=200, rows=1, locks=1]\nviolation-state: direct-invite[owner-ambiguous-user, status=200, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/missing-user-insert",
+      "invariant": "mutation inserting for a missing target fabricates a dangling permission",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-missing-user, status=200, rows=1, locks=1]\nviolation-state: direct-invite[owner-missing-user, status=200, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/write-on-authorization-failure",
+      "invariant": "mutation writing after authorization failure crosses the owner boundary",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation after the authorization boundary  →  direct-invite[member-actor-active-debt, status=403, rows=1, locks=1]\nviolation-state: direct-invite[member-actor-active-debt, status=403, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation after the authorization boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/skip-owner-authorization",
+      "invariant": "mutation skipping owner authorization lets nonowners write membership",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation while revocation debt is active  →  direct-invite[member-actor-active-debt, status=409, rows=0, locks=1]\nviolation-state: direct-invite[member-actor-active-debt, status=409, rows=0, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation while revocation debt is active"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/accept-invalid-role",
+      "invariant": "mutation accepting an invalid role breaks the bounded role schema",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-invalid-role, status=200, rows=1, locks=1]\nviolation-state: direct-invite[owner-invalid-role, status=200, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/skip-owner-transition-lock",
+      "invariant": "mutation skipping the owner-transition lock reopens concurrent membership races",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-new-member, status=200, rows=1, locks=0]\nviolation-state: direct-invite[owner-new-member, status=200, rows=1, locks=0]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/lock-after-authorization",
+      "invariant": "mutation locking after authorization validates stale owner state",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-new-member, status=200, rows=1, locks=1]\nviolation-state: direct-invite[owner-new-member, status=200, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/lock-after-write",
+      "invariant": "mutation locking after the write serializes nothing",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-new-member, status=200, rows=1, locks=1]\nviolation-state: direct-invite[owner-new-member, status=200, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/insert-before-active-check",
+      "invariant": "mutation inserting before the revocation check makes the block too late",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation inside the owner-transition critical section  →  direct-invite[owner-new-member, status=200, rows=1, locks=1]\nviolation-state: direct-invite[owner-new-member, status=200, rows=1, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation inside the owner-transition critical section"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-direct-invite-active-revocation-owner-lock-boundary/active-conflict-becomes-500",
+      "invariant": "mutation converting active-debt conflict to 500 hides a deterministic client boundary",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish direct invitation while revocation debt is active  →  direct-invite[owner-active-member-debt, status=500, rows=0, locks=1]\nviolation-state: direct-invite[owner-active-member-debt, status=500, rows=0, locks=1]",
+      "counterexample_actions": [
+        "finish direct invitation while revocation debt is active"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-replay-room-lock",
+      "invariant": "mutation dropping the replay room lock reopens close-versus-revive races",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-existing-permission, status=200, rows=0, locks=0, commits=1, cap=0]\nviolation-state: invite-replay[replay-existing-permission, status=200, rows=0, locks=0, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/lock-after-revocation-check",
+      "invariant": "mutation checking revocation before the room lock uses stale lifecycle state",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-existing-permission, status=200, rows=0, locks=0, commits=1, cap=0]\nviolation-state: invite-replay[replay-existing-permission, status=200, rows=0, locks=0, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-permission-insert",
+      "invariant": "mutation omitting the rebuild silently returns membership without permission",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-missing-no-history, status=200, rows=0, locks=1, commits=1, cap=0]\nviolation-state: invite-replay[replay-missing-no-history, status=200, rows=0, locks=1, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/duplicate-permission-insert",
+      "invariant": "mutation duplicating the rebuilt permission breaks replay idempotency",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-missing-no-history, status=200, rows=2, locks=1, commits=1, cap=0]\nviolation-state: invite-replay[replay-missing-no-history, status=200, rows=2, locks=1, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/duplicate-permission-insert",
+      "invariant": "mutation duplicating an existing replay permission breaks idempotent reuse",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-existing-permission, status=200, rows=1, locks=1, commits=1, cap=0]\nviolation-state: invite-replay[replay-existing-permission, status=200, rows=1, locks=1, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-member-history-check",
+      "invariant": "mutation skipping member history resurrects a removed member",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-member-revoked, status=200, rows=1, locks=1, commits=1, cap=0]\nviolation-state: invite-replay[replay-member-revoked, status=200, rows=1, locks=1, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/replay-history-only-active",
+      "invariant": "mutation forgetting confirmed member history resurrects through an old consumed link",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-member-revoked, status=200, rows=1, locks=1, commits=1, cap=0]\nviolation-state: invite-replay[replay-member-revoked, status=200, rows=1, locks=1, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-active-debt-check",
+      "invariant": "mutation skipping active seat debt revives a removed agent seat identity",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-seat-revoking, status=200, rows=1, locks=1, commits=1, cap=0]\nviolation-state: invite-replay[replay-seat-revoking, status=200, rows=1, locks=1, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/history-use-room-user-columns",
+      "invariant": "mutation treating seat history as member history blocks the wrong replay class",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed replay at the revocation boundary  →  invite-replay[replay-seat-revoked, status=409, rows=0, locks=1, commits=0, cap=0]\nviolation-state: invite-replay[replay-seat-revoked, status=409, rows=0, locks=1, commits=0, cap=0]",
+      "counterexample_actions": [
+        "finish consumed replay at the revocation boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-human-address-binding",
+      "invariant": "mutation skipping address binding loses the verified replay identity",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[human-prior-unbound, status=200, rows=1, locks=1, commits=1, cap=0]\nviolation-state: invite-replay[human-prior-unbound, status=200, rows=1, locks=1, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/consume-capacity-on-replay",
+      "invariant": "mutation consuming capacity on replay drains multi-use invitations",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-existing-permission, status=200, rows=0, locks=1, commits=1, cap=1]\nviolation-state: invite-replay[replay-existing-permission, status=200, rows=0, locks=1, commits=1, cap=1]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-replay-commit",
+      "invariant": "mutation dropping the replay commit loses durable consumed-nonce evidence",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed invite replay without consuming new capacity  →  invite-replay[replay-missing-no-history, status=200, rows=1, locks=1, commits=0, cap=0]\nviolation-state: invite-replay[replay-missing-no-history, status=200, rows=1, locks=1, commits=0, cap=0]",
+      "counterexample_actions": [
+        "finish consumed invite replay without consuming new capacity"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-active-debt-check",
+      "invariant": "mutation skipping active debt lets first redemption recreate a member",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish first invite redemption  →  invite-replay[fresh-member-revoking, status=200, rows=1, locks=0, commits=1, cap=1]\nviolation-state: invite-replay[fresh-member-revoking, status=200, rows=1, locks=0, commits=1, cap=1]",
+      "counterexample_actions": [
+        "finish first invite redemption"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-active-debt-check",
+      "invariant": "mutation skipping active seat debt lets first redemption recreate an agent",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish first invite redemption  →  invite-replay[fresh-seat-revoking, status=200, rows=1, locks=0, commits=1, cap=1]\nviolation-state: invite-replay[fresh-seat-revoking, status=200, rows=1, locks=0, commits=1, cap=1]",
+      "counterexample_actions": [
+        "finish first invite redemption"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/fresh-treats-history-as-active",
+      "invariant": "mutation treating confirmed history as active blocks the explicit fresh-invite path",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish fresh redemption at the active revocation boundary  →  invite-replay[fresh-member-revoked, status=409, rows=0, locks=0, commits=0, cap=0]\nviolation-state: invite-replay[fresh-member-revoked, status=409, rows=0, locks=0, commits=0, cap=0]",
+      "counterexample_actions": [
+        "finish fresh redemption at the active revocation boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-capacity-consume",
+      "invariant": "mutation skipping capacity consumption makes fresh invites unlimited",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish first invite redemption  →  invite-replay[fresh-no-history, status=200, rows=1, locks=0, commits=1, cap=0]\nviolation-state: invite-replay[fresh-no-history, status=200, rows=1, locks=0, commits=1, cap=0]",
+      "counterexample_actions": [
+        "finish first invite redemption"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/skip-fresh-commit",
+      "invariant": "mutation dropping the fresh commit loses the consumed redemption proof",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish first invite redemption  →  invite-replay[fresh-no-history, status=200, rows=1, locks=0, commits=0, cap=1]\nviolation-state: invite-replay[fresh-no-history, status=200, rows=1, locks=0, commits=0, cap=1]",
+      "counterexample_actions": [
+        "finish first invite redemption"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-consumed-invite-replay-room-lock-revocation-history-boundary/replay-conflict-becomes-500",
+      "invariant": "mutation turning replay revocation conflict into 500 hides the deterministic boundary",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish consumed replay at the revocation boundary  →  invite-replay[replay-member-revoking, status=500, rows=0, locks=1, commits=0, cap=0]\nviolation-state: invite-replay[replay-member-revoking, status=500, rows=0, locks=1, commits=0, cap=0]",
+      "counterexample_actions": [
+        "finish consumed replay at the revocation boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/double-mint-proof",
+      "invariant": "mutation minting two proofs breaks single-use session issuance accounting",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[member-active, status=200, proofs=2, expiry=30]\nviolation-state: local-session[member-active, status=200, proofs=2, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/allow-viewer-role",
+      "invariant": "mutation allowing viewers crosses the room-write boundary",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[viewer-role, status=200, proofs=1, expiry=30]\nviolation-state: local-session[viewer-role, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/skip-current-role-check",
+      "invariant": "mutation skipping the current role check admits members removed from the room",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[no-permission, status=200, proofs=1, expiry=30]\nviolation-state: local-session[no-permission, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/skip-current-role-check",
+      "invariant": "mutation skipping the room activity check revives control in a closed room",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[inactive-room, status=200, proofs=1, expiry=30]\nviolation-state: local-session[inactive-room, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/allow-paused-seat",
+      "invariant": "mutation allowing a paused seat restarts owner-stopped local control",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[paused-seat, status=200, proofs=1, expiry=30]\nviolation-state: local-session[paused-seat, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/skip-paused-seat-check",
+      "invariant": "mutation removing the paused check restarts owner-stopped local control",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[paused-seat, status=200, proofs=1, expiry=30]\nviolation-state: local-session[paused-seat, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/accept-wrong-or-removed-seat",
+      "invariant": "mutation accepting a removed seat resurrects a retired identity",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[removed-seat, status=200, proofs=1, expiry=30]\nviolation-state: local-session[removed-seat, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/accept-wrong-or-removed-seat",
+      "invariant": "mutation accepting a cross-helper seat crosses device authority",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[wrong-helper-seat, status=200, proofs=1, expiry=30]\nviolation-state: local-session[wrong-helper-seat, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/accept-bad-device",
+      "invariant": "mutation accepting a foreign or revoked device mints authority across owners",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[missing-device, status=200, proofs=1, expiry=30]\nviolation-state: local-session[missing-device, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/accept-invalid-wire-schema",
+      "invariant": "mutation accepting malformed wire shapes reaches service lookup with untrusted input",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[short-instance, status=200, proofs=1, expiry=30]\nviolation-state: local-session[short-instance, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/trim-instance-schema",
+      "invariant": "mutation trimming instance whitespace changes the exact wire identity",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[padded-instance, status=200, proofs=1, expiry=30]\nviolation-state: local-session[padded-instance, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/paused-check-before-role",
+      "invariant": "mutation checking pause before role leaks seat state across the authorization boundary",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[member-active, status=200, proofs=1, expiry=30]\nviolation-state: local-session[member-active, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/extend-proof-expiry",
+      "invariant": "mutation extending proof lifetime weakens local-session turnover",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[member-active, status=200, proofs=1, expiry=300]\nviolation-state: local-session[member-active, status=200, proofs=1, expiry=300]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/omit-seat-from-proof-message",
+      "invariant": "mutation omitting the seat from the HMAC makes proof portable across seats",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[member-active, status=200, proofs=1, expiry=30]\nviolation-state: local-session[member-active, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/replace-hmac-with-plain-sha256",
+      "invariant": "mutation replacing HMAC with plain hashing forfeits keyed authentication",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[member-active, status=200, proofs=1, expiry=30]\nviolation-state: local-session[member-active, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/leak-token-hash-in-proof",
+      "invariant": "mutation echoing the stored token hash expands verifier material exposure",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[member-active, status=200, proofs=1, expiry=30]\nviolation-state: local-session[member-active, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/omit-no-store",
+      "invariant": "mutation omitting no-store lets local control proofs linger in caches",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local helper session minting  →  local-session[member-active, status=200, proofs=1, expiry=30]\nviolation-state: local-session[member-active, status=200, proofs=1, expiry=30]",
+      "counterexample_actions": [
+        "finish local helper session minting"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/mint-on-error",
+      "invariant": "mutation minting on an authorization error violates fail-closed issuance",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local session at the current room role boundary  →  local-session[viewer-role, status=403, proofs=1, expiry=0]\nviolation-state: local-session[viewer-role, status=403, proofs=1, expiry=0]",
+      "counterexample_actions": [
+        "finish local session at the current room role boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-local-helper-session-member-role-paused-seat-minting-boundary/paused-conflict-becomes-500",
+      "invariant": "mutation converting paused-seat conflict to 500 hides a deterministic client boundary",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish local session at the paused seat boundary  →  local-session[paused-seat, status=500, proofs=0, expiry=0]\nviolation-state: local-session[paused-seat, status=500, proofs=0, expiry=0]",
+      "counterexample_actions": [
+        "finish local session at the paused seat boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/extra-inner-lock-when-held",
+      "invariant": "mutation taking a second PostgreSQL lock recreates redundant lock traffic",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-member-new, out=saved, pg-locks=2, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-member-new, out=saved, pg-locks=2, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/thread-false-lock-held",
+      "invariant": "mutation threading false for a caller-held lock recreates the duplicate lock",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-member-new, out=saved, pg-locks=2, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-member-new, out=saved, pg-locks=2, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/skip-outer-membership-lock",
+      "invariant": "mutation skipping the membership write lock authorizes outside serialization",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-member-new, out=saved, pg-locks=0, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-member-new, out=saved, pg-locks=0, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/skip-outer-membership-lock",
+      "invariant": "mutation skipping the outer lock also loses the exact-one-lock shape",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-member-new, out=saved, pg-locks=0, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-member-new, out=saved, pg-locks=0, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/skip-inner-lock-unheld",
+      "invariant": "mutation skipping the unheld caller self-lock reopens retry races",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-noenforce-member-new, out=saved, pg-locks=0, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-noenforce-member-new, out=saved, pg-locks=0, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/double-inner-lock-unheld",
+      "invariant": "mutation double-locking an unheld caller wastes database lock traffic",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-noenforce-member-new, out=saved, pg-locks=2, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-noenforce-member-new, out=saved, pg-locks=2, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/remove-sqlite-fence",
+      "invariant": "mutation removing the SQLite fence leaves retry checks unserialized",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[sqlite-enforce-member-new, out=saved, pg-locks=0, sqlite=0, rows=1]\nviolation-state: ws-lock[sqlite-enforce-member-new, out=saved, pg-locks=0, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/sqlite-uses-select-for-update",
+      "invariant": "mutation using PostgreSQL locking on SQLite breaks the legacy fence semantics",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[sqlite-enforce-member-new, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[sqlite-enforce-member-new, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/thread-true-lock-held-on-sqlite",
+      "invariant": "mutation claiming a held PostgreSQL lock on SQLite removes the needed fence",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[sqlite-enforce-member-new, out=saved, pg-locks=0, sqlite=1, rows=1]\nviolation-state: ws-lock[sqlite-enforce-member-new, out=saved, pg-locks=0, sqlite=1, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/allow-viewer-to-post",
+      "invariant": "mutation allowing viewers crosses the membership write boundary",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-viewer, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-viewer, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/skip-permission-check",
+      "invariant": "mutation skipping permission checks admits outside senders",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-viewer, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-viewer, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/save-after-inactive-room",
+      "invariant": "mutation saving after close writes to an inactive room",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-inactive, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-inactive, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/save-after-xmtp-room",
+      "invariant": "mutation saving after the XMTP guard writes encrypted-room plaintext to Hub",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-xmtp, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-xmtp, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/save-after-cross-room-parent",
+      "invariant": "mutation saving with a foreign parent crosses room threading",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-cross-room-parent, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-cross-room-parent, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/materialize-unknown-as-hub",
+      "invariant": "mutation materializing unknown rooms as Hub stores plaintext that must stay encrypted",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-unknown-room, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-unknown-room, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/lock-even-without-client-key",
+      "invariant": "mutation locking without a client key wastes the idempotency critical section",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-noenforce-no-key, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-noenforce-no-key, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/lookup-before-idempotency-lock",
+      "invariant": "mutation looking up before the fence reopens the duplicate retry race",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-member-new, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-member-new, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/duplicate-blind-insert",
+      "invariant": "mutation inserting duplicate retries duplicates a chat message",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-duplicate-same, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-duplicate-same, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/overwrite-conflicting-message",
+      "invariant": "mutation overwriting a conflicting retry destroys idempotency evidence",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-duplicate-conflict, out=saved, pg-locks=1, sqlite=0, rows=1]\nviolation-state: ws-lock[pg-enforce-duplicate-conflict, out=saved, pg-locks=1, sqlite=0, rows=1]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113b-ws-membership-room-lock-idempotency-single-lock-boundary/double-insert-new-message",
+      "invariant": "mutation double-inserting a new message violates one-write persistence",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 15,
+      "max_depth": 1,
+      "shortest_counterexample": "1. finish websocket message persistence  →  ws-lock[pg-enforce-member-new, out=saved, pg-locks=1, sqlite=0, rows=2]\nviolation-state: ws-lock[pg-enforce-member-new, out=saved, pg-locks=1, sqlite=0, rows=2]",
+      "counterexample_actions": [
+        "finish websocket message persistence"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/missing-policy-error",
+      "invariant": "mutation treating missing policy as an error blocks first-run safe defaults",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-missing, out=rejected, err=missing-policy, q=0, cursor=-]\nviolation-state: wave116d[policy-missing, out=rejected, err=missing-policy, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/follow-symlink",
+      "invariant": "mutation following a policy symlink trusts a replaced path",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-symlink, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[policy-symlink, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-fstat-regular-check",
+      "invariant": "mutation skipping fstat admits nonregular state files",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-nonregular, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[policy-nonregular, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/ignore-size-limit",
+      "invariant": "mutation ignoring the byte cap admits unbounded policy state",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-oversized, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[policy-oversized, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/low-clamp-default",
+      "invariant": "mutation widening a low range to default expands data exposure",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[policy-negative, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[policy-negative, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/accept-invalid-loop-index",
+      "invariant": "mutation accepting unsafe loop indexes imports corrupt persisted scheduling state",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[loop-negative, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[loop-negative, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/ascii-mention-boundary",
+      "invariant": "mutation using ASCII-only boundaries treats Unicode suffixes as separate mentions",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[mention-unicode-self, out=decided, err=-, q=0, cursor=-]\nviolation-state: wave116d[mention-unicode-self, out=decided, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/unsafe-negative-turn",
+      "invariant": "mutation using a negative turn index misschedules the speaker",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[runtime-negative-turn, out=decided, err=-, q=0, cursor=-]\nviolation-state: wave116d[runtime-negative-turn, out=decided, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/allow-duplicate-revocations",
+      "invariant": "mutation letting duplicate revocation keys overwrite each other loses recovery debt",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[revocation-duplicate-exact, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[revocation-duplicate-exact, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/accept-malformed-revocations",
+      "invariant": "mutation accepting malformed revocation entries imports corrupt recovery state",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[revocation-malformed-address, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[revocation-malformed-address, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/ignore-revocation-cap",
+      "invariant": "mutation ignoring the pending cap admits unbounded recovery state",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[revocation-overcap, out=loaded, err=-, q=0, cursor=-]\nviolation-state: wave116d[revocation-overcap, out=loaded, err=-, q=0, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/truncate-final-cursor",
+      "invariant": "mutation using the mailbox final cursor skips unread history pages",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-truncated, out=polled, err=-, q=3, cursor=Hfinal]\nviolation-state: wave116d[trigger-truncated, out=polled, err=-, q=3, cursor=Hfinal]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/drop-cursor-truncated",
+      "invariant": "mutation dropping the truncated cursor forces unsafe replay or reconciliation drift",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-truncated, out=polled, err=-, q=3, cursor=-]\nviolation-state: wave116d[trigger-truncated, out=polled, err=-, q=3, cursor=-]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-query-filter",
+      "invariant": "mutation skipping query filtering queues unrelated Gmail history",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-query-filter, out=polled, err=-, q=2, cursor=H2]\nviolation-state: wave116d[trigger-query-filter, out=polled, err=-, q=2, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-start-recheck",
+      "invariant": "mutation skipping the initial liveness recheck runs disabled trigger work",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-disabled-before, out=polled, err=-, q=1, cursor=H2]\nviolation-state: wave116d[trigger-disabled-before, out=polled, err=-, q=1, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-inflight-recheck",
+      "invariant": "mutation skipping the in-flight liveness recheck queues removed trigger work",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-remove-inflight, out=polled, err=-, q=1, cursor=H2]\nviolation-state: wave116d[trigger-remove-inflight, out=polled, err=-, q=1, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/advance-cursor-on-full",
+      "invariant": "mutation advancing the cursor on a full queue drops unprocessed events",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-queue-full, out=polled, err=-, q=0, cursor=H2]\nviolation-state: wave116d[trigger-queue-full, out=polled, err=-, q=0, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/skip-autoapprove-recheck",
+      "invariant": "mutation skipping the pre-approval recheck executes a disabled trigger",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-disable-before-approve, out=polled, err=-, q=1, cursor=H2]\nviolation-state: wave116d[trigger-disable-before-approve, out=polled, err=-, q=1, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/no-candidate-dedup",
+      "invariant": "mutation failing to deduplicate candidates processes one Gmail event twice",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-duplicate-candidates, out=polled, err=-, q=2, cursor=H2]\nviolation-state: wave116d[trigger-duplicate-candidates, out=polled, err=-, q=2, cursor=H2]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave116d-policy-trigger-recovery-nofollow-reconciliation-boundary/commit-cursor-before-events",
+      "invariant": "mutation committing the cursor before processing loses events after a crash",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 29,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-untruncated, out=polled, err=-, q=1, cursor=Hfinal]\nviolation-state: wave116d[trigger-untruncated, out=polled, err=-, q=1, cursor=Hfinal]",
+      "counterexample_actions": [
+        "evaluate the Wave116D boundary"
       ],
       "expected": "counterexample"
     }

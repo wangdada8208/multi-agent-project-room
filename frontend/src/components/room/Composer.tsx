@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { LoaderCircle, Paperclip, RefreshCw, X } from "lucide-react";
+import { Glass } from "glisse";
 import { PaperIcon } from "../ui/PaperIcon";
 import "../ui/glisseCompat";
 import type { SenderType } from "../../types/chat";
@@ -717,6 +718,7 @@ export function Composer({
       )}
 
       <div className={`wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}>
+        <Glass variant="regular" className="wb-composer__glass" aria-hidden />
         {hasCommandMenu && (
           <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
         )}
@@ -829,6 +831,7 @@ export function Composer({
             <button type="button" data-intent="handoff" aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
           </div>
           <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
+          <span className="composer-mode-note">{intent === "handoff" ? "交给助手做" : "只聊天"}</span>
           <span className="wb-composer__hint" title="Shift + Enter 换行"><kbd>Enter</kbd> 发送</span>
           <button
             type="button"
@@ -843,7 +846,7 @@ export function Composer({
               ? <LoaderCircle size={15} strokeWidth={2.2} className="wb-send__spinner wb-spin" />
               : intent === "handoff"
                 ? <span className="wb-send__label">交办</span>
-                : <PaperIcon name="up" size={16} />}
+                : <><PaperIcon name="up" size={14} /><span className="wb-send__label">发送</span></>}
           </button>
         </div>
       </div>

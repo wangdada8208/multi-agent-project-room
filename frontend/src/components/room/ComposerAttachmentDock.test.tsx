@@ -181,6 +181,26 @@ describe("ComposerAttachmentDock", () => {
     expect(host.textContent).not.toContain("超过 10 MB 上限");
   });
 
+  it("keeps a failed file available for in-place encryption retry", async () => {
+    const ready: PreparedEncryptedAttachment[] = [];
+    const { input } = renderDock(vi.fn((attachment: PreparedEncryptedAttachment) => ready.push(attachment)));
+    const originalEncrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+    const spy = vi.spyOn(crypto.subtle, "encrypt");
+    spy.mockImplementationOnce(async () => { throw new Error("temporary crypto failure"); });
+    spy.mockImplementation(async (algorithm, key, data) => originalEncrypt(algorithm, key, data));
+
+    chooseFile(input, textFile("retry.txt", "加密失败后仍然保留这个文件"));
+    await flushUntil(() => host.textContent?.includes("重试加密") === true, "encryption failure notice");
+    expect(host.textContent).toContain("原文件没有发出");
+    expect(ready).toHaveLength(0);
+
+    const retry = [...host.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "重试加密");
+    await act(async () => retry?.click());
+    await flushUntil(() => ready.length === 1, "retried encrypted attachment");
+    expect(ready[0]?.fileName).toBe("retry.txt");
+    expect(host.textContent).not.toContain("重试加密");
+  });
+
   it("uses a plain 10 MB size limit warning without starting encryption", () => {
     const { input, onReady } = renderDock();
     const file = new File(["x"], "too-big.bin", { type: "application/octet-stream" });

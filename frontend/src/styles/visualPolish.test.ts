@@ -197,3 +197,36 @@ describe("Wave 90B modal separation contracts", () => {
     expect(css).toMatch(/\.shortcut-help\.lg-dialog \.lg-modal-card:has\(> \.lg-modal-bar\) \.lg-modal-body\s*\{[^}]*padding:\s*96px var\(--s-5\) var\(--s-5\)[^}]*scroll-padding-top:\s*96px/u);
   });
 });
+
+
+describe("Wave 110C composer mobile contracts", () => {
+  it("keeps the floating dock above the software keyboard and sizes stream clearance from the real dock", async () => {
+    const roomShell = await cssSource("../components/room/RoomShell.css");
+    expect(roomShell).toMatch(/\.wb-room-dock\s*\{[^}]*bottom:\s*var\(--kb, 0px\)/u);
+    expect(roomShell).toContain("padding-bottom: calc(var(--wb-composer-clearance, 136px) + var(--kb, 0px));");
+    expect(roomShell).toContain(".wb-room-dock:has(.composer-command-menu-shell) .wb-mobile-command-deck");
+
+    const component = await cssSource("../components/room/RoomShell.tsx");
+    expect(component).toContain("ResizeObserver");
+    expect(component).toContain("--wb-composer-clearance");
+  });
+
+  it("keeps send width stable across chat and handoff while preserving touch floors", async () => {
+    const composer = await cssSource("../components/room/Composer.css");
+    const sendBlock = composer.match(/\.wb-composer \.wb-send,\s*\.wb-composer \.wb-send--handoff\s*\{([^}]*)\}/u)?.[1] ?? "";
+    expect(sendBlock).toContain("width: 64px;");
+    expect(sendBlock).toContain("min-width: 64px;");
+    expect(sendBlock).toContain("height: 40px;");
+    expect(composer).toContain("width: 68px;");
+    expect(composer).toContain("min-width: 68px;");
+    expect(composer).toContain("height: 44px;");
+    expect(composer).toContain(".composer-mode-note");
+  });
+
+  it("positions attachment recovery above the measured mobile dock instead of clipping it", async () => {
+    const attachment = await cssSource("../components/room/ComposerAttachmentDock.css");
+    expect(attachment).toContain("bottom: calc(var(--wb-composer-clearance, 136px) + var(--kb, 0px) + 8px);");
+    expect(attachment).toContain(".composer-attachment-dock__error-action");
+    expect(attachment).toContain("min-height: 44px;");
+  });
+});

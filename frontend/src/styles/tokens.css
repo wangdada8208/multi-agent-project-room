@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 
 /* 纸面材质（Wave 74A 定稿）。只有一种材质：暖灰色的纸。
    浅色：暖石色窗口底 #dcd8d1 → 浅石内容纸张 #ece9e4 → 乳白浮起卡片 #fffefc，暖棕多层阴影加 1px 顶部高光。
