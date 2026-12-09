@@ -18777,10 +18777,10 @@
       "found": true
     },
     {
-      "id": "m68.ws-frame-size-before-json-parse",
+      "id": "m68.a2a-user-injection-signature-gated",
       "model": "wave119b-backend-json-unicode-depth-boundary",
-      "path": "backend/app/chat/ws_handler.py",
-      "meaning": "websocket byte cap is enforced before json.loads",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "authenticated user is passed only when the dialogue handler signature declares user",
       "found": true
     },
     {
@@ -18875,31 +18875,31 @@
       "found": true
     },
     {
-      "id": "m68.room-write-lock-postgres-for-update",
+      "id": "m68.room-name-max-120-before-normalization",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "path": "backend/app/api/invites_support.py",
-      "meaning": "invite writes lock the room row on PostgreSQL",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room creation applies exact 120 character ceiling before visible-name normalization",
       "found": true
     },
     {
-      "id": "m68.room-write-lock-rechecks-active",
+      "id": "m68.room-description-max-1024",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "path": "backend/app/api/invites_support.py",
-      "meaning": "locked invite room is reread and inactive or missing rooms rejected",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room descriptions over 1024 characters are rejected before normalization",
       "found": true
     },
     {
-      "id": "m68.active-revocation-exact-room-user-revoking",
+      "id": "m68.room-description-invisible-empty",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "path": "backend/app/helper/service_revocation.py",
-      "meaning": "active revocation lookup is exact room user and revoking scoped",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "invisible-only room descriptions normalize to empty metadata",
       "found": true
     },
     {
-      "id": "m68.active-revocation-newest-generation",
+      "id": "m68.accept-existing-permission-rechecks-active-room",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "path": "backend/app/helper/service_revocation.py",
-      "meaning": "active revocation chooses newest generation limit one",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "existing-permission accept rereads and rejects missing or inactive rooms",
       "found": true
     },
     {
@@ -18945,24 +18945,24 @@
       "found": true
     },
     {
-      "id": "m68.replayed-member-removal-blocks-rebuild",
+      "id": "m68.open-role-member-fallback-closed",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
       "path": "backend/app/api/invites_redeem.py",
-      "meaning": "replayed membership is rejected after explicit member removal",
+      "meaning": "open invite role preserves member or viewer and otherwise falls back to member",
       "found": true
     },
     {
-      "id": "m68.consumed-replay-locks-room-before-rebuild",
+      "id": "m68.open-permission-redemption-one-commit",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
       "path": "backend/app/api/invites_redeem.py",
-      "meaning": "consumed redemption replay locks room before membership rebuild",
+      "meaning": "open invite acceptance writes permission and consumed redemption in one commit",
       "found": true
     },
     {
-      "id": "m68.human-prior-consumed-locks-before-rebind",
+      "id": "m68.open-integrity-rollback-existing-permission",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
       "path": "backend/app/api/invites_redeem.py",
-      "meaning": "prior human consumption locks room before verified address binding",
+      "meaning": "open acceptance conflicts rollback then reuse existing permission or return 409",
       "found": true
     },
     {
@@ -38815,7 +38815,7 @@
     },
     {
       "model": "wave119b-backend-json-unicode-depth-boundary",
-      "invariant": "the websocket byte ceiling is enforced before JSON parsing allocates the frame object",
+      "invariant": "the authenticated user is passed only to dialogue handlers whose signature explicitly accepts user",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
@@ -38941,7 +38941,7 @@
     },
     {
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "invariant": "invite writes serialize on the active room row with FOR UPDATE on PostgreSQL",
+      "invariant": "room creation applies the exact 120-character schema ceiling before visible-name normalization",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
@@ -38950,7 +38950,7 @@
     },
     {
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "invariant": "the locked invite-write room is reread and missing or inactive rooms are rejected",
+      "invariant": "room descriptions over 1024 characters are rejected before normalization or storage",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
@@ -38968,7 +38968,7 @@
     },
     {
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "invariant": "active revocation lookup is scoped to the exact room user and revoking state",
+      "invariant": "an invisible-only room description normalizes to empty metadata rather than a visible identity",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
@@ -38977,7 +38977,7 @@
     },
     {
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "invariant": "an active member revocation chooses the newest generation only",
+      "invariant": "an existing-permission accept response rereads the room and rejects missing or inactive rooms",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
@@ -39031,7 +39031,7 @@
     },
     {
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "invariant": "a consumed redemption cannot rebuild missing membership after any explicit member removal",
+      "invariant": "open invite membership preserves member or viewer exactly and falls back to member for any other stored role",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
@@ -39040,7 +39040,7 @@
     },
     {
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "invariant": "consumed redemption replay locks the active room before rebuilding membership",
+      "invariant": "open invite acceptance writes the permission and consumed redemption in one commit",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,
@@ -39049,7 +39049,7 @@
     },
     {
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "invariant": "a prior human consumption locks the active room before binding the verified XMTP address",
+      "invariant": "open acceptance integrity conflicts roll back then reuse an existing permission or return 409",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,

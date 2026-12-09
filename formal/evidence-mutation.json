@@ -18777,10 +18777,10 @@
       "found": true
     },
     {
-      "id": "m68.ws-frame-size-before-json-parse",
+      "id": "m68.a2a-user-injection-signature-gated",
       "model": "wave119b-backend-json-unicode-depth-boundary",
-      "path": "backend/app/chat/ws_handler.py",
-      "meaning": "websocket byte cap is enforced before json.loads",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "authenticated user is passed only when the dialogue handler signature declares user",
       "found": true
     },
     {
@@ -18875,31 +18875,31 @@
       "found": true
     },
     {
-      "id": "m68.room-write-lock-postgres-for-update",
+      "id": "m68.room-name-max-120-before-normalization",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "path": "backend/app/api/invites_support.py",
-      "meaning": "invite writes lock the room row on PostgreSQL",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room creation applies exact 120 character ceiling before visible-name normalization",
       "found": true
     },
     {
-      "id": "m68.room-write-lock-rechecks-active",
+      "id": "m68.room-description-max-1024",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "path": "backend/app/api/invites_support.py",
-      "meaning": "locked invite room is reread and inactive or missing rooms rejected",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room descriptions over 1024 characters are rejected before normalization",
       "found": true
     },
     {
-      "id": "m68.active-revocation-exact-room-user-revoking",
+      "id": "m68.room-description-invisible-empty",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "path": "backend/app/helper/service_revocation.py",
-      "meaning": "active revocation lookup is exact room user and revoking scoped",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "invisible-only room descriptions normalize to empty metadata",
       "found": true
     },
     {
-      "id": "m68.active-revocation-newest-generation",
+      "id": "m68.accept-existing-permission-rechecks-active-room",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
-      "path": "backend/app/helper/service_revocation.py",
-      "meaning": "active revocation chooses newest generation limit one",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "existing-permission accept rereads and rejects missing or inactive rooms",
       "found": true
     },
     {
@@ -18945,24 +18945,24 @@
       "found": true
     },
     {
-      "id": "m68.replayed-member-removal-blocks-rebuild",
+      "id": "m68.open-role-member-fallback-closed",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
       "path": "backend/app/api/invites_redeem.py",
-      "meaning": "replayed membership is rejected after explicit member removal",
+      "meaning": "open invite role preserves member or viewer and otherwise falls back to member",
       "found": true
     },
     {
-      "id": "m68.consumed-replay-locks-room-before-rebuild",
+      "id": "m68.open-permission-redemption-one-commit",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
       "path": "backend/app/api/invites_redeem.py",
-      "meaning": "consumed redemption replay locks room before membership rebuild",
+      "meaning": "open invite acceptance writes permission and consumed redemption in one commit",
       "found": true
     },
     {
-      "id": "m68.human-prior-consumed-locks-before-rebind",
+      "id": "m68.open-integrity-rollback-existing-permission",
       "model": "wave119b-backend-invite-revival-visible-name-boundary",
       "path": "backend/app/api/invites_redeem.py",
-      "meaning": "prior human consumption locks room before verified address binding",
+      "meaning": "open acceptance conflicts rollback then reuse existing permission or return 409",
       "found": true
     },
     {
@@ -70672,13 +70672,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave119b-backend-json-unicode-depth-boundary/ws-frame-size-before-json-parse-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: the websocket byte ceiling is enforced before JSON parsing allocates the frame object",
+      "model": "wave119b-backend-json-unicode-depth-boundary/a2a-user-injection-signature-gated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the authenticated user is passed only to dialogue handlers whose signature explicitly accepts user",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ws-frame-size-before-json-parse, facts=('size-check-after-parse', 'large-frame-allocated'), outcome=mutation]\nviolation-state: model68[ws-frame-size-before-json-parse, facts=('size-check-after-parse', 'large-frame-allocated'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[a2a-user-injection-signature-gated, facts=('user-always-injected', 'handler-receives-unrequested-identity'), outcome=mutation]\nviolation-state: model68[a2a-user-injection-signature-gated, facts=('user-always-injected', 'handler-receives-unrequested-identity'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],
@@ -70854,26 +70854,26 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave119b-backend-invite-revival-visible-name-boundary/room-write-lock-postgres-for-update-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: invite writes serialize on the active room row with FOR UPDATE on PostgreSQL",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/room-name-max-120-before-normalization-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room creation applies the exact 120-character schema ceiling before visible-name normalization",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[room-write-lock-postgres-for-update, facts=('no-room-row-lock', 'close-or-owner-race'), outcome=mutation]\nviolation-state: model68[room-write-lock-postgres-for-update, facts=('no-room-row-lock', 'close-or-owner-race'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[room-name-max-120-before-normalization, facts=('overlong-or-raw-name', 'oversized-or-invisible-room-shape'), outcome=mutation]\nviolation-state: model68[room-name-max-120-before-normalization, facts=('overlong-or-raw-name', 'oversized-or-invisible-room-shape'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave119b-backend-invite-revival-visible-name-boundary/room-write-lock-rechecks-active-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: the locked invite-write room is reread and missing or inactive rooms are rejected",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/room-description-max-1024-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room descriptions over 1024 characters are rejected before normalization or storage",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[room-write-lock-rechecks-active, facts=('stale-room-used', 'closed-room-membership-written'), outcome=mutation]\nviolation-state: model68[room-write-lock-rechecks-active, facts=('stale-room-used', 'closed-room-membership-written'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[room-description-max-1024, facts=('description-unbounded', 'oversized-metadata-stored'), outcome=mutation]\nviolation-state: model68[room-description-max-1024, facts=('description-unbounded', 'oversized-metadata-stored'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],
@@ -70893,26 +70893,26 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave119b-backend-invite-revival-visible-name-boundary/active-revocation-exact-room-user-revoking-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: active revocation lookup is scoped to the exact room user and revoking state",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/room-description-invisible-empty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an invisible-only room description normalizes to empty metadata rather than a visible identity",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[active-revocation-exact-room-user-revoking, facts=('wrong-scope-or-status', 'foreign-or-finished-intent-blocks-or-allows'), outcome=mutation]\nviolation-state: model68[active-revocation-exact-room-user-revoking, facts=('wrong-scope-or-status', 'foreign-or-finished-intent-blocks-or-allows'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[room-description-invisible-empty, facts=('raw-invisible-description', 'confusing-room-metadata'), outcome=mutation]\nviolation-state: model68[room-description-invisible-empty, facts=('raw-invisible-description', 'confusing-room-metadata'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave119b-backend-invite-revival-visible-name-boundary/active-revocation-newest-generation-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: an active member revocation chooses the newest generation only",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/accept-existing-permission-rechecks-active-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an existing-permission accept response rereads the room and rejects missing or inactive rooms",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[active-revocation-newest-generation, facts=('stale-generation-used', 'revocation-state-confused'), outcome=mutation]\nviolation-state: model68[active-revocation-newest-generation, facts=('stale-generation-used', 'revocation-state-confused'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[accept-existing-permission-rechecks-active-room, facts=('stale-permission-returned', 'closed-room-access-confirmed'), outcome=mutation]\nviolation-state: model68[accept-existing-permission-rechecks-active-room, facts=('stale-permission-returned', 'closed-room-access-confirmed'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],
@@ -70984,39 +70984,39 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave119b-backend-invite-revival-visible-name-boundary/replayed-member-removal-blocks-rebuild-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: a consumed redemption cannot rebuild missing membership after any explicit member removal",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/open-role-member-fallback-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: open invite membership preserves member or viewer exactly and falls back to member for any other stored role",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[replayed-member-removal-blocks-rebuild, facts=('consumed-token-permanent-capability', 'removal-bypassed'), outcome=mutation]\nviolation-state: model68[replayed-member-removal-blocks-rebuild, facts=('consumed-token-permanent-capability', 'removal-bypassed'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[open-role-member-fallback-closed, facts=('arbitrary-role-written', 'privilege-confusion'), outcome=mutation]\nviolation-state: model68[open-role-member-fallback-closed, facts=('arbitrary-role-written', 'privilege-confusion'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave119b-backend-invite-revival-visible-name-boundary/consumed-replay-locks-room-before-rebuild-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: consumed redemption replay locks the active room before rebuilding membership",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/open-permission-redemption-one-commit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: open invite acceptance writes the permission and consumed redemption in one commit",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[consumed-replay-locks-room-before-rebuild, facts=('unlocked-rebuild', 'room-close-or-removal-race'), outcome=mutation]\nviolation-state: model68[consumed-replay-locks-room-before-rebuild, facts=('unlocked-rebuild', 'room-close-or-removal-race'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[open-permission-redemption-one-commit, facts=('split-or-missing-write', 'capacity-without-membership-or-proof'), outcome=mutation]\nviolation-state: model68[open-permission-redemption-one-commit, facts=('split-or-missing-write', 'capacity-without-membership-or-proof'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],
       "expected": "counterexample"
     },
     {
-      "model": "wave119b-backend-invite-revival-visible-name-boundary/human-prior-consumed-locks-before-rebind-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: a prior human consumption locks the active room before binding the verified XMTP address",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/open-integrity-rollback-existing-permission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: open acceptance integrity conflicts roll back then reuse an existing permission or return 409",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[human-prior-consumed-locks-before-rebind, facts=('bind-before-lock', 'revocation-or-close-race'), outcome=mutation]\nviolation-state: model68[human-prior-consumed-locks-before-rebind, facts=('bind-before-lock', 'revocation-or-close-race'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[open-integrity-rollback-existing-permission, facts=('integrity-error', '500-or-partial-capability'), outcome=mutation]\nviolation-state: model68[open-integrity-rollback-existing-permission, facts=('integrity-error', '500-or-partial-capability'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],
