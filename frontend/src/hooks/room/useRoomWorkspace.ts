@@ -259,9 +259,11 @@ export function useRoomWorkspace(roomId: string) {
   const [dismissedCrashKey, setDismissedCrashKey] = useState("");
 
   useEffect(() => {
+    const roomUsable = isEncrypted ? xmtpConnected : Boolean(room);
+    if (!roomUsable) return undefined;
     const timer = window.setTimeout(() => void track("room_enter", roomId), 1500);
     return () => window.clearTimeout(timer);
-  }, [roomId, track]);
+  }, [isEncrypted, room?.id, roomId, track, xmtpConnected]);
 
   const messagesQuery = useQuery({
     queryKey: ["rooms", roomId, "messages"],

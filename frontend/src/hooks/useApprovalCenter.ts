@@ -212,7 +212,7 @@ export function useApprovalCenter({ currentRoomId, currentRoomPendingCount, meta
     queryFn: getHomeSummary,
     enabled: metadataOnly,
     staleTime: 30_000,
-    refetchInterval: 30_000,
+    refetchInterval: currentRoomId ? false : 30_000,
     refetchIntervalInBackground: false,
     retry: false,
   });
