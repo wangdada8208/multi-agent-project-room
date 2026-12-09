@@ -2,13 +2,15 @@ import { randomUUID } from "node:crypto";
 import { freeBusy, type CalendarEvent } from "./calendar.ts";
 import { findConnector } from "./connectors/registry.ts";
 import type { ActionReceipt, Connector } from "./connectors/types.ts";
-import { consentTtl, type ConsentQueue, type PendingConsent } from "./consentQueue.ts";
+import { consentTtl, MAX_RECEIPT_RESEND_COUNT, type ConsentQueue, type PendingConsent } from "./consentQueue.ts";
 import { decodeEnvelope, encodeEnvelope, type Grant } from "./envelope.ts";
 import { buildGrant, GRANT_TTL_MS, hashPayload, signActionResult, signGrant } from "./grant.ts";
 import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
 
 /** 回执重发上限——超过后保留 awaiting_receipt 由人工处理，不再每轮硬发。 */
-export const MAX_RECEIPT_RESENDS = 10;
+export const MAX_RECEIPT_RESENDS = MAX_RECEIPT_RESEND_COUNT;
+
+const receiptResendFlights = new WeakMap<ConsentQueue, Map<string, Promise<ActionResult>>>();
 const RECEIPT_RESEND_BASE_BACKOFF_MS = 30_000;
 const RECEIPT_RESEND_MAX_BACKOFF_MS = 10 * 60_000;
 
@@ -305,6 +307,23 @@ async function refreshOutboxGrant(item: PendingConsent, deps: ConsentActionDeps)
  * 送达后清 outbox——uncertain 条目只清回执字段，状态永留终态。
  */
 export async function resendReceipt(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
+  let flights = receiptResendFlights.get(deps.queue);
+  if (!flights) {
+    flights = new Map();
+    receiptResendFlights.set(deps.queue, flights);
+  }
+  const existing = flights.get(requestId);
+  if (existing) return existing;
+  let flight: Promise<ActionResult>;
+  flight = resendReceiptOnce(requestId, deps).finally(() => {
+    if (flights.get(requestId) === flight) flights.delete(requestId);
+    if (flights.size === 0) receiptResendFlights.delete(deps.queue);
+  });
+  flights.set(requestId, flight);
+  return flight;
+}
+
+async function resendReceiptOnce(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
   const item = deps.queue.get(requestId);
   if (
     !item ||
