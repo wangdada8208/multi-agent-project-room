@@ -359,4 +359,3 @@ test("wave115d: refreshed receipt grant is never sent unless the refreshed outbo
   );
   assert.equal(sends, 0, "a refreshed grant must not cross the network before queue persistence succeeds");
 });
-
