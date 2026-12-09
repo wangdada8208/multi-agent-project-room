@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -338,8 +338,8 @@ test("待审批达到 --wait 后停止轮询", { timeout: 4000 }, async (t) => {
 
 test("加密附件控制帧只转发人类附带文本，密钥和密文不进入桥接边界", async (t) => {
   const f = await fixture(t);
-  const key = `key-${randomUUID()}`;
-  const ciphertext = `ciphertext-${randomUUID()}`;
+  const key = randomBytes(32).toString("base64url");
+  const ciphertext = randomBytes(4 * 1024).toString("base64url");
   const inboundFile = path.join(f.stateDir, "mailbox", "inbound.jsonl");
   const wakes: Record<string, unknown>[] = [];
   const fetchImpl: typeof fetch = async (_input, init) => {
@@ -350,7 +350,14 @@ test("加密附件控制帧只转发人类附带文本，密钥和密文不进�
   await until(() => f.log.some((line) => line.includes("开始收发")));
   const frame = `MAPRA1|${JSON.stringify({
     v: 1, kind: "encrypted-attachment", text: "请处理附件",
-    attachment: { key, encryptedMetadata: { ciphertext } },
+    attachment: {
+      id: "bridge-attachment", fileName: "receipt.pdf", mimeType: "application/pdf", byteSize: 128,
+      envelope: {
+        version: 1, ciphertextSizeBucket: 4 * 1024, ciphertextSha256: "a".repeat(64),
+        encryptedMetadata: { iv: randomBytes(12).toString("base64url"), ciphertext },
+      },
+      key,
+    },
   })}`;
   await f.emit(frame);
   await until(() => wakes.length === 1);

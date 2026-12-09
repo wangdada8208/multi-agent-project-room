@@ -14,6 +14,9 @@ const INLINE_FRAME_PREFIX = "MAPRA1|";
 const CHUNKED_FRAME_PREFIX = "MAPRA1C|";
 const MAX_ATTACHMENT_FRAME_BYTES = 512 * 1024;
 const FIXED_NOW = Date.parse("2026-12-01T00:00:00.000Z");
+const VALID_ATTACHMENT_KEY = Buffer.alloc(32, 7).toString("base64url");
+const VALID_ATTACHMENT_IV = Buffer.alloc(12, 3).toString("base64url");
+const VALID_ATTACHMENT_CIPHERTEXT = Buffer.alloc(4 * 1024, 9).toString("base64url");
 
 const keyArb = hexText(24).map((hex) => `wave79cKey${hex}`);
 const ciphertextArb = hexText(32).map((hex) => `wave79cCiphertext${hex}`);
@@ -48,7 +51,17 @@ function nestedAttachmentPayload(key: string, ciphertext: string, controls: stri
     nested = { key, nested, controls };
   }
   return {
-    key,
+    id: "attachment-property",
+    fileName: "receipt.pdf",
+    mimeType: "application/pdf",
+    byteSize: 128,
+    envelope: {
+      version: 1,
+      ciphertextSizeBucket: 4 * 1024,
+      ciphertextSha256: "a".repeat(64),
+      encryptedMetadata: { iv: VALID_ATTACHMENT_IV, ciphertext: VALID_ATTACHMENT_CIPHERTEXT },
+    },
+    key: VALID_ATTACHMENT_KEY,
     encryptedMetadata: { ciphertext, controls },
     nested,
   };
@@ -176,7 +189,7 @@ function sizedInlineFrame(targetBytes: number, key: string, ciphertext: string, 
     v: 1,
     kind: "encrypted-attachment",
     text: humanText,
-    attachment: { key, encryptedMetadata: { ciphertext } },
+    attachment: nestedAttachmentPayload(key, ciphertext, "", 0),
   });
   const padWrapper = ',"pad":"';
   const padSuffix = '"}';

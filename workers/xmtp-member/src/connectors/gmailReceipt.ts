@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readJsonResponseBounded } from "../hubHttp.ts";
+import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
 import { isDateRange } from "../envelope.ts";
 import { loadGoogleAccessToken } from "./googleCredential.ts";
 import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
@@ -84,6 +84,7 @@ export class GmailReceiptConnector implements Connector {
       }, this.timeoutMs)
     );
     if (!listRes.ok) {
+      await closeResponseBody(listRes);
       throw new Error(`Gmail list messages failed: ${listRes.status}`);
     }
     const listData: any = await readJsonResponseBounded(listRes, GMAIL_LIST_RESPONSE_MAX_BYTES);
@@ -99,6 +100,7 @@ export class GmailReceiptConnector implements Connector {
       }, this.timeoutMs)
     );
     if (!msgRes.ok) {
+      await closeResponseBody(msgRes);
       throw new Error(`Gmail get message failed: ${msgRes.status}`);
     }
     const msgData: any = await readJsonResponseBounded(msgRes, GMAIL_MESSAGE_RESPONSE_MAX_BYTES);
@@ -142,7 +144,10 @@ export class GmailReceiptConnector implements Connector {
               `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(msgId)}/attachments/${encodeURIComponent(part.body.attachmentId)}`,
               connectorFetchInit({ headers: { Authorization: `Bearer ${token}` } }, this.timeoutMs),
             );
-            if (!attachmentResponse.ok) throw new Error(`Gmail attachment request failed: ${attachmentResponse.status}`);
+            if (!attachmentResponse.ok) {
+              await closeResponseBody(attachmentResponse);
+              throw new Error(`Gmail attachment request failed: ${attachmentResponse.status}`);
+            }
             const attachmentBody = await readJsonResponseBounded(attachmentResponse, GMAIL_ATTACHMENT_RESPONSE_MAX_BYTES) as any;
             encoded = attachmentBody?.data;
             responseSize = optionalAttachmentSize(attachmentBody?.size);
