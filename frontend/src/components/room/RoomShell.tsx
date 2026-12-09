@@ -17,7 +17,30 @@ export function RoomShell({ roomId, pendingCount, header, checklist, search, mes
   searchOpen?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const chatRef = useRef<HTMLElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
   const drawerOpen = checklist?.drawer && checklist.open;
+  useLayoutEffect(() => {
+    const chat = chatRef.current;
+    const dock = dockRef.current;
+    if (!chat || !dock) return;
+    const measure = () => {
+      const height = Math.ceil(dock.getBoundingClientRect().height);
+      if (height > 0) chat.style.setProperty("--wb-composer-clearance", `${height + 8}px`);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(dock);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -36,11 +59,11 @@ export function RoomShell({ roomId, pendingCount, header, checklist, search, mes
   return <AppShell roomId={roomId} pending={pendingCount}>
     <div className="wb-room wb-paper-room">
       <div className="wb-room-body">
-        <section className={`wb-chat${searchOpen ? " wb-chat--searching" : ""}`} aria-label="对话">
+        <section ref={chatRef} className={`wb-chat${searchOpen ? " wb-chat--searching" : ""}`} aria-label="对话">
           {header}
           {search}
           {messages}
-          <div className="wb-room-dock">
+          <div ref={dockRef} className="wb-room-dock">
             {status}
             {mobileDeck}
             {composer}

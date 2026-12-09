@@ -195,11 +195,10 @@
   .wb-search .search-bar__primary .input { min-width: 180px; }
   .wb-search .search-bar select { max-width: none; }
   .wb-composer-wrap { padding: 6px 10px calc(6px + var(--safe-bottom)); border-top: 1px solid var(--border-1); }
-  .wb-composer { border-radius: 22px; box-shadow: none; display: flex; align-items: flex-end; gap: 2px; background: var(--bg-subtle); border-color: var(--border-1); }
-  .wb-composer .wb-composer__input { flex: 1; min-width: 0; padding: 10px 4px 10px 6px; min-height: 42px; font-size: 16px; line-height: 22px; }
+  .wb-composer { border-radius: 22px; box-shadow: none; }
+  .wb-composer .wb-composer__input { min-width: 0; padding: 10px 10px 6px; min-height: 44px; font-size: 16px; line-height: 22px; }
   .wb-composer__bar { padding: 4px; }
-  .wb-composer__bar > span, .wb-composer__bar > .wb-mention-trigger { display: none; }
-  .wb-composer > .wb-mention-trigger { display: grid; margin: 4px 0 4px 4px; }
+  .wb-composer__bar > span { display: none; }
   .wb-send, .wb-mention-trigger { width: 44px; height: 44px; border-radius: 50%; }
   .composer-command-menu-shell.wb-mentions-shell { left: 0; right: 0; bottom: calc(100% + 6px); width: auto; max-width: none; }
   .wb-mentions button { min-height: 48px; }
@@ -552,13 +551,13 @@
 }
 
 .wb-stream-shell .wb-stream__inner {
-  padding-bottom: var(--wb-composer-clearance, 136px);
+  padding-bottom: calc(var(--wb-composer-clearance, 136px) + var(--kb, 0px));
 }
 
 .wb-room-dock {
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: var(--kb, 0px);
   left: 0;
   z-index: calc(var(--z-sticky, 30) + 6);
   display: flex;
@@ -848,8 +847,16 @@
   }
 
   .wb-room-dock {
-    padding-bottom: 76px;
+    padding-bottom: 0;
     background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-surface) 82%, transparent) 42%, var(--bg-surface) 78%);
+  }
+
+  .wb-room-dock:has(.wb-mobile-command-deck) {
+    padding-bottom: 88px;
+  }
+
+  .wb-room-dock:has(.wb-mobile-command-deck--with-footer) {
+    padding-bottom: 140px;
   }
 }
 

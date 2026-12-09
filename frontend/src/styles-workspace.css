@@ -602,15 +602,16 @@
 .wb-chat .wb-composer {
   border: 1px solid var(--ws-hairline-strong);
   border-radius: 18px;
-  background: var(--ws-composer-bg);
+  background: transparent;
   box-shadow: var(--ws-rim-top), var(--ws-shadow-float);
-  backdrop-filter: blur(22px) saturate(1.3);
-  -webkit-backdrop-filter: blur(22px) saturate(1.3);
   transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .wb-composer__glass {
-  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .wb-chat .wb-composer:focus-within {
