@@ -256,6 +256,8 @@ describe("CommandPalette", () => {
 
     expect(roomOptions().map((node) => node.querySelector(".command-palette__status")?.textContent))
       .toEqual(["等你拍板", "等你验收", "干活中", "空闲", "空闲"]);
+    expect([...host.querySelectorAll(".command-palette__group-heading > span")].map((node) => node.textContent))
+      .toEqual(["快速切房", "等你处理", "助手总览", "常用操作"]);
     expect(host.querySelector('[role="option"]')).toBe(roomOptions()[0]);
     await type("deng ni yan shou");
     expect(roomOptions().map((node) => node.querySelector("strong")?.textContent)).toEqual(["设计稿"]);

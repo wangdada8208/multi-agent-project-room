@@ -700,8 +700,8 @@ function RoomPageContent() {
               replyTarget={workspace.replyTarget} onCancelReply={() => workspace.setReplyTarget(null)} />
           </div>}
         </div>}
-      inspector={<RoomInspector level={inspectorLevel} tab={tab} pending={pending.length} peek={peekModel}
-        onTab={openFocus} onClose={closeInspector} onChecklist={focusChecklist}>
+      inspector={<RoomInspector level={inspectorLevel} tab={tab} pending={pending.length} peek={peekModel} encryption={encryption}
+        onTab={openFocus} onClose={closeInspector} onChecklist={focusChecklist} onUnlock={focusUnlock}>
         {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requestActions}
           seats={seats} localSeats={workspace.localSeats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}
           online={new Set(workspace.participants.map((participant) => participant.sender_id))} onInvite={() => openFocus("invite")}

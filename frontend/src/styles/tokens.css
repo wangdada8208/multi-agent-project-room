@@ -296,29 +296,3 @@
   --progress-glow: none;
   }
 }
-
-@theme inline {
-  --color-surface: var(--bg-surface);
-  --color-canvas: var(--bg-canvas);
-  --color-raised: var(--bg-raised);
-  --color-ink: var(--text-1);
-  --color-ink-muted: var(--text-2);
-  --color-ink-subtle: var(--text-3);
-  --color-link: var(--text-link);
-  --color-line: var(--border-1);
-  --color-line-strong: var(--border-2);
-  --color-cloud: var(--actor-cloud);
-  --color-local: var(--actor-local);
-  --color-jade: var(--jade);
-  --color-ok: var(--ok);
-  --color-warn: var(--warn);
-  --color-danger: var(--danger);
-  --font-ui: var(--font-sans);
-  --font-code: var(--font-mono);
-  --color-accent: var(--accent);
-  --breakpoint-sm: 30rem;
-  --breakpoint-md: 48rem;
-  --breakpoint-lg: 64rem;
-  --breakpoint-xl: 80rem;
-  --breakpoint-2xl: 90rem;
-}

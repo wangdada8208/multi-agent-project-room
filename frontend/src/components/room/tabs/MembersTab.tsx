@@ -19,7 +19,7 @@ const isCloud = (seat: HubSeatView) => seat.source === "invite" || seat.kind ===
 const WORK_STATE_META: Record<SeatWorkState, { label: string; tone: "neutral" | "ok" | "warn" }> = {
   idle: { label: "空闲", tone: "neutral" },
   working: { label: "干活中", tone: "neutral" },
-  blocked: { label: "等你拍板", tone: "warn" },
+  blocked: { label: "卡住了", tone: "warn" },
   needs_review: { label: "等你验收", tone: "ok" },
 };
 
@@ -134,6 +134,11 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
   const localBySeatId = new Map(localSeats.map((seat) => [seat.seatId, seat]));
   const activityBySeatId = new Map(activeSeats.map((seat) => [seat.seat_id, assistantActivityForSeat(seat, assistantActivities)]));
   return <div className="wb-tab-content">
+    <section className="wb-members-overview" aria-label="成员总览">
+      <span><strong>{members.length}</strong> 位成员</span>
+      <span><strong>{activeSeats.length}</strong> 位助手</span>
+      <span><strong>{requests.length}</strong> 件待拍板</span>
+    </section>
     {guardedSeats.length > 0 && <section className="wb-loop-guard" role="status">
       <strong>助手已暂时停止主动发言</strong>
       <span>连续助手对话已达 6 轮。你发任意消息即可恢复。</span>

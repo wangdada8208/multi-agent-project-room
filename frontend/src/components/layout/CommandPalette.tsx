@@ -75,6 +75,28 @@ type PaletteEntry =
   | { kind: "room"; key: string; id: string; label: string; hint: string; keywords: string; status: HomePlainStatusKind }
   | { kind: "theme"; key: string; theme: ThemePreference; label: string; hint: string; keywords: string };
 
+type PaletteGroupId = "rooms" | "attention" | "assistants" | "actions";
+
+const PALETTE_GROUPS: readonly { id: PaletteGroupId; title: string; hint?: string }[] = [
+  { id: "rooms", title: "快速切房" },
+  { id: "attention", title: "等你处理" },
+  { id: "assistants", title: "助手总览" },
+  { id: "actions", title: "常用操作" },
+];
+
+function paletteGroupId(entry: PaletteEntry): PaletteGroupId {
+  if (entry.kind === "room") return "rooms";
+  if (entry.kind === "attention") return "attention";
+  if (entry.kind === "command" && ["working-assistants", "agents", "rescan-assistants", "pairing-guide"].includes(entry.id)) {
+    return "assistants";
+  }
+  return "actions";
+}
+
+function paletteGroupRank(entry: PaletteEntry): number {
+  return PALETTE_GROUPS.findIndex((group) => group.id === paletteGroupId(entry));
+}
+
 interface WorkingAssistantTarget {
   roomId: string;
   roomName: string;
@@ -354,6 +376,17 @@ function reducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function scrollCommandOptionIntoView(list: HTMLElement, item: HTMLElement): void {
+  const listRect = list.getBoundingClientRect();
+  const itemRect = item.getBoundingClientRect();
+  const padding = 8;
+  if (itemRect.top < listRect.top + padding) {
+    list.scrollTop += itemRect.top - listRect.top - padding;
+  } else if (itemRect.bottom > listRect.bottom - padding) {
+    list.scrollTop += itemRect.bottom - listRect.bottom + padding;
+  }
+}
+
 function approvalNameFromTitle(title: string): string {
   return /^(.+?)(?:想进入|想接入)/u.exec(title)?.[1]?.trim() ?? "";
 }
@@ -611,17 +644,49 @@ export function CommandPalette({
 
   const entries = useMemo(() => {
     const rank = normalizedQuery ? entryKindRank : defaultRank;
-    return allEntries
+    const rowsByGroup = new Map<PaletteGroupId, { entry: PaletteEntry; score: number }[]>();
+    for (const row of allEntries
       .map((entry) => ({ entry, score: entryScore(entry, normalizedQuery) }))
-      .filter((row): row is { entry: PaletteEntry; score: number } => row.score !== null)
-      .sort((left, right) =>
+      .filter((row): row is { entry: PaletteEntry; score: number } => row.score !== null)) {
+      const group = paletteGroupId(row.entry);
+      rowsByGroup.set(group, [...rowsByGroup.get(group) ?? [], row]);
+    }
+    for (const rows of rowsByGroup.values()) {
+      rows.sort((left, right) =>
         left.score - right.score
         || rank(left.entry) - rank(right.entry)
         || entryPriority(left.entry) - entryPriority(right.entry)
         || left.entry.label.localeCompare(right.entry.label, "zh-CN"),
+      );
+    }
+    return PALETTE_GROUPS
+      .map((group, groupIndex) => {
+        const rows = rowsByGroup.get(group.id) ?? [];
+        const bestScore = rows.length ? Math.min(...rows.map((row) => row.score)) : Number.POSITIVE_INFINITY;
+        return { rows, bestScore, groupIndex };
+      })
+      .filter((group) => group.rows.length > 0)
+      .sort((left, right) =>
+        (normalizedQuery ? left.bestScore - right.bestScore : 0)
+        || left.groupIndex - right.groupIndex,
       )
-      .map((row) => row.entry);
+      .flatMap((group) => group.rows.map((row) => row.entry));
   }, [allEntries, normalizedQuery]);
+  const groupedEntries = useMemo(() => {
+    const groups: { id: PaletteGroupId; title: string; hint?: string; rows: { entry: PaletteEntry; index: number }[] }[] = [];
+    entries.forEach((entry, index) => {
+      const id = paletteGroupId(entry);
+      let group = groups.find((candidate) => candidate.id === id);
+      if (!group) {
+        const meta = PALETTE_GROUPS.find((candidate) => candidate.id === id);
+        if (!meta) return;
+        group = { ...meta, rows: [] };
+        groups.push(group);
+      }
+      group.rows.push({ entry, index });
+    });
+    return groups;
+  }, [entries]);
   const active = Math.max(0, entries.findIndex((entry) => entry.key === activeKey));
 
   useEffect(() => () => clearPaletteTimers(paletteTimers), [paletteTimers]);
@@ -686,10 +751,19 @@ export function CommandPalette({
     setSelectedAttentionIds((current) => current.filter((itemId) => visibleIds.has(itemId)));
   }, [visibleAttentionItems]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
-    const item = listRef.current?.querySelector<HTMLElement>(`[data-command-index="${active}"]`);
-    item?.scrollIntoView?.({ block: "nearest" });
+    const list = listRef.current;
+    if (!list) return;
+    if (typeof list.scrollTo === "function") list.scrollTo({ top: 0 });
+    else list.scrollTop = 0;
+  }, [normalizedQuery, open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const list = listRef.current;
+    const item = list?.querySelector<HTMLElement>(`[data-command-index="${active}"]`);
+    if (list && item) scrollCommandOptionIntoView(list, item);
   }, [active, entries, open]);
 
   const activeEntry = entries[active] ?? null;
@@ -1011,7 +1085,13 @@ export function CommandPalette({
           <button type="button" aria-label="关闭命令面板" onClick={onClose}><X size={15} strokeWidth={1.9} /></button>
         </div>
         <div className="command-palette__list" id="command-palette-list" ref={listRef} role="listbox" aria-label="可用命令">
-          {entries.map((entry, index) => {
+          {groupedEntries.map((group) => (
+            <div className="command-palette__group" role="group" aria-labelledby={`command-palette-group-${group.id}`} key={group.id}>
+              <div className="command-palette__group-heading" id={`command-palette-group-${group.id}`}>
+                <span>{group.title}</span>
+                {group.hint && <kbd aria-label={`按 ${group.hint} 快速切房`}>{group.hint}</kbd>}
+              </div>
+              {group.rows.map(({ entry, index }) => {
             const attentionState = entry.kind === "attention" ? attentionRowState(entry.item) : null;
             const batchSelected = entry.kind === "attention" && selectedAttentionIds.includes(entry.item.id);
             const stateLabel = attentionState && attentionState.tone !== "intent" ? attentionState.label : null;
@@ -1046,7 +1126,9 @@ export function CommandPalette({
               ) : null}
             </button>
             );
-          })}
+              })}
+            </div>
+          ))}
           {entries.length === 0 && <p className="command-palette__empty">没有找到匹配操作</p>}
         </div>
         {hasBatchFeedback && (
