@@ -20742,6 +20742,706 @@
       "path": "backend/app/auth/rate_limit_fallback.py",
       "meaning": "fallback dirty markers are dropped only when their version still matches the synchronized writeback",
       "found": true
+    },
+    {
+      "id": "m71.calendar-nofollow-private-byte-bound",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar state reads use no-follow private bounded input",
+      "found": true
+    },
+    {
+      "id": "m71.calendar-json-array-required",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar state must decode to a JSON array",
+      "found": true
+    },
+    {
+      "id": "m71.calendar-entry-shape-filtered",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "calendar entries require string start and end fields",
+      "found": true
+    },
+    {
+      "id": "m71.freebusy-invalid-nonoverlap-filtered",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "free-busy drops invalid or non-overlapping events",
+      "found": true
+    },
+    {
+      "id": "m71.freebusy-clamped-sorted-approved-window",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/calendar.ts",
+      "meaning": "free-busy clamps results to the approved window and sorts them",
+      "found": true
+    },
+    {
+      "id": "m71.hub-settings-nofollow-private-64k",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub room settings use no-follow private 64 KiB input",
+      "found": true
+    },
+    {
+      "id": "m71.hub-settings-version-nonnegative-integer",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub settings versions must be nonnegative integers",
+      "found": true
+    },
+    {
+      "id": "m71.hub-scope-grammar-or-star-bounded",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub rule scopes accept only star or the closed scope grammar",
+      "found": true
+    },
+    {
+      "id": "m71.hub-notes-count-item-bounds",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub rule notes are count and length bounded",
+      "found": true
+    },
+    {
+      "id": "m71.hub-team-markdown-bound",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "Hub team configuration markdown is bounded before use",
+      "found": true
+    },
+    {
+      "id": "m71.team-prompt-nonauthoritative-bounded",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "team configuration prompt text is bounded and marked non-authoritative",
+      "found": true
+    },
+    {
+      "id": "m71.history-start-signal-checked",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history sync checks cancellation before paging starts",
+      "found": true
+    },
+    {
+      "id": "m71.history-after-fetch-signal-checked",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history sync checks cancellation after every fetched page",
+      "found": true
+    },
+    {
+      "id": "m71.history-before-restore-signal-checked",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history sync rechecks cancellation before persisting a page",
+      "found": true
+    },
+    {
+      "id": "m71.history-page-limit-and-max-pages-bounded",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/roomHistorySync.ts",
+      "meaning": "history paging parameters use closed safe-integer ranges",
+      "found": true
+    },
+    {
+      "id": "m71.connection-seat-signal-passed-history",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "room runtime passes the live seat signal into history sync",
+      "found": true
+    },
+    {
+      "id": "m71.connection-conversation-sync-cancel-checked",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/runtime/roomConnection.ts",
+      "meaning": "room runtime checks cancellation after local and room conversation syncs",
+      "found": true
+    },
+    {
+      "id": "m71.outbox-canrun-gate-before-flush",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox flushing is non-reentrant aborted-aware and retry-gated",
+      "found": true
+    },
+    {
+      "id": "m71.outbox-read-or-send-failure-marks-round",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox read failure continues while send failure marks failure and stops ordering",
+      "found": true
+    },
+    {
+      "id": "m71.outbox-final-failure-success-retry-accounting",
+      "model": "wave125d-member-sync-recovery-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "only a clean unaborted outbox round resets retry backoff",
+      "found": true
+    },
+    {
+      "id": "m71.template-unsupported-key-fixed-detail",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "unsupported template house-rule keys use fixed non-reflecting errors",
+      "found": true
+    },
+    {
+      "id": "m71.template-decision-closed-ask-cannot",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "template house-rule decisions are closed to ask or cannot",
+      "found": true
+    },
+    {
+      "id": "m71.template-scope-hard-rules-validated",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "non-wildcard template scopes use the shared hard-forbidden scope validator",
+      "found": true
+    },
+    {
+      "id": "m71.template-house-rules-bounded",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "template house rules enforce scope note count and note length bounds",
+      "found": true
+    },
+    {
+      "id": "m71.template-default-rounds-exact-integer-range",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/api/templates.py",
+      "meaning": "template default rounds reject bools and values outside one through sixty-four",
+      "found": true
+    },
+    {
+      "id": "m71.knowledge-requires-authenticated-author",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge document creation requires an authenticated author id",
+      "found": true
+    },
+    {
+      "id": "m71.knowledge-author-row-required",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge document creation requires the author row to exist",
+      "found": true
+    },
+    {
+      "id": "m71.knowledge-write-revalidates-member-under-lock",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge creation revalidates member role at the write serialization point",
+      "found": true
+    },
+    {
+      "id": "m71.knowledge-authorization-before-add-commit",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/knowledge/service.py",
+      "meaning": "knowledge authorization completes before document insertion and commit",
+      "found": true
+    },
+    {
+      "id": "m71.activity-helper-permission-row-for-update",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper activity authorization locks the owner permission row on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m71.activity-helper-owner-role-rechecked-under-lock",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper activity rereads owner or member role from the locked row",
+      "found": true
+    },
+    {
+      "id": "m71.activity-locked-permission-feeds-actor-allowlist",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/activity/service.py",
+      "meaning": "helper actor allowlists are derived from the locked permission row address",
+      "found": true
+    },
+    {
+      "id": "m71.service-common-permission-for-update",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_common.py",
+      "meaning": "the shared room permission helper locks rows on PostgreSQL",
+      "found": true
+    },
+    {
+      "id": "m71.manage-gate-room-lock-before-permission",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat management takes the room lifecycle lock before reading permission",
+      "found": true
+    },
+    {
+      "id": "m71.create-seat-helper-lock-before-room-lock",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat creation locks the helper row before the room lifecycle row",
+      "found": true
+    },
+    {
+      "id": "m71.create-seat-revoked-helper-rechecked",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat creation rejects a freshly reread revoked helper before room writes",
+      "found": true
+    },
+    {
+      "id": "m71.mark-group-added-gate-before-conditional-write",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "group-added uses the manage gate before its conditional pending update",
+      "found": true
+    },
+    {
+      "id": "m71.pause-gate-before-write",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_seats.py",
+      "meaning": "seat pause and resume use the manage gate before mutation and commit",
+      "found": true
+    },
+    {
+      "id": "m71.helper-workstate-locked-owner-role-before-write",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "helper work-state writes recheck the locked owner permission immediately before writing",
+      "found": true
+    },
+    {
+      "id": "m71.user-workstate-manage-and-state-gates-before-write",
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "user work-state writes pass manage removed and paused gates before writing",
+      "found": true
+    },
+    {
+      "id": "m71.assistant-href-encodes-room-seat",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "assistant focus links encode room and seat ids",
+      "found": true
+    },
+    {
+      "id": "m71.working-excludes-viewer",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "working assistant rows exclude viewer-only rooms",
+      "found": true
+    },
+    {
+      "id": "m71.working-state-exact",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "working assistant rows admit only exact working states",
+      "found": true
+    },
+    {
+      "id": "m71.working-sort-time-then-id",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "working assistant ordering is newest first with id tie-break",
+      "found": true
+    },
+    {
+      "id": "m71.completion-kind-allowlist",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows use a closed kind allowlist",
+      "found": true
+    },
+    {
+      "id": "m71.completion-status-allowlist",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows reject non-success statuses",
+      "found": true
+    },
+    {
+      "id": "m71.completion-excludes-viewer",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows exclude viewer-only rooms",
+      "found": true
+    },
+    {
+      "id": "m71.completion-limit-applied",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "completion rows are sorted then bounded to the requested limit",
+      "found": true
+    },
+    {
+      "id": "m71.latest-activity-one-per-room",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "room pulse keeps only the latest activity row per room",
+      "found": true
+    },
+    {
+      "id": "m71.pulse-duplicate-suppressed",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "room pulse suppresses duplicate completion metadata",
+      "found": true
+    },
+    {
+      "id": "m71.pulse-sorted-bounded",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/lib/domain/homeTriage.ts",
+      "meaning": "room pulse output is sorted newest first and bounded",
+      "found": true
+    },
+    {
+      "id": "m71.triage-pulse-empty-hidden",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "the triage pulse renders nothing when all lanes are empty",
+      "found": true
+    },
+    {
+      "id": "m71.triage-lanes-display-bounded",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "working and recent lanes mount at most two rows each",
+      "found": true
+    },
+    {
+      "id": "m71.attention-expansion-pruned",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "expanded attention state is cleared when the item disappears or selection starts",
+      "found": true
+    },
+    {
+      "id": "m71.batch-toggle-requires-two-items",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/home/HomeAttention.tsx",
+      "meaning": "batch processing is offered only when at least two attention items exist",
+      "found": true
+    },
+    {
+      "id": "m71.error-report-shared-path-redacted",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/ErrorBoundary.tsx",
+      "meaning": "error reports hide shared-room path suffixes",
+      "found": true
+    },
+    {
+      "id": "m71.error-type-closed-shape",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/components/ErrorBoundary.tsx",
+      "meaning": "copied error types use a closed alphanumeric shape or plain Error",
+      "found": true
+    },
+    {
+      "id": "m71.invite-target-only-path-or-http",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/pages/OnboardingPage.tsx",
+      "meaning": "onboarding invite links accept only local paths or HTTP(S) URLs",
+      "found": true
+    },
+    {
+      "id": "m71.invite-room-path-exact-reencoded",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/pages/OnboardingPage.tsx",
+      "meaning": "onboarding invite targets require an exact room path and re-encode ids and tokens",
+      "found": true
+    },
+    {
+      "id": "m71.onboarding-progress-live-seats-and-humans",
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "path": "frontend/src/pages/OnboardingPage.tsx",
+      "meaning": "onboarding completion requires a non-removed seat and more than one human member",
+      "found": true
+    },
+    {
+      "id": "m71.console-csp-sha256-framing",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "owner console HTML uses a sha256 script CSP with framing and base-uri closed",
+      "found": true
+    },
+    {
+      "id": "m71.state-consents-redacted",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "unauthenticated state lists consents only through parameter redaction",
+      "found": true
+    },
+    {
+      "id": "m71.state-inbox-redacted",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "unauthenticated state lists inbox entries only through payload redaction",
+      "found": true
+    },
+    {
+      "id": "m71.state-ledger-reason-sanitized",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "unauthenticated state ledger entries pass through reason sanitization",
+      "found": true
+    },
+    {
+      "id": "m71.secret-params-never-preview-content",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "secret parameter keys render only lengths counts or types",
+      "found": true
+    },
+    {
+      "id": "m71.inbox-full-requires-owner",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "full inbox disclosure requires the owner header",
+      "found": true
+    },
+    {
+      "id": "m71.consent-detail-requires-owner",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "full consent parameters require the owner header",
+      "found": true
+    },
+    {
+      "id": "m71.observer-write-routes-readonly",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "observer role cannot submit requests action requests or tasks",
+      "found": true
+    },
+    {
+      "id": "m71.connect-approve-redirect-before-fetch",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "connect approval validates redirect before connector fetch or grant issuance",
+      "found": true
+    },
+    {
+      "id": "m71.connect-deny-redirect-before-ledger",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "connect denial validates redirect before ledger write or redirect construction",
+      "found": true
+    },
+    {
+      "id": "m71.accounts-get-requires-owner",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "account metadata reads including GET require the owner header",
+      "found": true
+    },
+    {
+      "id": "m71.account-cred-path-before-write",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "account credential paths are shape validated before secure credential writes",
+      "found": true
+    },
+    {
+      "id": "m71.account-cred-write-failure-rolls-back",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "failed credential writes remove the newly registered account row",
+      "found": true
+    },
+    {
+      "id": "m71.shared-cred-file-preserved",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "account deletion removes a credential file only when no remaining account uses it",
+      "found": true
+    },
+    {
+      "id": "m71.triggers-get-requires-owner",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "trigger metadata reads including GET require the owner header",
+      "found": true
+    },
+    {
+      "id": "m71.trigger-list-hides-seen-ids",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "trigger lists hide seen id arrays and expose only counts",
+      "found": true
+    },
+    {
+      "id": "m71.trigger-validation-before-add-refresh",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "trigger writes validate policy before insertion and refresh after mutation",
+      "found": true
+    },
+    {
+      "id": "m71.activity-query-bounds-validated",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "activity query limits filters and dates are bounded and validated before reads",
+      "found": true
+    },
+    {
+      "id": "m71.activity-anchor-verified-before-use",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "activity ledger checkpoints must verify for this self address before use",
+      "found": true
+    },
+    {
+      "id": "m71.activity-response-sanitized-event-id-exact",
+      "model": "member-owner-console-local-security-boundary",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "activity responses sanitize reasons and mint event ids only for positive integer sequences with hashes",
+      "found": true
+    },
+    {
+      "id": "m71.legacy-startup-scrub-both-storages",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "module startup removes legacy XMTP keys from both browser storage areas",
+      "found": true
+    },
+    {
+      "id": "m71.legacy-migration-memory-only",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "legacy migration keeps key material only in page memory or a WeakMap",
+      "found": true
+    },
+    {
+      "id": "m71.legacy-migration-finish-scrubs",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "finishing legacy migration clears memory copies and scrubs durable storage",
+      "found": true
+    },
+    {
+      "id": "m71.lock-generation-fresh-random",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "lock invalidation generations use fresh random values",
+      "found": true
+    },
+    {
+      "id": "m71.lock-persisted-generation-before-broadcast",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "lock writes the durable generation before broadcasting invalidation",
+      "found": true
+    },
+    {
+      "id": "m71.invalidation-generation-deduplicated",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "already-delivered invalidation generations are not replayed",
+      "found": true
+    },
+    {
+      "id": "m71.invalidation-clears-key-before-listeners",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "session invalidation clears key material and waiting draft before listeners run",
+      "found": true
+    },
+    {
+      "id": "m71.cross-tab-legacy-write-rescrubbed",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "cross-tab writes of legacy key storage are scrubbed again",
+      "found": true
+    },
+    {
+      "id": "m71.visible-pageshow-reconciles-durable-generations",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "pageshow and visibility restoration reconcile durable lock and logout generations",
+      "found": true
+    },
+    {
+      "id": "m71.clear-key-nulls-identity-and-migration",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/xmtpUnlockSession.ts",
+      "meaning": "clearing the unlocked key also clears identity and pending migration material",
+      "found": true
+    },
+    {
+      "id": "m71.draft-generation-key-encoded-identity",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "draft generation keys lowercase and URL-encode the identity",
+      "found": true
+    },
+    {
+      "id": "m71.draft-generation-safe-nonnegative",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "stored draft generations must be safe nonnegative integers",
+      "found": true
+    },
+    {
+      "id": "m71.device-entropy-zeroed-after-import",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "device HKDF entropy is zeroed after import attempt",
+      "found": true
+    },
+    {
+      "id": "m71.device-key-first-write-winner-reread",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "device key persistence uses add and rereads the first-write winner after conflict",
+      "found": true
+    },
+    {
+      "id": "m71.device-key-delete-all-generations-close",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "device key deletion removes every generation-prefixed key and closes the database",
+      "found": true
+    },
+    {
+      "id": "m71.identity-generation-max-memory-durable",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "identity generation is the maximum of memory and durable generations",
+      "found": true
+    },
+    {
+      "id": "m71.device-key-waits-deletion-rechecks-active-generation",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "device key loading waits for deletion and rejects stale inactive generations",
+      "found": true
+    },
+    {
+      "id": "m71.draft-hkdf-binds-identity-generation",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "draft key derivation binds lowercase identity and generation in HKDF info",
+      "found": true
+    },
+    {
+      "id": "m71.fallback-material-random-zeroed",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "fallback draft material is random thirty-two bytes and the source bytes are zeroed",
+      "found": true
+    },
+    {
+      "id": "m71.retire-closes-handles-clears-keys",
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "path": "frontend/src/lib/encryptedDrafts.ts",
+      "meaning": "retiring an identity closes handles clears key material caches and queues device deletion",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -42736,6 +43436,906 @@
     {
       "model": "backend-wakeup-ratelimit-concurrency-boundary",
       "invariant": "fallback dirty markers are dropped only when their version still matches the synchronized writeback",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "calendar state reads use no-follow private bounded input",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "calendar state must decode to a JSON array",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "calendar entries require string start and end fields",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "free-busy drops invalid or non-overlapping events",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "free-busy clamps results to the approved window and sorts them",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "Hub room settings use no-follow private 64 KiB input",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "Hub settings versions must be nonnegative integers",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "Hub rule scopes accept only star or the closed scope grammar",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "Hub rule notes are count and length bounded",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "Hub team configuration markdown is bounded before use",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "team configuration prompt text is bounded and marked non-authoritative",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "history sync checks cancellation before paging starts",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "history sync checks cancellation after every fetched page",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "history sync rechecks cancellation before persisting a page",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "history paging parameters use closed safe-integer ranges",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "room runtime passes the live seat signal into history sync",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "room runtime checks cancellation after local and room conversation syncs",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "outbox flushing is non-reentrant aborted-aware and retry-gated",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "outbox read failure continues while send failure marks failure and stops ordering",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave125d-member-sync-recovery-boundary",
+      "invariant": "only a clean unaborted outbox round resets retry backoff",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "unsupported template house-rule keys use fixed non-reflecting errors",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "template house-rule decisions are closed to ask or cannot",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "non-wildcard template scopes use the shared hard-forbidden scope validator",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "template house rules enforce scope note count and note length bounds",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "template default rounds reject bools and values outside one through sixty-four",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "knowledge document creation requires an authenticated author id",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "knowledge document creation requires the author row to exist",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "knowledge creation revalidates member role at the write serialization point",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "knowledge authorization completes before document insertion and commit",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "helper activity authorization locks the owner permission row on PostgreSQL",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "helper activity rereads owner or member role from the locked row",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "helper actor allowlists are derived from the locked permission row address",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "the shared room permission helper locks rows on PostgreSQL",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "seat management takes the room lifecycle lock before reading permission",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "seat creation locks the helper row before the room lifecycle row",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "seat creation rejects a freshly reread revoked helper before room writes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "group-added uses the manage gate before its conditional pending update",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "seat pause and resume use the manage gate before mutation and commit",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "helper work-state writes recheck the locked owner permission immediately before writing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave121b-backend-crossmodule-write-boundary",
+      "invariant": "user work-state writes pass manage removed and paused gates before writing",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "assistant focus links encode room and seat ids",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "working assistant rows exclude viewer-only rooms",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "working assistant rows admit only exact working states",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "working assistant ordering is newest first with id tie-break",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "completion rows use a closed kind allowlist",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "completion rows reject non-success statuses",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "completion rows exclude viewer-only rooms",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "completion rows are sorted then bounded to the requested limit",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "room pulse keeps only the latest activity row per room",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "room pulse suppresses duplicate completion metadata",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "room pulse output is sorted newest first and bounded",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "the triage pulse renders nothing when all lanes are empty",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "working and recent lanes mount at most two rows each",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "expanded attention state is cleared when the item disappears or selection starts",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "batch processing is offered only when at least two attention items exist",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "error reports hide shared-room path suffixes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "copied error types use a closed alphanumeric shape or plain Error",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "onboarding invite links accept only local paths or HTTP(S) URLs",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "onboarding invite targets require an exact room path and re-encode ids and tokens",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-home-onboarding-privacy-boundary",
+      "invariant": "onboarding completion requires a non-removed seat and more than one human member",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "owner console HTML uses a sha256 script CSP with framing and base-uri closed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "unauthenticated state lists consents only through parameter redaction",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "unauthenticated state lists inbox entries only through payload redaction",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "unauthenticated state ledger entries pass through reason sanitization",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "secret parameter keys render only lengths counts or types",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "full inbox disclosure requires the owner header",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "full consent parameters require the owner header",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "observer role cannot submit requests action requests or tasks",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "connect approval validates redirect before connector fetch or grant issuance",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "connect denial validates redirect before ledger write or redirect construction",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "account metadata reads including GET require the owner header",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "account credential paths are shape validated before secure credential writes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "failed credential writes remove the newly registered account row",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "account deletion removes a credential file only when no remaining account uses it",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "trigger metadata reads including GET require the owner header",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "trigger lists hide seen id arrays and expose only counts",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "trigger writes validate policy before insertion and refresh after mutation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "activity query limits filters and dates are bounded and validated before reads",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "activity ledger checkpoints must verify for this self address before use",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "member-owner-console-local-security-boundary",
+      "invariant": "activity responses sanitize reasons and mint event ids only for positive integer sequences with hashes",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "module startup removes legacy XMTP keys from both browser storage areas",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "legacy migration keeps key material only in page memory or a WeakMap",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "finishing legacy migration clears memory copies and scrubs durable storage",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "lock invalidation generations use fresh random values",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "lock writes the durable generation before broadcasting invalidation",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "already-delivered invalidation generations are not replayed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "session invalidation clears key material and waiting draft before listeners run",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "cross-tab writes of legacy key storage are scrubbed again",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "pageshow and visibility restoration reconcile durable lock and logout generations",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "clearing the unlocked key also clears identity and pending migration material",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "draft generation keys lowercase and URL-encode the identity",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "stored draft generations must be safe nonnegative integers",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "device HKDF entropy is zeroed after import attempt",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "device key persistence uses add and rereads the first-write winner after conflict",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "device key deletion removes every generation-prefixed key and closes the database",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "identity generation is the maximum of memory and durable generations",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "device key loading waits for deletion and rejects stale inactive generations",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "draft key derivation binds lowercase identity and generation in HKDF info",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "fallback draft material is random thirty-two bytes and the source bytes are zeroed",
+      "status": "proved",
+      "states_explored": 40,
+      "transitions_explored": 20,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "frontend-e2ee-draft-session-zero-plaintext-boundary",
+      "invariant": "retiring an identity closes handles clears key material caches and queues device deletion",
       "status": "proved",
       "states_explored": 40,
       "transitions_explored": 20,
