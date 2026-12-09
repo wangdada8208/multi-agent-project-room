@@ -253,7 +253,7 @@ async function mapWithConcurrency<T, R>(
 }
 
 /** 探测输出进入本机页面与 Hub 心跳前一律降敏：控制字符折叠、密钥模式遮盖、绝对路径整条丢弃。 */
-function sanitizeDiscoveredText(value: unknown, maxLength = 80): string | undefined {
+export function sanitizeDiscoveredText(value: unknown, maxLength = 80): string | undefined {
   if (typeof value !== "string") return undefined;
   const cleaned = cleanDisplayName(redactSecrets(value), maxLength);
   if (!cleaned) return undefined;

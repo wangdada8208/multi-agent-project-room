@@ -103,15 +103,31 @@ export async function assertNoSymlinkWithin(rootDir: string, file: string): Prom
   }
 }
 
-export type AtomicEditDecision = { action: "noop" } | { action: "write"; text: string };
+type AtomicEditDecision = { action: "noop" } | { action: "write"; text: string };
+interface AtomicEditOptions {
+  purgeBackupsAfterSuccess?: boolean;
+}
 
-async function atomicEditUnlocked(file: string, editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision): Promise<boolean> {
+async function purgeConfigBackups(file: string): Promise<void> {
+  for (let index = 1; index <= 5; index += 1) {
+    await rm(backupName(file, index), { force: true }).catch(() => { throw new ConfigWriteError("config_backup_failed"); });
+  }
+}
+
+async function atomicEditUnlocked(
+  file: string,
+  editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision,
+  options: AtomicEditOptions = {}
+): Promise<boolean> {
   const dir = path.dirname(file);
   const parentBefore = await validateParentDirectory(dir);
   const st = await validateRegular(file);
   const current = st ? await readConfigTextIfSafe(file) : null;
   const decision = await editor(current);
-  if (decision.action === "noop") return false;
+  if (decision.action === "noop") {
+    if (options.purgeBackupsAfterSuccess) await purgeConfigBackups(file);
+    return false;
+  }
   if (Buffer.byteLength(decision.text, "utf8") > MAX_CONFIG_BYTES) throw new ConfigWriteError("config_too_large");
   if (!st) {
     if (!parentBefore) await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -126,15 +142,20 @@ async function atomicEditUnlocked(file: string, editor: (current: string | null)
     if (st) await restoreBackup(file, mode);
     throw err instanceof ConfigWriteError ? err : new ConfigWriteError("config_write_failed");
   }
+  if (options.purgeBackupsAfterSuccess) await purgeConfigBackups(file);
   return true;
 }
 
 /** 同目录临时文件 + fsync + rename；同进程按规范化路径串行。失败时不把部分内容留在目标文件。 */
-export async function atomicEditTextFile(file: string, editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision): Promise<{ changed: boolean }> {
+export async function atomicEditTextFile(
+  file: string,
+  editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision,
+  options: AtomicEditOptions = {}
+): Promise<{ changed: boolean }> {
   const key = path.resolve(file);
   const previous = writeChains.get(key) ?? Promise.resolve();
   let changed = false;
-  const run = previous.then(async () => { changed = await atomicEditUnlocked(key, editor); });
+  const run = previous.then(async () => { changed = await atomicEditUnlocked(key, editor, options); });
   const tail = run.catch(() => {});
   writeChains.set(key, tail);
   try { await run; } finally { if (writeChains.get(key) === tail) writeChains.delete(key); }
