@@ -13266,6 +13266,209 @@
       "path": "frontend/src/components/agents/PairingGuide.tsx",
       "meaning": "mobile pairing does not probe the local helper or show local troubleshooting",
       "found": true
+    },
+    {
+      "id": "m59.ordering.max-bound",
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "helper ordering integers are bounded by the exact 2^53-1 ceiling",
+      "found": true
+    },
+    {
+      "id": "m59.ordering.exact-int",
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "epoch is an exact positive bounded integer",
+      "found": true
+    },
+    {
+      "id": "m59.ordering.paired",
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "epoch and seq are supplied together or not at all",
+      "found": true
+    },
+    {
+      "id": "m59.ordering.lua-numstr",
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "Lua compares decimal ordering strings by length before lexicographic digits",
+      "found": true
+    },
+    {
+      "id": "m59.paused.user-before-write",
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "the human paused-seat rejection precedes the store write and the helper path",
+      "found": true
+    },
+    {
+      "id": "m59.paused.removed-before-paused",
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "removed seats fail before the paused-seat check and before writes",
+      "found": true
+    },
+    {
+      "id": "m59.paused.helper-binding",
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "helper writes verify the exact seat binding before mutation",
+      "found": true
+    },
+    {
+      "id": "m59.workstream.single-eval",
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "dirty workstream writeback is one Redis Lua eval carrying ordering and fingerprint",
+      "found": true
+    },
+    {
+      "id": "m59.workstream.lua-duplicate-conflict",
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "same ordering distinguishes exact duplicate status 2 from conflicting status 0",
+      "found": true
+    },
+    {
+      "id": "m59.workstream.epoch-seq-order",
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "the Lua ordering compares epoch before sequence",
+      "found": true
+    },
+    {
+      "id": "m59.identity.exclusive-entry",
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure exclusive text publication uses the exclusive atomic path",
+      "found": true
+    },
+    {
+      "id": "m59.identity.write-order",
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "temp bytes are fsynced and closed before the exclusive hard-link publication",
+      "found": true
+    },
+    {
+      "id": "m59.identity.eexist-reload",
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "identity creation recursively reloads the winner after an EEXIST race",
+      "found": true
+    },
+    {
+      "id": "m59.identity.nofollow-cap",
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "identity state opens without following symlinks and rejects files above 64 KiB",
+      "found": true
+    },
+    {
+      "id": "m59.helper.transfer-encoding",
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "nonempty Transfer-Encoding is rejected and the socket is destroyed before routing",
+      "found": true
+    },
+    {
+      "id": "m59.helper.content-length",
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "invalid or oversized content length is rejected before the body parser",
+      "found": true
+    },
+    {
+      "id": "m59.helper.log-redaction",
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper log messages redact secrets and strip control characters before bounded output",
+      "found": true
+    },
+    {
+      "id": "m59.helper.bearer-scrub",
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper restore logs scrub bearer-shaped authorization material",
+      "found": true
+    },
+    {
+      "id": "m59.owner.origin-loopback",
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "path": "workers/xmtp-member/src/ownerNotesHttp.ts",
+      "meaning": "owner-note origins must be loopback URLs without credentials path query or fragment",
+      "found": true
+    },
+    {
+      "id": "m59.owner.host-403-safe-keys",
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "path": "workers/xmtp-member/src/ownerNotesHttp.ts",
+      "meaning": "bad hosts return empty 403 notes while successful notes use the closed safe key shape",
+      "found": true
+    },
+    {
+      "id": "m59.inbox.bigint-advance",
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "room inbox sync cursors compare exact BigInt nanosecond timestamps",
+      "found": true
+    },
+    {
+      "id": "m59.inbox.replay-monotone",
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox replay installs a sync cursor only when it advances",
+      "found": true
+    },
+    {
+      "id": "m59.search.ctrlf-enabled-trigger",
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "path": "frontend/src/hooks/useGlobalShortcuts.ts",
+      "meaning": "Ctrl/Cmd-F is intercepted only when an enabled room-search trigger exists",
+      "found": true
+    },
+    {
+      "id": "m59.search.close-refocus-frame",
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "closing room search restores trigger focus in an owned animation frame without scrolling",
+      "found": true
+    },
+    {
+      "id": "m59.search.visible-only-unlocked",
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "encrypted rooms expose search only after plaintext visibility is unlocked",
+      "found": true
+    },
+    {
+      "id": "m59.landing.lazy-app",
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "path": "frontend/src/App.tsx",
+      "meaning": "the landing page is a lazy route chunk rather than an entry-bundle static import",
+      "found": true
+    },
+    {
+      "id": "m59.landing.explicit-prewarm",
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "XMTP SDK and WASM bytes load only through the explicit prewarm function",
+      "found": true
+    },
+    {
+      "id": "m59.landing.network-policy",
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "path": "frontend/src/lib/xmtpModulePrewarm.ts",
+      "meaning": "prewarm never starts without intent, always starts on submit, and otherwise respects constrained networks",
+      "found": true
+    },
+    {
+      "id": "m59.landing.inflight-reset",
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "path": "frontend/src/lib/xmtpModulePrewarm.ts",
+      "meaning": "failed prewarm clears the cached in-flight promise so later user intent can retry",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -52291,6 +52494,1055 @@
       "counterexample_actions": [
         "render the initial decision card or helper pairing state",
         "settle the UI state without further user action"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/accept-unpaired",
+      "invariant": "mutation accepting half an ordering pair breaks lane comparability",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the boundary ordering schema  →  ordering[epoch-only, accepted=True, ordering=(7, None), comparison=-]\nviolation-state: ordering[epoch-only, accepted=True, ordering=(7, None), comparison=-]",
+      "counterexample_actions": [
+        "validate the boundary ordering schema"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/accept-zero-negative",
+      "invariant": "mutation accepting nonpositive ordering permits replay before the lane start",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the boundary ordering schema  →  ordering[zero, accepted=True, ordering=(0, 1), comparison=-]\nviolation-state: ordering[zero, accepted=True, ordering=(0, 1), comparison=-]",
+      "counterexample_actions": [
+        "validate the boundary ordering schema"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/accept-wrong-type",
+      "invariant": "mutation accepting bool float or text ordering widens the exact integer schema",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the boundary ordering schema  →  ordering[bool, accepted=True, ordering=(True, 1), comparison=-]\nviolation-state: ordering[bool, accepted=True, ordering=(True, 1), comparison=-]",
+      "counterexample_actions": [
+        "validate the boundary ordering schema"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/accept-overmax",
+      "invariant": "mutation accepting values above 2^53-1 admits rounding-prone ordering",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the boundary ordering schema  →  ordering[over-max, accepted=True, ordering=(9007199254740992, 1), comparison=-]\nviolation-state: ordering[over-max, accepted=True, ordering=(9007199254740992, 1), comparison=-]",
+      "counterexample_actions": [
+        "validate the boundary ordering schema"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/reject-max-boundary",
+      "invariant": "mutation rejecting the exact max boundary makes valid helper writes fail",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the boundary ordering schema  →  ordering[valid-max, accepted=False, ordering=None, comparison=-]\nviolation-state: ordering[valid-max, accepted=False, ordering=None, comparison=-]",
+      "counterexample_actions": [
+        "validate the boundary ordering schema"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/synthesize-ordering",
+      "invariant": "mutation inventing ordering for legacy writes corrupts mixed-version lanes",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate the boundary ordering schema  →  ordering[legacy-absent, accepted=True, ordering=(1, 1), comparison=-]\nviolation-state: ordering[legacy-absent, accepted=True, ordering=(1, 1), comparison=-]",
+      "counterexample_actions": [
+        "validate the boundary ordering schema"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/add-extra-key",
+      "invariant": "mutation adding payload keys breaks the closed stored envelope",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. parse the stored ordering envelope shape  →  ordering[stored-valid, accepted=False, ordering=None, comparison=-]\nviolation-state: ordering[stored-valid, accepted=False, ordering=None, comparison=-]",
+      "counterexample_actions": [
+        "parse the stored ordering envelope shape"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/accept-malformed-stored",
+      "invariant": "mutation accepting malformed stored ordering bypasses fail-closed parsing",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. parse the stored ordering envelope shape  →  ordering[stored-extra, accepted=True, ordering=None, comparison=-]\nviolation-state: ordering[stored-extra, accepted=True, ordering=None, comparison=-]",
+      "counterexample_actions": [
+        "parse the stored ordering envelope shape"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/seq-dominates",
+      "invariant": "mutation letting seq dominate epoch accepts cross-epoch regressions",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. compare candidate and remote lane ordering  →  ordering[epoch-dominance, accepted=False, ordering=None, comparison=stale]\nviolation-state: ordering[epoch-dominance, accepted=False, ordering=None, comparison=stale]",
+      "counterexample_actions": [
+        "compare candidate and remote lane ordering"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary/lua-float-round",
+      "invariant": "mutation comparing through floats collapses distinct boundary integers",
+      "status": "counterexample",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "shortest_counterexample": "1. compare boundary decimal strings inside the Lua ordering rule  →  ordering[lua-length-order, accepted=False, ordering=None, comparison=collapsed]\nviolation-state: ordering[lua-length-order, accepted=False, ordering=None, comparison=collapsed]",
+      "counterexample_actions": [
+        "compare boundary decimal strings inside the Lua ordering rule"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/allow-paused-user",
+      "invariant": "mutation allowing a human paused-seat write resurrects paused work",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[user-paused, status=204, writes=1, stored=blocked]\nviolation-state: seat-write[user-paused, status=204, writes=1, stored=blocked]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/allow-paused-helper",
+      "invariant": "mutation allowing a helper paused-seat write resurrects paused work",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[helper-paused, status=204, writes=1, stored=blocked]\nviolation-state: seat-write[helper-paused, status=204, writes=1, stored=blocked]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/duplicate-write",
+      "invariant": "mutation duplicating an active human write breaks single-write ordering",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[user-active, status=204, writes=2, stored=blocked]\nviolation-state: seat-write[user-active, status=204, writes=2, stored=blocked]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/duplicate-write",
+      "invariant": "mutation duplicating an active helper write breaks single-write ordering",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[helper-active, status=204, writes=2, stored=blocked]\nviolation-state: seat-write[helper-active, status=204, writes=2, stored=blocked]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/write-before-error",
+      "invariant": "mutation writing before a removed-seat error mutates state despite rejection",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[user-removed, status=409, writes=1, stored=blocked]\nviolation-state: seat-write[user-removed, status=409, writes=1, stored=blocked]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/wrong-binding-allowed",
+      "invariant": "mutation accepting a wrong helper binding crosses seat authority",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[helper-wrong-binding, status=204, writes=1, stored=blocked]\nviolation-state: seat-write[helper-wrong-binding, status=204, writes=1, stored=blocked]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/write-before-error",
+      "invariant": "mutation writing before authorization mutates state despite rejection",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[user-forbidden, status=403, writes=1, stored=blocked]\nviolation-state: seat-write[user-forbidden, status=403, writes=1, stored=blocked]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/mutate-state-on-reject",
+      "invariant": "mutation changing state on rejection loses the pre-write fail-closed meaning",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[user-paused, status=409, writes=0, stored=blocked]\nviolation-state: seat-write[user-paused, status=409, writes=0, stored=blocked]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/error-500",
+      "invariant": "mutation converting paused conflicts to 500 hides a deterministic client boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[user-paused, status=500, writes=0, stored=working]\nviolation-state: seat-write[user-paused, status=500, writes=0, stored=working]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary/write-before-error",
+      "invariant": "mutation writing before an error violates rejection atomicity",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run the ordered authorization and paused-seat write boundary  →  seat-write[user-paused, status=409, writes=1, stored=blocked]\nviolation-state: seat-write[user-paused, status=409, writes=1, stored=blocked]",
+      "counterexample_actions": [
+        "run the ordered authorization and paused-seat write boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/pre-read",
+      "invariant": "mutation pre-reading before Lua reintroduces a non-atomic check-write gap",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write back one dirty workstream heartbeat through the Lua boundary  →  workstream[no-remote, status=1, evals=1, sets=0, dirty=False, selected=candidate]\nviolation-state: workstream[no-remote, status=1, evals=1, sets=0, dirty=False, selected=candidate]",
+      "counterexample_actions": [
+        "write back one dirty workstream heartbeat through the Lua boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/fallback-set",
+      "invariant": "mutation falling back to SET bypasses atomic ordering arbitration",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write back one dirty workstream heartbeat through the Lua boundary  →  workstream[no-remote, status=1, evals=1, sets=1, dirty=False, selected=candidate]\nviolation-state: workstream[no-remote, status=1, evals=1, sets=1, dirty=False, selected=candidate]",
+      "counterexample_actions": [
+        "write back one dirty workstream heartbeat through the Lua boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/dirty-stays",
+      "invariant": "mutation leaving dirty set after successful publication causes repeated writes",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write back one dirty workstream heartbeat through the Lua boundary  →  workstream[no-remote, status=1, evals=1, sets=0, dirty=True, selected=candidate]\nviolation-state: workstream[no-remote, status=1, evals=1, sets=0, dirty=True, selected=candidate]",
+      "counterexample_actions": [
+        "write back one dirty workstream heartbeat through the Lua boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/drop-remote-read",
+      "invariant": "mutation dropping the post-eval read loses the authoritative winner",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write back one dirty workstream heartbeat through the Lua boundary  →  workstream[remote-newer, status=0, evals=1, sets=0, dirty=True, selected=candidate]\nviolation-state: workstream[remote-newer, status=0, evals=1, sets=0, dirty=True, selected=candidate]",
+      "counterexample_actions": [
+        "write back one dirty workstream heartbeat through the Lua boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/stale-overwrites",
+      "invariant": "mutation accepting stale candidates rolls back newer workstream state",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write back one dirty workstream heartbeat through the Lua boundary  →  workstream[remote-newer, status=1, evals=1, sets=0, dirty=False, selected=candidate]\nviolation-state: workstream[remote-newer, status=1, evals=1, sets=0, dirty=False, selected=candidate]",
+      "counterexample_actions": [
+        "write back one dirty workstream heartbeat through the Lua boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/equal-order-accepts-conflict",
+      "invariant": "mutation treating equal-order conflicts as writable accepts divergent heartbeats",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write back one dirty workstream heartbeat through the Lua boundary  →  workstream[same-order-other-fingerprint, status=1, evals=1, sets=0, dirty=False, selected=candidate]\nviolation-state: workstream[same-order-other-fingerprint, status=1, evals=1, sets=0, dirty=False, selected=candidate]",
+      "counterexample_actions": [
+        "write back one dirty workstream heartbeat through the Lua boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/duplicate-rewrites",
+      "invariant": "mutation rewriting exact duplicates breaks idempotent retry semantics",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write back one dirty workstream heartbeat through the Lua boundary  →  workstream[same-fingerprint, status=1, evals=1, sets=0, dirty=False, selected=candidate]\nviolation-state: workstream[same-fingerprint, status=1, evals=1, sets=0, dirty=False, selected=candidate]",
+      "counterexample_actions": [
+        "write back one dirty workstream heartbeat through the Lua boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/seq-dominates",
+      "invariant": "mutation letting seq dominate epoch accepts cross-epoch regressions",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. write back one dirty workstream heartbeat through the Lua boundary  →  workstream[epoch-vs-seq, status=0, evals=1, sets=0, dirty=False, selected=remote]\nviolation-state: workstream[epoch-vs-seq, status=0, evals=1, sets=0, dirty=False, selected=remote]",
+      "counterexample_actions": [
+        "write back one dirty workstream heartbeat through the Lua boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/expired-visible",
+      "invariant": "mutation exposing expired heartbeat metadata resurrects stale work",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. expire remote and mirrored heartbeat records before selection  →  workstream[expired-remote, status=None, evals=0, sets=0, dirty=True, selected=stale]\nviolation-state: workstream[expired-remote, status=None, evals=0, sets=0, dirty=True, selected=stale]",
+      "counterexample_actions": [
+        "expire remote and mirrored heartbeat records before selection"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary/clean-resurrects",
+      "invariant": "mutation resurrecting a clean mirror after authoritative absence restores cleared state",
+      "status": "counterexample",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "shortest_counterexample": "1. select against authoritative empty Redis after writeback sync  →  workstream[empty-authoritative-clean, status=None, evals=0, sets=0, dirty=False, selected=candidate]\nviolation-state: workstream[empty-authoritative-clean, status=None, evals=0, sets=0, dirty=False, selected=candidate]",
+      "counterexample_actions": [
+        "select against authoritative empty Redis after writeback sync"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/loser-overwrites",
+      "invariant": "mutation deleting the winner before link loses first-writer-wins exclusivity",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. second exclusive writer races the existing winner  →  identity[exclusive-preexisting, owner=r1, r=(r1,-), errors=EEXIST, accepted=False]\nviolation-state: identity[exclusive-preexisting, owner=r1, r=(r1,-), errors=EEXIST, accepted=False]",
+      "counterexample_actions": [
+        "second exclusive writer races the existing winner"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/drop-eexist-code",
+      "invariant": "mutation losing the EEXIST code stops retry convergence",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. second exclusive writer races the existing winner  →  identity[exclusive-preexisting, owner=winner, r=(winner,-), errors=EOTHER, accepted=False]\nviolation-state: identity[exclusive-preexisting, owner=winner, r=(winner,-), errors=EOTHER, accepted=False]",
+      "counterexample_actions": [
+        "second exclusive writer races the existing winner"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/loser-overwrites",
+      "invariant": "mutation overwriting a losing link destroys the winning identity",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. second exclusive writer races the existing winner  →  identity[exclusive-preexisting, owner=r1, r=(r1,-), errors=EEXIST, accepted=False]\nviolation-state: identity[exclusive-preexisting, owner=r1, r=(r1,-), errors=EEXIST, accepted=False]",
+      "counterexample_actions": [
+        "second exclusive writer races the existing winner"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/skip-fsync-order",
+      "invariant": "mutation reordering fsync admits a crash window around publication",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. identity creator one attempts exclusive publication  →  identity[exclusive-race, owner=r1, r=(r1,-), errors=-, accepted=False]\n2. identity creator two attempts exclusive publication  →  identity[exclusive-race, owner=r1, r=(r1,r1), errors=EEXIST, accepted=False]\nviolation-state: identity[exclusive-race, owner=r1, r=(r1,r1), errors=EEXIST, accepted=False]",
+      "counterexample_actions": [
+        "identity creator one attempts exclusive publication",
+        "identity creator two attempts exclusive publication"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/diverge-racers",
+      "invariant": "mutation returning divergent identity keys splits one local member into two identities",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. identity creator one attempts exclusive publication  →  identity[exclusive-race, owner=r1, r=(r1,-), errors=-, accepted=False]\n2. identity creator two attempts exclusive publication  →  identity[exclusive-race, owner=r1, r=(r1,diverged-r2), errors=EEXIST, accepted=False]\nviolation-state: identity[exclusive-race, owner=r1, r=(r1,diverged-r2), errors=EEXIST, accepted=False]",
+      "counterexample_actions": [
+        "identity creator one attempts exclusive publication",
+        "identity creator two attempts exclusive publication"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/loser-regenerates",
+      "invariant": "mutation regenerating after loss breaks identity convergence",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. identity creator one attempts exclusive publication  →  identity[exclusive-race, owner=r1, r=(regenerated-r1,-), errors=-, accepted=False]\n2. identity creator two attempts exclusive publication  →  identity[exclusive-race, owner=r1, r=(regenerated-r1,r1), errors=EEXIST, accepted=False]\nviolation-state: identity[exclusive-race, owner=r1, r=(regenerated-r1,r1), errors=EEXIST, accepted=False]",
+      "counterexample_actions": [
+        "identity creator one attempts exclusive publication",
+        "identity creator two attempts exclusive publication"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/parse-before-size",
+      "invariant": "mutation parsing before the 64 KiB cap admits unbounded local state",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. open inspect and validate the bounded no-follow identity state  →  identity[oversize, owner=-, r=(-,-), errors=-, accepted=True]\nviolation-state: identity[oversize, owner=-, r=(-,-), errors=-, accepted=True]",
+      "counterexample_actions": [
+        "open inspect and validate the bounded no-follow identity state"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/follow-symlink",
+      "invariant": "mutation following symlinks leaves the private state trust boundary",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. open inspect and validate the bounded no-follow identity state  →  identity[symlink, owner=-, r=(-,-), errors=-, accepted=True]\nviolation-state: identity[symlink, owner=-, r=(-,-), errors=-, accepted=True]",
+      "counterexample_actions": [
+        "open inspect and validate the bounded no-follow identity state"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/skip-fstat",
+      "invariant": "mutation skipping fstat accepts non regular paths as identity state",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. open inspect and validate the bounded no-follow identity state  →  identity[directory, owner=-, r=(-,-), errors=-, accepted=True]\nviolation-state: identity[directory, owner=-, r=(-,-), errors=-, accepted=True]",
+      "counterexample_actions": [
+        "open inspect and validate the bounded no-follow identity state"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds/rewrite-malformed",
+      "invariant": "mutation rewriting malformed state hides corruption and destroys evidence",
+      "status": "counterexample",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. open inspect and validate the bounded no-follow identity state  →  identity[malformed-key, owner=winner, r=(-,-), errors=-, accepted=False]\nviolation-state: identity[malformed-key, owner=winner, r=(-,-), errors=-, accepted=False]",
+      "counterexample_actions": [
+        "open inspect and validate the bounded no-follow identity state"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/route-te",
+      "invariant": "mutation routing Transfer-Encoding writes exposes chunked request smuggling",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. preflight and route one helper console request  →  helper-runtime[post-te, status=204, close=True, routed=True, log='']\nviolation-state: helper-runtime[post-te, status=204, close=True, routed=True, log='']",
+      "counterexample_actions": [
+        "preflight and route one helper console request"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/keep-open",
+      "invariant": "mutation keeping rejected connections open permits pipelined ambiguity",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. preflight and route one helper console request  →  helper-runtime[post-te, status=400, close=False, routed=False, log='']\nviolation-state: helper-runtime[post-te, status=400, close=False, routed=False, log='']",
+      "counterexample_actions": [
+        "preflight and route one helper console request"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/parse-body-first",
+      "invariant": "mutation parsing before Transfer-Encoding rejection accepts ambiguous framing",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. preflight and route one helper console request  →  helper-runtime[post-te, status=400, close=True, routed=False, log='']\nviolation-state: helper-runtime[post-te, status=400, close=True, routed=False, log='']",
+      "counterexample_actions": [
+        "preflight and route one helper console request"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/block-valid-post",
+      "invariant": "mutation rejecting valid writes breaks the local console write boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. preflight and route one helper console request  →  helper-runtime[valid-post, status=400, close=True, routed=False, log='']\nviolation-state: helper-runtime[valid-post, status=400, close=True, routed=False, log='']",
+      "counterexample_actions": [
+        "preflight and route one helper console request"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/ignore-length",
+      "invariant": "mutation ignoring length limits accepts oversized or malformed writes",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. preflight and route one helper console request  →  helper-runtime[oversize-post, status=204, close=True, routed=True, log='']\nviolation-state: helper-runtime[oversize-post, status=204, close=True, routed=True, log='']",
+      "counterexample_actions": [
+        "preflight and route one helper console request"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/leak-secret",
+      "invariant": "mutation skipping exact secret scrubbing writes credentials to local logs",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize restore failures and continue seat supervision  →  helper-runtime[exact-secret, status=0, close=False, routed=False, log='未能恢复本机 XMTP 成员 seat-1 (secret-seat-token)']\nviolation-state: helper-runtime[exact-secret, status=0, close=False, routed=False, log='未能恢复本机 XMTP 成员 seat-1 (secret-seat-token)']",
+      "counterexample_actions": [
+        "sanitize restore failures and continue seat supervision"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/leak-home-control",
+      "invariant": "mutation leaking home paths or controls exposes private paths and log injection",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize restore failures and continue seat supervision  →  helper-runtime[home-control, status=0, close=False, routed=False, log='未能恢复本机 XMTP 成员 seat-1 (/home/alice/state\\nx)']\nviolation-state: helper-runtime[home-control, status=0, close=False, routed=False, log='未能恢复本机 XMTP 成员 seat-1 (/home/alice/state\\nx)']",
+      "counterexample_actions": [
+        "sanitize restore failures and continue seat supervision"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/miss-bearer",
+      "invariant": "mutation missing bearer-shaped secrets leaks authorization material",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize restore failures and continue seat supervision  →  helper-runtime[bearer-token, status=0, close=False, routed=False, log='未能恢复本机 XMTP 成员 seat-1 (Bearer abcdef123456)']\nviolation-state: helper-runtime[bearer-token, status=0, close=False, routed=False, log='未能恢复本机 XMTP 成员 seat-1 (Bearer abcdef123456)']",
+      "counterexample_actions": [
+        "sanitize restore failures and continue seat supervision"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/stop-after-first",
+      "invariant": "mutation aborting restore after one failure drops unrelated healthy seats",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize restore failures and continue seat supervision  →  helper-runtime[multi-seat, status=0, close=False, routed=False, log='']\nviolation-state: helper-runtime[multi-seat, status=0, close=False, routed=False, log='']",
+      "counterexample_actions": [
+        "sanitize restore failures and continue seat supervision"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds/start-paused",
+      "invariant": "mutation starting paused seats violates the operator-controlled stop boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. sanitize restore failures and continue seat supervision  →  helper-runtime[paused-seat, status=0, close=False, routed=False, log='']\nviolation-state: helper-runtime[paused-seat, status=0, close=False, routed=False, log='']",
+      "counterexample_actions": [
+        "sanitize restore failures and continue seat supervision"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/reject-ipv6",
+      "invariant": "mutation rejecting IPv6 loopback breaks a canonical local owner boundary",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate Host Origin and owner note shape at the loopback boundary  →  owner-inbox[owner-ipv6, accepted=False, status=403, cursor=-]\nviolation-state: owner-inbox[owner-ipv6, accepted=False, status=403, cursor=-]",
+      "counterexample_actions": [
+        "validate Host Origin and owner note shape at the loopback boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/accept-credentials",
+      "invariant": "mutation accepting credentialed origins admits browser authority confusion",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate Host Origin and owner note shape at the loopback boundary  →  owner-inbox[owner-credentials, accepted=True, status=200, cursor=-]\nviolation-state: owner-inbox[owner-credentials, accepted=True, status=200, cursor=-]",
+      "counterexample_actions": [
+        "validate Host Origin and owner note shape at the loopback boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/leak-extra-note",
+      "invariant": "mutation echoing extra owner-note keys widens the response schema",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. validate Host Origin and owner note shape at the loopback boundary  →  owner-inbox[owner-ip, accepted=True, status=200, cursor=-]\nviolation-state: owner-inbox[owner-ip, accepted=True, status=200, cursor=-]",
+      "counterexample_actions": [
+        "validate Host Origin and owner note shape at the loopback boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/reject-first",
+      "invariant": "mutation refusing first cursor installation loses inbox startup",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. apply or replay room inbox cursor events monotonically  →  owner-inbox[inbox-first-high, accepted=False, status=0, cursor=-]\nviolation-state: owner-inbox[inbox-first-high, accepted=False, status=0, cursor=-]",
+      "counterexample_actions": [
+        "apply or replay room inbox cursor events monotonically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/overwrite-low",
+      "invariant": "mutation accepting lower cursors reopens already handled inbox history",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. apply or replay room inbox cursor events monotonically  →  owner-inbox[inbox-lower, accepted=True, status=0, cursor=90]\nviolation-state: owner-inbox[inbox-lower, accepted=True, status=0, cursor=90]",
+      "counterexample_actions": [
+        "apply or replay room inbox cursor events monotonically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/overwrite-low",
+      "invariant": "mutation accepting equal cursors permits duplicate replay",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. apply or replay room inbox cursor events monotonically  →  owner-inbox[inbox-equal, accepted=True, status=0, cursor=101]\nviolation-state: owner-inbox[inbox-equal, accepted=True, status=0, cursor=101]",
+      "counterexample_actions": [
+        "apply or replay room inbox cursor events monotonically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/number-rounding",
+      "invariant": "mutation storing cursors as JS numbers collapses high BigInt timestamps",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. apply or replay room inbox cursor events monotonically  →  owner-inbox[inbox-bigint, accepted=True, status=0, cursor=9007199254740992]\nviolation-state: owner-inbox[inbox-bigint, accepted=True, status=0, cursor=9007199254740992]",
+      "counterexample_actions": [
+        "apply or replay room inbox cursor events monotonically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/replay-regresses",
+      "invariant": "mutation replaying compact history backwards regresses durable progress",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. apply or replay room inbox cursor events monotonically  →  owner-inbox[inbox-crash-replay, accepted=True, status=0, cursor=90]\nviolation-state: owner-inbox[inbox-crash-replay, accepted=True, status=0, cursor=90]",
+      "counterexample_actions": [
+        "apply or replay room inbox cursor events monotonically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/accept-malformed",
+      "invariant": "mutation accepting malformed cursor shapes bypasses fail-closed restore",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. apply or replay room inbox cursor events monotonically  →  owner-inbox[inbox-malformed, accepted=True, status=0, cursor=90]\nviolation-state: owner-inbox[inbox-malformed, accepted=True, status=0, cursor=90]",
+      "counterexample_actions": [
+        "apply or replay room inbox cursor events monotonically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds/accept-malformed",
+      "invariant": "mutation honoring stale malformed cursors blocks later fresh restore",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. apply or replay room inbox cursor events monotonically  →  owner-inbox[inbox-malformed, accepted=True, status=0, cursor=90]\nviolation-state: owner-inbox[inbox-malformed, accepted=True, status=0, cursor=90]",
+      "counterexample_actions": [
+        "apply or replay room inbox cursor events monotonically"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/input-down-last",
+      "invariant": "mutation focusing the last result on ArrowDown reverses keyboard reading order",
+      "status": "counterexample",
+      "states_explored": 7,
+      "transitions_explored": 5,
+      "max_depth": 1,
+      "shortest_counterexample": "1. press ArrowDown in the search input  →  room-search[normal, open=True, focus=result:2, last=input-down, refocused=False, query='needle']\nviolation-state: room-search[normal, open=True, focus=result:2, last=input-down, refocused=False, query='needle']",
+      "counterexample_actions": [
+        "press ArrowDown in the search input"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/input-up-first",
+      "invariant": "mutation focusing the first result on ArrowUp reverses reverse navigation",
+      "status": "counterexample",
+      "states_explored": 13,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "shortest_counterexample": "1. press ArrowUp in the search input  →  room-search[normal, open=True, focus=result:0, last=input-up, refocused=False, query='needle']\nviolation-state: room-search[normal, open=True, focus=result:0, last=input-up, refocused=False, query='needle']",
+      "counterexample_actions": [
+        "press ArrowUp in the search input"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/result-down-wrap-first",
+      "invariant": "mutation wrapping ArrowDown directly to first result traps focus in the list",
+      "status": "counterexample",
+      "states_explored": 46,
+      "transitions_explored": 53,
+      "max_depth": 3,
+      "shortest_counterexample": "1. press ArrowUp in the search input  →  room-search[normal, open=True, focus=result:2, last=input-up, refocused=False, query='needle']\n2. press ArrowDown on a result  →  room-search[normal, open=True, focus=result:0, last=result-down, refocused=False, query='needle']\nviolation-state: room-search[normal, open=True, focus=result:0, last=result-down, refocused=False, query='needle']",
+      "counterexample_actions": [
+        "press ArrowUp in the search input",
+        "press ArrowDown on a result"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/result-up-stays",
+      "invariant": "mutation keeping ArrowUp on the first result prevents returning to the input",
+      "status": "counterexample",
+      "states_explored": 27,
+      "transitions_explored": 29,
+      "max_depth": 3,
+      "shortest_counterexample": "1. press ArrowDown in the search input  →  room-search[normal, open=True, focus=result:0, last=input-down, refocused=False, query='needle']\n2. press ArrowUp on a result  →  room-search[normal, open=True, focus=result:0, last=result-up, refocused=False, query='needle']\nviolation-state: room-search[normal, open=True, focus=result:0, last=result-up, refocused=False, query='needle']",
+      "counterexample_actions": [
+        "press ArrowDown in the search input",
+        "press ArrowUp on a result"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/home-end-inverted",
+      "invariant": "mutation swapping Home and End breaks explicit list-boundary keys",
+      "status": "counterexample",
+      "states_explored": 30,
+      "transitions_explored": 33,
+      "max_depth": 3,
+      "shortest_counterexample": "1. press ArrowDown in the search input  →  room-search[normal, open=True, focus=result:0, last=input-down, refocused=False, query='needle']\n2. press Home on a result  →  room-search[normal, open=True, focus=result:2, last=home, refocused=False, query='needle']\nviolation-state: room-search[normal, open=True, focus=result:2, last=home, refocused=False, query='needle']",
+      "counterexample_actions": [
+        "press ArrowDown in the search input",
+        "press Home on a result"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/enter-wrong",
+      "invariant": "mutation selecting a different message id breaks keyboard activation",
+      "status": "counterexample",
+      "states_explored": 39,
+      "transitions_explored": 45,
+      "max_depth": 3,
+      "shortest_counterexample": "1. press ArrowDown in the search input  →  room-search[normal, open=True, focus=result:0, last=input-down, refocused=False, query='needle']\n2. activate the focused search result  →  room-search[normal, open=True, focus=result:0, last=enter, refocused=False, query='needle']\nviolation-state: room-search[normal, open=True, focus=result:0, last=enter, refocused=False, query='needle']",
+      "counterexample_actions": [
+        "press ArrowDown in the search input",
+        "activate the focused search result"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/escape-no-close",
+      "invariant": "mutation ignoring Escape traps keyboard users in room search",
+      "status": "counterexample",
+      "states_explored": 17,
+      "transitions_explored": 17,
+      "max_depth": 2,
+      "shortest_counterexample": "1. press Escape in room search  →  room-search[normal, open=True, focus=input:-1, last=escape-noop, refocused=False, query='needle']\nviolation-state: room-search[normal, open=True, focus=input:-1, last=escape-noop, refocused=False, query='needle']",
+      "counterexample_actions": [
+        "press Escape in room search"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/no-refocus",
+      "invariant": "mutation dropping frame refocus strands keyboard focus after close",
+      "status": "counterexample",
+      "states_explored": 58,
+      "transitions_explored": 69,
+      "max_depth": 3,
+      "shortest_counterexample": "1. press Escape in room search  →  room-search[normal, open=False, focus=none:-1, last=escape, refocused=False, query='']\n2. run the owned close animation frame  →  room-search[normal, open=False, focus=none:-1, last=frame, refocused=False, query='']\nviolation-state: room-search[normal, open=False, focus=none:-1, last=frame, refocused=False, query='']",
+      "counterexample_actions": [
+        "press Escape in room search",
+        "run the owned close animation frame"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/stale-query",
+      "invariant": "mutation reopening with stale query hides the fresh state boundary",
+      "status": "counterexample",
+      "states_explored": 59,
+      "transitions_explored": 69,
+      "max_depth": 3,
+      "shortest_counterexample": "1. press Escape in room search  →  room-search[normal, open=False, focus=none:-1, last=escape, refocused=False, query='needle']\n2. reopen room search  →  room-search[normal, open=True, focus=input:-1, last=reopen, refocused=False, query='needle']\nviolation-state: room-search[normal, open=True, focus=input:-1, last=reopen, refocused=False, query='needle']",
+      "counterexample_actions": [
+        "press Escape in room search",
+        "reopen room search"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine/locked-trigger-enabled",
+      "invariant": "mutation exposing search in a locked room crosses the encrypted zero-plaintext boundary",
+      "status": "counterexample",
+      "states_explored": 21,
+      "transitions_explored": 23,
+      "max_depth": 2,
+      "shortest_counterexample": "1. press Ctrl-F in a locked encrypted room  →  room-search[locked, open=True, focus=input:-1, last=ctrl-f-locked, refocused=False, query='']\nviolation-state: room-search[locked, open=True, focus=input:-1, last=ctrl-f-locked, refocused=False, query='']",
+      "counterexample_actions": [
+        "press Ctrl-F in a locked encrypted room"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/landing-imports-wasm",
+      "invariant": "mutation statically importing WASM from landing breaks the zero-WASM boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. walk the first-screen static module and asset boundary  →  zero-wasm[landing-closure, modules=7, wasm=True, starts=0, fetches=0]\nviolation-state: zero-wasm[landing-closure, modules=7, wasm=True, starts=0, fetches=0]",
+      "counterexample_actions": [
+        "walk the first-screen static module and asset boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/landing-imports-identity",
+      "invariant": "mutation statically importing XMTP identity from landing pulls the SDK into first screen",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. walk the first-screen static module and asset boundary  →  zero-wasm[landing-closure, modules=7, wasm=False, starts=0, fetches=0]\nviolation-state: zero-wasm[landing-closure, modules=7, wasm=False, starts=0, fetches=0]",
+      "counterexample_actions": [
+        "walk the first-screen static module and asset boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/landing-imports-prewarm",
+      "invariant": "mutation statically importing prewarm from landing widens first-screen code",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. walk the first-screen static module and asset boundary  →  zero-wasm[landing-closure, modules=7, wasm=False, starts=0, fetches=0]\nviolation-state: zero-wasm[landing-closure, modules=7, wasm=False, starts=0, fetches=0]",
+      "counterexample_actions": [
+        "walk the first-screen static module and asset boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/static-entry-landing",
+      "invariant": "mutation statically importing landing into the entry defeats lazy first-screen splitting",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. walk the first-screen static module and asset boundary  →  zero-wasm[entry-bundle, modules=4, wasm=False, starts=0, fetches=0]\nviolation-state: zero-wasm[entry-bundle, modules=4, wasm=False, starts=0, fetches=0]",
+      "counterexample_actions": [
+        "walk the first-screen static module and asset boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/direct-wasm-asset",
+      "invariant": "mutation emitting a direct WASM asset on first screen violates the zero-WASM boundary",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. walk the first-screen static module and asset boundary  →  zero-wasm[direct-assets, modules=1, wasm=True, starts=0, fetches=0]\nviolation-state: zero-wasm[direct-assets, modules=1, wasm=True, starts=0, fetches=0]",
+      "counterexample_actions": [
+        "walk the first-screen static module and asset boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/eager-render",
+      "invariant": "mutation prewarming on render pays WASM cost before user intent",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate user intent network state and explicit XMTP prewarm  →  zero-wasm[intent-none, modules=0, wasm=False, starts=1, fetches=1]\nviolation-state: zero-wasm[intent-none, modules=0, wasm=False, starts=1, fetches=1]",
+      "counterexample_actions": [
+        "evaluate user intent network state and explicit XMTP prewarm"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/duplicate-fetch",
+      "invariant": "mutation duplicating prewarm fetches defeats in-flight dedupe",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate user intent network state and explicit XMTP prewarm  →  zero-wasm[submit-constrained, modules=0, wasm=False, starts=1, fetches=2]\nviolation-state: zero-wasm[submit-constrained, modules=0, wasm=False, starts=1, fetches=2]",
+      "counterexample_actions": [
+        "evaluate user intent network state and explicit XMTP prewarm"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/focus-ignores-network",
+      "invariant": "mutation ignoring network or empty-input constraints prewarms passively",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate user intent network state and explicit XMTP prewarm  →  zero-wasm[type-empty, modules=0, wasm=False, starts=1, fetches=1]\nviolation-state: zero-wasm[type-empty, modules=0, wasm=False, starts=1, fetches=1]",
+      "counterexample_actions": [
+        "evaluate user intent network state and explicit XMTP prewarm"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/submit-not-start",
+      "invariant": "mutation suppressing submit prewarm makes unlock pay avoidable latency",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate user intent network state and explicit XMTP prewarm  →  zero-wasm[submit-constrained, modules=0, wasm=False, starts=0, fetches=0]\nviolation-state: zero-wasm[submit-constrained, modules=0, wasm=False, starts=0, fetches=0]",
+      "counterexample_actions": [
+        "evaluate user intent network state and explicit XMTP prewarm"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary/failure-stuck",
+      "invariant": "mutation retaining a failed in-flight promise prevents all future retry",
+      "status": "counterexample",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate user intent network state and explicit XMTP prewarm  →  zero-wasm[failure-retry, modules=0, wasm=False, starts=1, fetches=0]\nviolation-state: zero-wasm[failure-retry, modules=0, wasm=False, starts=1, fetches=0]",
+      "counterexample_actions": [
+        "evaluate user intent network state and explicit XMTP prewarm"
       ],
       "expected": "counterexample"
     }

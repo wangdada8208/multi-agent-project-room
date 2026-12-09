@@ -13266,6 +13266,209 @@
       "path": "frontend/src/components/agents/PairingGuide.tsx",
       "meaning": "mobile pairing does not probe the local helper or show local troubleshooting",
       "found": true
+    },
+    {
+      "id": "m59.ordering.max-bound",
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "helper ordering integers are bounded by the exact 2^53-1 ceiling",
+      "found": true
+    },
+    {
+      "id": "m59.ordering.exact-int",
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "epoch is an exact positive bounded integer",
+      "found": true
+    },
+    {
+      "id": "m59.ordering.paired",
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "epoch and seq are supplied together or not at all",
+      "found": true
+    },
+    {
+      "id": "m59.ordering.lua-numstr",
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "path": "backend/app/helper/work_state.py",
+      "meaning": "Lua compares decimal ordering strings by length before lexicographic digits",
+      "found": true
+    },
+    {
+      "id": "m59.paused.user-before-write",
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "the human paused-seat rejection precedes the store write and the helper path",
+      "found": true
+    },
+    {
+      "id": "m59.paused.removed-before-paused",
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "removed seats fail before the paused-seat check and before writes",
+      "found": true
+    },
+    {
+      "id": "m59.paused.helper-binding",
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "path": "backend/app/helper/service_work_states.py",
+      "meaning": "helper writes verify the exact seat binding before mutation",
+      "found": true
+    },
+    {
+      "id": "m59.workstream.single-eval",
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "path": "backend/app/activity/workstream.py",
+      "meaning": "dirty workstream writeback is one Redis Lua eval carrying ordering and fingerprint",
+      "found": true
+    },
+    {
+      "id": "m59.workstream.lua-duplicate-conflict",
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "same ordering distinguishes exact duplicate status 2 from conflicting status 0",
+      "found": true
+    },
+    {
+      "id": "m59.workstream.epoch-seq-order",
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "path": "backend/app/activity/workstream_storage.py",
+      "meaning": "the Lua ordering compares epoch before sequence",
+      "found": true
+    },
+    {
+      "id": "m59.identity.exclusive-entry",
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "secure exclusive text publication uses the exclusive atomic path",
+      "found": true
+    },
+    {
+      "id": "m59.identity.write-order",
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "path": "workers/xmtp-member/src/secureFile.ts",
+      "meaning": "temp bytes are fsynced and closed before the exclusive hard-link publication",
+      "found": true
+    },
+    {
+      "id": "m59.identity.eexist-reload",
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "identity creation recursively reloads the winner after an EEXIST race",
+      "found": true
+    },
+    {
+      "id": "m59.identity.nofollow-cap",
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "identity state opens without following symlinks and rejects files above 64 KiB",
+      "found": true
+    },
+    {
+      "id": "m59.helper.transfer-encoding",
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "nonempty Transfer-Encoding is rejected and the socket is destroyed before routing",
+      "found": true
+    },
+    {
+      "id": "m59.helper.content-length",
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "path": "workers/xmtp-member/src/ownerConsole.ts",
+      "meaning": "invalid or oversized content length is rejected before the body parser",
+      "found": true
+    },
+    {
+      "id": "m59.helper.log-redaction",
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper log messages redact secrets and strip control characters before bounded output",
+      "found": true
+    },
+    {
+      "id": "m59.helper.bearer-scrub",
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "path": "workers/xmtp-member/src/helper/up.ts",
+      "meaning": "helper restore logs scrub bearer-shaped authorization material",
+      "found": true
+    },
+    {
+      "id": "m59.owner.origin-loopback",
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "path": "workers/xmtp-member/src/ownerNotesHttp.ts",
+      "meaning": "owner-note origins must be loopback URLs without credentials path query or fragment",
+      "found": true
+    },
+    {
+      "id": "m59.owner.host-403-safe-keys",
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "path": "workers/xmtp-member/src/ownerNotesHttp.ts",
+      "meaning": "bad hosts return empty 403 notes while successful notes use the closed safe key shape",
+      "found": true
+    },
+    {
+      "id": "m59.inbox.bigint-advance",
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "room inbox sync cursors compare exact BigInt nanosecond timestamps",
+      "found": true
+    },
+    {
+      "id": "m59.inbox.replay-monotone",
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "path": "workers/xmtp-member/src/roomInbox.ts",
+      "meaning": "inbox replay installs a sync cursor only when it advances",
+      "found": true
+    },
+    {
+      "id": "m59.search.ctrlf-enabled-trigger",
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "path": "frontend/src/hooks/useGlobalShortcuts.ts",
+      "meaning": "Ctrl/Cmd-F is intercepted only when an enabled room-search trigger exists",
+      "found": true
+    },
+    {
+      "id": "m59.search.close-refocus-frame",
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "closing room search restores trigger focus in an owned animation frame without scrolling",
+      "found": true
+    },
+    {
+      "id": "m59.search.visible-only-unlocked",
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "path": "frontend/src/pages/RoomPage.tsx",
+      "meaning": "encrypted rooms expose search only after plaintext visibility is unlocked",
+      "found": true
+    },
+    {
+      "id": "m59.landing.lazy-app",
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "path": "frontend/src/App.tsx",
+      "meaning": "the landing page is a lazy route chunk rather than an entry-bundle static import",
+      "found": true
+    },
+    {
+      "id": "m59.landing.explicit-prewarm",
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "path": "frontend/src/lib/xmtpLocalIdentity.ts",
+      "meaning": "XMTP SDK and WASM bytes load only through the explicit prewarm function",
+      "found": true
+    },
+    {
+      "id": "m59.landing.network-policy",
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "path": "frontend/src/lib/xmtpModulePrewarm.ts",
+      "meaning": "prewarm never starts without intent, always starts on submit, and otherwise respects constrained networks",
+      "found": true
+    },
+    {
+      "id": "m59.landing.inflight-reset",
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "path": "frontend/src/lib/xmtpModulePrewarm.ts",
+      "meaning": "failed prewarm clears the cached in-flight promise so later user intent can retry",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -24293,6 +24496,726 @@
       "states_explored": 31,
       "transitions_explored": 21,
       "max_depth": 3,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "ordering pairs are complete or wholly absent",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "ordering integers are positive",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "ordering integers reject bool float and decimal text",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "ordering integers never exceed the max safe boundary",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "the exact max safe integer pair remains acceptable",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "legacy absent ordering remains valid without materializing ordering",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "stored ordered payloads use a closed four key shape",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "malformed stored ordering shapes fail closed",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "epoch comparison dominates sequence comparison",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-ordering-paired-safe-integer-schema-boundary",
+      "invariant": "decimal string ordering does not round at the max boundary",
+      "status": "proved",
+      "states_explored": 34,
+      "transitions_explored": 17,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "human paused seats fail with 409 before any store write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "helper paused seats fail with 409 before any store write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "authorized active human writes exactly once after checks",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "bound active helper writes exactly once after checks",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "removed seats never reach the store",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "wrong helper bindings fail closed without a store write",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "unauthorized principals never reach the store",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "rejected writes preserve the previous work state",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "paused rejection is a conflict rather than a server error",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-paused-seat-human-helper-prewrite-failclosed-boundary",
+      "invariant": "a rejected write never precedes or follows a store mutation",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "dirty writeback never performs a Redis get before the Lua eval",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "dirty writeback uses one Lua eval and no nonatomic fallback set",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "successful Lua publication clears the dirty mirror bit",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "stale or duplicate Lua results post-read and adopt authoritative remote state",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "a stale candidate never overwrites a newer remote heartbeat",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "equal ordering with a different fingerprint is stale rather than duplicate",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "exact duplicate publication is idempotent and does not rewrite",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "epoch comparison dominates sequence comparison",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "expired remote and mirror records are invisible to selection",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave111b-workstream-dirty-write-single-atomic-lua-boundary",
+      "invariant": "clean mirrors never resurrect while dirty mirrors survive for writeback",
+      "status": "proved",
+      "states_explored": 26,
+      "transitions_explored": 13,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "exclusive publication always leaves exactly one winner",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "the losing exclusive writer preserves the EEXIST error code",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "a losing writer never overwrites the existing winner",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "exclusive publication fsyncs the file before linking and the directory after linking",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "concurrent identity creators converge to the same identity keys",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "identity losers reload the winner rather than regenerating identity keys",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "state above 64 KiB is rejected before parsing",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "a symlink state path is rejected by O_NOFOLLOW before fstat or read",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "a non regular state file is rejected by fstat before read",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-xmtp-secure-exclusive-identity-convergence-bounds",
+      "invariant": "malformed identity state fails closed and is never rewritten",
+      "status": "proved",
+      "states_explored": 19,
+      "transitions_explored": 11,
+      "max_depth": 2,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "nonempty Transfer-Encoding write requests are rejected",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "console write rejections close the connection",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "Transfer-Encoding rejection happens before body parsing and route handling",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "a valid bounded JSON write reaches the write handler exactly once",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "oversize or malformed Content-Length requests fail closed before parsing",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "exact seat secrets never reach restore failure logs",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "home paths and control characters never reach restore failure logs",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "Bearer token shapes are redacted from restore failure logs",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "one seat restore failure does not stop later seat restore attempts",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-helper-console-transfer-encoding-log-redaction-bounds",
+      "invariant": "paused seats are left stopped during supervisor restore",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "canonical loopback owner note requests are accepted",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "credentials and lookalike owner note hosts are rejected with 403",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "successful owner notes never leak extra object keys",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "the first inbox cursor installs without requiring a prior value",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "a lower inbox cursor never replaces the current cursor",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "an equal inbox cursor never replaces the current cursor",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "BigInt cursors distinguish timestamps above the JS safe-number boundary",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "compact or crash replay never regresses the inbox cursor",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "malformed cursor shapes fail closed",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave114d-owner-notes-loopback-room-inbox-bigint-cursor-bounds",
+      "invariant": "a stale malformed cursor does not block fresh message restore",
+      "status": "proved",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "input ArrowDown focuses the first result",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "input ArrowUp focuses the last result",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "result ArrowDown leaves the final result through the input",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "result ArrowUp leaves the first result through the input",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "Home and End focus the first and last result respectively",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "Enter selects exactly the focused result id",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "Escape closes room search from keyboard focus",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "the close animation frame restores trigger focus",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "reopening search does not restore a stale query",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-room-search-keyboard-close-refocus-state-machine",
+      "invariant": "Ctrl-F cannot open search in a locked encrypted room",
+      "status": "proved",
+      "states_explored": 310,
+      "transitions_explored": 453,
+      "max_depth": 6,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "the landing static closure contains no XMTP WASM module",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "the landing static closure contains no XMTP identity module",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "the landing static closure contains no XMTP prewarm module",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "the entry bundle does not statically include the landing page",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "the first screen has no direct WASM asset",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "rendering without user intent starts no WASM prewarm",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "fast explicit focus starts one cached SDK and WASM prewarm",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "passive empty or constrained input does not prewarm",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "unlock submit always prewarms exactly once even under constraints",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
+      "expected": "proved"
+    },
+    {
+      "model": "wave109c-landing-locked-room-zero-wasm-explicit-prewarm-boundary",
+      "invariant": "failed prewarm clears the cached in-flight promise for retry",
+      "status": "proved",
+      "states_explored": 20,
+      "transitions_explored": 10,
+      "max_depth": 1,
       "expected": "proved"
     }
   ]
