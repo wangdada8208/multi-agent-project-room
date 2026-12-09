@@ -18642,6 +18642,706 @@
       "path": "workers/xmtp-member/src/workState.ts",
       "meaning": "execution wrapping emits working assistant_started before awaiting the protected completion",
       "found": true
+    },
+    {
+      "id": "m68.json-depth-cap-32-exact",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "shared lexical JSON depth cap is exactly 32",
+      "found": true
+    },
+    {
+      "id": "m68.http-body-cap-1mib-exact",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "shared HTTP JSON byte cap is exactly one MiB",
+      "found": true
+    },
+    {
+      "id": "m68.lexical-scan-before-parser-allocation",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "depth is scanned bytewise before parser allocation",
+      "found": true
+    },
+    {
+      "id": "m68.strings-do-not-count-brackets",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "scanner ignores brackets while inside a string",
+      "found": true
+    },
+    {
+      "id": "m68.escape-keeps-quote-inside-string",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "backslash escape keeps following quote inside string state",
+      "found": true
+    },
+    {
+      "id": "m68.open-close-depth-tracking-clamped",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "opens increment depth and closes clamp at zero",
+      "found": true
+    },
+    {
+      "id": "m68.over-limit-short-circuits-true",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "depth overflow returns true immediately",
+      "found": true
+    },
+    {
+      "id": "m68.slash-parity-distinguishes-literal-escape",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "slash parity separates real escapes from literal backslash-u text",
+      "found": true
+    },
+    {
+      "id": "m68.nul-escape-rejected",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "actual unicode zero escape is rejected",
+      "found": true
+    },
+    {
+      "id": "m68.high-surrogate-requires-adjacent-low",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "high surrogate requires an adjacent low surrogate escape",
+      "found": true
+    },
+    {
+      "id": "m68.valid-surrogate-pair-consumed-together",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "valid surrogate pair is consumed together",
+      "found": true
+    },
+    {
+      "id": "m68.lone-low-surrogate-rejected",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/core/json_boundary.py",
+      "meaning": "lone low surrogate is rejected",
+      "found": true
+    },
+    {
+      "id": "m68.http-json-content-type-normalized",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "HTTP JSON content type detection normalizes parameters case and +json",
+      "found": true
+    },
+    {
+      "id": "m68.http-chunk-total-before-replay",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "every HTTP chunk length contributes to the pre-replay total",
+      "found": true
+    },
+    {
+      "id": "m68.http-overlimit-empty-buffer-no-replay",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "overlimit HTTP bodies return an empty buffer so partial chunks cannot replay",
+      "found": true
+    },
+    {
+      "id": "m68.http-overlimit-413-before-parse",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "overlimit HTTP JSON is rejected 413 before parsing or routing",
+      "found": true
+    },
+    {
+      "id": "m68.http-depth-400-before-parser",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "overdeep HTTP JSON is rejected 400 before parser recursion",
+      "found": true
+    },
+    {
+      "id": "m68.http-forbidden-unicode-422-before-route",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "forbidden Unicode escapes are rejected 422 before routing",
+      "found": true
+    },
+    {
+      "id": "m68.http-chunk-replay-order-preserved",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "accepted chunks replay downstream in original order",
+      "found": true
+    },
+    {
+      "id": "m68.a2a-user-injection-signature-gated",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "authenticated user is passed only when the dialogue handler signature declares user",
+      "found": true
+    },
+    {
+      "id": "m68.ws-depth-32-before-json-parse",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "websocket depth cap 32 is enforced before json.loads",
+      "found": true
+    },
+    {
+      "id": "m68.ws-forbidden-escape-invalid-frame",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "forbidden websocket unicode escapes become invalid_frame",
+      "found": true
+    },
+    {
+      "id": "m68.a2a-streaming-cap-before-parse",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "A2A streaming byte cap is enforced before parsing",
+      "found": true
+    },
+    {
+      "id": "m68.a2a-depth-before-json-parse",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "A2A depth cap is enforced before json.loads",
+      "found": true
+    },
+    {
+      "id": "m68.a2a-invalid-json-client-error",
+      "model": "wave119b-backend-json-unicode-depth-boundary",
+      "path": "backend/app/a2a/server.py",
+      "meaning": "invalid A2A JSON is a client error without internal detail",
+      "found": true
+    },
+    {
+      "id": "m68.visible-blank-alphabet-closed",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "visually blank Unicode set is the closed five-character set",
+      "found": true
+    },
+    {
+      "id": "m68.blank-preconverted-before-printable",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "blank glyphs become spaces before printable normalization",
+      "found": true
+    },
+    {
+      "id": "m68.meaningful-joiners-preserved",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "meaningful joiners are preserved while invisible controls become spaces",
+      "found": true
+    },
+    {
+      "id": "m68.whitespace-collapsed-single-line",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "visible names collapse whitespace and trim edges",
+      "found": true
+    },
+    {
+      "id": "m68.all-invisible-none",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/core/text.py",
+      "meaning": "names with no visible printable character normalize to None",
+      "found": true
+    },
+    {
+      "id": "m68.register-display-normalized-rejects-none",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "registration display names are normalized and blank results rejected",
+      "found": true
+    },
+    {
+      "id": "m68.email-register-fallback-local-part",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/auth/routes.py",
+      "meaning": "email registration uses normalized display name or bounded local-part fallback",
+      "found": true
+    },
+    {
+      "id": "m68.room-name-normalized-rejects-none",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room names are normalized and invisible-only names rejected",
+      "found": true
+    },
+    {
+      "id": "m68.room-name-max-120-before-normalization",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room creation applies exact 120 character ceiling before visible-name normalization",
+      "found": true
+    },
+    {
+      "id": "m68.room-description-max-1024",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "room descriptions over 1024 characters are rejected before normalization",
+      "found": true
+    },
+    {
+      "id": "m68.room-description-invisible-empty",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/rooms.py",
+      "meaning": "invisible-only room descriptions normalize to empty metadata",
+      "found": true
+    },
+    {
+      "id": "m68.accept-existing-permission-rechecks-active-room",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "existing-permission accept rereads and rejects missing or inactive rooms",
+      "found": true
+    },
+    {
+      "id": "m68.latest-revocation-member-key-exact",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "latest revocation uses exact durable member target key",
+      "found": true
+    },
+    {
+      "id": "m68.latest-revocation-newest-created-generation",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/helper/service_revocation.py",
+      "meaning": "latest revocation orders created time then generation descending limit one",
+      "found": true
+    },
+    {
+      "id": "m68.accept-open-locks-before-revocation",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "open invite acceptance locks room before revocation checks",
+      "found": true
+    },
+    {
+      "id": "m68.accept-active-revocation-blocks-409",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "active member revocation blocks open invite acceptance with 409",
+      "found": true
+    },
+    {
+      "id": "m68.stale-invite-created-before-removal-blocks",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "invite created at or before latest removal is rejected",
+      "found": true
+    },
+    {
+      "id": "m68.revocation-checks-before-capacity-consume",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "revocation checks precede invite capacity consumption",
+      "found": true
+    },
+    {
+      "id": "m68.open-role-member-fallback-closed",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "open invite role preserves member or viewer and otherwise falls back to member",
+      "found": true
+    },
+    {
+      "id": "m68.open-permission-redemption-one-commit",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "open invite acceptance writes permission and consumed redemption in one commit",
+      "found": true
+    },
+    {
+      "id": "m68.open-integrity-rollback-existing-permission",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "open acceptance conflicts rollback then reuse existing permission or return 409",
+      "found": true
+    },
+    {
+      "id": "m68.missing-redeemer-address-only-bound",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "only a missing redeemer address is filled on replay",
+      "found": true
+    },
+    {
+      "id": "m68.bind-integrity-error-409-no-500",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "address uniqueness conflicts rollback and become 409",
+      "found": true
+    },
+    {
+      "id": "m68.pending-human-address-attached-no-duplicate",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "verified address attaches to existing pending human request without duplicate",
+      "found": true
+    },
+    {
+      "id": "m68.pending-expiry-min-invite-and-ttl",
+      "model": "wave119b-backend-invite-revival-visible-name-boundary",
+      "path": "backend/app/api/invites_redeem.py",
+      "meaning": "pending redemption expiry is minimum of invite expiry and pending TTL",
+      "found": true
+    },
+    {
+      "id": "m68.invite-list-owner-section-gate",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "invite list refresh is owner and section gated before network",
+      "found": true
+    },
+    {
+      "id": "m68.redemptions-owner-gate",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "pending redemption refresh returns for non-owners",
+      "found": true
+    },
+    {
+      "id": "m68.pending-query-refetch-preferred",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "parent pending query refetch is preferred over standalone list",
+      "found": true
+    },
+    {
+      "id": "m68.generation-clears-old-link-and-error",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "invite generation clears old link hidden state and stale error",
+      "found": true
+    },
+    {
+      "id": "m68.generation-scope-union-sanitized",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "checked and custom scopes are unioned then sanitized",
+      "found": true
+    },
+    {
+      "id": "m68.generation-expiry-72-exact",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "generated invites request exactly 72 hours",
+      "found": true
+    },
+    {
+      "id": "m68.invite-viewer-role-exact-member-default",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "viewer role is exact and other selections use member default",
+      "found": true
+    },
+    {
+      "id": "m68.clipboard-failure-manual-notfatal",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "clipboard failure during generation falls back to manual copy",
+      "found": true
+    },
+    {
+      "id": "m68.copy-missing-generated-invite-noop",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "copy handler returns before clipboard access when no generated invite exists",
+      "found": true
+    },
+    {
+      "id": "m68.copy-failure-manual-preserves-url",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "copy failure preserves generated URL and marks manual fallback",
+      "found": true
+    },
+    {
+      "id": "m68.revoke-busy-token-and-error-cleared",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "invite revocation sets exact busy token and clears stale error",
+      "found": true
+    },
+    {
+      "id": "m68.revoke-success-refreshes-invites-redemptions",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "successful invite revocation refreshes invites and redemptions",
+      "found": true
+    },
+    {
+      "id": "m68.revoke-busy-reset-finally",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "invite revocation busy token resets in finally",
+      "found": true
+    },
+    {
+      "id": "m68.decision-busy-and-error-cleared",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "redemption decision marks exact row busy and clears stale error",
+      "found": true
+    },
+    {
+      "id": "m68.pending-decision-uses-parent-mutation",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "parent pending controller mutation is used when present",
+      "found": true
+    },
+    {
+      "id": "m68.standalone-approve-deny-exact-paths",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "standalone decision calls exact approve empty patch or deny endpoint",
+      "found": true
+    },
+    {
+      "id": "m68.decision-success-refreshes-invites-permissions",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "successful decision refreshes invites and notifies permission observers",
+      "found": true
+    },
+    {
+      "id": "m68.decision-busy-reset-finally",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "redemption decision busy marker resets in finally",
+      "found": true
+    },
+    {
+      "id": "m68.direct-add-requires-unlocked-group-before-network",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "direct add refuses missing client or group before network mutation",
+      "found": true
+    },
+    {
+      "id": "m68.direct-add-uses-current-group-exact-address",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "direct add uses current group and exact entered address",
+      "found": true
+    },
+    {
+      "id": "m68.direct-add-success-clears-address",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "successful direct add clears address input after success",
+      "found": true
+    },
+    {
+      "id": "m68.direct-add-busy-reset-finally",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsInvites.ts",
+      "meaning": "direct add busy marker resets in finally",
+      "found": true
+    },
+    {
+      "id": "m68.house-rules-merge-preserves-base-settings",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsHouseRules.ts",
+      "meaning": "house-rule save spreads base settings and replaces only house_rules",
+      "found": true
+    },
+    {
+      "id": "m68.house-rules-server-response-authoritative",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsHouseRules.ts",
+      "meaning": "successful save adopts returned settings JSON and version",
+      "found": true
+    },
+    {
+      "id": "m68.house-rules-busy-reset-finally",
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary",
+      "path": "frontend/src/components/panels/usePermissionsHouseRules.ts",
+      "meaning": "house-rule saving busy marker resets in finally",
+      "found": true
+    },
+    {
+      "id": "m68.identity-limit-safe-positive",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "identity cache limit must be a positive safe integer",
+      "found": true
+    },
+    {
+      "id": "m68.identity-hit-refreshes-lru",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "cache hit deletes reinserts and returns most recent identity",
+      "found": true
+    },
+    {
+      "id": "m68.identity-empty-lookup-not-cached",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "empty lookup result is not cached",
+      "found": true
+    },
+    {
+      "id": "m68.identity-duplicate-key-refreshed",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "duplicate resolved key is refreshed before insertion",
+      "found": true
+    },
+    {
+      "id": "m68.identity-oldest-evicted-at-limit",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/identityCache.ts",
+      "meaning": "oldest identity entries evict until size is within limit",
+      "found": true
+    },
+    {
+      "id": "m68.group-env-id-trimmed-priority",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "trimmed environment group id has highest priority",
+      "found": true
+    },
+    {
+      "id": "m68.group-hub-id-fallback",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "trimmed Hub group id is fallback after environment",
+      "found": true
+    },
+    {
+      "id": "m68.group-peers-create-without-ids",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "peers trigger create only after no env or Hub id",
+      "found": true
+    },
+    {
+      "id": "m68.group-empty-plan-none",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/groupPlan.ts",
+      "meaning": "no ids and no peers produce explicit none plan",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-seat-unavailable-first",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "seat unavailability drops input before metadata evaluation",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-unknown-type-before-channel",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "unknown conversation type fails closed before channel selection",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-nonroom-standalone-by-type",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "non-room seats admit standalone channel by exact conversation type",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-dm-handoff-explicit-enable",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "room-seat DM requires explicit handoff enablement",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-dm-handoff-default-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "room-seat DM without handoff flag drops disabled",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-missing-bound-group-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "room-seat group without active binding drops no_bound_group",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-foreign-conversation-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "foreign conversation id drops unbound",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-inactive-bound-group-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "bound conversation must be active true",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-exact-active-bound-group-admit",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "exact active bound group admits bound-group channel",
+      "found": true
+    },
+    {
+      "id": "m68.ingress-dm-whitelist-separate-unauthorized-drop",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/roomIngress.ts",
+      "meaning": "DM handoff uses separate sender whitelist and drops misses",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-address-normalized-closed",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "outgoing recipient is trim-lowercased and closed-address validated",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-self-request-rejected",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "outgoing self request is rejected",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-scope-closed",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "outgoing scope must be in closed known scope enum",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-date-range-before-purpose",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "date range validation precedes purpose validation",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-purpose-bounded-control-safe",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "purpose is bounded to 280 and passes bounded-text validation",
+      "found": true
+    },
+    {
+      "id": "m68.outgoing-envelope-uuid-constraints-exact",
+      "model": "member-identity-ingress-outgoing-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequest.ts",
+      "meaning": "valid outgoing envelope carries fresh UUID and exact fields",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -69721,6 +70421,1306 @@
       "shortest_counterexample": "1. commit the modeled Wave 124A production boundary  →  model67[complete-error-blocked-rethrows, facts=('complete-rejects', 'success-or-swallowed-error'), outcome=mutation]\nviolation-state: model67[complete-error-blocked-rethrows, facts=('complete-rejects', 'success-or-swallowed-error'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 124A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/json-depth-cap-32-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the shared lexical JSON nesting ceiling is exactly thirty-two",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[json-depth-cap-32-exact, facts=('max-depth!=32', 'deep-parser-input-admitted'), outcome=mutation]\nviolation-state: model68[json-depth-cap-32-exact, facts=('max-depth!=32', 'deep-parser-input-admitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/http-body-cap-1mib-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the shared HTTP JSON byte ceiling is exactly one mebibyte",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-body-cap-1mib-exact, facts=('larger-or-missing-cap', 'oversized-body-admitted'), outcome=mutation]\nviolation-state: model68[http-body-cap-1mib-exact, facts=('larger-or-missing-cap', 'oversized-body-admitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/lexical-scan-before-parser-allocation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: JSON depth is scanned lexically before any parsed object can be allocated",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[lexical-scan-before-parser-allocation, facts=('parser-first', 'deep-object-allocated'), outcome=mutation]\nviolation-state: model68[lexical-scan-before-parser-allocation, facts=('parser-first', 'deep-object-allocated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/strings-do-not-count-brackets-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: braces and brackets inside JSON strings do not affect nesting depth",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[strings-do-not-count-brackets, facts=('string-bracket-counted', 'valid-payload-rejected-or-depth-bypassed'), outcome=mutation]\nviolation-state: model68[strings-do-not-count-brackets, facts=('string-bracket-counted', 'valid-payload-rejected-or-depth-bypassed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/escape-keeps-quote-inside-string-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a backslash escape keeps the following quote inside the string scanner state",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[escape-keeps-quote-inside-string, facts=('escape-ignored', 'string-state-corrupt'), outcome=mutation]\nviolation-state: model68[escape-keeps-quote-inside-string, facts=('escape-ignored', 'string-state-corrupt'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/open-close-depth-tracking-clamped-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: object and array opens increment depth while closes never drive it below zero",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[open-close-depth-tracking-clamped, facts=('unbalanced-close-negative', 'depth-accounting-corrupt'), outcome=mutation]\nviolation-state: model68[open-close-depth-tracking-clamped, facts=('unbalanced-close-negative', 'depth-accounting-corrupt'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/over-limit-short-circuits-true-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: crossing the depth ceiling returns rejection immediately without scanning-dependent ambiguity",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[over-limit-short-circuits-true, facts=('depth>limit', 'scan-continues-as-valid'), outcome=mutation]\nviolation-state: model68[over-limit-short-circuits-true, facts=('depth>limit', 'scan-continues-as-valid'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/slash-parity-distinguishes-literal-escape-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unicode escape validation distinguishes real escapes from literal backslash-u text by slash parity",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[slash-parity-distinguishes-literal-escape, facts=('parity-ignored', 'literal-text-or-real-escape-confused'), outcome=mutation]\nviolation-state: model68[slash-parity-distinguishes-literal-escape, facts=('parity-ignored', 'literal-text-or-real-escape-confused'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/nul-escape-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an actual unicode-zero escape is forbidden before JSON parsing",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[nul-escape-rejected, facts=('escape-u0000', 'decoded-nul-admitted'), outcome=mutation]\nviolation-state: model68[nul-escape-rejected, facts=('escape-u0000', 'decoded-nul-admitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/high-surrogate-requires-adjacent-low-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a high surrogate escape is valid only with an immediately adjacent low surrogate escape",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[high-surrogate-requires-adjacent-low, facts=('high-alone-or-separated', 'invalid-unicode-admitted'), outcome=mutation]\nviolation-state: model68[high-surrogate-requires-adjacent-low, facts=('high-alone-or-separated', 'invalid-unicode-admitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/valid-surrogate-pair-consumed-together-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a valid surrogate pair is consumed as one atomic Unicode scalar pair",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[valid-surrogate-pair-consumed-together, facts=('low-half-rechecked-alone', 'valid-emoji-rejected'), outcome=mutation]\nviolation-state: model68[valid-surrogate-pair-consumed-together, facts=('low-half-rechecked-alone', 'valid-emoji-rejected'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/lone-low-surrogate-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a low surrogate escape without a preceding high surrogate is forbidden",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[lone-low-surrogate-rejected, facts=('lone-low-surrogate', 'invalid-unicode-admitted'), outcome=mutation]\nviolation-state: model68[lone-low-surrogate-rejected, facts=('lone-low-surrogate', 'invalid-unicode-admitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/http-json-content-type-normalized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: HTTP JSON detection normalizes case whitespace and parameters and accepts application/json or +json",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-json-content-type-normalized, facts=('parameters-or-case-confuse-boundary', 'json-body-unscreened'), outcome=mutation]\nviolation-state: model68[http-json-content-type-normalized, facts=('parameters-or-case-confuse-boundary', 'json-body-unscreened'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/http-chunk-total-before-replay-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: HTTP chunk sizes are totaled across the streamed body before any downstream replay",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-chunk-total-before-replay, facts=('first-chunk-only', 'split-body-bypasses-cap'), outcome=mutation]\nviolation-state: model68[http-chunk-total-before-replay, facts=('first-chunk-only', 'split-body-bypasses-cap'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/http-overlimit-empty-buffer-no-replay-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an over-limit HTTP body returns an empty buffer so no partial chunk can replay downstream",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-overlimit-empty-buffer-no-replay, facts=('too-large', 'partial-buffer-replayed'), outcome=mutation]\nviolation-state: model68[http-overlimit-empty-buffer-no-replay, facts=('too-large', 'partial-buffer-replayed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/http-overlimit-413-before-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an over-cap HTTP JSON body receives 413 before JSON parsing or route handling",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-overlimit-413-before-parse, facts=('too-large', 'parser-or-route-reached'), outcome=mutation]\nviolation-state: model68[http-overlimit-413-before-parse, facts=('too-large', 'parser-or-route-reached'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/http-depth-400-before-parser-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an over-deep HTTP JSON body receives a 400 client error before parser recursion",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-depth-400-before-parser, facts=('depth>32', 'parser-recursion-or-500'), outcome=mutation]\nviolation-state: model68[http-depth-400-before-parser, facts=('depth>32', 'parser-recursion-or-500'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/http-forbidden-unicode-422-before-route-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: forbidden escaped NUL or surrogate input receives 422 before route handling",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-forbidden-unicode-422-before-route, facts=('forbidden-unicode', 'route-or-database-reached'), outcome=mutation]\nviolation-state: model68[http-forbidden-unicode-422-before-route, facts=('forbidden-unicode', 'route-or-database-reached'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/http-chunk-replay-order-preserved-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: accepted buffered HTTP chunks replay to the downstream ASGI app in exact original order",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-chunk-replay-order-preserved, facts=('unordered-or-dropped-chunk', 'route-sees-corrupt-body'), outcome=mutation]\nviolation-state: model68[http-chunk-replay-order-preserved, facts=('unordered-or-dropped-chunk', 'route-sees-corrupt-body'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/a2a-user-injection-signature-gated-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the authenticated user is passed only to dialogue handlers whose signature explicitly accepts user",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[a2a-user-injection-signature-gated, facts=('user-always-injected', 'handler-receives-unrequested-identity'), outcome=mutation]\nviolation-state: model68[a2a-user-injection-signature-gated, facts=('user-always-injected', 'handler-receives-unrequested-identity'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/ws-depth-32-before-json-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket JSON depth is lexically bounded at thirty-two before json.loads",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ws-depth-32-before-json-parse, facts=('ws-depth-unbounded', 'parser-recursion-or-500'), outcome=mutation]\nviolation-state: model68[ws-depth-32-before-json-parse, facts=('ws-depth-unbounded', 'parser-recursion-or-500'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/ws-forbidden-escape-invalid-frame-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: websocket escaped NUL and isolated surrogate input fail closed as invalid_frame",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ws-forbidden-escape-invalid-frame, facts=('forbidden-escape', 'json-value-accepted'), outcome=mutation]\nviolation-state: model68[ws-forbidden-escape-invalid-frame, facts=('forbidden-escape', 'json-value-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/a2a-streaming-cap-before-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the A2A dialogue endpoint rejects streaming bodies over its byte cap before parsing",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[a2a-streaming-cap-before-parse, facts=('full-body-parse-first', 'oversized-rpc-allocated'), outcome=mutation]\nviolation-state: model68[a2a-streaming-cap-before-parse, facts=('full-body-parse-first', 'oversized-rpc-allocated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/a2a-depth-before-json-parse-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the A2A dialogue endpoint rejects over-deep JSON before json.loads",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[a2a-depth-before-json-parse, facts=('rpc-depth-unbounded', 'parser-recursion-or-500'), outcome=mutation]\nviolation-state: model68[a2a-depth-before-json-parse, facts=('rpc-depth-unbounded', 'parser-recursion-or-500'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-json-unicode-depth-boundary/a2a-invalid-json-client-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: malformed or recursively invalid A2A JSON is a client error rather than a server failure",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[a2a-invalid-json-client-error, facts=('invalid-json', '500-or-internal-detail'), outcome=mutation]\nviolation-state: model68[a2a-invalid-json-client-error, facts=('invalid-json', '500-or-internal-detail'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/visible-blank-alphabet-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the visually blank Unicode alphabet is the closed five-character production set",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[visible-blank-alphabet-closed, facts=('blank-set-widened-or-missing', 'visible-name-confusion'), outcome=mutation]\nviolation-state: model68[visible-blank-alphabet-closed, facts=('blank-set-widened-or-missing', 'visible-name-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/blank-preconverted-before-printable-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: blank glyph conversion happens before the printable-character normalization pass",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[blank-preconverted-before-printable, facts=('printable-first', 'blank-letter-survives'), outcome=mutation]\nviolation-state: model68[blank-preconverted-before-printable, facts=('printable-first', 'blank-letter-survives'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/meaningful-joiners-preserved-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: meaningful zero-width joiners survive while other invisible controls become spaces",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[meaningful-joiners-preserved, facts=('joiners-dropped-or-controls-kept', 'names-corrupt'), outcome=mutation]\nviolation-state: model68[meaningful-joiners-preserved, facts=('joiners-dropped-or-controls-kept', 'names-corrupt'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/whitespace-collapsed-single-line-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: visible names collapse all whitespace to one single-line space-separated form",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[whitespace-collapsed-single-line, facts=('newlines-or-runs-survive', 'display-shape-confusion'), outcome=mutation]\nviolation-state: model68[whitespace-collapsed-single-line, facts=('newlines-or-runs-survive', 'display-shape-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/all-invisible-none-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a name with no visible printable character normalizes to rejection instead of an empty visible identity",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[all-invisible-none, facts=('blank-only-name', 'empty-or-invisible-identity-accepted'), outcome=mutation]\nviolation-state: model68[all-invisible-none, facts=('blank-only-name', 'empty-or-invisible-identity-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/register-display-normalized-rejects-none-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: password registration normalizes display names and rejects a none result",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[register-display-normalized-rejects-none, facts=('raw-display-name-stored', 'blank-identity-accepted'), outcome=mutation]\nviolation-state: model68[register-display-normalized-rejects-none, facts=('raw-display-name-stored', 'blank-identity-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/email-register-fallback-local-part-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: email registration uses a normalized display name or the bounded local-part fallback",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[email-register-fallback-local-part, facts=('blank-or-raw-display-stored', 'invisible-or-oversized-identity'), outcome=mutation]\nviolation-state: model68[email-register-fallback-local-part, facts=('blank-or-raw-display-stored', 'invisible-or-oversized-identity'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/room-name-normalized-rejects-none-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room creation normalizes names and rejects invisible-only Unicode names",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[room-name-normalized-rejects-none, facts=('raw-room-name-stored', 'blank-room-accepted'), outcome=mutation]\nviolation-state: model68[room-name-normalized-rejects-none, facts=('raw-room-name-stored', 'blank-room-accepted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/room-name-max-120-before-normalization-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room creation applies the exact 120-character schema ceiling before visible-name normalization",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[room-name-max-120-before-normalization, facts=('overlong-or-raw-name', 'oversized-or-invisible-room-shape'), outcome=mutation]\nviolation-state: model68[room-name-max-120-before-normalization, facts=('overlong-or-raw-name', 'oversized-or-invisible-room-shape'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/room-description-max-1024-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room descriptions over 1024 characters are rejected before normalization or storage",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[room-description-max-1024, facts=('description-unbounded', 'oversized-metadata-stored'), outcome=mutation]\nviolation-state: model68[room-description-max-1024, facts=('description-unbounded', 'oversized-metadata-stored'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/accept-open-locks-before-revocation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: open invite acceptance takes the room lifecycle lock before revocation resurrection checks",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[accept-open-locks-before-revocation, facts=('revocation-check-unlocked', 'removal-race-resurrects-member'), outcome=mutation]\nviolation-state: model68[accept-open-locks-before-revocation, facts=('revocation-check-unlocked', 'removal-race-resurrects-member'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/room-description-invisible-empty-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an invisible-only room description normalizes to empty metadata rather than a visible identity",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[room-description-invisible-empty, facts=('raw-invisible-description', 'confusing-room-metadata'), outcome=mutation]\nviolation-state: model68[room-description-invisible-empty, facts=('raw-invisible-description', 'confusing-room-metadata'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/accept-existing-permission-rechecks-active-room-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an existing-permission accept response rereads the room and rejects missing or inactive rooms",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[accept-existing-permission-rechecks-active-room, facts=('stale-permission-returned', 'closed-room-access-confirmed'), outcome=mutation]\nviolation-state: model68[accept-existing-permission-rechecks-active-room, facts=('stale-permission-returned', 'closed-room-access-confirmed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/accept-active-revocation-blocks-409-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an in-flight member revocation blocks self-service open invite acceptance with 409",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[accept-active-revocation-blocks-409, facts=('active-revoking', 'membership-recreated'), outcome=mutation]\nviolation-state: model68[accept-active-revocation-blocks-409, facts=('active-revoking', 'membership-recreated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/latest-revocation-member-key-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: latest revocation lookup uses the exact durable member room user target key",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[latest-revocation-member-key-exact, facts=('wrong-target-key', 'removal-history-missed'), outcome=mutation]\nviolation-state: model68[latest-revocation-member-key-exact, facts=('wrong-target-key', 'removal-history-missed'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/latest-revocation-newest-created-generation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: latest revocation ordering uses created time then generation descending with limit one",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[latest-revocation-newest-created-generation, facts=('oldest-or-unordered', 'stale-removal-compared'), outcome=mutation]\nviolation-state: model68[latest-revocation-newest-created-generation, facts=('oldest-or-unordered', 'stale-removal-compared'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/stale-invite-created-before-removal-blocks-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an invite created at or before the latest removal cannot re-admit that removed member",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[stale-invite-created-before-removal-blocks, facts=('stale-invite-accepted', 'removed-member-resurrected'), outcome=mutation]\nviolation-state: model68[stale-invite-created-before-removal-blocks, facts=('stale-invite-accepted', 'removed-member-resurrected'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/revocation-checks-before-capacity-consume-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: open invite capacity is consumed only after active and latest revocation checks pass",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[revocation-checks-before-capacity-consume, facts=('capacity-first', 'denied-member-burns-or-reuses-slot'), outcome=mutation]\nviolation-state: model68[revocation-checks-before-capacity-consume, facts=('capacity-first', 'denied-member-burns-or-reuses-slot'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/open-role-member-fallback-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: open invite membership preserves member or viewer exactly and falls back to member for any other stored role",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[open-role-member-fallback-closed, facts=('arbitrary-role-written', 'privilege-confusion'), outcome=mutation]\nviolation-state: model68[open-role-member-fallback-closed, facts=('arbitrary-role-written', 'privilege-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/open-permission-redemption-one-commit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: open invite acceptance writes the permission and consumed redemption in one commit",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[open-permission-redemption-one-commit, facts=('split-or-missing-write', 'capacity-without-membership-or-proof'), outcome=mutation]\nviolation-state: model68[open-permission-redemption-one-commit, facts=('split-or-missing-write', 'capacity-without-membership-or-proof'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/open-integrity-rollback-existing-permission-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: open acceptance integrity conflicts roll back then reuse an existing permission or return 409",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[open-integrity-rollback-existing-permission, facts=('integrity-error', '500-or-partial-capability'), outcome=mutation]\nviolation-state: model68[open-integrity-rollback-existing-permission, facts=('integrity-error', '500-or-partial-capability'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/missing-redeemer-address-only-bound-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: only a missing redeemer address is filled on replay; an existing binding is never overwritten",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[missing-redeemer-address-only-bound, facts=('existing-address-overwritten', 'identity-rebinding'), outcome=mutation]\nviolation-state: model68[missing-redeemer-address-only-bound, facts=('existing-address-overwritten', 'identity-rebinding'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/bind-integrity-error-409-no-500-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: address binding uniqueness conflicts roll back and become a 409 rather than a server error",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[bind-integrity-error-409-no-500, facts=('integrity-error', '500-or-partial-write'), outcome=mutation]\nviolation-state: model68[bind-integrity-error-409-no-500, facts=('integrity-error', '500-or-partial-write'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/pending-human-address-attached-no-duplicate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a verified address attaches to the existing pending human request instead of filing a duplicate",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[pending-human-address-attached-no-duplicate, facts=('duplicate-pending-created', 'approval-queue-confused'), outcome=mutation]\nviolation-state: model68[pending-human-address-attached-no-duplicate, facts=('duplicate-pending-created', 'approval-queue-confused'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave119b-backend-invite-revival-visible-name-boundary/pending-expiry-min-invite-and-ttl-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pending invite redemption expiry is the minimum of invite expiry and the bounded pending TTL",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[pending-expiry-min-invite-and-ttl, facts=('unbounded-or-later-expiry', 'stale-pending-revival'), outcome=mutation]\nviolation-state: model68[pending-expiry-min-invite-and-ttl, facts=('unbounded-or-later-expiry', 'stale-pending-revival'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/invite-list-owner-section-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: invite list refresh returns before network for non-owners and non-invite sections",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[invite-list-owner-section-gate, facts=('ungated-list-refresh', 'invite-metadata-leak-or-noise'), outcome=mutation]\nviolation-state: model68[invite-list-owner-section-gate, facts=('ungated-list-refresh', 'invite-metadata-leak-or-noise'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/redemptions-owner-gate-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: pending redemption refresh returns before network for non-owners",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[redemptions-owner-gate, facts=('nonowner-query', 'approval-metadata-leak-or-403-noise'), outcome=mutation]\nviolation-state: model68[redemptions-owner-gate, facts=('nonowner-query', 'approval-metadata-leak-or-403-noise'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/pending-query-refetch-preferred-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a supplied pending-request query is refetched instead of issuing a duplicate standalone list read",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[pending-query-refetch-preferred, facts=('standalone-list-always', 'split-brain-pending-queue'), outcome=mutation]\nviolation-state: model68[pending-query-refetch-preferred, facts=('standalone-list-always', 'split-brain-pending-queue'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/generation-clears-old-link-and-error-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: starting invite generation clears the old generated link hidden state and stale error",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[generation-clears-old-link-and-error, facts=('stale-url-or-error-retained', 'wrong-capability-copied'), outcome=mutation]\nviolation-state: model68[generation-clears-old-link-and-error, facts=('stale-url-or-error-retained', 'wrong-capability-copied'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/generation-scope-union-sanitized-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: checked and custom invite scopes are unioned before closed sanitization",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[generation-scope-union-sanitized, facts=('raw-scopes-created', 'unsupported-capability-requested'), outcome=mutation]\nviolation-state: model68[generation-scope-union-sanitized, facts=('raw-scopes-created', 'unsupported-capability-requested'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/generation-expiry-72-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: generated room invites request exactly seventy-two hours of validity",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[generation-expiry-72-exact, facts=('other-expiry', 'capability-lifetime-drift'), outcome=mutation]\nviolation-state: model68[generation-expiry-72-exact, facts=('other-expiry', 'capability-lifetime-drift'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/invite-viewer-role-exact-member-default-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: invite generation preserves viewer exactly and otherwise uses the closed member default",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[invite-viewer-role-exact-member-default, facts=('arbitrary-role-forwarded', 'privilege-confusion'), outcome=mutation]\nviolation-state: model68[invite-viewer-role-exact-member-default, facts=('arbitrary-role-forwarded', 'privilege-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/clipboard-failure-manual-notfatal-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: clipboard failure during generation falls back to manual copy without discarding the invite",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[clipboard-failure-manual-notfatal, facts=('clipboard-error', 'invite-lost-or-error'), outcome=mutation]\nviolation-state: model68[clipboard-failure-manual-notfatal, facts=('clipboard-error', 'invite-lost-or-error'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/copy-missing-generated-invite-noop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the copy handler returns before clipboard access when no generated invite exists",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[copy-missing-generated-invite-noop, facts=('missing-invite-copy-attempted', 'clipboard-or-null-shape-error'), outcome=mutation]\nviolation-state: model68[copy-missing-generated-invite-noop, facts=('missing-invite-copy-attempted', 'clipboard-or-null-shape-error'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/copy-failure-manual-preserves-url-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: copying a generated invite preserves the URL and marks manual fallback when clipboard write fails",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[copy-failure-manual-preserves-url, facts=('copy-error', 'url-cleared-or false-copied'), outcome=mutation]\nviolation-state: model68[copy-failure-manual-preserves-url, facts=('copy-error', 'url-cleared-or false-copied'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/revoke-busy-token-and-error-cleared-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: invite revocation records the exact busy token and clears stale errors before the request",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[revoke-busy-token-and-error-cleared, facts=('wrong-or-no-busy-token', 'stale-error-confuses-state'), outcome=mutation]\nviolation-state: model68[revoke-busy-token-and-error-cleared, facts=('wrong-or-no-busy-token', 'stale-error-confuses-state'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/revoke-success-refreshes-invites-redemptions-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: successful invite revocation refreshes both invite and pending-redemption views",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[revoke-success-refreshes-invites-redemptions, facts=('stale-invite-or-pending-row', 'revocation-not-visible'), outcome=mutation]\nviolation-state: model68[revoke-success-refreshes-invites-redemptions, facts=('stale-invite-or-pending-row', 'revocation-not-visible'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/revoke-busy-reset-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: invite revocation busy state is cleared in finally after success or failure",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[revoke-busy-reset-finally, facts=('busy-token-stuck', 'future-revokes-blocked'), outcome=mutation]\nviolation-state: model68[revoke-busy-reset-finally, facts=('busy-token-stuck', 'future-revokes-blocked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/decision-busy-and-error-cleared-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: redemption decisions mark the exact row busy and clear stale errors before mutation",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[decision-busy-and-error-cleared, facts=('wrong-row-or-stale-error', 'decision-state-confused'), outcome=mutation]\nviolation-state: model68[decision-busy-and-error-cleared, facts=('wrong-row-or-stale-error', 'decision-state-confused'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/pending-decision-uses-parent-mutation-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: when the parent pending-request controller exists decisions use its mutation path",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[pending-decision-uses-parent-mutation, facts=('parallel-endpoint-used', 'cache-and-server-split'), outcome=mutation]\nviolation-state: model68[pending-decision-uses-parent-mutation, facts=('parallel-endpoint-used', 'cache-and-server-split'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/standalone-approve-deny-exact-paths-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: standalone redemption decisions call approve with an empty patch or deny on the exact endpoints",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[standalone-approve-deny-exact-paths, facts=('wrong-action-or-body', 'approval-state-corrupt'), outcome=mutation]\nviolation-state: model68[standalone-approve-deny-exact-paths, facts=('wrong-action-or-body', 'approval-state-corrupt'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/decision-success-refreshes-invites-permissions-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: successful redemption decisions refresh invites and notify permission observers",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[decision-success-refreshes-invites-permissions, facts=('stale-capability-or-member-view', 'decision-not-effective-visible'), outcome=mutation]\nviolation-state: model68[decision-success-refreshes-invites-permissions, facts=('stale-capability-or-member-view', 'decision-not-effective-visible'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/decision-busy-reset-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: redemption decision busy state is cleared in finally after success or failure",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[decision-busy-reset-finally, facts=('busy-row-stuck', 'future-decisions-blocked'), outcome=mutation]\nviolation-state: model68[decision-busy-reset-finally, facts=('busy-row-stuck', 'future-decisions-blocked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/direct-add-requires-unlocked-group-before-network-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: direct XMTP add refuses missing client or group before any group mutation network call",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[direct-add-requires-unlocked-group-before-network, facts=('network-without-group', 'wrong-or-undefined-group-mutated'), outcome=mutation]\nviolation-state: model68[direct-add-requires-unlocked-group-before-network, facts=('network-without-group', 'wrong-or-undefined-group-mutated'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/direct-add-uses-current-group-exact-address-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: direct add targets the current XMTP group with the exact entered address",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[direct-add-uses-current-group-exact-address, facts=('stale-group-or-normalized-input', 'wrong-member-added'), outcome=mutation]\nviolation-state: model68[direct-add-uses-current-group-exact-address, facts=('stale-group-or-normalized-input', 'wrong-member-added'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/direct-add-success-clears-address-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a successful direct add clears the address input only after the mutation succeeds",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[direct-add-success-clears-address, facts=('input-cleared-before-success', 'operator-loses-unretried-address'), outcome=mutation]\nviolation-state: model68[direct-add-success-clears-address, facts=('input-cleared-before-success', 'operator-loses-unretried-address'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/direct-add-busy-reset-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: direct-add busy state is cleared in finally after success or failure",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[direct-add-busy-reset-finally, facts=('busy-stuck', 'future-adds-blocked'), outcome=mutation]\nviolation-state: model68[direct-add-busy-reset-finally, facts=('busy-stuck', 'future-adds-blocked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/house-rules-merge-preserves-base-settings-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: saving house rules spreads the saved or current base settings before replacing only house_rules",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[house-rules-merge-preserves-base-settings, facts=('settings-object-replaced', 'unrelated-room-metadata-lost'), outcome=mutation]\nviolation-state: model68[house-rules-merge-preserves-base-settings, facts=('settings-object-replaced', 'unrelated-room-metadata-lost'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/house-rules-server-response-authoritative-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: successful house-rule saves adopt the returned settings JSON and version as authoritative",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[house-rules-server-response-authoritative, facts=('local-optimistic-version', 'settings-version-conflict'), outcome=mutation]\nviolation-state: model68[house-rules-server-response-authoritative, facts=('local-optimistic-version', 'settings-version-conflict'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave113c-frontend-invite-house-rules-controller-boundary/house-rules-busy-reset-finally-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: house-rule saving busy state is cleared in finally after success or failure",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[house-rules-busy-reset-finally, facts=('busy-stuck', 'future-saves-blocked'), outcome=mutation]\nviolation-state: model68[house-rules-busy-reset-finally, facts=('busy-stuck', 'future-saves-blocked'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/identity-limit-safe-positive-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the identity cache rejects non-integer zero and negative size limits at construction",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[identity-limit-safe-positive, facts=('invalid-limit-accepted', 'unbounded-or-broken-cache'), outcome=mutation]\nviolation-state: model68[identity-limit-safe-positive, facts=('invalid-limit-accepted', 'unbounded-or-broken-cache'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/identity-hit-refreshes-lru-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an identity cache hit deletes and reinserts the key as most recently used before returning it",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[identity-hit-refreshes-lru, facts=('hit-without-refresh', 'hot-identity-evicted'), outcome=mutation]\nviolation-state: model68[identity-hit-refreshes-lru, facts=('hit-without-refresh', 'hot-identity-evicted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/identity-empty-lookup-not-cached-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an empty identity lookup result is returned without being cached",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[identity-empty-lookup-not-cached, facts=('failure-cached', 'lookup-poisoned'), outcome=mutation]\nviolation-state: model68[identity-empty-lookup-not-cached, facts=('failure-cached', 'lookup-poisoned'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/identity-duplicate-key-refreshed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a concurrently resolved duplicate identity key is refreshed before insertion",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[identity-duplicate-key-refreshed, facts=('duplicate-key-stale-order', 'lru-order-corrupt'), outcome=mutation]\nviolation-state: model68[identity-duplicate-key-refreshed, facts=('duplicate-key-stale-order', 'lru-order-corrupt'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/identity-oldest-evicted-at-limit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: identity cache growth evicts oldest entries until size is at most the configured limit",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[identity-oldest-evicted-at-limit, facts=('size-unbounded', 'memory-growth'), outcome=mutation]\nviolation-state: model68[identity-oldest-evicted-at-limit, facts=('size-unbounded', 'memory-growth'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/group-env-id-trimmed-priority-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a nonempty trimmed environment group id wins before Hub or creation fallback",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[group-env-id-trimmed-priority, facts=('whitespace-or-later-source-wins', 'wrong-group-selected'), outcome=mutation]\nviolation-state: model68[group-env-id-trimmed-priority, facts=('whitespace-or-later-source-wins', 'wrong-group-selected'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/group-hub-id-fallback-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a nonempty trimmed Hub group id is used when no environment override exists",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[group-hub-id-fallback, facts=('hub-id-ignored', 'unnecessary-create-or-none'), outcome=mutation]\nviolation-state: model68[group-hub-id-fallback, facts=('hub-id-ignored', 'unnecessary-create-or-none'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/group-peers-create-without-ids-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a peer roster triggers group creation only when neither environment nor Hub group id exists",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[group-peers-create-without-ids, facts=('existing-id-or-no-peers-create', 'duplicate-or-empty-group'), outcome=mutation]\nviolation-state: model68[group-peers-create-without-ids, facts=('existing-id-or-no-peers-create', 'duplicate-or-empty-group'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/group-empty-plan-none-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: with no group ids and no peers the group plan is explicitly none",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[group-empty-plan-none, facts=('implicit-create-or-use', 'wrong-room-attached'), outcome=mutation]\nviolation-state: model68[group-empty-plan-none, facts=('implicit-create-or-use', 'wrong-room-attached'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-seat-unavailable-first-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: room ingress drops every conversation as seat_unavailable before type or binding evaluation",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-seat-unavailable-first, facts=('seat-unavailable-admit', 'paused-or-removed-seat-reads-input'), outcome=mutation]\nviolation-state: model68[ingress-seat-unavailable-first, facts=('seat-unavailable-admit', 'paused-or-removed-seat-reads-input'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-unknown-type-before-channel-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: unknown conversation type fails closed before any standalone or room channel is selected",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-unknown-type-before-channel, facts=('type-assumed', 'wrong-channel-admitted'), outcome=mutation]\nviolation-state: model68[ingress-unknown-type-before-channel, facts=('type-assumed', 'wrong-channel-admitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-nonroom-standalone-by-type-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: non-room seats admit only standalone group or DM channels according to exact conversation type",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-nonroom-standalone-by-type, facts=('room-binding-applied', 'foreign-room-input-confused'), outcome=mutation]\nviolation-state: model68[ingress-nonroom-standalone-by-type, facts=('room-binding-applied', 'foreign-room-input-confused'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-dm-handoff-explicit-enable-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a room-seat DM is admitted only through the explicit DM handoff enable flag",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-dm-handoff-explicit-enable, facts=('dm-admitted-by-default', 'unreviewed-side-channel'), outcome=mutation]\nviolation-state: model68[ingress-dm-handoff-explicit-enable, facts=('dm-admitted-by-default', 'unreviewed-side-channel'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-dm-handoff-default-drop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a room-seat DM without the explicit handoff flag drops as dm_handoff_disabled",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-dm-handoff-default-drop, facts=('dm-admitted', 'unauthorized-side-channel'), outcome=mutation]\nviolation-state: model68[ingress-dm-handoff-default-drop, facts=('dm-admitted', 'unauthorized-side-channel'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-missing-bound-group-drop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a room-seat group drops as no_bound_group when no active group binding exists",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-missing-bound-group-drop, facts=('unbound-group-admitted', 'foreign-group-read'), outcome=mutation]\nviolation-state: model68[ingress-missing-bound-group-drop, facts=('unbound-group-admitted', 'foreign-group-read'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-foreign-conversation-drop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a room-seat group whose conversation id differs from the active binding drops as unbound",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-foreign-conversation-drop, facts=('foreign-conversation-admitted', 'cross-room-input'), outcome=mutation]\nviolation-state: model68[ingress-foreign-conversation-drop, facts=('foreign-conversation-admitted', 'cross-room-input'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-inactive-bound-group-drop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: the exactly bound group must be active true; inactive or unknown activity drops",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-inactive-bound-group-drop, facts=('inactive-group-admitted', 'removed-seat-input'), outcome=mutation]\nviolation-state: model68[ingress-inactive-bound-group-drop, facts=('inactive-group-admitted', 'removed-seat-input'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-exact-active-bound-group-admit-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: only the exact active bound group is admitted as the bound-group channel",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-exact-active-bound-group-admit, facts=('loose-id-or-activity', 'wrong-room-admitted'), outcome=mutation]\nviolation-state: model68[ingress-exact-active-bound-group-admit, facts=('loose-id-or-activity', 'wrong-room-admitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/ingress-dm-whitelist-separate-unauthorized-drop-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: DM handoff authorization uses only its separate sender whitelist and never implicit group membership",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[ingress-dm-whitelist-separate-unauthorized-drop, facts=('group-members-authorize-dm', 'lateral-dm-access'), outcome=mutation]\nviolation-state: model68[ingress-dm-whitelist-separate-unauthorized-drop, facts=('group-members-authorize-dm', 'lateral-dm-access'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/outgoing-address-normalized-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: outgoing request recipients are trimmed lowercased and passed through the closed address validator",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[outgoing-address-normalized-closed, facts=('raw-or-invalid-address', 'request-routed-to-wrong-identity'), outcome=mutation]\nviolation-state: model68[outgoing-address-normalized-closed, facts=('raw-or-invalid-address', 'request-routed-to-wrong-identity'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/outgoing-self-request-rejected-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an outgoing request to the normalized self address is rejected before scope or purpose validation",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[outgoing-self-request-rejected, facts=('self-request-emitted', 'recursive-or-forged-workflow'), outcome=mutation]\nviolation-state: model68[outgoing-self-request-rejected, facts=('self-request-emitted', 'recursive-or-forged-workflow'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/outgoing-scope-closed-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: outgoing request scopes must be members of the closed known-scope enum",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[outgoing-scope-closed, facts=('arbitrary-scope-emitted', 'capability-confusion'), outcome=mutation]\nviolation-state: model68[outgoing-scope-closed, facts=('arbitrary-scope-emitted', 'capability-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/outgoing-date-range-before-purpose-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: date range validation happens before purpose length or text validation",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[outgoing-date-range-before-purpose, facts=('purpose-first-or-range-skipped', 'invalid-calendar-request-emitted'), outcome=mutation]\nviolation-state: model68[outgoing-date-range-before-purpose, facts=('purpose-first-or-range-skipped', 'invalid-calendar-request-emitted'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/outgoing-purpose-bounded-control-safe-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: outgoing purposes are trimmed bounded to 280 characters and rejected by the bounded-text control check",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[outgoing-purpose-bounded-control-safe, facts=('oversize-or-control-text-emitted', 'wire-or-log-shape-confusion'), outcome=mutation]\nviolation-state: model68[outgoing-purpose-bounded-control-safe, facts=('oversize-or-control-text-emitted', 'wire-or-log-shape-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "member-identity-ingress-outgoing-boundary/outgoing-envelope-uuid-constraints-exact-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: a valid outgoing request envelope carries a fresh UUID exact recipient scope purpose and date constraints",
+      "status": "counterexample",
+      "states_explored": 50,
+      "transitions_explored": 25,
+      "max_depth": 1,
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[outgoing-envelope-uuid-constraints-exact, facts=('reused-or-missing-fields', 'replay-or-cross-request-confusion'), outcome=mutation]\nviolation-state: model68[outgoing-envelope-uuid-constraints-exact, facts=('reused-or-missing-fields', 'replay-or-cross-request-confusion'), outcome=mutation]",
+      "counterexample_actions": [
+        "commit the modeled Wave 125A production boundary"
       ],
       "expected": "counterexample"
     }
