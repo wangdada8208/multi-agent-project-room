@@ -18742,10 +18742,10 @@
       "found": true
     },
     {
-      "id": "m68.http-overlimit-clears-buffer-no-replay",
+      "id": "m68.http-overlimit-empty-buffer-no-replay",
       "model": "wave119b-backend-json-unicode-depth-boundary",
       "path": "backend/app/main.py",
-      "meaning": "overlimit HTTP bodies clear buffered chunks before rejection",
+      "meaning": "overlimit HTTP bodies return an empty buffer so partial chunks cannot replay",
       "found": true
     },
     {
@@ -38770,7 +38770,7 @@
     },
     {
       "model": "wave119b-backend-json-unicode-depth-boundary",
-      "invariant": "an over-limit HTTP body clears buffered chunks so none can replay downstream",
+      "invariant": "an over-limit HTTP body returns an empty buffer so no partial chunk can replay downstream",
       "status": "proved",
       "states_explored": 50,
       "transitions_explored": 25,

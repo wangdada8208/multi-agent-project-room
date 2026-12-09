@@ -18742,10 +18742,10 @@
       "found": true
     },
     {
-      "id": "m68.http-overlimit-clears-buffer-no-replay",
+      "id": "m68.http-overlimit-empty-buffer-no-replay",
       "model": "wave119b-backend-json-unicode-depth-boundary",
       "path": "backend/app/main.py",
-      "meaning": "overlimit HTTP bodies clear buffered chunks before rejection",
+      "meaning": "overlimit HTTP bodies return an empty buffer so partial chunks cannot replay",
       "found": true
     },
     {
@@ -70607,13 +70607,13 @@
       "expected": "counterexample"
     },
     {
-      "model": "wave119b-backend-json-unicode-depth-boundary/http-overlimit-clears-buffer-no-replay-boundary-broken",
-      "invariant": "mutation breaks the anchored boundary: an over-limit HTTP body clears buffered chunks so none can replay downstream",
+      "model": "wave119b-backend-json-unicode-depth-boundary/http-overlimit-empty-buffer-no-replay-boundary-broken",
+      "invariant": "mutation breaks the anchored boundary: an over-limit HTTP body returns an empty buffer so no partial chunk can replay downstream",
       "status": "counterexample",
       "states_explored": 50,
       "transitions_explored": 25,
       "max_depth": 1,
-      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-overlimit-clears-buffer-no-replay, facts=('too-large', 'buffer-replayed'), outcome=mutation]\nviolation-state: model68[http-overlimit-clears-buffer-no-replay, facts=('too-large', 'buffer-replayed'), outcome=mutation]",
+      "shortest_counterexample": "1. commit the modeled Wave 125A production boundary  →  model68[http-overlimit-empty-buffer-no-replay, facts=('too-large', 'partial-buffer-replayed'), outcome=mutation]\nviolation-state: model68[http-overlimit-empty-buffer-no-replay, facts=('too-large', 'partial-buffer-replayed'), outcome=mutation]",
       "counterexample_actions": [
         "commit the modeled Wave 125A production boundary"
       ],
