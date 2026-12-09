@@ -20,7 +20,7 @@ export interface SeatWorkStateIpcMessage {
 
 export type SeatWorkStateEmit = (state: SeatWorkState, event?: WorkstreamEventKind | WorkstreamEventInput) => void;
 
-export function isSeatWorkState(value: unknown): value is SeatWorkState {
+function isSeatWorkState(value: unknown): value is SeatWorkState {
   return typeof value === "string" && (SEAT_WORK_STATES as readonly string[]).includes(value);
 }
 
