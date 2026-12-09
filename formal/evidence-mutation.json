@@ -14183,6 +14183,818 @@
       "path": "workers/xmtp-member/src/groupMembers.ts",
       "meaning": "group member candidate emission deduplicates addresses before processing",
       "found": true
+    },
+    {
+      "id": "m62.lifespan.startup-order",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "startup begins with quota, delivery, room sync, and reconciler in the production order",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.starts-before-yield",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "all realtime workers start before the application yields",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.shutdown-order",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "shutdown iterates reconciler, room sync, delivery, and quota in that order",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.every-stop-attempted",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the cleanup loop awaits every stop callback in the tuple",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.single-pass-cleanup-loop",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "cleanup is one explicit pass over the worker stop tuple",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.stop-error-no-short-circuit",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "a stop exception is captured instead of escaping the loop early",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.reconciler-first-in-tuple",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the reconciler is the first realtime worker stopped",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.delivery-before-quota",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the delivery sweeper stop precedes the quota sweeper stop",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.quota-last-in-tuple",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the quota sweeper is the final cleanup tuple entry",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.first-error-rethrown",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the remembered stop exception is raised after cleanup",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.first-error-preserved",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "only the first ordinary stop exception is remembered",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.raise-after-loop",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "the rethrow decision is textually after the worker stop loop",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.clean-conditional-raise",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "a clean shutdown has no unconditional exception raise",
+      "found": true
+    },
+    {
+      "id": "m62.lifespan.finally-cleanup",
+      "model": "wave114b-lifespan-realtime-cleanup-boundary",
+      "path": "backend/app/main.py",
+      "meaning": "worker cleanup lives in the lifespan finally block and therefore follows body errors",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.perloop-registry-write",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "async Redis clients are registered under the exact running loop key",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.perloop-registry-read",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "client lookup reads the registry entry for the current loop",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.remember-keyed-entry",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "remembering a client updates only that loop key",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.registry-lock",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "registry mutation is performed under the shared registry lock",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.creation-inside-loop-lock",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "client creation and ping occur inside the per-loop async lock",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.perloop-async-lock",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "async creation locks are also keyed by event loop",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.registry-authority",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "the per-loop registry, not the legacy mirror, authorizes reuse",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.empty-legacy-clears-registry",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "an empty legacy client mirror invalidates stale registry entries before reuse",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.trip-clears-registry",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "breaker trip clears the complete per-loop client registry",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.trip-clears-legacy",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "breaker trip also clears the legacy client and loop mirror",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.failed-ping-trips",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "a failed creation or ping trips the breaker and returns no client",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.open-breaker-no-probe",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "an open breaker denies Redis probing before network work",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.cooloff-half-open",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "cooldown flips the open breaker to half-open before a probe",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.success-closes-breaker",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "a successful probe closes the breaker",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.close-error-still-trips",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "client close errors are swallowed and the breaker still trips",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.async-lock-created-per-loop",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit.py",
+      "meaning": "a missing loop receives its own asyncio lock object",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.ip-canonicalization",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "valid IPv4 and IPv6 literals use ipaddress canonical spelling",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.bucket-key-function",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "client-hop normalization is centralized in one deterministic pure function",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.nonip-sha256-key",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "non-IP forwarded hosts are SHA256 bounded instead of raw attacker-controlled keys",
+      "found": true
+    },
+    {
+      "id": "m62.ratelimit.xff-key-shape",
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary",
+      "path": "backend/app/auth/rate_limit_proxy.py",
+      "meaning": "hashed non-IP buckets carry the explicit bounded xff prefix",
+      "found": true
+    },
+    {
+      "id": "m62.mention.no-at-short-circuit",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "plain messages return before mention agent lookup",
+      "found": true
+    },
+    {
+      "id": "m62.mention.no-at-before-db",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the zero-SQL guard is before the database-backed active-name lookup",
+      "found": true
+    },
+    {
+      "id": "m62.mention.no-match-return",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "a present but unmatched at-sign does not enter per-agent resolution",
+      "found": true
+    },
+    {
+      "id": "m62.mention.validate-before-create",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "delivery validation precedes agent task creation",
+      "found": true
+    },
+    {
+      "id": "m62.mention.ambiguous-skip",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "ambiguous agent account matches are skipped",
+      "found": true
+    },
+    {
+      "id": "m62.mention.ascii-boundary-guard",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the mention regex requires an ASCII non-name-character or end boundary",
+      "found": true
+    },
+    {
+      "id": "m62.mention.punctuation-boundary-shape",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "the boundary lookahead admits punctuation and end-of-text mentions",
+      "found": true
+    },
+    {
+      "id": "m62.mention.casefolded-match",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "mention matching lowercases content and agent names",
+      "found": true
+    },
+    {
+      "id": "m62.mention.delivery-denied-continue",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/chat/ws_handler.py",
+      "meaning": "delivery denial suppresses the forwarding task",
+      "found": true
+    },
+    {
+      "id": "m62.approval.lock-before-reread",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "the route locks the room before rereading it",
+      "found": true
+    },
+    {
+      "id": "m62.approval.permission-reread-revalidate",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "the route rereads fresh permission and revalidates member authority",
+      "found": true
+    },
+    {
+      "id": "m62.approval.xmtp-reject-before-service",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "XMTP free-text approval creation is rejected before the service call",
+      "found": true
+    },
+    {
+      "id": "m62.approval.route-passes-transport",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/routes.py",
+      "meaning": "the route passes the locked room transport into the service",
+      "found": true
+    },
+    {
+      "id": "m62.approval.service-conditional-fallback",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "the service queries transport only when the caller omitted it",
+      "found": true
+    },
+    {
+      "id": "m62.approval.fallback-select-shape",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "the direct-call fallback is the single Room.transport lookup",
+      "found": true
+    },
+    {
+      "id": "m62.approval.xmtp-redaction",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "XMTP approval broadcasts blank title and drop description/metadata",
+      "found": true
+    },
+    {
+      "id": "m62.approval.system-title-branch",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "the system message omits title only for XMTP and includes it for Hub",
+      "found": true
+    },
+    {
+      "id": "m62.approval.task-room-validation",
+      "model": "wave114b-mention-approval-transport-hotpath-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "cross-room task identifiers are rejected before approval creation",
+      "found": true
+    },
+    {
+      "id": "m62.composer.altm-toggle",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "Alt+M toggles intent in place without editing the textarea",
+      "found": true
+    },
+    {
+      "id": "m62.composer.intent-toggle-no-input-write",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the keyboard mode toggle returns immediately after changing only intent",
+      "found": true
+    },
+    {
+      "id": "m62.composer.mode-copy",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "screen-reader status and visible mode note come from the same intent",
+      "found": true
+    },
+    {
+      "id": "m62.composer.mode-placeholder",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the textarea placeholder is driven by the same chat/handoff intent",
+      "found": true
+    },
+    {
+      "id": "m62.composer.handoff-frame",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "handoff submission uses the fixed plain-Chinese completion-report frame",
+      "found": true
+    },
+    {
+      "id": "m62.composer.chat-unframed-branch",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "chat intent serializes the original text without the handoff frame",
+      "found": true
+    },
+    {
+      "id": "m62.composer.handoff-command-local",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the exact handoff command toggles mode and returns before network send",
+      "found": true
+    },
+    {
+      "id": "m62.composer.handoff-command-toggle-back",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "the handoff command path toggles back as well as forward",
+      "found": true
+    },
+    {
+      "id": "m62.composer.remove-only-command-line",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "command cleanup concatenates only the text outside the command line",
+      "found": true
+    },
+    {
+      "id": "m62.composer.known-commands-only",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "only enumerated line-start commands parse as commands",
+      "found": true
+    },
+    {
+      "id": "m62.composer.command-line-start-required",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/lib/domain/composerCommands.ts",
+      "meaning": "slashes inside ordinary lines, URLs, and dates are not command candidates",
+      "found": true
+    },
+    {
+      "id": "m62.composer.success-clears-only-unchanged",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "successful send clears input and draft only when the draft is unchanged",
+      "found": true
+    },
+    {
+      "id": "m62.composer.success-clears-context",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "successful send also clears recipients and staged attachment state",
+      "found": true
+    },
+    {
+      "id": "m62.composer.failed-send-keeps-recovery",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "failed send enters retry recovery without clearing the text",
+      "found": true
+    },
+    {
+      "id": "m62.composer.room-key-guard",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "a send finishing after a room switch cannot mutate the new room composer",
+      "found": true
+    },
+    {
+      "id": "m62.composer.offline-submit-withheld",
+      "model": "wave110c-composer-intent-draft-command-boundary",
+      "path": "frontend/src/components/room/Composer.tsx",
+      "meaning": "offline submit returns before send and keeps the draft",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.input-hidden-untabbable",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the hidden file input is aria-hidden and removed from Tab order",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.trigger-budget-open",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the visible trigger discloses the encrypted 10 MB budget and opens the picker",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.failure-stores-retry-file",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "encryption failure stores the original File object for retry",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.retry-uses-same-file",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the retry action starts encryption with the retained file reference",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.failure-copy-not-sent",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "failure copy explicitly says the original file was not sent",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.retry-conditional",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the retry button exists only when retryFile is present",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.oversized-no-retry-file",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "oversized validation sets no retry file",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.oversized-before-encryption",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the size gate returns before startEncryption can run",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.cancel-generation",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "cancel advances the generation and aborts the active controller",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.stale-generation-gate",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "stale or aborted generations return before publishing readiness",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.ready-envelope-key",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "a ready attachment exposes the encrypted envelope and local key handle",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.chunk-register-before-ready",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "chunked attachments are registered for outbound sending before onReady",
+      "found": true
+    },
+    {
+      "id": "m62.attachment.finally-reset-input",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/ComposerAttachmentDock.tsx",
+      "meaning": "the file input resets in the encryption finally path",
+      "found": true
+    },
+    {
+      "id": "m62.menu.nearest-listbox",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "scrolling is scoped to the nearest role=listbox ancestor",
+      "found": true
+    },
+    {
+      "id": "m62.menu.no-listbox-noop",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "a detached option without a listbox is a no-op",
+      "found": true
+    },
+    {
+      "id": "m62.menu.exact-scroll-deltas",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/composerMenuScroll.ts",
+      "meaning": "upward and downward overflow adjust scrollTop by exact geometric deltas",
+      "found": true
+    },
+    {
+      "id": "m62.roomshell.clearance-plus-gap",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "the stream clearance is measured dock height plus the eight-pixel gap",
+      "found": true
+    },
+    {
+      "id": "m62.roomshell.drawer-focus-preventscroll",
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary",
+      "path": "frontend/src/components/room/RoomShell.tsx",
+      "meaning": "the mobile checklist drawer moves focus to its close control without scrolling",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.freebusy-closed-schema",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "free-busy disclosures decode only through the exact closed payload schema",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.receipt-closed-schema",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "email receipts decode only through their exact closed payload schema",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.exact-key-count",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "closed schemas reject extra keys as well as missing keys",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.payload-bound-to-grant",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "the payload scope must equal the grant scope before schema validation",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.busy-end-after-start",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "every busy slot must end after it starts",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.busy-slot-cap",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "free-busy payloads cap the number of busy slots",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.receipt-field-validation",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/envelope.ts",
+      "meaning": "receipt subject, timestamp, attachment hash, and excerpt are strictly validated",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.outgoing-registry-cap",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/outgoingRequests.ts",
+      "meaning": "persisted outgoing registries are read through a one-MiB no-follow cap",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.magic-scope-invalid",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "object magic scopes and actors fail closed with cannot",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.magic-keys-enumerated",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "prototype magic keys are explicitly enumerated and rejected",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.own-rule-lookup",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "rule lookup uses own properties rather than prototype-inherited values",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.magic-actor-dropped",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/rulesEngine.ts",
+      "meaning": "object magic actor entries are skipped during rule normalization",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.roster-cap",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/senderPolicy.ts",
+      "meaning": "oversized XMTP group rosters fail closed before parsing",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.outbox-read-loop",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "outbox reads continue across short reads until EOF or the bounded buffer is full",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.outbox-oversize-detection",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "reading maxBytes plus one prevents short reads from hiding oversize files",
+      "found": true
+    },
+    {
+      "id": "m62.wave117d.unsafe-read-count",
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary",
+      "path": "workers/xmtp-member/src/bot-bridge.ts",
+      "meaning": "impossible read byte counts fail closed as unsafe outbox reads",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.list-selects-transport",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "the task list query selects room transport with its authoritative room and permission joins",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.human-no-row-reread",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "only agents pay check_task per row; human authorization remains in the SQL join",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.agent-check-task",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/http_protocol.py",
+      "meaning": "agent task rows still pass through check_task before becoming visible",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.approval-direct-task-room",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval task validation performs one direct task-room lookup",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.approval-missing-or-cross-room",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "missing and cross-room approval task links are rejected",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.no-task-manager-expiry-scan",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/approval/service.py",
+      "meaning": "approval validation uses the direct lookup result rather than the expiry-scanning task manager",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.max-event-seq",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "task event sequences are bounded by signed int4",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-type-shape",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "explicit sequences must be true integers inside the signed int4 range",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-rejected-before-sql",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "invalid explicit sequences raise before payload handling or SQL",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-one-boundary",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the valid explicit-sequence interval starts at one",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.explicit-max-boundary",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the valid explicit-sequence interval ends at signed int4 max",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.append-cas-int4-guard",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "the atomic append CAS refuses to increment a full signed-int4 sequence",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.append-overflow-fail-closed",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "a guarded append must return exactly one new sequence or fail closed",
+      "found": true
+    },
+    {
+      "id": "m62.wave115b.atomic-increment",
+      "model": "wave115b-task-event-approval-boundary",
+      "path": "backend/app/a2a/task_service.py",
+      "meaning": "event sequence allocation is an atomic parent-row increment",
+      "found": true
     }
   ],
   "missing_source_anchors": [],
@@ -57007,6 +57819,1488 @@
       "shortest_counterexample": "1. evaluate the Wave116D boundary  →  wave116d[trigger-untruncated, out=polled, err=-, q=1, cursor=Hfinal]\nviolation-state: wave116d[trigger-untruncated, out=polled, err=-, q=1, cursor=Hfinal]",
       "counterexample_actions": [
         "evaluate the Wave116D boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/reverse-startup-order",
+      "invariant": "mutation reversing startup order breaks the lifecycle dependency order",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[clean, out=clean, stopped=reconciler/room_sync/delivery/quota, raised=-]\nviolation-state: lifespan[clean, out=clean, stopped=reconciler/room_sync/delivery/quota, raised=-]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/duplicate-reconciler-start",
+      "invariant": "mutation duplicating reconciler startup breaks exactly-once startup",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[clean, out=clean, stopped=reconciler/room_sync/delivery/quota, raised=-]\nviolation-state: lifespan[clean, out=clean, stopped=reconciler/room_sync/delivery/quota, raised=-]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/reverse-shutdown-order",
+      "invariant": "mutation reversing shutdown order strands dependents before their cleanup",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[clean, out=clean, stopped=quota/delivery/room_sync/reconciler, raised=-]\nviolation-state: lifespan[clean, out=clean, stopped=quota/delivery/room_sync/reconciler, raised=-]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/skip-clean-worker-stop",
+      "invariant": "mutation skipping a clean worker stop violates complete cleanup",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[clean, out=clean, stopped=reconciler/room_sync/quota, raised=-]\nviolation-state: lifespan[clean, out=clean, stopped=reconciler/room_sync/quota, raised=-]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/duplicate-room-sync-stop",
+      "invariant": "mutation duplicating a stop violates exactly-once cleanup",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[clean, out=clean, stopped=reconciler/room_sync/room_sync/delivery/quota, raised=-]\nviolation-state: lifespan[clean, out=clean, stopped=reconciler/room_sync/room_sync/delivery/quota, raised=-]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/short-circuit-after-reconciler-error",
+      "invariant": "mutation short-circuiting after reconciler failure skips room-sync cleanup",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[fail-reconciler, out=stop-error, stopped=reconciler, raised=reconciler]\nviolation-state: lifespan[fail-reconciler, out=stop-error, stopped=reconciler, raised=reconciler]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/short-circuit-after-room-sync-error",
+      "invariant": "mutation short-circuiting after room-sync failure skips delivery cleanup",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[fail-room-sync, out=stop-error, stopped=reconciler/room_sync, raised=room_sync]\nviolation-state: lifespan[fail-room-sync, out=stop-error, stopped=reconciler/room_sync, raised=room_sync]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/short-circuit-after-delivery-error",
+      "invariant": "mutation short-circuiting after delivery failure skips quota cleanup",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[fail-delivery, out=stop-error, stopped=reconciler/room_sync/delivery, raised=delivery]\nviolation-state: lifespan[fail-delivery, out=stop-error, stopped=reconciler/room_sync/delivery, raised=delivery]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/drop-earlier-stops-when-quota-fails",
+      "invariant": "mutation dropping earlier stops when quota fails breaks ordered cleanup",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[fail-quota, out=stop-error, stopped=quota, raised=quota]\nviolation-state: lifespan[fail-quota, out=stop-error, stopped=quota, raised=quota]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/swallow-first-error",
+      "invariant": "mutation swallowing the first stop exception hides realtime cleanup failure",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[fail-reconciler, out=clean, stopped=reconciler/room_sync/delivery/quota, raised=-]\nviolation-state: lifespan[fail-reconciler, out=clean, stopped=reconciler/room_sync/delivery/quota, raised=-]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/raise-last-error",
+      "invariant": "mutation raising the last exception loses the first shutdown failure",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[fail-first-two, out=stop-error, stopped=reconciler/room_sync/delivery/quota, raised=room_sync]\nviolation-state: lifespan[fail-first-two, out=stop-error, stopped=reconciler/room_sync/delivery/quota, raised=room_sync]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/raise-before-stopping-finishes",
+      "invariant": "mutation raising early prevents later workers from stopping",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[fail-reconciler, out=stop-error, stopped=reconciler, raised=reconciler]\nviolation-state: lifespan[fail-reconciler, out=stop-error, stopped=reconciler, raised=reconciler]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/raise-on-clean-shutdown",
+      "invariant": "mutation raising during clean shutdown creates a false failure",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[clean, out=stop-error, stopped=reconciler/room_sync/delivery/quota, raised=synthetic-clean-error]\nviolation-state: lifespan[clean, out=stop-error, stopped=reconciler/room_sync/delivery/quota, raised=synthetic-clean-error]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-lifespan-realtime-cleanup-boundary/suppress-cleanup-after-body-error",
+      "invariant": "mutation suppressing finally cleanup after a body error strands every worker",
+      "status": "counterexample",
+      "states_explored": 22,
+      "transitions_explored": 11,
+      "max_depth": 1,
+      "shortest_counterexample": "1. run application lifespan startup and cleanup  →  lifespan[body-error-clean, out=body-error, stopped=-, raised=-]\nviolation-state: lifespan[body-error-clean, out=body-error, stopped=-, raised=-]",
+      "counterexample_actions": [
+        "run application lifespan startup and cleanup"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/share-client-across-loops",
+      "invariant": "mutation sharing one Redis client across loops reuses a pool on the wrong loop",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-alternating-loops, breaker=closed, created=1, registry=2]\nviolation-state: ratelimit[client-alternating-loops, breaker=closed, created=1, registry=2]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/recreate-per-request",
+      "invariant": "mutation recreating a client for every request breaks per-loop reuse",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-repeat-same-loop, breaker=closed, created=2, registry=1]\nviolation-state: ratelimit[client-repeat-same-loop, breaker=closed, created=2, registry=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/overwrite-first-loop-entry",
+      "invariant": "mutation overwriting the first loop entry invalidates that loop's client",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-alternating-loops, breaker=closed, created=3, registry=2]\nviolation-state: ratelimit[client-alternating-loops, breaker=closed, created=3, registry=2]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/registry-write-outside-lock",
+      "invariant": "mutation writing the registry outside its lock reopens a cross-thread race",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-alternating-loops, breaker=closed, created=2, registry=2]\nviolation-state: ratelimit[client-alternating-loops, breaker=closed, created=2, registry=2]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/create-outside-loop-lock",
+      "invariant": "mutation creating a client outside the loop lock reopens duplicate connection creation",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-alternating-loops, breaker=closed, created=2, registry=2]\nviolation-state: ratelimit[client-alternating-loops, breaker=closed, created=2, registry=2]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/share-one-async-lock",
+      "invariant": "mutation sharing one async lock across loops no longer represents per-loop serialization",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-alternating-loops, breaker=closed, created=2, registry=2]\nviolation-state: ratelimit[client-alternating-loops, breaker=closed, created=2, registry=2]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/lookup-legacy-before-registry",
+      "invariant": "mutation trusting the legacy mirror bypasses the per-loop registry",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-alternating-loops, breaker=closed, created=1, registry=1]\nviolation-state: ratelimit[client-alternating-loops, breaker=closed, created=1, registry=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/keep-stale-registry-when-legacy-none",
+      "invariant": "mutation keeping stale entries after legacy reset reuses dead clients",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-legacy-none-stale, breaker=closed, created=0, registry=1]\nviolation-state: ratelimit[client-legacy-none-stale, breaker=closed, created=0, registry=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/trip-keeps-other-loop-registry",
+      "invariant": "mutation clearing only the current loop leaves broken clients registered",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-trip-after-two-loops, breaker=open, created=2, registry=1]\nviolation-state: ratelimit[client-trip-after-two-loops, breaker=open, created=2, registry=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/trip-keeps-legacy",
+      "invariant": "mutation keeping the legacy mirror after trip resurrects a broken client",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-trip-after-two-loops, breaker=open, created=2, registry=0]\nviolation-state: ratelimit[client-trip-after-two-loops, breaker=open, created=2, registry=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/failed-ping-keeps-closed",
+      "invariant": "mutation ignoring a failed ping keeps the breaker falsely closed",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-failed-first-ping, breaker=closed, created=1, registry=0]\nviolation-state: ratelimit[client-failed-first-ping, breaker=closed, created=1, registry=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/open-breaker-still-pings",
+      "invariant": "mutation probing while open defeats breaker cooloff",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-open-before-cooloff, breaker=open, created=1, registry=1]\nviolation-state: ratelimit[client-open-before-cooloff, breaker=open, created=1, registry=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/cooldown-stays-open",
+      "invariant": "mutation refusing the cooled probe keeps the limiter unavailable",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-open-after-cooloff, breaker=open, created=0, registry=0]\nviolation-state: ratelimit[client-open-after-cooloff, breaker=open, created=0, registry=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/successful-probe-leaves-halfopen",
+      "invariant": "mutation leaving a successful probe half-open does not restore service",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-open-after-cooloff, breaker=half-open, created=1, registry=1]\nviolation-state: ratelimit[client-open-after-cooloff, breaker=half-open, created=1, registry=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/closer-error-aborts-trip",
+      "invariant": "mutation letting close failure abort the trip leaves the breaker closed",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-closer-error, breaker=closed, created=1, registry=1]\nviolation-state: ratelimit[client-closer-error, breaker=closed, created=1, registry=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/skip-per-loop-lock",
+      "invariant": "mutation skipping the per-loop lock duplicates client creation",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[client-concurrent-same-loop, breaker=closed, created=2, registry=1]\nviolation-state: ratelimit[client-concurrent-same-loop, breaker=closed, created=2, registry=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/preserve-ipv6-spelling",
+      "invariant": "mutation preserving IPv6 spelling fragments one client into many buckets",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[key-ipv6-forms, breaker=closed, created=0, registry=0]\nviolation-state: ratelimit[key-ipv6-forms, breaker=closed, created=0, registry=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/hash-ip-literals",
+      "invariant": "mutation hashing IP literals loses canonical IP bucket identity",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[key-ipv4-repeat, breaker=closed, created=0, registry=0]\nviolation-state: ratelimit[key-ipv4-repeat, breaker=closed, created=0, registry=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/raw-host-bucket",
+      "invariant": "mutation using raw non-IP hosts creates unbounded attacker-controlled bucket keys",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[key-hostname-long, breaker=closed, created=0, registry=0]\nviolation-state: ratelimit[key-hostname-long, breaker=closed, created=0, registry=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-rate-limit-loop-registry-canonical-ip-boundary/nondeterministic-bucket",
+      "invariant": "mutation making bucket keys nondeterministic fragments rate-limit state",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B rate-limit boundary  →  ratelimit[key-ipv6-forms, breaker=closed, created=0, registry=0]\nviolation-state: ratelimit[key-ipv6-forms, breaker=closed, created=0, registry=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B rate-limit boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/no-at-still-queries",
+      "invariant": "mutation querying active agents for plain text reintroduces the hot-path SQL cost",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[mention-no-at, out=no-match, sql=1/tq=0, tasks=0]\nviolation-state: hotpath[mention-no-at, out=no-match, sql=1/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/no-at-creates-task",
+      "invariant": "mutation creating work without a mention violates zero-task forwarding",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[mention-no-at, out=no-mention, sql=0/tq=0, tasks=1]\nviolation-state: hotpath[mention-no-at, out=no-mention, sql=0/tq=0, tasks=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/unmatched-creates-user-query",
+      "invariant": "mutation resolving an unmatched mention wastes the forwarding hot path",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[mention-at-no-match, out=no-match, sql=2/tq=0, tasks=0]\nviolation-state: hotpath[mention-at-no-match, out=no-match, sql=2/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/skip-delivery-validation",
+      "invariant": "mutation skipping delivery validation can forward into a revoked or encrypted room",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[mention-exact-one, out=forwarded, sql=2/tq=0, tasks=1]\nviolation-state: hotpath[mention-exact-one, out=forwarded, sql=2/tq=0, tasks=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/ambiguous-first-match-wins",
+      "invariant": "mutation choosing one ambiguous agent forwards to the wrong recipient",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[mention-ambiguous, out=forwarded, sql=2/tq=0, tasks=1]\nviolation-state: hotpath[mention-ambiguous, out=forwarded, sql=2/tq=0, tasks=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/ascii-suffix-boundary",
+      "invariant": "mutation treating an ASCII suffix as a boundary creates a false mention",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[mention-boundary-suffix, out=forwarded, sql=2/tq=0, tasks=1]\nviolation-state: hotpath[mention-boundary-suffix, out=forwarded, sql=2/tq=0, tasks=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/punctuation-not-boundary",
+      "invariant": "mutation rejecting punctuation boundaries drops a real mention",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[mention-boundary-punctuation, out=no-match, sql=1/tq=0, tasks=0]\nviolation-state: hotpath[mention-boundary-punctuation, out=no-match, sql=1/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/case-sensitive-mention",
+      "invariant": "mutation making mentions case-sensitive drops lowercase user text",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[mention-case-insensitive, out=no-match, sql=1/tq=0, tasks=0]\nviolation-state: hotpath[mention-case-insensitive, out=no-match, sql=1/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/delivery-denial-still-creates",
+      "invariant": "mutation ignoring delivery denial creates forbidden cross-room work",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[mention-xmtp-denied, out=forwarded, sql=2/tq=0, tasks=1]\nviolation-state: hotpath[mention-xmtp-denied, out=forwarded, sql=2/tq=0, tasks=1]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/skip-route-lock",
+      "invariant": "mutation skipping the route room lock reopens stale-permission races",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[route-hub-postgres, out=created, sql=0/tq=0, tasks=0]\nviolation-state: hotpath[route-hub-postgres, out=created, sql=0/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/skip-permission-reread",
+      "invariant": "mutation skipping the fresh permission read trusts revoked membership",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[route-hub-postgres, out=created, sql=0/tq=0, tasks=0]\nviolation-state: hotpath[route-hub-postgres, out=created, sql=0/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/xmtp-route-calls-service",
+      "invariant": "mutation calling the service for XMTP free text crosses the Hub plaintext boundary",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[route-xmtp-postgres, out=created, sql=0/tq=0, tasks=0]\nviolation-state: hotpath[route-xmtp-postgres, out=created, sql=0/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/omit-route-transport",
+      "invariant": "mutation omitting the locked transport abandons the route reuse boundary",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[route-hub-postgres, out=created, sql=0/tq=1, tasks=0]\nviolation-state: hotpath[route-hub-postgres, out=created, sql=0/tq=1, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/service-rereads-even-with-transport",
+      "invariant": "mutation rereading transport despite the argument restores the hot-path query",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[service-direct-hub-with-transport, out=service-create, sql=0/tq=1, tasks=0]\nviolation-state: hotpath[service-direct-hub-with-transport, out=service-create, sql=0/tq=1, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/service-no-fallback-query",
+      "invariant": "mutation removing the direct-call fallback guesses the room transport",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[service-direct-hub-no-transport, out=service-create, sql=0/tq=0, tasks=0]\nviolation-state: hotpath[service-direct-hub-no-transport, out=service-create, sql=0/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/xmtp-broadcasts-plaintext",
+      "invariant": "mutation broadcasting XMTP free text leaks encrypted-room content",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[service-direct-xmtp-no-transport, out=service-create, sql=0/tq=1, tasks=0]\nviolation-state: hotpath[service-direct-xmtp-no-transport, out=service-create, sql=0/tq=1, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/hub-redacts-or-omits-title",
+      "invariant": "mutation redacting Hub approval titles removes legitimate context",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[service-direct-hub-with-transport, out=service-create, sql=0/tq=0, tasks=0]\nviolation-state: hotpath[service-direct-hub-with-transport, out=service-create, sql=0/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave114b-mention-approval-transport-hotpath-boundary/accept-invalid-task-before-validation",
+      "invariant": "mutation inserting before validation admits cross-room or malformed approval metadata",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave114B mention or approval boundary  →  hotpath[service-cross-room-task, out=service-create, sql=0/tq=0, tasks=0]\nviolation-state: hotpath[service-cross-room-task, out=service-create, sql=0/tq=0, tasks=0]",
+      "counterexample_actions": [
+        "evaluate the Wave114B mention or approval boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/clear-draft-on-altm",
+      "invariant": "mutation clearing the draft on Alt+M loses user work during a mode switch",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[altm-chat, intent=handoff, calls=0, text=0]\nviolation-state: composer[altm-chat, intent=handoff, calls=0, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/reset-cursor-on-altm",
+      "invariant": "mutation resetting the cursor on Alt+M corrupts editing continuity",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[altm-handoff, intent=chat, calls=0, text=10]\nviolation-state: composer[altm-handoff, intent=chat, calls=0, text=10]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/handoff-copy-mismatch",
+      "invariant": "mutation showing chat copy in handoff mode misstates what will be sent",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[copy-handoff, intent=handoff, calls=0, text=0]\nviolation-state: composer[copy-handoff, intent=handoff, calls=0, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/chat-copy-mismatch",
+      "invariant": "mutation showing handoff copy in chat mode misstates what will be sent",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[copy-chat, intent=chat, calls=0, text=0]\nviolation-state: composer[copy-chat, intent=chat, calls=0, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/handoff-send-unframed",
+      "invariant": "mutation sending handoff text unframed loses the completion-report contract",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[send-handoff, intent=handoff, calls=1, text=0]\nviolation-state: composer[send-handoff, intent=handoff, calls=1, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/chat-send-framed",
+      "invariant": "mutation framing ordinary chat as a handoff changes user meaning",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[send-chat, intent=chat, calls=1, text=0]\nviolation-state: composer[send-chat, intent=chat, calls=1, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/command-sends-message",
+      "invariant": "mutation sending the mode command as a message leaks local control text",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[command-handoff-chat, intent=chat, calls=1, text=0]\nviolation-state: composer[command-handoff-chat, intent=chat, calls=1, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/handoff-command-no-toggle-back",
+      "invariant": "mutation failing to toggle back traps the composer in handoff mode",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[command-handoff-again, intent=handoff, calls=0, text=0]\nviolation-state: composer[command-handoff-again, intent=handoff, calls=0, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/cleanup-swallows-draft",
+      "invariant": "mutation swallowing surrounding lines loses draft content around a command",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[command-later-line, intent=chat, calls=1, text=0]\nviolation-state: composer[command-later-line, intent=chat, calls=1, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/unknown-slash-eaten",
+      "invariant": "mutation eating unknown slash text drops user content",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[unknown-slash, intent=chat, calls=0, text=0]\nviolation-state: composer[unknown-slash, intent=chat, calls=0, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/url-line-parsed-as-command",
+      "invariant": "mutation parsing slashes inside URLs or dates corrupts ordinary text",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[url-date, intent=chat, calls=1, text=33]\nviolation-state: composer[url-date, intent=chat, calls=1, text=33]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/success-leaves-recipient-pill",
+      "invariant": "mutation leaving recipient state after an unchanged successful send corrupts the cleared composer",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[success-unchanged, intent=chat, calls=1, text=0]\nviolation-state: composer[success-unchanged, intent=chat, calls=1, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/clear-even-if-draft-changed",
+      "invariant": "mutation clearing a newer edit after send loses concurrent user work",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[success-changed-during-send, intent=chat, calls=1, text=0]\nviolation-state: composer[success-changed-during-send, intent=chat, calls=1, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/failed-send-clears-draft",
+      "invariant": "mutation clearing a failed send makes retry impossible",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[failed-send, intent=chat, calls=1, text=0]\nviolation-state: composer[failed-send, intent=chat, calls=1, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/room-switch-clears-new-draft",
+      "invariant": "mutation applying a stale send completion clears the new room draft",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[room-switch-inflight, intent=chat, calls=1, text=0]\nviolation-state: composer[room-switch-inflight, intent=chat, calls=1, text=0]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-composer-intent-draft-command-boundary/offline-send-calls-send",
+      "invariant": "mutation sending while offline loses a draft the UI promised to keep",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Composer intent and draft boundary  →  composer[offline-send, intent=chat, calls=1, text=10]\nviolation-state: composer[offline-send, intent=chat, calls=1, text=10]",
+      "counterexample_actions": [
+        "evaluate the Composer intent and draft boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/input-tabbable",
+      "invariant": "mutation making the hidden file input tabbable breaks keyboard navigation",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[input-render, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[input-render, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/trigger-missing-budget",
+      "invariant": "mutation hiding the attachment budget or picker path leaves users uninformed",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[trigger-render-click, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[trigger-render-click, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/drop-retry-file",
+      "invariant": "mutation dropping the failed file prevents in-place retry",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[failure-crypto, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[failure-crypto, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/retry-uses-new-file",
+      "invariant": "mutation retrying a different file violates the user's chosen retry target",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[retry-success, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[retry-success, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/failure-copy-omits-not-sent",
+      "invariant": "mutation omitting the not-sent guarantee hides the safety state",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[failure-copy, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[failure-copy, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/retry-shown-without-file",
+      "invariant": "mutation showing retry without a file offers an impossible action",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[oversized, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[oversized, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/oversized-starts-encryption",
+      "invariant": "mutation encrypting an oversized file bypasses the declared budget",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[oversized, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[oversized, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/cancel-completion-still-ready",
+      "invariant": "mutation publishing after cancel violates cancellation",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[cancel-encryption, ready=1, scroll=0->0, doc=0]\nviolation-state: dock[cancel-encryption, ready=1, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/stale-completion-ready",
+      "invariant": "mutation publishing a stale completion overwrites the newer attachment choice",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[stale-generation, ready=1, scroll=0->0, doc=0]\nviolation-state: dock[stale-generation, ready=1, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/envelope-contains-plaintext",
+      "invariant": "mutation placing plaintext in the envelope violates local encryption",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[success-small, ready=1, scroll=0->0, doc=0]\nviolation-state: dock[success-small, ready=1, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/ready-before-chunk-registration",
+      "invariant": "mutation becoming ready before chunk registration loses resumable send state",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[success-chunked, ready=1, scroll=0->0, doc=0]\nviolation-state: dock[success-chunked, ready=1, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/input-not-reset",
+      "invariant": "mutation keeping the file input value blocks reselecting the same file",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[input-reset, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[input-reset, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/scroll-outer-document",
+      "invariant": "mutation scrolling the outer document instead of the listbox moves the whole viewport",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[menu-below, ready=0, scroll=100->100, doc=40]\nviolation-state: dock[menu-below, ready=0, scroll=100->100, doc=40]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/upward-wrong-delta",
+      "invariant": "mutation using the wrong upward delta misaligns the active option",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[menu-above-nested, ready=0, scroll=100->61, doc=0]\nviolation-state: dock[menu-above-nested, ready=0, scroll=100->61, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/visible-scrolls-anyway",
+      "invariant": "mutation scrolling a visible option creates needless motion",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[menu-visible, ready=0, scroll=100->125, doc=0]\nviolation-state: dock[menu-visible, ready=0, scroll=100->125, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/menu-scroll-touches-document",
+      "invariant": "mutation moving document scroll breaks composer viewport stability",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[menu-below, ready=0, scroll=100->100, doc=40]\nviolation-state: dock[menu-below, ready=0, scroll=100->100, doc=40]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/missing-clearance-gap",
+      "invariant": "mutation omitting the dock clearance gap lets the composer cover messages",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[roomshell-measure-cleanup, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[roomshell-measure-cleanup, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave110c-attachment-menu-scroll-roomshell-boundary/drawer-focus-scrolls-or-no-close",
+      "invariant": "mutation scrolling focus or swallowing cancel breaks drawer accessibility",
+      "status": "counterexample",
+      "states_explored": 36,
+      "transitions_explored": 18,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the attachment, menu scroll, or room shell boundary  →  dock[roomshell-drawer, ready=0, scroll=0->0, doc=0]\nviolation-state: dock[roomshell-drawer, ready=0, scroll=0->0, doc=0]",
+      "counterexample_actions": [
+        "evaluate the attachment, menu scroll, or room shell boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/drop-valid-freebusy-schema",
+      "invariant": "mutation dropping the valid free-busy schema rejects legitimate disclosure",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-busy-valid, out=rejected, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-busy-valid, out=rejected, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/drop-valid-receipt-schema",
+      "invariant": "mutation dropping the valid receipt schema rejects legitimate disclosure",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-receipt-valid, out=rejected, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-receipt-valid, out=rejected, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/allow-extra-disclosure-keys",
+      "invariant": "mutation allowing extra keys smuggles payload data outside the closed schema",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-extra-key, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-extra-key, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/ignore-payload-grant-scope",
+      "invariant": "mutation ignoring scope binding lets one grant disclose another scope",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-scope-mismatch, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-scope-mismatch, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/allow-zero-length-busy-slot",
+      "invariant": "mutation allowing zero-length slots corrupts calendar busy semantics",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-zero-length-slot, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-zero-length-slot, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/ignore-busy-slot-cap",
+      "invariant": "mutation ignoring the busy cap admits unbounded disclosure payloads",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[disclosure-overcap-busy, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[disclosure-overcap-busy, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/accept-malformed-receipt",
+      "invariant": "mutation accepting malformed receipt fields trusts forged evidence",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[receipt-bad-subject, out=decoded, decision=-, bytes=0]\nviolation-state: wave117d[receipt-bad-subject, out=decoded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/ignore-outgoing-byte-cap",
+      "invariant": "mutation ignoring the registry byte cap reparses attacker-controlled memory pressure",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[outgoing-oversize-json, out=loaded, decision=-, bytes=0]\nviolation-state: wave117d[outgoing-oversize-json, out=loaded, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/lookup-magic-rule-keys",
+      "invariant": "mutation looking up object magic keys can inherit or mutate prototype rules",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[rules-magic-scope, out=decided, decision=allow, bytes=0]\nviolation-state: wave117d[rules-magic-scope, out=decided, decision=allow, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/keep-magic-actor-rules",
+      "invariant": "mutation retaining object magic actor keys pollutes the rule map",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[rules-magic-actor, out=normalized, decision=cannot, bytes=0]\nviolation-state: wave117d[rules-magic-actor, out=normalized, decision=cannot, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/parse-unbounded-roster",
+      "invariant": "mutation parsing an unbounded roster admits memory pressure and may allow unauthorized senders",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[roster-overcap, out=allowed, decision=-, bytes=0]\nviolation-state: wave117d[roster-overcap, out=allowed, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/single-read-only",
+      "invariant": "mutation treating the first short read as EOF truncates outbox text",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[outbox-short-read-ok, out=ok, decision=-, bytes=3]\nviolation-state: wave117d[outbox-short-read-ok, out=ok, decision=-, bytes=3]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/single-read-only-oversize",
+      "invariant": "mutation treating the first short read as EOF hides oversize outbox content",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[outbox-short-read-oversize, out=ok, decision=-, bytes=3]\nviolation-state: wave117d[outbox-short-read-oversize, out=ok, decision=-, bytes=3]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave117d-bridge-envelope-policy-roster-outbox-boundary/ignore-unsafe-read-count",
+      "invariant": "mutation accepting impossible read counts corrupts bounded file reads",
+      "status": "counterexample",
+      "states_explored": 32,
+      "transitions_explored": 16,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave117D bridge boundary  →  wave117d[outbox-unsafe-read-count, out=accepted, decision=-, bytes=0]\nviolation-state: wave117d[outbox-unsafe-read-count, out=accepted, decision=-, bytes=0]",
+      "counterexample_actions": [
+        "evaluate the Wave117D bridge boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/human-reread-per-row",
+      "invariant": "mutation rereading room and permission per human row restores the N+1 authorization cost",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[human-list-three-visible, out=listed, visible=3, seq=0]\nviolation-state: wave115b[human-list-three-visible, out=listed, visible=3, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/skip-agent-task-check",
+      "invariant": "mutation trusting only the SQL prefilter exposes tasks to the wrong agent",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[agent-list-one-hidden, out=listed, visible=1, seq=0]\nviolation-state: wave115b[agent-list-one-hidden, out=listed, visible=1, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/approval-expiry-scan",
+      "invariant": "mutation using the expiry-scanning task manager couples approval creation to unrelated scans",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[approval-valid-task, out=created, visible=0, seq=0]\nviolation-state: wave115b[approval-valid-task, out=created, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-missing-task",
+      "invariant": "mutation accepting a missing task links approvals to nonexistent work",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[approval-missing-task, out=created, visible=0, seq=0]\nviolation-state: wave115b[approval-missing-task, out=created, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-cross-room-task",
+      "invariant": "mutation accepting a cross-room task leaks approval context across rooms",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[approval-wrong-room, out=created, visible=0, seq=0]\nviolation-state: wave115b[approval-wrong-room, out=created, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/reject-explicit-min",
+      "invariant": "mutation rejecting sequence one breaks valid replay migration input",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-explicit-one, out=rejected, visible=0, seq=0]\nviolation-state: wave115b[eventseq-explicit-one, out=rejected, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/reject-explicit-max",
+      "invariant": "mutation rejecting int4 max breaks the last valid explicit sequence",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-explicit-max, out=rejected, visible=0, seq=0]\nviolation-state: wave115b[eventseq-explicit-max, out=rejected, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-zero-seq",
+      "invariant": "mutation accepting zero corrupts the one-based event sequence",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-zero, out=appended, visible=0, seq=0]\nviolation-state: wave115b[eventseq-zero, out=appended, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-overflow-explicit-seq",
+      "invariant": "mutation accepting int4 max plus one creates database overflow input",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-overflow-int, out=appended, visible=0, seq=2147483648]\nviolation-state: wave115b[eventseq-overflow-int, out=appended, visible=0, seq=2147483648]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-bool-seq",
+      "invariant": "mutation accepting bool conflates truth values with integer sequences",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-bool, out=appended, visible=0, seq=0]\nviolation-state: wave115b[eventseq-bool, out=appended, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-float-seq",
+      "invariant": "mutation accepting floats destroys integral event ordering",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-float, out=appended, visible=0, seq=0]\nviolation-state: wave115b[eventseq-float, out=appended, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/accept-text-seq",
+      "invariant": "mutation accepting text defers type confusion into SQL",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[eventseq-text, out=appended, visible=0, seq=0]\nviolation-state: wave115b[eventseq-text, out=appended, visible=0, seq=0]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/ignore-int4-append-bound",
+      "invariant": "mutation incrementing at int4 max turns a fail-closed boundary into database overflow",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[append-at-max, out=overflow, visible=0, seq=2147483648]\nviolation-state: wave115b[append-at-max, out=overflow, visible=0, seq=2147483648]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
+      ],
+      "expected": "counterexample"
+    },
+    {
+      "model": "wave115b-task-event-approval-boundary/non-atomic-increment",
+      "invariant": "mutation using read-modify-write allows concurrent event sequence collisions",
+      "status": "counterexample",
+      "states_explored": 28,
+      "transitions_explored": 14,
+      "max_depth": 1,
+      "shortest_counterexample": "1. evaluate the Wave115B hot-path boundary  →  wave115b[append-below-max, out=appended, visible=0, seq=8]\nviolation-state: wave115b[append-below-max, out=appended, visible=0, seq=8]",
+      "counterexample_actions": [
+        "evaluate the Wave115B hot-path boundary"
       ],
       "expected": "counterexample"
     }
