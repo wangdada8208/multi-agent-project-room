@@ -484,11 +484,37 @@ function terminateProcessTree(child: ChildProcess, signalName: NodeJS.Signals): 
   }
 }
 
-/** --exec 由本机操作者配置；群消息只通过 stdin 和环境变量传给子进程。 */
-function execReply(cmd: string, text: string, senderAddress: string, signal: AbortSignal, wakeKeyEnv?: string): Promise<string | null> {
+const BRIDGE_EXEC_BASE_ENV_KEYS = ["PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TERM", "TMPDIR"] as const;
+const BRIDGE_EXEC_DENIED_RE = /^(?:XMTP_|HUB_|MAPR_[A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE)[A-Z0-9_]*|.*(?:WALLET_KEY|DB_ENCRYPTION_KEY|PRIVATE_KEY))/i;
+const BRIDGE_EXEC_ENV_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
+const MAX_BRIDGE_EXEC_PASSTHROUGH = 32;
+
+function bridgeExecKeyDenied(name: string, wakeKeyEnv?: string): boolean {
+  return name === wakeKeyEnv || BRIDGE_EXEC_DENIED_RE.test(name);
+}
+
+export function bridgeExecEnv(parent: NodeJS.ProcessEnv, wakeKeyEnv?: string, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const key of BRIDGE_EXEC_BASE_ENV_KEYS) {
+    const value = parent[key];
+    if (typeof value === "string" && value) out[key] = value;
+  }
+  const requested = (parent.MAPR_BRIDGE_EXEC_ENV_PASSTHROUGH || "")
+    .split(/[,:;\s]+/)
+    .filter((name) => BRIDGE_EXEC_ENV_NAME_RE.test(name))
+    .slice(0, MAX_BRIDGE_EXEC_PASSTHROUGH);
+  for (const key of requested) {
+    const value = parent[key];
+    if (!bridgeExecKeyDenied(key, wakeKeyEnv) && typeof value === "string" && value) out[key] = value;
+  }
+  return { ...out, ...extra };
+}
+
+/** --exec 由本机操作者配置；群消息只通过 stdin 和两个显式环境变量传给子进程。 */
+export function execReply(cmd: string, text: string, senderAddress: string, signal: AbortSignal, wakeKeyEnv?: string): Promise<string | null> {
   if (signal.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
-    const env = { ...process.env, MAPR_MESSAGE: text, MAPR_SENDER_ADDRESS: senderAddress };
+    const env = bridgeExecEnv(process.env, wakeKeyEnv, { MAPR_MESSAGE: text, MAPR_SENDER_ADDRESS: senderAddress });
     const child = spawn("sh", ["-c", cmd], {
       env: Object.fromEntries(Object.entries(env).filter(([name]) => name !== wakeKeyEnv)),
       stdio: ["pipe", "pipe", "ignore"],
@@ -523,6 +549,7 @@ function execReply(cmd: string, text: string, senderAddress: string, signal: Abo
       chunks.push(accepted);
       capturedBytes += accepted.length;
     });
+    child.on("exit", () => terminateProcessTree(child, "SIGKILL"));
     child.on("error", () => finish(null));
     child.on("close", (code) => {
       const decoded = Buffer.concat(chunks).toString("utf8");
