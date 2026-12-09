@@ -599,6 +599,9 @@ interface BridgeDeps {
   xmtpCallTimeoutMs?: number;
   maxPendingEvents?: number;
   input?: NodeJS.ReadableStream;
+  outboxRetryBaseDelayMs?: number;
+  outboxRetryRandom?: () => number;
+  outboxReadImpl?: typeof readOutboxTextBounded;
 }
 
 export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps: BridgeDeps = {}): Promise<void> {
@@ -866,7 +869,10 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
     io.stdout(`[bot-bridge] 已进群 ${roomGroup}，开始收发`);
 
     let flushing = false;
-    const outboxRetry = new OutboxRetryPolicy();
+    const outboxRetry = new OutboxRetryPolicy({
+      baseDelayMs: deps.outboxRetryBaseDelayMs,
+      random: deps.outboxRetryRandom,
+    });
     const flushOutbox = async () => {
       const active = activity?.signal;
       if (flushing || !active || signal.aborted || !outboxRetry.canRun()) return;
@@ -882,7 +888,9 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
             const src = path.join(outboxDir, file);
             let text: string;
             try {
-              const read = await readOutboxTextBounded(src, MAX_REPLY_BYTES);
+              const read = deps.outboxReadImpl
+                ? await deps.outboxReadImpl(src, MAX_REPLY_BYTES)
+                : await readOutboxTextBounded(src, MAX_REPLY_BYTES);
               if (read.status === "too_large") {
                 const rejected = path.join(outboxDir, `${file}.${Date.now()}-${process.pid}.rejected`);
                 await rename(src, rejected);
@@ -891,6 +899,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
               }
               text = read.text;
             } catch {
+              failed = true;
               if (!signal.aborted) io.stderr("[bot-bridge] 读取发件箱失败");
               continue;
             }

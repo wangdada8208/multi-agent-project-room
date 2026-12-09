@@ -1,6 +1,5 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import type { DateRange, FreeBusyPayload } from "./envelope.ts";
+import { readStateFileNoFollow } from "./secureFile.ts";
 
 export interface CalendarEvent {
   start: string;
@@ -11,10 +10,12 @@ export interface CalendarEvent {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_CALENDAR_FILE_BYTES = 1024 * 1024;
 
 export async function loadCalendar(file: string): Promise<CalendarEvent[]> {
-  if (!existsSync(file)) return [];
-  const raw = JSON.parse(await readFile(file, "utf8"));
+  const text = await readStateFileNoFollow(file, "calendar", MAX_CALENDAR_FILE_BYTES);
+  if (text === null) return [];
+  const raw = JSON.parse(text);
   if (!Array.isArray(raw)) throw new Error("calendar file must be a JSON array");
   return raw.filter(
     (e: any) => e && typeof e.start === "string" && typeof e.end === "string"

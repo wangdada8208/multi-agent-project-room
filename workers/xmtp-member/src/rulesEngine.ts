@@ -1,6 +1,6 @@
-import { readFile } from "node:fs/promises";
 import { MAX_TASK_ROUNDS, normalizeScope } from "./canonical.ts";
 import type { Policy } from "./policy.ts";
+import { readStateFileNoFollow } from "./secureFile.ts";
 
 /**
  * 统一三档裁决：所有「成员向别人 worker 要东西」的请求都先过这里。
@@ -143,6 +143,7 @@ export const TEAM_CONFIG_MAX_CHARS = 4096;
 const MAX_HUB_RULE_SCOPES = 64;
 const MAX_HUB_RULE_NOTES = 32;
 const MAX_HUB_RULE_NOTE_CHARS = 280;
+const MAX_HUB_ROOM_SETTINGS_BYTES = 64 * 1024;
 
 const SCOPE_RE = /^[a-z][a-z0-9_.]{0,63}$/;
 
@@ -198,7 +199,9 @@ export function normalizeHubRoomSettings(raw: unknown): HubRoomSettings | null {
 /** 读席位 state 目录里的 hub-room-settings.json；文件缺失/损坏/不合法都返回 null（=无建议）。 */
 export async function loadHubRoomSettings(file: string): Promise<HubRoomSettings | null> {
   try {
-    return normalizeHubRoomSettings(JSON.parse(await readFile(file, "utf8")));
+    const text = await readStateFileNoFollow(file, "hub room settings", MAX_HUB_ROOM_SETTINGS_BYTES, { requirePrivate: true });
+    if (text === null) return null;
+    return normalizeHubRoomSettings(JSON.parse(text));
   } catch {
     return null;
   }

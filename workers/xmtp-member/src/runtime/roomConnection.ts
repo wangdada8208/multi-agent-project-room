@@ -136,8 +136,11 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
   const restoreInbox = async () => {
     if (syncing || deps.seatUnavailable() || deps.activeGroupTerminal?.()) return;
     syncing = true;
+    const syncSignal = deps.seatSignal();
     try {
+      syncSignal.throwIfAborted();
       await agent.client.conversations.sync();
+      syncSignal.throwIfAborted();
       const room = await joinedRoom();
       if (!room) {
         // 从未进群可能是房主尚未拉人，给有界宽限；宽限耗尽或曾进群后消失都按移除终态处理。
@@ -152,6 +155,7 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
       activeObserved = true;
       firstMissingAt = null;
       await room.conversation.sync();
+      syncSignal.throwIfAborted();
       if (!room.conversation.isActive) {
         deps.markActiveGroupTerminal?.();
         return;
@@ -168,10 +172,11 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
             const [state] = await agent.client.preferences.getInboxStates([id]).catch(() => []);
             return state?.identifiers[0]?.identifier.toLowerCase() || "";
           }),
+          signal: syncSignal,
         });
       }
     } catch {
-      console.error("[member] encrypted room history sync failed; retrying");
+      if (!syncSignal.aborted) console.error("[member] encrypted room history sync failed; retrying");
     } finally {
       syncing = false;
     }
@@ -190,6 +195,7 @@ export async function connectRoomRuntime(deps: RoomConnectionDeps) {
       signal.throwIfAborted();
       if (!room || room.id !== id) throw new Error("room_unavailable");
       await room.conversation.sync();
+      signal.throwIfAborted();
       if (!room.conversation.isActive) {
         deps.markActiveGroupTerminal?.();
         throw new Error("room_unavailable");
