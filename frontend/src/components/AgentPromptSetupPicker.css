@@ -63,7 +63,7 @@
 .agent-prompt-setup__client--active {
   border-color: var(--text-1);
   background: var(--bg-surface);
-  box-shadow: var(--sh-2);
+  box-shadow: var(--sh-card);
 }
 
 .agent-prompt-setup__check {

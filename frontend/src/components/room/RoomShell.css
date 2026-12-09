@@ -98,7 +98,7 @@
 .wb-conclusion footer small { margin-right: auto; color: var(--text-2); }
 .wb-composer-slot { flex: none; }
 .wb-composer-wrap { max-width: calc(var(--composer-max) + 48px); margin: 0 auto; padding: 8px 24px 16px; }
-.wb-composer { border: 1px solid var(--border-2); border-radius: var(--r-xl); background: var(--bg-surface); box-shadow: var(--sh-2); position: relative; min-width: 0; }
+.wb-composer { border: 1px solid var(--border-2); border-radius: var(--r-xl); background: var(--bg-surface); box-shadow: var(--sh-card); position: relative; min-width: 0; }
 .wb-composer:focus-within { border-color: var(--border-3); }
 .wb-composer .wb-composer__input { width: 100%; resize: none; border: 0; outline: none; box-shadow: none; background: transparent; padding: 12px 14px 4px; font-size: var(--fs-chat); line-height: 22px; min-height: 48px; max-height: 160px; display: block; }
 .wb-composer__input::placeholder { color: var(--text-3); }

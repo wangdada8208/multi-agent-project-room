@@ -39,7 +39,7 @@ p {
   outline: none;
 }
 
-html, * {
+* {
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) transparent;
 }
@@ -63,7 +63,6 @@ html, * {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--scroll-thumb-hover);
-  background-clip: padding-box;
 }
 
 @media (prefers-reduced-motion: reduce) {

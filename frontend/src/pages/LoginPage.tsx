@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, Link2, Lock } from "lucide-react";
+import { Glass } from "glisse";
 import { ParlorMark } from "../components/BrandMark";
 import {
   fetchAuthProviders,
@@ -12,6 +13,7 @@ import {
   sendEmailCode,
 } from "../lib/api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import "../components/ui/glisseCompat";
 import { useAuthStore } from "../stores/authStore";
 import "./LoginPage.css";
 
@@ -327,7 +329,8 @@ function PasswordInput({
 export function LoginPage() {
   useDocumentTitle("登录 · Parlor");
   const [searchParams] = useSearchParams();
-  const initialMode = searchParams.get("mode") === "register" ? "register" : "login";
+  const location = useLocation();
+  const initialMode = location.pathname === "/register" || searchParams.get("mode") === "register" ? "register" : "login";
   const nextPath = resolveSafeNext(searchParams.get("next"));
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
@@ -537,14 +540,22 @@ export function LoginPage() {
     const message = friendlyAuthError(err, fallback);
     if (message.includes("账号或密码错误")) {
       setFieldErrors({ password: message });
+      focusInvalidField("password");
       return;
     }
     if (message.includes("用户名已被注册") || message.includes("用户名格式")) {
       setFieldErrors({ identifier: message });
+      focusInvalidField("identifier");
+      return;
+    }
+    if (message.includes("邮箱")) {
+      setFieldErrors({ email: message });
+      focusInvalidField("email");
       return;
     }
     if (message.includes("密码")) {
       setFieldErrors({ password: message });
+      focusInvalidField("password");
       return;
     }
     setError(message);
@@ -562,6 +573,7 @@ export function LoginPage() {
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
       setError("");
       setFieldErrors((current) => ({ ...current, email: "请先输入有效的邮箱地址" }));
+      focusInvalidField("email");
       return;
     }
     setError("");
@@ -725,8 +737,9 @@ export function LoginPage() {
         </Link>
       </header>
 
-      <main className="wb-auth__center">
-        <section className="wb-auth-card" aria-label={mode === "login" ? "登录" : "注册"}>
+      <main className="wb-auth__center" data-glisse-backdrop="">
+        <div className="wb-auth__backdrop-geometry" aria-hidden="true" />
+        <Glass variant="regular" className="wb-auth-card wb-auth-card--glass" role="region" aria-label={mode === "login" ? "登录" : "注册"}>
           <div className="wb-auth-card__content">
           <h1>{mode === "login" ? "登录 Parlor" : "创建账户"}</h1>
           <p className="wb-auth-card__sub">
@@ -914,7 +927,7 @@ export function LoginPage() {
             <span>收到邀请链接？登录后会自动跳回对应房间。</span>
           </p>
           </div>
-        </section>
+        </Glass>
       </main>
     </div>
   );

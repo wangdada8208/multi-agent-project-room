@@ -60,17 +60,36 @@
 .wb-auth__center {
   flex: 1;
   background: var(--bg-sheet-glow), var(--bg-canvas);
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px 20px calc(52px + var(--safe-bottom));
+  overflow: hidden;
+}
+
+.wb-auth__backdrop-geometry {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(25% - 1px), var(--border-1) 25%, transparent calc(25% + 1px)),
+    linear-gradient(90deg, transparent calc(50% - 1px), var(--border-1) 50%, transparent calc(50% + 1px)),
+    linear-gradient(90deg, transparent calc(75% - 1px), var(--border-1) 75%, transparent calc(75% + 1px)),
+    linear-gradient(0deg, transparent calc(33.333% - 1px), var(--border-1) 33.333%, transparent calc(33.333% + 1px)),
+    linear-gradient(0deg, transparent calc(66.666% - 1px), var(--border-1) 66.666%, transparent calc(66.666% + 1px)),
+    radial-gradient(720px 420px at 18% 12%, var(--gallery-aura-warm), transparent 64%),
+    radial-gradient(680px 420px at 84% 78%, var(--gallery-aura-cool), transparent 62%);
+  opacity: 0.9;
 }
 
 .wb-auth-card {
   position: relative;
   width: min(424px, 100%);
   border-radius: var(--r-xl);
-  background: var(--bg-surface);
+  background: transparent;
   box-shadow: var(--sh-lift);
   padding: 34px 32px 28px;
 }

@@ -18,7 +18,7 @@
   border: 1px solid var(--border-1);
   border-radius: var(--r-2xl);
   background: var(--bg-raised);
-  box-shadow: var(--rim-top), var(--sh-3);
+  box-shadow: var(--rim-top), var(--sh-lift);
 }
 
 .error-boundary__card h1 {
